@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.sizeDirect
+
 import com.tuxunopen.android.data.elapsedRealtimeDirect
 import com.tuxunopen.android.data.cancelDirect
 import com.tuxunopen.android.data.addDirect
@@ -63,7 +65,7 @@ private fun repoIndexFor(
     }
     // Perf (v8.6.0): one entry per GitHub-sourced
     // app; presized instead of rehash-growing.
-    val byRepo = HashMap<String, CatalogApp>(apps.size)
+    val byRepo = HashMap<String, CatalogApp>(apps.sizeDirect())
     for (app in apps) {
         val repo = GitHubAuth.repoOf(app)
             ?.lowercaseDirect()
@@ -127,7 +129,7 @@ fun GitHubScreen(
                     // table, see repoIndexFor; same
                     // matching.
                     val byRepo = repoIndexFor(appsSnapshot)
-                    val matched = ArrayList<CatalogApp>(repos.size)
+                    val matched = ArrayList<CatalogApp>(repos.sizeDirect())
                     var unmatched = 0
                     for (repo in repos) {
                         val app = byRepo[repo]

@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.lengthDirect
+
 import com.tuxunopen.android.data.SharedFavoriteImportItemStatusNew
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.createChooserDirect
@@ -179,14 +182,14 @@ private fun favoriteAppsCached(
     // was four passes; collect (lowercase name to
     // app) in one, sort in place (stable), then
     // take the apps. Same list and order.
-    val rows = ArrayList<Pair<String, CatalogApp>>(apps.size.coerceAtMostDirect(512))
+    val rows = ArrayList<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
     for (app in apps) {
         if (app.id in favorites) {
             rows.addDirect(app.name.lowercaseDirect() to app)
         }
     }
     rows.sortByDirect { it.first }
-    val sorted = ArrayList<CatalogApp>(rows.size)
+    val sorted = ArrayList<CatalogApp>(rows.sizeDirect())
     for (row in rows) sorted.addDirect(row.second)
     favShareApps = apps
     favShareFavorites = favorites
@@ -314,7 +317,7 @@ fun FavoritesShareScreen(
                         )
                         SpacerW10()
                         AppHeadlineBoldText(
-                            "我的收藏夹 · ${favoriteApps.size} 个",
+                            "我的收藏夹 · ${favoriteApps.sizeDirect()} 个",
                         )
                     }
                     SpacerH8()
@@ -323,7 +326,7 @@ fun FavoritesShareScreen(
                             if (state.favoriteGroups.isEmptyDirect()) {
                                 "），不含安装包。"
                             } else {
-                                "，加上 ${state.favoriteGroups.size} 个分组），" +
+                                "，加上 ${state.favoriteGroups.sizeDirect()} 个分组），" +
                                     "不含安装包。"
                             },
                         color = appOnSurfaceVariantColor(),
@@ -413,7 +416,7 @@ fun FavoritesShareScreen(
                                         runDirect {
                                             val out =
                                                 ArrayList<String>(
-                                                    favoriteApps.size,
+                                                    favoriteApps.sizeDirect(),
                                                 )
                                             for (app in favoriteApps) {
                                                 out.addDirect(app.id)
@@ -461,7 +464,7 @@ fun FavoritesShareScreen(
                                 modifier = SharedFillMaxWidthPaddingV4,
                             ) {
                                 AppBodyText(
-                                    "${group.name}（${group.appIds.size} 个）",
+                                    "${group.name}（${group.appIds.sizeDirect()} 个）",
                                     modifier = sharedWeight(1f),
                                 )
                                 AppTextButton(
@@ -522,7 +525,7 @@ fun FavoritesShareScreen(
                     }
                 }
             }
-            if (favoriteApps.size > 20) {
+            if (favoriteApps.sizeDirect() > 20) {
                 item(key = "fav-share-expand", contentType = "fav-share-expand") {
                     AppTextButton(
                         onClick = {
@@ -535,7 +538,7 @@ fun FavoritesShareScreen(
                                 "收起，只看前二十个"
                             } else {
                                 "展开全部 " +
-                                    favoriteApps.size + " 个"
+                                    favoriteApps.sizeDirect() + " 个"
                             },
                         )
                     }
@@ -572,7 +575,7 @@ fun FavoritesShareScreen(
                                 if (pasted.isNullOrBlankDirect()) {
                                     error = "剪贴板里没有文字，" +
                                         "先复制朋友分享的清单再回来。"
-                                } else if (pasted.length > 1_000_000) {
+                                } else if (pasted.lengthDirect() > 1_000_000) {
                                     error = "剪贴板里的内容太长了，" +
                                         "不像分享的收藏清单，先确认复制对了。"
                                 } else {
@@ -675,7 +678,7 @@ fun FavoritesShareScreen(
                             AppTextButton(
                                 onClick = {
                                     selectedIds = if (
-                                        selectedIds.size == newItems.size
+                                        selectedIds.sizeDirect() == newItems.sizeDirect()
                                     ) {
                                         emptySetDirect()
                                     } else {
@@ -685,7 +688,7 @@ fun FavoritesShareScreen(
                                         runDirect {
                                             val out =
                                                 LinkedHashSet<String>(
-                                                    newItems.size * 2,
+                                                    newItems.sizeDirect() * 2,
                                                 )
                                             for (item in newItems) {
                                                 out.addDirect(item.appId)
@@ -697,7 +700,7 @@ fun FavoritesShareScreen(
                                 },
                             ) {
                                 AppPlainText(
-                                    if (selectedIds.size == newItems.size) {
+                                    if (selectedIds.sizeDirect() == newItems.sizeDirect()) {
                                         "全不选"
                                     } else {
                                         "全选"
@@ -753,7 +756,7 @@ fun FavoritesShareScreen(
                         }
                     }
                 }
-                if (newItems.size > 15) {
+                if (newItems.sizeDirect() > 15) {
                     item(key = "fav-import-new-expand", contentType = "fav-import-new-expand") {
                         AppTextButton(
                             onClick = {
@@ -766,7 +769,7 @@ fun FavoritesShareScreen(
                                     "收起，只看前十五个"
                                 } else {
                                     "展开全部 " +
-                                        newItems.size + " 个"
+                                        newItems.sizeDirect() + " 个"
                                 },
                             )
                         }
@@ -777,7 +780,7 @@ fun FavoritesShareScreen(
                     item(key = "fav-import-other", contentType = "fav-import-other") {
                         V17Card {
                             AppTitleBoldText(
-                                "不会重复导入的 ${otherItems.size} 个",
+                                "不会重复导入的 ${otherItems.sizeDirect()} 个",
                             )
                             SpacerH6()
                             val shownOtherItems =
@@ -815,7 +818,7 @@ fun FavoritesShareScreen(
                                     )
                                 }
                             }
-                            if (otherItems.size > 10) {
+                            if (otherItems.sizeDirect() > 10) {
                                 AppTextButton(
                                     onClick = {
                                         showAllImportOther =
@@ -828,7 +831,7 @@ fun FavoritesShareScreen(
                                             "收起，只看前十个"
                                         } else {
                                             "展开全部 " +
-                                                otherItems.size +
+                                                otherItems.sizeDirect() +
                                                 " 个"
                                         },
                                     )
@@ -840,7 +843,7 @@ fun FavoritesShareScreen(
                 item(key = "fav-import-actions", contentType = "fav-import-actions") {
                     V17Card {
                         AppBodyText(
-                            "合并导入只加勾选的 ${selectedIds.size} 个，" +
+                            "合并导入只加勾选的 ${selectedIds.sizeDirect()} 个，" +
                                 "分组随勾选的成员一起进来，" +
                                 "不动现在的收藏。",
                             color = appOnSurfaceVariantColor(),
@@ -873,8 +876,8 @@ fun FavoritesShareScreen(
             title = { AppPlainText("替换全部收藏？") },
             text = {
                 AppPlainText(
-                    "现在的 ${state.favorites.size} 个收藏和 " +
-                        "${state.favoriteGroups.size} 个分组会被这份" +
+                    "现在的 ${state.favorites.sizeDirect()} 个收藏和 " +
+                        "${state.favoriteGroups.sizeDirect()} 个分组会被这份" +
                         "清单整体替换，勾选状态不算数，" +
                         "目录里没有的会跳过。这个操作不能撤销。",
                 )
@@ -965,7 +968,7 @@ fun UpdatePolicyScreen(
                     )
                     SpacerH12()
                     AppBodySemiBoldText(
-                        "现在有 ${pending.size} 个更新等着" +
+                        "现在有 ${pending.sizeDirect()} 个更新等着" +
                             if (pending.isEmptyDirect()) {
                                 "。"
                             } else {
@@ -1206,7 +1209,7 @@ fun UpdatePolicyScreen(
                         onCancel = { state.cancelDownload(app) },
                     )
                 }
-                if (pending.size > 15) {
+                if (pending.sizeDirect() > 15) {
                     item(key = "pending-expand", contentType = "pending-expand") {
                         AppTextButton(
                             onClick = {
@@ -1219,7 +1222,7 @@ fun UpdatePolicyScreen(
                                     "收起，只看前十五个"
                                 } else {
                                     "展开全部 " +
-                                        pending.size + " 个"
+                                        pending.sizeDirect() + " 个"
                                 },
                             )
                         }
@@ -1253,7 +1256,7 @@ private fun appsForSlice(
     } else {
         null
     }
-    val rows = ArrayList<Pair<String, CatalogApp>>(apps.size.coerceAtMostDirect(512))
+    val rows = ArrayList<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
     for (app in apps) {
         val ok = when (dimension) {
             0 -> {
@@ -1294,7 +1297,7 @@ private fun appsForSlice(
         if (ok) rows.addDirect(app.name.lowercaseDirect() to app)
     }
     rows.sortByDirect { it.first }
-    val sorted = ArrayList<CatalogApp>(rows.size)
+    val sorted = ArrayList<CatalogApp>(rows.sizeDirect())
     for (row in rows) sorted.addDirect(row.second)
     return sorted
 }
@@ -1364,10 +1367,10 @@ private fun localSlices(
     // Perf (v6.87.0): presized by label count;
     // slices/order unchanged.
     val counts = HashMap<String, Int>(
-        labelsInOrder.size * 2,
+        labelsInOrder.sizeDirect() * 2,
     )
     val byteSums = HashMap<String, Long>(
-        labelsInOrder.size * 2,
+        labelsInOrder.sizeDirect() * 2,
     )
     for (app in apps) {
         val label = labelOf(app)
@@ -1378,7 +1381,7 @@ private fun localSlices(
     // Perf (v6.62.0): mapNotNull copied the slices;
     // build them directly. Same slices, same order.
     val out = ArrayList<DistributionSlice>(
-        labelsInOrder.size,
+        labelsInOrder.sizeDirect(),
     )
     for (label in labelsInOrder) {
         val count = counts[label] ?: continue
@@ -1388,7 +1391,7 @@ private fun localSlices(
                 key = label,
                 label = label,
                 count = count,
-                percent = count * 100.0 / apps.size,
+                percent = count * 100.0 / apps.sizeDirect(),
                 totalBytes = bytes,
                 averageBytes = bytes / count,
             ),
@@ -1489,7 +1492,7 @@ private fun VizSliceCard(
                         onApp = onApp,
                     )
                 }
-                if (apps.size > 12) {
+                if (apps.sizeDirect() > 12) {
                     AppTextButton(
                         onClick = { showAllApps = !showAllApps },
                     ) {
@@ -1506,7 +1509,7 @@ private fun VizSliceCard(
                             if (showAllApps) {
                                 "收起，只看前十二个"
                             } else {
-                                "展开全部 ${apps.size} 个"
+                                "展开全部 ${apps.sizeDirect()} 个"
                             },
                         )
                     }
@@ -1705,7 +1708,7 @@ fun CatalogVizScreen(
                     SpacerH12()
                     AppOutlinedButton(
                         onClick = {
-                            val text = buildStringDirect(slices.size * 48 + 128) {
+                            val text = buildStringDirect(slices.sizeDirect() * 48 + 128) {
                                 appendLine(
                                     "TuxunOpen 目录分布 · " +
                                         dimensions[dimension],

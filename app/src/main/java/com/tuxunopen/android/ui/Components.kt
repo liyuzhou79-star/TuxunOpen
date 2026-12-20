@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.indicesDirect
+
 import com.tuxunopen.android.data.elapsedRealtimeDirect
 import com.tuxunopen.android.data.messageDigestDirect
 import com.tuxunopen.android.data.nanoTimeDirect
@@ -371,7 +373,7 @@ private val imageFailureUntil =
     java.util.concurrent.ConcurrentHashMap<String, Long>(256)
 
 private fun markImageFailed(url: String) {
-    if (imageFailureUntil.size > 1024) {
+    if (imageFailureUntil.sizeDirect() > 1024) {
         imageFailureUntil.clearDirect()
     }
     // Monotonic (v10.31.0): the 3-minute
@@ -423,7 +425,7 @@ private fun imageDiskKey(url: String): String {
     // UTF-8 (Android's default) keeps cache keys identical.
     val key = SHA256.get()
         .digestDirect(url.toByteArrayDirect(SharedUtf8)).hexString()
-    if (imageDiskKeyCache.size > 8192) {
+    if (imageDiskKeyCache.sizeDirect() > 8192) {
         imageDiskKeyCache.clearDirect()
     }
     imageDiskKeyCache[url] = key
@@ -452,7 +454,7 @@ private fun decodeSampled(
     // and OOM still evicts the memory cache.
     try {
         if (bytes != null) {
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.sizeDirect(), bounds)
         } else if (path != null) {
             BitmapFactory.decodeFile(path, bounds)
         }
@@ -488,7 +490,7 @@ private fun decodeSampled(
     bounds.inSampleSize = sample
     return try {
         val bitmap = if (bytes != null) {
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.sizeDirect(), bounds)
         } else {
             path?.letDirect {
                 BitmapFactory.decodeFile(it, bounds)
@@ -2313,7 +2315,7 @@ internal fun appCardColors(
         containerColor = containerColor,
         contentColor = contentColor,
     )
-    if (cachedCardColors2.size >= 32) {
+    if (cachedCardColors2.sizeDirect() >= 32) {
         cachedCardColors2.clearDirect()
         cachedCardColors2[
             containerColor.value.toLongDirect()
@@ -2365,7 +2367,7 @@ internal fun appCardColors(
             disabledContainerColor,
         disabledContentColor = disabledContentColor,
     )
-    if (cachedCardColors3.size >= 32) {
+    if (cachedCardColors3.sizeDirect() >= 32) {
         cachedCardColors3.clearDirect()
     }
     val midAfter = cachedCardColors3[
@@ -2431,7 +2433,7 @@ internal fun sharedTextStyle(
         else -> typography.labelLarge
     }
     val fresh = base.copy(fontWeight = weight)
-    if (cachedTextStyles.size >= 32) {
+    if (cachedTextStyles.sizeDirect() >= 32) {
         cachedTextStyles.clearDirect()
     }
     cachedTextStyles[key] = fresh
@@ -2454,7 +2456,7 @@ internal fun RowScope.sharedWeight(weight: Float): Modifier {
     val cached = cachedWeightModifiers[key]
     if (cached != null) return cached
     val fresh = Modifier.weight(weight)
-    if (cachedWeightModifiers.size >= 8) {
+    if (cachedWeightModifiers.sizeDirect() >= 8) {
         cachedWeightModifiers.clearDirect()
     }
     cachedWeightModifiers[key] = fresh
@@ -2466,7 +2468,7 @@ internal fun ColumnScope.sharedWeight(weight: Float): Modifier {
     val cached = cachedWeightModifiers[key]
     if (cached != null) return cached
     val fresh = Modifier.weight(weight)
-    if (cachedWeightModifiers.size >= 8) {
+    if (cachedWeightModifiers.sizeDirect() >= 8) {
         cachedWeightModifiers.clearDirect()
     }
     cachedWeightModifiers[key] = fresh
@@ -2487,7 +2489,7 @@ internal fun sharedClipModifier(shape: Shape): Modifier {
     val cached = cachedClipModifiers[shape]
     if (cached != null) return cached
     val fresh = Modifier.clip(shape)
-    if (cachedClipModifiers.size >= 16) {
+    if (cachedClipModifiers.sizeDirect() >= 16) {
         cachedClipModifiers.clearDirect()
     }
     cachedClipModifiers[shape] = fresh
@@ -2511,7 +2513,7 @@ internal fun sharedThenClip(
     val cached = cachedThenClipModifiers[key]
     if (cached != null) return cached
     val fresh = base.then(sharedClipModifier(shape))
-    if (cachedThenClipModifiers.size >= 32) {
+    if (cachedThenClipModifiers.sizeDirect() >= 32) {
         cachedThenClipModifiers.clearDirect()
     }
     cachedThenClipModifiers[key] = fresh
@@ -2528,7 +2530,7 @@ internal fun sharedBackgroundModifier(
     val cached = cachedBackgroundModifiers[key]
     if (cached != null) return cached
     val fresh = Modifier.background(color)
-    if (cachedBackgroundModifiers.size >= 64) {
+    if (cachedBackgroundModifiers.sizeDirect() >= 64) {
         cachedBackgroundModifiers.clearDirect()
     }
     cachedBackgroundModifiers[key] = fresh
@@ -4004,7 +4006,7 @@ private fun <T : Any> cachedBorder(
     val hit = cachedBorders[key] as T?
     if (hit != null) return hit
     val fresh = build()
-    if (cachedBorders.size >= 32) cachedBorders.clearDirect()
+    if (cachedBorders.sizeDirect() >= 32) cachedBorders.clearDirect()
     cachedBorders[key] = fresh
     return fresh
 }
@@ -4099,7 +4101,7 @@ internal fun appCardColors(containerColor: Color): CardColors {
     val fresh = CardDefaults.cardColors(
         containerColor = containerColor,
     )
-    if (cachedCardColors.size >= 32) cachedCardColors.clearDirect()
+    if (cachedCardColors.sizeDirect() >= 32) cachedCardColors.clearDirect()
     cachedCardColors[key] = fresh
     return fresh
 }
@@ -4304,8 +4306,8 @@ private fun Modifier.lazyScrollbar(
         // Perf (v6.66.0): sumOf lambda pass on
         // every scroll draw; add directly.
         var visibleBytes = 0
-        for (item in visible) visibleBytes += item.size
-        val avgItem = visibleBytes.toFloatDirect() / visible.size
+        for (item in visible) visibleBytes += item.sizeDirect()
+        val avgItem = visibleBytes.toFloatDirect() / visible.sizeDirect()
         if (avgItem <= 0f) return@drawWithContent
         val estimatedContent = avgItem * total
         if (estimatedContent <= track) return@drawWithContent
@@ -4548,7 +4550,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     val schemeLike = hasSchemePrefixDirect(lower)
     // Perf (v6.66.0): any{} lambda pass; scan
     // directly to the hit. Same verdict.
-    var dirty = url.length > 8192
+    var dirty = url.lengthDirect() > 8192
     if (!dirty) {
         for (ch in url) {
             if (ch.isWhitespaceDirect() || ch.isISOControlDirect() ||
@@ -4574,8 +4576,8 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         if (afterScheme.startsWithDirect("//")) {
             dirty = true
         } else {
-            var authorityEnd = afterScheme.length
-            for (i in afterScheme.indices) {
+            var authorityEnd = afterScheme.lengthDirect()
+            for (i in afterScheme.indicesDirect()) {
                 val ch = afterScheme[i]
                 if (ch == '/' || ch == '?' || ch == '#') {
                     authorityEnd = i
@@ -4884,9 +4886,9 @@ fun android.content.Context.safeStartActivity(
             SharedIntentExtraSubject,
         )
         if ((shareText != null &&
-                shareText.length > 400_000) ||
+                shareText.lengthDirect() > 400_000) ||
             (shareSubject != null &&
-                shareSubject.length > 400_000)
+                shareSubject.lengthDirect() > 400_000)
         ) {
             toastMakeTextDirect(
                 this,
@@ -4951,7 +4953,7 @@ fun android.content.Context.safeCopyText(
     // used to hit the clipboard binder limit and
     // report only a vague copy failure. The text
     // is never silently truncated.
-    if (text.length > 400_000) {
+    if (text.lengthDirect() > 400_000) {
         try {
             toastMakeTextDirect(
                 this,
@@ -4996,7 +4998,7 @@ fun tryCopyText(
     // v10.24.0: same clipboard ceiling as
     // safeCopyText; answer false up front
     // instead of throwing at the binder limit.
-    if (text.length > 400_000) return false
+    if (text.lengthDirect() > 400_000) return false
     return try {
         clipboard.setText(
             androidx.compose.ui.text.AnnotatedString(text),

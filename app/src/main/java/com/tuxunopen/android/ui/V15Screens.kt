@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.sizeDirect
+
 import com.tuxunopen.android.data.SharedBatchItemStatusDone
 import com.tuxunopen.android.data.SharedBatchItemStatusFailed
 import com.tuxunopen.android.data.SharedBatchItemStatusRunning
@@ -134,7 +136,7 @@ fun BatchManageScreen(
         // Perf (v6.65.0): map copied the apps;
         // collect directly. Same apps, same order.
         val out = ArrayList<CatalogApp>(
-            installedPairs.size,
+            installedPairs.sizeDirect(),
         )
         for (pair in installedPairs) out.addDirect(pair.first)
         batchInstalledAppsStore(installedPairs, out)
@@ -163,7 +165,7 @@ fun BatchManageScreen(
     // now serve all of them; order and wording unchanged.
     val updatableIds = rememberDirect(installedById) {
         batchUpdatableCached(installedById) ?: runDirect {
-        val ids = HashSet<String>(installedById.size * 2)
+        val ids = HashSet<String>(installedById.sizeDirect() * 2)
         for ((app, info) in installedById) {
             if (!app.isExternal && hasUpdate(app, info)) {
                 ids.addDirect(app.id)
@@ -183,10 +185,10 @@ fun BatchManageScreen(
             installedApps, updatableIds, filter,
             state.batchSelection,
         ) ?: runDirect {
-        val visible = ArrayList<CatalogApp>(installedApps.size)
-        val selected = ArrayList<CatalogApp>(installedApps.size)
+        val visible = ArrayList<CatalogApp>(installedApps.sizeDirect())
+        val selected = ArrayList<CatalogApp>(installedApps.sizeDirect())
         val selectedUpdatable =
-            ArrayList<CatalogApp>(installedApps.size)
+            ArrayList<CatalogApp>(installedApps.sizeDirect())
         for (app in installedApps) {
             val canUpdate = app.id in updatableIds
             val shown = when (filter) {
@@ -216,11 +218,11 @@ fun BatchManageScreen(
 
     // Drop stale picks (uninstalled / left the catalog) once,
     // so the persisted selection never points at ghosts.
-    launchedEffectDirect(installedApps.size) {
+    launchedEffectDirect(installedApps.sizeDirect()) {
         // Perf (v6.65.0): map + toSet copied twice;
         // fill the id set directly.
         val installedIds =
-            LinkedHashSet<String>(installedApps.size * 2)
+            LinkedHashSet<String>(installedApps.sizeDirect() * 2)
         for (app in installedApps) {
             installedIds.addDirect(app.id)
         }
@@ -297,11 +299,11 @@ fun BatchManageScreen(
                 GroupCard {
                     AppColumnPadding18 {
                         AppTitleBoldText(
-                            "已装 ${installedApps.size} 个，" +
-                                "其中 ${updatableIds.size} 个有新版。" +
-                                "已勾选 ${selected.size} 个" +
+                            "已装 ${installedApps.sizeDirect()} 个，" +
+                                "其中 ${updatableIds.sizeDirect()} 个有新版。" +
+                                "已勾选 ${selected.sizeDirect()} 个" +
                                 if (selectedUpdatable.isNotEmptyDirect()) {
-                                    "，里面 ${selectedUpdatable.size} 个能更新。"
+                                    "，里面 ${selectedUpdatable.sizeDirect()} 个能更新。"
                                 } else {
                                     "。"
                                 },
@@ -328,7 +330,7 @@ fun BatchManageScreen(
                                         runDirect {
                                             val out =
                                                 ArrayList<String>(
-                                                    visible.size,
+                                                    visible.sizeDirect(),
                                                 )
                                             for (app in visible) {
                                                 out.addDirect(app.id)
@@ -337,7 +339,7 @@ fun BatchManageScreen(
                                         },
                                     )
                                     feedback = "已全选当前" +
-                                        "列表的 ${visible.size} 个。"
+                                        "列表的 ${visible.sizeDirect()} 个。"
                                 },
                                 label = { AppPlainText("全选当前列表") }, border = appFilterChipBorder(true, false),
                             )
@@ -348,7 +350,7 @@ fun BatchManageScreen(
                                         runDirect {
                                             val out =
                                                 ArrayList<String>(
-                                                    visible.size,
+                                                    visible.sizeDirect(),
                                                 )
                                             for (app in visible) {
                                                 out.addDirect(app.id)
@@ -386,7 +388,7 @@ fun BatchManageScreen(
                                 SpacerW6()
                                 AppPlainText(
                                     "批量更新（" +
-                                        selectedUpdatable.size + "）",
+                                        selectedUpdatable.sizeDirect() + "）",
                                 )
                             }
                             AppOutlinedButton(
@@ -401,7 +403,7 @@ fun BatchManageScreen(
                                 SpacerW6()
                                 AppPlainText(
                                     "批量卸载（" +
-                                        selected.size + "）",
+                                        selected.sizeDirect() + "）",
                                 )
                             }
                             AppOutlinedButton(
@@ -550,7 +552,7 @@ fun BatchManageScreen(
                                                     "不用再下。"
                                             } else {
                                                 "已重新排队 " +
-                                                    remaining.size +
+                                                    remaining.sizeDirect() +
                                                     " 个更新，" +
                                                     "去下载队列看进度。"
                                             }
@@ -679,7 +681,7 @@ fun BatchManageScreen(
                     }
                 }
             }
-            if (visible.size > 15) {
+            if (visible.sizeDirect() > 15) {
                 item(key = "batch-expand", contentType = "batch-expand") {
                     AppTextButton(
                         onClick = {
@@ -692,7 +694,7 @@ fun BatchManageScreen(
                                 "收起，只看前十五个"
                             } else {
                                 "展开全部 " +
-                                    visible.size + " 个"
+                                    visible.sizeDirect() + " 个"
                             },
                         )
                     }
@@ -720,7 +722,7 @@ fun BatchManageScreen(
             onDismissRequest = { showUpdateConfirm = false },
             title = {
                 AppPlainText(
-                    "批量更新 ${selectedUpdatable.size} 个？",
+                    "批量更新 ${selectedUpdatable.sizeDirect()} 个？",
                 )
             },
             text = {
@@ -755,7 +757,7 @@ fun BatchManageScreen(
                             // collect ids directly.
                             runDirect {
                                 val out = ArrayList<String>(
-                                    selectedUpdatable.size,
+                                    selectedUpdatable.sizeDirect(),
                                 )
                                 for (app in selectedUpdatable) {
                                     out.addDirect(app.id)
@@ -767,7 +769,7 @@ fun BatchManageScreen(
                             state.download(app)
                         }
                         feedback = "已排队更新 " +
-                            selectedUpdatable.size +
+                            selectedUpdatable.sizeDirect() +
                             " 个，去「我的 → 下载队列」" +
                             "看进度，下好逐个点安装。"
                         hapticsDoubleClickDirect()
@@ -785,7 +787,7 @@ fun BatchManageScreen(
     if (showUninstallConfirm) {
         AppAlertDialog(
             onDismissRequest = { showUninstallConfirm = false },
-            title = { AppPlainText("批量卸载 ${selected.size} 个？") },
+            title = { AppPlainText("批量卸载 ${selected.sizeDirect()} 个？") },
             text = {
                 AppColumn(
                     modifier = Modifier.verticalScrollWithScrollbar(),
@@ -817,7 +819,7 @@ fun BatchManageScreen(
                             BatchOperation.UNINSTALL,
                             runDirect {
                                 val out = ArrayList<String>(
-                                    selected.size,
+                                    selected.sizeDirect(),
                                 )
                                 for (app in selected) {
                                     out.addDirect(app.id)
@@ -888,10 +890,10 @@ fun BatchManageScreen(
                 AppColumnSpaced8(modifier = Modifier.verticalScrollWithScrollbar()) {
                     AppBodyText(
                         (if (selected.isNotEmptyDirect()) {
-                            "导出勾选的 ${entries.size} 个。"
+                            "导出勾选的 ${entries.sizeDirect()} 个。"
                         } else {
                             "没勾选，导出全部已装的 " +
-                                "${entries.size} 个。"
+                                "${entries.sizeDirect()} 个。"
                         }) + summary.summaryText() +
                             "。文本版适合发给人看，JSON 版" +
                             "适合存档或换手机对照。",
@@ -907,7 +909,7 @@ fun BatchManageScreen(
                                 runDirect {
                                     val out =
                                         ArrayList<String>(
-                                            entries.size,
+                                            entries.sizeDirect(),
                                         )
                                     for (entry in entries) {
                                         out.addDirect(entry.appId)
@@ -1041,9 +1043,9 @@ fun NotificationCenterScreen(
                             if (all.isEmptyDirect()) {
                                 "暂时没有通知"
                             } else if (unread > 0) {
-                                "有 $unread 条未读，共 ${all.size} 条"
+                                "有 $unread 条未读，共 ${all.sizeDirect()} 条"
                             } else {
-                                "全部读完了，共 ${all.size} 条"
+                                "全部读完了，共 ${all.sizeDirect()} 条"
                             },
                         )
                         SpacerH10()
@@ -1242,7 +1244,7 @@ fun NotificationCenterScreen(
                     }
                 }
             }
-            if (visible.size > 15) {
+            if (visible.sizeDirect() > 15) {
                 item(key = "inbox-expand", contentType = "inbox-expand") {
                     AppTextButton(
                         onClick = {
@@ -1255,7 +1257,7 @@ fun NotificationCenterScreen(
                                 "收起，只看前十五个"
                             } else {
                                 "展开全部 " +
-                                    visible.size + " 个"
+                                    visible.sizeDirect() + " 个"
                             },
                         )
                     }
@@ -1270,7 +1272,7 @@ fun NotificationCenterScreen(
             title = { AppPlainText("清空全部通知？") },
             text = {
                 AppPlainText(
-                    "共 ${all.size} 条都会删掉，包括未读的。" +
+                    "共 ${all.sizeDirect()} 条都会删掉，包括未读的。" +
                         "删了找不回来，但新的更新、下载和" +
                         "目录变化还会继续记进来。",
                 )

@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.sizeDirect
+
 import com.tuxunopen.android.data.SharedAppHealthSeverityUrgent
 import com.tuxunopen.android.data.SharedTrafficNetworkKindEthernet
 import com.tuxunopen.android.data.SharedTrafficNetworkKindWifi
@@ -195,7 +197,7 @@ fun AppHealthScreen(
             // report; the filtered list cannot
             // outgrow it. Same rows.
             val out = ArrayList<AppHealthEntry>(
-                report.entries.size,
+                report.entries.sizeDirect(),
             )
             for (entry in report.entries) {
                 if (entry.isHealthy == (filter == 2)) {
@@ -336,7 +338,7 @@ fun AppHealthScreen(
             items(shownHealth, key = { "health-" + it.app.listKey }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
             }
-            if (shown.size > 15) {
+            if (shown.sizeDirect() > 15) {
                 item(key = "health-expand", contentType = "health-expand") {
                     AppTextButton(
                         onClick = {
@@ -349,7 +351,7 @@ fun AppHealthScreen(
                                 "收起，只看前十五个"
                             } else {
                                 "展开全部 " +
-                                    shown.size + " 个"
+                                    shown.sizeDirect() + " 个"
                             },
                         )
                     }
@@ -486,7 +488,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // map + toSet were multi-pass; fill the map and
     // set directly (later rating still wins).
     val ratings =
-        LinkedHashMap<String, Int>(state.ratingNotes.size * 2)
+        LinkedHashMap<String, Int>(state.ratingNotes.sizeDirect() * 2)
     for (note in state.ratingNotes) {
         if (note.hasRating) ratings[note.appId] = note.rating
     }
@@ -496,7 +498,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // Same ids, same recommendations.
     val installedPairs = state.installedPairs()
     val installedIds =
-        LinkedHashSet<String>(installedPairs.size * 2)
+        LinkedHashSet<String>(installedPairs.sizeDirect() * 2)
     for ((app, _) in installedPairs) {
         installedIds.addDirect(app.id)
     }
@@ -744,7 +746,7 @@ fun SmartRecommendScreen(
                     modifier = SharedFillMaxWidth,
                 )
             }
-            if (shown.size > 15) {
+            if (shown.sizeDirect() > 15) {
                 item(key = "rec-expand", contentType = "rec-expand") {
                     AppTextButton(
                         onClick = {
@@ -757,7 +759,7 @@ fun SmartRecommendScreen(
                                 "收起，只看前十五个"
                             } else {
                                 "展开全部 " +
-                                    shown.size + " 个"
+                                    shown.sizeDirect() + " 个"
                             },
                         )
                     }
@@ -1036,7 +1038,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            if (stats.byApp.size > 15) {
+            if (stats.byApp.sizeDirect() > 15) {
                 item(key = "traffic-expand", contentType = "traffic-expand") {
                     AppTextButton(
                         onClick = {
@@ -1049,7 +1051,7 @@ fun TrafficStatsScreen(
                                 "收起，只看前十五个"
                             } else {
                                 "展开全部 " +
-                                    stats.byApp.size + " 个"
+                                    stats.byApp.sizeDirect() + " 个"
                             },
                         )
                     }
@@ -1067,7 +1069,7 @@ fun TrafficStatsScreen(
                         )
                         SpacerH6()
                         AppBodyText(
-                            "下载记录 ${records.size} 条、" +
+                            "下载记录 ${records.sizeDirect()} 条、" +
                                 "流量记录 ${stats.totalCount} 条。" +
                                 "分享文本给人看，复制 JSON 给程序读，" +
                                 "复制 CSV 能进表格软件。" +

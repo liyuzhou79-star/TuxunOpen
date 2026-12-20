@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.lengthDirect
+import com.tuxunopen.android.data.indicesDirect
+
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.SharedIntentExtraSubject
 import com.tuxunopen.android.data.SharedIntentActionSend
@@ -133,7 +137,7 @@ private object DetailRelatedCache {
             entries.clearDirect()
         }
         entries[id] = value
-        while (entries.size > 8) {
+        while (entries.sizeDirect() > 8) {
             entries.removeDirect(entries.keys.first())
         }
     }
@@ -461,7 +465,7 @@ fun DetailScreen(
                     selected = app.id in state.compareIds,
                     onClick = {
                         if (app.id in state.compareIds &&
-                            state.compareIds.size >= 2
+                            state.compareIds.sizeDirect() >= 2
                         ) {
                             onCompare()
                         } else {
@@ -473,7 +477,7 @@ fun DetailScreen(
                         AppPlainText(
                             when {
                                 app.id in state.compareIds &&
-                                    state.compareIds.size >= 2 ->
+                                    state.compareIds.sizeDirect() >= 2 ->
                                     "看对比"
                                 app.id in state.compareIds ->
                                     "已加入对比"
@@ -530,7 +534,7 @@ fun DetailScreen(
                     horizontalArrangement = PageSpacedBy10,
                 ) {
                     items(
-                        app.screenshots.size,
+                        app.screenshots.sizeDirect(),
                         key = { "shot-" + it },
                         contentType = { "shot" },
                     ) { index ->
@@ -758,14 +762,14 @@ fun DetailScreen(
                     AppColumnPadding18 {
                         AppBodyText(
                             text = if (notesExpanded ||
-                                notes.length <= 600
+                                notes.lengthDirect() <= 600
                             ) {
                                 notes
                             } else {
                                 notes.takeDirect(600).trimEndDirect() + "…"
                             },
                         )
-                        if (notes.length > 600) {
+                        if (notes.lengthDirect() > 600) {
                             AppTextButton(
                                 onClick = {
                                     notesExpanded = !notesExpanded
@@ -814,8 +818,8 @@ fun DetailScreen(
                     .removePrefixDirect("v").removePrefixDirect("V")
                 val older =
                     ArrayList<com.tuxunopen.android.data
-                        .HistoryEntry>(app.history.size)
-                val notes = ArrayList<String>(app.history.size)
+                        .HistoryEntry>(app.history.sizeDirect())
+                val notes = ArrayList<String>(app.history.sizeDirect())
                 for (entry in app.history) {
                     if (entry.version.trimDirect().removePrefixDirect("v")
                             .removePrefixDirect("V") == current
@@ -831,7 +835,7 @@ fun DetailScreen(
                         } else {
                             val full =
                                 cleanReleaseNotes(entry.notes)
-                            if (full.length > 300) {
+                            if (full.lengthDirect() > 300) {
                                 full.takeDirect(300).trimEndDirect() + "…"
                             } else {
                                 full
@@ -867,7 +871,7 @@ fun DetailScreen(
                             )
                         }
                         for (index in
-                            shownHistory.indices) {
+                            shownHistory.indicesDirect()) {
                             val entry =
                                 shownHistory[index]
                             if (index > 0) {
@@ -890,7 +894,7 @@ fun DetailScreen(
                                 )
                             }
                         }
-                        if (olderHistory.size > 3) {
+                        if (olderHistory.sizeDirect() > 3) {
                             AppTextButton(
                                 onClick = {
                                     historyExpanded =
@@ -911,7 +915,7 @@ fun DetailScreen(
                                         "收起，只看最近三条"
                                     } else {
                                         "展开全部 " +
-                                            olderHistory.size + " 条"
+                                            olderHistory.sizeDirect() + " 条"
                                     },
                                 )
                             }
@@ -975,7 +979,7 @@ fun DetailScreen(
                     if (!authorBlank &&
                         rel.author == app.author
                     ) {
-                        if (sameAuthor.size < 4) {
+                        if (sameAuthor.sizeDirect() < 4) {
                             sameAuthor.addDirect(rel)
                         }
                         continue
@@ -1012,7 +1016,7 @@ fun DetailScreen(
                         }
                     }
                     if (score > 0) {
-                        var pos = scored.size
+                        var pos = scored.sizeDirect()
                         while (pos > 0) {
                             val prev = scored[pos - 1]
                             val better = score > prev.second ||
@@ -1029,7 +1033,7 @@ fun DetailScreen(
                         }
                         if (pos < 4) {
                             scored.addDirect(pos, rel to score)
-                            if (scored.size > 4) {
+                            if (scored.sizeDirect() > 4) {
                                 scored.removeAtDirect(
                                     scored.lastIndex,
                                 )
@@ -1125,9 +1129,9 @@ private fun ScreenshotGallery(
     val pagerState = androidx.compose.foundation.pager
         .rememberPagerState(
             initialPage = startIndex.coerceInDirect(
-                0, (screenshots.size - 1).coerceAtLeastDirect(0),
+                0, (screenshots.sizeDirect() - 1).coerceAtLeastDirect(0),
             ),
-            pageCount = { screenshots.size },
+            pageCount = { screenshots.sizeDirect() },
         )
     // Zoom (v8.2.0): pinch or double-tap to read small
     // text in a screenshot; pan while zoomed, pager locks
@@ -1208,7 +1212,7 @@ private fun ScreenshotGallery(
                         },
                     contentScale = SharedContentScaleFit,
                     contentDescription = appName +
-                        " 截图 ${page + 1}，共 ${screenshots.size} 张",
+                        " 截图 ${page + 1}，共 ${screenshots.sizeDirect()} 张",
                 )
             }
             AppCenterRow(
@@ -1234,12 +1238,12 @@ private fun ScreenshotGallery(
             AppColumnCentered(modifier = Modifier.align(Alignment.BottomCenter)
                     .navigationBarsPadding()
                     .then(SharedPaddingBottom22)) {
-                if (screenshots.size > 1) {
+                if (screenshots.sizeDirect() > 1) {
                     AppCenterRow(
                         horizontalArrangement =
                             SpacedBy6,
                     ) {
-                        for (i in screenshots.indices) {
+                        for (i in screenshots.indicesDirect()) {
                             AppBox(
                                 modifier = Modifier
                                     .clickable {
@@ -1273,7 +1277,7 @@ private fun ScreenshotGallery(
                     }
                     SpacerH8()
                 }
-                if (screenshots.size > 1) {
+                if (screenshots.sizeDirect() > 1) {
                     AppCenterRow(
                         horizontalArrangement =
                             SpacedBy16,
@@ -1304,13 +1308,13 @@ private fun ScreenshotGallery(
                                     pagerState.animateScrollToPage(
                                         (pagerState.currentPage + 1)
                                             .coerceAtMostDirect(
-                                                screenshots.size - 1,
+                                                screenshots.sizeDirect() - 1,
                                             ),
                                     )
                                 }
                             },
                             enabled = pagerState.currentPage <
-                                screenshots.size - 1,
+                                screenshots.sizeDirect() - 1,
                         ) {
                             AppDescribedIcon(
                                 IconMirroredKeyboardArrowRight,
@@ -1322,7 +1326,7 @@ private fun ScreenshotGallery(
                 }
                 Text(
                     text = "${pagerState.currentPage + 1} / " +
-                        "${screenshots.size}",
+                        "${screenshots.sizeDirect()}",
                     style = sharedTextStyle(7, SharedFontWeightSemiBold),
                     color = appOnSurfaceVariantColor(),
                 )
@@ -1339,21 +1343,21 @@ private fun PermissionGroupRow(group: PermissionGroup) {
     // count and the help dialog are unchanged.
     var itemsExpanded by rememberFalseState(group)
     val itemsText = rememberDirect(group, itemsExpanded) {
-        if (itemsExpanded || group.items.size <= 6) {
+        if (itemsExpanded || group.items.sizeDirect() <= 6) {
             group.items.joinDirect("、")
         } else {
             group.items.takeDirect(6).joinDirect("、") +
-                " 等 ${group.items.size} 项"
+                " 等 ${group.items.sizeDirect()} 项"
         }
     }
     AppRowTop(modifier = SharedFillMaxWidthPaddingV5) {
         AppColumn(modifier = sharedWeight(1f)) {
-            AppTitleSmallSemiBoldText(text = group.title + "（" + group.items.size + " 项）")
+            AppTitleSmallSemiBoldText(text = group.title + "（" + group.items.sizeDirect() + " 项）")
             AppBodyText(
                 text = itemsText,
                 color = appOnSurfaceVariantColor(),
             )
-            if (group.items.size > 6) {
+            if (group.items.sizeDirect() > 6) {
                 AppTextButton(
                     onClick = {
                         itemsExpanded = !itemsExpanded
@@ -1364,7 +1368,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                         if (itemsExpanded) {
                             "收起"
                         } else {
-                            "展开全部 ${group.items.size} 项"
+                            "展开全部 ${group.items.sizeDirect()} 项"
                         },
                     )
                 }
@@ -1744,7 +1748,7 @@ private fun detailShownHistoryCached(
     val out = ArrayList<
         com.tuxunopen.android.data.HistoryEntry>()
     for (entry in olderHistory) {
-        if (out.size >= 3) break
+        if (out.sizeDirect() >= 3) break
         out.addDirect(entry)
     }
     shownHistorySource = olderHistory

@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.lengthDirect
+import com.tuxunopen.android.data.indicesDirect
+
 import com.tuxunopen.android.data.SharedCatalogSubscriptionKindCategory
 import com.tuxunopen.android.data.SharedSdkInt
 import com.tuxunopen.android.data.SharedVersionCodeQ
@@ -174,7 +178,7 @@ private fun singleAppsCached(
     }
     // Perf (v10.34.0): matches cannot exceed the
     // subscription set; presize to it, no growth.
-    val out = ArrayList<CatalogApp>(subscriptions.size)
+    val out = ArrayList<CatalogApp>(subscriptions.sizeDirect())
     for (app in apps) {
         if (app.id in subscriptions) out.addDirect(app)
     }
@@ -207,7 +211,7 @@ private fun subIndexCached(
     val seenCategories = LinkedHashSet<String>(16)
     val byAuthor =
         LinkedHashMap<String, ArrayList<CatalogApp>>(
-            apps.size,
+            apps.sizeDirect(),
         )
     for (app in apps) {
         counts[app.category] =
@@ -238,7 +242,7 @@ private fun subIndexCached(
     }
     val authorList =
         ArrayList<Triple<String, List<CatalogApp>, String>>(
-            byAuthor.size,
+            byAuthor.sizeDirect(),
         )
     for ((author, authorApps) in byAuthor) {
         if (author.isBlankDirect()) continue
@@ -301,9 +305,9 @@ fun SubscriptionManageScreen(
         // two lists in the same order.
         subsPartitionCached(subs) ?: runDirect {
         val byCategory =
-            ArrayList<CatalogSubscription>(subs.size)
+            ArrayList<CatalogSubscription>(subs.sizeDirect())
         val byAuthor =
-            ArrayList<CatalogSubscription>(subs.size)
+            ArrayList<CatalogSubscription>(subs.sizeDirect())
         for (sub in subs) {
             when (sub.kind) {
                 CatalogSubscriptionKind.CATEGORY ->
@@ -327,7 +331,7 @@ fun SubscriptionManageScreen(
         checkedCatsCached(categorySubs) ?: runDirect {
         // Perf (v6.66.0): mapTo lambda pass; fill
         // the checked set directly. Same values.
-        val out = HashSet<String>(categorySubs.size * 2)
+        val out = HashSet<String>(categorySubs.sizeDirect() * 2)
         for (sub in categorySubs) {
             out.addDirect(sub.value.lowercaseDirect())
         }
@@ -338,7 +342,7 @@ fun SubscriptionManageScreen(
     val checkedAuthors = rememberDirect(authorSubs) {
         // Perf (v10.28.0): re-entry cache; same set.
         checkedAuthorsCached(authorSubs) ?: runDirect {
-        val out = HashSet<String>(authorSubs.size * 2)
+        val out = HashSet<String>(authorSubs.sizeDirect() * 2)
         for (sub in authorSubs) {
             out.addDirect(sub.value.lowercaseDirect())
         }
@@ -437,9 +441,9 @@ fun SubscriptionManageScreen(
                         )
                         SpacerW10()
                         AppHeadlineBoldText(
-                            "订阅了 ${categorySubs.size} 个分类、" +
-                                "${authorSubs.size} 位作者、" +
-                                "${state.subscriptions.size} 个单应用更新",
+                            "订阅了 ${categorySubs.sizeDirect()} 个分类、" +
+                                "${authorSubs.sizeDirect()} 位作者、" +
+                                "${state.subscriptions.sizeDirect()} 个单应用更新",
                             color = appOnPrimaryContainerColor(),
                             modifier = sharedWeight(1f),
                         )
@@ -447,7 +451,7 @@ fun SubscriptionManageScreen(
                     if (recentHits.isNotEmptyDirect()) {
                         SpacerH6()
                         AppBodySemiBoldText(
-                            "最近命中 ${recentHits.size} 个，往下翻就能看。",
+                            "最近命中 ${recentHits.sizeDirect()} 个，往下翻就能看。",
                             color = appOnPrimaryContainerColor(),
                         )
                     }
@@ -514,7 +518,7 @@ fun SubscriptionManageScreen(
                         onNote = { note = it },
                     )
                 }
-                if (subs.size > 15) {
+                if (subs.sizeDirect() > 15) {
                     item(key = "subs-expand", contentType = "subs-expand") {
                         AppTextButton(
                             onClick = {
@@ -527,7 +531,7 @@ fun SubscriptionManageScreen(
                                     "收起，只看前十五个"
                                 } else {
                                     "展开全部 " +
-                                        subs.size + " 个"
+                                        subs.sizeDirect() + " 个"
                                 },
                             )
                         }
@@ -595,7 +599,7 @@ fun SubscriptionManageScreen(
                 }
             }
 
-                if (recentHits.size > 10) {
+                if (recentHits.sizeDirect() > 10) {
                     item(key = "hits-expand", contentType = "hits-expand") {
                         AppTextButton(
                             onClick = {
@@ -608,7 +612,7 @@ fun SubscriptionManageScreen(
                                     "收起，只看前十个"
                                 } else {
                                     "展开全部 " +
-                                        recentHits.size + " 个"
+                                        recentHits.sizeDirect() + " 个"
                                 },
                             )
                         }
@@ -690,7 +694,7 @@ fun SubscriptionManageScreen(
                         if (authors.isEmptyDirect()) {
                             "目录还没加载好，作者列表等目录出来再看。"
                         } else {
-                            "目录里共 ${authors.size} 位作者，" +
+                            "目录里共 ${authors.sizeDirect()} 位作者，" +
                                 "按收录数量排。订阅后这位作者有" +
                                 "新 App 收录就提醒你。"
                         },
@@ -726,7 +730,7 @@ fun SubscriptionManageScreen(
                     SwitchRow(
                         IconPerson,
                         author,
-                        "收录了 ${apps.size} 个：" +
+                        "收录了 ${apps.sizeDirect()} 个：" +
                             // Perf (v6.66.0): take +
                             // joinToString copied; build
                             // the first three directly.
@@ -739,7 +743,7 @@ fun SubscriptionManageScreen(
                                     shown++
                                 }
                             } +
-                            if (apps.size > 3) {
+                            if (apps.sizeDirect() > 3) {
                                 " 等"
                             } else {
                                 ""
@@ -763,7 +767,7 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            if (authorQuery.isBlankDirect() && authors.size > 12) {
+            if (authorQuery.isBlankDirect() && authors.sizeDirect() > 12) {
                 item(key = "sub-authors-toggle", contentType = "sub-authors-toggle") {
                     AppTextButton(
                         onClick = {
@@ -784,7 +788,7 @@ fun SubscriptionManageScreen(
                             if (authorsExpanded) {
                                 "收起，只看前十二位"
                             } else {
-                                "展开全部 ${authors.size} 位"
+                                "展开全部 ${authors.sizeDirect()} 位"
                             },
                         )
                     }
@@ -874,7 +878,7 @@ fun SubscriptionManageScreen(
             title = { AppPlainText("清空分类与作者订阅？") },
             text = {
                 AppPlainText(
-                    "共 ${subs.size} 个订阅会被取消，之后有新收录" +
+                    "共 ${subs.sizeDirect()} 个订阅会被取消，之后有新收录" +
                         "不再提醒。单应用更新订阅不受影响。" +
                         "想恢复只能重新一个个订阅。",
                 )
@@ -934,7 +938,7 @@ private fun SubscriptionRow(
                         sub.displayLabel,
                     )
                     AppBodyText(
-                        "现在收录 ${matching.size} 个" +
+                        "现在收录 ${matching.sizeDirect()} 个" +
                             if (sub.createdAtMillis > 0) {
                                 " · " + formatDateTime(
                                     sub.createdAtMillis,
@@ -1013,7 +1017,7 @@ private fun SubscriptionRow(
                         // recomposition; cap-stop collect.
                         val out = ArrayList<CatalogApp>(12)
                         for (app in matching) {
-                            if (out.size >= 12) break
+                            if (out.sizeDirect() >= 12) break
                             out.addDirect(app)
                         }
                         out
@@ -1045,7 +1049,7 @@ private fun SubscriptionRow(
                             }
                         }
                     }
-                    if (matching.size > 12) {
+                    if (matching.sizeDirect() > 12) {
                         AppTextButton(
                             onClick = {
                                 showAllMatching = !showAllMatching
@@ -1056,7 +1060,7 @@ private fun SubscriptionRow(
                                 if (showAllMatching) {
                                     "收起，只看前十二个"
                                 } else {
-                                    "展开全部 ${matching.size} 个"
+                                    "展开全部 ${matching.sizeDirect()} 个"
                                 },
                             )
                             AppIcon(
@@ -1475,7 +1479,7 @@ fun PerformanceScreen(
                             "，共 ${usage.iconCacheCount} 个文件；" +
                             "目录缓存 " +
                             formatSize(usage.catalogCacheBytes) +
-                            "，目录里现在 ${state.apps.size} 个 App。",
+                            "，目录里现在 ${state.apps.sizeDirect()} 个 App。",
                         color = appOnSurfaceVariantColor(),
                     )
                     val coverage = iconCoverage
@@ -1868,7 +1872,7 @@ private fun wrappedLayout(
     widthPx: Int,
     maxLines: Int,
 ): StaticLayout = StaticLayout.Builder
-    .obtain(text, 0, text.length, paint, widthPx.coerceAtLeastDirect(1))
+    .obtain(text, 0, text.lengthDirect(), paint, widthPx.coerceAtLeastDirect(1))
     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
     .setLineSpacing(0f, 1.18f)
     .setMaxLines(maxLines)
@@ -1989,7 +1993,7 @@ private fun renderShareCardBitmap(
     val shownBadges = card.badges.takeDirect(8)
     val shownFacts = card.facts.takeDirect(12)
     var factsHeight = 0f
-    val factLayouts = ArrayList<StaticLayout>(shownFacts.size)
+    val factLayouts = ArrayList<StaticLayout>(shownFacts.sizeDirect())
     for (fact in shownFacts) {
         val layout = wrappedLayout(
             fact.value, factValuePaint, 600, 2,
@@ -2134,7 +2138,7 @@ private fun renderShareCardBitmap(
         }
         y += boxHeight + 36f
     }
-    for (index in shownFacts.indices) {
+    for (index in shownFacts.indicesDirect()) {
         val fact = shownFacts[index]
         val layout = factLayouts[index]
         canvas.drawText(
@@ -2674,7 +2678,7 @@ private fun recentHitsCached(
         for (entry in state.changeHistory) {
             if (entry.timeMillis <= earliestSub) continue
             val eligible =
-                ArrayList<CatalogSubscription>(subs.size)
+                ArrayList<CatalogSubscription>(subs.sizeDirect())
             for (sub in subs) {
                 if (entry.timeMillis > sub.createdAtMillis) {
                     eligible.addDirect(sub)
@@ -2686,12 +2690,12 @@ private fun recentHitsCached(
             )
             for (app in CatalogSubscriptionAlerts
                 .allAlertedApps(alerts)) {
-                if (hits.size >= 20) break
+                if (hits.sizeDirect() >= 20) break
                 if (seen.addDirect(app.id)) {
                     hits.addDirect(app to entry.timeMillis)
                 }
             }
-            if (hits.size >= 20) break
+            if (hits.sizeDirect() >= 20) break
         }
     }
     recentHitsSubsSource = subs
@@ -2726,7 +2730,7 @@ private fun shownAuthorsCached(
     val out = ArrayList<
         Triple<String, List<CatalogApp>, String>>(12)
     for (author in matchedAuthors) {
-        if (out.size >= 12) break
+        if (out.sizeDirect() >= 12) break
         out.addDirect(author)
     }
     shownAuthorsSource = matchedAuthors
@@ -2743,5 +2747,5 @@ private val authorTripleComparator:
     compareByDescending<
         Triple<String, List<CatalogApp>, String>,
         > {
-        it.second.size
+        it.second.sizeDirect()
     }.thenBy { it.third }

@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.sizeDirect
+
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.toFloatDirect
 
@@ -626,9 +628,9 @@ fun ChangelogScreen(
                             )
                             SpacerW8()
                             AppTitleSemiBoldText(
-                                "${active.size} 个 App 有新版" +
-                                    if (updates.size > active.size) {
-                                        "，另有 ${updates.size - active.size} 个被你忽略了"
+                                "${active.sizeDirect()} 个 App 有新版" +
+                                    if (updates.sizeDirect() > active.sizeDirect()) {
+                                        "，另有 ${updates.sizeDirect() - active.sizeDirect()} 个被你忽略了"
                                     } else {
                                         ""
                                     } +
@@ -653,7 +655,7 @@ fun ChangelogScreen(
                                 // fill the set directly.
                                 expanded = runDirect {
                                     val out =
-                                        LinkedHashSet<String>(updates.size * 2)
+                                        LinkedHashSet<String>(updates.sizeDirect() * 2)
                                     for (app in updates) {
                                         out.addDirect(app.id)
                                     }
@@ -770,7 +772,7 @@ fun ChangelogScreen(
                         }
                     }
                 }
-                if (updates.size > 15) {
+                if (updates.sizeDirect() > 15) {
                     item(key = "changelog-expand", contentType = "changelog-expand") {
                         AppTextButton(
                             onClick = {
@@ -783,7 +785,7 @@ fun ChangelogScreen(
                                     "收起，只看前十五个"
                                 } else {
                                     "展开全部 " +
-                                        updates.size + " 个"
+                                        updates.sizeDirect() + " 个"
                                 },
                             )
                         }
@@ -815,7 +817,7 @@ private fun changelogActiveCached(
     ) {
         return cached
     }
-    val list = ArrayList<CatalogApp>(updates.size)
+    val list = ArrayList<CatalogApp>(updates.sizeDirect())
     var bytes = 0L
     for (app in updates) {
         if (app.id !in ignored) {

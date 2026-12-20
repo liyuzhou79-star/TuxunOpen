@@ -6,6 +6,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.indicesDirect
+
 import com.tuxunopen.android.data.SharedUtf8
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.SharedIntentExtraSubject
@@ -231,19 +234,19 @@ fun MonthlyReportScreen(
         // days and sort in place, trim to five. Same days.
         val days = ArrayList(report.byDay)
         var writeIndex = 0
-        for (readIndex in days.indices) {
+        for (readIndex in days.indicesDirect()) {
             val day = days[readIndex]
             if (day.bytes > 0L) {
                 days[writeIndex++] = day
             }
         }
-        if (writeIndex < days.size) {
+        if (writeIndex < days.sizeDirect()) {
             days.clearRangeDirect(
-                writeIndex, days.size,
+                writeIndex, days.sizeDirect(),
             )
         }
         days.sortByLongDescendingDirect { it.bytes }
-        if (days.size > 5) days.clearRangeDirect(5, days.size)
+        if (days.sizeDirect() > 5) days.clearRangeDirect(5, days.sizeDirect())
         monthActiveDaysStore(report, days)
         days
         }
@@ -341,7 +344,7 @@ fun MonthlyReportScreen(
                     // Perf (v6.66.0): reversed()
                     // copied the reports; walk the
                     // list backwards directly.
-                    for (index in reports.size - 1 downTo 0) {
+                    for (index in reports.sizeDirect() - 1 downTo 0) {
                         val item = reports[index]
                         AppColumn(
                             modifier = SharedFillMaxWidth
@@ -689,7 +692,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            if (entries.size > 15) {
+            if (entries.sizeDirect() > 15) {
                 item(key = "month-detail-expand", contentType = "month-detail-expand") {
                     AppTextButton(
                         onClick = {
@@ -702,7 +705,7 @@ fun MonthlyReportScreen(
                                 "收起，只看前十五条"
                             } else {
                                 "展开全部 " +
-                                    entries.size + " 条"
+                                    entries.sizeDirect() + " 条"
                             },
                         )
                     }
@@ -864,7 +867,7 @@ fun WidgetScreen(
                         com.tuxunopen.android
                             .StoreWidgetProvider::class.java,
                     ),
-                ).size
+                ).sizeDirect()
         } catch (_: Exception) {
             0
         }
@@ -921,7 +924,7 @@ fun WidgetScreen(
                                 ) {
                                     for (item in
                                         snapshot.updates) {
-                                        if (out.size >= 3) break
+                                        if (out.sizeDirect() >= 3) break
                                         out.addDirect(
                                             "↑ " + item.name +
                                                 "  " +
@@ -931,7 +934,7 @@ fun WidgetScreen(
                                 } else {
                                     for (item in snapshot
                                         .recommendations) {
-                                        if (out.size >= 3) break
+                                        if (out.sizeDirect() >= 3) break
                                         out.addDirect(
                                             "★ " + item.name +
                                                 "  " +

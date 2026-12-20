@@ -1,5 +1,8 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.indicesDirect
+
 import com.tuxunopen.android.data.SharedBatchItemStatusPending
 import com.tuxunopen.android.data.SharedBatchOperationUpdate
 import com.tuxunopen.android.data.SharedImagePreloadPolicyOff
@@ -242,7 +245,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun toggleCompare(app: CatalogApp) {
         compareIds = when {
             app.id in compareIds -> compareIds - app.id
-            compareIds.size < 2 -> compareIds + app.id
+            compareIds.sizeDirect() < 2 -> compareIds + app.id
             else -> listOfDirect(compareIds[1], app.id)
         }
         V12Prefs.saveCompareIds(context, compareIds)
@@ -401,7 +404,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // Perf (v10.34.0): presized to the
         // subscription list; same eligible list.
         val eligible = ArrayList<CatalogSubscription>(
-            subs.size,
+            subs.sizeDirect(),
         )
         for (sub in subs) {
             if (entry.timeMillis > sub.createdAtMillis &&
@@ -602,7 +605,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (incoming.isEmptyDirect()) return
         val merged = LinkedHashMap<
             String, List<String>>(
-            (favoriteTags.size * 2)
+            (favoriteTags.sizeDirect() * 2)
                 .coerceAtMostDirect(512),
         )
         merged.putAll(favoriteTags)
@@ -795,11 +798,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         lastPolicyNote = if (pending.isEmptyDirect()) {
             "现在没有等着更新的 App。"
         } else {
-            "已把 ${pending.size} 个更新排进下载队列，" +
+            "已把 ${pending.sizeDirect()} 个更新排进下载队列，" +
                 "下完在「更新」页或下载队列里点安装。"
         }
         hapticsDoubleClickDirect()
-        return pending.size
+        return pending.sizeDirect()
     }
 
     /**
@@ -1145,7 +1148,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             } else {
                 IconPreloader.preload(
                     context, urls,
-                    maxCount = urls.size, force = true,
+                    maxCount = urls.sizeDirect(), force = true,
                 )
             }
             withMainDirect {
@@ -1441,7 +1444,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             hapticsDoubleClickDirect()
         }
         refreshFavoriteGroups()
-        return added.size
+        return added.sizeDirect()
     }
 
     /** Re-read favorites + groups after a data-layer import
@@ -1484,7 +1487,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             return cached
         }
         val byId = LinkedHashMap<String, CatalogApp>(
-            current.size * 2,
+            current.sizeDirect() * 2,
         )
         for (app in current) byId[app.id] = app
         appsByIdSource = current
@@ -1514,9 +1517,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             return cached
         }
         val index = HashMap<String, Int>(
-            current.size * 2,
+            current.sizeDirect() * 2,
         )
-        for (i in current.indices) {
+        for (i in current.indicesDirect()) {
             index[current[i].id] = i
         }
         appsIndexSource = current
@@ -1554,7 +1557,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // Later duplicate name still wins, exactly
         // like the per-screen build.
         val byName = LinkedHashMap<String, CatalogApp>(
-            current.size * 2,
+            current.sizeDirect() * 2,
         )
         for (app in current) byName[app.name] = app
         appsByNameSource = current
@@ -1586,7 +1589,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         val byPackage =
             LinkedHashMap<String, CatalogApp>(
-                current.size * 2,
+                current.sizeDirect() * 2,
             )
         for (app in current) {
             byPackage[app.packageName] = app
@@ -1637,7 +1640,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val top = ArrayList<CatalogApp>(5)
         for (app in current) {
             val stars = app.stars ?: continue
-            var pos = top.size
+            var pos = top.sizeDirect()
             while (pos > 0 &&
                 (top[pos - 1].stars ?: 0L) < stars
             ) {
@@ -1645,7 +1648,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             }
             if (pos < 5) {
                 top.addDirect(pos, app)
-                if (top.size > 5) {
+                if (top.sizeDirect() > 5) {
                     top.removeAtDirect(top.lastIndex)
                 }
             }
@@ -1721,7 +1724,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         keyed.sortByDirect { it.first }
         val pairs =
             ArrayList<Pair<CatalogApp, InstalledInfo>>(
-                keyed.size,
+                keyed.sizeDirect(),
             )
         for (entry in keyed) pairs.addDirect(entry.second)
         installedPairsApps = current
@@ -1926,7 +1929,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 ) {
                     continue
                 }
-                var pos = picks.size
+                var pos = picks.sizeDirect()
                 while (pos > 0 &&
                     picks[pos - 1].quality < app.quality
                 ) {
@@ -1934,7 +1937,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 }
                 if (pos < 5) {
                     picks.addDirect(pos, app)
-                    if (picks.size > 5) {
+                    if (picks.sizeDirect() > 5) {
                         picks.removeAtDirect(
                             picks.lastIndex,
                         )
@@ -1980,7 +1983,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         CatalogOrigin.NETWORK -> "网络目录"
                         null -> "无本地目录"
                     }
-                    localCount = loaded?.catalog?.apps?.size ?: -1
+                    localCount = loaded?.catalog?.apps?.sizeDirect() ?: -1
                 }
             }
             // Perf (v6.15.0): publish the cached catalog
@@ -2088,7 +2091,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                                 } else {
                                     ""
                                 }
-                            freshCount = loaded.catalog.apps.size
+                            freshCount = loaded.catalog.apps.sizeDirect()
                         }
                 }
                 // Success stamp (v9.0.0): only a fetch
@@ -2101,8 +2104,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     oldCatalog.generatedAt.isNotBlankDirect() &&
                     oldCatalog.generatedAt ==
                         fresh.catalog.generatedAt &&
-                    oldCatalog.apps.size ==
-                        fresh.catalog.apps.size
+                    oldCatalog.apps.sizeDirect() ==
+                        fresh.catalog.apps.sizeDirect()
                 // Diff banner (v1.1.0): 新增 X / 更新 Y / 下架 Z,
                 // counted against the catalog on screen before
                 // this refresh, version string compared per id.
@@ -2124,7 +2127,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         val oldApps = oldCatalog?.apps
                         val out =
                             LinkedHashMap<String, String>(
-                                (oldApps?.size ?: 0) * 2,
+                                (oldApps?.sizeDirect() ?: 0) * 2,
                             )
                         if (oldApps != null) {
                             for (app in oldApps) {
@@ -2134,7 +2137,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         out
                     }
                     val freshIds = HashSet<String>(
-                        fresh.catalog.apps.size * 2,
+                        fresh.catalog.apps.sizeDirect() * 2,
                     )
                     for (app in fresh.catalog.apps) {
                         freshIds.addDirect(app.id)
@@ -2162,7 +2165,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     ) {
                         NotificationInboxStore.addCatalogChange(
                             context, added, updated, removed,
-                            fresh.catalog.apps.size,
+                            fresh.catalog.apps.sizeDirect(),
                             generatedAt =
                                 fresh.catalog.generatedAt,
                         )
@@ -2308,7 +2311,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val ignored = ignoredUpdates
         val subbed = subscriptions
         val globalNotify = settings.notifyUpdates
-        val updates = ArrayList<Pair<CatalogApp, InstalledInfo>>(apps.size.coerceAtMostDirect(512))
+        val updates = ArrayList<Pair<CatalogApp, InstalledInfo>>(apps.sizeDirect().coerceAtMostDirect(512))
         for (app in apps) {
             if (app.id in ignored) continue
             if (app.id !in subbed && !globalNotify) continue
@@ -2322,9 +2325,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // computes each key once, fills the set and
         // picks the fresh updates. Same notifications.
         val already = UiPrefsStore.notifiedUpdates(context)
-        val keys = LinkedHashSet<String>(updates.size * 2)
+        val keys = LinkedHashSet<String>(updates.sizeDirect() * 2)
         val fresh = ArrayList<Pair<CatalogApp, InstalledInfo>>(
-            updates.size,
+            updates.sizeDirect(),
         )
         for (update in updates) {
             val key = update.first.id + "@" + update.first.version
@@ -2336,7 +2339,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // Perf (v6.65.0): map copied the apps;
             // collect directly. Same apps, same order.
             val freshApps =
-                ArrayList<CatalogApp>(fresh.size)
+                ArrayList<CatalogApp>(fresh.sizeDirect())
             for (pair in fresh) freshApps.addDirect(pair.first)
             UpdateNotifier.notifyUpdates(
                 context, freshApps,

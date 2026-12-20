@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.data.sizeDirect
+
 import com.tuxunopen.android.data.SharedSdkInt
 import com.tuxunopen.android.data.SharedVersionCodeTiramisu
 import com.tuxunopen.android.ui.SharedMyPageChangelog
@@ -211,7 +213,7 @@ class MainActivity : ComponentActivity() {
             )
             val installed = manager.dynamicShortcuts
             var alreadyRight =
-                installed.size == wanted.size
+                installed.sizeDirect() == wanted.sizeDirect()
             if (alreadyRight) {
                 for (info in installed) {
                     var matched = false
@@ -342,7 +344,7 @@ private fun StoreRoot(shortcut: String? = null) {
         com.tuxunopen.android.data.PerfStartupTracker
             .recordFirstFrame(
                 context.applicationContext,
-                appCount = state.apps.size
+                appCount = state.apps.sizeDirect()
                     .takeIfDirect { it > 0 } ?: -1,
             )
     }

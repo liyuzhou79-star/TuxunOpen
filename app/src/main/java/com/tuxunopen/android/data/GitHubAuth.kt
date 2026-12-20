@@ -108,27 +108,27 @@ object GitHubAuth {
         // Fail-safe (v9.4.0): a real sealed token
         // is a few hundred chars; an oversized
         // stored value is damage, not a token.
-        if (stored.length > 8192) {
+        if (stored.lengthDirect() > 8192) {
             clear(context)
             return null
         }
         return try {
             val raw = Base64.decode(stored, Base64.NO_WRAP)
-            if (raw.size <= 12) return null
+            if (raw.sizeDirect() <= 12) return null
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(
                 Cipher.DECRYPT_MODE, secretKey(),
                 GCMParameterSpec(128, raw.copyOfRange(0, 12)),
             )
             val plain = String(
-                cipher.doFinal(raw.copyOfRange(12, raw.size)),
+                cipher.doFinal(raw.copyOfRange(12, raw.sizeDirect())),
                 SharedUtf8,
             )
             // Fail-safe (v10.1.0): match the save-side
             // cap; a blank/oversized decrypted value
             // is damage, clear it as signed out.
             if (plain.isBlankDirect() ||
-                plain.length > 512
+                plain.lengthDirect() > 512
             ) {
                 clear(context)
                 null
@@ -147,7 +147,7 @@ object GitHubAuth {
         // Fail-safe (v9.4.0): never seal a blank
         // or absurd token over a good one.
         val clean = token.trimDirect()
-        if (clean.isBlankDirect() || clean.length > 512) {
+        if (clean.isBlankDirect() || clean.lengthDirect() > 512) {
             return
         }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -187,7 +187,7 @@ object GitHubAuth {
             // host or oversized avatar never reaches
             // the image loader. Real GitHub avatars
             // (avatars.githubusercontent.com) pass.
-            it.length <= 2048 &&
+            it.lengthDirect() <= 2048 &&
                 isSafeHttpsAuthority(it)
         }
 
@@ -312,8 +312,8 @@ object GitHubAuth {
             .trimDirect()
         if (userCode.isBlankDirect() ||
             deviceCode.isBlankDirect() ||
-            userCode.length > 64 ||
-            deviceCode.length > 512
+            userCode.lengthDirect() > 64 ||
+            deviceCode.lengthDirect() > 512
         ) {
             throw HttpError(code)
         }
@@ -323,7 +323,7 @@ object GitHubAuth {
             userCode = userCode,
             deviceCode = deviceCode,
             verificationUri = if (
-                uri.length <= 512 &&
+                uri.lengthDirect() <= 512 &&
                 uri.startsWithDirect(
                     "https://github.com/",
                 )
@@ -383,7 +383,7 @@ object GitHubAuth {
             // Oversized token (v9.4.0) is a broken
             // response; fail plainly instead of
             // storing/using a truncated credential.
-            return if (token.length > 512) {
+            return if (token.lengthDirect() > 512) {
                 PollResult.Failed("登录没成功，再试一次")
             } else {
                 PollResult.Granted(token)
@@ -438,11 +438,11 @@ object GitHubAuth {
     // other endpoint. All 396 GitHub repos in the
     // current catalog pass unchanged.
     private fun isValidOwner(owner: String): Boolean {
-        if (owner.isEmptyDirect() || owner.length > 39) {
+        if (owner.isEmptyDirect() || owner.lengthDirect() > 39) {
             return false
         }
         if (owner[0] == '-' ||
-            owner[owner.length - 1] == '-'
+            owner[owner.lengthDirect() - 1] == '-'
         ) {
             return false
         }
@@ -455,7 +455,7 @@ object GitHubAuth {
     }
 
     private fun isValidRepoName(repo: String): Boolean {
-        if (repo.isEmptyDirect() || repo.length > 100 ||
+        if (repo.isEmptyDirect() || repo.lengthDirect() > 100 ||
             repo == "." || repo == ".."
         ) {
             return false
@@ -471,7 +471,7 @@ object GitHubAuth {
 
     private fun isValidFullName(name: String): Boolean {
         val slash = name.indexOfDirect('/')
-        if (slash <= 0 || slash >= name.length - 1) {
+        if (slash <= 0 || slash >= name.lengthDirect() - 1) {
             return false
         }
         if (name.indexOfDirect('/', slash + 1) >= 0) return false
@@ -560,7 +560,7 @@ object GitHubAuth {
                     seen.addDirect(name)
                 ) {
                     out.addDirect(name)
-                    if (out.size >= 1000) return out
+                    if (out.sizeDirect() >= 1000) return out
                 }
             }
             if (array.lengthDirect() < 100) break

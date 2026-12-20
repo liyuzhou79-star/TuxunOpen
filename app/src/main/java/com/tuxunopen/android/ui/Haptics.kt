@@ -1,5 +1,7 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.sizeDirect
+
 import com.tuxunopen.android.data.SharedSdkInt
 import com.tuxunopen.android.data.SharedVersionCodeS
 import com.tuxunopen.android.data.SharedVibratorManagerService
@@ -100,11 +102,11 @@ object Haptics {
         // repeat index outside the pattern; a
         // bad pattern must stay silent, never
         // crash the tap that asked for it.
-        if (repeat < -1 || repeat >= pattern.size) return
+        if (repeat < -1 || repeat >= pattern.sizeDirect()) return
         for (timing in pattern) {
             if (timing < 0) return
         }
-        val amps = IntArray(pattern.size) { i ->
+        val amps = IntArray(pattern.sizeDirect()) { i ->
             if (i % 2 == 0) amplitude() else 0
         }
         try {
@@ -127,7 +129,7 @@ object Haptics {
             return
         }
         val pattern = longArrayOf(0, 60, 80, 160)
-        val amps = IntArray(pattern.size) { i ->
+        val amps = IntArray(pattern.sizeDirect()) { i ->
             if (i % 2 == 0) amp else 0
         }
         val effect = VibrationEffect.createWaveform(

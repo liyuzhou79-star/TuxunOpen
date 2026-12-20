@@ -1064,7 +1064,7 @@ object FeatureChecklist {
         ),
     )
 
-    val totalCount: Int get() = items.size
+    val totalCount: Int get() = items.sizeDirect()
 
     /** Rows that navigate somewhere when tapped. */
     val navigableCount: Int by lazy {
@@ -1102,7 +1102,7 @@ object FeatureChecklist {
             // Perf (v6.65.0): associateBy lambda pass;
             // fill the index directly.
             val out =
-                LinkedHashMap<String, FeatureChecklistItem>((items.size * 2).coerceAtMostDirect(512))
+                LinkedHashMap<String, FeatureChecklistItem>((items.sizeDirect() * 2).coerceAtMostDirect(512))
             for (item in items) out[item.id] = item
             out
         }
@@ -1192,7 +1192,7 @@ object FeatureChecklist {
 
     /** "共 71 项功能，分 7 组" headline. */
     fun summaryLine(): String =
-        "共 $totalCount 项功能，分 ${FeatureGroup.entries.size} 组，" +
+        "共 $totalCount 项功能，分 ${FeatureGroup.entries.sizeDirect()} 组，" +
     "每项都写了入口在哪、哪个版本起有。"
 
     /**
@@ -1432,9 +1432,9 @@ data class CatalogDuplicateGroup(
 ) {
     val label: String
         get() = if (kind == "packageName") {
-            "包名重复：$key（${apps.size} 个）"
+            "包名重复：$key（${apps.sizeDirect()} 个）"
         } else {
-            "条目 id 重复：$key（${apps.size} 个）"
+            "条目 id 重复：$key（${apps.sizeDirect()} 个）"
         }
 }
 
@@ -1538,7 +1538,7 @@ data class CatalogCoverageReport(
         get() {
             // Perf (v6.50.0): collect in one pass and
             // sort in place (stable); same order.
-            val core = ArrayList<CoverageMetric>(metrics.size)
+            val core = ArrayList<CoverageMetric>(metrics.sizeDirect())
             for (metric in metrics) {
                 if (metric.isCore &&
                     metric.applicableCount > 0
@@ -1576,7 +1576,7 @@ data class CatalogCoverageReport(
         }
         if (duplicateGroups.isNotEmptyDirect()) {
             sb.appendDirect(
-                "另有 ${duplicateGroups.size} 组重复条目要修。",
+                "另有 ${duplicateGroups.sizeDirect()} 组重复条目要修。",
             )
         }
         return sb.toStringDirect()
@@ -1675,7 +1675,7 @@ data class CatalogCoverageReport(
             if (metric.missingApps.isNotEmptyDirect() && gapLimit > 0) {
                 val names = metric.missingApps
                     .takeDirect(gapLimit).joinDirect("、") { it.name }
-                val more = metric.missingApps.size - gapLimit
+                val more = metric.missingApps.sizeDirect() - gapLimit
                 sb.appendLineDirect(
                     "  缺：$names" +
                     if (more > 0) "，等 $more 个" else "",
@@ -1768,7 +1768,7 @@ data class CatalogCoverageReport(
         }
         // Perf (v6.65.0): filter copied the gaps;
         // collect directly. Same metrics, same order.
-        val gaps = ArrayList<CoverageMetric>(metrics.size)
+        val gaps = ArrayList<CoverageMetric>(metrics.sizeDirect())
         for (metric in metrics) {
             if (metric.missingApps.isNotEmptyDirect()) {
                 gaps.addDirect(metric)
@@ -1780,7 +1780,7 @@ data class CatalogCoverageReport(
             for (metric in gaps) {
                 val names = metric.missingApps
                     .takeDirect(gapLimit).joinDirect("、") { it.name }
-                val more = metric.missingApps.size - gapLimit
+                val more = metric.missingApps.sizeDirect() - gapLimit
                 sb.appendLineDirect(
                     "- ${metric.label}缺：$names" +
                     if (more > 0) "，等 $more 个" else "",
@@ -1884,8 +1884,8 @@ object CatalogCoverageReports {
         // GitHub check copied every sourceType through
         // trim + lowercase. One pass splits both; the
         // source check compares in place. Same lists.
-        val inStore = ArrayList<CatalogApp>(apps.size)
-        val github = ArrayList<CatalogApp>(apps.size.coerceAtMostDirect(512))
+        val inStore = ArrayList<CatalogApp>(apps.sizeDirect())
+        val github = ArrayList<CatalogApp>(apps.sizeDirect().coerceAtMostDirect(512))
         for (app in apps) {
             if (!app.isExternal) inStore.addDirect(app)
             if (app.sourceType.trimDirect()
@@ -1909,7 +1909,7 @@ object CatalogCoverageReports {
             // the missing pairs in one pass and sort in
             // place (stable). Same missing list/order.
             val missingPairs =
-                ArrayList<Pair<String, CatalogApp>>(applicable.size)
+                ArrayList<Pair<String, CatalogApp>>(applicable.sizeDirect())
             for (app in applicable) {
                 if (!covered(app)) {
                     missingPairs.addDirect(
@@ -1921,7 +1921,7 @@ object CatalogCoverageReports {
             // Perf (v6.65.0): map copied the missing
             // apps; collect directly. Same list/order.
             val missing = ArrayList<CatalogApp>(
-                missingPairs.size,
+                missingPairs.sizeDirect(),
             )
             for (pair in missingPairs) {
                 missing.addDirect(pair.second)
@@ -1929,8 +1929,8 @@ object CatalogCoverageReports {
             return CoverageMetric(
                 id = id,
                 label = label,
-                coveredCount = applicable.size - missing.size,
-                applicableCount = applicable.size,
+                coveredCount = applicable.sizeDirect() - missing.sizeDirect(),
+                applicableCount = applicable.sizeDirect(),
                 missingApps = missing,
                 note = note,
                 isCore = isCore,
@@ -2044,9 +2044,9 @@ object CatalogCoverageReports {
             // duplicated few. Remember the first app per
             // key; only a second sighting starts a list.
             // Group contents/order and key sort unchanged.
-            val first = HashMap<String, CatalogApp>((apps.size * 2).coerceAtMostDirect(128))
+            val first = HashMap<String, CatalogApp>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
             val dupes =
-                LinkedHashMap<String, MutableList<CatalogApp>>((apps.size * 2).coerceAtMostDirect(128))
+                LinkedHashMap<String, MutableList<CatalogApp>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
             for (app in apps) {
                 val key = keyOf(app).trimDirect()
                 if (key.isEmptyDirect()) continue
@@ -2065,7 +2065,7 @@ object CatalogCoverageReports {
             // Perf (v6.50.0): map + sorted copy; collect
             // once and sort in place (stable).
             val groups = ArrayList<CatalogDuplicateGroup>(
-                dupes.size,
+                dupes.sizeDirect(),
             )
             for ((key, group) in dupes) {
                 groups.addDirect(
@@ -2120,8 +2120,8 @@ object CatalogCoverageReports {
             }
             if (app.featured) featuredCount++
             if (app.stale) staleCount++
-            screenshotTotal += app.screenshots.size
-            historyEntryTotal += app.history.size
+            screenshotTotal += app.screenshots.sizeDirect()
+            historyEntryTotal += app.history.sizeDirect()
             if (app.quality >= 0) {
                 qualityScored++
                 qualitySum += app.quality
@@ -2141,14 +2141,14 @@ object CatalogCoverageReports {
         }
         return CatalogCoverageReport(
             generatedAt = generatedAt,
-            totalCount = apps.size,
+            totalCount = apps.sizeDirect(),
             distribution = catalogDistributionStats(apps),
             metrics = metrics,
-            categoryCount = categories.size,
-            authorCount = authors.size,
-            licenseCount = licenses.size,
-            inStoreCount = inStore.size,
-            externalCount = apps.size - inStore.size,
+            categoryCount = categories.sizeDirect(),
+            authorCount = authors.sizeDirect(),
+            licenseCount = licenses.sizeDirect(),
+            inStoreCount = inStore.sizeDirect(),
+            externalCount = apps.sizeDirect() - inStore.sizeDirect(),
             curatedCount = curatedCount,
             autoCount = autoCount,
             featuredCount = featuredCount,

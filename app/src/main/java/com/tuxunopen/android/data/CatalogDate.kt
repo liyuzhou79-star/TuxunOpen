@@ -55,7 +55,7 @@ fun catalogEpochDay(raw: String?): Long? {
     // Fail-safe (v10.0.0): a real catalog timestamp
     // is 20 chars (field cap 64); anything longer
     // is corrupt and must not become a cache key.
-    if (raw.length > 64) return null
+    if (raw.lengthDirect() > 64) return null
     // Perf (v6.30.0): catalog timestamps carry no padding,
     // so the raw string is almost always the cache key.
     // Hit first; only a miss pays for trim/size/parse.
@@ -69,7 +69,7 @@ fun catalogEpochDay(raw: String?): Long? {
             return hit.takeIfDirect { it != SharedLongMinValue }
         }
     }
-    if (catalogEpochDayCache.size > 4096) {
+    if (catalogEpochDayCache.sizeDirect() > 4096) {
         catalogEpochDayCache.clearDirect()
     }
     val cached = catalogEpochDayCache.getOrPutDirect(key) {
@@ -110,7 +110,7 @@ fun parseCatalogDateMillis(raw: String?): Long? {
     }
     localMidnightCache[epochDay]?.letDirect { return it }
     val built = localMidnightOf(epochDay)
-    if (localMidnightCache.size > 4096) {
+    if (localMidnightCache.sizeDirect() > 4096) {
         localMidnightCache.clearDirect()
     }
     localMidnightCache[epochDay] = built
@@ -248,7 +248,7 @@ fun formatCatalogDay(millis: Long): String {
     }
     val label = year.toStringDirect().padStartDirect(4, '0') +
         "-" + pad2(month) + "-" + pad2(day)
-    if (catalogDayLabelCache.size > 2048) {
+    if (catalogDayLabelCache.sizeDirect() > 2048) {
         catalogDayLabelCache.clearDirect()
     }
     catalogDayLabelCache[epochDay] = label
@@ -274,7 +274,7 @@ fun formatCatalogMonth(millis: Long): String {
     catalogMonthLabelCache[key]?.letDirect { return it }
     val label = year.toStringDirect().padStartDirect(4, '0') +
         "-" + pad2(month)
-    if (catalogMonthLabelCache.size > 512) {
+    if (catalogMonthLabelCache.sizeDirect() > 512) {
         catalogMonthLabelCache.clearDirect()
     }
     catalogMonthLabelCache[key] = label
@@ -313,7 +313,7 @@ private fun parseCatalogEpochDay(raw: String): Long? {
         year = year * 10 + (c - '0')
     }
     val month = num(firstDash + 1, secondDash) ?: return null
-    val day = num(secondDash + 1, head.length) ?: return null
+    val day = num(secondDash + 1, head.lengthDirect()) ?: return null
     if (month !in 1..12) return null
     val leap = year % 4 == 0 &&
         (year % 100 != 0 || year % 400 == 0)
