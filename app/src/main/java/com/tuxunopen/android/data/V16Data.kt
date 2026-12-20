@@ -1551,7 +1551,7 @@ object DownloadTrafficStore {
         }
     }
 
-    private fun entryToJson(entry: DownloadTrafficEntry): JSONObject =
+    private inline fun entryToJson(entry: DownloadTrafficEntry): JSONObject =
         jsonObjectEntry()
             .putEntry("appId", entry.appId)
             .putEntry("appName", entry.appName)

@@ -1579,7 +1579,7 @@ private fun vizSliceAppsCached(
     return list
 }
 
-private fun vizStatsCached(
+private inline fun vizStatsCached(
     apps: List<CatalogApp>,
 ): CatalogDistributionStats {
     val cached = vizStats

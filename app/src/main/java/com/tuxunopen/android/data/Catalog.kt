@@ -2720,6 +2720,66 @@ object CatalogParser {
         // No marker, no expansion: online and
         // older shapes read exactly as before.
         val slim16 = root.optInt("slim16", 0) == 1
+        // Slim (v10.126.0): seventeenth slim, bundled
+        // fallback only (top-level slim17
+        // marker). Frequent text phrases are
+        // short feminine-ordinal tokens; they
+        // expand first, then the earlier
+        // slim tokens, back to the exact text
+        // before every cap/host check below.
+        // No marker, no expansion: online and
+        // older shapes read exactly as before.
+        val slim17 = root.optInt("slim17", 0) == 1
+        fun expandSlim17Text(value: String): String =
+            value
+                .replace("ªM", "notes")
+                .replace("ªL", "issue")
+                .replace("ªK", "built")
+                .replace("ªJ", "while")
+                .replace("ªI", "their")
+                .replace("ªH", "where")
+                .replace("ªG", "shows")
+                .replace("ªF", "macOS")
+                .replace("ªE", "engine")
+                .replace("ªD", "dialog")
+                .replace("ªC", "export")
+                .replace("ªB", "import")
+                .replace("ªA", "status")
+                .replace("ªz", "access")
+                .replace("ªy", "simple")
+                .replace("ªx", "layout")
+                .replace("ªw", "center")
+                .replace("ªv", "stable")
+                .replace("ªu", "reader")
+                .replace("ªt", "Search")
+                .replace("ªs", "search")
+                .replace("ªr", "project")
+                .replace("ªq", "Connect")
+                .replace("ªp", "connect")
+                .replace("ªo", "sharing")
+                .replace("ªn", "working")
+                .replace("ªm", "selected")
+                .replace("ªl", "personal")
+                .replace("ªk", "internet")
+                .replace("ªj", "provider")
+                .replace("ªi", "improved")
+                .replace("ªh", "Markdown")
+                .replace("ªg", "following")
+                .replace("ªf", "Nextcloud")
+                .replace("ªe", "switching")
+                .replace("ªd", "shortcuts")
+                .replace("ªc", "community")
+                .replace("ªb", "onboarding")
+                .replace("ªa", "redesigned")
+                .replace("ª9", "repository")
+                .replace("ª8", "recognition")
+                .replace("ª7", "self-hosted")
+                .replace("ª6", "information")
+                .replace("ª5", "experimental")
+                .replace("ª4", "configuration")
+                .replace("ª3", "accessibility")
+                .replace("ª2", "implementation")
+                .replace("ª1", "Universal-Patch-Manager")
         fun expandSlim16Text(value: String): String =
             value
                 .replace("¢M", "which")
@@ -2973,6 +3033,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim17) out = expandSlim17Text(out)
             if (slim16) out = expandSlim16Text(out)
             if (slim15) out = expandSlim15Text(out)
             if (slim14) out = expandSlim14Text(out)
@@ -2990,7 +3051,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -7649,7 +7710,7 @@ object CatalogSnapshotStore {
             ?.takeIfEntry { it.lengthEntry() <= 64 }
             ?.ifBlankOrNullDirect()
 
-    private fun entryToJson(entry: CatalogChangeEntry): JSONObject =
+    private inline fun entryToJson(entry: CatalogChangeEntry): JSONObject =
         jsonObjectEntry()
             .putEntry("timeMillis", entry.timeMillis)
             .putEntry("addedIds", jsonArrayEntry(entry.addedIds))

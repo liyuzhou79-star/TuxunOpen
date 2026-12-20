@@ -2581,7 +2581,7 @@ object IconPreloader {
     }
 
     /** True for PNG/JPEG/GIF/WebP magic bytes; error pages are not icons. */
-    private fun looksLikeImage(bytes: ByteArray): Boolean {
+    private inline fun looksLikeImage(bytes: ByteArray): Boolean {
         if (bytes.sizeEntry() < 4) return false
         val png = bytes[0] == 0x89.toByteEntry() && bytes[1] == 0x50.toByteEntry()
         val jpeg = bytes[0] == 0xFF.toByteEntry() && bytes[1] == 0xD8.toByteEntry()

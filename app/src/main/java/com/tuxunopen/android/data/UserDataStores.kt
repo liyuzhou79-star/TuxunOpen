@@ -2405,7 +2405,7 @@ object NotificationInboxStore {
     private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
-    private fun entryToJson(entry: InboxEntry): JSONObject =
+    private inline fun entryToJson(entry: InboxEntry): JSONObject =
         jsonObjectEntry()
             .putEntry("id", entry.id)
             .putEntry("kind", entry.kind.id)

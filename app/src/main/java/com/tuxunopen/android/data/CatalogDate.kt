@@ -215,7 +215,7 @@ private inline fun localEpochDay(millis: Long): Long {
 // with 36525 a non-leap century year's
 // Mar 1 labelled as Feb 29 (2100-03-01 ->
 // "2100-02-29"). Real dates unchanged.
-private fun civilPacked(epochDay: Long): Long {
+private inline fun civilPacked(epochDay: Long): Long {
     val z = epochDay + 719_468L
     val era = Math.floorDiv(z, 146_097L)
     val doe = z - era * 146_097L
