@@ -207,7 +207,7 @@ fun GitHubScreen(
                 message = GitHubAuth.plainFailure(
                     "没拿到验证码", e,
                 )
-                return@launch
+                return@launchDirect
             }
             device = code
             var interval = code.intervalSeconds
@@ -245,13 +245,13 @@ fun GitHubScreen(
                         if (!stored) {
                             message = "GitHub 已授权，但登录" +
                                 "令牌没存下，重新登录一次"
-                            return@launch
+                            return@launchDirect
                         }
                         signedIn = true
                         message = "登录成功"
                         refreshUser()
                         loadStarred()
-                        return@launch
+                        return@launchDirect
                     }
                     GitHubAuth.PollResult.Pending ->
                         message = null
@@ -268,17 +268,17 @@ fun GitHubScreen(
                     GitHubAuth.PollResult.Expired -> {
                         stopPolling()
                         message = "验证码过期了，重新获取一个"
-                        return@launch
+                        return@launchDirect
                     }
                     GitHubAuth.PollResult.Denied -> {
                         stopPolling()
                         message = "你在 GitHub 上拒绝了登录"
-                        return@launch
+                        return@launchDirect
                     }
                     is GitHubAuth.PollResult.Failed -> {
                         stopPolling()
                         message = result.message
-                        return@launch
+                        return@launchDirect
                     }
                 }
             }

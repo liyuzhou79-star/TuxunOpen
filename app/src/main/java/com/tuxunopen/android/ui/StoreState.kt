@@ -2616,7 +2616,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 if (!currentCoroutineContext().isActive ||
                     downloadTokens[app.id] != token
                 ) {
-                    return@launch
+                    return@launchIoDirect
                 }
                 // Perf (v10.2.0): progress arrives per
                 // 64KB chunk; at fast speeds that was
