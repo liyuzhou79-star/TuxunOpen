@@ -109,7 +109,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
             Text(
                 label,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
+                modifier = SharedWeight1,
             )
             Spacer(SharedWidth12)
             Text(
@@ -680,7 +680,7 @@ fun MonthlyReportScreen(
                             verticalAlignment =
                                 Alignment.CenterVertically,
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = SharedWeight1) {
                                 Text(
                                     app?.name ?: pkg.appId
                                         ?: pkg.file.name,
@@ -750,7 +750,7 @@ fun MonthlyReportScreen(
                             verticalAlignment =
                                 Alignment.CenterVertically,
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = SharedWeight1) {
                                 Text(
                                     entry.appName.ifBlankDirect { entry.appId },
                                     style = MaterialTheme.typography
@@ -854,7 +854,7 @@ fun MonthlyReportScreen(
                                 )
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f),
+                            modifier = SharedWeight1,
                         ) {
                             Icon(
                                 Icons.Filled.Share,
@@ -877,7 +877,7 @@ fun MonthlyReportScreen(
                                 }
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f),
+                            modifier = SharedWeight1,
                         ) {
                             Icon(
                                 Icons.Filled.ContentCopy,
@@ -902,7 +902,7 @@ fun MonthlyReportScreen(
                                 )
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f),
+                            modifier = SharedWeight1,
                         ) {
                             Icon(
                                 Icons.Filled.Save,
@@ -922,7 +922,7 @@ fun MonthlyReportScreen(
                                 )
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f),
+                            modifier = SharedWeight1,
                         ) {
                             Icon(
                                 Icons.Filled.Save,
@@ -1178,7 +1178,7 @@ fun WidgetScreen(
                         },
                         enabled = !refreshing,
                         shapes = appButtonShapes(),
-                        modifier = Modifier.weight(1f),
+                        modifier = SharedWeight1,
                     ) {
                         Icon(
                             Icons.Filled.Refresh,
@@ -1227,7 +1227,7 @@ fun WidgetScreen(
                         },
                         enabled = pinSupported,
                         shapes = appButtonShapes(),
-                        modifier = Modifier.weight(1f),
+                        modifier = SharedWeight1,
                     ) {
                         Icon(
                             Icons.Filled.Widgets,
@@ -1282,7 +1282,7 @@ fun WidgetScreen(
                             )
                             Spacer(SharedWidth12)
                             Column(
-                                modifier = Modifier.weight(1f),
+                                modifier = SharedWeight1,
                             ) {
                                 Text(
                                     item.name,
@@ -1342,7 +1342,7 @@ fun WidgetScreen(
                                 Alignment.CenterVertically,
                         ) {
                             Column(
-                                modifier = Modifier.weight(1f),
+                                modifier = SharedWeight1,
                             ) {
                                 Text(
                                     item.name,

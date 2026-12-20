@@ -20,6 +20,8 @@ import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -43,6 +45,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,6 +53,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -103,6 +107,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.USER_AGENT
 import com.tuxunopen.android.data.DownloadState
@@ -138,6 +143,7 @@ import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.isSafeHttpsAuthority
 import com.tuxunopen.android.data.endsWithDirect
 import com.tuxunopen.android.data.alsoDirect
+import com.tuxunopen.android.data.emptySetDirect
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -693,6 +699,62 @@ internal val RowContentPadding2 = PaddingValues(
 )
 internal val ZeroContentPadding = PaddingValues(0.dp)
 internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
+
+// Perf (v10.54.0): the weight(1f) scope member built a
+// fresh LayoutWeightElement on every recomposition
+// at 110+ Row/Column sites. The element is
+// immutable and stateless (weight + fill only;
+// parent data is written per node), and RowScope
+// is a public interface with default member
+// implementations, so one shared element captured
+// through a scope object serves every Row and
+// Column site. Weight and fill are unchanged.
+private object SharedWeightScope : RowScope
+
+internal val SharedWeight1: Modifier =
+    with(SharedWeightScope) { Modifier.weight(1f) }
+
+// Perf (v10.54.0): bare lazy-item animation
+// evaluated three default spring specs on every
+// recomposition of every item. Shared specs with
+// the exact default parameters (fade stiffness
+// MediumLow; placement same stiffness plus the
+// IntOffset visibility threshold); fade-in and
+// fade-out defaults are identical, so one Float
+// spec serves both. Curves unchanged.
+internal val SharedItemFadeSpec:
+    FiniteAnimationSpec<Float> =
+    spring(stiffness = Spring.StiffnessMediumLow)
+internal val SharedItemPlacementSpec:
+    FiniteAnimationSpec<IntOffset> = spring(
+        stiffness = Spring.StiffnessMediumLow,
+        visibilityThreshold =
+            IntOffset.VisibilityThreshold,
+    )
+
+// Perf (v10.54.0): remaining constant Modifier
+// chains (widthIn ranges and frequent two-step
+// chains on already-shared bases) were rebuilt on
+// every recomposition. One shared instance per
+// constant; every size value is unchanged.
+internal val SharedWidthIn64To96: Modifier = Modifier.widthIn(min = 64.dp, max = 96.dp)
+internal val SharedWidthIn220To280: Modifier = Modifier.widthIn(min = 220.dp, max = 280.dp)
+internal val SharedWidthIn104To160: Modifier = Modifier.widthIn(min = 104.dp, max = 160.dp)
+internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.height(8.dp)
+internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.padding(vertical = 5.dp)
+internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.padding(14.dp)
+internal val SharedSize56CircleClip: Modifier = SharedSize56.clip(CircleShape)
+
+// Perf (v10.54.0): shared remember-state factory
+// for the empty string-set form. It remembers in
+// the caller's own slot exactly like the inline
+// form, so every site keeps its own independent
+// state with the same initial value.
+@Composable
+internal fun rememberEmptyStringSetState() =
+    remember {
+        mutableStateOf<Set<String>>(emptySetDirect())
+    }
 
 // Perf (v10.52.0): constant Modifier chains
 // (fill/height/width/size/padding) were rebuilt
@@ -2035,7 +2097,7 @@ fun AppRow(
         ) {
             AppIcon(app, size = 56)
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 // Name owns its line; badges wrap below in a
                 // FlowRow (v2.3.0 family audit). Badges sharing
                 // the name Row squeezed long names and clipped
@@ -2120,7 +2182,7 @@ fun AppRow(
                             text = download.reason,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.weight(1f),
+                            modifier = SharedWeight1,
                         )
                     }
                 }

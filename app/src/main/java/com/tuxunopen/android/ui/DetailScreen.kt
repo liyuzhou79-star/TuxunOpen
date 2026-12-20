@@ -367,7 +367,7 @@ fun DetailScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AppIcon(app, size = 96)
                         Spacer(Modifier.width(18.dp))
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = SharedWeight1) {
                             Text(
                                 app.name,
                                 style = MaterialTheme.typography.headlineMedium,
@@ -399,7 +399,7 @@ fun DetailScreen(
                             onInstall = { state.install(app) },
                             onOpen = { state.open(app) },
                             onCancel = { state.cancelDownload(app) },
-                            modifier = Modifier.weight(1f),
+                            modifier = SharedWeight1,
                         )
                         Spacer(SharedWidth4)
                         val shareContext =
@@ -1342,7 +1342,7 @@ private fun ScreenshotGallery(
                     maxLines = 2,
                     overflow = androidx.compose.ui.text.style
                         .TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 )
                 IconButton(onClick = onDismiss) {
                     Icon(
@@ -1483,10 +1483,10 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         }
     }
     Row(
-        modifier = SharedFillMaxWidth.padding(vertical = 5.dp),
+        modifier = SharedFillMaxWidthPaddingV5,
         verticalAlignment = Alignment.Top,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = SharedWeight1) {
             Text(
                 text = group.title + "（" + group.items.size + " 项）",
                 style = MaterialTheme.typography.titleSmall,
@@ -1551,7 +1551,7 @@ private fun InfoRow(label: String, value: String) {
     // Stacked (v2.4.0): the fixed 110dp label column squeezed
     // long values into a narrow strip at large font sizes.
     Column(
-        modifier = SharedFillMaxWidth.padding(vertical = 5.dp),
+        modifier = SharedFillMaxWidthPaddingV5,
     ) {
         Text(
             label,
@@ -1583,7 +1583,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 label,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
+                modifier = SharedWeight1,
             )
             IconButton(onClick = { show = true }) {
                 Icon(

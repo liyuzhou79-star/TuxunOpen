@@ -140,7 +140,6 @@ import com.tuxunopen.android.data.orEmptyDirect
 import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.emptySetDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
 
@@ -263,7 +262,7 @@ private fun V20Hero(
                 )
             }
             Spacer(SharedWidth14)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     title,
                     style = MaterialTheme.typography.titleLarge,
@@ -359,7 +358,7 @@ private fun V20Bar(
             Text(
                 label,
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
+                modifier = SharedWeight1,
             )
             Spacer(SharedWidth10)
             Text(
@@ -388,14 +387,14 @@ private fun V20Bar(
 @Composable
 private fun V20FactRow(label: String, value: String) {
     Row(
-        modifier = SharedFillMaxWidth.padding(vertical = 5.dp),
+        modifier = SharedFillMaxWidthPaddingV5,
         verticalAlignment = Alignment.Top,
     ) {
         Text(
             label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
+            modifier = SharedWeight1,
         )
         Spacer(SharedWidth12)
         Text(
@@ -2581,6 +2580,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "记住状态和剩余尺寸边距这版动了什么？",
     "全 App 124 处记住状态的固定写法（初始关、初始空对象、初始 0、初始空串，含可保存和按 App 记的）改走共用工厂，每处仍是各自独立的状态、初始值和保存行为不变。另有剩余 56 处重复的尺寸边距链各只建一份共享值，全部调用点改用共享值。开关、输入和页面间距样子不变，滚动更省力。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "行列权重和列表动画这版动了什么？",
+    "全 App 117 处行和列里的权重原先每次刷新都现建一个权重元素，这一版只建一份共享值，行和列共用，权重数值和布局比例不变。35 处列表项的出现、消失和换位动画原先每次刷新都现建三份默认弹簧规格，现在按官方默认参数共享规格，动画曲线和时长不变。剩余 16 处写死尺寸链也改用共享值，页面样子不变，滚动更省力。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2595,7 +2599,7 @@ fun HelpCenterScreen(
 ) {
     var query by rememberSaveableEmptyStringState()
     var group by rememberSaveableNullState<String>()
-    var expanded by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
+    var expanded by rememberEmptyStringSetState()
     // Slim (v4.5.0): all FAQ titles listed by default made
     // this page very long; browsing shows 3 per group until
     // expanded, searching/filtering always shows every match.
@@ -2869,7 +2873,7 @@ fun HelpCenterScreen(
                                     style = MaterialTheme.typography
                                     .titleMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.weight(1f),
+                                    modifier = SharedWeight1,
                                 )
                                 Icon(
                                     if (open) {
@@ -3202,7 +3206,7 @@ fun CatalogCoverageScreen(
                                     onClick = { state.refresh() },
                                     enabled = !state.refreshing,
                                     shapes = appButtonShapes(),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = SharedWeight1,
                                 ) {
                                     if (state.refreshing) {
                                         LoadingIndicator(
@@ -3227,7 +3231,7 @@ fun CatalogCoverageScreen(
                                         )
                                     },
                                     shapes = appButtonShapes(),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = SharedWeight1,
                                 ) {
                                     Icon(
                                         Icons.Filled.Share,
@@ -3620,7 +3624,7 @@ fun CatalogCoverageScreen(
                             ) {
                                 AppIcon(app, size = 44)
                                 Spacer(SharedWidth12)
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = SharedWeight1) {
                                     Text(
                                         app.name,
                                         style = MaterialTheme.typography
@@ -4098,7 +4102,7 @@ fun FeatureListScreen(
                                 )
                             }
                             Spacer(SharedWidth12)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = SharedWeight1) {
                                 Text(
                                     item.title,
                                     style = MaterialTheme.typography

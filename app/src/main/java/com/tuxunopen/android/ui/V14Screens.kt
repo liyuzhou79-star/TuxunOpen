@@ -156,7 +156,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(SharedWidth16)
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = SharedWeight1) {
                     Text(
                         "我的评分和笔记",
                         style = MaterialTheme.typography.titleMedium,
@@ -442,7 +442,7 @@ fun RatingsScreen(
                 Card(
                     onClick = { app?.letDirect(onApp) },
                     enabled = app != null,
-                    modifier = SharedFillMaxWidth.animateItem(),
+                    modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                     shape = MaterialTheme.shapes.large,
                     colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
@@ -455,7 +455,7 @@ fun RatingsScreen(
                             AppIcon(app, size = 48)
                             Spacer(SharedWidth14)
                         }
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = SharedWeight1) {
                             Text(
                                 app?.name
                                     ?: (entry.appId + "（已不在目录里）"),
@@ -606,7 +606,7 @@ fun DownloadPlanCard(state: StoreState) {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     "下载计划",
                     style = MaterialTheme.typography.titleMedium,
@@ -647,7 +647,7 @@ fun DownloadPlanCard(state: StoreState) {
                     else -> "现在没网。"
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
+                modifier = SharedWeight1,
             )
             TextButton(
                 onClick = {
@@ -686,7 +686,7 @@ fun DownloadPlanCard(state: StoreState) {
         }
         Spacer(SharedHeight10)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     "只在每天某个时段下载大包",
                     style = MaterialTheme.typography.titleSmall,
@@ -811,7 +811,7 @@ private fun ChangeAppRow(
         ) {
             AppIcon(app, size = 44)
             Spacer(SharedWidth12)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     app.name,
                     style = MaterialTheme.typography.titleMedium,
@@ -1101,7 +1101,7 @@ fun CatalogChangesScreen(
                     modifier = SharedFillMaxWidth,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(modifier = Modifier.weight(1f)) {
+                    Box(modifier = SharedWeight1) {
                         SectionTitle(
                             "变更历史（记了 ${state.changeHistory.size} 次）",
                         )
@@ -1146,7 +1146,7 @@ fun CatalogChangesScreen(
                     "-" + record.removedIds.joinDirect(",")
                 val expanded = expandedHistory == recordKey
                 Card(
-                    modifier = SharedFillMaxWidth.animateItem(),
+                    modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                     shape = MaterialTheme.shapes.large,
                     colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
@@ -1178,7 +1178,7 @@ fun CatalogChangesScreen(
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                             Spacer(SharedWidth12)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = SharedWeight1) {
                                 Text(
                                     record.summary(),
                                     style = MaterialTheme.typography
@@ -1497,7 +1497,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                 val index = layout.indexOfDirect(setting)
                 val hidden = !setting.visible
                 Card(
-                    modifier = SharedFillMaxWidth.animateItem(),
+                    modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(
                         containerColor = if (hidden) {
@@ -1519,7 +1519,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme.primary,
                             modifier = SharedWidth28,
                         )
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = SharedWeight1) {
                             Text(
                                 section.label +
                                     if (hidden) "（已隐藏）" else "",
@@ -1602,7 +1602,7 @@ fun AccessibilityFontCard(state: StoreState) {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     "字体大小",
                     style = MaterialTheme.typography.titleMedium,
@@ -1693,7 +1693,7 @@ fun DownloadRetryCard(state: StoreState) {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     "下载失败自动重试",
                     style = MaterialTheme.typography.titleMedium,

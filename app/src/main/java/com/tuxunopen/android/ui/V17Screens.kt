@@ -165,7 +165,7 @@ private fun CompactAppRow(
     ) {
         AppIcon(app, size = 36)
         Spacer(SharedWidth12)
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = SharedWeight1) {
             Text(
                 app.name,
                 style = MaterialTheme.typography.titleSmall,
@@ -257,7 +257,7 @@ fun FavoritesShareScreen(
     var preview by remember {
         mutableStateOf<FavoriteImportPreview?>(null)
     }
-    var selectedIds by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
+    var selectedIds by rememberEmptyStringSetState()
     var error by rememberNullState<String>()
     var note by rememberNullState<String>()
     var confirmReplace by rememberFalseState()
@@ -529,7 +529,7 @@ fun FavoritesShareScreen(
                                     "${group.name}（${group.appIds.size} 个）",
                                     style = MaterialTheme.typography
                                         .bodyMedium,
-                                    modifier = Modifier.weight(1f),
+                                    modifier = SharedWeight1,
                                 )
                                 TextButton(
                                     onClick = {
@@ -757,7 +757,7 @@ fun FavoritesShareScreen(
                                 "将新增的（勾选才导入）",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(1f),
+                                modifier = SharedWeight1,
                             )
                             TextButton(
                                 onClick = {
@@ -819,7 +819,7 @@ fun FavoritesShareScreen(
                                             "导入" + item.displayName
                                     },
                                 )
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = SharedWeight1) {
                                     if (app != null) {
                                         CompactAppRow(
                                             app,
@@ -892,7 +892,7 @@ fun FavoritesShareScreen(
                                     modifier = SharedFillMaxWidth
                                         .padding(vertical = 4.dp),
                                 ) {
-                                    Column(modifier = Modifier.weight(1f)) {
+                                    Column(modifier = SharedWeight1) {
                                         Text(
                                             item.displayName,
                                             style = MaterialTheme
@@ -1165,7 +1165,7 @@ fun UpdatePolicyScreen(
                             decision.summary,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f),
+                            modifier = SharedWeight1,
                         )
                     }
                     Spacer(SharedHeight8)
@@ -1191,7 +1191,7 @@ fun UpdatePolicyScreen(
                                     modifier = SharedSize20,
                                 )
                                 Spacer(SharedWidth8)
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = SharedWeight1) {
                                     Text(
                                         reason.label,
                                         style = MaterialTheme
@@ -1593,7 +1593,7 @@ private fun VizSliceCard(
                     slice.label,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1631,7 +1631,7 @@ private fun VizSliceCard(
                         slice.count.toFloat() / maxCount.toFloat()
                     }
                 },
-                modifier = SharedFillMaxWidth.height(8.dp)
+                modifier = SharedFillMaxWidthHeight8
                     .clip(MaterialTheme.shapes.extraSmall),
             )
             Spacer(SharedHeight6)

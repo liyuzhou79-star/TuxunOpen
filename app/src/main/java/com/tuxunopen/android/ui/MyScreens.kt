@@ -897,7 +897,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
             )
         }
         Spacer(SharedWidth16)
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = SharedWeight1) {
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
@@ -1050,7 +1050,7 @@ private fun OfflineScreen(
                     val isActive = pkg.app?.id in activeIds
                     Card(
                         modifier = SharedFillMaxWidth
-                            .animateItem(),
+                            .animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                         shape = MaterialTheme.shapes.large,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
@@ -1071,7 +1071,7 @@ private fun OfflineScreen(
                                     )
                                 }
                                 Spacer(SharedWidth14)
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = SharedWeight1) {
                                     Text(
                                         text = pkg.app?.name
                                             ?: pkg.file.name,
@@ -1339,7 +1339,7 @@ private fun NewlyScreen(
                 ) { _, entry ->
                     val app = appById[entry.appId]
                     if (app != null) {
-                        Column(modifier = Modifier.animateItem()) {
+                        Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
                             AppRow(
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -1721,7 +1721,7 @@ private fun DownloadQueueScreen(
                 items(shownEntries, key = { it.first.listKey }, contentType = { "app" }) { (app, download) ->
                     Card(
                         onClick = { onApp(app) },
-                        modifier = Modifier.animateItem().fillMaxWidth(),
+                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
                         shape = MaterialTheme.shapes
                             .extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
@@ -1733,7 +1733,7 @@ private fun DownloadQueueScreen(
                             ) {
                                 AppIcon(app, size = 56)
                                 Spacer(SharedWidth12)
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = SharedWeight1) {
                                     Text(
                                         app.name,
                                         style = MaterialTheme
@@ -1998,7 +1998,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     val recordApp = appById[record.appId]
                     Card(
                         onClick = { recordApp?.letDirect(onApp) },
-                        modifier = Modifier.animateItem().fillMaxWidth(),
+                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
@@ -2008,7 +2008,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                     "${record.appName} ${record.version}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.weight(1f),
+                                    modifier = SharedWeight1,
                                 )
                                 IconButton(onClick = {
                                     if (DownloadRecords.delete(context, record)) {
@@ -2096,7 +2096,7 @@ private fun InstalledScreen(
     // uninstalls one app per system confirmation, so the batch
     // is a queue: each system screen returning launches the next.
     var selecting by rememberFalseState()
-    var selectedIds by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
+    var selectedIds by rememberEmptyStringSetState()
     var showBatchConfirm by rememberFalseState()
     // Slim (v5.7.0): the size-ranked installed list was
     // shown in full; default to first 15. Select-all and
@@ -2374,7 +2374,7 @@ private fun InstalledScreen(
                                 onApp(app)
                             }
                         },
-                        modifier = Modifier.animateItem().fillMaxWidth(),
+                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(
                             containerColor = if (selecting &&
@@ -2418,7 +2418,7 @@ private fun InstalledScreen(
                                 )
                                 AppIcon(app, size = 48)
                                 Spacer(SharedWidth12)
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = SharedWeight1) {
                                     Text(
                                         app.name,
                                         style = MaterialTheme.typography
@@ -2684,7 +2684,7 @@ fun SwitchRow(
             )
         }
         Spacer(SharedWidth16)
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = SharedWeight1) {
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
@@ -2762,7 +2762,7 @@ private fun SettingsScreen(
                             tint = MaterialTheme.colorScheme.primary,
                         )
                         Spacer(SharedWidth16)
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = SharedWeight1) {
                             Text(
                                 "同时下载几个",
                                 style = MaterialTheme.typography.titleMedium,
@@ -2810,7 +2810,7 @@ private fun SettingsScreen(
                             tint = MaterialTheme.colorScheme.primary,
                         )
                         Spacer(SharedWidth16)
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = SharedWeight1) {
                             Text(
                                 "下载限速",
                                 style = MaterialTheme.typography
@@ -2901,7 +2901,7 @@ private fun SettingsScreen(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(SharedWidth16)
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = SharedWeight1) {
                         Text(
                             "单应用更新订阅",
                             style = MaterialTheme.typography.titleMedium,
@@ -2992,7 +2992,7 @@ private fun SettingsScreen(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(SharedWidth16)
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = SharedWeight1) {
                         Text(
                             "系统通知权限",
                             style = MaterialTheme.typography.titleMedium,
@@ -3555,6 +3555,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.54.0 · 3096" to "行列权重元素只建一份共享，列表项动画弹簧规格共享，剩余尺寸链共享。",
                         "v10.53.0 · 3077" to "常用记住状态改共用工厂，剩余重复尺寸边距 Modifier 只建一份共享。",
                         "v10.52.0 · 3077" to "常用尺寸与边距 Modifier 只建一份共享，九百余处调用点复用。",
                         "v10.51.0 · 3054" to "按钮形状与卡片颜色按主题记一份，间距排布全共享。",
@@ -5036,7 +5037,7 @@ exit = SharedFadeExit,
                         else -> "${notInstalled.size} 个收藏还没装"
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 )
                 Button(
                     onClick = { notInstalled.forEachDirect { state.download(it) } },
@@ -5589,7 +5590,7 @@ exit = SharedFadeExit,
                 verticalArrangement = PageSpacedBy10,
             ) {
                 items(shownFavorites, key = { it.listKey }, contentType = { "app" }) { app ->
-                    Column(modifier = Modifier.animateItem()) {
+                    Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
                         AppRow(
                             app = app,
                             favorite = app.id in state.favorites,
@@ -6946,7 +6947,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
             Text(
                 label,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
+                modifier = SharedWeight1,
             )
             Spacer(SharedWidth10)
             Text(
@@ -6958,7 +6959,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
         Spacer(SharedHeight4)
         androidx.compose.material3.LinearProgressIndicator(
             progress = { animatedFraction },
-            modifier = SharedFillMaxWidth.height(8.dp)
+            modifier = SharedFillMaxWidthHeight8
                 .clip(MaterialTheme.shapes.extraSmall),
         )
     }
@@ -7291,7 +7292,7 @@ private fun HealthGapSection(
                 ) {
                     AppIcon(app, size = 40)
                     Spacer(SharedWidth12)
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = SharedWeight1) {
                         Text(
                             app.name,
                             style = MaterialTheme.typography.titleSmall,

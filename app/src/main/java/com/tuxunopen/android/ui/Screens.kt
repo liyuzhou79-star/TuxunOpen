@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -522,7 +521,7 @@ fun CatalogFreshness(state: StoreState) {
                 )
             }
             Spacer(SharedWidth12)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     text = "共 ${cs.catalog.apps.size} 个开源 App",
                     style = MaterialTheme.typography.titleMedium,
@@ -574,7 +573,7 @@ exit = SharedFadeExit,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 )
                 IconButton(onClick = { state.dismissRefreshNote() }) {
                     Icon(
@@ -1389,7 +1388,7 @@ fun HomeScreen(
                                     )
                                     Spacer(SharedWidth12)
                                     Column(
-                                        modifier = Modifier.weight(1f),
+                                        modifier = SharedWeight1,
                                     ) {
                                         Text(
                                             "离线模式开着",
@@ -1552,7 +1551,7 @@ fun HomeScreen(
                                     shape = MaterialTheme.shapes
                                         .extraLarge,
                                     colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
-                                    modifier = Modifier.widthIn(min = 104.dp, max = 160.dp),
+                                    modifier = SharedWidthIn104To160,
                                 ) {
                                     Column(
                                         modifier = Modifier
@@ -1609,7 +1608,7 @@ fun HomeScreen(
                                 },
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
-                                modifier = Modifier.widthIn(min = 104.dp, max = 160.dp),
+                                modifier = SharedWidthIn104To160,
                             ) {
                                 Column(
                                     modifier = Modifier.padding(14.dp),
@@ -1706,7 +1705,7 @@ fun HomeScreen(
                                                                 .surfaceContainerLow,
                                                     ),
                                                 modifier =
-                                                    Modifier.weight(1f),
+                                                    SharedWeight1,
                                             ) {
                                                 Column(
                                                     modifier = Modifier
@@ -1761,7 +1760,7 @@ fun HomeScreen(
                                             }
                                         }
                                         if (pairStart + 1 >= gridCategories.size) {
-                                            Spacer(Modifier.weight(1f))
+                                            Spacer(SharedWeight1)
                                         }
                                     }
                                 }
@@ -1800,7 +1799,7 @@ fun HomeScreen(
                                         shape = MaterialTheme.shapes
                                             .extraLarge,
                                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
-                                        modifier = Modifier.widthIn(min = 220.dp, max = 280.dp),
+                                        modifier = SharedWidthIn220To280,
                                     ) {
                                         Column(
                                             modifier = Modifier
@@ -1874,7 +1873,7 @@ fun HomeScreen(
                             key = { "new-" + it.second.listKey },
                             contentType = { "app" },
                         ) { (entry, app) ->
-                            Column(modifier = Modifier.animateItem()) {
+                            Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
                                 AppRow(
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -1928,7 +1927,7 @@ fun HomeScreen(
                                 ) {
                                     AppIcon(featured, size = 72)
                                     Spacer(SharedWidth14)
-                                    Column(modifier = Modifier.weight(1f)) {
+                                    Column(modifier = SharedWeight1) {
                                         Text(
                                             "今日推荐",
                                             style = MaterialTheme.typography
@@ -1989,7 +1988,7 @@ fun HomeScreen(
                                 modifier = SharedFillMaxWidth,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Box(modifier = Modifier.weight(1f)) {
+                                Box(modifier = SharedWeight1) {
                                     SectionTitle("最近看过")
                                 }
                                 androidx.compose.material3.TextButton(
@@ -2000,7 +1999,7 @@ fun HomeScreen(
                         }
                         items(recentViewed, key = { "viewed-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -2025,7 +2024,7 @@ fun HomeScreen(
                         }
                         items(curatedTop, key = { "cur-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -2050,7 +2049,7 @@ fun HomeScreen(
                         }
                         items(externalApps, key = { "ext-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -2090,7 +2089,7 @@ fun HomeScreen(
                         }
                         items(newAuto, key = { "auto-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -2123,7 +2122,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2156,7 +2155,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2189,7 +2188,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2221,7 +2220,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2254,7 +2253,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2286,7 +2285,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2318,7 +2317,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2350,7 +2349,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2382,7 +2381,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(),
+                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2405,7 +2404,7 @@ fun HomeScreen(
                         item(key = "title-recent") { SectionTitle("最近更新") }
                         items(recent, key = { "recent-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -2431,7 +2430,7 @@ fun HomeScreen(
                         item(key = "title-popular") { SectionTitle("大家都在用") }
                         items(popular, key = { "pop-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -2459,7 +2458,7 @@ fun HomeScreen(
                             }
                         items(shownCatGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -2696,7 +2695,7 @@ fun CategoryScreen(
                     }
                     items(shownGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                         AppRow(
-                            modifier = Modifier.animateItem(),
+                            modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                             app = app,
                             pinned = app.origin == "curated",
                                 favorite = app.id in state.favorites,
@@ -2864,7 +2863,7 @@ private fun CategoryHeaderStats(
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 )
             }
             Spacer(SharedHeight14)
@@ -2947,13 +2946,13 @@ private fun CategoryFeaturedRow(
                     onClick = { onApp(app) },
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
-                    modifier = Modifier.widthIn(min = 220.dp, max = 280.dp),
+                    modifier = SharedWidthIn220To280,
                 ) {
                     Column(modifier = SharedPadding16) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             AppIcon(app, size = 56)
                             Spacer(SharedWidth12)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = SharedWeight1) {
                                 Text(
                                     app.name,
                                     style = MaterialTheme.typography
@@ -3370,7 +3369,7 @@ exit = SharedFadeExit,
                                         style = MaterialTheme
                                             .typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.weight(1f),
+                                        modifier = SharedWeight1,
                                     )
                                 }
                                 Text(
@@ -3675,7 +3674,7 @@ exit = SharedFadeExit,
             ) {
                 items(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
                     AppRow(
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                         app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -4362,7 +4361,7 @@ fun UpdatesScreen(
                     }
                     items(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                         val info = state.installed(app)
-                        Column(modifier = Modifier.animateItem()) {
+                        Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
                             AppRow(
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -4421,7 +4420,7 @@ fun UpdatesScreen(
                             }
                         }
                         items(shownIgnored, key = { "ig-" + it.listKey }, contentType = { "app" }) { app ->
-                            Column(modifier = Modifier.animateItem()) {
+                            Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
                                 AppRow(
                                     app = app,
                                 favorite = app.id in state.favorites,
@@ -4478,7 +4477,7 @@ fun UpdatesScreen(
                             // lookup shared by the row and
                             // the caption below it.
                             val info = state.installed(app)
-                            Column(modifier = Modifier.animateItem()) {
+                            Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
                                 AppRow(
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -4572,12 +4571,12 @@ fun HomeSkeleton() {
         )
         Row(horizontalArrangement = PageSpacedBy10) {
             Box(
-                modifier = Modifier.weight(1f).height(96.dp)
+                modifier = SharedWeight1.height(96.dp)
                     .clip(MaterialTheme.shapes.extraLarge)
                     .background(block),
             )
             Box(
-                modifier = Modifier.weight(1f).height(96.dp)
+                modifier = SharedWeight1.height(96.dp)
                     .clip(MaterialTheme.shapes.extraLarge)
                     .background(block),
             )
@@ -4589,7 +4588,7 @@ fun HomeSkeleton() {
                 modifier = SharedFillMaxWidth,
             ) {
                 Row(
-                    modifier = SharedFillMaxWidth.padding(14.dp),
+                    modifier = SharedFillMaxWidthPadding14,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
@@ -4598,7 +4597,7 @@ fun HomeSkeleton() {
                             .background(block),
                     )
                     Spacer(SharedWidth14)
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = SharedWeight1) {
                         Box(
                             modifier = Modifier.fillMaxWidth(0.55f)
                                 .height(18.dp)
@@ -4622,7 +4621,7 @@ fun HomeSkeleton() {
                     }
                     Spacer(SharedWidth10)
                     Box(
-                        modifier = Modifier.widthIn(min = 64.dp, max = 96.dp).height(40.dp)
+                        modifier = SharedWidthIn64To96.height(40.dp)
                             .clip(MaterialTheme.shapes.extraLarge)
                             .background(block),
                     )
@@ -4692,7 +4691,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         }
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = SharedWeight1.fillMaxWidth(),
         ) { index ->
             val (icon, title, body) = pages[index]
             Column(

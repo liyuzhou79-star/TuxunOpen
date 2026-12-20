@@ -492,7 +492,7 @@ fun SubscriptionManageScreen(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
-                            modifier = Modifier.weight(1f),
+                            modifier = SharedWeight1,
                         )
                     }
                     if (recentHits.isNotEmptyDirect()) {
@@ -630,7 +630,7 @@ fun SubscriptionManageScreen(
                         ) {
                             AppIcon(app)
                             Spacer(SharedWidth14)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = SharedWeight1) {
                                 Text(
                                     app.name,
                                     style = MaterialTheme.typography
@@ -898,7 +898,7 @@ fun SubscriptionManageScreen(
                         ) {
                             AppIcon(app, size = 44)
                             Spacer(SharedWidth14)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = SharedWeight1) {
                                 Text(
                                     app.name,
                                     style = MaterialTheme.typography
@@ -1027,7 +1027,7 @@ private fun SubscriptionRow(
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(SharedWidth16)
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = SharedWeight1) {
                     Text(
                         sub.displayLabel,
                         style = MaterialTheme.typography.titleMedium,
@@ -1078,7 +1078,7 @@ exit = SharedFadeExit,
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = SharedWeight1) {
                             Text(
                                 "更新也提醒",
                                 style = MaterialTheme.typography
@@ -1146,7 +1146,7 @@ exit = SharedFadeExit,
                         ) {
                             AppIcon(app, size = 40)
                             Spacer(SharedWidth12)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = SharedWeight1) {
                                 Text(
                                     app.name,
                                     style = MaterialTheme.typography
@@ -1265,7 +1265,7 @@ private fun PerfBar(
             Text(
                 label,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
+                modifier = SharedWeight1,
             )
             Spacer(SharedWidth12)
             Text(
@@ -1317,7 +1317,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                 },
             )
             Spacer(SharedWidth10)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     kind.label,
                     style = MaterialTheme.typography.titleMedium,
@@ -1455,7 +1455,7 @@ fun PerformanceScreen(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
-                            modifier = Modifier.weight(1f),
+                            modifier = SharedWeight1,
                         )
                         IconButton(onClick = {
                             tick++
@@ -2602,7 +2602,7 @@ fun ShareCardDialog(
                         modifier = SharedFillMaxWidth,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = SharedWeight1) {
                             Text(
                                 "带上我的评分和笔记",
                                 style = MaterialTheme.typography

@@ -519,7 +519,7 @@ exit = SharedFadeExit,
                                     style = MaterialTheme.typography
                                         .titleMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.weight(1f),
+                                    modifier = SharedWeight1,
                                 )
                                 Text(
                                     formatDateTime(
@@ -566,8 +566,7 @@ exit = SharedFadeExit,
                                         app?.name ?: id,
                                         style = MaterialTheme
                                             .typography.bodyMedium,
-                                        modifier = Modifier
-                                            .weight(1f),
+                                        modifier = SharedWeight1,
                                     )
                                     Badge(
                                         containerColor = when (
@@ -719,7 +718,7 @@ exit = SharedFadeExit,
                 val checked = app.id in state.batchSelection
                 Card(
                     onClick = { state.toggleBatchSelection(app) },
-                    modifier = Modifier.animateItem().fillMaxWidth(),
+                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(
                         containerColor = if (checked) {
@@ -745,7 +744,7 @@ exit = SharedFadeExit,
                         )
                         AppIcon(app, size = 44)
                         Spacer(SharedWidth12)
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = SharedWeight1) {
                             Text(
                                 app.name,
                                 style = MaterialTheme.typography
@@ -1363,7 +1362,7 @@ exit = SharedFadeExit,
                         }
                         Haptics.tick()
                     },
-                    modifier = Modifier.animateItem().fillMaxWidth(),
+                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(
                         containerColor = if (entry.read) {
@@ -1395,7 +1394,7 @@ exit = SharedFadeExit,
                             modifier = SharedSize24,
                         )
                         Spacer(SharedWidth12)
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = SharedWeight1) {
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
@@ -1409,7 +1408,7 @@ exit = SharedFadeExit,
                                     } else {
                                         FontWeight.Bold
                                     },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = SharedWeight1,
                                 )
                                 if (!entry.read) {
                                     Badge(
@@ -1562,7 +1561,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     "图片预加载",
                     style = MaterialTheme.typography.titleMedium,
@@ -1654,7 +1653,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 }
                 .padding(vertical = 6.dp),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     "连截图一起预加载",
                     style = MaterialTheme.typography.bodyLarge,

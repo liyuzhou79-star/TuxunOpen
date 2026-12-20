@@ -393,7 +393,7 @@ fun GitHubScreen(
                         ) {
                             GitHubAvatar(user?.avatarUrl)
                             Spacer(SharedWidth14)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = SharedWeight1) {
                                 Text(
                                     user?.login?.let { "@$it" }
                                         ?: "已登录 GitHub",
@@ -455,7 +455,7 @@ fun GitHubScreen(
                                         Spacer(SharedWidth12)
                                         Column(
                                             modifier =
-                                                Modifier.weight(1f),
+                                                SharedWeight1,
                                         ) {
                                             Text(
                                                 app.name,
@@ -597,12 +597,12 @@ private fun GitHubAvatar(url: String?) {
         Image(
             bitmap = bmp,
             contentDescription = "GitHub 头像",
-            modifier = SharedSize56.clip(CircleShape),
+            modifier = SharedSize56CircleClip,
             contentScale = ContentScale.Crop,
         )
     } else {
         Box(
-            modifier = SharedSize56.clip(CircleShape)
+            modifier = SharedSize56CircleClip
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {

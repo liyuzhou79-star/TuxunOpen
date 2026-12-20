@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -298,7 +297,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             val selected = app.id in state.compareIds
             Card(
                 onClick = { state.toggleCompare(app) },
-                modifier = SharedFillMaxWidth.animateItem(),
+                modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = if (selected) {
@@ -309,12 +308,12 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 ),
             ) {
                 Row(
-                    modifier = SharedFillMaxWidth.padding(14.dp),
+                    modifier = SharedFillMaxWidthPadding14,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AppIcon(app)
                     Spacer(SharedWidth14)
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = SharedWeight1) {
                         Text(
                             app.name,
                             style = MaterialTheme.typography.titleMedium,
@@ -468,11 +467,11 @@ private fun CompareTable(
             ) {
                 CompareHeadCard(
                     state, a, onApp,
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 )
                 CompareHeadCard(
                     state, b, onApp,
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 )
             }
         }
@@ -583,7 +582,7 @@ private fun CompareTable(
                 OutlinedButton(
                     onClick = { state.clearCompare() },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 ) { Text("清空重选") }
                 TextButton(
                     onClick = {
@@ -591,7 +590,7 @@ private fun CompareTable(
                         state.toggleCompare(a)
                         state.toggleCompare(a)
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                     shapes = appButtonShapes(),
                 ) { Text("左右互换") }
             }
@@ -689,7 +688,7 @@ private fun CompareExportCard(
                     .padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = SharedWeight1) {
                     Text(
                         "带上我手机里的版本",
                         style = MaterialTheme.typography.bodyLarge,
@@ -732,7 +731,7 @@ private fun CompareExportCard(
                         )
                     },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 ) {
                     Icon(
                         Icons.Filled.Share,
@@ -754,7 +753,7 @@ private fun CompareExportCard(
                         }
                     },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 ) {
                     Icon(
                         Icons.Filled.ContentCopy,
@@ -786,7 +785,7 @@ private fun CompareExportCard(
                         saveLauncher.launch(fileName(".md"))
                     },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 ) {
                     Icon(
                         Icons.Filled.Save,
@@ -812,7 +811,7 @@ private fun CompareExportCard(
                         saveLauncher.launch(fileName(".json"))
                     },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.weight(1f),
+                    modifier = SharedWeight1,
                 ) {
                     Icon(
                         Icons.Filled.Save,
@@ -900,7 +899,7 @@ private fun CompareRowView(row: CompareRow) {
         CompareCell(
             text = row.left,
             winner = row.winner == -1,
-            modifier = Modifier.weight(1f),
+            modifier = SharedWeight1,
         )
         Text(
             row.label,
@@ -908,13 +907,13 @@ private fun CompareRowView(row: CompareRow) {
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.widthIn(min = 64.dp, max = 96.dp)
+            modifier = SharedWidthIn64To96
                 .padding(horizontal = 4.dp),
         )
         CompareCell(
             text = row.right,
             winner = row.winner == 1,
-            modifier = Modifier.weight(1f),
+            modifier = SharedWeight1,
         )
     }
 }
@@ -993,7 +992,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                 contentDescription = null,
             )
             Spacer(SharedWidth10)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     // Perf (v6.66.0): joinToString
                     // lambda pass; build directly.

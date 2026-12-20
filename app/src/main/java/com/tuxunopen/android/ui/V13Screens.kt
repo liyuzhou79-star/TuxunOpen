@@ -105,7 +105,7 @@ fun CatalogSourceCard(state: StoreState) {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     "目录镜像源",
                     style = MaterialTheme.typography.titleMedium,
@@ -155,7 +155,7 @@ fun CatalogSourceCard(state: StoreState) {
                     onClick = { state.updateCatalogSource(source) },
                 )
                 Spacer(SharedWidth8)
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = SharedWeight1) {
                     Text(
                         source.label +
                             if (source == selected) "（当前选择）" else "",
@@ -213,7 +213,7 @@ fun StoragePolicyRows(state: StoreState) {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = SharedWeight1) {
                 Text(
                     "离线包保留多久",
                     style = MaterialTheme.typography.titleMedium,
@@ -442,7 +442,7 @@ exit = SharedFadeExit,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                             Spacer(SharedWidth14)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = SharedWeight1) {
                                 Text(
                                     row.title,
                                     style = MaterialTheme.typography
@@ -689,7 +689,7 @@ fun ChangelogScreen(
     }
     val active = activePair.first
     val activeBytes = activePair.second
-    var expanded by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
+    var expanded by rememberEmptyStringSetState()
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
     var showAllChangelog by rememberSaveableFalseState()
@@ -738,7 +738,7 @@ fun ChangelogScreen(
                                 style = MaterialTheme.typography
                                     .titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f),
+                                modifier = SharedWeight1,
                             )
                             if (active.isNotEmptyDirect()) {
                                 Button(
@@ -785,7 +785,7 @@ fun ChangelogScreen(
                     val info = state.installed(app)
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded
-                    Column(modifier = Modifier.animateItem()) {
+                    Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
                         AppRow(
                             app = app,
                             favorite = app.id in state.favorites,
@@ -816,7 +816,7 @@ fun ChangelogScreen(
                                     .bodySmall,
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
+                                modifier = SharedWeight1,
                             )
                             TextButton(onClick = {
                                 expanded = if (isExpanded) {
