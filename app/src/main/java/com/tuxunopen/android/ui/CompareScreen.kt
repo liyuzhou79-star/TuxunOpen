@@ -152,11 +152,20 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         mutableStateOf(false)
     }
     val q = query.trimDirect()
-    val candidates = remember(state.apps, q) {
-        // Perf (v6.62.0): filter copied the candidate
-        // list; collect directly. Same candidates.
-        // Perf (v6.95.0): presized, 2000+ catalog.
-        val out = ArrayList<CatalogApp>(256)
+    // Perf (v10.8.0): collapsed, only the first 20
+    // candidates ever show, but every match (a hot
+    // word hits thousands) was collected and kept
+    // just to print the total on the expand button.
+    // Count every match, store only the shown head;
+    // expanding recomputes and stores them all.
+    // Same candidates, same order, same total.
+    val candidatePair = remember(
+        state.apps, q, pickerExpanded,
+    ) {
+        val out = ArrayList<CatalogApp>(
+            if (pickerExpanded) 256 else 20,
+        )
+        var total = 0
         for (app in state.apps) {
             if (q.isEmptyDirect() ||
                 app.name.containsDirect(q, ignoreCase = true) ||
@@ -164,29 +173,16 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 app.category.containsDirect(q) ||
                 app.intro.containsDirect(q)
             ) {
-                out.add(app)
+                total++
+                if (pickerExpanded || out.size < 20) {
+                    out.add(app)
+                }
             }
         }
-        out
+        out to total
     }
-    // Perf (v6.50.0): take(20) copied on every
-    // recomposition; cache it on its inputs.
-    val shownCandidates = remember(
-        candidates, pickerExpanded,
-    ) {
-        if (pickerExpanded) {
-            candidates
-        } else {
-            // Perf (v6.62.0): take(20) copied; collect
-            // up to the cap and stop. Same first 20.
-            val out = ArrayList<CatalogApp>(20)
-            for (app in candidates) {
-                if (out.size >= 20) break
-                out.add(app)
-            }
-            out
-        }
-    }
+    val candidates = candidatePair.first
+    val candidateCount = candidatePair.second
     ScrollbarLazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -255,7 +251,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             }
         }
         items(
-            shownCandidates,
+            candidates,
             key = { "pick-" + it.listKey },
             contentType = { "pick" },
         ) { app ->
@@ -316,7 +312,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 }
             }
         }
-        if (candidates.size > 20) {
+        if (candidateCount > 20) {
             item(key = "picker-expand") {
                 TextButton(
                     onClick = {
@@ -329,7 +325,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         if (pickerExpanded) {
                             "收起，只看前二十个"
                         } else {
-                            "展开全部 ${candidates.size} 个"
+                            "展开全部 ${candidateCount} 个"
                         },
                     )
                     Icon(

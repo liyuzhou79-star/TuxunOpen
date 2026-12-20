@@ -243,10 +243,19 @@ fun rememberTopBarVisible(listState: LazyListState): Boolean {
     LaunchedEffect(listState) {
         var prevIndex = 0
         var prevOffset = 0
+        // Perf (v10.8.0): the scroll position was
+        // boxed into a fresh Pair on every scroll
+        // frame on three pages; pack index+offset
+        // into one Long instead. Same thresholds,
+        // same show/hide behaviour.
         snapshotFlow {
-            listState.firstVisibleItemIndex to
-                listState.firstVisibleItemScrollOffset
-        }.collect { (index, offset) ->
+            (listState.firstVisibleItemIndex.toLong()
+                shl 32) or
+                (listState.firstVisibleItemScrollOffset
+                    .toLong() and 0xFFFFFFFFL)
+        }.collect { packed ->
+            val index = (packed shr 32).toInt()
+            val offset = packed.toInt()
             visible = when {
                 index == 0 && offset <= 24 -> true
                 index > prevIndex -> false

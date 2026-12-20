@@ -152,10 +152,20 @@ data class FeatureChecklistItem(
     }
 
     /** True when [query] hits title/description/entry/note. */
-    fun matches(query: String): Boolean {
-        val q = query.trimDirect().lowercase(Locale.ROOT)
-        if (q.isEmptyDirect()) return true
-        return searchHaystack.containsDirect(q)
+    fun matches(query: String): Boolean =
+        matchesPrepared(
+            query.trimDirect().lowercase(Locale.ROOT),
+        )
+
+    /**
+     * [matches] on an already trimmed, lowercased
+     * query (v10.8.0): the checklist search used to
+     * re-trim and re-lowercase the same query for
+     * every item checked. Same verdicts.
+     */
+    fun matchesPrepared(preparedQuery: String): Boolean {
+        if (preparedQuery.isEmptyDirect()) return true
+        return searchHaystack.containsDirect(preparedQuery)
     }
 }
 
@@ -1130,14 +1140,18 @@ object FeatureChecklist {
         group: FeatureGroup?,
     ): List<FeatureChecklistItem> {
         val pool = if (group == null) items else byGroup(group)
-        if (query.isBlankDirect()) return pool
+        // Perf (v10.8.0): trim+lowercase the query
+        // once here instead of once per item inside
+        // matches(). Blank still returns the pool.
+        val q = query.trimDirect().lowercase(Locale.ROOT)
+        if (q.isEmptyDirect()) return pool
         // Perf (v6.65.0): filter copied the hits;
         // collect directly. Same items, same order.
         val out = ArrayList<
             com.tuxunopen.android.data
                 .FeatureChecklistItem>()
         for (item in pool) {
-            if (item.matches(query)) out.add(item)
+            if (item.matchesPrepared(q)) out.add(item)
         }
         return out
     }

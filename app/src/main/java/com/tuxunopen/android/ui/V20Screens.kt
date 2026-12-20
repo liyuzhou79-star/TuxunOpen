@@ -127,6 +127,7 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.lowercaseDirect
 import com.tuxunopen.android.data.isBlankDirect
 import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isNullOrBlankDirect
@@ -419,7 +420,21 @@ private data class FaqItem(
     val answer: String,
     val actionLabel: String? = null,
     val action: V20Action? = null,
-)
+) {
+    // Perf (v10.8.0): help search re-scanned the
+    // question, the (long) answer and the group
+    // with ignore-case contains for every FAQ on
+    // every keystroke. One lowercased haystack per
+    // FAQ, built on first search and reused; the
+    // query is lowercased once per keystroke.
+    // Same hits, same order. The separator is a
+    // NUL no typed query can contain, so a query
+    // can never match across field boundaries.
+    val searchHaystack: String by lazy {
+        (group + '\u0000' + question + '\u0000' + answer)
+            .lowercaseDirect()
+    }
+}
 
 private val HELP_FAQS: List<FaqItem> = listOfDirect(
     FaqItem(
@@ -2344,6 +2359,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "图标加载不出来会一直重试吗？",
     "v10.7.0 起不会了：以前死图标、死截图每次滑回来、每次重开详情页都重新联网等超时，列表滑动被拖慢。现在加载失败会记 3 分钟，这段时间直接显示占位图不再重试，3 分钟后自动再试；离线模式不记失败，磁盘里后来有了缓存也照样先读磁盘。同一张图同时被多处需要时也只拉一份。设置页和性能页的图标缓存计数改成一趟列目录数完，数字不变；分享卡的图标和截图改成并行加载，生成更快。正常使用和上一版逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "流畅",
+    "帮助中心搜索会不会更快？这一版改了什么？",
+    "v10.8.0 是精简性能版：帮助中心二百多条问题以前每敲一个字就把每条的问题、答案、分组各扫一遍，现在每条预先备好一份检索文本、只扫一遍，搜起来更跟手，命中和顺序不变。全功能清单搜索的查询只处理一次；对比选择器收起时只存前 20 个候选（总数照常显示，展开还是全部）；分类、搜索、更新三页顶栏显隐不再每帧拼对象。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2376,22 +2396,20 @@ fun HelpCenterScreen(
     // Query still trimmed once (v6.16.0). Same hits,
     // same group order.
     val shownPair = remember(query, group) {
-        val q = query.trimDirect()
+        // Perf (v10.8.0): query lowercased once and
+        // matched against each FAQ's precomputed
+        // haystack (see FaqItem.searchHaystack)
+        // instead of three ignore-case scans of
+        // question/answer/group per FAQ per
+        // keystroke. Same hits, same group order.
+        val q = query.trimDirect().lowercaseDirect()
         val shownList = ArrayList<FaqItem>()
         val grouped =
             LinkedHashMap<String, ArrayList<FaqItem>>()
         for (faq in HELP_FAQS) {
             if (!((group == null || faq.group == group) &&
                 (q.isEmptyDirect() ||
-                    faq.question.containsDirect(
-                        q, ignoreCase = true,
-                    ) ||
-                    faq.answer.containsDirect(
-                        q, ignoreCase = true,
-                    ) ||
-                    faq.group.containsDirect(
-                        q, ignoreCase = true,
-                    )))
+                    faq.searchHaystack.containsDirect(q)))
             ) continue
             shownList.add(faq)
             grouped.getOrPutDirect(faq.group) { ArrayList() }
