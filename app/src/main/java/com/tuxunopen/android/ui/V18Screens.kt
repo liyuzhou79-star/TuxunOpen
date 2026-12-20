@@ -67,7 +67,7 @@ import com.tuxunopen.android.data.storageSlices
 import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.joinEntry
-import com.tuxunopen.android.data.maxOfEntryOrNull
+import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.sortByLongDescendingEntry
 import com.tuxunopen.android.data.isNotBlankEntry

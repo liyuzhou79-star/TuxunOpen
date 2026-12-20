@@ -11490,7 +11490,7 @@ internal fun compareAppsEntry(left: CatalogApp, right: CatalogApp): AppCompariso
 internal fun <T : Comparable<T>> T.compareToEntry(
     other: T,
 ): Int =
-    this.compareToEntry(other = other)
+    this.compareToDirect(other = other)
 
 internal fun compareVersionsEntry(a: String, b: String): Int =
     compareVersionsDirect(a = a, b = b)
@@ -12344,7 +12344,7 @@ internal fun simpleDateFormatEntry(
     simpleDateFormatDirect(pattern = pattern, locale = locale)
 
 internal fun <T : Comparable<T>> MutableList<T>.sortEntry() =
-    this.sortEntry()
+    this.sortDirect()
 
 internal fun <T> MutableList<T>.sortWithEntry(
     comparator: Comparator<in T>,
@@ -12352,7 +12352,7 @@ internal fun <T> MutableList<T>.sortWithEntry(
     this.sortWithDirect(comparator = comparator)
 
 internal fun <T : Comparable<T>> Iterable<T>.sortedEntry(): List<T> =
-    this.sortedEntry()
+    this.sortedDirect()
 
 internal fun Int.spEntry(): TextUnit =
     this.spDirect()
@@ -12766,10 +12766,6 @@ internal inline fun Double.coerceInEntry(
 ): Double =
     this.coerceInDirect(min = min, max = max)
 
-internal fun <T : Comparable<T>> T.compareToEntry(
-    other: T,
-): Int =
-    this.compareToDirect(other = other)
 
 internal fun <T> Array<T>.firstOrNullEntry(): T? =
     this.firstOrNullDirect()
@@ -13004,11 +13000,7 @@ internal inline fun <T> MutableList<T>.sortByLongDescendingEntry(
 ) =
     this.sortByLongDescendingDirect(selector = selector)
 
-internal fun <T : Comparable<T>> MutableList<T>.sortEntry() =
-    this.sortDirect()
 
-internal fun <T : Comparable<T>> Iterable<T>.sortedEntry(): List<T> =
-    this.sortedDirect()
 
 internal inline fun <T> synchronizedEntry(
     lock: Any,

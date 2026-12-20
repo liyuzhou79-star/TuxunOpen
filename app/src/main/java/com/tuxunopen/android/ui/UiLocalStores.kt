@@ -67,7 +67,7 @@ import com.tuxunopen.android.data.takeLastEntry
 import com.tuxunopen.android.data.replaceEntry
 import com.tuxunopen.android.data.dropLastDirect
 import com.tuxunopen.android.data.joinEntry
-import com.tuxunopen.android.data.lastEntryOrNull
+import com.tuxunopen.android.data.lastDirectOrNull
 import com.tuxunopen.android.data.sortByLongDescendingEntry
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.splitEntry
