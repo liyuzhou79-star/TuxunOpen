@@ -161,60 +161,55 @@ object CatalogSnapshotStore {
             .replaceDirect("\n", " ")
             .replaceDirect("\r", " ")
         val editor = p.edit()
-        if (knownRaw != null && known.isNotEmptyDirect()) {
-            // Perf (v6.57.0): filter + map + concat +
-            // take + join was five passes; build the
-            // capped log text in one pass, and skip
-            // reading the old log when fresh entries
-            // already fill all 80 slots. Same log.
-            val rows = ArrayList<String>()
-            for (app in apps) {
-                if (flat(app.id) in known) continue
-                rows.add(
-                    "$now$SEP${flat(app.id)}$SEP" +
-                        flat(app.name),
-                )
-                if (rows.size >= 80) break
-            }
-            if (rows.isNotEmptyDirect()) {
-                if (rows.size < 80) {
-                    for (entry in log(context)) {
-                        rows.add(
-                            "${entry.timeMillis}$SEP" +
-                                "${entry.appId}$SEP${entry.appName}",
-                        )
-                        if (rows.size >= 80) break
-                    }
-                }
-                editor.putString(KEY_LOG, rows.joinDirect(ROW))
-            }
-        }
-        // Perf (v6.66.0): joinToString lambda pass;
-        // build the id text directly. Same text.
-        editor.putString(KEY_IDS, buildStringDirect {
-            var first = true
-            for (app in apps) {
-                if (!first) append("\n")
-                first = false
-                append(flat(app.id))
-            }
-        })
-        // Trend point: one per day, or sooner when the total changes.
-        // Slim (v6.7.0): curated / auto / external were three
-        // count passes over the whole catalog on every
-        // refresh; one pass counts all three, numbers
-        // unchanged.
+        // Perf (v10.18.0): recording a refresh used
+        // to sweep the whole catalog three times
+        // (new-arrival rows, the known-id text, the
+        // curated/auto/external counts), flattening
+        // every id four replaces at a time on each
+        // sweep. One pass now flattens each id once
+        // and gathers all three; the log rows (same
+        // 80 cap, same order), the id text and the
+        // trend numbers are byte-for-byte the same.
+        val trackNew = knownRaw != null &&
+            known.isNotEmptyDirect()
+        val rows = ArrayList<String>()
+        val idsText = StringBuilder()
         var curatedCount = 0
         var autoCount = 0
         var externalCount = 0
+        var firstId = true
         for (app in apps) {
+            val flatId = flat(app.id)
+            if (!firstId) idsText.append("\n")
+            firstId = false
+            idsText.append(flatId)
             if (app.origin == "curated") curatedCount++
             if (app.isExternal) {
                 externalCount++
             } else if (app.origin == "auto") {
                 autoCount++
             }
+            if (trackNew && rows.size < 80 &&
+                flatId !in known
+            ) {
+                rows.add(
+                    "$now$SEP$flatId$SEP" + flat(app.name),
+                )
+            }
         }
+        if (rows.isNotEmptyDirect()) {
+            if (rows.size < 80) {
+                for (entry in log(context)) {
+                    rows.add(
+                        "${entry.timeMillis}$SEP" +
+                            "${entry.appId}$SEP${entry.appName}",
+                    )
+                    if (rows.size >= 80) break
+                }
+            }
+            editor.putString(KEY_LOG, rows.joinDirect(ROW))
+        }
+        editor.putString(KEY_IDS, idsText.toString())
         val point = SnapshotPoint(
             timeMillis = now,
             total = apps.size,
@@ -353,6 +348,38 @@ data class OfflinePackage(
  * downloader. Scan that folder directly; no data-layer help needed.
  */
 object OfflinePackages {
+    // Perf (v10.18.0): list() rebuilt the
+    // "<id>-" prefix table over the whole catalog
+    // on every offline-page / monthly-report
+    // entry. One cache keyed by the catalog
+    // list's identity serves repeats; a refresh
+    // swaps the list and it rebuilds once. The
+    // first-match owner rule is unchanged.
+    // UI-thread callers only (composition).
+    private var prefixIndexSource:
+        List<CatalogApp>? = null
+    private var prefixIndexCache:
+        HashMap<String, Int>? = null
+
+    private fun prefixIndexFor(
+        apps: List<CatalogApp>,
+    ): HashMap<String, Int> {
+        val cached = prefixIndexCache
+        if (cached != null &&
+            prefixIndexSource === apps
+        ) {
+            return cached
+        }
+        val out = HashMap<String, Int>(apps.size * 2)
+        for (i in apps.indices) {
+            val prefix = apps[i].id + "-"
+            if (prefix !in out) out[prefix] = i
+        }
+        prefixIndexSource = apps
+        prefixIndexCache = out
+        return out
+    }
+
     fun dir(context: Context): File =
         File(context.cacheDir, "downloads")
             .applyDirect { if (!exists()) mkdirs() }
@@ -375,11 +402,10 @@ object OfflinePackages {
         // so each file checks only its hyphen candidates
         // instead of scanning ~1000 prefixes. First-match
         // owner semantics are unchanged.
-        val prefixIndex = HashMap<String, Int>(apps.size * 2)
-        for (i in apps.indices) {
-            val prefix = apps[i].id + "-"
-            if (prefix !in prefixIndex) prefixIndex[prefix] = i
-        }
+        // Perf (v10.18.0): cached table, see
+        // prefixIndexFor; same prefixes, same
+        // first-match indices.
+        val prefixIndex = prefixIndexFor(apps)
         val out = ArrayList<OfflinePackage>(files.size)
         for (file in files) {
             val name = file.name

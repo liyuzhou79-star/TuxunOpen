@@ -86,10 +86,33 @@ object DownloadRecords {
         return total
     }
 
+    // Perf (v10.18.0): every read re-parsed the
+    // stored text (records page, traffic page,
+    // stats analysis, monthly report, export,
+    // backup). One cache keyed by the raw string
+    // serves repeat reads; any write (record /
+    // delete / clear / import) changes the raw
+    // and re-parses. The holder swaps as a single
+    // volatile reference, so background recording
+    // and UI reads can never see a mismatched
+    // raw/list pair. Same records, same order;
+    // callers only iterate the returned list.
+    private class RecordsCache(
+        val raw: String,
+        val records: List<DownloadRecord>,
+    )
+
+    @Volatile
+    private var recordsCache: RecordsCache? = null
+
     fun list(context: Context): List<DownloadRecord> {
         val raw = context.cachedPrefs(PREFS)
             .getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
+        val cached = recordsCache
+        if (cached != null && cached.raw == raw) {
+            return cached.records
+        }
         // Perf (v6.55.0): split + filter + mapNotNull was
         // three passes; collect once. Same records.
         // Fail-safe (v9.1.0): reads cap at the same 50
@@ -114,6 +137,7 @@ object DownloadRecords {
             )
             if (out.size >= 50) break
         }
+        recordsCache = RecordsCache(raw, out)
         return out
     }
 
@@ -2222,6 +2246,51 @@ object IconPreloader {
      * [countBlankUrls] keeps each caller's blank-URL
      * rule (settings counts them, performance skips).
      */
+    // Perf (v10.18.0): counting cached icons
+    // resolved every catalog app's cache file
+    // name on every settings / performance entry,
+    // and the name memo holds only 1024 entries,
+    // so most of the ~3000 names were re-hashed
+    // every count. One cache keyed by the catalog
+    // list's identity keeps each app's cache name
+    // (all non-null urls, plus the non-blank
+    // subset each caller picks between); counting
+    // then only walks those names against the
+    // directory listing. Duplicate urls still
+    // count per app and each caller's blank-url
+    // rule is unchanged. The holder swaps as a
+    // single volatile reference, so the settings
+    // card (UI) and the performance page (IO) can
+    // never see a mismatched pair.
+    private class IconNameCache(
+        val apps: List<CatalogApp>,
+        val all: List<String>,
+        val nonBlank: List<String>,
+    )
+
+    @Volatile
+    private var iconNameCache: IconNameCache? = null
+
+    private fun iconCacheNames(
+        apps: List<CatalogApp>,
+    ): IconNameCache {
+        val cached = iconNameCache
+        if (cached != null && cached.apps === apps) {
+            return cached
+        }
+        val all = ArrayList<String>(apps.size)
+        val nonBlank = ArrayList<String>(apps.size)
+        for (app in apps) {
+            val url = app.iconUrl ?: continue
+            val name = cacheName(url)
+            all.add(name)
+            if (!url.isBlankDirect()) nonBlank.add(name)
+        }
+        val built = IconNameCache(apps, all, nonBlank)
+        iconNameCache = built
+        return built
+    }
+
     fun countCachedIcons(
         context: Context,
         apps: List<CatalogApp>,
@@ -2233,13 +2302,15 @@ object IconPreloader {
         for (file in files) {
             if (file.length() > 0) names.add(file.name)
         }
+        val cacheNames = iconCacheNames(apps)
+        val wanted = if (countBlankUrls) {
+            cacheNames.all
+        } else {
+            cacheNames.nonBlank
+        }
         var cached = 0
-        for (app in apps) {
-            val url = app.iconUrl ?: continue
-            if (!countBlankUrls && url.isBlankDirect()) {
-                continue
-            }
-            if (cacheName(url) in names) cached++
+        for (name in wanted) {
+            if (name in names) cached++
         }
         return cached
     }

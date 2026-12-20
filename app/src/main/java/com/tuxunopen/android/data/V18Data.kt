@@ -465,9 +465,18 @@ object MonthlyStorageSnapshotStore {
     fun recordNow(
         context: Context,
         nowMillis: Long = System.currentTimeMillis(),
+        liveUsage: StorageUsage? = null,
     ): MonthlyStorageSnapshot {
+        // Perf (v10.18.0): the monthly report
+        // already measured live storage for the
+        // page, then recordNow walked the whole
+        // cache again for the snapshot. Callers
+        // that hold the live numbers pass them in
+        // and the walk happens once; the snapshot
+        // and the page now read the same numbers.
         val snapshot = MonthlyStorageSnapshot.fromUsage(
-            StorageManager.usage(context), nowMillis,
+            liveUsage ?: StorageManager.usage(context),
+            nowMillis,
         )
         // Perf (v6.61.0): concat + filter + sort +
         // take built several lists; collect once,
@@ -1045,7 +1054,9 @@ object MonthlyUsageReports {
         nowMillis: Long = System.currentTimeMillis(),
     ): MonthlyUsageReport {
         val live = StorageManager.usage(context)
-        MonthlyStorageSnapshotStore.recordNow(context, nowMillis)
+        MonthlyStorageSnapshotStore.recordNow(
+            context, nowMillis, live,
+        )
         return report(
             monthKey = monthKeyMonthsAgo(monthsAgo, nowMillis),
             traffic = DownloadTrafficStore.list(context),
@@ -1068,7 +1079,9 @@ object MonthlyUsageReports {
     ): List<MonthlyUsageReport> {
         val count = months.coerceInDirect(1, 24)
         val live = StorageManager.usage(context)
-        MonthlyStorageSnapshotStore.recordNow(context, nowMillis)
+        MonthlyStorageSnapshotStore.recordNow(
+            context, nowMillis, live,
+        )
         val traffic = DownloadTrafficStore.list(context)
         val records = DownloadRecords.list(context)
         val snapshots = MonthlyStorageSnapshotStore.list(context)

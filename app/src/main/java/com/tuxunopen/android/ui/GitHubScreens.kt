@@ -63,6 +63,44 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+// Perf (v10.18.0): every starred-shelf load
+// re-parsed every catalog entry's repo name to
+// rebuild the repo -> app table on IO. One cache
+// keyed by the catalog list's identity serves
+// repeats; a refresh swaps the list and it
+// rebuilds once. First app per repo wins, same
+// shelf, same unmatched count. The holder swaps
+// as a single volatile reference, so concurrent
+// loads never see a mismatched pair.
+private class RepoIndexCache(
+    val apps: List<CatalogApp>,
+    val byRepo: Map<String, CatalogApp>,
+)
+
+@Volatile
+private var repoIndexCache: RepoIndexCache? = null
+
+private fun repoIndexFor(
+    apps: List<CatalogApp>,
+): Map<String, CatalogApp> {
+    val cached = repoIndexCache
+    if (cached != null && cached.apps === apps) {
+        return cached.byRepo
+    }
+    // Perf (v8.6.0): one entry per GitHub-sourced
+    // app; presized instead of rehash-growing.
+    val byRepo = HashMap<String, CatalogApp>(apps.size)
+    for (app in apps) {
+        val repo = GitHubAuth.repoOf(app)
+            ?.lowercaseDirect()
+        if (repo != null && repo !in byRepo) {
+            byRepo[repo] = app
+        }
+    }
+    repoIndexCache = RepoIndexCache(apps, byRepo)
+    return byRepo
+}
+
 /**
  * GitHub account page (v6.85.0): device-code sign-in, the
  * signed-in account, and the "我星标的" shelf matched against
@@ -111,19 +149,10 @@ fun GitHubScreen(
                 val appsSnapshot = state.apps
                 val matchPair = withContext(Dispatchers.IO) {
                     val repos = GitHubAuth.starredRepos(token)
-                    // Perf (v8.6.0): one entry per
-                    // GitHub-sourced app; presized
-                    // instead of rehash-growing.
-                    val byRepo = HashMap<String, CatalogApp>(
-                        appsSnapshot.size,
-                    )
-                    for (app in appsSnapshot) {
-                        val repo = GitHubAuth.repoOf(app)
-                            ?.lowercaseDirect()
-                        if (repo != null && repo !in byRepo) {
-                            byRepo[repo] = app
-                        }
-                    }
+                    // Perf (v10.18.0): cached repo
+                    // table, see repoIndexFor; same
+                    // matching.
+                    val byRepo = repoIndexFor(appsSnapshot)
                     val matched = ArrayList<CatalogApp>()
                     var unmatched = 0
                     for (repo in repos) {
