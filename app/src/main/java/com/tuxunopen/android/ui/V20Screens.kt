@@ -2562,6 +2562,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "版本比较和日期标签这版动了什么？",
     "版本比较的解析缓存改存不装箱的整数数组，更新提示和排序的判定逐条不变。日期标签的年月日换算改打包进一个数、零分配，顺带修了非闰世纪年 3 月 1 日会被标成 2 月 29 日的毛病，真实日期标签不变。图片解码复用同一份解码选项，图标的修饰链记住不再每行重拼，长相不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "页面边距这版动了什么？",
+    "三十八处页面列表的内边距和四十七处十距纵排原先每次刷新都现拼一份，数值明明全是写死的。这一版五种边距和十距纵排各只建一份共享值，八十五处调用点改用共享值，滚动条淡入淡出的动画规格也各建一份复用。边距、间距和动画时长一个数字都没改，页面长相和名单顺序不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2629,10 +2634,8 @@ fun HelpCenterScreen(
         SubTopBar("帮助中心", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-            horizontal = 16.dp, vertical = 12.dp,
-        ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "help-hero") {
                 V20Hero(
@@ -2650,7 +2653,7 @@ fun HelpCenterScreen(
                 // squeezed their labels at large fonts.
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = PageSpacedBy10,
                 ) {
                     Button(
                         onClick = {
@@ -3106,9 +3109,7 @@ fun CatalogCoverageScreen(
         if (report.isEmpty) {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp, vertical = 12.dp,
-                ),
+                contentPadding = PageContentPadding,
             ) {
                 item(key = "coverage-empty") {
                     EmptyState(
@@ -3131,10 +3132,8 @@ fun CatalogCoverageScreen(
             val gapMetric = gapMetricId?.letDirect { report.metric(it) }
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp, vertical = 12.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PageContentPadding,
+                verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "coverage-hero") {
                     V20Hero(
@@ -3874,10 +3873,8 @@ fun FeatureListScreen(
         SubTopBar("全功能清单", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                horizontal = 16.dp, vertical = 12.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "features-hero") {
                 V20Hero(
@@ -3918,7 +3915,7 @@ fun FeatureListScreen(
             item(key = "features-actions") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = PageSpacedBy10,
                 ) {
                     OutlinedButton(
                         onClick = {

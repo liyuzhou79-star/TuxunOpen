@@ -363,7 +363,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             modifier = Modifier.fillMaxSize()
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = PageSpacedBy10,
         ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -719,10 +719,8 @@ fun ChangelogScreen(
         } else {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp, vertical = 12.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PageContentPadding,
+                verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "changelog-summary") {
                     Column {

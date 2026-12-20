@@ -230,8 +230,8 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     val candidateCount = candidatePair.second
     ScrollbarLazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PageContentPadding,
+        verticalArrangement = PageSpacedBy10,
     ) {
         item(key = "picker-head") {
             Column {
@@ -463,8 +463,8 @@ private fun CompareTable(
     }
     ScrollbarLazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PageContentPadding,
+        verticalArrangement = PageSpacedBy10,
     ) {
         item(key = "compare-head") {
             Row(

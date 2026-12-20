@@ -474,10 +474,8 @@ fun SubscriptionManageScreen(
         SubTopBar("订阅管理", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                horizontal = 16.dp, vertical = 12.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "sub-summary") {
                 V19Card(primary = true) {
@@ -1439,10 +1437,8 @@ fun PerformanceScreen(
         SubTopBar("性能与内存", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                horizontal = 16.dp, vertical = 12.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "perf-summary") {
                 V19Card(primary = true) {

@@ -661,6 +661,29 @@ fun isStale(
 private const val SCROLLBAR_IDLE_ALPHA = 0.22f
 private const val SCROLLBAR_ACTIVE_ALPHA = 0.55f
 
+// Perf (v10.49.0): page-list content padding and
+// the 10dp vertical arrangement were rebuilt on
+// every recomposition at 85 call sites, though
+// every value is a fixed constant. One shared
+// instance each; same dp values everywhere.
+internal val PageContentPadding = PaddingValues(
+    horizontal = 16.dp, vertical = 12.dp,
+)
+internal val PageContentPadding16 = PaddingValues(16.dp)
+internal val PageContentPaddingTop16 = PaddingValues(
+    start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp,
+)
+internal val RowContentPadding2 = PaddingValues(
+    horizontal = 2.dp,
+)
+internal val ZeroContentPadding = PaddingValues(0.dp)
+internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
+
+// Perf (v10.49.0): scrollbar fade specs were
+// rebuilt on every scroll-state change.
+private val ScrollbarActiveTween = tween<Float>(120)
+private val ScrollbarIdleTween = tween<Float>(500)
+
 @Composable
 private fun ScrollbarAlphaEffect(
     alpha: Animatable<Float, AnimationVector1D>,
@@ -670,12 +693,12 @@ private fun ScrollbarAlphaEffect(
         snapshotFlow(isScrolling).collectLatest { scrolling ->
             if (scrolling) {
                 alpha.animateTo(
-                    SCROLLBAR_ACTIVE_ALPHA, tween(120),
+                    SCROLLBAR_ACTIVE_ALPHA, ScrollbarActiveTween,
                 )
             } else {
                 delay(700)
                 alpha.animateTo(
-                    SCROLLBAR_IDLE_ALPHA, tween(500),
+                    SCROLLBAR_IDLE_ALPHA, ScrollbarIdleTween,
                 )
             }
         }
@@ -834,7 +857,7 @@ private fun Modifier.lazyScrollbar(
 fun ScrollbarLazyColumn(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
-    contentPadding: PaddingValues = PaddingValues(0.dp),
+    contentPadding: PaddingValues = ZeroContentPadding,
     reverseLayout: Boolean = false,
     verticalArrangement: Arrangement.Vertical =
         if (!reverseLayout) Arrangement.Top
@@ -864,7 +887,7 @@ fun ScrollbarLazyColumn(
 fun ScrollbarLazyRow(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
-    contentPadding: PaddingValues = PaddingValues(0.dp),
+    contentPadding: PaddingValues = ZeroContentPadding,
     reverseLayout: Boolean = false,
     horizontalArrangement: Arrangement.Horizontal =
         if (!reverseLayout) Arrangement.Start

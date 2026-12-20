@@ -369,7 +369,7 @@ private fun MyRoot(
             modifier = Modifier.fillMaxSize()
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = PageSpacedBy10,
         ) {
             CatalogFreshness(state)
             // 大换新第一波 (v6.88.0): overview hero with
@@ -556,7 +556,7 @@ private fun MyRoot(
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut(),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = PageSpacedBy10) {
             GroupCard {
                 MenuRow(
                     Icons.Filled.Share,
@@ -999,9 +999,8 @@ private fun OfflineScreen(
         } else {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout
-                    .PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PageContentPadding,
+                verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "offline-summary") {
                     val packagesBytes = remember(packages) {
@@ -1334,9 +1333,8 @@ private fun NewlyScreen(
         } else {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout
-                    .PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PageContentPadding,
+                verticalArrangement = PageSpacedBy10,
             ) {
                 // v6.27.0: same app logged twice at the same
                 // millisecond (restore/re-add) would collide;
@@ -1594,9 +1592,8 @@ private fun DownloadQueueScreen(
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = queueListState,
-                contentPadding = androidx.compose.foundation.layout
-                    .PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PageContentPadding16,
+                verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "queue-summary") {
                     GroupCard {
@@ -2005,8 +2002,8 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         } else {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PageContentPadding16,
+                verticalArrangement = PageSpacedBy10,
             ) {
                 itemsIndexed(
                     if (recordsExpanded) records else records.takeCachedDirect(15),
@@ -2223,9 +2220,8 @@ private fun InstalledScreen(
         } else {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout
-                    .PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PageContentPadding16,
+                verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "installed-summary") {
                     GroupCard {
@@ -2740,7 +2736,7 @@ private fun SettingsScreen(
             modifier = Modifier.fillMaxSize()
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = PageSpacedBy10,
         ) {
             SectionTitle("下载与目录")
             GroupCard {
@@ -3132,7 +3128,7 @@ private fun SettingsScreen(
                 exit = fadeOut(),
             ) {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = PageSpacedBy10,
                 ) {
                     SectionTitle("存储")
                     GroupCard {
@@ -3376,7 +3372,7 @@ private fun AboutScreen(
             modifier = Modifier.fillMaxSize()
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = PageSpacedBy10,
         ) {
             // Clean tonal surface (v3.4.0): no purple
             // gradient, normal text colors.
@@ -3573,6 +3569,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.49.0 · 3054" to "页面内边距与十距纵排只建一份，滚动条动画规格复用。",
                         "v10.48.0 · 3054" to "版本解析与日期标签去装箱、世纪年日期标签修复、图片解码复用选项、图标修饰链记住。",
                         "v10.47.0 · 3054" to "三十三个带名单字段的数据类标不可变，整行重组能跳过。",
                         "v10.46.0 · 3001" to "十九处排序比较器只建一份，名单顺序逐条不变。",
@@ -5598,8 +5595,8 @@ exit = androidx.compose.animation.fadeOut(),
         } else {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PageContentPadding16,
+                verticalArrangement = PageSpacedBy10,
             ) {
                 items(shownFavorites, key = { it.listKey }, contentType = { "app" }) { app ->
                     Column(modifier = Modifier.animateItem()) {
@@ -5974,7 +5971,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             modifier = Modifier.fillMaxSize()
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = PageSpacedBy10,
         ) {
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
@@ -7020,7 +7017,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
             modifier = Modifier.fillMaxSize()
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = PageSpacedBy10,
         ) {
             Text(
                 "TuxunOpen 只在店内提供 OSI 认可的开源许可证 App；" +
@@ -7189,7 +7186,7 @@ private fun CatalogHealthScreen(
             modifier = Modifier.fillMaxSize()
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = PageSpacedBy10,
         ) {
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {

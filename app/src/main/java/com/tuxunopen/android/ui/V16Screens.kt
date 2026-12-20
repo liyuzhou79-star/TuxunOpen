@@ -273,8 +273,8 @@ fun AppHealthScreen(
         }
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "health-score") {
                 Card(
@@ -781,7 +781,7 @@ fun SmartRecommendSection(
         }
         ScrollbarLazyRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
+            contentPadding = RowContentPadding2,
             modifier = Modifier.fillMaxWidth(),
         ) {
             items(result.items, key = { "rec-" + it.app.listKey }, contentType = { "app" }) { rec ->
@@ -831,8 +831,8 @@ fun SmartRecommendScreen(
         }
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             // Perf (v10.34.0): first-fifteen cached
             // by the result list identity; it
@@ -948,8 +948,8 @@ fun TrafficStatsScreen(
         SubTopBar("流量统计", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "traffic-now") {
                 Card(
@@ -1045,7 +1045,7 @@ fun TrafficStatsScreen(
                 ) {
                     Column(
                         modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = PageSpacedBy10,
                     ) {
                         Text(
                             "按网络类型（估算）",
@@ -1334,7 +1334,7 @@ private fun RankingRows(
     onApp: (CatalogApp) -> Unit,
 ) {
     if (rows.isEmptyDirect()) return
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = PageSpacedBy10) {
         SectionTitle(title)
         for (row in rows) {
             Column {
@@ -1513,10 +1513,8 @@ fun CategoryDepthScreen(
             val favCount = groupCounts.second
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp, vertical = 12.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PageContentPadding,
+                verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "depth-head-$cat") {
                     Card(

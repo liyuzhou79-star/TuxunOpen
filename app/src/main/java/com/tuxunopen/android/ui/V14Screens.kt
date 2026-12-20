@@ -388,8 +388,8 @@ fun RatingsScreen(
         SubTopBar("我的评分", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "summary") {
                 Card(
@@ -881,8 +881,8 @@ fun CatalogChangesScreen(
         SubTopBar("目录变更中心", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "summary") {
                 Card(
@@ -1467,8 +1467,8 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
         SubTopBar("首页区块", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "intro") {
                 Card(

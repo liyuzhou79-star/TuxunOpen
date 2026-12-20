@@ -341,8 +341,8 @@ fun BatchManageScreen(
         }
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding16,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "batch-summary") {
                 GroupCard {
@@ -1197,8 +1197,8 @@ fun NotificationCenterScreen(
         SubTopBar("通知中心", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding16,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "inbox-summary") {
                 GroupCard {

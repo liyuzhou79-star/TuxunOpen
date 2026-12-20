@@ -356,8 +356,8 @@ fun FavoritesShareScreen(
         SubTopBar("收藏夹分享", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "fav-share-head") {
                 V17Card {
@@ -1068,8 +1068,8 @@ fun UpdatePolicyScreen(
         SubTopBar("更新策略", onBack)
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "policy-head") {
                 V17Card {
@@ -1861,8 +1861,8 @@ fun CatalogVizScreen(
         }
         ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PageContentPadding,
+            verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "viz-head") {
                 V17Card {

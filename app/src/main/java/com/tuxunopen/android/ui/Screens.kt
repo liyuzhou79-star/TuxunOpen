@@ -1300,8 +1300,8 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
                     state = homeListState,
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PageContentPaddingTop16,
+                    verticalArrangement = PageSpacedBy10,
                 ) {
                     item(key = "freshness") { CatalogFreshness(state) }
                     // 大换新第三波 (v6.91.0): home hero with
@@ -1809,9 +1809,7 @@ fun HomeScreen(
                                 ),
                                 horizontalArrangement =
                                     Arrangement.spacedBy(12.dp),
-                                contentPadding = PaddingValues(
-                                    horizontal = 2.dp,
-                                ),
+                                contentPadding = RowContentPadding2,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 items(
@@ -2710,8 +2708,8 @@ fun CategoryScreen(
                 ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     state = catListState,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PageContentPadding,
+                    verticalArrangement = PageSpacedBy10,
                 ) {
                     item(key = "category-header-" + category) {
                         CategoryHeaderStats(
@@ -2975,7 +2973,7 @@ private fun CategoryFeaturedRow(
         SectionTitle("本分类精选")
         ScrollbarLazyRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
+            contentPadding = RowContentPadding2,
             modifier = Modifier.fillMaxWidth(),
         ) {
             items(apps, key = { "cat-card-" + it.listKey }, contentType = { "app" }) { app ->
@@ -3631,7 +3629,7 @@ exit = androidx.compose.animation.fadeOut(),
                 modifier = Modifier.fillMaxSize()
                     .verticalScrollWithScrollbar()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = PageSpacedBy10,
             ) {
                 EmptyState(
                     icon = Icons.Filled.SearchOff,
@@ -3709,8 +3707,8 @@ exit = androidx.compose.animation.fadeOut(),
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = searchListState,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PageContentPadding,
+                verticalArrangement = PageSpacedBy10,
             ) {
                 items(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
                     AppRow(
@@ -4241,8 +4239,8 @@ fun UpdatesScreen(
                 ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     state = updatesListState,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PageContentPadding,
+                    verticalArrangement = PageSpacedBy10,
                 ) {
                     item(key = "summary") {
                         // Modern (v7.1.0): summary was a
@@ -4604,7 +4602,7 @@ fun HomeSkeleton() {
         modifier = Modifier.fillMaxSize()
             .verticalScrollWithScrollbar()
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = PageSpacedBy10,
     ) {
         Text(
             "正在加载目录…",
