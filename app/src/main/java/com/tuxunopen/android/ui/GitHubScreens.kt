@@ -541,8 +541,8 @@ private fun GitHubAvatar(url: String?) {
     // once instead of flashing the placeholder
     // while the effect re-checks the same cache.
     var bitmap by remember(url) {
-        mutableStateOf(
-            url?.letDirect { peekImageCache(it, 256) },
+        mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(
+            if (url == null) null else peekImageCache(url, 256),
         )
     }
     LaunchedEffect(url) {
