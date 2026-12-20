@@ -43,9 +43,7 @@ import com.tuxunopen.android.data.toStringEntry
 import com.tuxunopen.android.data.mutableStateEntry
 
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
@@ -444,7 +442,7 @@ private fun HealthEntryCard(
             } else {
                 for (issue in entry.issues) {
                     SpacerH10Entry()
-                    Row {
+                    AppRowBareEntry {
                         AppIconEntry(
                             when (issue.kind.name) {
                                 "UPDATE_OVERDUE", "UPDATE_AVAILABLE" ->
@@ -636,7 +634,7 @@ private fun RecommendCard(
             }
             SpacerH8Entry()
             for (reason in rec.reasons.takeEntry(2)) {
-                Row {
+                AppRowBareEntry {
                     AppIconEntry(
                         IconAutoAwesome,
                         tint = appPrimaryColorEntry(),
@@ -685,7 +683,7 @@ fun SmartRecommendSection(
         recommendCachedEntry(state, limit = 8)
     }
     if (result.items.isEmptyEntry()) return
-    Column {
+    AppColumnBareEntry {
         AppCenterRowEntry(
             modifier = SharedFillMaxWidth,
         ) {
@@ -1181,7 +1179,7 @@ private fun RankingRows(
     AppColumnSpaced10 {
         SectionTitleEntry(title)
         for (row in rows) {
-            Column {
+            AppColumnBareEntry {
                 AppRowEntry(
                     app = row.app,
                     pinned = row.app.origin == "curated",
@@ -1605,12 +1603,12 @@ private fun recommendShownCached(
 // values, same look and behaviour.
 
 @Composable
-private fun StatBarDirect(label: String, valueText: String, fraction: Float) {
+private fun StatBarEntry(label: String, valueText: String, fraction: Float) {
     StatBar(label = label, valueText = valueText, fraction = fraction)
 }
 
 @Composable
-private fun RankingRowsDirect(
+private fun RankingRowsEntry(
     state: StoreState,
     title: String,
     rows: List<CategoryRankingEntry>,
@@ -1640,15 +1638,3 @@ private fun recommendCachedEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-@Composable
-private fun RankingRowsEntry(
-    state: StoreState,
-    title: String,
-    rows: List<CategoryRankingEntry>,
-    onApp: (CatalogApp) -> Unit,
-) =
-    RankingRowsDirect(state = state, title = title, rows = rows, onApp = onApp)
-
-@Composable
-private fun StatBarEntry(label: String, valueText: String, fraction: Float) =
-    StatBarDirect(label = label, valueText = valueText, fraction = fraction)

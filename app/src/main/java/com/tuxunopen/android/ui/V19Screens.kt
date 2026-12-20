@@ -71,7 +71,6 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -691,7 +690,7 @@ fun SubscriptionManageScreen(
                 V19SectionTitleEntry("订阅作者")
             }
             itemEntry(key = "sub-author-search", contentType = "sub-author-search") {
-                Column {
+                AppColumnBareEntry {
                     AppOutlinedTextFieldEntry(
                         value = authorQuery,
                         // Query cap (v9.8.0): 100 chars,
@@ -992,7 +991,7 @@ private fun SubscriptionRow(
                 )
             }
             AppFadeVisibilityEntry(expanded) {
-                Column {
+                AppColumnBareEntry {
                     AppCenterRowEntry(
                         modifier = SharedFillMaxWidthPaddingVertical6,
                     ) {
@@ -2779,12 +2778,12 @@ private val authorTripleComparator:
 // values, same look and behaviour.
 
 @Composable
-private fun V19SectionTitleDirect(text: String) {
+private fun V19SectionTitleEntry(text: String) {
     V19SectionTitle(text = text)
 }
 
 @Composable
-private fun PerfBarDirect(
+private fun PerfBarEntry(
     label: String,
     valueText: String,
     fraction: Float,
@@ -2842,15 +2841,3 @@ private fun shareCardCaptionEntry(card: AppShareCard): String =
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-@Composable
-private fun PerfBarEntry(
-    label: String,
-    valueText: String,
-    fraction: Float,
-    over: Boolean = false,
-) =
-    PerfBarDirect(label = label, valueText = valueText, fraction = fraction, over = over)
-
-@Composable
-private fun V19SectionTitleEntry(text: String) =
-    V19SectionTitleDirect(text = text)

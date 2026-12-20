@@ -1978,7 +1978,7 @@ private fun favShareShownCached(
 // values, same look and behaviour.
 
 @Composable
-private fun CompactAppRowDirect(
+private fun CompactAppRowEntry(
     app: CatalogApp,
     trailing: String,
     onApp: (CatalogApp) -> Unit,
@@ -2026,10 +2026,3 @@ private fun vizStatsCachedEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-@Composable
-private fun CompactAppRowEntry(
-    app: CatalogApp,
-    trailing: String,
-    onApp: (CatalogApp) -> Unit,
-) =
-    CompactAppRowDirect(app = app, trailing = trailing, onApp = onApp)

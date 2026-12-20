@@ -38,7 +38,6 @@ import com.tuxunopen.android.data.nowMillisEntry
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
@@ -2578,6 +2577,11 @@ null, null, ),
     "这一版为什么说重复的内部写法又少了两份？",
     "以前有两份一模一样的文件遍历和收藏分组写法，这一版各合并成一份共享入口，全参数的列、盒与按钮写法也收齐；包内离线目录同步到最新并做第十轮瘦身，名单内容、顺序、数字和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说内部转发写法少了一整层？",
+    "以前五百多对内部写法都是先转一手再干活，这一版把多余的一层转发整层去掉、直接干活，裸列行写法也收齐；包内离线目录同步到最新并做第十一轮瘦身，名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2858,7 +2862,7 @@ fun HelpCenterScreen(
                                 )
                             }
                             AppFadeVisibilityEntry(open) {
-                                Column {
+                                AppColumnBareEntry {
                                     SpacerH10Entry()
                                     AppLargeTextEntry(
                                         faq.answer,
@@ -3465,7 +3469,7 @@ fun CatalogCoverageScreen(
                     SectionTitleEntry("缺口清单")
                 }
                 itemEntry(key = "coverage-gap-picker", contentType = "coverage-gap-picker") {
-                    Column {
+                    AppColumnBareEntry {
                         AppBodyTextEntry(
                             "选一项资料，下面列出适用的 App 里还没" +
                                 "记录到这一项的，点任意一行进详情核对。",
@@ -3933,7 +3937,7 @@ fun FeatureListScreen(
                     inGroupAll
                 }
                 itemEntry(key = "features-group-" + featureGroup.id, contentType = "features-group-" + featureGroup.id) {
-                    Column {
+                    AppColumnBareEntry {
                         SectionTitleEntry(
                             "${featureGroup.label}（${inGroupAll.sizeEntry()}）",
                         )
@@ -4233,7 +4237,7 @@ private fun coverageLabelsCached(
 
 // v10.101.0 shared entry: FAQ entry spelling once,
 // same defaults as the entry itself.
-private fun faqItemDirect(
+private fun faqItemEntry(
     group: String,
     question: String,
     answer: String,
@@ -4255,7 +4259,7 @@ private fun faqItemDirect(
 // values, same look and behaviour.
 
 @Composable
-private fun V20HeroDirect(
+private fun V20HeroEntry(
     icon: ImageVector,
     title: String,
     body: String,
@@ -4264,7 +4268,7 @@ private fun V20HeroDirect(
 }
 
 @Composable
-private fun V20ChipRowDirect(
+private fun V20ChipRowEntry(
     labels: List<String>,
     selected: String?,
     onSelect: (String?) -> Unit,
@@ -4273,7 +4277,7 @@ private fun V20ChipRowDirect(
 }
 
 @Composable
-private fun V20BarDirect(
+private fun V20BarEntry(
     label: String,
     count: Int,
     total: Int,
@@ -4284,7 +4288,7 @@ private fun V20BarDirect(
 }
 
 @Composable
-private fun V20FactRowDirect(label: String, value: String) {
+private fun V20FactRowEntry(label: String, value: String) {
     V20FactRow(label = label, value = value)
 }
 
@@ -4316,41 +4320,3 @@ private fun runV20ActionEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-@Composable
-private fun V20BarEntry(
-    label: String,
-    count: Int,
-    total: Int,
-    note: String? = null,
-    valueLabel: String? = null,
-) =
-    V20BarDirect(label = label, count = count, total = total, note = note, valueLabel = valueLabel)
-
-@Composable
-private fun V20ChipRowEntry(
-    labels: List<String>,
-    selected: String?,
-    onSelect: (String?) -> Unit,
-) =
-    V20ChipRowDirect(labels = labels, selected = selected, onSelect = onSelect)
-
-@Composable
-private fun V20FactRowEntry(label: String, value: String) =
-    V20FactRowDirect(label = label, value = value)
-
-@Composable
-private fun V20HeroEntry(
-    icon: ImageVector,
-    title: String,
-    body: String,
-) =
-    V20HeroDirect(icon = icon, title = title, body = body)
-
-private fun faqItemEntry(
-    group: String,
-    question: String,
-    answer: String,
-    actionLabel: String? = "打开我的",
-    action: V20Action? = SharedV20ActionTabMy,
-): FaqItem =
-    faqItemDirect(group = group, question = question, answer = answer, actionLabel = actionLabel, action = action)

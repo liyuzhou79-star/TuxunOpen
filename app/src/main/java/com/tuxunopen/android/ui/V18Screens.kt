@@ -43,7 +43,6 @@ import com.tuxunopen.android.data.withIoEntry
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -273,7 +272,7 @@ fun MonthlyReportScreen(
         SubTopBarEntry("存储与流量月报", onBack)
         AppPageList {
             itemEntry(key = "month-picker", contentType = "month-picker") {
-                Column {
+                AppColumnBareEntry {
                     AppBodyTextEntry(
                         "按月看下载流量和商店占用。" +
                             "打开这页会自动给本月留一份" +
@@ -903,7 +902,7 @@ fun WidgetScreen(
         SubTopBarEntry("桌面小部件", onBack)
         AppPageList {
             itemEntry(key = "widget-preview", contentType = "widget-preview") {
-                Column {
+                AppColumnBareEntry {
                     AppBodyTextEntry(
                         "把更新数和推荐放到桌面上，" +
                             "不用打开商店就知道有没有新版。" +
@@ -1357,7 +1356,7 @@ private fun monthSnapshotRowsCached(
 // values, same look and behaviour.
 
 @Composable
-private fun ReportBarDirect(label: String, bytes: Long, maxBytes: Long) {
+private fun ReportBarEntry(label: String, bytes: Long, maxBytes: Long) {
     ReportBar(label = label, bytes = bytes, maxBytes = maxBytes)
 }
 
@@ -1368,6 +1367,3 @@ private fun ReportBarDirect(label: String, bytes: Long, maxBytes: Long) {
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-@Composable
-private fun ReportBarEntry(label: String, bytes: Long, maxBytes: Long) =
-    ReportBarDirect(label = label, bytes = bytes, maxBytes = maxBytes)

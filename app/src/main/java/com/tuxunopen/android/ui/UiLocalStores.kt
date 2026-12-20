@@ -82,7 +82,7 @@ import com.tuxunopen.android.data.removePrefixEntry
 import com.tuxunopen.android.data.removeSuffixEntry
 import com.tuxunopen.android.data.substringAfterLastEntry
 import com.tuxunopen.android.data.toLongOrNullEntry
-import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceInEntry
 import com.tuxunopen.android.data.coerceInEntry
 import com.tuxunopen.android.data.getOrPutEntry
 import com.tuxunopen.android.data.firstLineEntry
@@ -123,7 +123,7 @@ object FontScaleStore {
     @Volatile
     private var cachedLevel: Int? = null
 
-    fun factor(level: Int): Float = when (level.coerceInDirect(0, 4)) {
+    fun factor(level: Int): Float = when (level.coerceInEntry(0, 4)) {
         1 -> 1.18f
         2 -> 1.35f
         3 -> 1.55f
@@ -1437,7 +1437,7 @@ object DownloadPlanStore {
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun snapshotPointDirect(
+internal fun snapshotPointEntry(
     timeMillis: Long,
     total: Int,
     curated: Int,
@@ -1530,11 +1530,3 @@ internal fun groupPermissionsEntry(raw: List<String>): List<PermissionGroup> =
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun snapshotPointEntry(
-    timeMillis: Long,
-    total: Int,
-    curated: Int,
-    auto: Int,
-    external: Int,
-): SnapshotPoint =
-    snapshotPointDirect(timeMillis = timeMillis, total = total, curated = curated, auto = auto, external = external)
