@@ -3028,10 +3028,20 @@ object CatalogRepository {
             } else {
                 null
             }
+        // Perf (v10.41.0): last successful source
+        // was read from prefs twice here.
+        val lastSource = lastSuccessfulSource(context)
         val cacheIsFromSource =
-            lastSuccessfulSource(context) == source ||
+            lastSource == source ||
                 (source == CatalogSource.OFFICIAL &&
-                    lastSuccessfulSource(context) == null)
+                    lastSource == null)
+        // Perf (v10.41.0): the ETag verdict (incl.
+        // the cache-file stat) was re-judged on
+        // every redirect hop; nothing it reads
+        // changes mid-fetch, so judge it once.
+        val sendEtag = !etag.isNullOrBlankDirect() &&
+            etag.length <= 512 && cacheIsFromSource &&
+            hasCatalogCache(context)
         // Redirect guard (v10.4.0): follow by hand
         // and check BEFORE each hop, not after the
         // request already landed on a stranger host.
@@ -3040,11 +3050,16 @@ object CatalogRepository {
         // is a fetch failure, so mirrors fall back
         // to official. ETag rides along each hop.
         var currentUrl = source.url
+        // Perf (v10.41.0): carry the parsed URL
+        // across hops instead of re-parsing the
+        // same string to open and to resolve.
+        var parsedUrl = URL(currentUrl)
+        var sourceHost: String? = null
         var hops = 0
         lateinit var conn: HttpURLConnection
         var code = -1
         while (true) {
-            conn = (URL(currentUrl).openConnection()
+            conn = (parsedUrl.openConnection()
                 as HttpURLConnection).applyDirect {
             connectTimeout = 20_000
             readTimeout = 90_000
@@ -3056,10 +3071,7 @@ object CatalogRepository {
             // header disables HttpURLConnection's implicit
             // decompression, so fetchFrom unwraps below.
             setRequestProperty("Accept-Encoding", "gzip")
-            if (!etag.isNullOrBlankDirect() &&
-                etag.length <= 512 && cacheIsFromSource &&
-                hasCatalogCache(context)
-            ) {
+            if (sendEtag) {
                 setRequestProperty("If-None-Match", etag)
             }
             }
@@ -3071,12 +3083,17 @@ object CatalogRepository {
             val next = if (location.isNullOrEmpty()) {
                 null
             } else {
-                URL(URL(currentUrl), location)
+                URL(parsedUrl, location)
             }
             conn.disconnect()
+            // Perf (v10.41.0): source host parsed
+            // once on the first hop, not per hop.
+            if (sourceHost == null) {
+                sourceHost = URL(source.url).host
+            }
             if (next == null ||
                 next.protocol != "https" ||
-                next.host != URL(source.url).host ||
+                next.host != sourceHost ||
                 ++hops > 3
             ) {
                 throw IllegalStateException(
@@ -3084,6 +3101,7 @@ object CatalogRepository {
                 )
             }
             currentUrl = next.toString()
+            parsedUrl = next
         }
         try {
             if (code == 304) {

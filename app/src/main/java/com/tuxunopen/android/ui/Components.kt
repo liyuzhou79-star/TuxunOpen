@@ -401,17 +401,22 @@ private suspend fun loadImageFromDiskOrNetwork(
         // following let a catalog icon 302 the store
         // onto a LAN host or down to plain http.
         var current = url
+        // Perf (v10.41.0): parsed URL carried
+        // across hops; status code kept for the
+        // read below instead of asked twice.
+        var parsed = URL(current)
         var hops = 0
+        var code = -1
         var conn: HttpURLConnection
         while (true) {
-            conn = (URL(current).openConnection()
+            conn = (parsed.openConnection()
                 as HttpURLConnection).applyDirect {
                 connectTimeout = 10_000
                 readTimeout = 20_000
                 instanceFollowRedirects = false
                 setRequestProperty("User-Agent", USER_AGENT)
             }
-            val code = conn.responseCode
+            code = conn.responseCode
             if (code !in 300..399) break
             val location = conn
                 .getHeaderField("Location")
@@ -421,15 +426,15 @@ private suspend fun loadImageFromDiskOrNetwork(
                 markImageFailed(url)
                 return@withContext null
             }
-            current = URL(URL(current), location)
-                .toString()
+            parsed = URL(parsed, location)
+            current = parsed.toString()
             if (!isSafeHttpsAuthority(current)) {
                 markImageFailed(url)
                 return@withContext null
             }
         }
         try {
-            if (conn.responseCode in 200..299) {
+            if (code in 200..299) {
                 // Bounded read: a huge/hostile image response
                 // must not OOM the store (v2.7.0 crash fix).
                 val bytes = conn.inputStream.use { input ->

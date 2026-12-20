@@ -568,7 +568,9 @@ object GitHubAuth {
                 )
             }
             if (form != null) {
-                val encoded = form.entries.joinToString("&") {
+                // Perf (v10.41.0): direct join, same
+                // encoded body.
+                val encoded = form.entries.joinDirect("&") {
                     URLEncoder.encode(it.key, "UTF-8") + "=" +
                         URLEncoder.encode(it.value, "UTF-8")
                 }

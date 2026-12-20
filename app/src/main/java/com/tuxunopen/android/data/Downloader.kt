@@ -1580,6 +1580,10 @@ object Downloader {
     ) {
         val tmp = File(target.parentFile, target.name + ".part")
         var current = url
+        // Perf (v10.41.0): parsed URL carried
+        // across hops/restarts; the guards still
+        // judge the same current string per hop.
+        var parsed: URL? = null
         var redirects = 0
         var restartClean = false
         while (true) {
@@ -1627,7 +1631,12 @@ object Downloader {
                         "手动下载。",
                 )
             }
-            val conn = (URL(current).openConnection() as HttpURLConnection).applyDirect {
+            // Parsed only after the guards above
+            // pass, so a malformed link still gets
+            // the plain guard verdict, not a parse
+            // error (v10.41.0).
+            if (parsed == null) parsed = URL(current)
+            val conn = (parsed!!.openConnection() as HttpURLConnection).applyDirect {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
@@ -1651,7 +1660,8 @@ object Downloader {
                     if (++redirects > 8) {
                         throw IllegalStateException("下载地址跳转太多")
                     }
-                    current = URL(URL(current), location).toString()
+                    parsed = URL(parsed, location)
+                    current = parsed!!.toString()
                     continue
                 }
                 if (code == 416 && existing > 0) {
@@ -1664,9 +1674,15 @@ object Downloader {
                 // A web page is not a package (v2.3.0): some
                 // official links rot into an HTML notice page.
                 // Say so plainly and do not retry (not transient).
+                // Perf (v10.41.0): ignore-case prefix
+                // test on the raw header instead of
+                // a lowercase copy of it.
                 val contentType = conn.contentType
-                    ?.lowercaseDirect().orEmptyDirect()
-                if (contentType.startsWithDirect("text/html")) {
+                    .orEmptyDirect()
+                if (contentType.startsWithDirect(
+                        "text/html", true,
+                    )
+                ) {
                     throw IllegalStateException(
                         "官方下载地址返回的是网页而不是安装包，" +
                             "链接可能已失效。稍后再试，或去" +
@@ -2544,13 +2560,12 @@ object IconPreloader {
         // Bad iconUrl (relative/data:/ftp:) must not crash
         // preload at startup (v2.7.1): scheme gate + conn
         // creation inside the try.
-        val lower = url.lowercaseDirect()
-        // https-only (v9.3.0): every catalog icon
-        // is https; plain-http icons never load.
-        if (!lower.startsWithDirect("https://")) {
-            return false
-        }
-        // Host guard (v9.8.0): preload had no host
+        // https-only + host guard (v9.3.0/v9.8.0):
+        // every catalog icon is https; plain-http
+        // icons never load. The shared guard
+        // already judges the scheme, so the old
+        // lowercase copy of the whole URL just to
+        // pre-check https is gone (v10.41.0).
         // check at all; a catalog icon pointing at
         // the LAN must never be fetched.
         if (!isSafeHttpsAuthority(url)) return false
@@ -2562,9 +2577,13 @@ object IconPreloader {
             // the https host guard, so a preloaded
             // icon can never 302 onto the LAN/http.
             var current = url
+            // Perf (v10.41.0): parsed URL carried
+            // across hops; status code reused.
+            var parsed = URL(current)
             var hops = 0
+            var code = -1
             while (true) {
-                conn = (URL(current).openConnection()
+                conn = (parsed.openConnection()
                     as HttpURLConnection).applyDirect {
                     connectTimeout = 10_000
                     readTimeout = 20_000
@@ -2573,7 +2592,7 @@ object IconPreloader {
                         "User-Agent", USER_AGENT,
                     )
                 }
-                val code = conn.responseCode
+                code = conn.responseCode
                 if (code !in 300..399) break
                 val location = conn
                     .getHeaderField("Location")
@@ -2584,13 +2603,13 @@ object IconPreloader {
                 ) {
                     return false
                 }
-                current = URL(URL(current), location)
-                    .toString()
+                parsed = URL(parsed, location)
+                current = parsed.toString()
                 if (!isSafeHttpsAuthority(current)) {
                     return false
                 }
             }
-            if (conn.responseCode !in 200..299) return false
+            if (code !in 200..299) return false
             val bytes = conn.inputStream.use { input ->
                 // Perf (v6.77.0): presize from the reported
                 // length, clamped to the icon cap so a lying
