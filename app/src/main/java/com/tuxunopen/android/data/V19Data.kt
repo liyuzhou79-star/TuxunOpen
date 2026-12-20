@@ -386,10 +386,7 @@ object CatalogSubscriptionStore {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = ArrayList(subs)
         list.sortWithDirect(
-            compareBy<CatalogSubscription> { it.kind.ordinal }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) {
-                    it.value
-                },
+            catalogSubscriptionComparator,
         )
         return list
     }
@@ -1617,3 +1614,12 @@ null
 )
 
 }
+
+// Perf (v10.46.0): static comparator built
+// once; the compareBy/thenBy chain used to
+// be rebuilt on every call. Same keys, same
+// order.
+private val catalogSubscriptionComparator:
+    Comparator<CatalogSubscription> =
+    compareBy<CatalogSubscription> { it.kind.ordinal }
+        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.value }

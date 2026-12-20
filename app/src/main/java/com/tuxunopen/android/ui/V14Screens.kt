@@ -1821,8 +1821,7 @@ private fun ratingsSortedCached(
     }
     val list = ArrayList(notes)
     list.sortWithDirect(
-        compareByDescending<PersonalAppNote> { it.rating }
-            .thenByDescending { it.updatedAtMillis },
+        ratingNoteComparator,
     )
     ratingsSortedSource = notes
     ratingsSortedCache = list
@@ -1924,3 +1923,11 @@ private fun layoutVisibleStore(layout: Any, built: Int) {
     layoutVisibleSource = layout
     layoutVisibleCache = built
 }
+
+// Perf (v10.46.0): static comparator built
+// once; the compareBy/thenBy chain used to
+// be rebuilt on every call. Same keys, same
+// order.
+private val ratingNoteComparator: Comparator<PersonalAppNote> =
+    compareByDescending<PersonalAppNote> { it.rating }
+        .thenByDescending { it.updatedAtMillis }

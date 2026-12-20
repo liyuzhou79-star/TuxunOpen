@@ -526,9 +526,7 @@ object AppHealthCheck {
             )
         }
         entries.sortWithDirect(
-            compareBy<AppHealthEntry> { it.score }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
-                .thenBy { it.app.id },
+            healthEntryComparator,
         )
         return AppHealthReport(entries, nowMillis)
     }
@@ -736,8 +734,7 @@ object AppHealthCheck {
         // Perf (v6.61.0): sort the issue list in
         // place instead of copying it.
         issues.sortWithDirect(
-            compareBy<AppHealthIssue> { it.severity.ordinal }
-                .thenBy { it.kind.ordinal },
+            healthIssueComparator,
         )
         val sortedIssues = issues
         return AppHealthEntry(
@@ -1104,11 +1101,7 @@ object LocalRecommendationEngine {
         // Perf (v6.61.0): scored is already our own
         // list; sort it in place. Same ranking.
         scored.sortWithDirect(
-            compareByDescending<AppRecommendation> { it.score }
-                .thenByDescending { it.app.quality }
-                .thenByDescending { it.app.stars ?: -1L }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
-                .thenBy { it.app.id },
+            recommendationComparator,
         )
         val ranked = scored
 
@@ -1178,8 +1171,7 @@ object LocalRecommendationEngine {
             if (rating in 1..5) ratedCount++
             if (rating >= 4) highRatedCount++
         }
-        val tail = compareByDescending<Pair<String, Int>> { it.second }
-            .thenBy { it.first }
+        val tail = countPairTailComparator
         // Perf (v6.61.0): map + sortedWith copied both
         // rankings; build pairs directly, sort in place.
         fun rankedPairs(
@@ -1377,8 +1369,7 @@ fun downloadTrafficStats(
     // Perf (v6.61.0): collect, sort in place, trim.
     val byApp = ArrayList(appBuckets.values)
     byApp.sortWithDirect(
-        compareByDescending<TrafficBucket> { it.bytes }
-            .thenBy { it.label },
+        trafficBucketComparator,
     )
     val byAppLimit = topApps.coerceAtLeastDirect(0)
     if (byApp.size > byAppLimit) {
@@ -2016,9 +2007,7 @@ fun categoryBoard(
             newestPublishedAt = published
         }
     }
-    val tail = compareBy<CatalogApp, String>(
-        String.CASE_INSENSITIVE_ORDER,
-    ) { it.name }.thenBy { it.id }
+    val tail = catalogNameTailComparator
     return CategoryBoard(
         category = category,
         appCount = group.size,
@@ -2095,10 +2084,7 @@ fun categoryBoard(
                     if ((app.stars ?: 0L) > 0) board.add(app)
                 }
                 board.sortWithDirect(
-                    compareByDescending<CatalogApp> {
-                        it.stars ?: -1L
-                    }.thenByDescending { it.quality }
-                        .then(tail),
+                    starsBoardComparator,
                 )
                 if (board.size > limit) {
                     board.clearRangeDirect(limit, board.size)
@@ -2115,8 +2101,7 @@ fun categoryBoard(
                     if (app.apkSize > 0) board.add(app)
                 }
                 board.sortWithDirect(
-                    compareBy<CatalogApp> { it.apkSize }
-                        .then(tail),
+                    smallestBoardComparator,
                 )
                 if (board.size > limit) {
                     board.clearRangeDirect(limit, board.size)
@@ -2131,3 +2116,47 @@ fun categoryBoard(
         ),
     )
 }
+
+// Perf (v10.46.0): static comparator built
+// once; the compareBy/thenBy chain used to
+// be rebuilt on every call. Same keys, same
+// order.
+private val healthEntryComparator: Comparator<AppHealthEntry> =
+    compareBy<AppHealthEntry> { it.score }
+        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
+        .thenBy { it.app.id }
+
+private val healthIssueComparator: Comparator<AppHealthIssue> =
+    compareBy<AppHealthIssue> { it.severity.ordinal }
+        .thenBy { it.kind.ordinal }
+
+private val recommendationComparator:
+    Comparator<AppRecommendation> =
+    compareByDescending<AppRecommendation> { it.score }
+        .thenByDescending { it.app.quality }
+        .thenByDescending { it.app.stars ?: -1L }
+        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
+        .thenBy { it.app.id }
+
+private val countPairTailComparator:
+    Comparator<Pair<String, Int>> =
+    compareByDescending<Pair<String, Int>> { it.second }
+        .thenBy { it.first }
+
+private val trafficBucketComparator: Comparator<TrafficBucket> =
+    compareByDescending<TrafficBucket> { it.bytes }
+        .thenBy { it.label }
+
+private val catalogNameTailComparator: Comparator<CatalogApp> =
+    compareBy<CatalogApp, String>(
+        String.CASE_INSENSITIVE_ORDER,
+    ) { it.name }.thenBy { it.id }
+
+private val starsBoardComparator: Comparator<CatalogApp> =
+    compareByDescending<CatalogApp> { it.stars ?: -1L }
+        .thenByDescending { it.quality }
+        .then(catalogNameTailComparator)
+
+private val smallestBoardComparator: Comparator<CatalogApp> =
+    compareBy<CatalogApp> { it.apkSize }
+        .then(catalogNameTailComparator)

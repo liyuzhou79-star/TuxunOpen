@@ -459,8 +459,7 @@ fun orderedCategories(
         }
     }
     unknownPairs.sortWithDirect(
-        compareByDescending<Pair<String, Int>> { it.second }
-            .thenBy { it.first },
+        countPairComparator,
     )
     val out = ArrayList<String>(
         known.size + unknownPairs.size,
@@ -2778,11 +2777,7 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
     // sorting the whole category then taking 8. Same
     // comparator; strict-better insertion keeps ties in
     // catalog order, exactly like the stable sort did.
-    val comparator = compareByDescending<CatalogApp> {
-        it.featured
-    }.thenByDescending { it.origin == "curated" }
-        .thenByDescending { it.stars ?: -1L }
-        .thenByDescending { it.publishedAt ?: "" }
+    val comparator = categoryFeaturedComparator
     val top = ArrayList<CatalogApp>(8)
     for (app in apps) {
         var pos = top.size
@@ -5120,3 +5115,17 @@ private fun visibleUpdatesStore(
     visibleUpdatesSource = shown
     visibleUpdatesCache = built
 }
+
+// Perf (v10.46.0): static comparator built
+// once; the compareBy/thenBy chain used to
+// be rebuilt on every call. Same keys, same
+// order.
+private val countPairComparator: Comparator<Pair<String, Int>> =
+    compareByDescending<Pair<String, Int>> { it.second }
+        .thenBy { it.first }
+
+private val categoryFeaturedComparator: Comparator<CatalogApp> =
+    compareByDescending<CatalogApp> { it.featured }
+        .thenByDescending { it.origin == "curated" }
+        .thenByDescending { it.stars ?: -1L }
+        .thenByDescending { it.publishedAt ?: "" }

@@ -1630,9 +1630,7 @@ private fun distributionSlices(
         )
     }
     slices.sortWithDirect(
-        compareByDescending<DistributionSlice> { it.count }
-            .thenByDescending { it.totalBytes }
-            .thenBy { it.label },
+        distributionSliceComparator,
     )
     return slices
 }
@@ -1813,3 +1811,13 @@ fun catalogDistributionStats(
         bySizeBucket = bySizeBucket,
     )
 }
+
+// Perf (v10.46.0): static comparator built
+// once; the compareBy/thenBy chain used to
+// be rebuilt on every call. Same keys, same
+// order.
+private val distributionSliceComparator:
+    Comparator<DistributionSlice> =
+    compareByDescending<DistributionSlice> { it.count }
+        .thenByDescending { it.totalBytes }
+        .thenBy { it.label }

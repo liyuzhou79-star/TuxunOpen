@@ -1052,9 +1052,7 @@ object MonthlyUsageReports {
             byApp = run {
                 val buckets = ArrayList(appBuckets.values)
                 buckets.sortWithDirect(
-                    compareByDescending<TrafficBucket> {
-                        it.bytes
-                    }.thenBy { it.label },
+                    trafficBucketComparator,
                 )
                 val cap = topApps.coerceAtLeastDirect(0)
                 if (buckets.size > cap) {
@@ -1926,3 +1924,11 @@ object WidgetDataProvider {
         return refreshAndStore(context, nowMillis = nowMillis)
     }
 }
+
+// Perf (v10.46.0): static comparator built
+// once; the compareBy/thenBy chain used to
+// be rebuilt on every call. Same keys, same
+// order.
+private val trafficBucketComparator: Comparator<TrafficBucket> =
+    compareByDescending<TrafficBucket> { it.bytes }
+        .thenBy { it.label }

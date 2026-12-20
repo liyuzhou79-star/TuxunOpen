@@ -3573,6 +3573,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.46.0 · 3001" to "十九处排序比较器只建一份，名单顺序逐条不变。",
                         "v10.45.0 · 3001" to "下载进度源头合并推送、进度键去字符串、搜索建议距离与体积中位数去装箱。",
                         "v10.44.0 · 3001" to "读写缓冲每线程复用一份、目录 gzip 换大缓冲、崩溃记录只量一次大小。",
                         "v10.43.0 · 3001" to "本地名单与备份解析扫描封顶，坏条目不再扫完整段。",
@@ -6729,9 +6730,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             )
                         }
                         groups.sortWithDirect(
-                            compareByDescending<GroupSummary> {
-                                it.count
-                            }.thenByDescending { it.stars },
+                            groupSummaryComparator,
                         )
                         groups
                         }
@@ -8273,3 +8272,11 @@ private fun batchTargetsStore(
     batchSelectedSource = selectedIds
     batchTargetsCache = built
 }
+
+// Perf (v10.46.0): static comparator built
+// once; the compareBy/thenBy chain used to
+// be rebuilt on every call. Same keys, same
+// order.
+private val groupSummaryComparator: Comparator<GroupSummary> =
+    compareByDescending<GroupSummary> { it.count }
+        .thenByDescending { it.stars }

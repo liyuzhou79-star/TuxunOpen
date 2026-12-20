@@ -179,9 +179,7 @@ object FavoriteGroups {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = ArrayList(groups)
         list.sortWithDirect(
-            compareBy<FavoriteGroup> { it.sortOrder }
-                .thenBy { it.createdAtMillis }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name },
+            favoriteGroupComparator,
         )
         return list
     }
@@ -1108,10 +1106,7 @@ object SavedSearches {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = ArrayList(loadRaw(context))
         list.sortWithDirect(
-            compareByDescending<SavedSearch> { it.pinned }
-                .thenByDescending { it.lastUsedAtMillis }
-                .thenByDescending { it.useCount }
-                .thenByDescending { it.createdAtMillis },
+            savedSearchComparator,
         )
         return list
     }
@@ -1604,9 +1599,7 @@ object PersonalNotesStore {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = ArrayList(entries)
         list.sortWithDirect(
-            compareByDescending<PersonalAppNote> {
-                it.updatedAtMillis
-            }.thenBy { it.appId },
+            personalNoteComparator,
         )
         return list
     }
@@ -3464,3 +3457,22 @@ object BatchOperationStore {
         return true
     }
 }
+
+// Perf (v10.46.0): static comparator built
+// once; the compareBy/thenBy chain used to
+// be rebuilt on every call. Same keys, same
+// order.
+private val favoriteGroupComparator: Comparator<FavoriteGroup> =
+    compareBy<FavoriteGroup> { it.sortOrder }
+        .thenBy { it.createdAtMillis }
+        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+
+private val savedSearchComparator: Comparator<SavedSearch> =
+    compareByDescending<SavedSearch> { it.pinned }
+        .thenByDescending { it.lastUsedAtMillis }
+        .thenByDescending { it.useCount }
+        .thenByDescending { it.createdAtMillis }
+
+private val personalNoteComparator: Comparator<PersonalAppNote> =
+    compareByDescending<PersonalAppNote> { it.updatedAtMillis }
+        .thenBy { it.appId }

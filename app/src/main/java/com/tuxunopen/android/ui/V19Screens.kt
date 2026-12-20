@@ -295,11 +295,7 @@ private fun subIndexCached(
         )
     }
     authorList.sortWithDirect(
-        compareByDescending<
-            Triple<String, List<CatalogApp>, String>,
-            > {
-            it.second.size
-        }.thenBy { it.third },
+        authorTripleComparator,
     )
     val built = Triple(counts, categoryList, authorList)
     subIndexApps = apps
@@ -3041,3 +3037,15 @@ private fun shownAuthorsCached(
     shownAuthorsCache = out
     return out
 }
+
+// Perf (v10.46.0): static comparator built
+// once; the compareBy/thenBy chain used to
+// be rebuilt on every call. Same keys, same
+// order.
+private val authorTripleComparator:
+    Comparator<Triple<String, List<CatalogApp>, String>> =
+    compareByDescending<
+        Triple<String, List<CatalogApp>, String>,
+        > {
+        it.second.size
+    }.thenBy { it.third }
