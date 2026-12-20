@@ -194,6 +194,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.114.0 · 3457" to "精简性能：重复的文件遍历与分组写法各合并一份、全参数界面写法收齐，离线目录第十轮瘦身；样子不变。",
     "v10.113.0 · 3457" to "精简性能：两百多处剩余内部写法收进共享入口，离线目录同步；样子不变。",
     "v10.112.0 · 3457" to "精简性能：一千五百多处内联、尾随与泛型调用写法收进共享入口，离线目录同步；样子不变。",
     "v10.111.0 · 3457" to "精简性能：一千二百多处多包同名写法收进共享入口，离线目录第九轮瘦身；样子不变。",
@@ -2528,7 +2529,7 @@ private fun DownloadQueueScreen(
                                         }
                                     }
                                     DownloadState.Verifying -> {
-                                        AppOutlinedButtonDirect(
+                                        AppOutlinedButtonAllEntry(
                                             colors = appOutlinedButtonColorsEntry(),
                                             onClick = {},
                                             enabled = false,
@@ -3036,7 +3037,7 @@ private fun InstalledScreen(
                                         color = appOnSurfaceVariantColorEntry(),
                                     )
                                 }
-                                AppColumnDirect(
+                                AppColumnAllEntry(
                                     horizontalAlignment =
                                         Alignment.End,
                                 ) {

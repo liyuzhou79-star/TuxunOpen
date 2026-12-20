@@ -420,7 +420,7 @@ object StorageManager {
      */
     fun iconCacheBytes(context: Context): Long {
         var total = 0L
-        walkFilesDirect(fileEntry(context.cacheDir, "icons")) {
+        walkFilesEntry(fileEntry(context.cacheDir, "icons")) {
             file -> total += file.lengthEntry()
         }
         return total
@@ -466,7 +466,7 @@ object StorageManager {
         var downloadDirBytes = 0L
         // Perf (v6.79.0): the walk is a no-op on a missing
         // dir; no separate exists() stat before it.
-        walkFilesDirect(context.cacheDir) { file ->
+        walkFilesEntry(context.cacheDir) { file ->
             val size = file.lengthEntry()
             cacheBytes += size
             when {
@@ -530,35 +530,12 @@ object StorageManager {
     // files are reported; symlinked directories are not
     // entered, so a link out of the cache is never swept
     // through its target (same rule as cleanOtherCache).
-    private fun walkFilesDirect(
-        root: File,
-        action: (File) -> Unit,
-    ) {
-        val stack = arrayListEntry<File>(16)
-        stack.addEntry(root)
-        while (stack.isNotEmptyEntry()) {
-            val dir = stack.removeAt(stack.sizeEntry() - 1)
-            val children = dir.listFilesEntry() ?: continue
-            for (child in children) {
-                if (child.isDirectoryEntry()) {
-                    if (!java.nio.file.Files.isSymbolicLink(
-                            child.toPath(),
-                        )
-                    ) {
-                        stack.addEntry(child)
-                    }
-                } else if (child.isFileEntry()) {
-                    action(child)
-                }
-            }
-        }
-    }
 
     private fun deleteDirContents(dir: File): Pair<Long, Int> {
         // Perf (v6.65.0): filter + toList copied the
         // walk; collect the files directly.
         val files = arrayListEntry<File>()
-        walkFilesDirect(dir) { file -> files.addEntry(file) }
+        walkFilesEntry(dir) { file -> files.addEntry(file) }
         return deleteFilesStorageManagerEntry(files)
     }
 
@@ -674,7 +651,7 @@ object StorageManager {
         val downloadsPrefix =
             downloadsDir.path + SharedFileSeparator
         val targets = arrayListEntry<File>()
-        walkFilesDirect(context.cacheDir) { file ->
+        walkFilesEntry(context.cacheDir) { file ->
             val path = file.path
             when {
                 path.startsWithEntry(iconsPrefix) -> Unit
@@ -887,29 +864,6 @@ object StorageCleaner {
     // Perf (v6.76.0): same explicit-stack walk as
     // StorageManager (no walkTopDown sequence, symlinked
     // directories not entered).
-    private fun walkFilesDirect(
-        root: File,
-        action: (File) -> Unit,
-    ) {
-        val stack = arrayListEntry<File>(16)
-        stack.addEntry(root)
-        while (stack.isNotEmptyEntry()) {
-            val dir = stack.removeAt(stack.sizeEntry() - 1)
-            val children = dir.listFilesEntry() ?: continue
-            for (child in children) {
-                if (child.isDirectoryEntry()) {
-                    if (!java.nio.file.Files.isSymbolicLink(
-                            child.toPath(),
-                        )
-                    ) {
-                        stack.addEntry(child)
-                    }
-                } else if (child.isFileEntry()) {
-                    action(child)
-                }
-            }
-        }
-    }
 
     fun cacheBytes(context: Context): Long {
         // Perf (v6.48.0): no listOf + filter + sumOf
@@ -917,7 +871,7 @@ object StorageCleaner {
         var total = 0L
         for (name in arrayOfDirect("downloads", "icons")) {
             val dir = fileEntry(context.cacheDir, name)
-            walkFilesDirect(dir) { file ->
+            walkFilesEntry(dir) { file ->
                 total += file.lengthEntry()
             }
         }
@@ -928,7 +882,7 @@ object StorageCleaner {
         var freed = 0L
         for (name in arrayOfDirect("downloads", "icons")) {
             val dir = fileEntry(context.cacheDir, name)
-            walkFilesDirect(dir) { file ->
+            walkFilesEntry(dir) { file ->
                 // Hardening (v6.48.0): only files that
                 // actually deleted count as freed; a
                 // failed delete used to inflate the
@@ -3194,3 +3148,32 @@ internal fun storageCleanResultEntry(
     downloadRecordsCleared: Int = 0,
 ): StorageCleanResult =
     storageCleanResultDirect(iconBytesFreed = iconBytesFreed, offlineBytesFreed = offlineBytesFreed, offlinePackagesDeleted = offlinePackagesDeleted, partialBytesFreed = partialBytesFreed, partialsDeleted = partialsDeleted, catalogBytesFreed = catalogBytesFreed, logBytesFreed = logBytesFreed, otherCacheBytesFreed = otherCacheBytesFreed, downloadRecordsCleared = downloadRecordsCleared)
+
+// v10.114.0: one shared explicit-stack file
+// walk (was two identical private copies in
+// StorageManager and StorageCleaner). Only
+// files are reported; symlinked directories
+// are not entered. Same files, same order.
+internal fun walkFilesEntry(
+    root: File,
+    action: (File) -> Unit,
+) {
+    val stack = arrayListEntry<File>(16)
+    stack.addEntry(root)
+    while (stack.isNotEmptyEntry()) {
+        val dir = stack.removeAt(stack.sizeEntry() - 1)
+        val children = dir.listFilesEntry() ?: continue
+        for (child in children) {
+            if (child.isDirectoryEntry()) {
+                if (!java.nio.file.Files.isSymbolicLink(
+                        child.toPath(),
+                    )
+                ) {
+                    stack.addEntry(child)
+                }
+            } else if (child.isFileEntry()) {
+                action(child)
+            }
+        }
+    }
+}

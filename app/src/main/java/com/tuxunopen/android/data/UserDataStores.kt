@@ -66,15 +66,6 @@ object FavoriteGroups {
     private fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
-    private fun groupToJson(group: FavoriteGroup): JSONObject =
-        jsonObjectEntry()
-            .putEntry("id", group.id)
-            .putEntry("name", group.name)
-            .putEntry("appIds", jsonArrayEntry(group.appIds))
-            .putEntry("createdAt", group.createdAtMillis)
-            .putEntry("updatedAt", group.updatedAtMillis)
-            .putEntry("sortOrder", group.sortOrder)
-
     private fun groupFromJson(obj: JSONObject): FavoriteGroup? {
         val id = obj.optStringEntry("id").trimEntry()
         val name = obj.optStringEntry("name").trimEntry()
@@ -177,7 +168,7 @@ object FavoriteGroups {
     }
 
     private fun persist(context: Context, groups: List<FavoriteGroup>) {
-        val arr = jsonArrayOfEntry(groups) { groupToJson(it) }
+        val arr = jsonArrayOfEntry(groups) { groupToJsonEntry(it) }
         prefs(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
@@ -782,7 +773,7 @@ object FavoriteGroups {
 
     /** Groups as a JSON array, for backup/favorites export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfEntry(list(context)) { groupToJson(it) }
+        val arr = jsonArrayOfEntry(list(context)) { groupToJsonEntry(it) }
         return arr
     }
 

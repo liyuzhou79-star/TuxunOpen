@@ -2646,6 +2646,37 @@ object CatalogParser {
         // older slim shapes carry no marker
         // and read exactly as before.
         val slim9 = root.optInt("slim9", 0) == 1
+        // Slim (v10.114.0): tenth slim, bundled
+        // fallback only (top-level slim10
+        // marker). Frequent text phrases are
+        // short section-sign tokens; they
+        // expand first, then the slim9 tokens,
+        // back to the exact text before every
+        // cap/host check below. No marker,
+        // no expansion: online and older
+        // shapes read exactly as before.
+        val slim10 = root.optInt("slim10", 0) == 1
+        fun expandSlim10Text(value: String): String =
+            value.replace("§k", "GitHub")
+                .replace("§j", " from ")
+                .replace("§i", "Change")
+                .replace("§h", "Improve")
+                .replace("§g", "Update ")
+                .replace("§f", " version ")
+                .replace("§e", " release ")
+                .replace("§d", "Full Changelog")
+                .replace("§c", "Bug Fixes")
+                .replace("§b", "New Features")
+                .replace("§a", "What's new")
+                .replace("§9", "What's New")
+                .replace("§8", " for ")
+                .replace("§7", " with ")
+                .replace("§6", " the ")
+                .replace("§5", " and ")
+                .replace("§4", "Android ")
+                .replace("§3", " Android ")
+                .replace("§2", " by @")
+                .replace("§1", " in ~/g/")
         fun expandSlim9Text(value: String): String =
             value.replace("~m~", "/compare/")
                 .replace("~p~", "/pull/")
@@ -2656,6 +2687,12 @@ object CatalogParser {
                 .replace("~/f/", "https://f-droid.org/repo/")
                 .replace("~/r/", "https://raw.githubusercontent.com/")
                 .replace("~/g/", "https://github.com/")
+        fun expandBundledText(value: String): String {
+            var out = value
+            if (slim10) out = expandSlim10Text(out)
+            if (slim9) out = expandSlim9Text(out)
+            return out
+        }
         val seenIds = hashSetEntry<String>(scanCount * 2)
         for (i in 0 until scanCount) {
             // One bad/duplicate entry must never poison the
@@ -2663,7 +2700,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9) {
+            if (slim9 || slim10) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -2679,13 +2716,13 @@ object CatalogParser {
                 val slim9RepoOk = slim9Repo.count { it == '/' } == 1 &&
                     !slim9Repo.contains("..") &&
                     slim9Repo.none { it == ' ' || it == '?' || it == '#' }
-                if (!a.has("a") && !a.has("author") && slim9RepoOk) {
+                if (slim9 && !a.has("a") && !a.has("author") && slim9RepoOk) {
                     a.put("author", slim9Repo.substringBefore('/'))
                 }
                 for (key in listOf("d", "description", "in", "intro", "rn", "releaseNotes")) {
                     val v = a.opt(key)
                     if (v is String && v.isNotEmpty()) {
-                        a.put(key, expandSlim9Text(v))
+                        a.put(key, expandBundledText(v))
                     }
                 }
                 val slim9Hist = a.optJSONArray("h")
@@ -2697,7 +2734,7 @@ object CatalogParser {
                         for (k in 0 until entry.length()) {
                             val v = entry.opt(k)
                             if (v is String && v.isNotEmpty()) {
-                                entry.put(k, expandSlim9Text(v))
+                                entry.put(k, expandBundledText(v))
                             }
                         }
                     }

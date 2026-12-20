@@ -673,7 +673,7 @@ fun compactCode(ids: Collection<String>): String {
     return out.toStringEntry()
 }
 
-private fun groupToJson(group: FavoriteGroup): JSONObject =
+internal fun groupToJsonEntry(group: FavoriteGroup): JSONObject =
 jsonObjectEntry()
 .putEntry("id", group.id)
 .putEntry("name", group.name)
@@ -735,7 +735,7 @@ val out = arrayListEntry<String>(group.appIds.sizeEntry())
 for (id in group.appIds) if (id in idSet) out.addEntry(id)
 out
 }
-groupToJson(group.copy(appIds = members))
+groupToJsonEntry(group.copy(appIds = members))
 }
 val collection = jsonObjectEntry()
 .putEntry("title", title.trimEntry().takeEntry(60))

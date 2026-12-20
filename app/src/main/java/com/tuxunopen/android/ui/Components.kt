@@ -869,7 +869,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         val glyphModifier = rememberEntry(size) {
             Modifier.sizeEntry((size * 0.52f).dpEntry())
         }
-        AppBoxDirect(
+        AppBoxAllEntry(
             modifier = tileModifier,
             contentAlignment = SharedAlignmentCenter,
         ) {
@@ -1395,7 +1395,7 @@ internal fun AppButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppButtonDirect(
+    AppButtonAllEntry(
         colors = appButtonColors(),
         onClick = onClick,
         modifier = modifier,
@@ -1433,7 +1433,7 @@ internal fun AppOutlinedButton(
     borderEnabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppOutlinedButtonDirect(
+    AppOutlinedButtonAllEntry(
         colors = appOutlinedButtonColorsEntry(),
         onClick = onClick,
         modifier = modifier,
@@ -3085,7 +3085,7 @@ internal fun AppColumnSpaced10(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = modifier,
+    AppColumnAllEntry(modifier = modifier,
         verticalArrangement = PageSpacedBy10,
         content = content)
 }
@@ -3230,7 +3230,7 @@ internal fun AppColumnSpaced8(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(
+    AppColumnAllEntry(
         modifier = modifier,
         verticalArrangement = SpacedBy8,
         content = content,
@@ -3241,7 +3241,7 @@ internal fun AppColumnSpaced12(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(
+    AppColumnAllEntry(
         modifier = modifier,
         verticalArrangement = SpacedBy12,
         content = content,
@@ -3252,7 +3252,7 @@ internal fun AppColumnSpaced6(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(
+    AppColumnAllEntry(
         modifier = modifier,
         verticalArrangement = SpacedBy6,
         content = content,
@@ -3263,7 +3263,7 @@ internal fun AppColumnSpaced14(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(
+    AppColumnAllEntry(
         modifier = modifier,
         verticalArrangement = SpacedBy14,
         content = content,
@@ -3274,7 +3274,7 @@ internal fun AppColumnCentered(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(
+    AppColumnAllEntry(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,
@@ -3285,7 +3285,7 @@ internal fun AppColumnCenterBoth(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(
+    AppColumnAllEntry(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -5432,7 +5432,7 @@ fun EmptyState(
     onAction: (() -> Unit)? = null,
 ) {
     AppColumnCenterBoth(modifier = SharedFillMaxWidthPaddingH32V48) {
-        AppBoxDirect(
+        AppBoxAllEntry(
             modifier = sharedThenClipEntry(SharedSize84, appExtraLargeShapeEntry())
                 .thenEntry(sharedBackgroundModifierEntry(appSurfaceContainerHighColorEntry())),
             contentAlignment = SharedAlignmentCenter,
@@ -5711,7 +5711,7 @@ internal fun AppColumn(
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    AppColumnDirect(modifier = modifier, content = content)
+    AppColumnAllEntry(modifier = modifier, content = content)
 }
 
 @Composable
@@ -5719,7 +5719,7 @@ internal fun AppBox(
     modifier: Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
-    AppBoxDirect(modifier = modifier, content = content)
+    AppBoxAllEntry(modifier = modifier, content = content)
 }
 
 @Composable
@@ -5727,7 +5727,7 @@ internal fun AppCenterBox(
     modifier: Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
-    AppBoxDirect(
+    AppBoxAllEntry(
         modifier = modifier,
         contentAlignment = SharedAlignmentCenter,
         content = content,
@@ -5741,7 +5741,7 @@ internal fun AppButtonFull(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppButtonDirect(
+    AppButtonAllEntry(
         colors = appButtonColors(),
         onClick = onClick,
         modifier = modifier,
@@ -5760,7 +5760,7 @@ internal fun AppOutlinedButtonFull(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppOutlinedButtonDirect(
+    AppOutlinedButtonAllEntry(
         colors = appOutlinedButtonColorsEntry(),
         onClick = onClick,
         modifier = modifier,
@@ -6309,7 +6309,7 @@ internal fun TextButtonDirect(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppTextButtonDirect(
+    AppTextButtonAllEntry(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
@@ -8385,3 +8385,127 @@ internal fun Modifier.verticalScrollEntry(
     reverseScrolling: Boolean = false,
 ): Modifier =
     this.verticalScrollDirect(state = state, enabled = enabled, flingBehavior = flingBehavior, reverseScrolling = reverseScrolling)
+
+// v10.114.0 shared entries: full-parameter
+// AppColumn/AppBox/AppButton family spellings
+// written once. Signatures copied verbatim
+// from the Direct definitions (defaults and
+// trailing content lambda kept); each forwards
+// named arguments to the exact original. Same
+// values, same look and behaviour.
+@Composable
+internal fun AppColumnAllEntry(
+    modifier: Modifier = Modifier,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
+    AppColumnDirect(
+        modifier = modifier,
+        verticalArrangement = verticalArrangement,
+        horizontalAlignment = horizontalAlignment,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppBoxAllEntry(
+    modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.TopStart,
+    propagateMinConstraints: Boolean = false,
+    content: @Composable BoxScope.() -> Unit = {},
+) {
+    AppBoxDirect(
+        modifier = modifier,
+        contentAlignment = contentAlignment,
+        propagateMinConstraints = propagateMinConstraints,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppButtonAllEntry(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shapes: ButtonShapes? = null,
+    colors: ButtonColors? = null,
+    elevation: ButtonElevation? = null,
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues? = null,
+    interactionSource:
+        androidx.compose.foundation.interaction
+            .MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    AppButtonDirect(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = shapes,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppOutlinedButtonAllEntry(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shapes: ButtonShapes? = null,
+    colors: ButtonColors? = null,
+    elevation: ButtonElevation? = null,
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues? = null,
+    interactionSource:
+        androidx.compose.foundation.interaction
+            .MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    AppOutlinedButtonDirect(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = shapes,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppTextButtonAllEntry(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shapes: ButtonShapes? = null,
+    colors: ButtonColors? = null,
+    elevation: ButtonElevation? = null,
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues? = null,
+    interactionSource:
+        androidx.compose.foundation.interaction
+            .MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    AppTextButtonDirect(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = shapes,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        content = content,
+    )
+}
