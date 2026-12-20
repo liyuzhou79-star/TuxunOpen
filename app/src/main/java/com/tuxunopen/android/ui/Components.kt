@@ -4306,7 +4306,7 @@ private fun Modifier.lazyScrollbar(
         // Perf (v6.66.0): sumOf lambda pass on
         // every scroll draw; add directly.
         var visibleBytes = 0
-        for (item in visible) visibleBytes += item.sizeDirect()
+        for (item in visible) visibleBytes += item.size
         val avgItem = visibleBytes.toFloatDirect() / visible.sizeDirect()
         if (avgItem <= 0f) return@drawWithContent
         val estimatedContent = avgItem * total
