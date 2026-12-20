@@ -1407,7 +1407,6 @@ exit = SharedFadeExit,
                     appsById[id]
                 }
                 Card(
-                    shape = appCardShape(),
                     onClick = {
                         state.markInboxRead(entry)
                         if (app != null) {

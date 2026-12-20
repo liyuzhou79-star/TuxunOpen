@@ -1006,17 +1006,6 @@ internal fun appSmallShape(): Shape =
         MaterialTheme.shapes.small
     }
 
-// Perf (v10.63.0): Card sites that passed no
-// shape evaluated CardDefaults.shape (a theme
-// shape-table read) on every recomposition.
-// Pass the exact same default cached once per
-// shape-table identity; corner radius unchanged.
-@Composable
-internal fun appCardShape(): Shape =
-    cachedThemeShape("cardDefaultShape") {
-        CardDefaults.shape
-    }
-
 // Perf (v10.63.0): the Scaffold passed no
 // contentWindowInsets, so ScaffoldDefaults
 // built its insets wrapper on every
