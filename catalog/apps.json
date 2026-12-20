@@ -920,6 +920,291 @@
     "type": "fdroid",
     "package": "com.google.android.diskusage"
    }
+  },
+  {
+   "id": "v2rayng",
+   "name": "v2rayNG",
+   "author": "2dust",
+   "category": "浏览器隐私",
+   "description": "V2Ray/Xray 代理客户端，玩机圈最常用的科学上网工具之一。",
+   "packageName": "com.v2ray.ang",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.v2ray.ang/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "2dust/v2rayNG",
+    "assetInclude": "_arm64-v8a\\.apk$"
+   }
+  },
+  {
+   "id": "hiddify",
+   "name": "Hiddify",
+   "author": "hiddify",
+   "category": "浏览器隐私",
+   "description": "多协议代理客户端，支持 sing-box、Xray、TUIC、Hysteria。",
+   "packageName": "app.hiddify.com",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/app.hiddify.com/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "hiddify/hiddify-app",
+    "assetInclude": "Hiddify-Android-arm64\\.apk$"
+   }
+  },
+  {
+   "id": "signal",
+   "name": "Signal",
+   "author": "Signal",
+   "category": "浏览器隐私",
+   "description": "端到端加密聊天，隐私通讯的标杆。",
+   "packageName": "org.thoughtcrime.securesms",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/org.thoughtcrime.securesms/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "signalapp/Signal-Android",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "nekogram",
+   "name": "Nekogram",
+   "author": "Nekogram",
+   "category": "浏览器隐私",
+   "description": "第三方 Telegram 客户端，功能增强、更新勤。",
+   "packageName": "tw.nekomimi.nekogram",
+   "license": "GPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/tw.nekomimi.nekogram/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "Nekogram/Nekogram",
+    "assetInclude": "-arm64-v8a\\.apk$"
+   }
+  },
+  {
+   "id": "telegram-foss",
+   "name": "Telegram FOSS",
+   "author": "Telegram-FOSS-Team",
+   "category": "浏览器隐私",
+   "description": "去掉专有组件的 Telegram 开源版。",
+   "packageName": "org.telegram.messenger",
+   "license": "GPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/org.telegram.messenger/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "Telegram-FOSS-Team/Telegram-FOSS",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "lawnchair",
+   "name": "Lawnchair",
+   "author": "LawnchairLauncher",
+   "category": "工具系统",
+   "description": "像素风格桌面启动器，高度可定制。",
+   "packageName": "app.lawnchair",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/app.lawnchair/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "LawnchairLauncher/lawnchair",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "florisboard",
+   "name": "FlorisBoard",
+   "author": "florisboard",
+   "category": "工具系统",
+   "description": "注重隐私的开源键盘，Material You 设计。",
+   "packageName": "dev.patrickgold.florisboard",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/dev.patrickgold.florisboard/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "florisboard/florisboard",
+    "assetInclude": "-stable\\.apk$"
+   }
+  },
+  {
+   "id": "adaway",
+   "name": "AdAway",
+   "author": "AdAway",
+   "category": "浏览器隐私",
+   "description": "老牌开源广告拦截，改 hosts 或走 VPN 模式。",
+   "packageName": "org.adaway",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/org.adaway/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "AdAway/AdAway",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "blokada",
+   "name": "Blokada",
+   "author": "blokadaorg",
+   "category": "浏览器隐私",
+   "description": "开源广告与追踪拦截，可选 VPN 出口。",
+   "packageName": "org.blokada.alarm",
+   "license": "MPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/org.blokada.alarm/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "blokadaorg/blokada",
+    "assetInclude": "^blokada5-.*\\.apk$"
+   }
+  },
+  {
+   "id": "authpass",
+   "name": "AuthPass",
+   "author": "authpass",
+   "category": "生活安全",
+   "description": "KeePass 密码管理器，跨平台同步。",
+   "packageName": "design.codeux.authpass",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/design.codeux.authpass/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "authpass/authpass",
+    "assetInclude": "sideload.*\\.apk$"
+   }
+  },
+  {
+   "id": "neo-launcher",
+   "name": "Neo Launcher",
+   "author": "NeoApplications",
+   "category": "工具系统",
+   "description": "开源桌面启动器，定制项丰富。",
+   "packageName": "com.saggitt.omega",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.saggitt.omega/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "NeoApplications/Neo-Launcher",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "kvaesitso",
+   "name": "Kvaesitso",
+   "author": "MM2-0",
+   "category": "工具系统",
+   "description": "以搜索为核心的桌面启动器。",
+   "packageName": "de.mm20.launcher2",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/de.mm20.launcher2/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "MM2-0/Kvaesitso",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "lemuroid",
+   "name": "Lemuroid",
+   "author": "Swordfish90",
+   "category": "游戏",
+   "description": "全合一复古游戏模拟器，Libretro 核心。",
+   "packageName": "com.swordfish.lemuroid",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.swordfish.lemuroid/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "Swordfish90/Lemuroid",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "flycast",
+   "name": "Flycast",
+   "author": "flyinghead",
+   "category": "游戏",
+   "description": "世嘉 Dreamcast/Naomi 街机模拟器。",
+   "packageName": "com.flycast.emulator",
+   "license": "GPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/com.flycast.emulator/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "flyinghead/flycast",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "vita3k",
+   "name": "Vita3K",
+   "author": "Vita3K",
+   "category": "游戏",
+   "description": "PS Vita 模拟器，持续开发中。",
+   "packageName": "org.vita3k.emulator",
+   "license": "GPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/org.vita3k.emulator/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "Vita3K/Vita3K",
+    "assetInclude": "android-latest\\.apk$"
+   }
+  },
+  {
+   "id": "winlator",
+   "name": "Winlator",
+   "author": "brunodev85",
+   "category": "游戏",
+   "description": "在安卓上用 Wine+Box64 跑 Windows 程序和游戏。",
+   "packageName": "com.winlator",
+   "license": "LGPL-2.1",
+   "iconUrl": "https://f-droid.org/repo/com.winlator/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "brunodev85/winlator",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "freezeyou",
+   "name": "FreezeYou 冰箱",
+   "author": "FreezeYou",
+   "category": "工具系统",
+   "description": "冻结不常用 App，支持 root 与免 root 模式。",
+   "packageName": "cf.playhi.freezeyou",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/cf.playhi.freezeyou/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "FreezeYou/FreezeYou",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "ivpn",
+   "name": "IVPN",
+   "author": "IVPN",
+   "category": "浏览器隐私",
+   "description": "开源 VPN 客户端，无账号注册、支持多跳。",
+   "packageName": "net.ivpn.client",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/net.ivpn.client/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "IVPN/android-app",
+    "assetInclude": "site\\.apk$"
+   }
+  },
+  {
+   "id": "innertune",
+   "name": "InnerTune",
+   "author": "z-huang",
+   "category": "影音阅读",
+   "description": "Material 3 的 YouTube Music 客户端。",
+   "packageName": "com.zionhuang.music",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.zionhuang.music/en-US/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "z-huang/InnerTune",
+    "assetInclude": "_foss\\.apk$"
+   }
   }
  ],
  "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
