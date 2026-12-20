@@ -163,7 +163,7 @@ private fun V19Card(
                 MaterialTheme.colorScheme.primaryContainer
             } else {
                 MaterialTheme.colorScheme.surfaceContainerLow
-            }),
+            }), elevation = SharedCardElevation,
     ) {
         Column(modifier = SharedPadding18) { content() }
     }
@@ -586,7 +586,7 @@ fun SubscriptionManageScreen(
                         colors = appOutlinedButtonColors(),
                         onClick = { confirmClear = true },
                         shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth,
+                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(
                             Icons.Filled.Delete,
@@ -613,7 +613,7 @@ fun SubscriptionManageScreen(
                         onClick = { onApp(app) },
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.large,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
                     ) {
                         Row(
                             modifier = SharedFillMaxWidth
@@ -974,7 +974,7 @@ fun SubscriptionManageScreen(
                         confirmClear = false
                         note = "分类与作者订阅已清空。"
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
                 ) { Text("清空") }
             },
             dismissButton = {
@@ -1199,7 +1199,7 @@ exit = SharedFadeExit,
                         },
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth
-                            .padding(vertical = 10.dp),
+                            .padding(vertical = 10.dp), border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(
                             Icons.Filled.Delete,
@@ -1543,7 +1543,7 @@ fun PerformanceScreen(
                             }
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,
@@ -1573,7 +1573,7 @@ fun PerformanceScreen(
                                 note = "调起分享失败：${e.message}"
                             }
                         },
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(
                             Icons.Filled.Share,
@@ -1586,7 +1586,7 @@ fun PerformanceScreen(
                         OutlinedButton(
                             colors = appOutlinedButtonColors(),
                             onClick = { confirmClearPerf = true },
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                         ) {
                             Icon(
                                 Icons.Filled.Delete,
@@ -1676,7 +1676,7 @@ fun PerformanceScreen(
                         colors = appOutlinedButtonColors(),
                         onClick = { confirmCleanIcons = true },
                         shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth,
+                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(
                             Icons.Filled.CleaningServices,
@@ -1727,7 +1727,7 @@ fun PerformanceScreen(
                                     "每次最多 120 张。"
                                 Haptics.doubleClick()
                             },
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapes(), elevation = SharedButtonElevation,
                         ) {
                             Icon(
                                 Icons.Filled.Speed,
@@ -1747,7 +1747,7 @@ fun PerformanceScreen(
                                     "滑到哪加载到哪。"
                                 Haptics.doubleClick()
                             },
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                         ) {
                             Icon(
                                 Icons.Filled.Tune,
@@ -1806,7 +1806,8 @@ fun PerformanceScreen(
                                         note = "图片预加载已改成「" +
                                             policy.label + "」。"
                                     },
-                                    label = { Text(policy.label) },
+                                    label = { Text(policy.label) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, settings.imagePreloadPolicyOption ==
+                                        policy),
                                 )
                             }
                         }
@@ -1847,7 +1848,8 @@ fun PerformanceScreen(
                                                 "$count 张"
                                             },
                                         )
-                                    },
+                                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, settings.imagePreloadCount ==
+                                        count),
                                 )
                             }
                         }
@@ -1873,7 +1875,7 @@ fun PerformanceScreen(
                             onClick = { state.runPreloadNow() },
                             enabled = !state.preloadRunning,
                             shapes = appButtonShapes(),
-                            modifier = SharedFillMaxWidth,
+                            modifier = SharedFillMaxWidth, elevation = SharedButtonElevation,
                         ) {
                             if (state.preloadRunning) {
                                 LoadingIndicator(
@@ -1946,7 +1948,8 @@ fun PerformanceScreen(
                                         note = "同时下载已改成 $count 个，" +
                                             "排队中的会按新个数走。"
                                     },
-                                    label = { Text("$count 个") },
+                                    label = { Text("$count 个") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, settings.downloadConcurrency ==
+                                        count),
                                 )
                             }
                         }
@@ -2020,7 +2023,7 @@ fun PerformanceScreen(
                         note = "耗时记录已清空。"
                         Haptics.tick()
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
                 ) { Text("清空") }
             },
             dismissButton = {
@@ -2052,7 +2055,7 @@ fun PerformanceScreen(
                             formatSize(freed) + "。"
                         Haptics.doubleClick()
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
                 ) { Text("清理") }
             },
             dismissButton = {
@@ -2539,7 +2542,7 @@ fun ShareCardDialog(
         Card(
             modifier = SharedFillMaxWidthHeightInMax760,
             shape = MaterialTheme.shapes.extraLarge,
-            colors = appCardColors(MaterialTheme.colorScheme.surface),
+            colors = appCardColors(MaterialTheme.colorScheme.surface), elevation = SharedCardElevation,
         ) {
             Column(
                 modifier = SharedFillMaxWidth
@@ -2701,7 +2704,7 @@ fun ShareCardDialog(
                     },
                     enabled = !busy && bitmap != null,
                     shapes = appButtonShapes(),
-                    modifier = SharedFillMaxWidth,
+                    modifier = SharedFillMaxWidth, elevation = SharedButtonElevation,
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null)
                     Spacer(SharedWidth8)
@@ -2731,7 +2734,7 @@ fun ShareCardDialog(
                             }
                         },
                         enabled = !busy && bitmap != null,
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), border = appOutlinedButtonBorder(!busy && bitmap != null),
                     ) {
                         Icon(
                             Icons.Filled.Save,
@@ -2754,7 +2757,7 @@ fun ShareCardDialog(
                             }
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,
@@ -2790,7 +2793,7 @@ fun ShareCardDialog(
                                     (e.message ?: "未知错误")
                             }
                         },
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(
                             Icons.Filled.Share,

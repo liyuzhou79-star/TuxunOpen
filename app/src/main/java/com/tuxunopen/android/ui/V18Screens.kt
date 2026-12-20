@@ -135,7 +135,7 @@ private fun ReportCard(content: @Composable () -> Unit) {
     Card(
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
     ) {
         Column(modifier = SharedPadding18) { content() }
     }
@@ -307,7 +307,7 @@ fun MonthlyReportScreen(
                                         contentDescription = null,
                                         modifier = SharedSize16,
                                     )
-                                },
+                                }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, item.monthKey == report.monthKey),
                             )
                         }
                     }
@@ -317,7 +317,7 @@ fun MonthlyReportScreen(
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
+                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
                 ) {
                     Column(modifier = SharedPadding18) {
                         Row(
@@ -850,7 +850,7 @@ fun MonthlyReportScreen(
                                 )
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f), elevation = SharedButtonElevation,
                         ) {
                             Icon(
                                 Icons.Filled.Share,
@@ -874,7 +874,7 @@ fun MonthlyReportScreen(
                                 }
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
                         ) {
                             Icon(
                                 Icons.Filled.ContentCopy,
@@ -900,7 +900,7 @@ fun MonthlyReportScreen(
                                 )
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
                         ) {
                             Icon(
                                 Icons.Filled.Save,
@@ -921,7 +921,7 @@ fun MonthlyReportScreen(
                                 )
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
                         ) {
                             Icon(
                                 Icons.Filled.Save,
@@ -1022,7 +1022,7 @@ fun WidgetScreen(
                     Card(
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
+                        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
                     ) {
                         Column(
                             modifier = SharedPadding20,
@@ -1178,7 +1178,7 @@ fun WidgetScreen(
                         },
                         enabled = !refreshing,
                         shapes = appButtonShapes(),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f), elevation = SharedButtonElevation,
                     ) {
                         Icon(
                             Icons.Filled.Refresh,
@@ -1228,7 +1228,7 @@ fun WidgetScreen(
                         },
                         enabled = pinSupported,
                         shapes = appButtonShapes(),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(pinSupported),
                     ) {
                         Icon(
                             Icons.Filled.Widgets,

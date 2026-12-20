@@ -257,7 +257,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                             "移出 ${app.name}",
                                         modifier = SharedSize16,
                                     )
-                                },
+                                }, elevation = SharedAssistChipElevation, border = appAssistChipBorder(true),
                             )
                         }
                     }
@@ -303,7 +303,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainerLow
-                    }),
+                    }), elevation = SharedCardElevation,
             ) {
                 Row(
                     modifier = SharedFillMaxWidthPadding14,
@@ -478,7 +478,7 @@ private fun CompareTable(
             Card(
                 modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = appCardColors(MaterialTheme.colorScheme.secondaryContainer),
+                colors = appCardColors(MaterialTheme.colorScheme.secondaryContainer), elevation = SharedCardElevation,
             ) {
                 Column(modifier = SharedPadding18) {
                     Text(
@@ -580,7 +580,7 @@ private fun CompareTable(
                     colors = appOutlinedButtonColors(),
                     onClick = { state.clearCompare() },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
                 ) { Text("清空重选") }
                 TextButton(
                     colors = appTextButtonColors(),
@@ -731,7 +731,7 @@ private fun CompareExportCard(
                         )
                     },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f), elevation = SharedButtonElevation,
                 ) {
                     Icon(
                         Icons.Filled.Share,
@@ -754,7 +754,7 @@ private fun CompareExportCard(
                         }
                     },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
                 ) {
                     Icon(
                         Icons.Filled.ContentCopy,
@@ -787,7 +787,7 @@ private fun CompareExportCard(
                         saveLauncher.launch(fileName(".md"))
                     },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
                 ) {
                     Icon(
                         Icons.Filled.Save,
@@ -814,7 +814,7 @@ private fun CompareExportCard(
                         saveLauncher.launch(fileName(".json"))
                     },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
                 ) {
                     Icon(
                         Icons.Filled.Save,
@@ -847,7 +847,7 @@ private fun CompareHeadCard(
     Card(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
+        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
     ) {
         Column(
             modifier = SharedPadding16,
@@ -978,7 +978,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
         modifier = SharedFillMaxWidth
             .then(SharedPaddingH16V10),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.inverseSurface, MaterialTheme.colorScheme.inverseOnSurface),
+        colors = appCardColors(MaterialTheme.colorScheme.inverseSurface, MaterialTheme.colorScheme.inverseOnSurface), elevation = SharedCardElevation,
     ) {
         Row(
             modifier = SharedFillMaxWidth
@@ -1021,7 +1021,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
             Button(
                 colors = appButtonColors(),
                 onClick = onOpen,
-                shapes = appButtonShapes(),
+                shapes = appButtonShapes(), elevation = SharedButtonElevation,
             ) {
                 Text(if (picked.size < 2) "去选" else "开始对比")
             }

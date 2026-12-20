@@ -488,7 +488,7 @@ fun CatalogFreshness(state: StoreState) {
     Card(
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = SharedCardElevation,
     ) {
         Column {
         Row(
@@ -1299,7 +1299,7 @@ fun HomeScreen(
                             shape = MaterialTheme.shapes.extraLarge,
                             colors = appCardColors(MaterialTheme
                                     .colorScheme.primaryContainer, MaterialTheme
-                                    .colorScheme.onPrimaryContainer),
+                                    .colorScheme.onPrimaryContainer), elevation = SharedCardElevation,
                         ) {
                             Column(
                                 modifier = SharedPadding20,
@@ -1342,7 +1342,7 @@ fun HomeScreen(
                                     colors = appButtonColors(),
                                     onClick = onSearch,
                                     shapes = appButtonShapes(),
-                                    modifier = SharedFillMaxWidth,
+                                    modifier = SharedFillMaxWidth, elevation = SharedButtonElevation,
                                 ) {
                                     Icon(
                                         Icons.Filled.Search,
@@ -1361,7 +1361,7 @@ fun HomeScreen(
                             Card(
                                 modifier = SharedFillMaxWidth,
                                 shape = MaterialTheme.shapes.extraLarge,
-                                colors = appCardColors(MaterialTheme.colorScheme.errorContainer),
+                                colors = appCardColors(MaterialTheme.colorScheme.errorContainer), elevation = SharedCardElevation,
                             ) {
                                 Column(
                                     modifier = SharedPadding16,
@@ -1405,7 +1405,7 @@ fun HomeScreen(
                                         onClick = {
                                             onQuick(QuickEntry.SETTINGS)
                                         },
-                                        shapes = appButtonShapes(),
+                                        shapes = appButtonShapes(), elevation = SharedButtonElevation,
                                     ) { Text("去设置") }
                                 }
                             }
@@ -1542,7 +1542,7 @@ fun HomeScreen(
                                     shape = MaterialTheme.shapes
                                         .extraLarge,
                                     colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
-                                    modifier = SharedWidthIn104To160,
+                                    modifier = SharedWidthIn104To160, elevation = SharedCardElevation,
                                 ) {
                                     Column(
                                         modifier = Modifier
@@ -1597,7 +1597,7 @@ fun HomeScreen(
                                 },
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
-                                modifier = SharedWidthIn104To160,
+                                modifier = SharedWidthIn104To160, elevation = SharedCardElevation,
                             ) {
                                 Column(
                                     modifier = Modifier.then(SharedPadding14),
@@ -1692,7 +1692,7 @@ fun HomeScreen(
                                                                 .surfaceContainerLow,
                                                     ),
                                                 modifier =
-                                                    Modifier.weight(1f),
+                                                    Modifier.weight(1f), elevation = SharedCardElevation,
                                             ) {
                                                 Column(
                                                     modifier = Modifier
@@ -1784,7 +1784,7 @@ fun HomeScreen(
                                         shape = MaterialTheme.shapes
                                             .extraLarge,
                                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
-                                        modifier = SharedWidthIn220To280,
+                                        modifier = SharedWidthIn220To280, elevation = SharedCardElevation,
                                     ) {
                                         Column(
                                             modifier = Modifier
@@ -1904,7 +1904,7 @@ fun HomeScreen(
                                 onClick = { onApp(featured) },
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
-                                modifier = SharedFillMaxWidth,
+                                modifier = SharedFillMaxWidth, elevation = SharedCardElevation,
                             ) {
                                 Row(
                                     modifier = SharedPadding18,
@@ -2056,7 +2056,7 @@ fun HomeScreen(
                         androidx.compose.material3.OutlinedButton(
                             onClick = pickRandomHome,
                             shapes = appButtonShapes(),
-                            modifier = SharedFillMaxWidthHeightInMin52,
+                            modifier = SharedFillMaxWidthHeightInMin52, border = appOutlinedButtonBorder(true),
                         ) {
                             Text(
                                 "随便逛逛：从 " + apps.size +
@@ -2612,7 +2612,7 @@ fun CategoryScreen(
                             "$category " +
                                 (categoryCounts[category] ?: 0),
                         )
-                    },
+                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, selected == category),
                 )
             }
         }
@@ -2818,7 +2818,7 @@ private fun CategoryHeaderStats(
     Card(
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
+        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
     ) {
         Column(modifier = SharedPadding18) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2930,7 +2930,7 @@ private fun CategoryFeaturedRow(
                     onClick = { onApp(app) },
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
-                    modifier = SharedWidthIn220To280,
+                    modifier = SharedWidthIn220To280, elevation = SharedCardElevation,
                 ) {
                     Column(modifier = SharedPadding16) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3071,7 +3071,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                     modifier = SharedSize16,
                                 )
                             }
-                        },
+                        }, elevation = SharedInputChipElevation, border = appInputChipBorder(true, false),
                     )
                 }
                 FilterChip(
@@ -3081,7 +3081,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         com.tuxunopen.android.data.SearchHistoryStore.clear(context)
                         history = emptyListDirect()
                     },
-                    label = { Text("清空") },
+                    label = { Text("清空") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
                 )
             }
         }
@@ -3101,7 +3101,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         colors = appFilterChipColors(),
                         selected = false,
                         onClick = { query = kw },
-                        label = { Text(kw) },
+                        label = { Text(kw) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
                     )
                 }
             }
@@ -3172,7 +3172,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         }
                     } else {
                         null
-                    },
+                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
                 )
             }
             FilterChip(
@@ -3192,14 +3192,14 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         contentDescription = null,
                         modifier = SharedSize16,
                     )
-                },
+                }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(conditionMeaningful, false),
             )
             if (state.savedSearches.isNotEmptyDirect()) {
                 FilterChip(
                     colors = appFilterChipColors(),
                     selected = false,
                     onClick = { showSavedManager = true },
-                    label = { Text("管理") },
+                    label = { Text("管理") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
                 )
             }
         }
@@ -3306,7 +3306,7 @@ exit = SharedFadeExit,
                                 saveSearchError = e.message
                             }
                         },
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), elevation = SharedButtonElevation,
                     ) { Text("保存") }
                 },
                 dismissButton = {
@@ -3457,7 +3457,7 @@ exit = SharedFadeExit,
                             cat + " " +
                                 (searchCatCounts[cat] ?: 0),
                         )
-                    },
+                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, categoryFilter == cat),
                 )
             }
         }
@@ -3561,7 +3561,7 @@ exit = SharedFadeExit,
                             query = suggestion.name
                             Haptics.tick()
                         },
-                        label = { Text(suggestion.name) },
+                        label = { Text(suggestion.name) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
                     )
                 }
             }
@@ -3621,7 +3621,7 @@ exit = SharedFadeExit,
                                 query = kw
                                 Haptics.tick()
                             },
-                            label = { Text(kw) },
+                            label = { Text(kw) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
                         )
                     }
                 }
@@ -3807,7 +3807,7 @@ fun BatchProgressCard(state: StoreState) {
         modifier = SharedFillMaxWidth
             .padding(horizontal = 16.dp, vertical = 6.dp),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
+        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
     ) {
         Column(modifier = SharedPadding18) {
             // Modern (v7.1.0): pause/cancel used to sit
@@ -4035,7 +4035,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text("只看可更新 " + updates.size)
-                    },
+                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, onlyUpdatable),
                 )
                 FilterChip(
                     colors = appFilterChipColors(),
@@ -4046,7 +4046,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text("全部 " + installedApps.size)
-                    },
+                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, !onlyUpdatable),
                 )
             }
         }
@@ -4200,7 +4200,7 @@ fun UpdatesScreen(
                             shape = MaterialTheme.shapes
                                 .extraLarge,
                             colors = appCardColors(MaterialTheme.colorScheme
-                                        .surfaceContainer),
+                                        .surfaceContainer), elevation = SharedCardElevation,
                         ) {
                             Column(
                                 modifier = Modifier
@@ -4261,7 +4261,7 @@ fun UpdatesScreen(
                                         },
                                         shapes = ButtonDefaults
                                             .shapes(),
-                                        modifier = SharedFillMaxWidthHeightInMin52,
+                                        modifier = SharedFillMaxWidthHeightInMin52, elevation = SharedButtonElevation,
                                     ) {
                                         Text(
                                             "全部更新（店内 " +
@@ -4566,7 +4566,7 @@ fun HomeSkeleton() {
             Card(
                 shape = MaterialTheme.shapes.large,
                 colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = SharedFillMaxWidth,
+                modifier = SharedFillMaxWidth, elevation = SharedCardElevation,
             ) {
                 Row(
                     modifier = SharedFillMaxWidthPadding14,
@@ -4743,7 +4743,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 }
             },
             shapes = appButtonShapes(),
-            modifier = SharedFillMaxWidthHeightInMin56,
+            modifier = SharedFillMaxWidthHeightInMin56, elevation = SharedButtonElevation,
         ) {
             Text(
                 if (page >= pages.lastIndex) "开始逛商店" else "下一页",

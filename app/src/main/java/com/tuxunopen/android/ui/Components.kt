@@ -103,6 +103,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
+import androidx.compose.material3.ButtonElevation
+import androidx.compose.material3.CardElevation
+import androidx.compose.material3.ChipBorder
+import androidx.compose.material3.ChipElevation
+import androidx.compose.material3.SelectableChipBorder
+import androidx.compose.material3.SelectableChipElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -1340,6 +1346,85 @@ internal fun appButtonShapes(): ButtonShapes {
 // scheme identity plus container color, clear
 // the whole table when the scheme changes, and
 // cap it at 32 entries. Colors are unchanged.
+// Perf (v10.58.0): the other half of the component
+// defaults. Cards, filled buttons and chips rebuilt
+// their elevation object, and chips and outlined
+// buttons rebuilt their border object, on every
+// recomposition. Elevations are plain dp values with
+// no scheme input, so one shared instance each serves
+// every site. Borders carry scheme colors, so they
+// are cached per color-scheme identity plus the
+// enabled/selected values the call site already
+// computes. Every border width/color and elevation
+// dp is the Defaults factory's own output, identical
+// to before; only object identity becomes stable.
+internal val SharedCardElevation: CardElevation =
+    CardDefaults.cardElevation()
+internal val SharedButtonElevation: ButtonElevation =
+    ButtonDefaults.buttonElevation()
+internal val SharedFilterChipElevation:
+    SelectableChipElevation =
+    FilterChipDefaults.filterChipElevation()
+internal val SharedAssistChipElevation: ChipElevation =
+    AssistChipDefaults.assistChipElevation()
+internal val SharedInputChipElevation:
+    SelectableChipElevation =
+    InputChipDefaults.inputChipElevation()
+
+private var cachedBorderScheme: ColorScheme? = null
+private val cachedBorders = HashMap<String, Any>()
+
+@Composable
+private fun <T : Any> cachedBorder(
+    key: String,
+    build: @Composable () -> T,
+): T {
+    val scheme = MaterialTheme.colorScheme
+    if (cachedBorderScheme !== scheme) {
+        cachedBorderScheme = scheme
+        cachedBorders.clear()
+    }
+    @Suppress("UNCHECKED_CAST")
+    val hit = cachedBorders[key] as T?
+    if (hit != null) return hit
+    val fresh = build()
+    if (cachedBorders.size >= 32) cachedBorders.clear()
+    cachedBorders[key] = fresh
+    return fresh
+}
+
+@Composable
+internal fun appOutlinedButtonBorder(
+    enabled: Boolean,
+): BorderStroke = cachedBorder("outlined:$enabled") {
+    ButtonDefaults.outlinedButtonBorder(enabled)
+}
+
+@Composable
+internal fun appFilterChipBorder(
+    enabled: Boolean,
+    selected: Boolean,
+): SelectableChipBorder =
+    cachedBorder("filter:$enabled:$selected") {
+        FilterChipDefaults.filterChipBorder(enabled, selected)
+    }
+
+@Composable
+internal fun appAssistChipBorder(
+    enabled: Boolean,
+): ChipBorder = cachedBorder("assist:$enabled") {
+    AssistChipDefaults.assistChipBorder(enabled)
+}
+
+@Composable
+internal fun appInputChipBorder(
+    enabled: Boolean,
+    selected: Boolean,
+): SelectableChipBorder =
+    cachedBorder("input:$enabled:$selected") {
+        InputChipDefaults.inputChipBorder(enabled, selected)
+    }
+
 private var cachedCardColorsFor: ColorScheme? = null
 private val cachedCardColors = HashMap<Long, CardColors>()
 
@@ -2302,7 +2387,7 @@ fun InstallButton(
                 onClick = {},
                 enabled = false,
                 shapes = appButtonShapes(),
-                modifier = modifier,
+                modifier = modifier, border = appOutlinedButtonBorder(false),
             ) {
                 Icon(Icons.Filled.OpenInNew, contentDescription = null)
                 Spacer(SharedWidth8)
@@ -2319,7 +2404,7 @@ fun InstallButton(
                 )
             },
             shapes = appButtonShapes(),
-            modifier = modifier,
+            modifier = modifier, border = appOutlinedButtonBorder(true),
         ) {
             Icon(Icons.Filled.OpenInNew, contentDescription = null)
             Spacer(SharedWidth8)
@@ -2347,7 +2432,7 @@ fun InstallButton(
                     Button(
                         colors = appButtonColors(),
                         onClick = onCancel,
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), elevation = SharedButtonElevation,
                     ) {
                         LoadingIndicator(modifier = SharedSize18)
                         Spacer(SharedWidth8)
@@ -2391,7 +2476,7 @@ fun InstallButton(
                     colors = appButtonColors(),
                     onClick = onCancel,
                     shapes = appButtonShapes(),
-                    modifier = modifier,
+                    modifier = modifier, elevation = SharedButtonElevation,
                 ) {
                     LoadingIndicator(modifier = SharedSize18)
                     Spacer(SharedWidth8)
@@ -2404,7 +2489,7 @@ fun InstallButton(
                     onClick = {},
                     enabled = false,
                     shapes = appButtonShapes(),
-                    modifier = modifier,
+                    modifier = modifier, elevation = SharedButtonElevation,
                 ) {
                     LoadingIndicator(modifier = SharedSize18)
                     Spacer(SharedWidth8)
@@ -2416,7 +2501,7 @@ fun InstallButton(
                     colors = appButtonColors(),
                     onClick = onInstall,
                     shapes = appButtonShapes(),
-                    modifier = modifier,
+                    modifier = modifier, elevation = SharedButtonElevation,
                 ) {
                     Icon(Icons.Filled.CheckCircle, contentDescription = null)
                     Spacer(SharedWidth8)
@@ -2428,7 +2513,7 @@ fun InstallButton(
                     colors = appOutlinedButtonColors(),
                     onClick = onDownload,
                     shapes = appButtonShapes(),
-                    modifier = modifier,
+                    modifier = modifier, border = appOutlinedButtonBorder(true),
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null)
                     Spacer(SharedWidth8)
@@ -2441,7 +2526,7 @@ fun InstallButton(
                         colors = appButtonColors(),
                         onClick = onDownload,
                         shapes = appButtonShapes(),
-                        modifier = modifier,
+                        modifier = modifier, elevation = SharedButtonElevation,
                     ) {
                         Icon(Icons.Filled.Download, contentDescription = null)
                         Spacer(SharedWidth8)
@@ -2451,7 +2536,7 @@ fun InstallButton(
                         colors = appButtonColors(),
                         onClick = onDownload,
                         shapes = appButtonShapes(),
-                        modifier = modifier,
+                        modifier = modifier, elevation = SharedButtonElevation,
                     ) {
                         Icon(Icons.Filled.SystemUpdate, contentDescription = null)
                         Spacer(SharedWidth8)
@@ -2461,7 +2546,7 @@ fun InstallButton(
                         colors = appOutlinedButtonColors(),
                         onClick = onOpen,
                         shapes = appButtonShapes(),
-                        modifier = modifier,
+                        modifier = modifier, border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(Icons.Filled.OpenInNew, contentDescription = null)
                         Spacer(SharedWidth8)
@@ -2520,7 +2605,7 @@ fun AppRow(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = SharedCardElevation,
     ) {
         // Button sits BELOW the text (device screenshot
         // 2026-12-19): a wide "前往官方 GitHub" button in the
@@ -2711,7 +2796,7 @@ fun EmptyState(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(SharedHeight18)
-            Button(colors = appButtonColors(), onClick = onAction, shapes = appButtonShapes()) {
+            Button(colors = appButtonColors(), onClick = onAction, shapes = appButtonShapes(), elevation = SharedButtonElevation) {
                 Text(actionLabel)
             }
         }

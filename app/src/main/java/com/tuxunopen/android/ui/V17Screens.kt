@@ -123,7 +123,7 @@ private fun V17Card(content: @Composable () -> Unit) {
     Card(
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
     ) {
         Column(modifier = SharedPadding18) { content() }
     }
@@ -419,7 +419,7 @@ fun FavoritesShareScreen(
                                 Haptics.tick()
                             },
                             enabled = favoriteApps.isNotEmptyDirect(),
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapes(), elevation = SharedButtonElevation,
                         ) {
                             Icon(Icons.Filled.Share, contentDescription = null)
                             Spacer(SharedWidth8)
@@ -446,7 +446,7 @@ fun FavoritesShareScreen(
                                 Haptics.tick()
                             },
                             enabled = favoriteApps.isNotEmptyDirect(),
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapes(), border = appOutlinedButtonBorder(favoriteApps.isNotEmptyDirect()),
                         ) {
                             Icon(
                                 Icons.Filled.ContentCopy,
@@ -489,7 +489,7 @@ fun FavoritesShareScreen(
                         },
                         enabled = favoriteApps.isNotEmptyDirect(),
                         shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth,
+                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(favoriteApps.isNotEmptyDirect()),
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,
@@ -655,7 +655,7 @@ fun FavoritesShareScreen(
                                 }
                                 Haptics.tick()
                             },
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                         ) {
                             Icon(
                                 Icons.Filled.ContentPaste,
@@ -668,7 +668,7 @@ fun FavoritesShareScreen(
                             colors = appButtonColors(),
                             onClick = { buildPreview() },
                             enabled = importText.isNotBlankDirect(),
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapes(), elevation = SharedButtonElevation,
                         ) {
                             Text("预览导入内容")
                         }
@@ -968,14 +968,14 @@ fun FavoritesShareScreen(
                                 colors = appButtonColors(),
                                 onClick = { applyImport(replace = false) },
                                 enabled = selectedIds.isNotEmptyDirect(),
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapes(), elevation = SharedButtonElevation,
                             ) {
                                 Text("合并导入勾选的")
                             }
                             OutlinedButton(
                                 colors = appOutlinedButtonColors(),
                                 onClick = { confirmReplace = true },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                             ) {
                                 Text("替换全部收藏")
                             }
@@ -1112,7 +1112,7 @@ fun UpdatePolicyScreen(
                                 checkTick++
                             },
                             enabled = pending.isNotEmptyDirect(),
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapes(), elevation = SharedButtonElevation,
                         ) {
                             Icon(
                                 Icons.Filled.SystemUpdate,
@@ -1127,7 +1127,7 @@ fun UpdatePolicyScreen(
                                 checkTick++
                                 Haptics.tick()
                             },
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                         ) {
                             Icon(
                                 Icons.Filled.Refresh,
@@ -1284,7 +1284,7 @@ fun UpdatePolicyScreen(
                                         preset.startHour, preset.endHour,
                                     )
                                 },
-                                label = { Text(preset.label) },
+                                label = { Text(preset.label) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, matchingPreset?.id == preset.id),
                             )
                         }
                     }
@@ -1319,7 +1319,7 @@ fun UpdatePolicyScreen(
                                         settings.autoUpdateWindowEnd,
                                     )
                                 },
-                                label = { Text("$hour:00") },
+                                label = { Text("$hour:00") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, settings.autoUpdateWindowStart == hour),
                             )
                         }
                     }
@@ -1345,7 +1345,7 @@ fun UpdatePolicyScreen(
                                         hour,
                                     )
                                 },
-                                label = { Text("$hour:00") },
+                                label = { Text("$hour:00") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, settings.autoUpdateWindowEnd == hour),
                             )
                         }
                     }
@@ -1927,7 +1927,7 @@ fun CatalogVizScreen(
                             sharePlainText(context, "分享目录分布", text)
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(Icons.Filled.Share, contentDescription = null)
                         Spacer(SharedWidth8)
@@ -1950,7 +1950,7 @@ fun CatalogVizScreen(
                                 expandedKey = null
                                 Haptics.tick()
                             },
-                            label = { Text(label) },
+                            label = { Text(label) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, dimension == index),
                         )
                     }
                 }

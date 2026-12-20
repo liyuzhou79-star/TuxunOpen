@@ -369,7 +369,7 @@ private fun MyRoot(
             Card(
                 modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = appCardColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer),
+                colors = appCardColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer), elevation = SharedCardElevation,
             ) {
                 Column(
                     modifier = SharedPadding20,
@@ -854,7 +854,7 @@ fun GroupCard(content: @Composable () -> Unit) {
     Card(
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
     ) {
         Column(modifier = SharedPaddingVertical6) { content() }
     }
@@ -1025,7 +1025,7 @@ private fun OfflineScreen(
                             OutlinedButton(
                                 colors = appOutlinedButtonColors(),
                                 onClick = { confirmClean = true },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                             ) {
                                 Icon(
                                     Icons.Filled.Delete,
@@ -1043,7 +1043,7 @@ private fun OfflineScreen(
                         modifier = SharedFillMaxWidth
                             .animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                         shape = MaterialTheme.shapes.large,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(
@@ -1176,14 +1176,14 @@ private fun OfflineScreen(
                                                 }
                                             }
                                         },
-                                        shapes = appButtonShapes(),
+                                        shapes = appButtonShapes(), elevation = SharedButtonElevation,
                                     ) { Text("安装这个包") }
                                 }
                                 if (pkg.app != null) {
                                     OutlinedButton(
                                         colors = appOutlinedButtonColors(),
                                         onClick = { onApp(pkg.app) },
-                                        shapes = appButtonShapes(),
+                                        shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                                     ) { Text("看详情") }
                                 }
                                 OutlinedButton(
@@ -1197,7 +1197,7 @@ private fun OfflineScreen(
                                         Haptics.tick()
                                     },
                                     enabled = !isActive,
-                                    shapes = appButtonShapes(),
+                                    shapes = appButtonShapes(), border = appOutlinedButtonBorder(!isActive),
                                 ) {
                                     Icon(
                                         Icons.Filled.Delete,
@@ -1631,7 +1631,7 @@ private fun DownloadQueueScreen(
                                                 state.pauseAllDownloads()
                                             },
                                             shapes = ButtonDefaults
-                                                .shapes(),
+                                                .shapes(), elevation = SharedButtonElevation,
                                         ) {
                                             Icon(
                                                 Icons.Filled.Pause,
@@ -1649,7 +1649,7 @@ private fun DownloadQueueScreen(
                                                     .resumePausedDownloads()
                                             },
                                             shapes = ButtonDefaults
-                                                .shapes(),
+                                                .shapes(), elevation = SharedButtonElevation,
                                         ) {
                                             Icon(
                                                 Icons.Filled.PlayArrow,
@@ -1674,7 +1674,7 @@ private fun DownloadQueueScreen(
                                                 }
                                             },
                                             shapes = ButtonDefaults
-                                                .shapes(),
+                                                .shapes(), border = appOutlinedButtonBorder(true),
                                         ) {
                                             Icon(
                                                 Icons.Filled.Close,
@@ -1695,7 +1695,7 @@ private fun DownloadQueueScreen(
                                                 }
                                             },
                                             shapes = ButtonDefaults
-                                                .shapes(),
+                                                .shapes(), border = appOutlinedButtonBorder(true),
                                         ) {
                                             Icon(
                                                 Icons.Filled.DeleteSweep,
@@ -1721,7 +1721,7 @@ private fun DownloadQueueScreen(
                         modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
                         shape = MaterialTheme.shapes
                             .extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = SharedCardElevation,
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(
@@ -1827,7 +1827,7 @@ private fun DownloadQueueScreen(
                                                 state.cancelDownload(app)
                                             },
                                             shapes = ButtonDefaults
-                                                .shapes(),
+                                                .shapes(), border = appOutlinedButtonBorder(true),
                                         ) {
                                             Text("取消下载")
                                         }
@@ -1838,7 +1838,7 @@ private fun DownloadQueueScreen(
                                             onClick = {},
                                             enabled = false,
                                             shapes = ButtonDefaults
-                                                .shapes(),
+                                                .shapes(), border = appOutlinedButtonBorder(false),
                                         ) {
                                             Text("校验中，不能取消")
                                         }
@@ -1850,7 +1850,7 @@ private fun DownloadQueueScreen(
                                                 state.install(app)
                                             },
                                             shapes = ButtonDefaults
-                                                .shapes(),
+                                                .shapes(), elevation = SharedButtonElevation,
                                         ) {
                                             Text("安装")
                                         }
@@ -1860,7 +1860,7 @@ private fun DownloadQueueScreen(
                                                 state.dismissDownload(app)
                                             },
                                             shapes = ButtonDefaults
-                                                .shapes(),
+                                                .shapes(), border = appOutlinedButtonBorder(true),
                                         ) {
                                             Text("先放着")
                                         }
@@ -1872,7 +1872,7 @@ private fun DownloadQueueScreen(
                                                 state.download(app)
                                             },
                                             shapes = ButtonDefaults
-                                                .shapes(),
+                                                .shapes(), elevation = SharedButtonElevation,
                                         ) {
                                             Icon(
                                                 Icons.Filled.Refresh,
@@ -1887,7 +1887,7 @@ private fun DownloadQueueScreen(
                                                 state.dismissDownload(app)
                                             },
                                             shapes = ButtonDefaults
-                                                .shapes(),
+                                                .shapes(), border = appOutlinedButtonBorder(true),
                                         ) {
                                             Text("清除")
                                         }
@@ -2002,7 +2002,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                         onClick = { recordApp?.letDirect(onApp) },
                         modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2246,7 +2246,7 @@ private fun InstalledScreen(
                                             Haptics.tick()
                                         },
                                         shapes = ButtonDefaults
-                                            .shapes(),
+                                            .shapes(), border = appOutlinedButtonBorder(true),
                                     ) {
                                         Icon(
                                             Icons.Filled.Delete,
@@ -2268,7 +2268,7 @@ private fun InstalledScreen(
                                         enabled =
                                             selectedIds.isNotEmptyDirect(),
                                         shapes = ButtonDefaults
-                                            .shapes(),
+                                            .shapes(), elevation = SharedButtonElevation,
                                     ) {
                                         Text(
                                             "卸载所选（" +
@@ -2303,7 +2303,7 @@ private fun InstalledScreen(
                                             Haptics.tick()
                                         },
                                         shapes = ButtonDefaults
-                                            .shapes(),
+                                            .shapes(), border = appOutlinedButtonBorder(true),
                                     ) {
                                         Text(
                                             if (selectedIds.size ==
@@ -2323,7 +2323,7 @@ private fun InstalledScreen(
                                             Haptics.tick()
                                         },
                                         shapes = ButtonDefaults
-                                            .shapes(),
+                                            .shapes(), border = appOutlinedButtonBorder(true),
                                     ) { Text("退出多选") }
                                 }
                             }
@@ -2390,7 +2390,7 @@ private fun InstalledScreen(
                             } else {
                                 MaterialTheme.colorScheme
                                     .surfaceContainerLow
-                            }),
+                            }), elevation = SharedCardElevation,
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(
@@ -2494,7 +2494,7 @@ private fun InstalledScreen(
                                         uninstallTarget = app
                                         Haptics.tick()
                                     },
-                                    shapes = appButtonShapes(),
+                                    shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                                 ) {
                                     Icon(
                                         Icons.Filled.Delete,
@@ -2600,7 +2600,7 @@ private fun InstalledScreen(
                             }
                         }
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
                 ) { Text("开始卸载") }
             },
             dismissButton = {
@@ -2647,7 +2647,7 @@ private fun InstalledScreen(
                             )
                         }
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
                 ) { Text("去卸载") }
             },
             dismissButton = {
@@ -2797,7 +2797,7 @@ private fun SettingsScreen(
                                         s.copy(downloadConcurrency = n),
                                     )
                                 },
-                                label = { Text("$n 个") },
+                                label = { Text("$n 个") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, s.downloadConcurrency == n),
                             )
                         }
                     }
@@ -2862,7 +2862,7 @@ private fun SettingsScreen(
                                         com.tuxunopen.android.data
                                             .formatSpeedLimit(kbps),
                                     )
-                                },
+                                }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, state.speedLimitKbps == kbps),
                             )
                         }
                     }
@@ -3099,7 +3099,7 @@ private fun SettingsScreen(
                                         state.settings.copy(themeMode = mode),
                                     )
                                 },
-                                label = { Text(label) },
+                                label = { Text(label) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, state.settings.themeMode == mode),
                             )
                         }
                     }
@@ -3339,7 +3339,7 @@ exit = SharedFadeExit,
                         tick++
                         Haptics.doubleClick()
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
                 ) { Text(actionLabel) }
             },
             dismissButton = {
@@ -3376,7 +3376,7 @@ private fun AboutScreen(
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = // Wave5 (v6.95.0): same primaryContainer // hero family as home/my pages.
 appCardColors(MaterialTheme.colorScheme
-                        .primaryContainer),
+                        .primaryContainer), elevation = SharedCardElevation,
             ) {
               Box(
                 modifier = SharedFillMaxWidth
@@ -3558,6 +3558,7 @@ appCardColors(MaterialTheme.colorScheme
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.58.0 · 3121" to "卡片、按钮、芯片的默认阴影高度与边框只建一份共享。",
                         "v10.57.0 · 3121" to "按钮芯片开关等组件默认颜色按主题缓存，数百处不再现建。",
                         "v10.56.0 · 3121" to "链式重复尺寸边距改接共享值，剩余卡片颜色按主题缓存。",
                         "v10.55.0 · 3121" to "文字样式与粗细预先合并只建一份，裁剪与背景修饰按主题缓存。",
@@ -4818,7 +4819,7 @@ private fun FavoritesScreen(
                     )
                 },
                 enabled = state.favorites.isNotEmptyDirect(),
-                shapes = appButtonShapes(),
+                shapes = appButtonShapes(), elevation = SharedButtonElevation,
             ) {
                 Icon(Icons.Filled.Share, contentDescription = null)
                 Spacer(SharedWidth8)
@@ -4839,7 +4840,7 @@ private fun FavoritesScreen(
                     Haptics.tick()
                 },
                 enabled = state.favorites.isNotEmptyDirect(),
-                shapes = appButtonShapes(),
+                shapes = appButtonShapes(), border = appOutlinedButtonBorder(state.favorites.isNotEmptyDirect()),
             ) { Text("复制导出文本") }
             OutlinedButton(
                 colors = appOutlinedButtonColors(),
@@ -4847,7 +4848,7 @@ private fun FavoritesScreen(
                     importError = null
                     showImport = true
                 },
-                shapes = appButtonShapes(),
+                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
             ) {
                 Icon(Icons.Filled.Download, contentDescription = null)
                 Spacer(SharedWidth8)
@@ -5003,7 +5004,7 @@ exit = SharedFadeExit,
                                 }
                             }
                         },
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), elevation = SharedButtonElevation,
                     ) { Text("导入") }
                 },
                 dismissButton = {
@@ -5052,7 +5053,7 @@ exit = SharedFadeExit,
                 Button(
                     colors = appButtonColors(),
                     onClick = { notInstalled.forEachDirect { state.download(it) } },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
                 ) {
                     Text(
                         if (selectedGroup != null) {
@@ -5077,7 +5078,7 @@ exit = SharedFadeExit,
                 colors = appFilterChipColors(),
                 selected = groupFilter == null,
                 onClick = { groupFilter = null; Haptics.tick() },
-                label = { Text("全部 ${favoritesRaw.size}") },
+                label = { Text("全部 ${favoritesRaw.size}") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, groupFilter == null),
             )
             FilterChip(
                 colors = appFilterChipColors(),
@@ -5085,7 +5086,7 @@ exit = SharedFadeExit,
                 onClick = { groupFilter = ""; Haptics.tick() },
                 label = {
                     Text("未分组 " + ungroupedCount)
-                },
+                }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, groupFilter == ""),
             )
             for (group in state.favoriteGroups) {
                 FilterChip(
@@ -5111,7 +5112,7 @@ exit = SharedFadeExit,
                             contentDescription = null,
                             modifier = SharedSize16,
                         )
-                    },
+                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, groupFilter == group.id),
                 )
             }
             FilterChip(
@@ -5129,7 +5130,7 @@ exit = SharedFadeExit,
                         contentDescription = null,
                         modifier = SharedSize16,
                     )
-                },
+                }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
             )
         }
         if (selectedGroup != null) {
@@ -5245,7 +5246,7 @@ exit = SharedFadeExit,
                                 groupError = e.message
                             }
                         },
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), elevation = SharedButtonElevation,
                     ) { Text(if (renaming != null) "保存" else "建组") }
                 },
                 dismissButton = {
@@ -5280,7 +5281,7 @@ exit = SharedFadeExit,
                                     "里面的 App 还在收藏里。"
                             deleteGroupTarget = null
                         },
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), elevation = SharedButtonElevation,
                     ) { Text("删除分组") }
                 },
                 dismissButton = {
@@ -5418,7 +5419,7 @@ exit = SharedFadeExit,
                     colors = appFilterChipColors(),
                     selected = tagFilter == null,
                     onClick = { tagFilter = null; Haptics.tick() },
-                    label = { Text("全部 ${favoritesRaw.size}") },
+                    label = { Text("全部 ${favoritesRaw.size}") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, tagFilter == null),
                 )
                 FilterChip(
                     colors = appFilterChipColors(),
@@ -5426,7 +5427,7 @@ exit = SharedFadeExit,
                     onClick = { tagFilter = ""; Haptics.tick() },
                     label = {
                         Text("未打标签 " + untaggedCount)
-                    },
+                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, tagFilter == ""),
                 )
                 for (tag in shownTags) {
                     FilterChip(
@@ -5441,7 +5442,7 @@ exit = SharedFadeExit,
                             Text(
                                 "$tag " + (tagCounts[tag] ?: 0),
                             )
-                        },
+                        }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, tagFilter == tag),
                     )
                 }
                 if (allTags.size > 12) {
@@ -5461,7 +5462,7 @@ exit = SharedFadeExit,
                                         allTags.size + " 个标签"
                                 },
                             )
-                        },
+                        }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
                     )
                 }
             }
@@ -5558,7 +5559,7 @@ exit = SharedFadeExit,
                                             }
                                         Haptics.tick()
                                     },
-                                    label = { Text(preset) },
+                                    label = { Text(preset) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, preset in tagParts),
                                 )
                             }
                         }
@@ -5574,7 +5575,7 @@ exit = SharedFadeExit,
                             )
                             tagEditApp = null
                         },
-                        shapes = appButtonShapes(),
+                        shapes = appButtonShapes(), elevation = SharedButtonElevation,
                     ) { Text("保存") }
                 },
                 dismissButton = {
@@ -5651,7 +5652,7 @@ exit = SharedFadeExit,
                                                 tag
                                             }
                                     },
-                                    label = { Text(tag) },
+                                    label = { Text(tag) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, tagFilter == tag),
                                 )
                             }
                             TextButton(colors = appTextButtonColors(), onClick = {
@@ -5691,7 +5692,7 @@ exit = SharedFadeExit,
                                             modifier = Modifier
                                                 .then(SharedSize16),
                                         )
-                                    },
+                                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, groupFilter == appGroup.id),
                                 )
                             }
                             TextButton(colors = appTextButtonColors(), onClick = {
@@ -7343,7 +7344,7 @@ private fun HealthGapSection(
                 Haptics.tick()
             },
             shapes = appButtonShapes(),
-            modifier = SharedFillMaxWidth,
+            modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
         ) {
             Text(
                 if (expanded) {
@@ -7407,7 +7408,7 @@ private fun SettingsBackupCard(state: StoreState) {
                             ),
                         )
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null)
                     Spacer(SharedWidth8)
@@ -7427,7 +7428,7 @@ private fun SettingsBackupCard(state: StoreState) {
                         }
                         Haptics.tick()
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                 ) { Text("复制备份") }
                 OutlinedButton(
                     colors = appOutlinedButtonColors(),
@@ -7435,7 +7436,7 @@ private fun SettingsBackupCard(state: StoreState) {
                         importError = null
                         showImport = true
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                 ) { Text("导入备份") }
             }
             AnimatedVisibility(
@@ -7524,7 +7525,7 @@ exit = SharedFadeExit,
                             Haptics.doubleClick()
                         }
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
                 ) { Text("导入") }
             },
             dismissButton = {

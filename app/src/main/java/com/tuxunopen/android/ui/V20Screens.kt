@@ -242,7 +242,7 @@ private fun V20Hero(
     Card(
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
+        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
     ) {
         Row(
             modifier = SharedPadding20,
@@ -315,7 +315,7 @@ private fun V20ChipRow(
                 Haptics.tick()
                 onSelect(null)
             },
-            label = { Text("全部") },
+            label = { Text("全部") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, selected == null),
         )
         for (label in labels) {
             FilterChip(
@@ -325,7 +325,7 @@ private fun V20ChipRow(
                     Haptics.tick()
                     onSelect(if (selected == label) null else label)
                 },
-                label = { Text(label) },
+                label = { Text(label) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, selected == label),
             )
         }
     }
@@ -2598,6 +2598,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "按钮芯片这些颜色这版动了什么？",
     "样子都没动。全 App 369 处按钮、芯片、开关、勾选框、单选钮、输入框和顶栏原先每次刷新都按当前主题现建一份默认颜色，这一版每种组件按主题只建一份缓存颜色，用的还是官方默认那套颜色，选中、禁用时的颜色也逐条不变，换主题会自动重建。滚动少做重复活。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "卡片按钮芯片的边框和阴影这版动了什么？",
+    "全 App 187 处卡片、按钮和芯片以前每次重组都现建一份阴影高度对象，137 处芯片和描边按钮的边框也是现建。现在阴影高度各只建一份共用，边框按主题和启用/选中状态记一份，边框粗细颜色和阴影数值逐条不变，样子完全一样，滚动更省力。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2696,7 +2701,7 @@ fun HelpCenterScreen(
                         )
                         },
                         shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth,
+                        modifier = SharedFillMaxWidth, elevation = SharedButtonElevation,
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.MenuBook,
@@ -2716,7 +2721,7 @@ fun HelpCenterScreen(
                         },
                         enabled = !state.refreshing,
                         shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth,
+                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(!state.refreshing),
                     ) {
                         if (state.refreshing) {
                             LoadingIndicator(
@@ -2854,7 +2859,7 @@ fun HelpCenterScreen(
                     Card(
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.large,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(
@@ -2930,7 +2935,7 @@ exit = SharedFadeExit,
                                                 onCategoryDepth,
                                             )
                                             },
-                                            shapes = appButtonShapes(),
+                                            shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                                         ) {
                                             Text(actionLabel)
                                             Spacer(SharedWidth6)
@@ -3224,7 +3229,7 @@ fun CatalogCoverageScreen(
                                     onClick = { state.refresh() },
                                     enabled = !state.refreshing,
                                     shapes = appButtonShapes(),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(!state.refreshing),
                                 ) {
                                     if (state.refreshing) {
                                         LoadingIndicator(
@@ -3250,7 +3255,7 @@ fun CatalogCoverageScreen(
                                         )
                                     },
                                     shapes = appButtonShapes(),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
                                 ) {
                                     Icon(
                                         Icons.Filled.Share,
@@ -3633,7 +3638,7 @@ fun CatalogCoverageScreen(
                             onClick = { onApp(app) },
                             modifier = SharedFillMaxWidth,
                             shape = MaterialTheme.shapes.large,
-                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
                         ) {
                             Row(
                                 modifier = SharedFillMaxWidth
@@ -3957,7 +3962,7 @@ fun FeatureListScreen(
                             )
                         },
                         shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth,
+                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(
                             Icons.Filled.Share,
@@ -3982,7 +3987,7 @@ fun FeatureListScreen(
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth,
+                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,
@@ -4100,7 +4105,7 @@ fun FeatureListScreen(
                         colors = appCardColors(MaterialTheme.colorScheme
                                 .surfaceContainerLow, MaterialTheme
                                 .colorScheme.surfaceContainerLow, MaterialTheme
-                                .colorScheme.onSurface),
+                                .colorScheme.onSurface), elevation = SharedCardElevation,
                     ) {
                         Row(
                             modifier = SharedFillMaxWidth
@@ -4217,7 +4222,7 @@ fun FeatureListScreen(
                         )
                     },
                     shapes = appButtonShapes(),
-                    modifier = SharedFillMaxWidth,
+                    modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
                 ) {
                     Icon(
                         Icons.Filled.Dataset,

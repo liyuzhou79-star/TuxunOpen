@@ -150,7 +150,7 @@ private fun InfoCard(title: String, body: String) {
     Card(
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
     ) {
         Column(modifier = SharedPadding18) {
             Text(
@@ -266,7 +266,7 @@ fun AppHealthScreen(
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
+                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
                 ) {
                     Column(modifier = SharedPadding18) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -312,7 +312,7 @@ fun AppHealthScreen(
                                     recheckTick++
                                     Haptics.tick()
                                 },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapes(), elevation = SharedButtonElevation,
                             ) {
                                 Icon(
                                     Icons.Filled.Refresh,
@@ -331,7 +331,7 @@ fun AppHealthScreen(
                                     )
                                     Haptics.tick()
                                 },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                             ) {
                                 Icon(
                                     Icons.Filled.Share,
@@ -363,7 +363,7 @@ fun AppHealthScreen(
                                 filter = index
                                 Haptics.tick()
                             },
-                            label = { Text(label) },
+                            label = { Text(label) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, filter == index),
                         )
                     }
                 }
@@ -429,7 +429,7 @@ private fun HealthEntryCard(
         onClick = { onApp(entry.app) },
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
     ) {
         Column(modifier = SharedPadding16) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -533,7 +533,7 @@ private fun HealthEntryCard(
                 OutlinedButton(
                     colors = appOutlinedButtonColors(),
                     onClick = { onApp(entry.app) },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                 ) { Text("看详情") }
                 InstallButton(
                     app = entry.app,
@@ -644,7 +644,7 @@ private fun RecommendCard(
         onClick = { onApp(rec.app) },
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
     ) {
         Column(modifier = SharedPadding16) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -915,7 +915,7 @@ fun TrafficStatsScreen(
                         note = "流量记录已清掉，之后的新下载会重新开始记。"
                         Haptics.doubleClick()
                     },
-                    shapes = appButtonShapes(),
+                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
                 ) { Text("清掉") }
             },
             dismissButton = {
@@ -939,7 +939,7 @@ fun TrafficStatsScreen(
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
+                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
                 ) {
                     Column(modifier = SharedPadding18) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1017,7 +1017,7 @@ fun TrafficStatsScreen(
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
                 ) {
                     Column(
                         modifier = SharedPadding18,
@@ -1059,7 +1059,7 @@ fun TrafficStatsScreen(
                             OutlinedButton(
                                 colors = appOutlinedButtonColors(),
                                 onClick = { confirmClear = true },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                             ) {
                                 Icon(
                                     Icons.Filled.DeleteSweep,
@@ -1076,7 +1076,7 @@ fun TrafficStatsScreen(
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
                 ) {
                     Column(
                         modifier = SharedPadding18,
@@ -1123,7 +1123,7 @@ fun TrafficStatsScreen(
                         onClick = { app?.letDirect(onApp) },
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
                     ) {
                         Row(
                             modifier = SharedPadding16,
@@ -1189,7 +1189,7 @@ fun TrafficStatsScreen(
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -1224,7 +1224,7 @@ fun TrafficStatsScreen(
                                     )
                                     Haptics.tick()
                                 },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapes(), elevation = SharedButtonElevation,
                             ) {
                                 Icon(
                                     Icons.Filled.Share,
@@ -1249,7 +1249,7 @@ fun TrafficStatsScreen(
                                     }
                                     Haptics.doubleClick()
                                 },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                             ) {
                                 Icon(
                                     Icons.Filled.ContentCopy,
@@ -1274,7 +1274,7 @@ fun TrafficStatsScreen(
                                     }
                                     Haptics.doubleClick()
                                 },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                             ) {
                                 Icon(
                                     Icons.Filled.ContentCopy,
@@ -1429,7 +1429,7 @@ fun CategoryDepthScreen(
                             cat + " " +
                                 (categoryCounts[cat] ?: 0),
                         )
-                    },
+                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, selected == cat),
                 )
             }
         }
@@ -1490,7 +1490,7 @@ fun CategoryDepthScreen(
                     Card(
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
+                        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
                     ) {
                         Column(modifier = SharedPadding18) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1553,7 +1553,7 @@ fun CategoryDepthScreen(
                     Card(
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
                     ) {
                         Column(
                             modifier = SharedPadding18,
