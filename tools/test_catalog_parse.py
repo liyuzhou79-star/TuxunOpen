@@ -109,11 +109,15 @@ def main():
                   f"{a.get('id')} carries internal "
                   f"fields {sorted(bad)}; slim on sync")
             return 1
+    # v10.67.0: second slim (parser-default fields
+    # dropped, URL prefixes + permission dictionary
+    # encoded) brought this to ~1560 bytes/app;
+    # budget 2000 so an old-shape sync fails here.
     per_app = FALLBACK.stat().st_size / max(
         1, len(data.get("apps") or []))
-    if per_app > 3000:
+    if per_app > 2000:
         print(f"FAIL: bundled catalog {per_app:.0f} "
-              f"bytes/app over slim budget 3000")
+              f"bytes/app over slim budget 2000")
         return 1
     print(
         f"catalog-parse guard OK: {len(apps)} apps, "

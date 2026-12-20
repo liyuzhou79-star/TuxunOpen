@@ -2060,6 +2060,27 @@ object CatalogParser {
         return fallback
     }
 
+    // Slim (v10.67.0): the bundled fallback stores
+    // the four repeated URL prefixes (f-droid repo /
+    // packages, raw.githubusercontent, github) as
+    // ~/f/ ~/p/ ~/r/ ~/g/ markers. Expansion runs
+    // before caps and the https/host checks, so the
+    // final URL is byte-identical and every guard
+    // sees the real host. Full URLs (the online
+    // catalog) pass through unchanged.
+    private fun expandUrl(value: String): String = when {
+        value.startsWithDirect("~/f/") ->
+            "https://f-droid.org/repo/" + value.substring(4)
+        value.startsWithDirect("~/p/") ->
+            "https://f-droid.org/packages/" + value.substring(4)
+        value.startsWithDirect("~/r/") ->
+            "https://raw.githubusercontent.com/" +
+                value.substring(4)
+        value.startsWithDirect("~/g/") ->
+            "https://github.com/" + value.substring(4)
+        else -> value
+    }
+
     private fun optLongOrNull(
         a: JSONObject,
         key: String,
@@ -2139,6 +2160,21 @@ object CatalogParser {
             } else {
                 interned.getOrPutDirect(value) { value }
             }
+        // Slim (v10.67.0): bundled fallback stores the
+        // 80 most common permission names once in a
+        // top-level permDict and entries as indices.
+        // Absent online (entries stay plain strings);
+        // capped like every other catalog input.
+        val permDict: List<String> =
+            root.optJSONArray("permDict")?.letDirect { dict ->
+                val out = ArrayList<String>(
+                    minDirect(dict.length(), 512),
+                )
+                for (j in 0 until minDirect(dict.length(), 512)) {
+                    out.add(capText(dict.optString(j), 200))
+                }
+                out
+            } ?: emptyListDirect()
         val seenIds = HashSet<String>(scanCount * 2)
         for (i in 0 until scanCount) {
             // One bad/duplicate entry must never poison the
@@ -2273,7 +2309,9 @@ object CatalogParser {
                     ),
                     license = license,
                     iconUrl = capText(
-                        a.optString("iconUrl").trimDirect(),
+                        expandUrl(
+                            a.optString("iconUrl").trimDirect(),
+                        ),
                         2048,
                     ).ifBlankOrNullDirect(),
                     // Cap (v9.6.0): interned fields must
@@ -2292,7 +2330,9 @@ object CatalogParser {
                         ?.letDirect { capText(it, 200) }
                         ?.ifBlankOrNullDirect(),
                     sourceUrl = capText(
-                        a.optString("sourceUrl").trimDirect(),
+                        expandUrl(
+                            a.optString("sourceUrl").trimDirect(),
+                        ),
                         2048,
                     ).ifBlankOrNullDirect(),
                     version = version,
@@ -2323,8 +2363,10 @@ object CatalogParser {
                             0L, 8L * 1024 * 1024 * 1024,
                         ),
                     downloadUrl = capText(
-                        (apk?.optString("downloadUrl") ?: "")
-                            .trimDirect(), 2048,
+                        expandUrl(
+                            (apk?.optString("downloadUrl") ?: "")
+                                .trimDirect(),
+                        ), 2048,
                     ),
                     // Normalize (v8.8.0): algorithm
                     // name and hex are case-insensitive;
@@ -2400,6 +2442,7 @@ object CatalogParser {
                     // objects, whichever shape the crawler emits.
                     permissions = permissionList(
                         a.optJSONArray("permissions"),
+                        permDict,
                     ) { intern(it) },
                     quality = if (a.has("quality") && !a.isNull("quality")) {
                         a.optInt("quality", -1).coerceInDirect(-1, 100)
@@ -2496,7 +2539,9 @@ object CatalogParser {
         if (arr == null || arr.length() == 0) return emptyListDirect()
         val out = ArrayList<String>(minDirect(arr.length(), 12))
         for (i in 0 until minDirect(arr.length(), 12)) {
-            val value = arr.optString(i).trimDirect()
+            val value = expandUrl(
+                arr.optString(i).trimDirect(),
+            )
             if (value.isEmptyDirect()) continue
             // https-only (v9.3.0): every real shot
             // (7072) is https; plain-http images and
@@ -2528,15 +2573,34 @@ object CatalogParser {
             // Caps (v9.6.0): history version/date
             // were the last uncapped text fields
             // (real maxima 55/20).
+            // Slim (v10.67.0): the bundled fallback
+            // omits history[0] version/date/notes when
+            // they equal the top-level values; a
+            // missing key on the first entry falls
+            // back to the top level. Keyed on has(),
+            // so an explicit empty online value keeps
+            // its old meaning.
             val versionRaw = capText(
                 h.optString("version").trimDirect(), 200,
-            )
+            ).ifBlankDirect {
+                if (i == 0) topVersion else ""
+            }
             if (versionRaw.isBlankDirect()) continue
-            val publishedRaw = capText(
-                h.optString("publishedAt").trimDirect(),
-                64,
-            )
-            val notesRaw = h.optString("notes")
+            val publishedRaw = if (i == 0 &&
+                !h.has("publishedAt")
+            ) {
+                topPublishedAt
+            } else {
+                capText(
+                    h.optString("publishedAt").trimDirect(),
+                    64,
+                )
+            }
+            val notesRaw = if (i == 0 && !h.has("notes")) {
+                topNotes
+            } else {
+                h.optString("notes")
+            }
             out.add(
                 HistoryEntry(
                     // Perf (v6.48.0): share the top-level
@@ -2575,6 +2639,7 @@ object CatalogParser {
 
     private fun permissionList(
         arr: JSONArray?,
+        permDict: List<String> = emptyListDirect(),
         intern: (String) -> String,
     ): List<String> {
         if (arr == null || arr.length() == 0) return emptyListDirect()
@@ -2589,6 +2654,17 @@ object CatalogParser {
             val raw = when (val entry = arr.opt(i)) {
                 is String -> entry
                 is JSONObject -> entry.optString("name")
+                // Slim (v10.67.0): index into permDict;
+                // out-of-range reads as blank, never a
+                // guessed permission name.
+                is Number -> {
+                    val index = entry.toInt()
+                    if (index in permDict.indices) {
+                        permDict[index]
+                    } else {
+                        ""
+                    }
+                }
                 else -> ""
             }
             // Cap (v9.6.0): permissionList missed
