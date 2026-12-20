@@ -4275,12 +4275,25 @@ fun hasUpdate(app: CatalogApp, installed: InstalledInfo): Boolean {
     return compareVersions(app.version, installed.versionName ?: "") > 0
 }
 
+// Perf (v10.48.0): the parse cache held a
+// Triple plus two boxed-integer lists per
+// version string. Core and suffix parts now
+// ride in IntArrays (empty suffix shared);
+// same parts, same ranks, same verdicts.
+private class ParsedVersion(
+    val core: IntArray,
+    val rank: Int,
+    val suffix: IntArray,
+)
+
+private val EMPTY_VERSION_PARTS = IntArray(0)
+
 // Perf (v10.38.0): see parseCached inside
 // compareVersions; bounded like the label
 // memos, a racing clear only costs a re-parse.
 private val versionParseCache =
     java.util.concurrent.ConcurrentHashMap<
-        String, Triple<List<Int>, Int, List<Int>>,
+        String, ParsedVersion,
     >(4096)
 
 fun compareVersions(a: String, b: String): Int {
@@ -4294,8 +4307,9 @@ fun compareVersions(a: String, b: String): Int {
     // to compare newer than "1.0.0", a fake update nag).
     // Non-prerelease suffixes (dates, -fdroid-160.8) keep
     // comparing by their numbers, as before.
-    fun digitRuns(s: String): List<Int> {
-        val out = ArrayList<Int>(4)
+    fun digitRuns(s: String): IntArray {
+        var out = IntArray(4)
+        var count = 0
         var i = 0
         while (i < s.length) {
             if (s[i] !in '0'..'9') {
@@ -4318,9 +4332,19 @@ fun compareVersions(a: String, b: String): Int {
                 }
                 i++
             }
-            if (!overflow) out.add(value.toInt())
+            if (!overflow) {
+                if (count == out.size) {
+                    out = out.copyOf(out.size * 2)
+                }
+                out[count] = value.toInt()
+                count++
+            }
         }
-        return out
+        return when {
+            count == 0 -> EMPTY_VERSION_PARTS
+            count == out.size -> out
+            else -> out.copyOf(count)
+        }
     }
     // Prerelease rank of a '-' suffix, or -1 when the
     // suffix is not a prerelease tag. The keyword must
@@ -4348,26 +4372,28 @@ fun compareVersions(a: String, b: String): Int {
         }
         return -1
     }
-    fun parse(v: String): Triple<List<Int>, Int, List<Int>> {
+    fun parse(v: String): ParsedVersion {
         val s = v.trimDirect().removePrefixDirect("v")
             .removePrefixDirect("V")
             .substringBeforeDirect('+')
         val dash = s.indexOfDirect('-')
         if (dash < 0) {
-            return Triple(digitRuns(s), -1, emptyListDirect())
+            return ParsedVersion(
+                digitRuns(s), -1, EMPTY_VERSION_PARTS,
+            )
         }
         val suffix = s.substringDirect(dash + 1)
-        return Triple(
+        return ParsedVersion(
             digitRuns(s.substringDirect(0, dash)),
             prereleaseRank(suffix),
             digitRuns(suffix),
         )
     }
-    fun cmpParts(pa: List<Int>, pb: List<Int>): Int {
+    fun cmpParts(pa: IntArray, pb: IntArray): Int {
         val n = maxDirect(pa.size, pb.size)
         for (i in 0 until n) {
-            val x = pa.getOrElseDirect(i) { 0 }
-            val y = pb.getOrElseDirect(i) { 0 }
+            val x = if (i < pa.size) pa[i] else 0
+            val y = if (i < pb.size) pb[i] else 0
             if (x != y) return if (x > y) 1 else -1
         }
         return 0
@@ -4380,9 +4406,7 @@ fun compareVersions(a: String, b: String): Int {
     // Remember the parse by raw string, bounded
     // with a clear past 4096, overlong junk
     // never becomes a key. Same comparisons.
-    fun parseCached(
-        v: String,
-    ): Triple<List<Int>, Int, List<Int>> {
+    fun parseCached(v: String): ParsedVersion {
         if (v.length > 128) return parse(v)
         versionParseCache[v]?.letDirect { return it }
         val parsed = parse(v)
@@ -4392,18 +4416,20 @@ fun compareVersions(a: String, b: String): Int {
         versionParseCache[v] = parsed
         return parsed
     }
-    val (coreA, rankA, suffixA) = parseCached(a)
-    val (coreB, rankB, suffixB) = parseCached(b)
-    val core = cmpParts(coreA, coreB)
+    val parsedA = parseCached(a)
+    val parsedB = parseCached(b)
+    val core = cmpParts(parsedA.core, parsedB.core)
     if (core != 0) return core
-    if (rankA >= 0 || rankB >= 0) {
+    if (parsedA.rank >= 0 || parsedB.rank >= 0) {
         // A prerelease is older than the plain release;
         // two prereleases order by rank, then numbers.
-        if (rankA < 0) return 1
-        if (rankB < 0) return -1
-        if (rankA != rankB) return if (rankA > rankB) 1 else -1
+        if (parsedA.rank < 0) return 1
+        if (parsedB.rank < 0) return -1
+        if (parsedA.rank != parsedB.rank) {
+            return if (parsedA.rank > parsedB.rank) 1 else -1
+        }
     }
-    return cmpParts(suffixA, suffixB)
+    return cmpParts(parsedA.suffix, parsedB.suffix)
 }
 
 /**

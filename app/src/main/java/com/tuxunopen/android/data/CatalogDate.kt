@@ -190,29 +190,37 @@ private fun localEpochDay(millis: Long): Long {
 }
 
 /** Civil year/month/day of an epoch day (proleptic Gregorian). */
-private fun civilOf(epochDay: Long): Triple<Long, Int, Int> {
+// Perf (v10.48.0): packed into one Long
+// (year shl 9 | month shl 5 | day) instead
+// of a Triple per label; the month label
+// computes this even on a cache hit.
+// Fix (v10.48.0): the yoe divisor was
+// 36525, Hinnant's algorithm wants 36524;
+// with 36525 a non-leap century year's
+// Mar 1 labelled as Feb 29 (2100-03-01 ->
+// "2100-02-29"). Real dates unchanged.
+private fun civilPacked(epochDay: Long): Long {
     val z = epochDay + 719_468L
     val era = Math.floorDiv(z, 146_097L)
     val doe = z - era * 146_097L
-    val yoe = (doe - doe / 1_460L + doe / 36_525L -
+    val yoe = (doe - doe / 1_460L + doe / 36_524L -
         doe / 146_096L) / 365L
     val doy = doe - (365L * yoe + yoe / 4L - yoe / 100L)
     val mp = (5L * doy + 2L) / 153L
-    val day = (doy - (153L * mp + 2L) / 5L + 1L).toInt()
-    val month = if (mp < 10L) {
-        (mp + 3L).toInt()
-    } else {
-        (mp - 9L).toInt()
-    }
-    val year = yoe + era * 400L + if (month <= 2) 1L else 0L
-    return Triple(year, month, day)
+    val day = doy - (153L * mp + 2L) / 5L + 1L
+    val month = if (mp < 10L) mp + 3L else mp - 9L
+    val year = yoe + era * 400L + if (month <= 2L) 1L else 0L
+    return (year shl 9) or (month shl 5) or day
 }
 
 /** Local `yyyy-MM-dd` label for [millis] (a day-bucket key). */
 fun formatCatalogDay(millis: Long): String {
     val epochDay = localEpochDay(millis)
     catalogDayLabelCache[epochDay]?.let { return it }
-    val (year, month, day) = civilOf(epochDay)
+    val packed = civilPacked(epochDay)
+    val year = packed shr 9
+    val month = ((packed shr 5) and 0xFL).toInt()
+    val day = (packed and 0x1FL).toInt()
     if (year !in 0L..9999L) {
         val cal = labelCalendar()
         cal.timeInMillis = millis
@@ -235,7 +243,9 @@ fun formatCatalogDay(millis: Long): String {
 /** Local `yyyy-MM` label for [millis] (a month-bucket key). */
 fun formatCatalogMonth(millis: Long): String {
     val epochDay = localEpochDay(millis)
-    val (year, month, _) = civilOf(epochDay)
+    val packed = civilPacked(epochDay)
+    val year = packed shr 9
+    val month = ((packed shr 5) and 0xFL).toInt()
     if (year !in 0L..9999L) {
         val cal = labelCalendar()
         cal.timeInMillis = millis

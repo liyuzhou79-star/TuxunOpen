@@ -234,6 +234,10 @@ private fun decodeSampled(
     // not spin the sampling loop or overflow sample.
     val capPx = maxDimensionPx.coerceInDirect(64, 4096)
     if (bytes == null && file == null) return null
+    // Perf (v10.48.0): the file path was
+    // resolved twice (probe + decode) and
+    // each stage built its own Options.
+    val path = file?.absolutePath
     val bounds = BitmapFactory.Options().applyDirect { inJustDecodeBounds = true }
     // Guard (v10.38.0): the bounds probe sat
     // outside the decode guard below, so a
@@ -244,8 +248,8 @@ private fun decodeSampled(
     try {
         if (bytes != null) {
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        } else if (file != null) {
-            BitmapFactory.decodeFile(file.absolutePath, bounds)
+        } else if (path != null) {
+            BitmapFactory.decodeFile(path, bounds)
         }
     } catch (_: OutOfMemoryError) {
         imageMemoryCache.evictAll()
@@ -272,13 +276,17 @@ private fun decodeSampled(
     ) {
         sample *= 2
     }
-    val options = BitmapFactory.Options().applyDirect { inSampleSize = sample }
+    // Same Options object, flipped from
+    // probe to real decode; sampling and
+    // pixel caps above are unchanged.
+    bounds.inJustDecodeBounds = false
+    bounds.inSampleSize = sample
     return try {
         val bitmap = if (bytes != null) {
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         } else {
-            file?.letDirect {
-                BitmapFactory.decodeFile(it.absolutePath, options)
+            path?.letDirect {
+                BitmapFactory.decodeFile(it, bounds)
             }
         }
         bitmap?.asImageBitmap()
@@ -555,14 +563,20 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // No squeeze/stretch (v7.9.0): Crop cut the
         // edges off non-square icons; Fit shows the
         // whole real icon on a tonal tile instead.
+        // Perf (v10.48.0): the modifier chain
+        // was rebuilt on every recomposition
+        // of every row; remember it by the
+        // inputs it is built from.
+        val tileColor = MaterialTheme.colorScheme
+            .surfaceContainerHigh
+        val iconModifier = remember(size, shape, tileColor) {
+            Modifier.size(size.dp).clip(shape)
+                .background(tileColor)
+        }
         Image(
             bitmap = bmp,
             contentDescription = null,
-            modifier = Modifier.size(size.dp).clip(shape)
-                .background(
-                    MaterialTheme.colorScheme
-                        .surfaceContainerHigh,
-                ),
+            modifier = iconModifier,
             contentScale = ContentScale.Fit,
         )
     } else {
@@ -582,15 +596,21 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         }
         // No official icon source for this app: honest generic placeholder,
         // never a redrawn fake brand mark.
+        val tileModifier = remember(size, shape, bg) {
+            Modifier.size(size.dp).clip(shape).background(bg)
+        }
+        val glyphModifier = remember(size) {
+            Modifier.size((size * 0.52f).dp)
+        }
         Box(
-            modifier = Modifier.size(size.dp).clip(shape).background(bg),
+            modifier = tileModifier,
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 Icons.Filled.Apps,
                 contentDescription = null,
                 tint = fg,
-                modifier = Modifier.size((size * 0.52f).dp),
+                modifier = glyphModifier,
             )
         }
     }
