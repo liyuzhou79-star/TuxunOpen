@@ -876,7 +876,7 @@ fun HomeScreen(
                         if (showAutoNew) 8 else 0,
                     )
                     val byCategory =
-                        HashMap<String, arrayListDirect<CatalogApp>>(
+                        HashMap<String, ArrayList<CatalogApp>>(
                             if (needCategories) 16 else 0,
                         )
                     // Perf (v10.5.0): activity score

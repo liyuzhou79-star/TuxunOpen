@@ -169,7 +169,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
-    "v10.99.0 · 3356" to "精简性能：六百一十多处名单、集合、报错、跳转与网址等新建写法收进共享入口；目录 3356，样子不变。",
+    "v10.99.0 · 3356" to "精简性能：六百一十处名单、集合、报错、跳转与网址等新建写法收进共享入口；目录 3356，样子不变。",
     "v10.98.0 · 3356" to "超大打包精简性能：七百多处尺寸单位、修饰拼接、内边距高宽点击、成对数据、文字拼接与加锁写法收进共享入口，离线目录同步最新；样子不变。",
     "v10.97.0 · 3340" to "精简性能：一千二百多处数个数、量长度与遍历位置写法收进共享入口；目录与样子不变。",
     "v10.96.0 · 3340" to "精简性能：八百一十多处页面与功能标记、轻震动、系统版本与计时等写法收进共享入口；目录与样子不变。",
@@ -6057,7 +6057,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
                         val counts = HashMap<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val reps =
-                            HashMap<String, arrayListDirect<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                            HashMap<String, ArrayList<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             val key = app.licenseName
                             if (key !in counts) {
@@ -6171,7 +6171,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         val counts = HashMap<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val starSums = HashMap<String, Long>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val reps =
-                            HashMap<String, arrayListDirect<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                            HashMap<String, ArrayList<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             if (app.author.isBlankDirect()) continue
                             val key = app.author

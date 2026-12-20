@@ -2491,7 +2491,7 @@ null, null, ),
 ),    FaqItem(
     "性能",
     "这一版为什么说名单和跳转写法更轻一点？",
-    "全 App 六百一十多处重复写的名单、集合、三元组、报错、跳转、网址和日期格式等新建写法收进共享入口，每处不再重复写同一份；名单内容、报错文字、跳去哪里和样子与以前逐条一样。",
+    "全 App 六百一十处重复写的名单、集合、三元组、报错、跳转、网址和日期格式等新建写法收进共享入口，每处不再重复写同一份；名单内容、报错文字、跳去哪里和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
 ),
 )
@@ -2538,7 +2538,7 @@ fun HelpCenterScreen(
         val q = query.trimDirect().lowercaseDirect()
         val shownList = arrayListDirect<FaqItem>(HELP_FAQS.sizeDirect().coerceAtMostDirect(512))
         val grouped =
-            LinkedHashMap<String, arrayListDirect<FaqItem>>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(128))
+            LinkedHashMap<String, ArrayList<FaqItem>>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(128))
         for (faq in HELP_FAQS) {
             if (!((group == null || faq.group == group) &&
                 (q.isEmptyDirect() ||

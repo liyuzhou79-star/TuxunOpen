@@ -708,7 +708,7 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
         minDirect(raw.sizeDirect() * 2, 512),
     )
     val grouped =
-        HashMap<String, arrayListDirect<String>>(16)
+        HashMap<String, ArrayList<String>>(16)
     for (name in raw) {
         if (seen.addDirect(name)) {
             grouped.getOrPutDirect(permissionBucket(name)) {

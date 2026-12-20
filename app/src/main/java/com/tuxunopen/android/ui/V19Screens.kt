@@ -216,7 +216,7 @@ private fun subIndexCached(
     val counts = HashMap<String, Int>(16)
     val seenCategories = LinkedHashSet<String>(16)
     val byAuthor =
-        LinkedHashMap<String, arrayListDirect<CatalogApp>>(
+        LinkedHashMap<String, ArrayList<CatalogApp>>(
             apps.sizeDirect(),
         )
     for (app in apps) {
