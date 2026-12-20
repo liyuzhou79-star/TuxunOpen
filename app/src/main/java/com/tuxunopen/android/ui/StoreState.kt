@@ -2749,7 +2749,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             lastProgressAttempt &&
                             now - lastProgressAt < 250L
                         ) {
-                            return@downloadAndVerify
+                            return@downloadAndVerifyDownloaderEntry
                         }
                         lastProgressPercent = state.percent
                         lastProgressAttempt = state.attempt

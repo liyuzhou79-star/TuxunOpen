@@ -1681,6 +1681,20 @@ internal fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
     ): List<CatalogSubscriptionAlert> =
     detect(subscriptions = subscriptions, apps = apps, entry = entry)
 
+internal fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
+        subscriptions: List<CatalogSubscription>,
+        byId: Map<String, CatalogApp>,
+        diff: CatalogDiff,
+    ): List<CatalogSubscriptionAlert> =
+    detect(subscriptions = subscriptions, byId = byId, diff = diff)
+
+internal fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
+        subscriptions: List<CatalogSubscription>,
+        byId: Map<String, CatalogApp>,
+        entry: CatalogChangeEntry,
+    ): List<CatalogSubscriptionAlert> =
+    detect(subscriptions = subscriptions, byId = byId, entry = entry)
+
 internal fun CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context: Context): List<CatalogSubscription> =
     list(context = context)
 

@@ -2440,7 +2440,7 @@ object NotificationInboxStore {
         context: Context,
         kind: InboxKind? = null,
         unreadOnly: Boolean = false,
-        limit: Int = MAX_ENTRIES,
+        limit: Int = 100,
     ): List<InboxEntry> {
         if (limit <= 0) return emptyListDirect()
         // Perf (v6.61.0): two filters + take built
@@ -3699,7 +3699,7 @@ internal fun NotificationInboxStore.listNotificationInboxStoreEntry(
         context: Context,
         kind: InboxKind? = null,
         unreadOnly: Boolean = false,
-        limit: Int = MAX_ENTRIES,
+        limit: Int = 100,
     ): List<InboxEntry> =
     list(context = context, kind = kind, unreadOnly = unreadOnly, limit = limit)
 

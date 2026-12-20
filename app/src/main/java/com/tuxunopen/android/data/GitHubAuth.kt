@@ -694,19 +694,19 @@ internal fun GitHubAuth.saveTokenGitHubAuthEntry(context: Context, token: String
 internal fun GitHubAuth.clearGitHubAuthEntry(context: Context) =
     clear(context = context)
 
-internal fun GitHubAuth.cachedUserGitHubAuthEntry(context: Context): User? =
+internal fun GitHubAuth.cachedUserGitHubAuthEntry(context: Context): GitHubAuth.User? =
     cachedUser(context = context)
 
-internal fun GitHubAuth.saveUserGitHubAuthEntry(context: Context, user: User) =
+internal fun GitHubAuth.saveUserGitHubAuthEntry(context: Context, user: GitHubAuth.User) =
     saveUser(context = context, user = user)
 
-internal fun GitHubAuth.requestDeviceCodeGitHubAuthEntry(): DeviceCode =
+internal fun GitHubAuth.requestDeviceCodeGitHubAuthEntry(): GitHubAuth.DeviceCode =
     requestDeviceCode()
 
-internal fun GitHubAuth.pollTokenGitHubAuthEntry(deviceCode: String): PollResult =
+internal fun GitHubAuth.pollTokenGitHubAuthEntry(deviceCode: String): GitHubAuth.PollResult =
     pollToken(deviceCode = deviceCode)
 
-internal fun GitHubAuth.fetchUserGitHubAuthEntry(token: String): User =
+internal fun GitHubAuth.fetchUserGitHubAuthEntry(token: String): GitHubAuth.User =
     fetchUser(token = token)
 
 internal fun GitHubAuth.isStarredGitHubAuthEntry(token: String, owner: String, repo: String): Boolean =

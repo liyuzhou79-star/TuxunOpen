@@ -1,6 +1,5 @@
 package com.tuxunopen.android.data
 
-import com.tuxunopen.android.ui.licenseFamilyEntry
 
 
 import androidx.compose.runtime.Immutable
@@ -1712,8 +1711,8 @@ fun catalogDistributionStats(
     )
     val byLicenseFamily = distributionSlices(
         apps,
-        keyOf = { licenseFamilyEntry(it).firstDirect() },
-        labelOf = { _, first -> licenseFamilyEntry(first).secondDirect() to "" },
+        keyOf = { licenseFamily(it).firstDirect() },
+        labelOf = { _, first -> licenseFamily(first).secondDirect() to "" },
     )
     val bySource = distributionSlices(
         apps,
