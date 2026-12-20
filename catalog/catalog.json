@@ -1,31 +1,31 @@
 {
-  "generatedAt": "2026-12-20T07:14:20Z",
-  "appCount": 3054,
+  "generatedAt": "2026-12-20T07:29:42Z",
+  "appCount": 3077,
   "featuredCount": 12,
   "staleCount": 1,
   "gapCounts": {
-    "icon": 360,
-    "screenshots": 1462,
-    "permissions": 114,
-    "history": 2528,
-    "digest": 2529,
+    "icon": 365,
+    "screenshots": 1477,
+    "permissions": 137,
+    "history": 2551,
+    "digest": 2550,
     "intro": 92
   },
   "countsByOrigin": {
-    "auto": 3012,
-    "curated": 42
+    "auto": 3014,
+    "curated": 63
   },
   "countsByPolicy": {
-    "external": 54,
-    "in-store": 3000
+    "external": 56,
+    "in-store": 3021
   },
   "countsByCategory": {
-    "官方外链": 54,
-    "工具系统": 1409,
-    "影音阅读": 487,
-    "浏览器隐私": 512,
-    "游戏": 89,
-    "生活安全": 503
+    "官方外链": 56,
+    "工具系统": 1420,
+    "影音阅读": 489,
+    "浏览器隐私": 516,
+    "游戏": 91,
+    "生活安全": 505
   },
   "authors": [
     {
@@ -509,6 +509,16 @@
       "totalStars": 37048
     },
     {
+      "name": "ReVanced",
+      "count": 2,
+      "totalStars": 30503
+    },
+    {
+      "name": "LSPosed",
+      "count": 2,
+      "totalStars": 26166
+    },
+    {
       "name": "ComicSparks",
       "count": 2,
       "totalStars": 14327
@@ -730,6 +740,11 @@
     },
     {
       "name": "Bitcoin Wallet developers",
+      "count": 2,
+      "totalStars": 0
+    },
+    {
+      "name": "bitfire web engineering",
       "count": 2,
       "totalStars": 0
     },
@@ -1444,11 +1459,6 @@
       "totalStars": 30720
     },
     {
-      "name": "ReVanced",
-      "count": 1,
-      "totalStars": 30503
-    },
-    {
       "name": "pppscn",
       "count": 1,
       "totalStars": 29699
@@ -1507,6 +1517,11 @@
       "name": "Notsfsssf",
       "count": 1,
       "totalStars": 13760
+    },
+    {
+      "name": "JingMatrix",
+      "count": 1,
+      "totalStars": 13646
     },
     {
       "name": "libre-tube",
@@ -4669,11 +4684,6 @@
       "totalStars": 0
     },
     {
-      "name": "bitfire web engineering",
-      "count": 1,
-      "totalStars": 0
-    },
-    {
       "name": "Bjorn99",
       "count": 1,
       "totalStars": 0
@@ -4700,6 +4710,11 @@
     },
     {
       "name": "Bloody Health collective",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "bmax121",
       "count": 1,
       "totalStars": 0
     },
@@ -5245,6 +5260,11 @@
     },
     {
       "name": "Danny Baumann",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "darken",
       "count": 1,
       "totalStars": 0
     },
@@ -6424,6 +6444,11 @@
       "totalStars": 0
     },
     {
+      "name": "Henrik Rydgård",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
       "name": "Henrique Couto",
       "count": 1,
       "totalStars": 0
@@ -6675,6 +6700,11 @@
     },
     {
       "name": "Ivan Kanis",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "Ivan Volosyuk",
       "count": 1,
       "totalStars": 0
     },
@@ -7064,6 +7094,11 @@
       "totalStars": 0
     },
     {
+      "name": "JunkFood02",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
       "name": "Juraj Ondovčík",
       "count": 1,
       "totalStars": 0
@@ -7175,6 +7210,11 @@
     },
     {
       "name": "KERLOS",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "KernelSU-Next",
       "count": 1,
       "totalStars": 0
     },
@@ -7469,6 +7509,11 @@
       "totalStars": 0
     },
     {
+      "name": "Libretro",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
       "name": "Lionel Laské",
       "count": 1,
       "totalStars": 0
@@ -7495,6 +7540,11 @@
     },
     {
       "name": "Local1stDotApp",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "Logseq",
       "count": 1,
       "totalStars": 0
     },
@@ -7680,6 +7730,11 @@
     },
     {
       "name": "Maneesha Cooray",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "manichord",
       "count": 1,
       "totalStars": 0
     },
@@ -8129,6 +8184,11 @@
       "totalStars": 0
     },
     {
+      "name": "mirfatif",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
       "name": "Mirlo",
       "count": 1,
       "totalStars": 0
@@ -8234,6 +8294,11 @@
       "totalStars": 0
     },
     {
+      "name": "mollyim",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
       "name": "monkeyscript",
       "count": 1,
       "totalStars": 0
@@ -8295,6 +8360,11 @@
     },
     {
       "name": "moylali",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "Mozilla / F-Droid",
       "count": 1,
       "totalStars": 0
     },
@@ -8694,6 +8764,11 @@
       "totalStars": 0
     },
     {
+      "name": "OsmAnd",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
       "name": "Otherworld Dev Ltd",
       "count": 1,
       "totalStars": 0
@@ -8875,6 +8950,11 @@
     },
     {
       "name": "Peter Rudenko",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "PeterCxy",
       "count": 1,
       "totalStars": 0
     },
@@ -9070,6 +9150,11 @@
     },
     {
       "name": "PROTO/fish",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "Proton",
       "count": 1,
       "totalStars": 0
     },
@@ -9415,6 +9500,11 @@
     },
     {
       "name": "Ruffle contributors",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "RustDesk",
       "count": 1,
       "totalStars": 0
     },
@@ -10344,6 +10434,16 @@
       "totalStars": 0
     },
     {
+      "name": "Threema",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "tiann",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
       "name": "Tilman Sinning",
       "count": 1,
       "totalStars": 0
@@ -11190,32 +11290,56 @@
     }
   ],
   "changelog": {
-    "previousGeneratedAt": "2026-12-20T07:01:52Z",
-    "added": [],
+    "previousGeneratedAt": "2026-12-20T07:14:20Z",
+    "added": [
+      "kernelsu",
+      "apatch",
+      "kernelsu-next",
+      "osmand",
+      "molly",
+      "proton-vpn",
+      "logseq",
+      "retroarch",
+      "ppsspp",
+      "icsx5",
+      "fennec",
+      "seal",
+      "rustdesk",
+      "revanced-manager",
+      "lspatch",
+      "shelter",
+      "threema-libre",
+      "sd-maid-se",
+      "mgit",
+      "permission-manager-x",
+      "diskusage",
+      "ext-lsposed",
+      "ext-vector"
+    ],
     "removed": [],
     "updated": [],
-    "addedCount": 0,
+    "addedCount": 23,
     "removedCount": 0,
     "updatedCount": 0
   },
   "changelogSummary": {
-    "previousGeneratedAt": "2026-12-20T07:01:52Z",
+    "previousGeneratedAt": "2026-12-20T07:14:20Z",
     "previousAppCount": 3052,
-    "appCount": 3054,
-    "netChange": 2,
-    "addedCount": 0,
+    "appCount": 3077,
+    "netChange": 25,
+    "addedCount": 23,
     "removedCount": 0,
     "updatedCount": 0,
     "unchangedCount": 3054,
-    "text": "目录无变化"
+    "text": "新增 23 个，更新 0 个，移除 0 个"
   },
   "gapBackfill": {
     "cap": 20,
     "attemptedCount": 20,
     "attemptedScreenshotCount": 20,
-    "gapEntryCount": 1894,
-    "screenshotGapCount": 1462,
-    "thinScreenshotCount": 396,
+    "gapEntryCount": 1911,
+    "screenshotGapCount": 1477,
+    "thinScreenshotCount": 398,
     "thinScreenshotLimit": 4,
     "cappedOut": [
       "auto-skykeep",
@@ -12722,6 +12846,21 @@
       "txmanager",
       "txspot",
       "vlc",
+      "ext-vector",
+      "kernelsu-next",
+      "lspatch",
+      "molly",
+      "revanced-manager",
+      "ext-lsposed",
+      "apatch",
+      "diskusage",
+      "icsx5",
+      "kernelsu",
+      "logseq",
+      "mgit",
+      "osmand",
+      "ppsspp",
+      "shelter",
       "ext-ehviewer-cn-sxj",
       "auto-pixez-flutter",
       "auto-moonlight-android",
@@ -13091,9 +13230,11 @@
       "auto-fd-tibarj-tranquilstopwatch",
       "auto-fd-uk-org-retallack-claymodeler",
       "auto-fd-unlicense-launcher",
-      "auto-fd-xyz-mordorx-sicmu"
+      "auto-fd-xyz-mordorx-sicmu",
+      "fennec",
+      "retroarch"
     ],
-    "cappedOutCount": 1874,
+    "cappedOutCount": 1891,
     "skippedNoSourceCount": 0,
     "filledIcon": [],
     "filledIconCount": 0,
@@ -13462,9 +13603,14 @@
       "auto-fd-net-bitplane-android-microphone",
       "auto-fd-org-ghostrain",
       "auto-fd-org-p1graph-pitchvis",
-      "auto-fd-org-zerodogg-migrainelog"
+      "auto-fd-org-zerodogg-migrainelog",
+      "ext-vector",
+      "kernelsu-next",
+      "lspatch",
+      "molly",
+      "revanced-manager"
     ],
-    "stillMissingIconCount": 360,
+    "stillMissingIconCount": 365,
     "stillMissingScreenshots": [
       "auto-librepods",
       "auto-revanced-manager",
@@ -14927,9 +15073,24 @@
       "tuxunxiangqi",
       "txmanager",
       "txspot",
-      "vlc"
+      "vlc",
+      "ext-vector",
+      "kernelsu-next",
+      "lspatch",
+      "molly",
+      "revanced-manager",
+      "ext-lsposed",
+      "apatch",
+      "diskusage",
+      "icsx5",
+      "kernelsu",
+      "logseq",
+      "mgit",
+      "osmand",
+      "ppsspp",
+      "shelter"
     ],
-    "stillMissingScreenshotsCount": 1462,
+    "stillMissingScreenshotsCount": 1477,
     "stillThinScreenshots": [
       "ext-seriesguide",
       "auto-opusetta",
@@ -15326,20 +15487,22 @@
       "auto-fd-tibarj-tranquilstopwatch",
       "auto-fd-uk-org-retallack-claymodeler",
       "auto-fd-unlicense-launcher",
-      "auto-fd-xyz-mordorx-sicmu"
+      "auto-fd-xyz-mordorx-sicmu",
+      "fennec",
+      "retroarch"
     ],
-    "stillThinScreenshotsCount": 396,
+    "stillThinScreenshotsCount": 398,
     "screenshotCoverageBefore": {
-      "appsWithScreenshots": 1592,
-      "totalApps": 3054,
-      "percent": 52.1,
-      "totalScreenshots": 7324
+      "appsWithScreenshots": 1600,
+      "totalApps": 3077,
+      "percent": 52.0,
+      "totalScreenshots": 7363
     },
     "screenshotCoverageAfter": {
-      "appsWithScreenshots": 1592,
-      "totalApps": 3054,
-      "percent": 52.1,
-      "totalScreenshots": 7324
+      "appsWithScreenshots": 1600,
+      "totalApps": 3077,
+      "percent": 52.0,
+      "totalScreenshots": 7363
     },
     "deadIconRemoved": [],
     "deadScreenshotsRemoved": [],
@@ -15351,13 +15514,13 @@
     "windowDays": 90,
     "levels": {
       "very-active": 257,
-      "active": 124,
+      "active": 126,
       "quiet": 113,
       "dormant": 31,
       "stale": 1,
-      "unknown": 2528
+      "unknown": 2549
     },
-    "unknownCount": 2528,
+    "unknownCount": 2549,
     "bonusByLevel": {
       "very-active": 10,
       "active": 7,
@@ -16229,6 +16392,38 @@
         ]
       },
       {
+        "normalizedName": "revancedmanager",
+        "name": "ReVanced Manager",
+        "entries": [
+          {
+            "id": "revanced-manager",
+            "name": "ReVanced Manager",
+            "packageName": "app.revanced.manager.flutter",
+            "origin": "curated",
+            "downloadPolicy": "in-store",
+            "sourceType": "github",
+            "source": "ReVanced/revanced-manager",
+            "activityLevel": "unknown"
+          },
+          {
+            "id": "auto-revanced-manager",
+            "name": "revanced-manager",
+            "packageName": "app.revanced.manager",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "github",
+            "source": "ReVanced/revanced-manager",
+            "version": "2.6.0",
+            "stars": 30503,
+            "activityLevel": "dormant"
+          }
+        ],
+        "entryCount": 2,
+        "differingFields": [
+          "packageName"
+        ]
+      },
+      {
         "normalizedName": "screentime",
         "name": "Screen Time",
         "entries": [
@@ -16818,7 +17013,7 @@
         ]
       }
     ],
-    "sameNameGroupCount": 41,
+    "sameNameGroupCount": 42,
     "confirmationChecklist": [
       {
         "kind": "same-name-different-source",
@@ -17994,6 +18189,51 @@
       },
       {
         "kind": "same-name-different-source",
+        "key": "revancedmanager",
+        "name": "ReVanced Manager",
+        "packageNames": [
+          "app.revanced.manager",
+          "app.revanced.manager.flutter"
+        ],
+        "status": "pending",
+        "action": "同名但包名/来源不同，全部保留上架；确认是 fork/改名还是不同应用，再决定是否下架或改名区分",
+        "entries": [
+          {
+            "id": "revanced-manager",
+            "name": "ReVanced Manager",
+            "packageName": "app.revanced.manager.flutter",
+            "origin": "curated",
+            "downloadPolicy": "in-store",
+            "sourceType": "github",
+            "source": "ReVanced/revanced-manager",
+            "activityLevel": "unknown"
+          },
+          {
+            "id": "auto-revanced-manager",
+            "name": "revanced-manager",
+            "packageName": "app.revanced.manager",
+            "origin": "auto",
+            "downloadPolicy": "in-store",
+            "sourceType": "github",
+            "source": "ReVanced/revanced-manager",
+            "version": "2.6.0",
+            "stars": 30503,
+            "activityLevel": "dormant"
+          }
+        ],
+        "entryCount": 2,
+        "differingFields": [
+          "packageName"
+        ],
+        "checks": [
+          "核对包名是否同一应用",
+          "核对签名证书指纹",
+          "核对官方仓库/来源",
+          "核对许可证"
+        ]
+      },
+      {
+        "kind": "same-name-different-source",
         "key": "screentime",
         "name": "Screen Time",
         "packageNames": [
@@ -18805,45 +19045,45 @@
         ]
       }
     ],
-    "confirmationPendingCount": 41
+    "confirmationPendingCount": 42
   },
   "screenshotQuality": {
-    "totalApps": 3054,
-    "appsWithScreenshots": 1592,
-    "appsWithoutScreenshots": 1462,
-    "totalScreenshots": 7324,
-    "uniqueScreenshots": 7320,
+    "totalApps": 3077,
+    "appsWithScreenshots": 1600,
+    "appsWithoutScreenshots": 1477,
+    "totalScreenshots": 7363,
+    "uniqueScreenshots": 7359,
     "statusCounts": {
-      "ok": 7317,
+      "ok": 7356,
       "bad": 1,
       "unknown": 6
     },
-    "dimensionKnownCount": 7318,
+    "dimensionKnownCount": 7357,
     "dimensionCoveragePercent": 99.9,
     "okPercentOfKnown": 100.0,
     "orientationCounts": {
-      "portrait": 6991,
-      "landscape": 327,
+      "portrait": 7028,
+      "landscape": 329,
       "square": 0,
       "unknown": 6
     },
     "ratioBuckets": {
       "belowMinRatio": 1,
       "1.15-1.5": 78,
-      "1.5-2.0": 2236,
-      "2.0-2.5": 4991,
+      "1.5-2.0": 2250,
+      "2.0-2.5": 5016,
       "2.5-3.0": 12,
       "aboveMaxRatio": 0,
       "unknown": 6
     },
     "shortSide": {
       "min": 243,
-      "median": 1080.0,
+      "median": 1080,
       "max": 2400
     },
     "longSide": {
       "min": 480,
-      "median": 2340.0,
+      "median": 2340,
       "max": 4254
     },
     "aspectRatio": {
@@ -18902,24 +19142,36 @@
     "unknownTruncated": false
   },
   "externalHealth": {
-    "externalCount": 54,
+    "externalCount": 56,
     "healthyCount": 54,
-    "flaggedCount": 0,
+    "flaggedCount": 2,
     "stale": [],
     "missingSourceUrl": [],
     "missingVersion": [],
     "missingPublishedAt": [],
-    "missingHistory": [],
-    "promotable": [],
-    "promotableCount": 0
+    "missingHistory": [
+      "ext-lsposed",
+      "ext-vector"
+    ],
+    "promotable": [
+      "ext-vector"
+    ],
+    "promotableCount": 1
   },
   "downloadHealth": {
-    "inStoreCount": 3000,
-    "externalCount": 54,
+    "inStoreCount": 3021,
+    "externalCount": 56,
     "hugeThresholdBytes": 536870912,
     "sizeZero": [],
     "sizeHuge": [],
     "sizeUnknown": [
+      "kernelsu",
+      "apatch",
+      "kernelsu-next",
+      "molly",
+      "rustdesk",
+      "revanced-manager",
+      "lspatch",
       "auto-neriplayer",
       "auto-conduit",
       "auto-hermes-relay",
@@ -18927,6 +19179,13 @@
       "auto-micmask"
     ],
     "missingDownloadUrl": [
+      "kernelsu",
+      "apatch",
+      "kernelsu-next",
+      "molly",
+      "rustdesk",
+      "revanced-manager",
+      "lspatch",
       "auto-neriplayer",
       "auto-conduit",
       "auto-hermes-relay",
@@ -18935,15 +19194,15 @@
     ],
     "digest": {
       "withDigest": 471,
-      "withoutDigest": 2529,
-      "coveragePercent": 15.7,
+      "withoutDigest": 2550,
+      "coveragePercent": 15.6,
       "bySource": {
         "fdroid": {
-          "total": 2522,
+          "total": 2536,
           "withDigest": 0
         },
         "github": {
-          "total": 477,
+          "total": 484,
           "withDigest": 471
         },
         "tor": {
@@ -18954,45 +19213,45 @@
     }
   },
   "linkHealth": {
-    "totalApps": 3054,
-    "totalLinks": 16062,
-    "uniqueLinks": 16054,
+    "totalApps": 3077,
+    "totalLinks": 16149,
+    "uniqueLinks": 16141,
     "statusCounts": {
-      "ok": 16048,
-      "dead": 6,
+      "ok": 16131,
+      "dead": 10,
       "unknown": 8
     },
-    "deadCount": 6,
+    "deadCount": 10,
     "unknownCount": 8,
-    "missingCount": 1827,
-    "knownCount": 16054,
-    "okPercentOfKnown": 100.0,
-    "deadPercentOfKnown": 0.0,
+    "missingCount": 1854,
+    "knownCount": 16141,
+    "okPercentOfKnown": 99.9,
+    "deadPercentOfKnown": 0.1,
     "byKind": {
       "icon": {
-        "total": 2694,
-        "ok": 2692,
-        "dead": 0,
+        "total": 2712,
+        "ok": 2706,
+        "dead": 4,
         "unknown": 2,
-        "missing": 360
+        "missing": 365
       },
       "screenshot": {
-        "total": 7324,
-        "ok": 7318,
+        "total": 7363,
+        "ok": 7357,
         "dead": 6,
         "unknown": 0,
-        "missing": 1462
+        "missing": 1477
       },
       "download": {
-        "total": 2995,
-        "ok": 2993,
+        "total": 3009,
+        "ok": 3007,
         "dead": 0,
         "unknown": 2,
-        "missing": 5
+        "missing": 12
       },
       "source": {
-        "total": 3049,
-        "ok": 3045,
+        "total": 3065,
+        "ok": 3061,
         "dead": 0,
         "unknown": 4,
         "missing": 0
@@ -19130,10 +19389,102 @@
             "requiresHumanConfirmation": false
           }
         }
+      },
+      {
+        "id": "kernelsu",
+        "name": "KernelSU",
+        "kind": "icon",
+        "url": "https://raw.githubusercontent.com/tiann/KernelSU/main/manager/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "reason": "dead-image",
+        "repairSuggestion": {
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从官方 GitHub 仓库 tiann/KernelSU的官方图片目录重新探图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "ppsspp",
+        "name": "PPSSPP",
+        "kind": "icon",
+        "url": "https://f-droid.org/repo/org.ppsspp.ppsspp/en-US/icon.png",
+        "reason": "dead-image",
+        "repairSuggestion": {
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从F-Droid 官方索引（org.ppsspp.ppsspp）的官方图片目录重新探图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "mgit",
+        "name": "MGit",
+        "kind": "icon",
+        "url": "https://f-droid.org/repo/com.manichord.mgit/en-US/icon.png",
+        "reason": "dead-image",
+        "repairSuggestion": {
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从F-Droid 官方索引（com.manichord.mgit）的官方图片目录重新探图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "diskusage",
+        "name": "DiskUsage",
+        "kind": "icon",
+        "url": "https://f-droid.org/repo/com.google.android.diskusage/en-US/icon.png",
+        "reason": "dead-image",
+        "repairSuggestion": {
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从F-Droid 官方索引（com.google.android.diskusage）的官方图片目录重新探图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
       }
     ],
     "appsWithDeadLinks": [
-      "obtainium"
+      "obtainium",
+      "kernelsu",
+      "ppsspp",
+      "mgit",
+      "diskusage"
     ],
     "unknownLinks": [
       {
@@ -19641,6 +19992,486 @@
           "action": "backfill-official-screenshots",
           "priority": "medium",
           "text": "从官方 GitHub 仓库 liyuzhou79-star/TXSpot的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "kernelsu",
+        "name": "KernelSU",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 tiann/KernelSU的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "kernelsu",
+        "name": "KernelSU",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 tiann/KernelSU重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "apatch",
+        "name": "APatch",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 bmax121/APatch的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "apatch",
+        "name": "APatch",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 bmax121/APatch重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "kernelsu-next",
+        "name": "KernelSU Next",
+        "kind": "icon",
+        "repairSuggestion": {
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 KernelSU-Next/KernelSU-Next的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "kernelsu-next",
+        "name": "KernelSU Next",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 KernelSU-Next/KernelSU-Next的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "kernelsu-next",
+        "name": "KernelSU Next",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 KernelSU-Next/KernelSU-Next重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "osmand",
+        "name": "OsmAnd",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（net.osmand.plus）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "molly",
+        "name": "Molly",
+        "kind": "icon",
+        "repairSuggestion": {
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 mollyim/mollyim-android的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "molly",
+        "name": "Molly",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 mollyim/mollyim-android的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "molly",
+        "name": "Molly",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 mollyim/mollyim-android重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "logseq",
+        "name": "Logseq",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.logseq.app）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "ppsspp",
+        "name": "PPSSPP",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（org.ppsspp.ppsspp）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "icsx5",
+        "name": "ICSx5",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（at.bitfire.icsdroid）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "rustdesk",
+        "name": "RustDesk",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 rustdesk/rustdesk重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "revanced-manager",
+        "name": "ReVanced Manager",
+        "kind": "icon",
+        "repairSuggestion": {
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 ReVanced/revanced-manager的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "revanced-manager",
+        "name": "ReVanced Manager",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 ReVanced/revanced-manager的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "revanced-manager",
+        "name": "ReVanced Manager",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 ReVanced/revanced-manager重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "lspatch",
+        "name": "LSPatch",
+        "kind": "icon",
+        "repairSuggestion": {
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 LSPosed/LSPatch的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "lspatch",
+        "name": "LSPatch",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 LSPosed/LSPatch的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "lspatch",
+        "name": "LSPatch",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 LSPosed/LSPatch重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "shelter",
+        "name": "Shelter",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（net.typeblog.shelter）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "mgit",
+        "name": "MGit",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.manichord.mgit）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "diskusage",
+        "name": "DiskUsage",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.google.android.diskusage）的官方图片目录补抓截图",
           "autoFixable": true,
           "targetField": "screenshots",
           "autoExecution": {
@@ -55732,9 +56563,202 @@
             "requiresHumanConfirmation": false
           }
         }
+      },
+      {
+        "id": "ext-lsposed",
+        "name": "LSPosed",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 LSPosed/LSPosed的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "ext-vector",
+        "name": "Vector",
+        "kind": "icon",
+        "repairSuggestion": {
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 JingMatrix/Vector的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "ext-vector",
+        "name": "Vector",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 JingMatrix/Vector的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
       }
     ],
     "repairSuggestions": [
+      {
+        "id": "kernelsu",
+        "name": "KernelSU",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 tiann/KernelSU重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "apatch",
+        "name": "APatch",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 bmax121/APatch重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "kernelsu-next",
+        "name": "KernelSU Next",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 KernelSU-Next/KernelSU-Next重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "molly",
+        "name": "Molly",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 mollyim/mollyim-android重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "rustdesk",
+        "name": "RustDesk",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 rustdesk/rustdesk重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "revanced-manager",
+        "name": "ReVanced Manager",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 ReVanced/revanced-manager重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "lspatch",
+        "name": "LSPatch",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 LSPosed/LSPatch重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
       {
         "id": "auto-neriplayer",
         "name": "NeriPlayer",
@@ -56258,6 +57282,413 @@
         "text": "从官方 GitHub 仓库 liyuzhou79-star/TXSpot的官方图片目录补抓截图",
         "autoFixable": true,
         "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "kernelsu",
+        "name": "KernelSU",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 tiann/KernelSU的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "kernelsu",
+        "name": "KernelSU",
+        "kind": "icon",
+        "status": "dead",
+        "url": "https://raw.githubusercontent.com/tiann/KernelSU/main/manager/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "reason": "dead-image",
+        "action": "reprobe-official-icon",
+        "priority": "medium",
+        "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从官方 GitHub 仓库 tiann/KernelSU的官方图片目录重新探图标",
+        "autoFixable": true,
+        "targetField": "iconUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "apatch",
+        "name": "APatch",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 bmax121/APatch的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "kernelsu-next",
+        "name": "KernelSU Next",
+        "kind": "icon",
+        "status": "missing",
+        "action": "backfill-official-icon",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 KernelSU-Next/KernelSU-Next的官方图片目录补抓图标",
+        "autoFixable": true,
+        "targetField": "iconUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "kernelsu-next",
+        "name": "KernelSU Next",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 KernelSU-Next/KernelSU-Next的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "osmand",
+        "name": "OsmAnd",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从F-Droid 官方索引（net.osmand.plus）的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "molly",
+        "name": "Molly",
+        "kind": "icon",
+        "status": "missing",
+        "action": "backfill-official-icon",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 mollyim/mollyim-android的官方图片目录补抓图标",
+        "autoFixable": true,
+        "targetField": "iconUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "molly",
+        "name": "Molly",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 mollyim/mollyim-android的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "logseq",
+        "name": "Logseq",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从F-Droid 官方索引（com.logseq.app）的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "ppsspp",
+        "name": "PPSSPP",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从F-Droid 官方索引（org.ppsspp.ppsspp）的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "ppsspp",
+        "name": "PPSSPP",
+        "kind": "icon",
+        "status": "dead",
+        "url": "https://f-droid.org/repo/org.ppsspp.ppsspp/en-US/icon.png",
+        "reason": "dead-image",
+        "action": "reprobe-official-icon",
+        "priority": "medium",
+        "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从F-Droid 官方索引（org.ppsspp.ppsspp）的官方图片目录重新探图标",
+        "autoFixable": true,
+        "targetField": "iconUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "icsx5",
+        "name": "ICSx5",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从F-Droid 官方索引（at.bitfire.icsdroid）的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "revanced-manager",
+        "name": "ReVanced Manager",
+        "kind": "icon",
+        "status": "missing",
+        "action": "backfill-official-icon",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 ReVanced/revanced-manager的官方图片目录补抓图标",
+        "autoFixable": true,
+        "targetField": "iconUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "revanced-manager",
+        "name": "ReVanced Manager",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 ReVanced/revanced-manager的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "lspatch",
+        "name": "LSPatch",
+        "kind": "icon",
+        "status": "missing",
+        "action": "backfill-official-icon",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 LSPosed/LSPatch的官方图片目录补抓图标",
+        "autoFixable": true,
+        "targetField": "iconUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "lspatch",
+        "name": "LSPatch",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 LSPosed/LSPatch的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "shelter",
+        "name": "Shelter",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从F-Droid 官方索引（net.typeblog.shelter）的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "mgit",
+        "name": "MGit",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从F-Droid 官方索引（com.manichord.mgit）的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "mgit",
+        "name": "MGit",
+        "kind": "icon",
+        "status": "dead",
+        "url": "https://f-droid.org/repo/com.manichord.mgit/en-US/icon.png",
+        "reason": "dead-image",
+        "action": "reprobe-official-icon",
+        "priority": "medium",
+        "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从F-Droid 官方索引（com.manichord.mgit）的官方图片目录重新探图标",
+        "autoFixable": true,
+        "targetField": "iconUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "diskusage",
+        "name": "DiskUsage",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从F-Droid 官方索引（com.google.android.diskusage）的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "diskusage",
+        "name": "DiskUsage",
+        "kind": "icon",
+        "status": "dead",
+        "url": "https://f-droid.org/repo/com.google.android.diskusage/en-US/icon.png",
+        "reason": "dead-image",
+        "action": "reprobe-official-icon",
+        "priority": "medium",
+        "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从F-Droid 官方索引（com.google.android.diskusage）的官方图片目录重新探图标",
+        "autoFixable": true,
+        "targetField": "iconUrl",
         "autoExecution": {
           "eligible": true,
           "status": "queued-next-run",
@@ -90449,6 +91880,63 @@
         }
       },
       {
+        "id": "ext-lsposed",
+        "name": "LSPosed",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 LSPosed/LSPosed的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "ext-vector",
+        "name": "Vector",
+        "kind": "icon",
+        "status": "missing",
+        "action": "backfill-official-icon",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 JingMatrix/Vector的官方图片目录补抓图标",
+        "autoFixable": true,
+        "targetField": "iconUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "ext-vector",
+        "name": "Vector",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 JingMatrix/Vector的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
         "id": "obtainium",
         "name": "Obtainium",
         "kind": "screenshot",
@@ -90575,40 +92063,105 @@
         }
       }
     ],
-    "repairSuggestionCount": 1833,
+    "repairSuggestionCount": 1864,
     "repairByAction": {
-      "backfill-official-icon": 360,
-      "backfill-official-screenshots": 1462,
+      "backfill-official-icon": 365,
+      "backfill-official-screenshots": 1477,
       "drop-dead-screenshot-and-reprobe": 6,
-      "resolve-official-download": 5
+      "reprobe-official-icon": 4,
+      "resolve-official-download": 12
     },
     "repairByPriority": {
-      "high": 5,
-      "medium": 1822,
+      "high": 12,
+      "medium": 1846,
       "low": 6
     },
-    "autoFixableCount": 1833,
+    "autoFixableCount": 1864,
     "manualCount": 0,
     "repairAutoExecution": {
-      "totalCount": 1833,
-      "eligibleCount": 1833,
-      "queuedCount": 1833,
+      "totalCount": 1864,
+      "eligibleCount": 1864,
+      "queuedCount": 1864,
       "manualRequiredCount": 0,
       "executedThisRunCount": 0,
       "byStatus": {
-        "queued-next-run": 1833
+        "queued-next-run": 1864
       },
       "byExecutor": {
-        "image-gap-backfill": 1828,
-        "official-release-recheck": 5
+        "image-gap-backfill": 1852,
+        "official-release-recheck": 12
       },
       "queuedByAction": {
-        "backfill-official-icon": 360,
-        "backfill-official-screenshots": 1462,
+        "backfill-official-icon": 365,
+        "backfill-official-screenshots": 1477,
         "drop-dead-screenshot-and-reprobe": 6,
-        "resolve-official-download": 5
+        "reprobe-official-icon": 4,
+        "resolve-official-download": 12
       },
       "queued": [
+        {
+          "id": "kernelsu",
+          "name": "KernelSU",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "apatch",
+          "name": "APatch",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "kernelsu-next",
+          "name": "KernelSU Next",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "molly",
+          "name": "Molly",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "rustdesk",
+          "name": "RustDesk",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "revanced-manager",
+          "name": "ReVanced Manager",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "lspatch",
+          "name": "LSPatch",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
         {
           "id": "auto-neriplayer",
           "name": "NeriPlayer",
@@ -90859,6 +92412,195 @@
           "action": "backfill-official-screenshots",
           "priority": "medium",
           "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "kernelsu",
+          "name": "KernelSU",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "kernelsu",
+          "name": "KernelSU",
+          "kind": "icon",
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "targetField": "iconUrl",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "apatch",
+          "name": "APatch",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "kernelsu-next",
+          "name": "KernelSU Next",
+          "kind": "icon",
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "targetField": "iconUrl",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "kernelsu-next",
+          "name": "KernelSU Next",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "osmand",
+          "name": "OsmAnd",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "molly",
+          "name": "Molly",
+          "kind": "icon",
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "targetField": "iconUrl",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "molly",
+          "name": "Molly",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "logseq",
+          "name": "Logseq",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "ppsspp",
+          "name": "PPSSPP",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "ppsspp",
+          "name": "PPSSPP",
+          "kind": "icon",
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "targetField": "iconUrl",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "icsx5",
+          "name": "ICSx5",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "revanced-manager",
+          "name": "ReVanced Manager",
+          "kind": "icon",
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "targetField": "iconUrl",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "revanced-manager",
+          "name": "ReVanced Manager",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "lspatch",
+          "name": "LSPatch",
+          "kind": "icon",
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "targetField": "iconUrl",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "lspatch",
+          "name": "LSPatch",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "shelter",
+          "name": "Shelter",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "mgit",
+          "name": "MGit",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "mgit",
+          "name": "MGit",
+          "kind": "icon",
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "targetField": "iconUrl",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "diskusage",
+          "name": "DiskUsage",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "diskusage",
+          "name": "DiskUsage",
+          "kind": "icon",
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "targetField": "iconUrl",
           "executor": "image-gap-backfill"
         },
         {
@@ -107053,6 +108795,33 @@
           "executor": "image-gap-backfill"
         },
         {
+          "id": "ext-lsposed",
+          "name": "LSPosed",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "ext-vector",
+          "name": "Vector",
+          "kind": "icon",
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "targetField": "iconUrl",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "ext-vector",
+          "name": "Vector",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
           "id": "obtainium",
           "name": "Obtainium",
           "kind": "screenshot",
@@ -107110,7 +108879,7 @@
       "manualRequired": [],
       "officialSourceOnly": true,
       "mirrorAllowed": false,
-      "text": "修复建议 1833 条：1833 条已排队下轮自动从官方源修复，0 条需人工确认",
+      "text": "修复建议 1864 条：1864 条已排队下轮自动从官方源修复，0 条需人工确认",
       "closureOfPreviousQueue": {
         "hasPrevious": true,
         "previousCount": 1833,
@@ -107120,16 +108889,265 @@
         "entryRemovedCount": 0,
         "resolutionRatePercent": 0.0,
         "autoResolutionRatePercent": 0.0,
-        "text": "修复闭环：上一轮 1833 条建议，已修复 0 条，仍未修复 1833 条；本轮没有新出现的失效链接"
+        "text": "修复闭环：上一轮 1833 条建议，已修复 0 条，仍未修复 1833 条；本轮新出现 31 条"
       }
     },
     "repairClosure": {
       "hasPrevious": true,
-      "previousGeneratedAt": "2026-12-20T07:01:52Z",
+      "previousGeneratedAt": "2026-12-20T07:14:20Z",
       "previousCount": 1833,
-      "currentCount": 1833,
-      "newCount": 0,
-      "newRepairs": [],
+      "currentCount": 1864,
+      "newCount": 31,
+      "newRepairs": [
+        {
+          "id": "kernelsu",
+          "name": "KernelSU",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "apatch",
+          "name": "APatch",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "kernelsu-next",
+          "name": "KernelSU Next",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "molly",
+          "name": "Molly",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "rustdesk",
+          "name": "RustDesk",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "revanced-manager",
+          "name": "ReVanced Manager",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "lspatch",
+          "name": "LSPatch",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "kernelsu",
+          "name": "KernelSU",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "kernelsu",
+          "name": "KernelSU",
+          "kind": "icon",
+          "status": "dead",
+          "action": "reprobe-official-icon",
+          "priority": "medium"
+        },
+        {
+          "id": "apatch",
+          "name": "APatch",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "kernelsu-next",
+          "name": "KernelSU Next",
+          "kind": "icon",
+          "status": "missing",
+          "action": "backfill-official-icon",
+          "priority": "medium"
+        },
+        {
+          "id": "kernelsu-next",
+          "name": "KernelSU Next",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "osmand",
+          "name": "OsmAnd",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "molly",
+          "name": "Molly",
+          "kind": "icon",
+          "status": "missing",
+          "action": "backfill-official-icon",
+          "priority": "medium"
+        },
+        {
+          "id": "molly",
+          "name": "Molly",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "logseq",
+          "name": "Logseq",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "ppsspp",
+          "name": "PPSSPP",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "ppsspp",
+          "name": "PPSSPP",
+          "kind": "icon",
+          "status": "dead",
+          "action": "reprobe-official-icon",
+          "priority": "medium"
+        },
+        {
+          "id": "icsx5",
+          "name": "ICSx5",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "revanced-manager",
+          "name": "ReVanced Manager",
+          "kind": "icon",
+          "status": "missing",
+          "action": "backfill-official-icon",
+          "priority": "medium"
+        },
+        {
+          "id": "revanced-manager",
+          "name": "ReVanced Manager",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "lspatch",
+          "name": "LSPatch",
+          "kind": "icon",
+          "status": "missing",
+          "action": "backfill-official-icon",
+          "priority": "medium"
+        },
+        {
+          "id": "lspatch",
+          "name": "LSPatch",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "shelter",
+          "name": "Shelter",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "mgit",
+          "name": "MGit",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "mgit",
+          "name": "MGit",
+          "kind": "icon",
+          "status": "dead",
+          "action": "reprobe-official-icon",
+          "priority": "medium"
+        },
+        {
+          "id": "diskusage",
+          "name": "DiskUsage",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "diskusage",
+          "name": "DiskUsage",
+          "kind": "icon",
+          "status": "dead",
+          "action": "reprobe-official-icon",
+          "priority": "medium"
+        },
+        {
+          "id": "ext-lsposed",
+          "name": "LSPosed",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "ext-vector",
+          "name": "Vector",
+          "kind": "icon",
+          "status": "missing",
+          "action": "backfill-official-icon",
+          "priority": "medium"
+        },
+        {
+          "id": "ext-vector",
+          "name": "Vector",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        }
+      ],
       "resolvedCount": 0,
       "stillOpenCount": 1833,
       "inconclusiveCount": 0,
@@ -132867,16 +134885,34 @@
       "noLongerApplicable": [],
       "officialSourceOnly": true,
       "mirrorAllowed": false,
-      "text": "修复闭环：上一轮 1833 条建议，已修复 0 条，仍未修复 1833 条；本轮没有新出现的失效链接"
+      "text": "修复闭环：上一轮 1833 条建议，已修复 0 条，仍未修复 1833 条；本轮新出现 31 条"
     }
   },
   "healthSort": {
     "weight": 0.25,
-    "totalApps": 3054,
-    "penalizedCount": 7,
-    "unpenalizedCount": 3047,
-    "maxHealthSortPenalty": 10.0,
+    "totalApps": 3077,
+    "penalizedCount": 17,
+    "unpenalizedCount": 3060,
+    "maxHealthSortPenalty": 13.75,
     "penalized": [
+      {
+        "id": "kernelsu",
+        "name": "KernelSU",
+        "healthScore": 45,
+        "healthPenalty": 55,
+        "healthSortPenalty": 13.75,
+        "baseSortScore": 32.0,
+        "sortScore": 18.25
+      },
+      {
+        "id": "apatch",
+        "name": "APatch",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 32.0,
+        "sortScore": 22.0
+      },
       {
         "id": "auto-conduit",
         "name": "conduit",
@@ -132923,6 +134959,69 @@
         "sortScore": 58.51
       },
       {
+        "id": "kernelsu-next",
+        "name": "KernelSU Next",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 12.0,
+        "sortScore": 2.0
+      },
+      {
+        "id": "lspatch",
+        "name": "LSPatch",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 12.0,
+        "sortScore": 2.0
+      },
+      {
+        "id": "molly",
+        "name": "Molly",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 12.0,
+        "sortScore": 2.0
+      },
+      {
+        "id": "revanced-manager",
+        "name": "ReVanced Manager",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 12.0,
+        "sortScore": 2.0
+      },
+      {
+        "id": "rustdesk",
+        "name": "RustDesk",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 48.0,
+        "sortScore": 38.0
+      },
+      {
+        "id": "diskusage",
+        "name": "DiskUsage",
+        "healthScore": 85,
+        "healthPenalty": 15,
+        "healthSortPenalty": 3.75,
+        "baseSortScore": 34.0,
+        "sortScore": 30.25
+      },
+      {
+        "id": "mgit",
+        "name": "MGit",
+        "healthScore": 85,
+        "healthPenalty": 15,
+        "healthSortPenalty": 3.75,
+        "baseSortScore": 38.0,
+        "sortScore": 34.25
+      },
+      {
         "id": "obtainium",
         "name": "Obtainium",
         "healthScore": 85,
@@ -132930,6 +135029,15 @@
         "healthSortPenalty": 3.75,
         "baseSortScore": 128.79,
         "sortScore": 125.04
+      },
+      {
+        "id": "ppsspp",
+        "name": "PPSSPP",
+        "healthScore": 85,
+        "healthPenalty": 15,
+        "healthSortPenalty": 3.75,
+        "baseSortScore": 34.0,
+        "sortScore": 30.25
       },
       {
         "id": "mindustry",
@@ -132941,23 +135049,23 @@
         "sortScore": 67.75
       }
     ],
-    "text": "健康分已接入排序：7 个应用因可证实故障被降权（最多扣 10.0 分）"
+    "text": "健康分已接入排序：17 个应用因可证实故障被降权（最多扣 13.75 分）"
   },
   "catalogHealth": {
-    "score": 81.5,
+    "score": 81.3,
     "grade": "good",
     "gradeLabel": "良好",
-    "totalApps": 3054,
+    "totalApps": 3077,
     "components": {
       "completeness": {
-        "score": 64.8,
+        "score": 64.6,
         "weight": 35,
-        "averageQuality": 64.8,
+        "averageQuality": 64.6,
         "minQuality": 10,
         "qualityBuckets": {
-          "0-39": 240,
-          "40-59": 1023,
-          "60-79": 1333,
+          "0-39": 253,
+          "40-59": 1032,
+          "60-79": 1334,
           "80-100": 458
         }
       },
@@ -132966,32 +135074,32 @@
         "weight": 20,
         "levelCounts": {
           "very-active": 257,
-          "active": 124,
+          "active": 126,
           "quiet": 113,
           "dormant": 31,
           "stale": 1,
-          "unknown": 2528
+          "unknown": 2549
         },
-        "knownCount": 526,
-        "unknownCount": 2528,
+        "knownCount": 528,
+        "unknownCount": 2549,
         "staleCount": 1
       },
       "links": {
-        "score": 89.7,
+        "score": 89.6,
         "weight": 25,
-        "okCount": 16048,
-        "deadCount": 6,
-        "missingCount": 1827,
+        "okCount": 16131,
+        "deadCount": 10,
+        "missingCount": 1854,
         "unknownCount": 8
       },
       "integrity": {
-        "score": 98.5,
+        "score": 98.1,
         "weight": 20,
-        "duplicatePendingCount": 41,
+        "duplicatePendingCount": 42,
         "screenshotBadAppCount": 1,
-        "downloadFlaggedCount": 5,
-        "externalFlaggedCount": 0,
-        "affectedCount": 47
+        "downloadFlaggedCount": 12,
+        "externalFlaggedCount": 2,
+        "affectedCount": 57
       }
     },
     "featured": {
@@ -133001,32 +135109,39 @@
       "featuredWithHealthFlags": [],
       "featuredWithDeadLinks": [],
       "healthBlockedIds": [
+        "kernelsu",
+        "apatch",
+        "kernelsu-next",
+        "molly",
+        "rustdesk",
+        "revanced-manager",
+        "lspatch",
         "auto-neriplayer",
         "auto-conduit",
         "auto-hermes-relay",
         "auto-lotti",
         "auto-micmask"
       ],
-      "healthBlockedCount": 5
+      "healthBlockedCount": 12
     },
     "trend": {
       "current": {
-        "generatedAt": "2026-12-20T07:14:20Z",
-        "score": 81.5,
+        "generatedAt": "2026-12-20T07:29:42Z",
+        "score": 81.3,
         "grade": "good",
-        "totalApps": 3054,
+        "totalApps": 3077,
         "components": {
-          "completeness": 64.8,
+          "completeness": 64.6,
           "freshness": 83.6,
-          "links": 89.7,
-          "integrity": 98.5
+          "links": 89.6,
+          "integrity": 98.1
         },
-        "deadCount": 6,
-        "missingCount": 1827,
+        "deadCount": 10,
+        "missingCount": 1854,
         "unknownCount": 8,
-        "repairSuggestionCount": 1833,
-        "averageHealthScore": 99.9,
-        "flaggedCount": 7
+        "repairSuggestionCount": 1864,
+        "averageHealthScore": 99.8,
+        "flaggedCount": 17
       },
       "history": [
         {
@@ -133652,69 +135767,87 @@
           "repairSuggestionCount": 1833,
           "averageHealthScore": 99.9,
           "flaggedCount": 7
+        },
+        {
+          "generatedAt": "2026-12-20T07:29:42Z",
+          "score": 81.3,
+          "grade": "good",
+          "totalApps": 3077,
+          "components": {
+            "completeness": 64.6,
+            "freshness": 83.6,
+            "links": 89.6,
+            "integrity": 98.1
+          },
+          "deadCount": 10,
+          "missingCount": 1854,
+          "unknownCount": 8,
+          "repairSuggestionCount": 1864,
+          "averageHealthScore": 99.8,
+          "flaggedCount": 17
         }
       ],
-      "pointCount": 35,
-      "scoredPointCount": 35,
+      "pointCount": 36,
+      "scoredPointCount": 36,
       "limit": 48,
       "previousScore": 81.5,
-      "previousGeneratedAt": "2026-12-20T07:01:52Z",
-      "deltaFromPrevious": 0.0,
-      "deltaFromOldest": -4.7,
+      "previousGeneratedAt": "2026-12-20T07:14:20Z",
+      "deltaFromPrevious": -0.2,
+      "deltaFromOldest": -4.9,
       "direction": "stable",
       "directionLabel": "基本持平",
       "windowDirection": "declining",
       "componentDeltas": {
-        "completeness": 0.0,
+        "completeness": -0.2,
         "freshness": 0.0,
         "links": -0.1,
-        "integrity": 0.0
+        "integrity": -0.4
       },
       "averageScore": 82.5,
       "bestScore": 86.2,
       "bestAt": "2026-12-19T02:55:18Z",
       "worstScore": 80.0,
       "worstAt": "2026-12-19T21:28:22Z",
-      "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂▂▂▂▂▃▂▃▃▃▃▂▂",
-      "text": "目录健康趋势：本轮 81.5 分，较上一轮 0.0 分（基本持平），共记录 35 轮"
+      "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂▂▂▂▂▃▂▃▃▃▃▂▂▂",
+      "text": "目录健康趋势：本轮 81.3 分，较上一轮 -0.2 分（基本持平），共记录 36 轮"
     },
     "weakestComponent": "completeness",
-    "text": "目录健康总分 81.5（良好）"
+    "text": "目录健康总分 81.3（良好）"
   },
   "coverage": {
-    "totalApps": 3054,
-    "curatedCount": 42,
-    "discoveredCount": 3012,
-    "inStoreCount": 3000,
-    "externalCount": 54,
+    "totalApps": 3077,
+    "curatedCount": 63,
+    "discoveredCount": 3014,
+    "inStoreCount": 3021,
+    "externalCount": 56,
     "featuredCount": 12,
     "staleCount": 1,
     "categoryCount": 6,
     "licenseCount": 30,
-    "authorCount": 2232,
+    "authorCount": 2252,
     "countsByOrigin": {
-      "auto": 3012,
-      "curated": 42
+      "auto": 3014,
+      "curated": 63
     },
     "countsByPolicy": {
-      "external": 54,
-      "in-store": 3000
+      "external": 56,
+      "in-store": 3021
     },
     "countsByCategory": {
-      "官方外链": 54,
-      "工具系统": 1409,
-      "影音阅读": 487,
-      "浏览器隐私": 512,
-      "游戏": 89,
-      "生活安全": 503
+      "官方外链": 56,
+      "工具系统": 1420,
+      "影音阅读": 489,
+      "浏览器隐私": 516,
+      "游戏": 91,
+      "生活安全": 505
     },
     "countsBySourceType": {
-      "fdroid": 2522,
-      "github": 531,
+      "fdroid": 2536,
+      "github": 540,
       "tor": 1
     },
     "countsByLicense": {
-      "AGPL-3.0": 51,
+      "AGPL-3.0": 56,
       "AGPL-3.0-only": 117,
       "AGPL-3.0-or-later": 94,
       "Apache-2.0": 403,
@@ -133725,10 +135858,10 @@
       "EPL-1.0": 1,
       "EPL-2.0": 3,
       "EUPL-1.2": 11,
-      "GPL-2.0": 7,
+      "GPL-2.0": 9,
       "GPL-2.0-only": 33,
       "GPL-2.0-or-later": 24,
-      "GPL-3.0": 250,
+      "GPL-3.0": 264,
       "GPL-3.0-only": 793,
       "GPL-3.0-or-later": 520,
       "ISC": 7,
@@ -133738,8 +135871,8 @@
       "LGPL-3.0-only": 5,
       "LGPL-3.0-or-later": 1,
       "MIT": 584,
-      "MPL-2.0": 21,
-      "NOASSERTION": 41,
+      "MPL-2.0": 22,
+      "NOASSERTION": 42,
       "OSL-3.0": 1,
       "Unlicense": 17,
       "Zlib": 1,
@@ -133747,75 +135880,75 @@
     },
     "fieldCoverage": {
       "icon": {
-        "count": 2694,
-        "eligibleCount": 3054,
-        "percent": 88.2
+        "count": 2712,
+        "eligibleCount": 3077,
+        "percent": 88.1
       },
       "screenshots": {
-        "count": 1592,
-        "eligibleCount": 3054,
-        "percent": 52.1
+        "count": 1600,
+        "eligibleCount": 3077,
+        "percent": 52.0
       },
       "permissions": {
         "count": 2940,
-        "eligibleCount": 3054,
-        "percent": 96.3
+        "eligibleCount": 3077,
+        "percent": 95.5
       },
       "history": {
-        "count": 3049,
-        "eligibleCount": 3054,
-        "percent": 99.8
+        "count": 3063,
+        "eligibleCount": 3077,
+        "percent": 99.5
       },
       "digest": {
         "count": 471,
-        "eligibleCount": 3000,
-        "percent": 15.7
+        "eligibleCount": 3021,
+        "percent": 15.6
       },
       "releaseNotes": {
         "count": 465,
-        "eligibleCount": 3054,
-        "percent": 15.2
+        "eligibleCount": 3077,
+        "percent": 15.1
       },
       "publishedAt": {
-        "count": 526,
-        "eligibleCount": 3054,
+        "count": 528,
+        "eligibleCount": 3077,
         "percent": 17.2
       },
       "stars": {
-        "count": 531,
-        "eligibleCount": 3054,
-        "percent": 17.4
+        "count": 533,
+        "eligibleCount": 3077,
+        "percent": 17.3
       },
       "intro": {
-        "count": 3054,
-        "eligibleCount": 3054,
+        "count": 3077,
+        "eligibleCount": 3077,
         "percent": 100.0
       },
       "version": {
-        "count": 3049,
-        "eligibleCount": 3054,
-        "percent": 99.8
+        "count": 3065,
+        "eligibleCount": 3077,
+        "percent": 99.6
       }
     },
     "quality": {
-      "ratedCount": 3054,
-      "average": 64.8,
+      "ratedCount": 3077,
+      "average": 64.6,
       "min": 10,
       "max": 100,
       "buckets": {
-        "0-39": 240,
-        "40-59": 1023,
-        "60-79": 1333,
+        "0-39": 253,
+        "40-59": 1032,
+        "60-79": 1334,
         "80-99": 323,
         "100": 135
       }
     },
     "apkSize": {
-      "knownCount": 2995,
-      "unknownInStoreCount": 5,
-      "totalBytes": 67983516750,
-      "averageBytes": 22699004,
-      "medianBytes": 9253519,
+      "knownCount": 3009,
+      "unknownInStoreCount": 12,
+      "totalBytes": 68617210352,
+      "averageBytes": 22803991,
+      "medianBytes": 9327009,
       "largest": {
         "id": "auto-cyime",
         "name": "CyIME",
@@ -133823,21 +135956,270 @@
       }
     },
     "screenshots": {
-      "total": 7324,
-      "appsWith": 1592,
+      "total": 7363,
+      "appsWith": 1600,
       "averagePerAppWith": 4.6
     },
     "officialSourceOnly": true,
     "mirrorAllowed": false,
-    "text": "目录覆盖：共 3054 个（精选 42/自动发现 3012，店内 3000/外部 54），图标 88.2%、截图 52.1%、权限 96.3%、历史 99.8%、摘要校验 15.7%（店内）"
+    "text": "目录覆盖：共 3077 个（精选 63/自动发现 3014，店内 3021/外部 56），图标 88.1%、截图 52.0%、权限 95.5%、历史 99.5%、摘要校验 15.6%（店内）"
   },
   "repairClosure": {
     "hasPrevious": true,
-    "previousGeneratedAt": "2026-12-20T07:01:52Z",
+    "previousGeneratedAt": "2026-12-20T07:14:20Z",
     "previousCount": 1833,
-    "currentCount": 1833,
-    "newCount": 0,
-    "newRepairs": [],
+    "currentCount": 1864,
+    "newCount": 31,
+    "newRepairs": [
+      {
+        "id": "kernelsu",
+        "name": "KernelSU",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "apatch",
+        "name": "APatch",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "kernelsu-next",
+        "name": "KernelSU Next",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "molly",
+        "name": "Molly",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "rustdesk",
+        "name": "RustDesk",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "revanced-manager",
+        "name": "ReVanced Manager",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "lspatch",
+        "name": "LSPatch",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "kernelsu",
+        "name": "KernelSU",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "kernelsu",
+        "name": "KernelSU",
+        "kind": "icon",
+        "status": "dead",
+        "action": "reprobe-official-icon",
+        "priority": "medium"
+      },
+      {
+        "id": "apatch",
+        "name": "APatch",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "kernelsu-next",
+        "name": "KernelSU Next",
+        "kind": "icon",
+        "status": "missing",
+        "action": "backfill-official-icon",
+        "priority": "medium"
+      },
+      {
+        "id": "kernelsu-next",
+        "name": "KernelSU Next",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "osmand",
+        "name": "OsmAnd",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "molly",
+        "name": "Molly",
+        "kind": "icon",
+        "status": "missing",
+        "action": "backfill-official-icon",
+        "priority": "medium"
+      },
+      {
+        "id": "molly",
+        "name": "Molly",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "logseq",
+        "name": "Logseq",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "ppsspp",
+        "name": "PPSSPP",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "ppsspp",
+        "name": "PPSSPP",
+        "kind": "icon",
+        "status": "dead",
+        "action": "reprobe-official-icon",
+        "priority": "medium"
+      },
+      {
+        "id": "icsx5",
+        "name": "ICSx5",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "revanced-manager",
+        "name": "ReVanced Manager",
+        "kind": "icon",
+        "status": "missing",
+        "action": "backfill-official-icon",
+        "priority": "medium"
+      },
+      {
+        "id": "revanced-manager",
+        "name": "ReVanced Manager",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "lspatch",
+        "name": "LSPatch",
+        "kind": "icon",
+        "status": "missing",
+        "action": "backfill-official-icon",
+        "priority": "medium"
+      },
+      {
+        "id": "lspatch",
+        "name": "LSPatch",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "shelter",
+        "name": "Shelter",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "mgit",
+        "name": "MGit",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "mgit",
+        "name": "MGit",
+        "kind": "icon",
+        "status": "dead",
+        "action": "reprobe-official-icon",
+        "priority": "medium"
+      },
+      {
+        "id": "diskusage",
+        "name": "DiskUsage",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "diskusage",
+        "name": "DiskUsage",
+        "kind": "icon",
+        "status": "dead",
+        "action": "reprobe-official-icon",
+        "priority": "medium"
+      },
+      {
+        "id": "ext-lsposed",
+        "name": "LSPosed",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "ext-vector",
+        "name": "Vector",
+        "kind": "icon",
+        "status": "missing",
+        "action": "backfill-official-icon",
+        "priority": "medium"
+      },
+      {
+        "id": "ext-vector",
+        "name": "Vector",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      }
+    ],
     "resolvedCount": 0,
     "stillOpenCount": 1833,
     "inconclusiveCount": 0,
@@ -159575,26 +161957,26 @@
     "noLongerApplicable": [],
     "officialSourceOnly": true,
     "mirrorAllowed": false,
-    "text": "修复闭环：上一轮 1833 条建议，已修复 0 条，仍未修复 1833 条；本轮没有新出现的失效链接"
+    "text": "修复闭环：上一轮 1833 条建议，已修复 0 条，仍未修复 1833 条；本轮新出现 31 条"
   },
   "healthTrend": {
     "current": {
-      "generatedAt": "2026-12-20T07:14:20Z",
-      "score": 81.5,
+      "generatedAt": "2026-12-20T07:29:42Z",
+      "score": 81.3,
       "grade": "good",
-      "totalApps": 3054,
+      "totalApps": 3077,
       "components": {
-        "completeness": 64.8,
+        "completeness": 64.6,
         "freshness": 83.6,
-        "links": 89.7,
-        "integrity": 98.5
+        "links": 89.6,
+        "integrity": 98.1
       },
-      "deadCount": 6,
-      "missingCount": 1827,
+      "deadCount": 10,
+      "missingCount": 1854,
       "unknownCount": 8,
-      "repairSuggestionCount": 1833,
-      "averageHealthScore": 99.9,
-      "flaggedCount": 7
+      "repairSuggestionCount": 1864,
+      "averageHealthScore": 99.8,
+      "flaggedCount": 17
     },
     "history": [
       {
@@ -160220,31 +162602,49 @@
         "repairSuggestionCount": 1833,
         "averageHealthScore": 99.9,
         "flaggedCount": 7
+      },
+      {
+        "generatedAt": "2026-12-20T07:29:42Z",
+        "score": 81.3,
+        "grade": "good",
+        "totalApps": 3077,
+        "components": {
+          "completeness": 64.6,
+          "freshness": 83.6,
+          "links": 89.6,
+          "integrity": 98.1
+        },
+        "deadCount": 10,
+        "missingCount": 1854,
+        "unknownCount": 8,
+        "repairSuggestionCount": 1864,
+        "averageHealthScore": 99.8,
+        "flaggedCount": 17
       }
     ],
-    "pointCount": 35,
-    "scoredPointCount": 35,
+    "pointCount": 36,
+    "scoredPointCount": 36,
     "limit": 48,
     "previousScore": 81.5,
-    "previousGeneratedAt": "2026-12-20T07:01:52Z",
-    "deltaFromPrevious": 0.0,
-    "deltaFromOldest": -4.7,
+    "previousGeneratedAt": "2026-12-20T07:14:20Z",
+    "deltaFromPrevious": -0.2,
+    "deltaFromOldest": -4.9,
     "direction": "stable",
     "directionLabel": "基本持平",
     "windowDirection": "declining",
     "componentDeltas": {
-      "completeness": 0.0,
+      "completeness": -0.2,
       "freshness": 0.0,
       "links": -0.1,
-      "integrity": 0.0
+      "integrity": -0.4
     },
     "averageScore": 82.5,
     "bestScore": 86.2,
     "bestAt": "2026-12-19T02:55:18Z",
     "worstScore": 80.0,
     "worstAt": "2026-12-19T21:28:22Z",
-    "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂▂▂▂▂▃▂▃▃▃▃▂▂",
-    "text": "目录健康趋势：本轮 81.5 分，较上一轮 0.0 分（基本持平），共记录 35 轮"
+    "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂▂▂▂▂▃▂▃▃▃▃▂▂▂",
+    "text": "目录健康趋势：本轮 81.3 分，较上一轮 -0.2 分（基本持平），共记录 36 轮"
   },
   "apps": [
     {
@@ -165083,7 +167483,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 9,
+        "daysSinceRelease": 10,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -166565,6 +168965,2284 @@
       "healthSortPenalty": 0.0,
       "sortScore": 90.0,
       "featuredScore": 90.0
+    },
+    {
+      "id": "kernelsu",
+      "name": "KernelSU",
+      "author": "tiann",
+      "category": "工具系统",
+      "description": "基于内核的 Root 方案，管理器可授权与管理模块。",
+      "packageName": "me.weishu.kernelsu",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "基于内核的 Root 方案，管理器可授权与管理模块。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://raw.githubusercontent.com/tiann/KernelSU/main/manager/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "tiann/KernelSU"
+      },
+      "releaseNotes": "",
+      "quality": 32,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 55,
+      "healthScore": 45,
+      "healthFlags": [
+        "missing-download-link",
+        "dead-icon-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 tiann/KernelSU重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 tiann/KernelSU的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "icon",
+          "status": "dead",
+          "url": "https://raw.githubusercontent.com/tiann/KernelSU/main/manager/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+          "reason": "dead-image",
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从官方 GitHub 仓库 tiann/KernelSU的官方图片目录重新探图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 3,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 32.0,
+      "healthSortPenalty": 13.75,
+      "sortScore": 18.25,
+      "featuredScore": -23.0
+    },
+    {
+      "id": "apatch",
+      "name": "APatch",
+      "author": "bmax121",
+      "category": "工具系统",
+      "description": "基于内核补丁的 Root 方案，支持模块与超级密钥。",
+      "packageName": "me.bmax.apatch",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "基于内核补丁的 Root 方案，支持模块与超级密钥。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/me.bmax.apatch/en-US/icon.png",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "bmax121/APatch"
+      },
+      "releaseNotes": "",
+      "quality": 32,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 bmax121/APatch重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 bmax121/APatch的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 32.0,
+      "healthSortPenalty": 10.0,
+      "sortScore": 22.0,
+      "featuredScore": -8.0
+    },
+    {
+      "id": "kernelsu-next",
+      "name": "KernelSU Next",
+      "author": "KernelSU-Next",
+      "category": "工具系统",
+      "description": "KernelSU 的社区分支，管理器与内核模块持续更新。",
+      "packageName": "com.rifsxd.ksunext",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "KernelSU 的社区分支，管理器与内核模块持续更新。",
+      "licenseName": "GNU General Public License v3.0",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "KernelSU-Next/KernelSU-Next"
+      },
+      "releaseNotes": "",
+      "quality": 12,
+      "gaps": [
+        "icon",
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 KernelSU-Next/KernelSU-Next重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "icon",
+          "status": "missing",
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 KernelSU-Next/KernelSU-Next的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 KernelSU-Next/KernelSU-Next的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 3,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 12.0,
+      "healthSortPenalty": 10.0,
+      "sortScore": 2.0,
+      "featuredScore": -28.0
+    },
+    {
+      "id": "osmand",
+      "name": "OsmAnd",
+      "author": "OsmAnd",
+      "category": "生活安全",
+      "description": "离线地图与导航，基于 OpenStreetMap 数据。",
+      "packageName": "net.osmand.plus",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "离线地图与导航，基于 OpenStreetMap 数据。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/net.osmand.plus/en-US/icon.png",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "net.osmand.plus"
+      },
+      "version": "5.4.11",
+      "versionName": "5.4.11",
+      "versionCode": 541103,
+      "releaseNotes": "",
+      "apk": {
+        "name": "net.osmand.plus_541103.apk",
+        "size": 161859709,
+        "downloadUrl": "https://f-droid.org/repo/net.osmand.plus_541103.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/net.osmand.plus/",
+      "history": [
+        {
+          "version": "5.5.3",
+          "notes": "",
+          "apk": {
+            "name": "net.osmand.plus_550303.apk",
+            "size": 157004927,
+            "downloadUrl": "https://f-droid.org/repo/net.osmand.plus_550303.apk"
+          }
+        },
+        {
+          "version": "5.5.3",
+          "notes": "",
+          "apk": {
+            "name": "net.osmand.plus_550302.apk",
+            "size": 182691420,
+            "downloadUrl": "https://f-droid.org/repo/net.osmand.plus_550302.apk"
+          }
+        },
+        {
+          "version": "5.5.3",
+          "notes": "",
+          "apk": {
+            "name": "net.osmand.plus_550301.apk",
+            "size": 154633357,
+            "downloadUrl": "https://f-droid.org/repo/net.osmand.plus_550301.apk"
+          }
+        },
+        {
+          "version": "5.4.11",
+          "notes": "",
+          "apk": {
+            "name": "net.osmand.plus_541103.apk",
+            "size": 161859709,
+            "downloadUrl": "https://f-droid.org/repo/net.osmand.plus_541103.apk"
+          }
+        },
+        {
+          "version": "5.4.11",
+          "notes": "",
+          "apk": {
+            "name": "net.osmand.plus_541102.apk",
+            "size": 184253016,
+            "downloadUrl": "https://f-droid.org/repo/net.osmand.plus_541102.apk"
+          }
+        }
+      ],
+      "quality": 42,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（net.osmand.plus）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 42.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 42.0,
+      "featuredScore": 42.0
+    },
+    {
+      "id": "molly",
+      "name": "Molly",
+      "author": "mollyim",
+      "category": "浏览器隐私",
+      "description": "Signal 的强化分支，加密聊天与本地数据保护。",
+      "packageName": "im.molly.app",
+      "license": "AGPL-3.0",
+      "origin": "curated",
+      "intro": "Signal 的强化分支，加密聊天与本地数据保护。",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "mollyim/mollyim-android"
+      },
+      "releaseNotes": "",
+      "quality": 12,
+      "gaps": [
+        "icon",
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 mollyim/mollyim-android重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "icon",
+          "status": "missing",
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 mollyim/mollyim-android的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 mollyim/mollyim-android的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 3,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 12.0,
+      "healthSortPenalty": 10.0,
+      "sortScore": 2.0,
+      "featuredScore": -28.0
+    },
+    {
+      "id": "proton-vpn",
+      "name": "Proton VPN",
+      "author": "Proton",
+      "category": "浏览器隐私",
+      "description": "Proton 官方 VPN 客户端，开源可审计。",
+      "packageName": "ch.protonvpn.android",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "Proton 官方 VPN 客户端，开源可审计。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/ch.protonvpn.android/en-US/icon.png",
+      "screenshots": [
+        "https://f-droid.org/repo/ch.protonvpn.android/en-US/phoneScreenshots/1.jpg",
+        "https://f-droid.org/repo/ch.protonvpn.android/en-US/phoneScreenshots/2.jpg",
+        "https://f-droid.org/repo/ch.protonvpn.android/en-US/phoneScreenshots/3.jpg",
+        "https://f-droid.org/repo/ch.protonvpn.android/en-US/phoneScreenshots/4.jpg",
+        "https://f-droid.org/repo/ch.protonvpn.android/en-US/phoneScreenshots/5.jpg",
+        "https://f-droid.org/repo/ch.protonvpn.android/en-US/phoneScreenshots/6.jpg"
+      ],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "ch.protonvpn.android"
+      },
+      "version": "5.22.3.0",
+      "versionName": "5.22.3.0",
+      "versionCode": 605220300,
+      "releaseNotes": "",
+      "apk": {
+        "name": "ch.protonvpn.android_605220300.apk",
+        "size": 59689343,
+        "downloadUrl": "https://f-droid.org/repo/ch.protonvpn.android_605220300.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/ch.protonvpn.android/",
+      "history": [
+        {
+          "version": "5.22.3.0",
+          "notes": "",
+          "apk": {
+            "name": "ch.protonvpn.android_605220300.apk",
+            "size": 59689343,
+            "downloadUrl": "https://f-droid.org/repo/ch.protonvpn.android_605220300.apk"
+          }
+        },
+        {
+          "version": "5.21.57.0",
+          "notes": "",
+          "apk": {
+            "name": "ch.protonvpn.android_605215700.apk",
+            "size": 61129304,
+            "downloadUrl": "https://f-droid.org/repo/ch.protonvpn.android_605215700.apk"
+          }
+        },
+        {
+          "version": "5.20.98.0",
+          "notes": "",
+          "apk": {
+            "name": "ch.protonvpn.android_605209800.apk",
+            "size": 60485262,
+            "downloadUrl": "https://f-droid.org/repo/ch.protonvpn.android_605209800.apk"
+          }
+        }
+      ],
+      "quality": 58,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 58.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 58.0,
+      "featuredScore": 58.0
+    },
+    {
+      "id": "logseq",
+      "name": "Logseq",
+      "author": "Logseq",
+      "category": "影音阅读",
+      "description": "本地优先的大纲笔记与知识图谱。",
+      "packageName": "com.logseq.app",
+      "license": "AGPL-3.0",
+      "origin": "curated",
+      "intro": "本地优先的大纲笔记与知识图谱。",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/com.logseq.app/en-US/icon.png",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "com.logseq.app"
+      },
+      "version": "0.10.15",
+      "versionName": "0.10.15",
+      "versionCode": 90,
+      "releaseNotes": "",
+      "apk": {
+        "name": "com.logseq.app_90.apk",
+        "size": 34527012,
+        "downloadUrl": "https://f-droid.org/repo/com.logseq.app_90.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/com.logseq.app/",
+      "history": [
+        {
+          "version": "0.10.15",
+          "notes": "",
+          "apk": {
+            "name": "com.logseq.app_90.apk",
+            "size": 34527012,
+            "downloadUrl": "https://f-droid.org/repo/com.logseq.app_90.apk"
+          }
+        },
+        {
+          "version": "0.10.14",
+          "notes": "",
+          "apk": {
+            "name": "com.logseq.app_89.apk",
+            "size": 34527012,
+            "downloadUrl": "https://f-droid.org/repo/com.logseq.app_89.apk"
+          }
+        },
+        {
+          "version": "0.10.13",
+          "notes": "",
+          "apk": {
+            "name": "com.logseq.app_88.apk",
+            "size": 34240204,
+            "downloadUrl": "https://f-droid.org/repo/com.logseq.app_88.apk"
+          }
+        }
+      ],
+      "quality": 34,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.logseq.app）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 34.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 34.0,
+      "featuredScore": 34.0
+    },
+    {
+      "id": "retroarch",
+      "name": "RetroArch",
+      "author": "Libretro",
+      "category": "游戏",
+      "description": "多机种模拟器前端，一个 App 玩众多复古游戏。",
+      "packageName": "com.retroarch",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "多机种模拟器前端，一个 App 玩众多复古游戏。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/com.retroarch/en-US/icon.png",
+      "screenshots": [
+        "https://f-droid.org/repo/com.retroarch/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/com.retroarch/en-US/phoneScreenshots/2.png"
+      ],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "com.retroarch"
+      },
+      "version": "1.22.2",
+      "versionName": "1.22.2",
+      "versionCode": 1597175267,
+      "releaseNotes": "",
+      "apk": {
+        "name": "com.retroarch_1597175267.apk",
+        "size": 30940927,
+        "downloadUrl": "https://f-droid.org/repo/com.retroarch_1597175267.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/com.retroarch/",
+      "history": [
+        {
+          "version": "1.22.2",
+          "notes": "",
+          "apk": {
+            "name": "com.retroarch_1597175267.apk",
+            "size": 30940927,
+            "downloadUrl": "https://f-droid.org/repo/com.retroarch_1597175267.apk"
+          }
+        },
+        {
+          "version": "1.22.1",
+          "notes": "",
+          "apk": {
+            "name": "com.retroarch_1597175266.apk",
+            "size": 30940927,
+            "downloadUrl": "https://f-droid.org/repo/com.retroarch_1597175266.apk"
+          }
+        },
+        {
+          "version": "1.22.0",
+          "notes": "",
+          "apk": {
+            "name": "com.retroarch_1597175265.apk",
+            "size": 30936831,
+            "downloadUrl": "https://f-droid.org/repo/com.retroarch_1597175265.apk"
+          }
+        }
+      ],
+      "quality": 48,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 48.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 48.0,
+      "featuredScore": 48.0
+    },
+    {
+      "id": "ppsspp",
+      "name": "PPSSPP",
+      "author": "Henrik Rydgård",
+      "category": "游戏",
+      "description": "PSP 模拟器，高清渲染与存档支持。",
+      "packageName": "org.ppsspp.ppsspp",
+      "license": "GPL-2.0",
+      "origin": "curated",
+      "intro": "PSP 模拟器，高清渲染与存档支持。",
+      "licenseName": "GNU General Public License v2.0",
+      "iconUrl": "https://f-droid.org/repo/org.ppsspp.ppsspp/en-US/icon.png",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "org.ppsspp.ppsspp"
+      },
+      "version": "1.19.3",
+      "versionName": "1.19.3",
+      "versionCode": 119030000,
+      "releaseNotes": "",
+      "apk": {
+        "name": "org.ppsspp.ppsspp_119030000.apk",
+        "size": 41264596,
+        "downloadUrl": "https://f-droid.org/repo/org.ppsspp.ppsspp_119030000.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/org.ppsspp.ppsspp/",
+      "history": [
+        {
+          "version": "1.19.3",
+          "notes": "",
+          "apk": {
+            "name": "org.ppsspp.ppsspp_119030000.apk",
+            "size": 41264596,
+            "downloadUrl": "https://f-droid.org/repo/org.ppsspp.ppsspp_119030000.apk"
+          }
+        },
+        {
+          "version": "1.18.1",
+          "notes": "",
+          "apk": {
+            "name": "org.ppsspp.ppsspp_118010000.apk",
+            "size": 37909694,
+            "downloadUrl": "https://f-droid.org/repo/org.ppsspp.ppsspp_118010000.apk"
+          }
+        },
+        {
+          "version": "1.17.1",
+          "notes": "",
+          "apk": {
+            "name": "org.ppsspp.ppsspp_117010000.apk",
+            "size": 38380416,
+            "downloadUrl": "https://f-droid.org/repo/org.ppsspp.ppsspp_117010000.apk"
+          }
+        }
+      ],
+      "quality": 34,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 15,
+      "healthScore": 85,
+      "healthFlags": [
+        "dead-icon-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（org.ppsspp.ppsspp）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "icon",
+          "status": "dead",
+          "url": "https://f-droid.org/repo/org.ppsspp.ppsspp/en-US/icon.png",
+          "reason": "dead-image",
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从F-Droid 官方索引（org.ppsspp.ppsspp）的官方图片目录重新探图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 34.0,
+      "healthSortPenalty": 3.75,
+      "sortScore": 30.25,
+      "featuredScore": 19.0
+    },
+    {
+      "id": "icsx5",
+      "name": "ICSx5",
+      "author": "bitfire web engineering",
+      "category": "生活安全",
+      "description": "订阅 iCalendar 日历源并同步到系统日历。",
+      "packageName": "at.bitfire.icsdroid",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "订阅 iCalendar 日历源并同步到系统日历。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/at.bitfire.icsdroid/en-US/icon.png",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "at.bitfire.icsdroid"
+      },
+      "version": "2.4.3",
+      "versionName": "2.4.3",
+      "versionCode": 92,
+      "releaseNotes": "",
+      "apk": {
+        "name": "at.bitfire.icsdroid_92.apk",
+        "size": 16032828,
+        "downloadUrl": "https://f-droid.org/repo/at.bitfire.icsdroid_92.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/at.bitfire.icsdroid/",
+      "history": [
+        {
+          "version": "2.4.3",
+          "notes": "",
+          "apk": {
+            "name": "at.bitfire.icsdroid_92.apk",
+            "size": 16032828,
+            "downloadUrl": "https://f-droid.org/repo/at.bitfire.icsdroid_92.apk"
+          }
+        },
+        {
+          "version": "2.4.2",
+          "notes": "",
+          "apk": {
+            "name": "at.bitfire.icsdroid_91.apk",
+            "size": 15642577,
+            "downloadUrl": "https://f-droid.org/repo/at.bitfire.icsdroid_91.apk"
+          }
+        },
+        {
+          "version": "2.4.0",
+          "notes": "",
+          "apk": {
+            "name": "at.bitfire.icsdroid_89.apk",
+            "size": 17146603,
+            "downloadUrl": "https://f-droid.org/repo/at.bitfire.icsdroid_89.apk"
+          }
+        }
+      ],
+      "quality": 38,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（at.bitfire.icsdroid）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 38.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 38.0,
+      "featuredScore": 38.0
+    },
+    {
+      "id": "fennec",
+      "name": "Fennec",
+      "author": "Mozilla / F-Droid",
+      "category": "浏览器隐私",
+      "description": "Firefox 的 F-Droid 构建，去掉专有组件。",
+      "packageName": "org.mozilla.fennec_fdroid",
+      "license": "MPL-2.0",
+      "origin": "curated",
+      "intro": "Firefox 的 F-Droid 构建，去掉专有组件。",
+      "licenseName": "Mozilla Public License 2.0",
+      "iconUrl": "https://f-droid.org/repo/org.mozilla.fennec_fdroid/en-US/icon.png",
+      "screenshots": [
+        "https://f-droid.org/repo/org.mozilla.fennec_fdroid/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/org.mozilla.fennec_fdroid/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/org.mozilla.fennec_fdroid/en-US/phoneScreenshots/3.png"
+      ],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "org.mozilla.fennec_fdroid"
+      },
+      "version": "162.0.0",
+      "versionName": "162.0.0",
+      "versionCode": 1620020,
+      "releaseNotes": "",
+      "apk": {
+        "name": "org.mozilla.fennec_fdroid_1620020.apk",
+        "size": 133518220,
+        "downloadUrl": "https://f-droid.org/repo/org.mozilla.fennec_fdroid_1620020.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/org.mozilla.fennec_fdroid/",
+      "history": [
+        {
+          "version": "162.0.0",
+          "notes": "",
+          "apk": {
+            "name": "org.mozilla.fennec_fdroid_1620020.apk",
+            "size": 133518220,
+            "downloadUrl": "https://f-droid.org/repo/org.mozilla.fennec_fdroid_1620020.apk"
+          }
+        },
+        {
+          "version": "162.0.0",
+          "notes": "",
+          "apk": {
+            "name": "org.mozilla.fennec_fdroid_1620010.apk",
+            "size": 139666265,
+            "downloadUrl": "https://f-droid.org/repo/org.mozilla.fennec_fdroid_1620010.apk"
+          }
+        },
+        {
+          "version": "162.0.0",
+          "notes": "",
+          "apk": {
+            "name": "org.mozilla.fennec_fdroid_1620000.apk",
+            "size": 129221550,
+            "downloadUrl": "https://f-droid.org/repo/org.mozilla.fennec_fdroid_1620000.apk"
+          }
+        },
+        {
+          "version": "161.0.0",
+          "notes": "",
+          "apk": {
+            "name": "org.mozilla.fennec_fdroid_1610020.apk",
+            "size": 131716555,
+            "downloadUrl": "https://f-droid.org/repo/org.mozilla.fennec_fdroid_1610020.apk"
+          }
+        },
+        {
+          "version": "161.0.0",
+          "notes": "",
+          "apk": {
+            "name": "org.mozilla.fennec_fdroid_1610010.apk",
+            "size": 137807256,
+            "downloadUrl": "https://f-droid.org/repo/org.mozilla.fennec_fdroid_1610010.apk"
+          }
+        }
+      ],
+      "quality": 57,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 57.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 57.0,
+      "featuredScore": 57.0
+    },
+    {
+      "id": "seal",
+      "name": "Seal",
+      "author": "JunkFood02",
+      "category": "影音阅读",
+      "description": "yt-dlp 图形界面，下载视频音频与字幕。",
+      "packageName": "com.junkfood.seal",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "yt-dlp 图形界面，下载视频音频与字幕。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/com.junkfood.seal/en-US/icon.png",
+      "screenshots": [
+        "https://f-droid.org/repo/com.junkfood.seal/en-US/phoneScreenshots/1.jpg",
+        "https://f-droid.org/repo/com.junkfood.seal/en-US/phoneScreenshots/2.jpg",
+        "https://f-droid.org/repo/com.junkfood.seal/en-US/phoneScreenshots/3.jpg",
+        "https://f-droid.org/repo/com.junkfood.seal/en-US/phoneScreenshots/4.jpg",
+        "https://f-droid.org/repo/com.junkfood.seal/en-US/phoneScreenshots/5.jpg",
+        "https://f-droid.org/repo/com.junkfood.seal/en-US/phoneScreenshots/6.jpg"
+      ],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "com.junkfood.seal"
+      },
+      "version": "1.13.1-(F-Droid)",
+      "versionName": "1.13.1-(F-Droid)",
+      "versionCode": 11314,
+      "releaseNotes": "",
+      "apk": {
+        "name": "com.junkfood.seal_11314.apk",
+        "size": 45207932,
+        "downloadUrl": "https://f-droid.org/repo/com.junkfood.seal_11314.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/com.junkfood.seal/",
+      "history": [
+        {
+          "version": "1.13.1-(F-Droid)",
+          "notes": "",
+          "apk": {
+            "name": "com.junkfood.seal_11314.apk",
+            "size": 45207932,
+            "downloadUrl": "https://f-droid.org/repo/com.junkfood.seal_11314.apk"
+          }
+        },
+        {
+          "version": "1.13.1-(F-Droid)",
+          "notes": "",
+          "apk": {
+            "name": "com.junkfood.seal_11313.apk",
+            "size": 44355937,
+            "downloadUrl": "https://f-droid.org/repo/com.junkfood.seal_11313.apk"
+          }
+        },
+        {
+          "version": "1.13.1-(F-Droid)",
+          "notes": "",
+          "apk": {
+            "name": "com.junkfood.seal_11312.apk",
+            "size": 43057559,
+            "downloadUrl": "https://f-droid.org/repo/com.junkfood.seal_11312.apk"
+          }
+        },
+        {
+          "version": "1.13.1-(F-Droid)",
+          "notes": "",
+          "apk": {
+            "name": "com.junkfood.seal_11311.apk",
+            "size": 40599977,
+            "downloadUrl": "https://f-droid.org/repo/com.junkfood.seal_11311.apk"
+          }
+        },
+        {
+          "version": "1.13.0-(F-Droid)",
+          "notes": "",
+          "apk": {
+            "name": "com.junkfood.seal_11304.apk",
+            "size": 41427324,
+            "downloadUrl": "https://f-droid.org/repo/com.junkfood.seal_11304.apk"
+          }
+        }
+      ],
+      "quality": 62,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 62.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 62.0,
+      "featuredScore": 62.0
+    },
+    {
+      "id": "rustdesk",
+      "name": "RustDesk",
+      "author": "RustDesk",
+      "category": "工具系统",
+      "description": "开源远程桌面，可自建中继服务器。",
+      "packageName": "com.carriez.flutter_hbb",
+      "license": "AGPL-3.0",
+      "origin": "curated",
+      "intro": "开源远程桌面，可自建中继服务器。",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "iconUrl": "https://raw.githubusercontent.com/rustdesk/rustdesk/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/rustdesk/rustdesk/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/rustdesk/rustdesk/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/rustdesk/rustdesk/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/rustdesk/rustdesk/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"
+      ],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "rustdesk/rustdesk"
+      },
+      "releaseNotes": "",
+      "quality": 48,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 rustdesk/rustdesk重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 48.0,
+      "healthSortPenalty": 10.0,
+      "sortScore": 38.0,
+      "featuredScore": 8.0
+    },
+    {
+      "id": "revanced-manager",
+      "name": "ReVanced Manager",
+      "author": "ReVanced",
+      "category": "工具系统",
+      "description": "给 App 打补丁的管理器，官方补丁源。",
+      "packageName": "app.revanced.manager.flutter",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "给 App 打补丁的管理器，官方补丁源。",
+      "licenseName": "GNU General Public License v3.0",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "ReVanced/revanced-manager"
+      },
+      "releaseNotes": "",
+      "quality": 12,
+      "gaps": [
+        "icon",
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 ReVanced/revanced-manager重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "icon",
+          "status": "missing",
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 ReVanced/revanced-manager的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 ReVanced/revanced-manager的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 3,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 12.0,
+      "healthSortPenalty": 10.0,
+      "sortScore": 2.0,
+      "featuredScore": -28.0
+    },
+    {
+      "id": "lspatch",
+      "name": "LSPatch",
+      "author": "LSPosed",
+      "category": "工具系统",
+      "description": "免 Root 把 Xposed 模块嵌入 App 的管理器。",
+      "packageName": "org.lsposed.lspatch",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "免 Root 把 Xposed 模块嵌入 App 的管理器。",
+      "licenseName": "GNU General Public License v3.0",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "LSPosed/LSPatch"
+      },
+      "releaseNotes": "",
+      "quality": 12,
+      "gaps": [
+        "icon",
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 LSPosed/LSPatch重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "icon",
+          "status": "missing",
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 LSPosed/LSPatch的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 LSPosed/LSPatch的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 3,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 12.0,
+      "healthSortPenalty": 10.0,
+      "sortScore": 2.0,
+      "featuredScore": -28.0
+    },
+    {
+      "id": "shelter",
+      "name": "Shelter",
+      "author": "PeterCxy",
+      "category": "工具系统",
+      "description": "用工作资料隔离 App，冻结与克隆。",
+      "packageName": "net.typeblog.shelter",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "用工作资料隔离 App，冻结与克隆。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/net.typeblog.shelter/en-US/icon.png",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "net.typeblog.shelter"
+      },
+      "version": "1.9.1",
+      "versionName": "1.9.1",
+      "versionCode": 445,
+      "releaseNotes": "",
+      "apk": {
+        "name": "net.typeblog.shelter_445.apk",
+        "size": 2756345,
+        "downloadUrl": "https://f-droid.org/repo/net.typeblog.shelter_445.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/net.typeblog.shelter/",
+      "history": [
+        {
+          "version": "1.9.1",
+          "notes": "",
+          "apk": {
+            "name": "net.typeblog.shelter_445.apk",
+            "size": 2756345,
+            "downloadUrl": "https://f-droid.org/repo/net.typeblog.shelter_445.apk"
+          }
+        },
+        {
+          "version": "1.9",
+          "notes": "",
+          "apk": {
+            "name": "net.typeblog.shelter_442.apk",
+            "size": 2752249,
+            "downloadUrl": "https://f-droid.org/repo/net.typeblog.shelter_442.apk"
+          }
+        },
+        {
+          "version": "1.8",
+          "notes": "",
+          "apk": {
+            "name": "net.typeblog.shelter_23.apk",
+            "size": 2545563,
+            "downloadUrl": "https://f-droid.org/repo/net.typeblog.shelter_23.apk"
+          }
+        }
+      ],
+      "quality": 34,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（net.typeblog.shelter）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 34.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 34.0,
+      "featuredScore": 34.0
+    },
+    {
+      "id": "threema-libre",
+      "name": "Threema Libre",
+      "author": "Threema",
+      "category": "浏览器隐私",
+      "description": "Threema 的自由版加密聊天客户端。",
+      "packageName": "ch.threema.app.libre",
+      "license": "AGPL-3.0",
+      "origin": "curated",
+      "intro": "Threema 的自由版加密聊天客户端。",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/ch.threema.app.libre/en-US/icon.png",
+      "screenshots": [
+        "https://f-droid.org/repo/ch.threema.app.libre/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/ch.threema.app.libre/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/ch.threema.app.libre/en-US/phoneScreenshots/3.png",
+        "https://f-droid.org/repo/ch.threema.app.libre/en-US/phoneScreenshots/4.png",
+        "https://f-droid.org/repo/ch.threema.app.libre/en-US/phoneScreenshots/5.png",
+        "https://f-droid.org/repo/ch.threema.app.libre/en-US/phoneScreenshots/6.png"
+      ],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "ch.threema.app.libre"
+      },
+      "version": "6.5.3l",
+      "versionName": "6.5.3l",
+      "versionCode": 1216,
+      "releaseNotes": "",
+      "apk": {
+        "name": "ch.threema.app.libre_1216.apk",
+        "size": 73982466,
+        "downloadUrl": "https://f-droid.org/repo/ch.threema.app.libre_1216.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/ch.threema.app.libre/",
+      "history": [
+        {
+          "version": "6.5.3l",
+          "notes": "",
+          "apk": {
+            "name": "ch.threema.app.libre_1216.apk",
+            "size": 73982466,
+            "downloadUrl": "https://f-droid.org/repo/ch.threema.app.libre_1216.apk"
+          }
+        },
+        {
+          "version": "6.5.2l",
+          "notes": "",
+          "apk": {
+            "name": "ch.threema.app.libre_1212.apk",
+            "size": 73961986,
+            "downloadUrl": "https://f-droid.org/repo/ch.threema.app.libre_1212.apk"
+          }
+        },
+        {
+          "version": "6.5.1l",
+          "notes": "",
+          "apk": {
+            "name": "ch.threema.app.libre_1210.apk",
+            "size": 73933542,
+            "downloadUrl": "https://f-droid.org/repo/ch.threema.app.libre_1210.apk"
+          }
+        }
+      ],
+      "quality": 58,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 58.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 58.0,
+      "featuredScore": 58.0
+    },
+    {
+      "id": "sd-maid-se",
+      "name": "SD Maid SE",
+      "author": "darken",
+      "category": "工具系统",
+      "description": "清理系统垃圾、重复文件与残留数据。",
+      "packageName": "eu.darken.sdmse",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "清理系统垃圾、重复文件与残留数据。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/eu.darken.sdmse/en-US/icon.png",
+      "screenshots": [
+        "https://f-droid.org/repo/eu.darken.sdmse/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/eu.darken.sdmse/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/eu.darken.sdmse/en-US/phoneScreenshots/3.png",
+        "https://f-droid.org/repo/eu.darken.sdmse/en-US/phoneScreenshots/4.png",
+        "https://f-droid.org/repo/eu.darken.sdmse/en-US/phoneScreenshots/5.png",
+        "https://f-droid.org/repo/eu.darken.sdmse/en-US/phoneScreenshots/6.png"
+      ],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "eu.darken.sdmse"
+      },
+      "version": "2.3.0-rc0",
+      "versionName": "2.3.0-rc0",
+      "versionCode": 20300000,
+      "releaseNotes": "",
+      "apk": {
+        "name": "eu.darken.sdmse_20300000.apk",
+        "size": 18359855,
+        "downloadUrl": "https://f-droid.org/repo/eu.darken.sdmse_20300000.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/eu.darken.sdmse/",
+      "history": [
+        {
+          "version": "2.3.0-rc0",
+          "notes": "",
+          "apk": {
+            "name": "eu.darken.sdmse_20300000.apk",
+            "size": 18359855,
+            "downloadUrl": "https://f-droid.org/repo/eu.darken.sdmse_20300000.apk"
+          }
+        },
+        {
+          "version": "2.2.3-rc0",
+          "notes": "",
+          "apk": {
+            "name": "eu.darken.sdmse_20203000.apk",
+            "size": 18190619,
+            "downloadUrl": "https://f-droid.org/repo/eu.darken.sdmse_20203000.apk"
+          }
+        },
+        {
+          "version": "2.2.2-rc0",
+          "notes": "",
+          "apk": {
+            "name": "eu.darken.sdmse_20202000.apk",
+            "size": 18173899,
+            "downloadUrl": "https://f-droid.org/repo/eu.darken.sdmse_20202000.apk"
+          }
+        }
+      ],
+      "quality": 54,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 54.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 54.0,
+      "featuredScore": 54.0
+    },
+    {
+      "id": "mgit",
+      "name": "MGit",
+      "author": "manichord",
+      "category": "工具系统",
+      "description": "手机上的 Git 客户端，克隆提交推送。",
+      "packageName": "com.manichord.mgit",
+      "license": "GPL-3.0",
+      "origin": "curated",
+      "intro": "手机上的 Git 客户端，克隆提交推送。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/com.manichord.mgit/en-US/icon.png",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "com.manichord.mgit"
+      },
+      "version": "1.7.0",
+      "versionName": "1.7.0",
+      "versionCode": 240,
+      "releaseNotes": "",
+      "apk": {
+        "name": "com.manichord.mgit_240.apk",
+        "size": 10936001,
+        "downloadUrl": "https://f-droid.org/repo/com.manichord.mgit_240.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/com.manichord.mgit/",
+      "history": [
+        {
+          "version": "1.7.0",
+          "notes": "",
+          "apk": {
+            "name": "com.manichord.mgit_240.apk",
+            "size": 10936001,
+            "downloadUrl": "https://f-droid.org/repo/com.manichord.mgit_240.apk"
+          }
+        },
+        {
+          "version": "1.6.3",
+          "notes": "",
+          "apk": {
+            "name": "com.manichord.mgit_224.apk",
+            "size": 10890945,
+            "downloadUrl": "https://f-droid.org/repo/com.manichord.mgit_224.apk"
+          }
+        },
+        {
+          "version": "1.6.1",
+          "notes": "",
+          "apk": {
+            "name": "com.manichord.mgit_222.apk",
+            "size": 10886849,
+            "downloadUrl": "https://f-droid.org/repo/com.manichord.mgit_222.apk"
+          }
+        }
+      ],
+      "quality": 38,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 15,
+      "healthScore": 85,
+      "healthFlags": [
+        "dead-icon-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.manichord.mgit）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "icon",
+          "status": "dead",
+          "url": "https://f-droid.org/repo/com.manichord.mgit/en-US/icon.png",
+          "reason": "dead-image",
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从F-Droid 官方索引（com.manichord.mgit）的官方图片目录重新探图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 38.0,
+      "healthSortPenalty": 3.75,
+      "sortScore": 34.25,
+      "featuredScore": 23.0
+    },
+    {
+      "id": "permission-manager-x",
+      "name": "Permission Manager X",
+      "author": "mirfatif",
+      "category": "工具系统",
+      "description": "查看与管理 App 权限和 AppOps。",
+      "packageName": "com.mirfatif.permissionmanagerx",
+      "license": "AGPL-3.0",
+      "origin": "curated",
+      "intro": "查看与管理 App 权限和 AppOps。",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "iconUrl": "https://f-droid.org/repo/com.mirfatif.permissionmanagerx/en-US/icon.png",
+      "screenshots": [
+        "https://f-droid.org/repo/com.mirfatif.permissionmanagerx/en-US/phoneScreenshots/1.jpg",
+        "https://f-droid.org/repo/com.mirfatif.permissionmanagerx/en-US/phoneScreenshots/2.jpg",
+        "https://f-droid.org/repo/com.mirfatif.permissionmanagerx/en-US/phoneScreenshots/3.jpg",
+        "https://f-droid.org/repo/com.mirfatif.permissionmanagerx/en-US/phoneScreenshots/4.jpg",
+        "https://f-droid.org/repo/com.mirfatif.permissionmanagerx/en-US/phoneScreenshots/5.jpg",
+        "https://f-droid.org/repo/com.mirfatif.permissionmanagerx/en-US/phoneScreenshots/6.jpg"
+      ],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "com.mirfatif.permissionmanagerx"
+      },
+      "version": "v1.30-foss",
+      "versionName": "v1.30-foss",
+      "versionCode": 130,
+      "releaseNotes": "",
+      "apk": {
+        "name": "com.mirfatif.permissionmanagerx_130.apk",
+        "size": 3011440,
+        "downloadUrl": "https://f-droid.org/repo/com.mirfatif.permissionmanagerx_130.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/com.mirfatif.permissionmanagerx/",
+      "history": [
+        {
+          "version": "v1.30-foss",
+          "notes": "",
+          "apk": {
+            "name": "com.mirfatif.permissionmanagerx_130.apk",
+            "size": 3011440,
+            "downloadUrl": "https://f-droid.org/repo/com.mirfatif.permissionmanagerx_130.apk"
+          }
+        },
+        {
+          "version": "v1.27-fd",
+          "notes": "",
+          "apk": {
+            "name": "com.mirfatif.permissionmanagerx_127.apk",
+            "size": 2826745,
+            "downloadUrl": "https://f-droid.org/repo/com.mirfatif.permissionmanagerx_127.apk"
+          }
+        },
+        {
+          "version": "v1.25-fd",
+          "notes": "",
+          "apk": {
+            "name": "com.mirfatif.permissionmanagerx_125.apk",
+            "size": 2847225,
+            "downloadUrl": "https://f-droid.org/repo/com.mirfatif.permissionmanagerx_125.apk"
+          }
+        }
+      ],
+      "quality": 58,
+      "gaps": [
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 58.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 58.0,
+      "featuredScore": 58.0
+    },
+    {
+      "id": "diskusage",
+      "name": "DiskUsage",
+      "author": "Ivan Volosyuk",
+      "category": "工具系统",
+      "description": "图形化查看存储空间被谁占了。",
+      "packageName": "com.google.android.diskusage",
+      "license": "GPL-2.0",
+      "origin": "curated",
+      "intro": "图形化查看存储空间被谁占了。",
+      "licenseName": "GNU General Public License v2.0",
+      "iconUrl": "https://f-droid.org/repo/com.google.android.diskusage/en-US/icon.png",
+      "screenshots": [],
+      "permissions": [],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "fdroid",
+        "package": "com.google.android.diskusage"
+      },
+      "version": "5.0-alpha1",
+      "versionName": "5.0-alpha1",
+      "versionCode": 5001,
+      "releaseNotes": "",
+      "apk": {
+        "name": "com.google.android.diskusage_5001.apk",
+        "size": 1606928,
+        "downloadUrl": "https://f-droid.org/repo/com.google.android.diskusage_5001.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/com.google.android.diskusage/",
+      "history": [
+        {
+          "version": "5.0-alpha1",
+          "notes": "",
+          "apk": {
+            "name": "com.google.android.diskusage_5001.apk",
+            "size": 1606928,
+            "downloadUrl": "https://f-droid.org/repo/com.google.android.diskusage_5001.apk"
+          }
+        },
+        {
+          "version": "5.0-alpha0",
+          "notes": "",
+          "apk": {
+            "name": "com.google.android.diskusage_5000.apk",
+            "size": 1615116,
+            "downloadUrl": "https://f-droid.org/repo/com.google.android.diskusage_5000.apk"
+          }
+        },
+        {
+          "version": "3.8.0",
+          "notes": "",
+          "apk": {
+            "name": "com.google.android.diskusage_3080.apk",
+            "size": 252315,
+            "downloadUrl": "https://f-droid.org/repo/com.google.android.diskusage_3080.apk"
+          }
+        }
+      ],
+      "quality": 34,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 15,
+      "healthScore": 85,
+      "healthFlags": [
+        "dead-icon-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.google.android.diskusage）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "icon",
+          "status": "dead",
+          "url": "https://f-droid.org/repo/com.google.android.diskusage/en-US/icon.png",
+          "reason": "dead-image",
+          "action": "reprobe-official-icon",
+          "priority": "medium",
+          "text": "地址还在但返回的不是图片；丢弃失效的图标地址，从F-Droid 官方索引（com.google.android.diskusage）的官方图片目录重新探图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 34.0,
+      "healthSortPenalty": 3.75,
+      "sortScore": 30.25,
+      "featuredScore": 19.0
     },
     {
       "id": "auto-morphe-manager",
@@ -168222,7 +172900,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 115,
+        "daysSinceRelease": 116,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -191432,7 +196110,7 @@
       "activity": {
         "releases90d": 4,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 20,
+        "daysSinceRelease": 21,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -432359,7 +437037,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 3,
+        "daysSinceRelease": 4,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -545829,6 +550507,192 @@
       "healthSortPenalty": 0.0,
       "sortScore": 79.64,
       "featuredScore": 79.64
+    },
+    {
+      "id": "ext-lsposed",
+      "name": "LSPosed",
+      "author": "LSPosed",
+      "category": "官方外链",
+      "description": "Xposed 框架的现代实现，以 Zygisk 模块形式发布（zip，非 APK），到官方仓库下载。",
+      "packageName": "org.lsposed.manager",
+      "license": "NOASSERTION",
+      "origin": "auto",
+      "intro": "Xposed 框架的现代实现，以 Zygisk 模块形式发布（zip，非 APK），到官方仓库下载。",
+      "licenseName": "许可证未标注",
+      "iconUrl": "https://raw.githubusercontent.com/LSPosed/LSPosed/HEAD/icon.png",
+      "screenshots": [],
+      "stars": 26166,
+      "permissions": [],
+      "downloadPolicy": "external",
+      "source": {
+        "type": "github",
+        "repo": "LSPosed/LSPosed"
+      },
+      "version": "v2.2.3",
+      "versionName": "v2.2.3",
+      "releaseNotes": "",
+      "publishedAt": "2026-12-18T13:53:17Z",
+      "apk": {
+        "name": "",
+        "downloadUrl": ""
+      },
+      "sourceUrl": "https://github.com/LSPosed/LSPosed",
+      "history": [],
+      "quality": 50,
+      "gaps": [
+        "screenshots",
+        "permissions",
+        "history"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90d": 1,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": 1,
+        "level": "active",
+        "levelLabel": "活跃",
+        "windowDays": 90,
+        "datedReleases": 1
+      },
+      "downloadFlags": [],
+      "externalFlags": [
+        "external-missing-history"
+      ],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 LSPosed/LSPosed的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 7,
+      "baseSortScore": 79.09,
+      "healthSortPenalty": 0.0,
+      "sortScore": 79.09,
+      "featuredScore": 79.09
+    },
+    {
+      "id": "ext-vector",
+      "name": "Vector",
+      "author": "JingMatrix",
+      "category": "官方外链",
+      "description": "LSPosed 的活跃分支，Zygisk 模块 zip 发布（非 APK），到官方仓库下载。",
+      "packageName": "org.matrix.vector.manager",
+      "license": "GPL-3.0",
+      "origin": "auto",
+      "intro": "LSPosed 的活跃分支，Zygisk 模块 zip 发布（非 APK），到官方仓库下载。",
+      "licenseName": "GNU General Public License v3.0",
+      "screenshots": [],
+      "stars": 13646,
+      "permissions": [],
+      "downloadPolicy": "external",
+      "source": {
+        "type": "github",
+        "repo": "JingMatrix/Vector"
+      },
+      "version": "canary-3120",
+      "versionName": "canary-3120",
+      "releaseNotes": "",
+      "publishedAt": "2026-11-30T21:15:16Z",
+      "apk": {
+        "name": "",
+        "downloadUrl": ""
+      },
+      "sourceUrl": "https://github.com/JingMatrix/Vector",
+      "history": [],
+      "quality": 30,
+      "gaps": [
+        "icon",
+        "screenshots",
+        "permissions",
+        "history"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90d": 1,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": 19,
+        "level": "active",
+        "levelLabel": "活跃",
+        "windowDays": 90,
+        "datedReleases": 1
+      },
+      "downloadFlags": [],
+      "externalFlags": [
+        "external-missing-history",
+        "external-license-now-allowed"
+      ],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "icon",
+          "status": "missing",
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 JingMatrix/Vector的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 JingMatrix/Vector的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 7,
+      "baseSortScore": 57.68,
+      "healthSortPenalty": 0.0,
+      "sortScore": 57.68,
+      "featuredScore": 57.68
     }
   ]
 }
