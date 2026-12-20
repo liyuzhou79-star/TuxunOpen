@@ -91,6 +91,7 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.imagePreloadCountPresets
+import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.sortByDirect
@@ -713,7 +714,7 @@ exit = androidx.compose.animation.fadeOut(),
             val shownBatch = if (showAllBatch) {
                 visible
             } else {
-                visible.takeDirect(15)
+                visible.takeCachedDirect(15)
             }
             items(shownBatch, key = { it.listKey }, contentType = { "app" }) { app ->
                 val info = installedById[app]
@@ -1342,7 +1343,7 @@ exit = androidx.compose.animation.fadeOut(),
             val shownInbox = if (showAllInbox) {
                 visible
             } else {
-                visible.takeDirect(15)
+                visible.takeCachedDirect(15)
             }
             itemsIndexed(shownInbox, key = { index, entry -> "inbox-" + entry.id + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = entry.appId?.letDirect { id ->

@@ -203,6 +203,102 @@ internal fun <T> List<T>.takeDirect(n: Int): List<T> {
     return out
 }
 
+// Perf (v10.35.0): first-N slice cache for the
+// many "show first 15, expand for all" lists.
+// Those slices were re-copied on every
+// recomposition (download ticks included) and
+// again on every re-entry. Keyed by list
+// identity + n + source size, capped and
+// locked; a new list identity or a size change
+// rebuilds. Same items, same order. Callers
+// must not mutate the returned slice.
+private val takeSliceLock = Any()
+private val takeSliceCache =
+    java.util.IdentityHashMap<List<*>, Triple<Int, Int, List<*>>>()
+
+internal fun <T> List<T>.takeCachedDirect(n: Int): List<T> {
+    if (n <= 0) return emptyListDirect()
+    synchronized(takeSliceLock) {
+        val hit = takeSliceCache[this]
+        if (hit != null && hit.first == n &&
+            hit.second == size
+        ) {
+            @Suppress("UNCHECKED_CAST")
+            return hit.third as List<T>
+        }
+        val built = takeDirect(n)
+        if (takeSliceCache.size >= 96) {
+            takeSliceCache.clear()
+        }
+        takeSliceCache[this] = Triple(n, size, built)
+        return built
+    }
+}
+
+// Perf (v10.35.0): first-N slice cache for the
+// many "show first 15, expand for all" lists.
+// Those slices were re-copied on every
+// recomposition (download ticks included) and
+// again on every re-entry. Keyed by list
+// identity + n + source size, capped and
+// locked; a new list identity or a size change
+// rebuilds. Same items, same order. Callers
+// must not mutate the returned slice.
+private val takeSliceLock = Any()
+private val takeSliceCache =
+    java.util.IdentityHashMap<List<*>, Triple<Int, Int, List<*>>>()
+
+internal fun <T> List<T>.takeCachedDirect(n: Int): List<T> {
+    if (n <= 0) return emptyListDirect()
+    synchronized(takeSliceLock) {
+        val hit = takeSliceCache[this]
+        if (hit != null && hit.first == n &&
+            hit.second == size
+        ) {
+            @Suppress("UNCHECKED_CAST")
+            return hit.third as List<T>
+        }
+        val built = takeDirect(n)
+        if (takeSliceCache.size >= 96) {
+            takeSliceCache.clear()
+        }
+        takeSliceCache[this] = Triple(n, size, built)
+        return built
+    }
+}
+
+// Perf (v10.35.0): first-N slice cache for the
+// many "show first 15, expand for all" lists.
+// Those slices were re-copied on every
+// recomposition (download ticks included) and
+// again on every re-entry. Keyed by list
+// identity + n + source size, capped and
+// locked; a new list identity or a size change
+// rebuilds. Same items, same order. Callers
+// must not mutate the returned slice.
+private val takeSliceLock = Any()
+private val takeSliceCache =
+    java.util.IdentityHashMap<List<*>, Triple<Int, Int, List<*>>>()
+
+internal fun <T> List<T>.takeCachedDirect(n: Int): List<T> {
+    if (n <= 0) return emptyListDirect()
+    synchronized(takeSliceLock) {
+        val hit = takeSliceCache[this]
+        if (hit != null && hit.first == n &&
+            hit.second == size
+        ) {
+            @Suppress("UNCHECKED_CAST")
+            return hit.third as List<T>
+        }
+        val built = takeDirect(n)
+        if (takeSliceCache.size >= 96) {
+            takeSliceCache.clear()
+        }
+        takeSliceCache[this] = Triple(n, size, built)
+        return built
+    }
+}
+
 internal fun <T> List<T>.dropDirect(n: Int): List<T> {
     if (n <= 0) return ArrayList(this)
     if (n >= size) return emptyListDirect()

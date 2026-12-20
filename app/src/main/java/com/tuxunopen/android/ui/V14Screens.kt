@@ -86,6 +86,7 @@ import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatFixed
 import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.takeLastDirect
 import com.tuxunopen.android.data.joinDirect
@@ -951,7 +952,7 @@ fun CatalogChangesScreen(
                     val shownAdded = if (showAllAdded) {
                         changelog.addedIds
                     } else {
-                        changelog.addedIds.takeDirect(15)
+                        changelog.addedIds.takeCachedDirect(15)
                     }
                     // v6.28.0: restored/imported id lists can
                     // repeat an id; index joins the key.
@@ -1003,7 +1004,7 @@ fun CatalogChangesScreen(
                     val shownUpdated = if (showAllUpdated) {
                         changelog.updatedIds
                     } else {
-                        changelog.updatedIds.takeDirect(15)
+                        changelog.updatedIds.takeCachedDirect(15)
                     }
                     itemsIndexed(
                         shownUpdated,
@@ -1072,7 +1073,7 @@ fun CatalogChangesScreen(
                                     if (showAllRemoved) {
                                         changelog.removedIds
                                     } else {
-                                        changelog.removedIds.takeDirect(10)
+                                        changelog.removedIds.takeCachedDirect(10)
                                     }
                                 for (id in shownRemoved) {
                                     Text(
@@ -1139,7 +1140,7 @@ fun CatalogChangesScreen(
             val shownHistory = if (showAllHistory) {
                 state.changeHistory
             } else {
-                state.changeHistory.takeDirect(15)
+                state.changeHistory.takeCachedDirect(15)
             }
             // v6.27.0: two records can share timeMillis +
             // totalCount (restore/import); duplicate LazyColumn
@@ -1296,7 +1297,7 @@ fun CatalogChangesScreen(
                     SectionTitle("这台手机见证的新收录")
                 }
                 itemsIndexed(
-                    state.dataNewlyAddedIds.takeDirect(10),
+                    state.dataNewlyAddedIds.takeCachedDirect(10),
                     key = { index, id -> "newlog-$id-$index" },
                     contentType = { _, _ -> "chg" },
                 ) { _, id ->

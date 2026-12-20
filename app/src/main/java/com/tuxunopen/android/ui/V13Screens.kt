@@ -70,6 +70,7 @@ import com.tuxunopen.android.data.formatRetentionDays
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.offlineRetentionDayPresets
+import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.isBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
@@ -788,7 +789,7 @@ fun ChangelogScreen(
                 val shownUpdates = if (showAllChangelog) {
                     updates
                 } else {
-                    updates.takeDirect(15)
+                    updates.takeCachedDirect(15)
                 }
                 items(shownUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                     val info = state.installed(app)

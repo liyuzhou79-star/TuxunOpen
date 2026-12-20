@@ -86,6 +86,7 @@ import com.tuxunopen.android.data.foldOtherSlices
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.publishedAgeDays
+import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
@@ -799,7 +800,7 @@ fun FavoritesShareScreen(
                     val shownNewItems = if (showAllImportNew) {
                         newItems
                     } else {
-                        newItems.takeDirect(15)
+                        newItems.takeCachedDirect(15)
                     }
                     itemsIndexed(shownNewItems, key = { index, item -> "import-new-" + item.appId + "-" + index }, contentType = { _, _ -> "app" }) { _,
                         item ->
@@ -885,7 +886,7 @@ fun FavoritesShareScreen(
                                 if (showAllImportOther) {
                                     otherItems
                                 } else {
-                                    otherItems.takeDirect(10)
+                                    otherItems.takeCachedDirect(10)
                                 }
                             shownOtherItems.forEachDirect { item ->
                                 Row(
@@ -1363,7 +1364,7 @@ fun UpdatePolicyScreen(
                 val shownPending = if (showAllPending) {
                     pending
                 } else {
-                    pending.takeDirect(15)
+                    pending.takeCachedDirect(15)
                 }
                 items(shownPending, key = { "pending-" + it.listKey }, contentType = { "app" }) { app ->
                     AppRow(
@@ -1665,7 +1666,7 @@ private fun VizSliceCard(
                 val shownApps = if (showAllApps) {
                     apps
                 } else {
-                    apps.takeDirect(12)
+                    apps.takeCachedDirect(12)
                 }
                 shownApps.forEachDirect { app ->
                     CompactAppRow(

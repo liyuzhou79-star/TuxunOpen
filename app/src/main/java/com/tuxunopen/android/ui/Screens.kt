@@ -129,6 +129,7 @@ import com.tuxunopen.android.data.isScreenshotRich
 import com.tuxunopen.android.data.isProfileComplete
 import com.tuxunopen.android.data.isDescriptionRich
 import kotlinx.coroutines.launch
+import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.sortByDescendingDirect
@@ -2484,7 +2485,7 @@ fun HomeScreen(
                             if (category in expandedHomeCats) {
                                 group
                             } else {
-                                group.takeDirect(5)
+                                group.takeCachedDirect(5)
                             }
                         items(shownCatGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
@@ -2685,7 +2686,7 @@ fun CategoryScreen(
             // Perf (v6.37.0): take(20) copied on every
             // recomposition (download ticks included).
             val shownGroup = remember(group, showAllCat) {
-                if (showAllCat) group else group.takeDirect(20)
+                if (showAllCat) group else group.takeCachedDirect(20)
             }
             // Slim (v5.8.0): featured sort cached on the
             // group instead of re-sorting on every

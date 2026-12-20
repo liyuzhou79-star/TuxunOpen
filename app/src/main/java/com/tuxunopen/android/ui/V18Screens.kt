@@ -74,6 +74,7 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatMonthDayTime
 import com.tuxunopen.android.data.storageSlices
 import kotlinx.coroutines.launch
+import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
@@ -495,7 +496,7 @@ fun MonthlyReportScreen(
                             Spacer(Modifier.height(10.dp))
                             val maxBytes = report.byApp
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
-                            for (bucket in report.byApp.takeDirect(5)) {
+                            for (bucket in report.byApp.takeCachedDirect(5)) {
                                 ReportBar(
                                     bucket.label +
                                         "（${bucket.count} 次）",
@@ -672,7 +673,7 @@ fun MonthlyReportScreen(
                 // folders; absolutePath is the unique key (same
                 // as the offline-packages page).
                 items(
-                    packages.takeDirect(5),
+                    packages.takeCachedDirect(5),
                     key = { "pkg-" + it.file.absolutePath },
                     contentType = { "pkg" },
                 ) { pkg ->
@@ -732,7 +733,7 @@ fun MonthlyReportScreen(
                 val shownEntries = if (showAllEntries) {
                     entries
                 } else {
-                    entries.takeDirect(15)
+                    entries.takeCachedDirect(15)
                 }
                 // v6.27.0: identical time+app+bytes rows (same
                 // package re-downloaded / restored log) would

@@ -92,6 +92,7 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatTrafficSize
 import kotlin.math.max
+import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.firstDirect
@@ -403,7 +404,7 @@ fun AppHealthScreen(
             val shownHealth = if (showAllHealth) {
                 shown
             } else {
-                shown.takeDirect(15)
+                shown.takeCachedDirect(15)
             }
             items(shownHealth, key = { "health-" + it.app.listKey }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
@@ -897,7 +898,7 @@ fun TrafficStatsScreen(
     val shownByApp = if (showAllTraffic) {
         stats.byApp
     } else {
-        stats.byApp.takeDirect(15)
+        stats.byApp.takeCachedDirect(15)
     }
     val currentKind = remember(tick) {
         DownloadTrafficStore.currentNetworkKind(context)

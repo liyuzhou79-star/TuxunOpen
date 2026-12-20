@@ -141,6 +141,7 @@ import com.tuxunopen.android.data.USER_AGENT
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.dropDirect
 import com.tuxunopen.android.data.DownloadRecords
@@ -983,7 +984,7 @@ private fun OfflineScreen(
     val shownPackages = if (offlineExpanded) {
         packages
     } else {
-        packages.takeDirect(15)
+        packages.takeCachedDirect(15)
     }
     val activeIds: Set<String> = activeIdSet
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1319,7 +1320,7 @@ private fun NewlyScreen(
     val shownNewly = if (newlyExpanded) {
         state.newlyAddedLog
     } else {
-        state.newlyAddedLog.takeDirect(15)
+        state.newlyAddedLog.takeCachedDirect(15)
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("新收录日志", onBack)
@@ -1730,7 +1731,7 @@ private fun DownloadQueueScreen(
                 val shownEntries = if (showAllQueue) {
                     entries
                 } else {
-                    entries.takeDirect(15)
+                    entries.takeCachedDirect(15)
                 }
                 items(shownEntries, key = { it.first.listKey }, contentType = { "app" }) { (app, download) ->
                     Card(
@@ -2008,7 +2009,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 itemsIndexed(
-                    if (recordsExpanded) records else records.takeDirect(15),
+                    if (recordsExpanded) records else records.takeCachedDirect(15),
                     key = { index, record -> record.appId + record.timeMillis + index },
                     contentType = { _, _ -> "record" },
                 ) { _, record ->
@@ -2359,7 +2360,7 @@ private fun InstalledScreen(
                 val shownInstalled = if (showAllInstalled) {
                     installed
                 } else {
-                    installed.takeDirect(15)
+                    installed.takeCachedDirect(15)
                 }
                 itemsIndexed(
                     shownInstalled,
@@ -3564,6 +3565,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.35.0 · 3001" to "三十多处前几条名单再进页缓存，问答筛选与覆盖缺口记一份。",
                         "v10.34.0 · 3001" to "目录分布/收藏分享/订阅作者/推荐/月报再进页缓存，集合预设容量。",
                         "v10.33.0 · 3001" to "收藏标签/分组、下载记录分析、更新分区、搜索前三十、全功能清单再进页缓存。",
                         "v10.32.0 · 3001" to "对比/存储/详情/批量确认/GitHub星标/小组件再进页缓存。",
@@ -4336,7 +4338,7 @@ private fun AboutScreen(
                     val shownHistory = if (historyExpanded) {
                         history
                     } else {
-                        history.takeDirect(5)
+                        history.takeCachedDirect(5)
                     }
                     for ((version, notes) in shownHistory) {
                         // Stacked (v2.5.0): fixed 64dp version
@@ -4722,7 +4724,7 @@ private fun FavoritesScreen(
     val shownTags = if (tagsExpanded || allTags.size <= 12) {
         allTags
     } else {
-        val head = allTags.takeDirect(12)
+        val head = allTags.takeCachedDirect(12)
         val selected = tagFilter
         if (selected != null && selected.isNotEmptyDirect() &&
             selected !in head
@@ -4770,7 +4772,7 @@ private fun FavoritesScreen(
     val shownFavorites = if (favoritesExpanded) {
         favorites
     } else {
-        favorites.takeDirect(20)
+        favorites.takeCachedDirect(20)
     }
     val selectedGroup = state.favoriteGroups
         .firstDirect { it.id == groupFilter }
@@ -6591,7 +6593,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         licenseGroups, licensesExpanded,
                     ) {
                         if (licensesExpanded) licenseGroups
-                        else licenseGroups.takeDirect(5)
+                        else licenseGroups.takeCachedDirect(5)
                     }
                     for (summary in shownLicenses) {
                         StatRow(
@@ -6728,7 +6730,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         authorGroups, authorsExpanded,
                     ) {
                         if (authorsExpanded) authorGroups
-                        else authorGroups.takeDirect(5)
+                        else authorGroups.takeCachedDirect(5)
                     }
                     // Perf (v6.41.0): stars and representative
                     // names ride along in the summary; no
@@ -7249,7 +7251,7 @@ private fun HealthGapSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 4.dp),
     )
-    val shown = if (expanded) gap else gap.takeDirect(8)
+    val shown = if (expanded) gap else gap.takeCachedDirect(8)
     GroupCard {
         Column {
             for (app in shown) {

@@ -123,6 +123,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.minOfDirectOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
@@ -557,7 +558,7 @@ fun SubscriptionManageScreen(
                 val shownSubs = if (showAllSubs) {
                     subs
                 } else {
-                    subs.takeDirect(15)
+                    subs.takeCachedDirect(15)
                 }
                 items(shownSubs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
                     SubscriptionRow(
@@ -619,7 +620,7 @@ fun SubscriptionManageScreen(
                 val shownHits = if (showAllHits) {
                     recentHits
                 } else {
-                    recentHits.takeDirect(10)
+                    recentHits.takeCachedDirect(10)
                 }
                 items(shownHits, key = { "hit-" + it.first.listKey }, contentType = { "app" }) { hit ->
                     val app = hit.first

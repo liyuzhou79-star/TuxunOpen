@@ -118,6 +118,7 @@ import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.CatalogCoverageReport
+import com.tuxunopen.android.data.CoverageMetric
 import com.tuxunopen.android.data.CatalogCoverageReports
 import com.tuxunopen.android.data.FeatureAction
 import com.tuxunopen.android.data.FeatureChecklist
@@ -126,6 +127,7 @@ import com.tuxunopen.android.data.foldOtherSlices
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.lowercaseDirect
@@ -2490,6 +2492,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "目录分布、收藏分享和月报这版动了什么？",
     "这些页面算好的名单现在记一份，退出再进不用重算：目录分布九个维度的切片和最大值、收藏分享前二十、订阅作者前十二、为你推荐前十五、月报的分项和最大值。名单、顺序、数字和文字都和以前一样，目录或收藏变了会自动重算，展开全部还是看全部。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "流畅",
+    "各页前几条名单这版动了什么？",
+    "离线包、收藏、订阅、月报、帮助问答等三十多处「先看前几条」的名单，现在按名单本身记一份，滑动和退出再进都不用重新截；名单变了会自动重算，看到的内容和顺序不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2513,15 +2520,19 @@ fun HelpCenterScreen(
     // collect first-appearance groups directly.
     // Same groups, same order.
     val groups = remember {
-        val seen = LinkedHashSet<String>()
-        for (faq in HELP_FAQS) seen.add(faq.group)
-        ArrayList(seen)
+        // Perf (v10.35.0): static FAQ table, so the
+        // group list is built once per process;
+        // same groups, same order.
+        helpGroupsCached()
     }
     // Perf (v6.59.0): shown (filter) and groupedShown
     // (groupBy) were two passes; build both in one.
     // Query still trimmed once (v6.16.0). Same hits,
     // same group order.
     val shownPair = remember(query, group) {
+        // Perf (v10.35.0): re-entry cache keyed by
+        // query + group; same hits, same grouping.
+        helpShownCached(query, group) ?: run {
         // Perf (v10.8.0): query lowercased once and
         // matched against each FAQ's precomputed
         // haystack (see FaqItem.searchHaystack)
@@ -2541,7 +2552,10 @@ fun HelpCenterScreen(
             grouped.getOrPutDirect(faq.group) { ArrayList() }
                 .add(faq)
         }
-        shownList to grouped
+        val builtPair = shownList to grouped
+        helpShownStore(query, group, builtPair)
+        builtPair
+        }
     }
     val shown = shownPair.first
     val groupedShown = shownPair.second
@@ -2727,7 +2741,7 @@ fun HelpCenterScreen(
                 val inGroupAll = groupedShown[groupName].orEmptyDirect()
                 if (inGroupAll.isEmptyDirect()) continue
                 val inGroup = if (browsingAll && !showAllFaq) {
-                    inGroupAll.takeDirect(3)
+                    inGroupAll.takeCachedDirect(3)
                 } else {
                     inGroupAll
                 }
@@ -3456,19 +3470,12 @@ fun CatalogCoverageScreen(
                         )
                         Spacer(Modifier.height(10.dp))
                         V20ChipRow(
-                            labels = run {
-                                // Perf (v6.65.0): map copied
-                                // the labels; collect
-                                // directly.
-                                val out = ArrayList<String>(
-                                    report.metrics.size,
-                                )
-                                for (metric in
-                                    report.metrics) {
-                                    out.add(metric.label)
-                                }
-                                out
-                            },
+                            // Perf (v10.35.0): labels
+                            // cached by metrics identity;
+                            // same labels, same order.
+                            labels = coverageLabelsCached(
+                                report.metrics,
+                            ),
                             selected = gapMetric?.label,
                         ) { picked ->
                             gapMetricId = report.metrics
@@ -3518,7 +3525,7 @@ fun CatalogCoverageScreen(
                     val visibleGaps = if (showAllGaps) {
                         gapMetric.missingApps
                     } else {
-                        gapMetric.missingApps.takeDirect(20)
+                        gapMetric.missingApps.takeCachedDirect(20)
                     }
                     items(
                         visibleGaps,
@@ -3958,7 +3965,7 @@ fun FeatureListScreen(
                 val inGroupAll = groupedShown[featureGroup].orEmptyDirect()
                 if (inGroupAll.isEmptyDirect()) continue
                 val inGroup = if (browsingAll && !showAllFeatures) {
-                    inGroupAll.takeDirect(4)
+                    inGroupAll.takeCachedDirect(4)
                 } else {
                     inGroupAll
                 }
@@ -4223,4 +4230,73 @@ private fun featureShownStore(
     featureShownQuery = query
     featureShownGroup = group
     featureShownCache = built
+}
+
+// Perf (v10.35.0): help-center caches. The FAQ
+// table is static, so groups build once; the
+// shown pair is keyed by query + group for
+// re-entry. Same hits, same group order.
+// UI-thread callers only.
+private var helpGroupsCache: List<String>? = null
+
+private fun helpGroupsCached(): List<String> {
+    helpGroupsCache?.let { return it }
+    val seen = LinkedHashSet<String>()
+    for (faq in HELP_FAQS) seen.add(faq.group)
+    val built = ArrayList(seen)
+    helpGroupsCache = built
+    return built
+}
+
+private var helpShownQuery: String? = null
+private var helpShownGroup: String? = null
+private var helpShownCache:
+    Pair<List<FaqItem>, Map<String, List<FaqItem>>>? = null
+
+private fun helpShownCached(
+    query: String,
+    group: String?,
+): Pair<List<FaqItem>, Map<String, List<FaqItem>>>? {
+    val cached = helpShownCache
+    return if (cached != null &&
+        helpShownQuery == query &&
+        helpShownGroup == group
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun helpShownStore(
+    query: String,
+    group: String?,
+    built: Pair<List<FaqItem>, Map<String, List<FaqItem>>>,
+) {
+    helpShownQuery = query
+    helpShownGroup = group
+    helpShownCache = built
+}
+
+// Perf (v10.35.0): coverage gap-metric labels
+// cached by metrics identity. Same labels.
+private var coverageLabelsMetrics: List<*>? = null
+private var coverageLabelsCache: List<String>? = null
+
+private fun coverageLabelsCached(
+    metrics: List<CoverageMetric>,
+): List<String> {
+    val cached = coverageLabelsCache
+    if (cached != null &&
+        coverageLabelsMetrics === metrics
+    ) {
+        return cached
+    }
+    val out = ArrayList<String>(metrics.size)
+    for (metric in metrics) {
+        out.add(metric.label)
+    }
+    coverageLabelsMetrics = metrics
+    coverageLabelsCache = out
+    return out
 }
