@@ -735,7 +735,7 @@ fun DetailScreen(
                                     linkContext.safeOpenUrl(repoUrl)
                                 },
                                 label = { Text("官方仓库") }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
-                                shapes = appAssistChipShapes(),
+                                shape = appAssistChipShape(),
                             )
                         }
                         if (app.sourceUrl != null) {
@@ -745,7 +745,7 @@ fun DetailScreen(
                                     linkContext.safeOpenUrl(app.sourceUrl)
                                 },
                                 label = { Text("发布页面") }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
-                                shapes = appAssistChipShapes(),
+                                shape = appAssistChipShape(),
                             )
                         }
                         if (!app.isExternal && app.downloadUrl.isNotBlankDirect()) {
@@ -759,7 +759,7 @@ fun DetailScreen(
                                     )
                                 },
                                 label = { Text("复制官方下载链接") }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
-                                shapes = appAssistChipShapes(),
+                                shape = appAssistChipShape(),
                             )
                         }
                     }

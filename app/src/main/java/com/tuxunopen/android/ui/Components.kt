@@ -1421,9 +1421,24 @@ private fun cachedChipShapes(
 internal fun appFilterChipShapes(): ChipShapes =
     cachedChipShapes("filter") { FilterChipDefaults.shapes() }
 
+// AssistChip has no shapes overload in this
+// Material3 version (CI 50606937924); cache its
+// default shape per theme shape table instead.
+private var cachedAssistChipShapeFor: Shapes? = null
+private var cachedAssistChipShape: Shape? = null
+
 @Composable
-internal fun appAssistChipShapes(): ChipShapes =
-    cachedChipShapes("assist") { AssistChipDefaults.shapes() }
+internal fun appAssistChipShape(): Shape {
+    val shapes = MaterialTheme.shapes
+    val cached = cachedAssistChipShape
+    if (cached != null && cachedAssistChipShapeFor === shapes) {
+        return cached
+    }
+    val fresh = AssistChipDefaults.shape
+    cachedAssistChipShapeFor = shapes
+    cachedAssistChipShape = fresh
+    return fresh
+}
 
 @Composable
 internal fun appInputChipShapes(): ChipShapes =

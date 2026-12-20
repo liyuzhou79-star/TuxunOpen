@@ -258,7 +258,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                         modifier = SharedSize16,
                                     )
                                 }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
-                                shapes = appAssistChipShapes(),
+                                shape = appAssistChipShape(),
                             )
                         }
                     }
