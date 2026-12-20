@@ -6,6 +6,7 @@
 
 package com.tuxunopen.android.ui
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -348,6 +349,7 @@ private fun V20FactRow(label: String, value: String) {
 // Help centre (expanded for v2.0.0)
 // ------------------------------------------------------------------
 
+@Immutable
 private data class FaqItem(
     val group: String,
     val question: String,
@@ -2622,6 +2624,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "性能",
     "日历和数字状态共用后统计会变吗？",
     "v10.74.0 把流量与月份统计、自动更新时间窗、下载计划时段判断原先每次现建的日历改成每线程共用一份（每次使用前重新盖时区和时刻），计数、字号档位、截图缩放改用不装箱的数字状态，设置备份导出按名单预留位置。目录 3130 个不变，统计数字、时段判断和导出文字都不变，只是少做重复活。",
+    "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版页面为什么更顺？",
+    "全 App 的数据都标成了只读，页面刷新时没变的内容直接跳过，不再逐项比对；样子和文字不变。",
     "打开我的", V20Action.TAB_MY,
 ),
 )

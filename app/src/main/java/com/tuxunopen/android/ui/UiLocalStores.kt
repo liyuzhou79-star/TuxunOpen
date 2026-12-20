@@ -98,6 +98,7 @@ object FontScaleStore {
 }
 
 /** One catalog-size point for the stats trend chart. */
+@Immutable
 data class SnapshotPoint(
     val timeMillis: Long,
     val total: Int,
@@ -107,6 +108,7 @@ data class SnapshotPoint(
 )
 
 /** One newly-added catalog entry, newest first in the log. */
+@Immutable
 data class NewlyAddedEntry(
     val timeMillis: Long,
     val appId: String,
@@ -408,6 +410,7 @@ object CatalogSnapshotStore {
 }
 
 /** One downloaded package sitting in the store cache. */
+@Immutable
 data class OfflinePackage(
     val file: File,
     val app: CatalogApp?,
@@ -1265,6 +1268,7 @@ object V12Prefs {
  * thresholdMb 0 = every download counts as "big". An unknown
  * package size also counts as big (never guess it is small).
  */
+@Immutable
 data class DownloadPlan(
     val enabled: Boolean = false,
     val thresholdMb: Int = 50,

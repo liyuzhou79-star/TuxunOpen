@@ -5,6 +5,7 @@
 
 package com.tuxunopen.android.ui
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.animation.AnimatedVisibility
 import com.tuxunopen.android.data.alsoDirect
 import androidx.compose.foundation.clickable
@@ -226,6 +227,7 @@ fun StoragePolicyRows(state: StoreState) {
     }
 }
 
+@Immutable
 private data class StorageRowSpec(
     val key: String,
     val icon: ImageVector,

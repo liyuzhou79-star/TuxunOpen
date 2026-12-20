@@ -4,6 +4,7 @@
 )
 
 package com.tuxunopen.android.ui
+import androidx.compose.runtime.Immutable
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -367,6 +368,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
 }
 
 /** One compare row; winner -1 = left, 1 = right, 0 = no call. */
+@Immutable
 private data class CompareRow(
     val label: String,
     val left: String,

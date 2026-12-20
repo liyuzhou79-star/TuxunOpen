@@ -65,6 +65,7 @@ enum class CatalogSubscriptionKind(val id: String, val label: String) {
  * subscribing). [lastAlertAtMillis] is bookkeeping for the UI
  * ("上次提醒 …"), 0 = never alerted yet.
  */
+@Immutable
 data class CatalogSubscription(
     val kind: CatalogSubscriptionKind,
     val value: String,
@@ -801,6 +802,7 @@ fun fromId(id: String?): PerfEventKind? {
 * record (a fetch that times out at 15s is exactly what an audit
 * should show), counted separately in summaries.
 */
+@Immutable
 data class PerfSample(
 val kind: PerfEventKind,
 val durationMillis: Long,
@@ -856,6 +858,7 @@ else -> "${millis / 1000} 秒"
 * [sampleCount] is always shown next to them so nobody mistakes
 * three samples for a benchmark.
 */
+@Immutable
 data class PerfKindSummary(
 val kind: PerfEventKind,
 val sampleCount: Int,
@@ -1362,6 +1365,7 @@ ok = true,
 // ---------------------------------------------------------------------
 
 /** One label/value row on the card, display-ready. */
+@Immutable
 data class ShareCardFact(val label: String, val value: String)
 
 /**

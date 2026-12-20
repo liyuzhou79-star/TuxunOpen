@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -41,6 +42,7 @@ object GitHubAuth {
     private const val KEY_AVATAR = "avatarUrl"
     private const val KEY_ALIAS = "tuxunopen-github-token"
 
+    @Immutable
     data class DeviceCode(
         val userCode: String,
         val deviceCode: String,
@@ -50,14 +52,17 @@ object GitHubAuth {
     )
 
     sealed interface PollResult {
+        @Immutable
         data class Granted(val token: String) : PollResult
         data object Pending : PollResult
         data object SlowDown : PollResult
         data object Expired : PollResult
         data object Denied : PollResult
+        @Immutable
         data class Failed(val message: String) : PollResult
     }
 
+    @Immutable
     data class User(val login: String, val avatarUrl: String?)
 
     /** HTTP status carried out so the UI can tell 401 apart. */

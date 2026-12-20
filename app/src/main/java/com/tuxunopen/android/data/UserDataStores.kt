@@ -31,6 +31,7 @@ data class FavoriteGroup(
 }
 
 /** Outcome of merging imported groups; see [FavoriteGroups.mergeImported]. */
+@Immutable
 data class FavoriteGroupImportResult(
     val groupsAdded: Int,
     val groupsMerged: Int,
@@ -815,6 +816,7 @@ object FavoriteGroups {
  * "sizeAsc"); the data layer stores it verbatim. Pinned searches
  * sort first in [SavedSearches.list] ("常用筛选置顶").
  */
+@Immutable
 data class SavedSearch(
     val id: String,
     val name: String,
@@ -1449,6 +1451,7 @@ object SavedSearches {
  * free text the user wrote for themselves. An entry with rating 0
  * and a blank note carries nothing and is never persisted.
  */
+@Immutable
 data class PersonalAppNote(
     val appId: String,
     val rating: Int = 0,
@@ -1462,6 +1465,7 @@ data class PersonalAppNote(
 }
 
 /** Outcome of merging imported personal notes; see the store. */
+@Immutable
 data class PersonalNoteImportResult(
     val added: Int,
     val updated: Int,
@@ -1960,6 +1964,7 @@ enum class HomeSection(
 }
 
 /** Where one home section sits and whether it shows. */
+@Immutable
 data class HomeSectionSetting(
     val section: HomeSection,
     val visible: Boolean = true,
@@ -2287,6 +2292,7 @@ enum class InboxKind(val id: String, val label: String) {
  * blank means "always a new entry". [appId] is null for
  * catalog-wide entries.
  */
+@Immutable
 data class InboxEntry(
     val id: String,
     val kind: InboxKind,
@@ -2812,6 +2818,7 @@ object NotificationInboxStore {
  * Built by [InstalledListExport.build]; also the shape its JSON
  * export/import round-trips.
  */
+@Immutable
 data class InstalledListEntry(
     val appId: String,
     val name: String,
@@ -2827,6 +2834,7 @@ data class InstalledListEntry(
 )
 
 /** Totals over an [InstalledListEntry] list, for headers. */
+@Immutable
 data class InstalledListSummary(
     val total: Int,
     val updatable: Int,

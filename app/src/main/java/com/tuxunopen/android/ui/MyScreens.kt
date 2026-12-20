@@ -4,6 +4,7 @@
 )
 
 package com.tuxunopen.android.ui
+import androidx.compose.runtime.Immutable
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -141,6 +142,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.75.0 · 3130" to "大包：剩余六十六个数据类全标只读，全 App 九十九个数据类齐了，页面少做无用刷新；样子与文字不变。",
     "v10.74.0 · 3130" to "精简性能：日历每线程只建一份，数字状态不装箱，备份导出数组预留位置；统计与文字不变。",
     "v10.73.0 · 3130" to "离线目录第四次瘦身：默认值只存一份、作者名单、截图计数与历史数组，内容链接不变，断网打开更快、包更小。",
     "v10.72.0 · 3130" to "大包：全 App 四百五十余处图标只读一份共享，删无用引用；样子与文字不变。",
@@ -960,6 +962,7 @@ private val KNOWN_SPDX = listOfDirect(
     "ISC", "Zlib", "Unlicense", "CC0-1.0",
 )
 
+@Immutable
 private data class GroupSummary(
     val label: String,
     val count: Int,
@@ -5751,6 +5754,7 @@ private fun favoritesExportText(
     return root.toString(2)
 }
 
+@Immutable
 private data class FavoritesImportResult(
     val ids: Set<String>,
     val unknown: Int,
@@ -5844,6 +5848,7 @@ private fun <T> statsPiece(
 
 // Slim (v6.1.0): every stats header/distribution number in
 // one holder, computed in a single catalog pass below.
+@Immutable
 private data class CatalogStatsCounts(
     val curated: Int,
     val auto: Int,
@@ -7031,6 +7036,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     }
 }
 
+@Immutable
 private data class DownloadRecordCounts(
     val ok: Int,
     val distinctApps: Int,
@@ -7038,6 +7044,7 @@ private data class DownloadRecordCounts(
     val last30: Int,
 )
 
+@Immutable
 private data class CatalogMakeupCounts(
     val curated: Int,
     val auto: Int,
@@ -7047,6 +7054,7 @@ private data class CatalogMakeupCounts(
     val newest: CatalogApp?,
 )
 
+@Immutable
 private data class CatalogHealthCounts(
     val withIcon: Int,
     val withShots: Int,

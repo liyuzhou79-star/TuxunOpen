@@ -93,6 +93,7 @@ enum class AppHealthIssueKind(val id: String, val label: String) {
 }
 
 /** One concrete finding, in plain language, with its next step. */
+@Immutable
 data class AppHealthIssue(
     val kind: AppHealthIssueKind,
     val severity: AppHealthSeverity,
@@ -782,6 +783,7 @@ enum class RecommendationReasonKind(val id: String) {
     COLD_START("cold-start"),
 }
 
+@Immutable
 data class RecommendationReason(
     val kind: RecommendationReasonKind,
     val text: String,
@@ -1223,6 +1225,7 @@ enum class TrafficNetworkKind(val id: String, val label: String) {
  * bytes: bytes actually fetched over the network in that session,
  * resumed bytes from an earlier session not double-counted.
  */
+@Immutable
 data class DownloadTrafficEntry(
     val appId: String,
     val appName: String,
@@ -1234,6 +1237,7 @@ data class DownloadTrafficEntry(
 )
 
 /** One labelled slice of a traffic breakdown (app / day / network). */
+@Immutable
 data class TrafficBucket(
     val label: String,
     val bytes: Long,
@@ -1772,6 +1776,7 @@ object DownloadHistoryExport {
 // ---------------------------------------------------------------------
 
 /** One ranked row; [metricLabel] is the number behind the rank. */
+@Immutable
 data class CategoryRankingEntry(
     val rank: Int,
     val app: CatalogApp,

@@ -6,6 +6,7 @@
 
 package com.tuxunopen.android.ui
 
+import androidx.compose.runtime.Immutable
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -1178,6 +1179,7 @@ exit = SharedFadeExit,
 // 性能与内存 (performance audit + real controls)
 // ---------------------------------------------------------------------
 
+@Immutable
 private data class MemorySnapshot(
     val heapUsedBytes: Long,
     val heapMaxBytes: Long,
@@ -2043,6 +2045,7 @@ fun PerformanceScreen(
 // 详情分享卡图片导出 (share-card image export)
 // ---------------------------------------------------------------------
 
+@Immutable
 private data class ShareCardColors(
     val surface: Int,
     val header: Int,

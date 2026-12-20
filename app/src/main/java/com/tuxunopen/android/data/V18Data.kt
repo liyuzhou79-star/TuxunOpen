@@ -406,6 +406,7 @@ private fun monthLabelRaw(monthKey: String): String {
  * month with no snapshot honestly has none; the report says
  * so instead of back-filling today's numbers into the past.
  */
+@Immutable
 data class MonthlyStorageSnapshot(
     val monthKey: String,
     val recordedAtMillis: Long,
@@ -683,6 +684,7 @@ object MonthlyStorageSnapshotStore {
 }
 
 /** One slice of a storage breakdown, chart-ready. */
+@Immutable
 data class StorageSlice(
     val key: String,
     val label: String,
@@ -1350,6 +1352,7 @@ object MonthlyUsageReports {
 // ---------------------------------------------------------------------
 
 /** One app with an update waiting, widget-row ready. */
+@Immutable
 data class WidgetUpdateItem(
     val appId: String,
     val name: String,
@@ -1368,6 +1371,7 @@ data class WidgetUpdateItem(
 }
 
 /** One recommended app, widget-row ready. */
+@Immutable
 data class WidgetRecommendedItem(
     val appId: String,
     val name: String,

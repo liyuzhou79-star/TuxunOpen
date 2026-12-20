@@ -5,6 +5,7 @@
 
 package com.tuxunopen.android.ui
 
+import androidx.compose.runtime.Immutable
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
  * 形状只用 shapes token；色值只许出现在这一个文件里。
  * 品牌色走黑猫图标的黑白 + 分支绿点缀。
  */
+@Immutable
 private data class Palette(
     val primary: Color,
     val primaryContainer: Color,

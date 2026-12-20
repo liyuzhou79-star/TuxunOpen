@@ -127,6 +127,7 @@ enum class FeatureAction(val id: String) {
  * [action] is where tapping the row goes, or null when the
  * feature has no page of its own.
  */
+@Immutable
 data class FeatureChecklistItem(
     val id: String,
     val group: FeatureGroup,
@@ -1405,6 +1406,7 @@ data class CoverageMetric(
  * Freshness describes the catalog, not app quality: an old
  * release can still be the right tool.
  */
+@Immutable
 data class CatalogFreshnessBuckets(
     val fresh30: Int,
     val days31To90: Int,

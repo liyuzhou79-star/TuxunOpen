@@ -6,6 +6,7 @@
 
 package com.tuxunopen.android.ui
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.AnimatedVisibility
@@ -166,6 +167,7 @@ fun pinCuratedFirst(
 /** Home section lists (v6.5.0): every apps-only section in one
  *  holder, filled by a single bucketing pass over the catalog
  *  instead of seventeen remembers each filtering/sorting it. */
+@Immutable
 private data class HomeLists(
     val preloadUrls: List<String>,
     val featuredPool: List<CatalogApp>,

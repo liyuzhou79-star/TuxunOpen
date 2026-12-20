@@ -5,6 +5,7 @@
 
 package com.tuxunopen.android
 
+import androidx.compose.runtime.Immutable
 import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
@@ -270,6 +271,7 @@ private enum class Tab { HOME, CATEGORY, UPDATES, MY }
 // list. One small holder carries the same seven
 // nav states with the same equality verdict, so
 // transitions and pages are unchanged.
+@Immutable
 private data class NavTarget(
     val tab: Tab,
     val detailApp: CatalogApp?,

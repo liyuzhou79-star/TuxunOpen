@@ -1933,6 +1933,7 @@ internal inline fun minDirect(a: Int, b: Int, c: Int): Int =
 internal inline fun maxDirect(a: Int, b: Int, c: Int): Int =
     maxDirect(maxDirect(a, b), c)
 
+@Immutable
 data class HistoryEntry(
     val version: String,
     val publishedAt: String?,
@@ -3020,6 +3021,7 @@ enum class CatalogSource(
     }
 }
 
+@Immutable
 data class CatalogState(
     val catalog: Catalog,
     val origin: CatalogOrigin,
@@ -3778,6 +3780,7 @@ enum class ImagePreloadPolicy(
 val imagePreloadCountPresets: List<Int> = listOfDirect(0, 20, 60, 120, 300)
 
 /** User settings, persisted in SharedPreferences. Every switch is real. */
+@Immutable
 data class StoreSettings(
     val autoRefresh: Boolean = true,
     val wifiOnly: Boolean = false,
@@ -5819,6 +5822,7 @@ object UpdateSubscriptionStore {
  * verdict where one side plainly wins: 1 = left, -1 = right,
  * 0 = tie, not comparable, or either side unknown.
  */
+@Immutable
 data class AppFieldDiff(
     val key: String,
     val label: String,
@@ -6069,6 +6073,7 @@ private fun licenseFullNameRaw(spdx: String): String = when {
 }
 
 /** One point on the catalog-size trend: when, and how many apps. */
+@Immutable
 data class CatalogCountSnapshot(
     val dateMillis: Long,
     val count: Int,
@@ -6800,6 +6805,7 @@ object CatalogSnapshotStore {
 }
 
 /** What one backup import actually applied; counts are post-merge. */
+@Immutable
 data class BackupImportResult(
     val settingsApplied: Boolean,
     val favoritesAdded: Int,

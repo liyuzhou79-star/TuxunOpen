@@ -85,6 +85,7 @@ enum class AutoUpdateBlockReason(
  * [minuteOfDay] is local time 0..1439; [batteryPercent] is
  * -1 when the system did not report a level.
  */
+@Immutable
 data class AutoUpdateConditions(
     val minuteOfDay: Int,
     val isCharging: Boolean,
@@ -158,6 +159,7 @@ data class AutoUpdateDecision(
 }
 
 /** A ready-made daily window for the settings picker. */
+@Immutable
 data class AutoUpdateWindowPreset(
     val id: String,
     val label: String,
@@ -474,6 +476,7 @@ fun fromId(id: String?): FavoriteImportItemStatus? {
 * current catalog calls it. [inCatalog] is null when no catalog
 * was supplied to judge against — unknown is not "missing".
 */
+@Immutable
 data class FavoriteImportPreviewItem(
 val appId: String,
 val exportedName: String?,
@@ -490,6 +493,7 @@ get() = catalogName?.takeIfDirect { it.isNotBlankDirect()}
 }
 
 /** One group (folder) in an import preview. */
+@Immutable
 data class FavoriteImportGroupPreview(
 val name: String,
 val memberCount: Int,
@@ -581,6 +585,7 @@ return parts.joinDirect("，") + "。"
 }
 
 /** What one [FavoritesShare.applyImport] actually did. */
+@Immutable
 data class FavoriteImportApplyResult(
 val addedCount: Int,
 val alreadyCount: Int,
@@ -909,6 +914,7 @@ note = note,
 }
 
 /** Raw parsed share, before judging against catalog/favorites. */
+@Immutable
 private data class ParsedShare(
 val title: String,
 val note: String,
@@ -1388,6 +1394,7 @@ replace = replace,
  * [totalBytes]/[averageBytes] sum the known APK sizes in the
  * slice; 0 means no known sizes, never "free".
  */
+@Immutable
 data class DistributionSlice(
     val key: String,
     val label: String,
@@ -1453,6 +1460,7 @@ fun List<DistributionSlice>.foldOtherSlices(
 }
 
 /** One APK-size bucket; [maxBytesExclusive] null = no ceiling. */
+@Immutable
 data class SizeBucketDefinition(
     val key: String,
     val label: String,

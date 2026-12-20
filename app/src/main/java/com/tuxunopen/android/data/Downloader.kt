@@ -31,6 +31,7 @@ import kotlinx.coroutines.withContext
 /** Live state of one app's download, driven by the UI layer. */
 sealed interface DownloadState {
     data object Idle : DownloadState
+    @Immutable
     data class Downloading(
         val percent: Int,
         val doneBytes: Long,
@@ -44,10 +45,13 @@ sealed interface DownloadState {
 
     data object Queued : DownloadState
     data object Verifying : DownloadState
+    @Immutable
     data class ReadyToInstall(val file: File) : DownloadState
+    @Immutable
     data class Failed(val reason: String) : DownloadState
 }
 
+@Immutable
 data class DownloadRecord(
     val appId: String,
     val appName: String,
@@ -278,6 +282,7 @@ object NetworkCheck {
  * searches, histories, download records...), so it is the honest
  * "记录" footprint, not an estimate.
  */
+@Immutable
 data class StorageUsage(
     val iconCacheBytes: Long,
     val iconCacheCount: Int,
@@ -312,6 +317,7 @@ data class StorageUsage(
 }
 
 /** What a cleanup actually freed, itemized like [StorageUsage]. */
+@Immutable
 data class StorageCleanResult(
     val iconBytesFreed: Long = 0L,
     val offlineBytesFreed: Long = 0L,
@@ -2078,6 +2084,7 @@ object Downloader {
  * ".part" file from an unfinished download: it can be deleted or
  * resumed by downloading again, but never installed as-is.
  */
+@Immutable
 data class CachedApk(
     val file: File,
     val appId: String?,
