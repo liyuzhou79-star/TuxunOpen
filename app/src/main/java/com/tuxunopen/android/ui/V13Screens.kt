@@ -676,15 +676,12 @@ fun ChangelogScreen(
     // Perf (v6.61.0): the active list and its byte
     // total were two passes; one pass builds both.
     val activePair = remember(updates, state.ignoredUpdates) {
-        val list = ArrayList<CatalogApp>(updates.size)
-        var bytes = 0L
-        for (app in updates) {
-            if (app.id !in state.ignoredUpdates) {
-                list.add(app)
-                bytes += app.apkSize
-            }
-        }
-        list to bytes
+        // Perf (v10.22.0): re-entry cache keyed
+        // by both list identities; same active
+        // list and byte total.
+        changelogActiveCached(
+            updates, state.ignoredUpdates,
+        )
     }
     val active = activePair.first
     val activeBytes = activePair.second
@@ -925,4 +922,40 @@ exit = androidx.compose.animation.fadeOut(),
             }
         }
     }
+}
+
+// Perf (v10.22.0): re-entry cache for the
+// changelog page, keyed by the updates list
+// and ignored set identities. Same active
+// list and byte total. UI-thread only.
+private var changelogUpdatesSource:
+    List<CatalogApp>? = null
+private var changelogIgnoredSource: Set<String>? = null
+private var changelogActiveCache:
+    Pair<List<CatalogApp>, Long>? = null
+
+private fun changelogActiveCached(
+    updates: List<CatalogApp>,
+    ignored: Set<String>,
+): Pair<List<CatalogApp>, Long> {
+    val cached = changelogActiveCache
+    if (cached != null &&
+        changelogUpdatesSource === updates &&
+        changelogIgnoredSource === ignored
+    ) {
+        return cached
+    }
+    val list = ArrayList<CatalogApp>(updates.size)
+    var bytes = 0L
+    for (app in updates) {
+        if (app.id !in ignored) {
+            list.add(app)
+            bytes += app.apkSize
+        }
+    }
+    val built = list to bytes
+    changelogUpdatesSource = updates
+    changelogIgnoredSource = ignored
+    changelogActiveCache = built
+    return built
 }

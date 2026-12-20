@@ -1165,28 +1165,16 @@ fun NotificationCenterScreen(
     }
     // Slim (v6.21.0): per-kind filter chips deleted; only
     // the unread toggle remains.
-    val visible = remember(all, unreadOnly) {
-        // Perf (v6.63.0): filter copied; collect directly.
-        if (unreadOnly) {
-            val out = ArrayList<
-                com.tuxunopen.android.data.InboxEntry>()
-            for (entry in all) {
-                if (!entry.read) out.add(entry)
-            }
-            out
-        } else {
-            all
-        }
+    // Perf (v10.22.0): re-entry cache keyed by
+    // the inbox list identity; leaving and
+    // returning no longer re-filters/re-counts.
+    // Marking read swaps the list and it
+    // rebuilds once. Same rows, same number.
+    val inboxPair = remember(all, unreadOnly) {
+        inboxCached(all, unreadOnly)
     }
-    val unread = remember(all) {
-        // Perf (v6.65.0): count{} lambda pass; count
-        // directly. Same number.
-        var count = 0
-        for (entry in all) {
-            if (!entry.read) count++
-        }
-        count
-    }
+    val visible = inboxPair.first
+    val unread = inboxPair.second
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("通知中心", onBack)
@@ -1762,4 +1750,54 @@ exit = androidx.compose.animation.fadeOut(),
             )
         }
     }
+}
+
+// Perf (v10.22.0): re-entry cache for the
+// notification centre, keyed by the inbox
+// list identity plus the unread-only flag
+// (marking read swaps the list). Same rows,
+// same unread number. UI-thread only.
+private var inboxSource:
+    List<com.tuxunopen.android.data.InboxEntry>? = null
+private var inboxUnreadOnly = false
+private var inboxCache: Pair<
+    List<com.tuxunopen.android.data.InboxEntry>,
+    Int,
+    >? = null
+
+private fun inboxCached(
+    all: List<com.tuxunopen.android.data.InboxEntry>,
+    unreadOnly: Boolean,
+): Pair<
+    List<com.tuxunopen.android.data.InboxEntry>,
+    Int,
+    > {
+    val cached = inboxCache
+    if (cached != null && inboxSource === all &&
+        inboxUnreadOnly == unreadOnly
+    ) {
+        return cached
+    }
+    var unread = 0
+    val visible = if (unreadOnly) {
+        val out = ArrayList<
+            com.tuxunopen.android.data.InboxEntry>()
+        for (entry in all) {
+            if (!entry.read) {
+                out.add(entry)
+                unread++
+            }
+        }
+        out
+    } else {
+        for (entry in all) {
+            if (!entry.read) unread++
+        }
+        all
+    }
+    val built = visible to unread
+    inboxSource = all
+    inboxUnreadOnly = unreadOnly
+    inboxCache = built
+    return built
 }

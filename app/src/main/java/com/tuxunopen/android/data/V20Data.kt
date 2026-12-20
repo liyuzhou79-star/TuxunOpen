@@ -1135,7 +1135,41 @@ object FeatureChecklist {
      * filter the checklist page applies, so the UI keeps no
      * filtering logic of its own.
      */
+    // Perf (v10.22.0): the checklist is static
+    // in-package data, yet every keystroke
+    // re-scanned it and every share/export tap
+    // rebuilt the whole text. One cache per
+    // (query, group) and per version label
+    // serves repeats; same hits, same export
+    // text word for word. UI-thread callers.
+    private var searchCacheQuery: String? = null
+    private var searchCacheGroup: FeatureGroup? = null
+    private var searchCacheHits:
+        List<FeatureChecklistItem>? = null
+    private var shareCacheLabel: String? = null
+    private var shareCacheText: String? = null
+    private var markdownCacheLabel: String? = null
+    private var markdownCacheText: String? = null
+
     fun search(
+        query: String,
+        group: FeatureGroup?,
+    ): List<FeatureChecklistItem> {
+        val cachedHits = searchCacheHits
+        if (cachedHits != null &&
+            searchCacheQuery == query &&
+            searchCacheGroup == group
+        ) {
+            return cachedHits
+        }
+        val built = searchUncached(query, group)
+        searchCacheQuery = query
+        searchCacheGroup = group
+        searchCacheHits = built
+        return built
+    }
+
+    private fun searchUncached(
         query: String,
         group: FeatureGroup?,
     ): List<FeatureChecklistItem> {
@@ -1168,6 +1202,19 @@ object FeatureChecklist {
      * printing a stale hardcoded one.
      */
     fun toShareText(versionLabel: String = ""): String {
+        val cached = shareCacheText
+        if (cached != null &&
+            shareCacheLabel == versionLabel
+        ) {
+            return cached
+        }
+        val built = buildShareText(versionLabel)
+        shareCacheLabel = versionLabel
+        shareCacheText = built
+        return built
+    }
+
+    private fun buildShareText(versionLabel: String): String {
         val sb = StringBuilder()
         sb.appendLine(
             "TuxunOpen 全功能清单" +
@@ -1198,6 +1245,19 @@ object FeatureChecklist {
 
     /** Markdown export with the same content as [toShareText]. */
     fun toMarkdown(versionLabel: String = ""): String {
+        val cached = markdownCacheText
+        if (cached != null &&
+            markdownCacheLabel == versionLabel
+        ) {
+            return cached
+        }
+        val built = buildMarkdown(versionLabel)
+        markdownCacheLabel = versionLabel
+        markdownCacheText = built
+        return built
+    }
+
+    private fun buildMarkdown(versionLabel: String): String {
         val sb = StringBuilder()
         sb.appendLine(
             "# TuxunOpen 全功能清单" +

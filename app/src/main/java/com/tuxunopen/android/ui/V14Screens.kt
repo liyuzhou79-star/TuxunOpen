@@ -348,12 +348,11 @@ fun RatingsScreen(
     // StoreState.appsById; same lookups.
     val appById = state.appsById()
     val sorted = remember(state.ratingNotes) {
-        val list = ArrayList(state.ratingNotes)
-        list.sortWithDirect(
-            compareByDescending<PersonalAppNote> { it.rating }
-                .thenByDescending { it.updatedAtMillis },
-        )
-        list
+        // Perf (v10.22.0): re-entry cache keyed
+        // by the notes list identity; leaving
+        // and returning no longer re-sorts.
+        // Same order.
+        ratingsSortedCached(state.ratingNotes)
     }
     val shownRatings = remember(sorted, ratingsExpanded) {
         if (ratingsExpanded || sorted.size <= 15) {
@@ -368,17 +367,10 @@ fun RatingsScreen(
     // remembered pass now serves all three; wording
     // and the average are unchanged.
     val ratingSummary = remember(state.ratingNotes) {
-        var ratedCount = 0
-        var notedCount = 0
-        var ratingSum = 0
-        for (note in state.ratingNotes) {
-            if (note.hasRating) {
-                ratedCount++
-                ratingSum += note.rating
-            }
-            if (note.hasNote) notedCount++
-        }
-        Triple(ratedCount, notedCount, ratingSum)
+        // Perf (v10.22.0): same re-entry cache
+        // family as the sorted list above.
+        // Same three numbers.
+        ratingSummaryCached(state.ratingNotes)
     }
     val ratedCount = ratingSummary.first
     val noted = ratingSummary.second
@@ -1784,4 +1776,61 @@ fun DownloadRetryCard(state: StoreState) {
             }
         }
     }
+}
+
+// Perf (v10.22.0): re-entry caches for the
+// ratings page, keyed by the notes list
+// identity (any rating/note edit swaps the
+// list). UI-thread callers only (composition).
+private var ratingsSortedSource:
+    List<PersonalAppNote>? = null
+private var ratingsSortedCache:
+    List<PersonalAppNote>? = null
+private var ratingSummarySource:
+    List<PersonalAppNote>? = null
+private var ratingSummaryCache:
+    Triple<Int, Int, Int>? = null
+
+private fun ratingsSortedCached(
+    notes: List<PersonalAppNote>,
+): List<PersonalAppNote> {
+    val cached = ratingsSortedCache
+    if (cached != null &&
+        ratingsSortedSource === notes
+    ) {
+        return cached
+    }
+    val list = ArrayList(notes)
+    list.sortWithDirect(
+        compareByDescending<PersonalAppNote> { it.rating }
+            .thenByDescending { it.updatedAtMillis },
+    )
+    ratingsSortedSource = notes
+    ratingsSortedCache = list
+    return list
+}
+
+private fun ratingSummaryCached(
+    notes: List<PersonalAppNote>,
+): Triple<Int, Int, Int> {
+    val cached = ratingSummaryCache
+    if (cached != null &&
+        ratingSummarySource === notes
+    ) {
+        return cached
+    }
+    var ratedCount = 0
+    var notedCount = 0
+    var ratingSum = 0
+    for (note in notes) {
+        if (note.hasRating) {
+            ratedCount++
+            ratingSum += note.rating
+        }
+        if (note.hasNote) notedCount++
+    }
+    val built = Triple(ratedCount, notedCount, ratingSum)
+    ratingSummarySource = notes
+    ratingSummaryCache = built
+    return built
 }

@@ -127,6 +127,11 @@ object GitHubAuth {
     }
 
     fun clear(context: Context) {
+        // v10.22.0: sign-out (and the damage paths
+        // that call clear) also drops the cached
+        // key object; the next sign-in re-fetches.
+        cachedSecretKey = null
+        cachedUserCache = null
         context.cachedPrefs(PREFS).edit()
             .remove(KEY_TOKEN)
             .remove(KEY_LOGIN)
@@ -149,15 +154,45 @@ object GitHubAuth {
                 isSafeHttpsAuthority(it)
         }
 
+    // Perf (v10.22.0): the account row and the
+    // GitHub page re-read and re-validated the
+    // stored login/avatar on every entry. One
+    // cache keyed by the stored raw pair serves
+    // repeats; sign-in/out changes the raw and
+    // it re-reads. Same user, same avatar rule.
+    private class CachedUserCache(
+        val loginRaw: String?,
+        val avatarRaw: String?,
+        val user: User?,
+    )
+
+    @Volatile
+    private var cachedUserCache: CachedUserCache? = null
+
     fun cachedUser(context: Context): User? {
         val prefs = context.cachedPrefs(PREFS)
-        val login = prefs.getString(KEY_LOGIN, null)
+        val loginRaw = prefs.getString(KEY_LOGIN, null)
+        val avatarRaw = prefs.getString(KEY_AVATAR, null)
+        val cached = cachedUserCache
+        if (cached != null &&
+            cached.loginRaw == loginRaw &&
+            cached.avatarRaw == avatarRaw
+        ) {
+            return cached.user
+        }
+        val login = loginRaw
             ?.trimDirect()?.ifBlank { null }
-            ?: return null
-        return User(
-            login.takeDirect(100),
-            httpsOrNull(prefs.getString(KEY_AVATAR, null)),
-        )
+        val user = if (login == null) {
+            null
+        } else {
+            User(
+                login.takeDirect(100),
+                httpsOrNull(avatarRaw),
+            )
+        }
+        cachedUserCache =
+            CachedUserCache(loginRaw, avatarRaw, user)
+        return user
     }
 
     fun saveUser(context: Context, user: User) {
@@ -169,11 +204,27 @@ object GitHubAuth {
             .apply()
     }
 
+    // Perf (v10.22.0): every token read/write
+    // re-opened the AndroidKeyStore and fetched
+    // the entry again (applyAuthHeader runs per
+    // api.github.com request). The key object is
+    // cached once; the token itself is never
+    // cached. A decrypt failure or sign-out
+    // drops the cache, so a gone/invalidated key
+    // is re-fetched (or re-created) exactly as
+    // before.
+    @Volatile
+    private var cachedSecretKey: SecretKey? = null
+
     private fun secretKey(): SecretKey {
+        cachedSecretKey?.let { return it }
         val keyStore = KeyStore.getInstance("AndroidKeyStore")
         keyStore.load(null)
         (keyStore.getEntry(KEY_ALIAS, null)
-            as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
+            as? KeyStore.SecretKeyEntry)?.let {
+            cachedSecretKey = it.secretKey
+            return it.secretKey
+        }
         val generator = KeyGenerator.getInstance(
             KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore",
         )
@@ -189,7 +240,9 @@ object GitHubAuth {
                 )
                 .build(),
         )
-        return generator.generateKey()
+        val generated = generator.generateKey()
+        cachedSecretKey = generated
+        return generated
     }
 
     // ---- device flow ----
