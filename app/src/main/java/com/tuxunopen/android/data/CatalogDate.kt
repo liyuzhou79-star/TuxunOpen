@@ -86,8 +86,39 @@ fun catalogEpochDay(raw: String?): Long? {
  * every call, so a zone change mid-process is honored even
  * for cached dates.
  */
+// Perf (v10.36.0): freshness/age code calls this per
+// app per recomposition and it re-read the zone
+// offset twice every time. The local midnight is a
+// pure function of epoch day plus zone, so remember
+// it per day, validated by zone id: a zone change
+// clears the table and recomputes, DST correction
+// included. Same value.
+private val localMidnightCache =
+    ConcurrentHashMap<Long, Long>(4096)
+@Volatile
+private var localMidnightZone: String? = null
+
 fun parseCatalogDateMillis(raw: String?): Long? {
     val epochDay = catalogEpochDay(raw) ?: return null
+    val zoneId = TimeZone.getDefault().id
+    if (localMidnightZone != zoneId) {
+        synchronized(localMidnightCache) {
+            if (localMidnightZone != zoneId) {
+                localMidnightCache.clear()
+                localMidnightZone = zoneId
+            }
+        }
+    }
+    localMidnightCache[epochDay]?.let { return it }
+    val built = localMidnightOf(epochDay)
+    if (localMidnightCache.size > 4096) {
+        localMidnightCache.clear()
+    }
+    localMidnightCache[epochDay] = built
+    return built
+}
+
+private fun localMidnightOf(epochDay: Long): Long {
     val utcMidnight = epochDay * 86_400_000L
     // DST (v8.8.0): the offset at UTC midnight is not
     // always the offset at local midnight (the switch
@@ -139,35 +170,90 @@ private fun labelCalendar(): Calendar {
 private fun pad2(value: Int): String =
     if (value < 10) "0$value" else value.toString()
 
+// Perf (v10.36.0): day/month labels are built per
+// entry in stats loops; each one re-stamped a
+// Calendar and read three fields. The local epoch
+// day (zone offset at the instant, so DST is exact)
+// plus civil-from-days arithmetic gives the same
+// label, and the label is a pure function of that
+// day number, so it is remembered once computed.
+// Years outside 0..9999 keep the Calendar path.
+private val catalogDayLabelCache =
+    ConcurrentHashMap<Long, String>(2048)
+private val catalogMonthLabelCache =
+    ConcurrentHashMap<Long, String>(512)
+
+private fun localEpochDay(millis: Long): Long {
+    val offset = TimeZone.getDefault()
+        .getOffset(millis).toLong()
+    return Math.floorDiv(millis + offset, 86_400_000L)
+}
+
+/** Civil year/month/day of an epoch day (proleptic Gregorian). */
+private fun civilOf(epochDay: Long): Triple<Long, Int, Int> {
+    val z = epochDay + 719_468L
+    val era = Math.floorDiv(z, 146_097L)
+    val doe = z - era * 146_097L
+    val yoe = (doe - doe / 1_460L + doe / 36_525L -
+        doe / 146_096L) / 365L
+    val doy = doe - (365L * yoe + yoe / 4L - yoe / 100L)
+    val mp = (5L * doy + 2L) / 153L
+    val day = (doy - (153L * mp + 2L) / 5L + 1L).toInt()
+    val month = if (mp < 10L) {
+        (mp + 3L).toInt()
+    } else {
+        (mp - 9L).toInt()
+    }
+    val year = yoe + era * 400L + if (month <= 2) 1L else 0L
+    return Triple(year, month, day)
+}
+
 /** Local `yyyy-MM-dd` label for [millis] (a day-bucket key). */
 fun formatCatalogDay(millis: Long): String {
-    val cal = labelCalendar()
-    cal.timeInMillis = millis
-    val year = cal.get(Calendar.YEAR)
-    val month = cal.get(Calendar.MONTH) + 1
-    val day = cal.get(Calendar.DAY_OF_MONTH)
-    if (year !in 0..9999) {
+    val epochDay = localEpochDay(millis)
+    catalogDayLabelCache[epochDay]?.let { return it }
+    val (year, month, day) = civilOf(epochDay)
+    if (year !in 0L..9999L) {
+        val cal = labelCalendar()
+        cal.timeInMillis = millis
         return String.format(
-            Locale.US, "%04d-%02d-%02d", year, month, day,
+            Locale.US, "%04d-%02d-%02d",
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH) + 1,
+            cal.get(Calendar.DAY_OF_MONTH),
         )
     }
-    return year.toString().padStartDirect(4, '0') + "-" +
-        pad2(month) + "-" + pad2(day)
+    val label = year.toString().padStartDirect(4, '0') +
+        "-" + pad2(month) + "-" + pad2(day)
+    if (catalogDayLabelCache.size > 2048) {
+        catalogDayLabelCache.clear()
+    }
+    catalogDayLabelCache[epochDay] = label
+    return label
 }
 
 /** Local `yyyy-MM` label for [millis] (a month-bucket key). */
 fun formatCatalogMonth(millis: Long): String {
-    val cal = labelCalendar()
-    cal.timeInMillis = millis
-    val year = cal.get(Calendar.YEAR)
-    val month = cal.get(Calendar.MONTH) + 1
-    if (year !in 0..9999) {
+    val epochDay = localEpochDay(millis)
+    val (year, month, _) = civilOf(epochDay)
+    if (year !in 0L..9999L) {
+        val cal = labelCalendar()
+        cal.timeInMillis = millis
         return String.format(
-            Locale.US, "%04d-%02d", year, month,
+            Locale.US, "%04d-%02d",
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH) + 1,
         )
     }
-    return year.toString().padStartDirect(4, '0') + "-" +
-        pad2(month)
+    val key = year * 100L + month
+    catalogMonthLabelCache[key]?.let { return it }
+    val label = year.toString().padStartDirect(4, '0') +
+        "-" + pad2(month)
+    if (catalogMonthLabelCache.size > 512) {
+        catalogMonthLabelCache.clear()
+    }
+    catalogMonthLabelCache[key] = label
+    return label
 }
 
 /**

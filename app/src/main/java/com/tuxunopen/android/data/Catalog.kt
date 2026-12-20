@@ -4302,10 +4302,29 @@ val offlineRetentionDayPresets: List<Int> = listOfDirect(0, 3, 7, 14, 30)
 fun formatRetentionDays(days: Int): String =
     if (days <= 0) "一直保留" else "保留 $days 天"
 
+// Perf (v10.36.0): date heads render per row and
+// per recomposition; the same catalog timestamps
+// repeat all session. Remember each head once
+// computed, bounded with a clear past 4096, and
+// overlong junk never becomes a key. Same text.
+private val formatDateCache =
+    java.util.concurrent.ConcurrentHashMap<String, String>(4096)
+
 /** "2026-12-18T17:56:45Z" -> "2026-12-18" for display; raw text if odd. */
 fun formatDate(iso: String?): String {
     if (iso.isNullOrBlankDirect()) return "未知"
-    return iso.substringBeforeDirect('T').ifBlankDirect { iso }
+    if (iso.length > 64) {
+        return iso.substringBeforeDirect('T')
+            .ifBlankDirect { iso }
+    }
+    formatDateCache[iso]?.letDirect { return it }
+    val label = iso.substringBeforeDirect('T')
+        .ifBlankDirect { iso }
+    if (formatDateCache.size > 4096) {
+        formatDateCache.clear()
+    }
+    formatDateCache[iso] = label
+    return label
 }
 
 /** Plain age: 今天 / 3 天前 / 2 个月前 / 1 年前. */
@@ -4349,26 +4368,72 @@ private val MONTH_DAY_FORMAT =
         SimpleDateFormat("MM-dd", Locale.US)
     }
 
+// Perf (v10.36.0): these labels only carry minute
+// precision but were re-formatted (Date allocation
+// plus SimpleDateFormat) per row per recomposition.
+// Remember by minute bucket and pattern kind; a
+// time-zone change clears the table so labels
+// always match the current zone. Same text.
+private val minuteLabelCache =
+    java.util.concurrent.ConcurrentHashMap<Long, String>(2048)
+@Volatile
+private var minuteLabelZone: String? = null
+
+private fun minuteLabel(
+    millis: Long,
+    kind: Long,
+    format: ThreadLocal<SimpleDateFormat>,
+): String {
+    val zone = java.util.TimeZone.getDefault().id
+    if (minuteLabelZone != zone) {
+        synchronized(minuteLabelCache) {
+            if (minuteLabelZone != zone) {
+                minuteLabelCache.clear()
+                minuteLabelZone = zone
+            }
+        }
+    }
+    val key = (millis / 60_000L) * 4L + kind
+    minuteLabelCache[key]?.letDirect { return it }
+    val label = format.get().format(Date(millis))
+    if (minuteLabelCache.size > 2048) {
+        minuteLabelCache.clear()
+    }
+    minuteLabelCache[key] = label
+    return label
+}
+
 fun formatDateTime(millis: Long): String {
     if (millis <= 0) return "未知"
-    return DATE_TIME_FORMAT.get().format(Date(millis))
+    return minuteLabel(millis, 0L, DATE_TIME_FORMAT)
 }
 
 /** "12月19日 20:35" for report rows. */
 fun formatMonthDayTime(millis: Long): String =
-    MONTH_DAY_TIME_FORMAT.get().format(Date(millis))
+    minuteLabel(millis, 1L, MONTH_DAY_TIME_FORMAT)
 
 /** "12-19" for chart bar labels. */
 fun formatMonthDay(millis: Long): String =
-    MONTH_DAY_FORMAT.get().format(Date(millis))
+    minuteLabel(millis, 2L, MONTH_DAY_FORMAT)
+
+// Perf (v10.36.0): star labels render per row and
+// per recomposition, same counts repeat across the
+// catalog. Remember each label once computed,
+// bounded with a clear past 4096. Same text.
+private val formatStarsCache =
+    java.util.concurrent.ConcurrentHashMap<Long, String>(4096)
 
 /** 12345 -> "1.2万", 999 -> "999". */
-fun formatStars(stars: Long): String =
-    if (stars >= 10_000) {
-        "${formatFixed(stars / 10_000.0, 1)}万"
-    } else {
-        stars.toString()
+fun formatStars(stars: Long): String {
+    if (stars < 10_000) return stars.toString()
+    formatStarsCache[stars]?.letDirect { return it }
+    val label = "${formatFixed(stars / 10_000.0, 1)}万"
+    if (formatStarsCache.size > 4096) {
+        formatStarsCache.clear()
     }
+    formatStarsCache[stars] = label
+    return label
+}
 
 /** Favorite app ids, persisted. */
 object FavoritesStore {
@@ -5364,8 +5429,27 @@ private fun comparePerms(
     return out
 }
 
+// Perf (v10.36.0): only a handful of SPDX ids exist
+// across the whole catalog but the prefix chain ran
+// per row per recomposition. Remember each full
+// name once computed, bounded, overlong junk never
+// becomes a key. Same text.
+private val licenseFullNameCache =
+    java.util.concurrent.ConcurrentHashMap<String, String>(256)
+
+fun licenseFullName(spdx: String): String {
+    if (spdx.length > 64) return licenseFullNameRaw(spdx)
+    licenseFullNameCache[spdx]?.letDirect { return it }
+    val label = licenseFullNameRaw(spdx)
+    if (licenseFullNameCache.size > 256) {
+        licenseFullNameCache.clear()
+    }
+    licenseFullNameCache[spdx] = label
+    return label
+}
+
 /** Full license name for display; SPDX id stays the machine key. */
-fun licenseFullName(spdx: String): String = when {
+private fun licenseFullNameRaw(spdx: String): String = when {
     spdx.startsWithDirect("AGPL-3") -> "GNU Affero General Public License v3.0"
     spdx.startsWithDirect("GPL-3") -> "GNU General Public License v3.0"
     spdx.startsWithDirect("GPL-2") -> "GNU General Public License v2.0"

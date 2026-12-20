@@ -367,8 +367,25 @@ return root.toString(2)
 /** "2026-12" key for the calendar month containing [millis]. */
 fun monthKeyOf(millis: Long): String = formatCatalogMonth(millis)
 
-/** "2026-12" -> "2026 年 12 月"; odd keys pass through. */
+// Perf (v10.36.0): month names repeat across report
+// rows and recompositions; remember each once
+// computed, bounded, overlong junk never a key.
+private val monthLabelCache =
+    java.util.concurrent.ConcurrentHashMap<String, String>(128)
+
 fun monthLabel(monthKey: String): String {
+    if (monthKey.length > 16) return monthLabelRaw(monthKey)
+    monthLabelCache[monthKey]?.let { return it }
+    val label = monthLabelRaw(monthKey)
+    if (monthLabelCache.size > 128) {
+        monthLabelCache.clear()
+    }
+    monthLabelCache[monthKey] = label
+    return label
+}
+
+/** "2026-12" -> "2026 年 12 月"; odd keys pass through. */
+private fun monthLabelRaw(monthKey: String): String {
     val parts = monthKey.splitDirect("-")
     val year = parts.getOrNullDirect(0)?.toIntOrNullDirect()
     val month = parts.getOrNullDirect(1)?.toIntOrNullDirect()

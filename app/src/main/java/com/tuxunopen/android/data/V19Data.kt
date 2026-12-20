@@ -819,8 +819,24 @@ if (parts.isEmptyDirect()) {
 }
 }
 
+// Perf (v10.36.0): perf labels render per sample row
+// and per recomposition; remember each once
+// computed, bounded with a clear past 2048.
+private val formatPerfMillisCache =
+    java.util.concurrent.ConcurrentHashMap<Long, String>(2048)
+
+fun formatPerfMillis(millis: Long): String {
+    formatPerfMillisCache[millis]?.let { return it }
+    val label = formatPerfMillisRaw(millis)
+    if (formatPerfMillisCache.size > 2048) {
+        formatPerfMillisCache.clear()
+    }
+    formatPerfMillisCache[millis] = label
+    return label
+}
+
 /** 128 -> "128 ms", 1520 -> "1.5 秒", 65000 -> "65 秒". */
-fun formatPerfMillis(millis: Long): String = when {
+private fun formatPerfMillisRaw(millis: Long): String = when {
 millis < 0 -> "未知"
 millis < 1_000 -> "$millis ms"
 millis < 10_000 -> formatFixed(millis / 1000.0, 1) + " 秒"
