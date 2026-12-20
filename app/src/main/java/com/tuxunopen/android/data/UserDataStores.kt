@@ -3961,7 +3961,7 @@ internal fun favoriteGroupEntry(
 ): FavoriteGroup =
     favoriteGroupDirect(id = id, name = name, appIds = appIds, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, sortOrder = sortOrder)
 
-internal fun favoriteGroupImportResultEntry(
+internal inline fun favoriteGroupImportResultEntry(
     groupsAdded: Int,
     groupsMerged: Int,
     membersAdded: Int,

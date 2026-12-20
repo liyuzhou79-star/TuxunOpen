@@ -2265,7 +2265,7 @@ internal fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun catalogFreshnessBucketsEntry(
+internal inline fun catalogFreshnessBucketsEntry(
     fresh30: Int,
     days31To90: Int,
     days91To365: Int,

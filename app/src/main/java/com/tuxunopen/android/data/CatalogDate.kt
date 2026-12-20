@@ -368,11 +368,11 @@ formatCatalogMonth(millis = millis)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun catalogEpochDayEntry(raw: String?): Long? =
+internal inline fun catalogEpochDayEntry(raw: String?): Long? =
     catalogEpochDayDirect(raw = raw)
 
-internal fun formatCatalogDayEntry(millis: Long): String =
+internal inline fun formatCatalogDayEntry(millis: Long): String =
     formatCatalogDayDirect(millis = millis)
 
-internal fun sharedCalendarEntry(): Calendar =
+internal inline fun sharedCalendarEntry(): Calendar =
     sharedCalendarDirect()

@@ -1939,7 +1939,7 @@ internal fun AutoUpdatePolicy.evaluateNowAutoUpdatePolicyEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun autoUpdateWindowPresetEntry(
+internal inline fun autoUpdateWindowPresetEntry(
     id: String,
     label: String,
     startHour: Int,
@@ -1962,7 +1962,7 @@ internal fun distributionSliceEntry(
 private fun percentileOfEntry(sorted: List<Long>, percent: Int): Long =
     percentileOfDirect(sorted = sorted, percent = percent)
 
-internal fun sizeBucketDefinitionEntry(
+internal inline fun sizeBucketDefinitionEntry(
     key: String,
     label: String,
     minBytes: Long,

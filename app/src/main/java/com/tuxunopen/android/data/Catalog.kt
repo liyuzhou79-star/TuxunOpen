@@ -11445,32 +11445,32 @@ formatPad2(value = value)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun java.io.File.absolutePathEntry(): String =
+internal inline fun java.io.File.absolutePathEntry(): String =
     this.absolutePathDirect()
 
-internal fun <T> MutableCollection<T>.addAllEntry(
+internal inline fun <T> MutableCollection<T>.addAllEntry(
     elements: Collection<T>,
 ): Boolean =
     this.addAllDirect(elements = elements)
 
-internal fun <T> MutableCollection<T>.addEntry(
+internal inline fun <T> MutableCollection<T>.addEntry(
     element: T,
 ): Boolean =
     this.addDirect(element = element)
 
-internal fun <T> MutableList<T>.addEntry(
+internal inline fun <T> MutableList<T>.addEntry(
     index: Int,
     element: T,
 ) =
     this.addDirect(index = index, element = element)
 
-internal fun java.util.Calendar.addEntry(
+internal inline fun java.util.Calendar.addEntry(
     field: Int,
     amount: Int,
 ) =
     this.addDirect(field = field, amount = amount)
 
-internal fun android.content.Intent.addFlagsEntry(
+internal inline fun android.content.Intent.addFlagsEntry(
     flags: Int,
 ): android.content.Intent =
     this.addFlagsDirect(flags = flags)
@@ -11487,30 +11487,30 @@ internal fun StringBuilder.appendEntry(
 ): StringBuilder =
     this.appendDirect(value = value, start = start, end = end)
 
-internal fun <T> arrayListEntry(): ArrayList<T> =
+internal inline fun <T> arrayListEntry(): ArrayList<T> =
     arrayListDirect()
 
-internal fun <T> arrayListEntry(
+internal inline fun <T> arrayListEntry(
     capacity: Int,
 ): ArrayList<T> =
     arrayListDirect(capacity = capacity)
 
-internal fun <T> arrayListEntry(
+internal inline fun <T> arrayListEntry(
     elements: Collection<T>,
 ): ArrayList<T> =
     arrayListDirect(elements = elements)
 
-internal fun java.io.InputStream.bufferedEntry(
+internal inline fun java.io.InputStream.bufferedEntry(
     bufferSize: Int,
 ): java.io.BufferedInputStream =
     this.bufferedDirect(bufferSize = bufferSize)
 
-internal fun java.io.OutputStream.bufferedEntry(
+internal inline fun java.io.OutputStream.bufferedEntry(
     bufferSize: Int,
 ): java.io.BufferedOutputStream =
     this.bufferedDirect(bufferSize = bufferSize)
 
-internal fun byteArrayEntry(size: Int): ByteArray =
+internal inline fun byteArrayEntry(size: Int): ByteArray =
     byteArrayDirect(size = size)
 
 internal fun byteArrayEntry(
@@ -11519,10 +11519,10 @@ internal fun byteArrayEntry(
 ): ByteArray =
     byteArrayDirect(size = size, init = init)
 
-internal fun kotlinx.coroutines.Job.cancelEntry() =
+internal inline fun kotlinx.coroutines.Job.cancelEntry() =
     this.cancelDirect()
 
-internal fun java.io.File.canonicalPathEntry(): String =
+internal inline fun java.io.File.canonicalPathEntry(): String =
     this.canonicalPathDirect()
 
 internal fun catalogActivityScoreEntry(
@@ -11552,7 +11552,7 @@ internal fun catalogChangelogEntry(
 ): CatalogChangelog =
     catalogChangelogDirect(addedIds = addedIds, removedIds = removedIds, updatedIds = updatedIds, generatedAt = generatedAt, previousGeneratedAt = previousGeneratedAt)
 
-internal fun catalogCountSnapshotEntry(
+internal inline fun catalogCountSnapshotEntry(
     dateMillis: Long,
     count: Int,
 ): CatalogCountSnapshot =
@@ -11594,34 +11594,34 @@ internal fun catalogStateEntry(
 ): CatalogState =
     catalogStateDirect(catalog = catalog, origin = origin, fetchedAtMillis = fetchedAtMillis, refreshError = refreshError, source = source, sourceFellBack = sourceFellBack)
 
-internal fun <T> MutableCollection<T>.clearEntry() =
+internal inline fun <T> MutableCollection<T>.clearEntry() =
     this.clearDirect()
 
-internal fun <K, V> MutableMap<K, V>.clearEntry() =
+internal inline fun <K, V> MutableMap<K, V>.clearEntry() =
     this.clearDirect()
 
-internal fun SharedPreferences.Editor.clearEntry(
+internal inline fun SharedPreferences.Editor.clearEntry(
 ): SharedPreferences.Editor =
     this.clearDirect()
 
-internal fun <T> MutableList<T>.clearRangeEntry(
+internal inline fun <T> MutableList<T>.clearRangeEntry(
     fromIndex: Int,
     toIndex: Int,
 ) =
     this.clearRangeDirect(fromIndex = fromIndex, toIndex = toIndex)
 
-internal fun String.collapseWhitespaceEntry(): String =
+internal inline fun String.collapseWhitespaceEntry(): String =
     this.collapseWhitespaceDirect()
 
-internal fun compareAppsEntry(left: CatalogApp, right: CatalogApp): AppComparison =
+internal inline fun compareAppsEntry(left: CatalogApp, right: CatalogApp): AppComparison =
     compareAppsDirect(left = left, right = right)
 
-internal fun <T : Comparable<T>> T.compareToEntry(
+internal inline fun <T : Comparable<T>> T.compareToEntry(
     other: T,
 ): Int =
     this.compareToDirect(other = other)
 
-internal fun compareVersionsEntry(a: String, b: String): Int =
+internal inline fun compareVersionsEntry(a: String, b: String): Int =
     compareVersionsDirect(a = a, b = b)
 
 internal fun String.containsEntry(
@@ -11642,31 +11642,31 @@ internal fun createChooserEntry(
 ): android.content.Intent =
     createChooserDirect(target = target, title = title)
 
-internal fun currentThreadEntry(): Thread =
+internal inline fun currentThreadEntry(): Thread =
     currentThreadDirect()
 
-internal fun dateEntry(): java.util.Date =
+internal inline fun dateEntry(): java.util.Date =
     dateDirect()
 
-internal fun dateEntry(millis: Long): java.util.Date =
+internal inline fun dateEntry(millis: Long): java.util.Date =
     dateDirect(millis = millis)
 
 internal suspend fun delayEntry(timeMillis: Long) =
     delayDirect(timeMillis = timeMillis)
 
-internal fun File.deleteEntry(): Boolean =
+internal inline fun File.deleteEntry(): Boolean =
     this.deleteDirect()
 
-internal fun java.security.MessageDigest.digestEntry(
+internal inline fun java.security.MessageDigest.digestEntry(
     input: ByteArray,
 ): ByteArray =
     this.digestDirect(input = input)
 
-internal fun java.security.MessageDigest.digestEntry(
+internal inline fun java.security.MessageDigest.digestEntry(
 ): ByteArray =
     this.digestDirect()
 
-internal fun java.net.HttpURLConnection.disconnectEntry() =
+internal inline fun java.net.HttpURLConnection.disconnectEntry() =
     this.disconnectDirect()
 
 internal fun downloadDownloadingEntry(
@@ -11679,37 +11679,37 @@ internal fun downloadDownloadingEntry(
 ): DownloadState.Downloading =
     downloadDownloadingDirect(percent = percent, doneBytes = doneBytes, totalBytes = totalBytes, bytesPerSecond = bytesPerSecond, attempt = attempt, note = note)
 
-internal fun downloadFailedEntry(
+internal inline fun downloadFailedEntry(
     reason: String,
 ): DownloadState.Failed =
     downloadFailedDirect(reason = reason)
 
-internal fun Int.dpEntry(): Dp =
+internal inline fun Int.dpEntry(): Dp =
     this.dpDirect()
 
-internal fun Float.dpEntry(): Dp =
+internal inline fun Float.dpEntry(): Dp =
     this.dpDirect()
 
-internal fun Double.dpEntry(): Dp =
+internal inline fun Double.dpEntry(): Dp =
     this.dpDirect()
 
-internal fun <T> List<T>.dropEntry(n: Int): List<T> =
+internal inline fun <T> List<T>.dropEntry(n: Int): List<T> =
     this.dropDirect(n = n)
 
-internal fun SharedPreferences.editEntry(
+internal inline fun SharedPreferences.editEntry(
 ): SharedPreferences.Editor =
     this.editDirect()
 
 fun elapsedRealtimeEntry(): Long =
     elapsedRealtimeDirect()
 
-internal fun <T> emptyListEntry(): List<T> =
+internal inline fun <T> emptyListEntry(): List<T> =
     emptyListDirect()
 
-internal fun <K, V> emptyMapEntry(): Map<K, V> =
+internal inline fun <K, V> emptyMapEntry(): Map<K, V> =
     emptyMapDirect()
 
-internal fun <T> emptySetEntry(): Set<T> =
+internal inline fun <T> emptySetEntry(): Set<T> =
     emptySetDirect()
 
 internal fun String.endsWithEntry(
@@ -11718,7 +11718,7 @@ internal fun String.endsWithEntry(
 ): Boolean =
     this.endsWithDirect(suffix = suffix, ignoreCase = ignoreCase)
 
-internal fun <K, V> Map<K, V>.entriesEntry(): Set<Map.Entry<K, V>> =
+internal inline fun <K, V> Map<K, V>.entriesEntry(): Set<Map.Entry<K, V>> =
     this.entriesDirect()
 
 internal fun String.equalsIgnoreCaseEntry(
@@ -11727,13 +11727,13 @@ internal fun String.equalsIgnoreCaseEntry(
 ): Boolean =
     this.equalsIgnoreCaseDirect(other = other, ignoreCase = ignoreCase)
 
-internal fun fileEntry(
+internal inline fun fileEntry(
     parent: File?,
     child: String,
 ): File =
     fileDirect(parent = parent, child = child)
 
-internal fun fileEntry(
+internal inline fun fileEntry(
     path: String,
 ): File =
     fileDirect(path = path)
@@ -11741,30 +11741,30 @@ internal fun fileEntry(
 private fun foldAsciiEntry(ch: Char): Char =
     foldAsciiDirect(ch = ch)
 
-internal fun formatAgeEntry(iso: String?): String =
+internal inline fun formatAgeEntry(iso: String?): String =
     formatAgeDirect(iso = iso)
 
-internal fun formatFixedEntry(value: Double, decimals: Int): String =
+internal inline fun formatFixedEntry(value: Double, decimals: Int): String =
     formatFixedDirect(value = value, decimals = decimals)
 
-internal fun SharedPreferences.getBooleanEntry(
+internal inline fun SharedPreferences.getBooleanEntry(
     key: String?,
     defValue: Boolean,
 ): Boolean =
     this.getBooleanDirect(key = key, defValue = defValue)
 
-internal fun java.net.URLConnection.getHeaderFieldEntry(
+internal inline fun java.net.URLConnection.getHeaderFieldEntry(
     name: String,
 ): String? =
     this.getHeaderFieldDirect(name = name)
 
-internal fun SharedPreferences.getIntEntry(
+internal inline fun SharedPreferences.getIntEntry(
     key: String?,
     defValue: Int,
 ): Int =
     this.getIntDirect(key = key, defValue = defValue)
 
-internal fun android.content.Intent.getIntExtraEntry(
+internal inline fun android.content.Intent.getIntExtraEntry(
     name: String,
     defaultValue: Int,
 ): Int =
@@ -11775,76 +11775,76 @@ fun <T> Result<T>.getOrDefaultEntry(
 ): T =
     this.getOrDefaultDirect(defaultValue = defaultValue)
 
-internal fun <T> List<T>.getOrNullEntry(index: Int): T? =
+internal inline fun <T> List<T>.getOrNullEntry(index: Int): T? =
     this.getOrNullDirect(index = index)
 
-internal fun SharedPreferences.getStringEntry(
+internal inline fun SharedPreferences.getStringEntry(
     key: String?,
     defValue: String?,
 ): String? =
     this.getStringDirect(key = key, defValue = defValue)
 
-internal fun android.content.Intent.getStringExtraEntry(
+internal inline fun android.content.Intent.getStringExtraEntry(
     name: String,
 ): String? =
     this.getStringExtraDirect(name = name)
 
-internal fun SharedPreferences.getStringSetEntry(
+internal inline fun SharedPreferences.getStringSetEntry(
     key: String?,
     defValues: Set<String>?,
 ): MutableSet<String>? =
     this.getStringSetDirect(key = key, defValues = defValues)
 
-internal fun android.content.Context.getSystemServiceEntry(
+internal inline fun android.content.Context.getSystemServiceEntry(
     name: String,
 ): Any? =
     this.getSystemServiceDirect(name = name)
 
-internal fun <K, V> Map<K, V>.getValueEntry(key: K): V =
+internal inline fun <K, V> Map<K, V>.getValueEntry(key: K): V =
     this.getValueDirect(key = key)
 
-internal fun JSONObject.hasEntry(
+internal inline fun JSONObject.hasEntry(
     name: String,
 ): Boolean =
     this.hasDirect(name = name)
 
-internal fun <T> Iterator<T>.hasNextEntry(): Boolean =
+internal inline fun <T> Iterator<T>.hasNextEntry(): Boolean =
     this.hasNextDirect()
 
 private fun hasNonAsciiEntry(text: CharSequence): Boolean =
     hasNonAsciiDirect(text = text)
 
-internal fun android.net.NetworkCapabilities.hasTransportEntry(
+internal inline fun android.net.NetworkCapabilities.hasTransportEntry(
     transportType: Int,
 ): Boolean =
     this.hasTransportDirect(transportType = transportType)
 
-internal fun hasUpdateEntry(app: CatalogApp, installed: InstalledInfo): Boolean =
+internal inline fun hasUpdateEntry(app: CatalogApp, installed: InstalledInfo): Boolean =
     hasUpdateDirect(app = app, installed = installed)
 
-internal fun illegalArgumentEntry(
+internal inline fun illegalArgumentEntry(
     message: String,
 ): IllegalArgumentException =
     illegalArgumentDirect(message = message)
 
-internal fun illegalArgumentEntry(
+internal inline fun illegalArgumentEntry(
     message: String,
     cause: Throwable?,
 ): IllegalArgumentException =
     illegalArgumentDirect(message = message, cause = cause)
 
-internal fun illegalStateEntry(
+internal inline fun illegalStateEntry(
     message: String,
 ): IllegalStateException =
     illegalStateDirect(message = message)
 
-internal fun illegalStateEntry(
+internal inline fun illegalStateEntry(
     message: String,
     cause: Throwable?,
 ): IllegalStateException =
     illegalStateDirect(message = message, cause = cause)
 
-internal fun <T> List<T>.indexOfEntry(element: T): Int =
+internal inline fun <T> List<T>.indexOfEntry(element: T): Int =
     this.indexOfDirect(element = element)
 
 internal fun String.indexOfEntry(
@@ -11859,34 +11859,34 @@ internal fun String.indexOfEntry(
 ): Int =
     this.indexOfDirect(other = other, startIndex = startIndex)
 
-internal fun CharSequence.indicesEntry(): IntRange =
+internal inline fun CharSequence.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun ByteArray.indicesEntry(): IntRange =
+internal inline fun ByteArray.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun IntArray.indicesEntry(): IntRange =
+internal inline fun IntArray.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun LongArray.indicesEntry(): IntRange =
+internal inline fun LongArray.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun CharArray.indicesEntry(): IntRange =
+internal inline fun CharArray.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun FloatArray.indicesEntry(): IntRange =
+internal inline fun FloatArray.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun DoubleArray.indicesEntry(): IntRange =
+internal inline fun DoubleArray.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun BooleanArray.indicesEntry(): IntRange =
+internal inline fun BooleanArray.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun ShortArray.indicesEntry(): IntRange =
+internal inline fun ShortArray.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun java.net.URLConnection.inputStreamEntry(
+internal inline fun java.net.URLConnection.inputStreamEntry(
 ): java.io.InputStream =
     this.inputStreamDirect()
 
@@ -11899,7 +11899,7 @@ internal fun installedInfoEntry(
 ): InstalledInfo =
     installedInfoDirect(versionName = versionName, versionCode = versionCode, certSha256 = certSha256, apkBytes = apkBytes, permissions = permissions)
 
-internal fun intArrayEntry(size: Int): IntArray =
+internal inline fun intArrayEntry(size: Int): IntArray =
     intArrayDirect(size = size)
 
 internal fun intArrayEntry(
@@ -11908,94 +11908,94 @@ internal fun intArrayEntry(
 ): IntArray =
     intArrayDirect(size = size, init = init)
 
-internal fun intentEntry(
+internal inline fun intentEntry(
     action: String,
 ): android.content.Intent =
     intentDirect(action = action)
 
-internal fun intentEntry(
+internal inline fun intentEntry(
     action: String,
     uri: android.net.Uri,
 ): android.content.Intent =
     intentDirect(action = action, uri = uri)
 
-internal fun intentEntry(
+internal inline fun intentEntry(
     context: android.content.Context,
     cls: Class<*>,
 ): android.content.Intent =
     intentDirect(context = context, cls = cls)
 
-internal fun ioBufferEntry(): ByteArray =
+internal inline fun ioBufferEntry(): ByteArray =
     ioBufferDirect()
 
-internal fun ioExceptionEntry(): java.io.IOException =
+internal inline fun ioExceptionEntry(): java.io.IOException =
     ioExceptionDirect()
 
-internal fun ioExceptionEntry(
+internal inline fun ioExceptionEntry(
     message: String,
 ): java.io.IOException =
     ioExceptionDirect(message = message)
 
-internal fun ioExceptionEntry(
+internal inline fun ioExceptionEntry(
     message: String,
     cause: Throwable,
 ): java.io.IOException =
     ioExceptionDirect(message = message, cause = cause)
 
-internal fun CharSequence.isBlankEntry(): Boolean =
+internal inline fun CharSequence.isBlankEntry(): Boolean =
     this.isBlankDirect()
 
-internal fun Char.isDigitEntry(): Boolean =
+internal inline fun Char.isDigitEntry(): Boolean =
     this.isDigitDirect()
 
-internal fun java.io.File.isDirectoryEntry(): Boolean =
+internal inline fun java.io.File.isDirectoryEntry(): Boolean =
     this.isDirectoryDirect()
 
-internal fun CharSequence.isEmptyEntry(): Boolean =
+internal inline fun CharSequence.isEmptyEntry(): Boolean =
     this.isEmptyDirect()
 
-internal fun LongArray.isEmptyEntry(): Boolean =
+internal inline fun LongArray.isEmptyEntry(): Boolean =
     this.isEmptyDirect()
 
-internal fun IntArray.isEmptyEntry(): Boolean =
+internal inline fun IntArray.isEmptyEntry(): Boolean =
     this.isEmptyDirect()
 
-internal fun ByteArray.isEmptyEntry(): Boolean =
+internal inline fun ByteArray.isEmptyEntry(): Boolean =
     this.isEmptyDirect()
 
-internal fun java.io.File.isFileEntry(): Boolean =
+internal inline fun java.io.File.isFileEntry(): Boolean =
     this.isFileDirect()
 
-internal fun Char.isHighSurrogateEntry(): Boolean =
+internal inline fun Char.isHighSurrogateEntry(): Boolean =
     this.isHighSurrogateDirect()
 
-internal fun Char.isISOControlEntry(): Boolean =
+internal inline fun Char.isISOControlEntry(): Boolean =
     this.isISOControlDirect()
 
-internal fun Char.isLetterOrDigitEntry(): Boolean =
+internal inline fun Char.isLetterOrDigitEntry(): Boolean =
     this.isLetterOrDigitDirect()
 
-internal fun CharSequence.isNotBlankEntry(): Boolean =
+internal inline fun CharSequence.isNotBlankEntry(): Boolean =
     this.isNotBlankDirect()
 
-internal fun CharSequence.isNotEmptyEntry(): Boolean =
+internal inline fun CharSequence.isNotEmptyEntry(): Boolean =
     this.isNotEmptyDirect()
 
-internal fun LongArray.isNotEmptyEntry(): Boolean =
+internal inline fun LongArray.isNotEmptyEntry(): Boolean =
     this.isNotEmptyDirect()
 
-internal fun IntArray.isNotEmptyEntry(): Boolean =
+internal inline fun IntArray.isNotEmptyEntry(): Boolean =
     this.isNotEmptyDirect()
 
-internal fun ByteArray.isNotEmptyEntry(): Boolean =
+internal inline fun ByteArray.isNotEmptyEntry(): Boolean =
     this.isNotEmptyDirect()
 
-internal fun JSONObject.isNullEntry(
+internal inline fun JSONObject.isNullEntry(
     name: String,
 ): Boolean =
     this.isNullDirect(name = name)
 
-internal fun JSONArray.isNullEntry(
+internal inline fun JSONArray.isNullEntry(
     index: Int,
 ): Boolean =
     this.isNullDirect(index = index)
@@ -12016,140 +12016,140 @@ internal fun CharSequence?.isNullOrEmptyEntry(): Boolean {
     return this.isNullOrEmptyDirect()
 }
 
-internal fun isValidIdEntry(id: String): Boolean =
+internal inline fun isValidIdEntry(id: String): Boolean =
     isValidIdDirect(id = id)
 
-internal fun Char.isWhitespaceEntry(): Boolean =
+internal inline fun Char.isWhitespaceEntry(): Boolean =
     this.isWhitespaceDirect()
 
-internal fun jsonArrayEntry(): JSONArray =
+internal inline fun jsonArrayEntry(): JSONArray =
     jsonArrayDirect()
 
-internal fun jsonArrayEntry(
+internal inline fun jsonArrayEntry(
     text: String,
 ): JSONArray =
     jsonArrayDirect(text = text)
 
-internal fun jsonArrayEntry(
+internal inline fun jsonArrayEntry(
     values: Collection<*>,
 ): JSONArray =
     jsonArrayDirect(values = values)
 
-internal fun jsonObjectEntry(): JSONObject =
+internal inline fun jsonObjectEntry(): JSONObject =
     jsonObjectDirect()
 
-internal fun jsonObjectEntry(
+internal inline fun jsonObjectEntry(
     text: String,
 ): JSONObject =
     jsonObjectDirect(text = text)
 
-internal fun org.json.JSONObject.keysEntry(
+internal inline fun org.json.JSONObject.keysEntry(
 ): Iterator<String> =
     this.keysDirect()
 
-internal fun <K, V> Map<K, V>.keysEntry(): Set<K> =
+internal inline fun <K, V> Map<K, V>.keysEntry(): Set<K> =
     this.keysDirect()
 
-internal fun <T> List<T>.lastEntry(): T =
+internal inline fun <T> List<T>.lastEntry(): T =
     this.lastDirect()
 
-internal fun CharSequence.lastIndexEntry(): Int =
+internal inline fun CharSequence.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
-internal fun ByteArray.lastIndexEntry(): Int =
+internal inline fun ByteArray.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
-internal fun IntArray.lastIndexEntry(): Int =
+internal inline fun IntArray.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
-internal fun LongArray.lastIndexEntry(): Int =
+internal inline fun LongArray.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
-internal fun CharArray.lastIndexEntry(): Int =
+internal inline fun CharArray.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
-internal fun FloatArray.lastIndexEntry(): Int =
+internal inline fun FloatArray.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
-internal fun DoubleArray.lastIndexEntry(): Int =
+internal inline fun DoubleArray.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
-internal fun BooleanArray.lastIndexEntry(): Int =
+internal inline fun BooleanArray.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
-internal fun ShortArray.lastIndexEntry(): Int =
+internal inline fun ShortArray.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
-internal fun String.lastIndexOfEntry(ch: Char): Int =
+internal inline fun String.lastIndexOfEntry(ch: Char): Int =
     this.lastIndexOfDirect(ch = ch)
 
-internal fun java.io.File.lastModifiedEntry(): Long =
+internal inline fun java.io.File.lastModifiedEntry(): Long =
     this.lastModifiedDirect()
 
-internal fun JSONObject.lengthEntry(): Int =
+internal inline fun JSONObject.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun JSONArray.lengthEntry(): Int =
+internal inline fun JSONArray.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun File.lengthEntry(): Long =
+internal inline fun File.lengthEntry(): Long =
     this.lengthDirect()
 
-internal fun CharSequence.lengthEntry(): Int =
+internal inline fun CharSequence.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun ByteArray.lengthEntry(): Int =
+internal inline fun ByteArray.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun IntArray.lengthEntry(): Int =
+internal inline fun IntArray.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun LongArray.lengthEntry(): Int =
+internal inline fun LongArray.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun CharArray.lengthEntry(): Int =
+internal inline fun CharArray.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun FloatArray.lengthEntry(): Int =
+internal inline fun FloatArray.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun DoubleArray.lengthEntry(): Int =
+internal inline fun DoubleArray.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun BooleanArray.lengthEntry(): Int =
+internal inline fun BooleanArray.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun ShortArray.lengthEntry(): Int =
+internal inline fun ShortArray.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun licenseFullNameEntry(spdx: String): String =
+internal inline fun licenseFullNameEntry(spdx: String): String =
     licenseFullNameDirect(spdx = spdx)
 
-internal fun <T> linkedHashSetEntry(): LinkedHashSet<T> =
+internal inline fun <T> linkedHashSetEntry(): LinkedHashSet<T> =
     linkedHashSetDirect()
 
-internal fun <T> linkedHashSetEntry(capacity: Int): LinkedHashSet<T> =
+internal inline fun <T> linkedHashSetEntry(capacity: Int): LinkedHashSet<T> =
     linkedHashSetDirect(capacity = capacity)
 
-internal fun <T> linkedHashSetEntry(
+internal inline fun <T> linkedHashSetEntry(
     capacity: Int,
     loadFactor: Float,
 ): LinkedHashSet<T> =
     linkedHashSetDirect(capacity = capacity, loadFactor = loadFactor)
 
-internal fun <T> linkedHashSetEntry(
+internal inline fun <T> linkedHashSetEntry(
     elements: Collection<T>,
 ): LinkedHashSet<T> =
     linkedHashSetDirect(elements = elements)
 
-internal fun java.io.File.listFilesEntry(
+internal inline fun java.io.File.listFilesEntry(
 ): Array<java.io.File>? =
     this.listFilesDirect()
 
 internal fun <T> listOfEntry(vararg elements: T): List<T> =
     listOfDirect(*elements)
 
-internal fun longArrayEntry(size: Int): LongArray =
+internal inline fun longArrayEntry(size: Int): LongArray =
     longArrayDirect(size = size)
 
 internal fun longArrayEntry(
@@ -12158,13 +12158,13 @@ internal fun longArrayEntry(
 ): LongArray =
     longArrayDirect(size = size, init = init)
 
-internal fun Char.lowercaseCharEntry(): Char =
+internal inline fun Char.lowercaseCharEntry(): Char =
     this.lowercaseCharDirect()
 
-internal fun String.lowercaseEntry(): String =
+internal inline fun String.lowercaseEntry(): String =
     this.lowercaseDirect()
 
-internal fun String.lowercaseRootEntry(): String =
+internal inline fun String.lowercaseRootEntry(): String =
     this.lowercaseRootDirect()
 
 internal fun <K, V> mapOfEntry(
@@ -12172,15 +12172,15 @@ internal fun <K, V> mapOfEntry(
 ): Map<K, V> =
     mapOfDirect(*pairs)
 
-internal fun messageDigestEntry(
+internal inline fun messageDigestEntry(
     algorithm: String,
 ): java.security.MessageDigest =
     messageDigestDirect(algorithm = algorithm)
 
-internal fun Throwable.messageEntry(): String? =
+internal inline fun Throwable.messageEntry(): String? =
     this.messageDirect()
 
-internal fun <T> mutableStateEntry(
+internal inline fun <T> mutableStateEntry(
     value: T,
 ): MutableState<T> =
     mutableStateDirect(value = value)
@@ -12190,149 +12190,149 @@ internal fun mutexEntry(
 ): kotlinx.coroutines.sync.Mutex =
     mutexDirect(locked = locked)
 
-internal fun nanoTimeEntry(): Long =
+internal inline fun nanoTimeEntry(): Long =
     nanoTimeDirect()
 
-internal fun <T> Iterator<T>.nextEntry(): T =
+internal inline fun <T> Iterator<T>.nextEntry(): T =
     this.nextDirect()
 
-internal fun noSuchElementEntry(): NoSuchElementException =
+internal inline fun noSuchElementEntry(): NoSuchElementException =
     noSuchElementDirect()
 
-internal fun noSuchElementEntry(
+internal inline fun noSuchElementEntry(
     message: String,
 ): NoSuchElementException =
     noSuchElementDirect(message = message)
 
-internal fun nowMillisEntry(): Long =
+internal inline fun nowMillisEntry(): Long =
     nowMillisDirect()
 
-internal fun java.net.URL.openConnectionEntry(
+internal inline fun java.net.URL.openConnectionEntry(
 ): java.net.URLConnection =
     this.openConnectionDirect()
 
-internal fun JSONObject.optBooleanEntry(
+internal inline fun JSONObject.optBooleanEntry(
     name: String,
 ): Boolean =
     this.optBooleanDirect(name = name)
 
-internal fun JSONObject.optBooleanEntry(
+internal inline fun JSONObject.optBooleanEntry(
     name: String,
     fallback: Boolean,
 ): Boolean =
     this.optBooleanDirect(name = name, fallback = fallback)
 
-internal fun JSONArray.optBooleanEntry(
+internal inline fun JSONArray.optBooleanEntry(
     index: Int,
 ): Boolean =
     this.optBooleanDirect(index = index)
 
-internal fun JSONArray.optBooleanEntry(
+internal inline fun JSONArray.optBooleanEntry(
     index: Int,
     fallback: Boolean,
 ): Boolean =
     this.optBooleanDirect(index = index, fallback = fallback)
 
-internal fun JSONObject.optEntry(
+internal inline fun JSONObject.optEntry(
     name: String,
 ): Any? =
     this.optDirect(name = name)
 
-internal fun JSONArray.optEntry(
+internal inline fun JSONArray.optEntry(
     index: Int,
 ): Any? =
     this.optDirect(index = index)
 
-internal fun JSONObject.optIntEntry(
+internal inline fun JSONObject.optIntEntry(
     name: String,
 ): Int =
     this.optIntDirect(name = name)
 
-internal fun JSONObject.optIntEntry(
+internal inline fun JSONObject.optIntEntry(
     name: String,
     fallback: Int,
 ): Int =
     this.optIntDirect(name = name, fallback = fallback)
 
-internal fun JSONArray.optIntEntry(
+internal inline fun JSONArray.optIntEntry(
     index: Int,
 ): Int =
     this.optIntDirect(index = index)
 
-internal fun JSONArray.optIntEntry(
+internal inline fun JSONArray.optIntEntry(
     index: Int,
     fallback: Int,
 ): Int =
     this.optIntDirect(index = index, fallback = fallback)
 
-internal fun JSONObject.optJSONArrayEntry(
+internal inline fun JSONObject.optJSONArrayEntry(
     name: String,
 ): JSONArray? =
     this.optJSONArrayDirect(name = name)
 
-internal fun JSONArray.optJSONArrayEntry(
+internal inline fun JSONArray.optJSONArrayEntry(
     index: Int,
 ): JSONArray? =
     this.optJSONArrayDirect(index = index)
 
-internal fun JSONObject.optJSONObjectEntry(
+internal inline fun JSONObject.optJSONObjectEntry(
     name: String,
 ): JSONObject? =
     this.optJSONObjectDirect(name = name)
 
-internal fun JSONArray.optJSONObjectEntry(
+internal inline fun JSONArray.optJSONObjectEntry(
     index: Int,
 ): JSONObject? =
     this.optJSONObjectDirect(index = index)
 
-internal fun JSONObject.optLongEntry(
+internal inline fun JSONObject.optLongEntry(
     name: String,
 ): Long =
     this.optLongDirect(name = name)
 
-internal fun JSONObject.optLongEntry(
+internal inline fun JSONObject.optLongEntry(
     name: String,
     fallback: Long,
 ): Long =
     this.optLongDirect(name = name, fallback = fallback)
 
-internal fun JSONArray.optLongEntry(
+internal inline fun JSONArray.optLongEntry(
     index: Int,
 ): Long =
     this.optLongDirect(index = index)
 
-internal fun JSONArray.optLongEntry(
+internal inline fun JSONArray.optLongEntry(
     index: Int,
     fallback: Long,
 ): Long =
     this.optLongDirect(index = index, fallback = fallback)
 
-internal fun JSONObject.optStringEntry(
+internal inline fun JSONObject.optStringEntry(
     name: String,
 ): String =
     this.optStringDirect(name = name)
 
-internal fun JSONObject.optStringEntry(
+internal inline fun JSONObject.optStringEntry(
     name: String,
     fallback: String?,
 ): String =
     this.optStringDirect(name = name, fallback = fallback)
 
-internal fun JSONArray.optStringEntry(
+internal inline fun JSONArray.optStringEntry(
     index: Int,
 ): String =
     this.optStringDirect(index = index)
 
-internal fun JSONArray.optStringEntry(
+internal inline fun JSONArray.optStringEntry(
     index: Int,
     fallback: String?,
 ): String =
     this.optStringDirect(index = index, fallback = fallback)
 
-internal fun String?.orEmptyEntry(): String =
+internal inline fun String?.orEmptyEntry(): String =
     this.orEmptyDirect()
 
-internal fun <T> List<T>?.orEmptyEntry(): List<T> =
+internal inline fun <T> List<T>?.orEmptyEntry(): List<T> =
     this.orEmptyDirect()
 
 internal fun String.padStartEntry(
@@ -12341,33 +12341,33 @@ internal fun String.padStartEntry(
 ): String =
     this.padStartDirect(length = length, padChar = padChar)
 
-internal fun java.io.File.parentFileEntry(): java.io.File? =
+internal inline fun java.io.File.parentFileEntry(): java.io.File? =
     this.parentFileDirect()
 
-internal fun SharedPreferences.Editor.putBooleanEntry(
+internal inline fun SharedPreferences.Editor.putBooleanEntry(
     key: String?,
     value: Boolean,
 ): SharedPreferences.Editor =
     this.putBooleanDirect(key = key, value = value)
 
-internal fun <T> JSONObject.putEntry(
+internal inline fun <T> JSONObject.putEntry(
     name: String,
     value: T,
 ): JSONObject =
     this.putDirect(name = name, value = value)
 
-internal fun <T> JSONArray.putEntry(
+internal inline fun <T> JSONArray.putEntry(
     value: T,
 ): JSONArray =
     this.putDirect(value = value)
 
-internal fun SharedPreferences.Editor.putIntEntry(
+internal inline fun SharedPreferences.Editor.putIntEntry(
     key: String?,
     value: Int,
 ): SharedPreferences.Editor =
     this.putIntDirect(key = key, value = value)
 
-internal fun SharedPreferences.Editor.putStringEntry(
+internal inline fun SharedPreferences.Editor.putStringEntry(
     key: String?,
     value: String?,
 ): SharedPreferences.Editor =
@@ -12379,65 +12379,65 @@ internal fun <T> List<T>.randomAvoidingEntry(
 ): T? =
     this.randomAvoidingDirect(lastKey = lastKey, key = key)
 
-internal fun <T> List<T>.randomOrNullEntry(): T? =
+internal inline fun <T> List<T>.randomOrNullEntry(): T? =
     this.randomOrNullDirect()
 
-internal fun randomUuidEntry(): java.util.UUID =
+internal inline fun randomUuidEntry(): java.util.UUID =
     randomUuidDirect()
 
-internal fun java.io.File.readTextEntry(): String =
+internal inline fun java.io.File.readTextEntry(): String =
     this.readTextDirect()
 
-internal fun <T> MutableList<T>.removeAtEntry(index: Int): T =
+internal inline fun <T> MutableList<T>.removeAtEntry(index: Int): T =
     this.removeAtDirect(index = index)
 
-internal fun <T> MutableCollection<T>.removeEntry(
+internal inline fun <T> MutableCollection<T>.removeEntry(
     element: T,
 ): Boolean =
     this.removeDirect(element = element)
 
-internal fun <K, V> MutableMap<K, V>.removeEntry(
+internal inline fun <K, V> MutableMap<K, V>.removeEntry(
     key: K,
 ): V? =
     this.removeDirect(key = key)
 
-internal fun <K, V> java.util.concurrent.ConcurrentHashMap<K, V>.removeEntry(
+internal inline fun <K, V> java.util.concurrent.ConcurrentHashMap<K, V>.removeEntry(
     key: K,
     value: V,
 ): Boolean =
     this.removeDirect(key = key, value = value)
 
-internal fun SharedPreferences.Editor.removeEntry(
+internal inline fun SharedPreferences.Editor.removeEntry(
     key: String?,
 ): SharedPreferences.Editor =
     this.removeDirect(key = key)
 
-internal fun JSONObject.removeEntry(
+internal inline fun JSONObject.removeEntry(
     name: String,
 ): Any? =
     this.removeDirect(name = name)
 
-internal fun String.removePrefixEntry(prefix: String): String =
+internal inline fun String.removePrefixEntry(prefix: String): String =
     this.removePrefixDirect(prefix = prefix)
 
-internal fun String.removeSuffixEntry(suffix: String): String =
+internal inline fun String.removeSuffixEntry(suffix: String): String =
     this.removeSuffixDirect(suffix = suffix)
 
-internal fun java.io.File.renameToEntry(
+internal inline fun java.io.File.renameToEntry(
     dest: java.io.File,
 ): Boolean =
     this.renameToDirect(dest = dest)
 
-internal fun String.replaceEntry(
+internal inline fun String.replaceEntry(
     old: String,
     new: String,
 ): String =
     this.replaceDirect(old = old, new = new)
 
-internal fun String.replaceFileUnsafeEntry(repl: Char): String =
+internal inline fun String.replaceFileUnsafeEntry(repl: Char): String =
     this.replaceFileUnsafeDirect(repl = repl)
 
-internal fun java.net.HttpURLConnection.responseCodeEntry(
+internal inline fun java.net.HttpURLConnection.responseCodeEntry(
 ): Int =
     this.responseCodeDirect()
 
@@ -12448,60 +12448,60 @@ internal fun String.scanSegmentsEntry(
 ) =
     this.scanSegmentsDirect(sep = sep, maxSegments = maxSegments, block = block)
 
-internal fun <A, B> Pair<A, B>.secondEntry(): B =
+internal inline fun <A, B> Pair<A, B>.secondEntry(): B =
     this.secondDirect()
 
-internal fun <A, B, C> Triple<A, B, C>.secondEntry(): B =
+internal inline fun <A, B, C> Triple<A, B, C>.secondEntry(): B =
     this.secondDirect()
 
 internal fun <T> setOfEntry(vararg elements: T): Set<T> =
     setOfDirect(*elements)
 
-internal fun java.net.URLConnection.setRequestPropertyEntry(
+internal inline fun java.net.URLConnection.setRequestPropertyEntry(
     key: String,
     value: String?,
 ) =
     this.setRequestPropertyDirect(key = key, value = value)
 
-internal fun android.widget.Toast.showEntry() =
+internal inline fun android.widget.Toast.showEntry() =
     this.showDirect()
 
-internal fun simpleDateFormatEntry(
+internal inline fun simpleDateFormatEntry(
     pattern: String,
     locale: java.util.Locale,
 ): java.text.SimpleDateFormat =
     simpleDateFormatDirect(pattern = pattern, locale = locale)
 
-internal fun <T : Comparable<T>> MutableList<T>.sortEntry() =
+internal inline fun <T : Comparable<T>> MutableList<T>.sortEntry() =
     this.sortDirect()
 
-internal fun <T> MutableList<T>.sortWithEntry(
+internal inline fun <T> MutableList<T>.sortWithEntry(
     comparator: Comparator<in T>,
 ) =
     this.sortWithDirect(comparator = comparator)
 
-internal fun <T : Comparable<T>> Iterable<T>.sortedEntry(): List<T> =
+internal inline fun <T : Comparable<T>> Iterable<T>.sortedEntry(): List<T> =
     this.sortedDirect()
 
-internal fun Int.spEntry(): TextUnit =
+internal inline fun Int.spEntry(): TextUnit =
     this.spDirect()
 
-internal fun Float.spEntry(): TextUnit =
+internal inline fun Float.spEntry(): TextUnit =
     this.spDirect()
 
-internal fun Double.spEntry(): TextUnit =
+internal inline fun Double.spEntry(): TextUnit =
     this.spDirect()
 
-internal fun String.splitEntry(sep: String): List<String> =
+internal inline fun String.splitEntry(sep: String): List<String> =
     this.splitDirect(sep = sep)
 
-internal fun String.splitEntry(sep: Char): List<String> =
+internal inline fun String.splitEntry(sep: Char): List<String> =
     this.splitDirect(sep = sep)
 
-internal fun String.splitTagEntry(): List<String> =
+internal inline fun String.splitTagEntry(): List<String> =
     this.splitTagDirect()
 
-internal fun android.content.Context.startActivityEntry(
+internal inline fun android.content.Context.startActivityEntry(
     intent: android.content.Intent,
 ) =
     this.startActivityDirect(intent = intent)
@@ -12512,15 +12512,15 @@ internal fun String.startsWithEntry(
 ): Boolean =
     this.startsWithDirect(prefix = prefix, ignoreCase = ignoreCase)
 
-internal fun stringBuilderEntry(): StringBuilder =
+internal inline fun stringBuilderEntry(): StringBuilder =
     stringBuilderDirect()
 
-internal fun stringBuilderEntry(
+internal inline fun stringBuilderEntry(
     capacity: Int,
 ): StringBuilder =
     stringBuilderDirect(capacity = capacity)
 
-internal fun stringBuilderEntry(
+internal inline fun stringBuilderEntry(
     text: CharSequence,
 ): StringBuilder =
     stringBuilderDirect(text = text)
@@ -12537,110 +12537,110 @@ internal fun String.substringBeforeEntry(
 ): String =
     this.substringBeforeDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
-internal fun String.substringEntry(startIndex: Int): String =
+internal inline fun String.substringEntry(startIndex: Int): String =
     this.substringDirect(startIndex = startIndex)
 
-internal fun String.substringEntry(
+internal inline fun String.substringEntry(
     startIndex: Int,
     endIndex: Int,
 ): String =
     this.substringDirect(startIndex = startIndex, endIndex = endIndex)
 
-internal fun <T> List<T>.takeCachedEntry(n: Int): List<T> =
+internal inline fun <T> List<T>.takeCachedEntry(n: Int): List<T> =
     this.takeCachedDirect(n = n)
 
-internal fun <T> List<T>.takeEntry(n: Int): List<T> =
+internal inline fun <T> List<T>.takeEntry(n: Int): List<T> =
     this.takeDirect(n = n)
 
-internal fun String.takeEntry(n: Int): String =
+internal inline fun String.takeEntry(n: Int): String =
     this.takeDirect(n = n)
 
-internal fun <T> List<T>.takeLastEntry(n: Int): List<T> =
+internal inline fun <T> List<T>.takeLastEntry(n: Int): List<T> =
     this.takeLastDirect(n = n)
 
-internal fun String.takeLastEntry(n: Int): String =
+internal inline fun String.takeLastEntry(n: Int): String =
     this.takeLastDirect(n = n)
 
-internal fun timeZoneDefaultEntry(): java.util.TimeZone =
+internal inline fun timeZoneDefaultEntry(): java.util.TimeZone =
     timeZoneDefaultDirect()
 
-internal fun String.toByteArrayEntry(
+internal inline fun String.toByteArrayEntry(
     charset: java.nio.charset.Charset,
 ): ByteArray =
     this.toByteArrayDirect(charset = charset)
 
-internal fun java.io.ByteArrayOutputStream.toByteArrayEntry(
+internal inline fun java.io.ByteArrayOutputStream.toByteArrayEntry(
 ): ByteArray =
     this.toByteArrayDirect()
 
-internal fun android.content.pm.Signature.toByteArrayEntry(
+internal inline fun android.content.pm.Signature.toByteArrayEntry(
 ): ByteArray =
     this.toByteArrayDirect()
 
-internal fun Number.toByteEntry(): Byte =
+internal inline fun Number.toByteEntry(): Byte =
     this.toByteDirect()
 
-internal fun Number.toDoubleEntry(): Double =
+internal inline fun Number.toDoubleEntry(): Double =
     this.toDoubleDirect()
 
-internal fun ULong.toDoubleEntry(): Double =
+internal inline fun ULong.toDoubleEntry(): Double =
     this.toDoubleDirect()
 
-internal fun UInt.toDoubleEntry(): Double =
+internal inline fun UInt.toDoubleEntry(): Double =
     this.toDoubleDirect()
 
-internal fun String.toDoubleEntry(): Double =
+internal inline fun String.toDoubleEntry(): Double =
     this.toDoubleDirect()
 
-internal fun Number.toFloatEntry(): Float =
+internal inline fun Number.toFloatEntry(): Float =
     this.toFloatDirect()
 
-internal fun ULong.toFloatEntry(): Float =
+internal inline fun ULong.toFloatEntry(): Float =
     this.toFloatDirect()
 
-internal fun UInt.toFloatEntry(): Float =
+internal inline fun UInt.toFloatEntry(): Float =
     this.toFloatDirect()
 
-internal fun String.toFloatEntry(): Float =
+internal inline fun String.toFloatEntry(): Float =
     this.toFloatDirect()
 
-internal fun Number.toIntEntry(): Int =
+internal inline fun Number.toIntEntry(): Int =
     this.toIntDirect()
 
-internal fun ULong.toIntEntry(): Int =
+internal inline fun ULong.toIntEntry(): Int =
     this.toIntDirect()
 
-internal fun UInt.toIntEntry(): Int =
+internal inline fun UInt.toIntEntry(): Int =
     this.toIntDirect()
 
-internal fun String.toIntEntry(): Int =
+internal inline fun String.toIntEntry(): Int =
     this.toIntDirect()
 
-internal fun Char.toIntEntry(): Int =
+internal inline fun Char.toIntEntry(): Int =
     this.toIntDirect()
 
-internal fun String.toIntOrNullEntry(): Int? =
+internal inline fun String.toIntOrNullEntry(): Int? =
     this.toIntOrNullDirect()
 
-internal fun Number.toLongEntry(): Long =
+internal inline fun Number.toLongEntry(): Long =
     this.toLongDirect()
 
-internal fun ULong.toLongEntry(): Long =
+internal inline fun ULong.toLongEntry(): Long =
     this.toLongDirect()
 
-internal fun UInt.toLongEntry(): Long =
+internal inline fun UInt.toLongEntry(): Long =
     this.toLongDirect()
 
-internal fun String.toLongEntry(): Long =
+internal inline fun String.toLongEntry(): Long =
     this.toLongDirect()
 
-internal fun String.toLongOrNullEntry(): Long? =
+internal inline fun String.toLongOrNullEntry(): Long? =
     this.toLongOrNullDirect()
 
-internal fun <T> Collection<T>.toSetEntry(): Set<T> =
+internal inline fun <T> Collection<T>.toSetEntry(): Set<T> =
     this.toSetDirect()
 
-internal fun Any?.toStringEntry(): String =
+internal inline fun Any?.toStringEntry(): String =
     this.toStringDirect()
 
 internal fun String.trimCharsEntry(
@@ -12648,55 +12648,55 @@ internal fun String.trimCharsEntry(
 ): String =
     this.trimCharsDirect(*chars)
 
-internal fun String.trimEntry(): String =
+internal inline fun String.trimEntry(): String =
     this.trimDirect()
 
-internal fun String.trimEndEntry(): String =
+internal inline fun String.trimEndEntry(): String =
     this.trimEndDirect()
 
-internal fun <A, B, C> tripleEntry(
+internal inline fun <A, B, C> tripleEntry(
     first: A,
     second: B,
     third: C,
 ): Triple<A, B, C> =
     tripleDirect(first = first, second = second, third = third)
 
-internal fun urlEntry(spec: String): java.net.URL =
+internal inline fun urlEntry(spec: String): java.net.URL =
     urlDirect(spec = spec)
 
-internal fun urlEntry(
+internal inline fun urlEntry(
     context: java.net.URL,
     spec: String,
 ): java.net.URL =
     urlDirect(context = context, spec = spec)
 
-internal fun <K, V> Map<K, V>.valuesEntry(): Collection<V> =
+internal inline fun <K, V> Map<K, V>.valuesEntry(): Collection<V> =
     this.valuesDirect()
 
-internal fun java.io.OutputStream.writeEntry(
+internal inline fun java.io.OutputStream.writeEntry(
     bytes: ByteArray,
     offset: Int,
     length: Int,
 ) =
     this.writeDirect(bytes = bytes, offset = offset, length = length)
 
-internal fun java.io.OutputStream.writeEntry(bytes: ByteArray) =
+internal inline fun java.io.OutputStream.writeEntry(bytes: ByteArray) =
     this.writeDirect(bytes = bytes)
 
-internal fun java.io.OutputStream.writeEntry(value: Int) =
+internal inline fun java.io.OutputStream.writeEntry(value: Int) =
     this.writeDirect(value = value)
 
-internal fun java.io.Writer.writeEntry(text: String) =
+internal inline fun java.io.Writer.writeEntry(text: String) =
     this.writeDirect(text = text)
 
-internal fun java.io.Writer.writeEntry(
+internal inline fun java.io.Writer.writeEntry(
     text: String,
     offset: Int,
     length: Int,
 ) =
     this.writeDirect(text = text, offset = offset, length = length)
 
-internal fun java.io.File.writeTextEntry(text: String) =
+internal inline fun java.io.File.writeTextEntry(text: String) =
     this.writeTextDirect(text = text)
 
 // v10.110.0 fix: entries for receivers
@@ -12704,10 +12704,10 @@ internal fun java.io.File.writeTextEntry(text: String) =
 // (star-projected and nullable types),
 // signatures verbatim from the originals.
 
-internal fun <T> List<T>.firstEntry(): T =
+internal inline fun <T> List<T>.firstEntry(): T =
     this.firstDirect()
 
-internal fun String.firstEntry(): Char =
+internal inline fun String.firstEntry(): Char =
     this.firstDirect()
 
 internal fun Collection<*>.isEmptyEntry(): Boolean =
@@ -12761,10 +12761,10 @@ internal fun List<*>.indicesEntry(): IntRange =
 internal fun Array<*>.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun <A, B> Pair<A, B>.firstEntry(): A =
+internal inline fun <A, B> Pair<A, B>.firstEntry(): A =
     this.firstDirect()
 
-internal fun <A, B, C> Triple<A, B, C>.firstEntry(): A =
+internal inline fun <A, B, C> Triple<A, B, C>.firstEntry(): A =
     this.firstDirect()
 
 internal fun List<*>.lastIndexEntry(): Int =
@@ -12837,7 +12837,7 @@ internal inline fun <T> T.applyEntry(
 ): T =
     this.applyDirect(block = block)
 
-internal fun SharedPreferences.Editor.applyEntry() =
+internal inline fun SharedPreferences.Editor.applyEntry() =
     this.applyDirect()
 
 internal inline fun buildStringEntry(
@@ -12896,7 +12896,7 @@ internal inline fun Double.coerceInEntry(
     this.coerceInDirect(min = min, max = max)
 
 
-internal fun <T> Array<T>.firstOrNullEntry(): T? =
+internal inline fun <T> Array<T>.firstOrNullEntry(): T? =
     this.firstOrNullDirect()
 
 internal inline fun <T> Iterable<T>.firstOrNullEntry(
@@ -12935,30 +12935,30 @@ internal inline fun <K, V> MutableMap<K, V>.getOrPutEntry(
 ): V =
     this.getOrPutDirect(key = key, defaultValue = defaultValue)
 
-internal fun <K, V> hashMapEntry(): HashMap<K, V> =
+internal inline fun <K, V> hashMapEntry(): HashMap<K, V> =
     hashMapDirect()
 
-internal fun <K, V> hashMapEntry(capacity: Int): HashMap<K, V> =
+internal inline fun <K, V> hashMapEntry(capacity: Int): HashMap<K, V> =
     hashMapDirect(capacity = capacity)
 
-internal fun <K, V> hashMapEntry(
+internal inline fun <K, V> hashMapEntry(
     capacity: Int,
     loadFactor: Float,
 ): HashMap<K, V> =
     hashMapDirect(capacity = capacity, loadFactor = loadFactor)
 
-internal fun <K, V> hashMapEntry(map: Map<K, V>): HashMap<K, V> =
+internal inline fun <K, V> hashMapEntry(map: Map<K, V>): HashMap<K, V> =
     hashMapDirect(map = map)
 
-internal fun <T> hashSetEntry(): HashSet<T> =
+internal inline fun <T> hashSetEntry(): HashSet<T> =
     hashSetDirect()
 
-internal fun <T> hashSetEntry(
+internal inline fun <T> hashSetEntry(
     capacity: Int,
 ): HashSet<T> =
     hashSetDirect(capacity = capacity)
 
-internal fun <T> hashSetEntry(
+internal inline fun <T> hashSetEntry(
     elements: Collection<T>,
 ): HashSet<T> =
     hashSetDirect(elements = elements)
@@ -12968,7 +12968,7 @@ internal inline fun <T> List<T>.indexOfFirstEntry(
 ): Int =
     this.indexOfFirstDirect(predicate = predicate)
 
-internal fun Iterable<String>.joinEntry(
+internal inline fun Iterable<String>.joinEntry(
     separator: String,
 ): String =
     this.joinDirect(separator = separator)
@@ -13005,28 +13005,28 @@ internal inline fun <T, R> T.letEntry(
 ): R =
     this.letDirect(block = block)
 
-internal fun <K, V> linkedHashMapEntry(): LinkedHashMap<K, V> =
+internal inline fun <K, V> linkedHashMapEntry(): LinkedHashMap<K, V> =
     linkedHashMapDirect()
 
-internal fun <K, V> linkedHashMapEntry(
+internal inline fun <K, V> linkedHashMapEntry(
     capacity: Int,
 ): LinkedHashMap<K, V> =
     linkedHashMapDirect(capacity = capacity)
 
-internal fun <K, V> linkedHashMapEntry(
+internal inline fun <K, V> linkedHashMapEntry(
     capacity: Int,
     loadFactor: Float,
 ): LinkedHashMap<K, V> =
     linkedHashMapDirect(capacity = capacity, loadFactor = loadFactor)
 
-internal fun <K, V> linkedHashMapEntry(
+internal inline fun <K, V> linkedHashMapEntry(
     capacity: Int,
     loadFactor: Float,
     accessOrder: Boolean,
 ): LinkedHashMap<K, V> =
     linkedHashMapDirect(capacity = capacity, loadFactor = loadFactor, accessOrder = accessOrder)
 
-internal fun <K, V> linkedHashMapEntry(
+internal inline fun <K, V> linkedHashMapEntry(
     map: Map<K, V>,
 ): LinkedHashMap<K, V> =
     linkedHashMapDirect(map = map)
@@ -13082,7 +13082,7 @@ internal fun <K, V> mutableMapOfEntry(
 ): MutableMap<K, V> =
     mutableMapOfDirect(*pairs)
 
-internal fun String.repeatEntry(n: Int): String =
+internal inline fun String.repeatEntry(n: Int): String =
     this.repeatDirect(n = n)
 
 internal inline fun repeatEntry(
@@ -13177,15 +13177,15 @@ internal suspend fun <T> withNonCancellableEntry(
 // values, same look and behaviour.
 
 
-internal fun downloadReadyEntry(
+internal inline fun downloadReadyEntry(
     file: java.io.File,
 ): DownloadState.ReadyToInstall =
     downloadReadyDirect(file = file)
 
-internal fun <T> List<T>.dropLastEntry(n: Int): List<T> =
+internal inline fun <T> List<T>.dropLastEntry(n: Int): List<T> =
     this.dropLastDirect(n = n)
 
-internal fun java.io.File.existsEntry(): Boolean =
+internal inline fun java.io.File.existsEntry(): Boolean =
     this.existsDirect()
 
 internal inline fun <K, V> Map<K, V>.filterKeysEntry(
@@ -13203,22 +13203,22 @@ internal inline fun <T> Iterable<T>.firstEntry(
 ): T? =
     this.firstDirect(predicate = predicate)
 
-internal fun String.firstLineEntry(): String =
+internal inline fun String.firstLineEntry(): String =
     this.firstLineDirect()
 
-internal fun SharedPreferences.getFloatEntry(
+internal inline fun SharedPreferences.getFloatEntry(
     key: String?,
     defValue: Float,
 ): Float =
     this.getFloatDirect(key = key, defValue = defValue)
 
-internal fun SharedPreferences.getLongEntry(
+internal inline fun SharedPreferences.getLongEntry(
     key: String?,
     defValue: Long,
 ): Long =
     this.getLongDirect(key = key, defValue = defValue)
 
-internal fun hasSchemePrefixEntry(lower: String): Boolean =
+internal inline fun hasSchemePrefixEntry(lower: String): Boolean =
     hasSchemePrefixDirect(lower = lower)
 
 internal fun String.importIdsEntry(
@@ -13226,14 +13226,14 @@ internal fun String.importIdsEntry(
 ): List<String> =
     this.importIdsDirect(maxParts = maxParts)
 
-internal fun isMonthKeyEntry(key: String): Boolean =
+internal inline fun isMonthKeyEntry(key: String): Boolean =
     isMonthKeyDirect(key = key)
 
-internal fun String.linesEntry(): List<String> =
+internal inline fun String.linesEntry(): List<String> =
     this.linesDirect()
 
 
-internal fun java.io.File.mkdirsEntry(): Boolean =
+internal inline fun java.io.File.mkdirsEntry(): Boolean =
     this.mkdirsDirect()
 
 internal fun <T> mutableSetOfEntry(
@@ -13241,23 +13241,23 @@ internal fun <T> mutableSetOfEntry(
 ): MutableSet<T> =
     mutableSetOfDirect(*elements)
 
-internal fun java.net.URLConnection.outputStreamEntry(
+internal inline fun java.net.URLConnection.outputStreamEntry(
 ): java.io.OutputStream =
     this.outputStreamDirect()
 
-internal fun SharedPreferences.Editor.putLongEntry(
+internal inline fun SharedPreferences.Editor.putLongEntry(
     key: String?,
     value: Long,
 ): SharedPreferences.Editor =
     this.putLongDirect(key = key, value = value)
 
-internal fun SharedPreferences.Editor.putStringSetEntry(
+internal inline fun SharedPreferences.Editor.putStringSetEntry(
     key: String?,
     values: Set<String>?,
 ): SharedPreferences.Editor =
     this.putStringSetDirect(key = key, values = values)
 
-internal fun String.replaceCompareUnsafeEntry(): String =
+internal inline fun String.replaceCompareUnsafeEntry(): String =
     this.replaceCompareUnsafeDirect()
 
 
@@ -13270,7 +13270,7 @@ internal inline fun <T> MutableList<T>.sortByDoubleEntry(
 
 
 
-internal fun Iterable<String>.sortedJoinEntry(
+internal inline fun Iterable<String>.sortedJoinEntry(
     separator: String,
 ): String =
     this.sortedJoinDirect(separator = separator)
@@ -13286,13 +13286,13 @@ internal fun String.splitImportEntry(
 ): List<String> =
     this.splitImportDirect(maxParts = maxParts)
 
-internal fun String.stripMdBulletEntry(): String =
+internal inline fun String.stripMdBulletEntry(): String =
     this.stripMdBulletDirect()
 
-internal fun String.stripMdLinksEntry(): String =
+internal inline fun String.stripMdLinksEntry(): String =
     this.stripMdLinksDirect()
 
-internal fun <T> List<T>.subListEntry(
+internal inline fun <T> List<T>.subListEntry(
     fromIndex: Int,
     toIndex: Int,
 ): List<T> =
@@ -13322,7 +13322,7 @@ internal fun String.substringAfterLastEntry(
 ): String =
     this.substringAfterLastDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
-internal fun String.uppercaseEntry(): String =
+internal inline fun String.uppercaseEntry(): String =
     this.uppercaseDirect()
 
 internal suspend fun <T> withDefaultEntry(

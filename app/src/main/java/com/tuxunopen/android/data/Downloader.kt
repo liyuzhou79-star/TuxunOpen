@@ -3121,7 +3121,7 @@ internal suspend fun IconPreloader.preloadCatalogImagesIconPreloaderEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun downloadRecordEntry(
+internal inline fun downloadRecordEntry(
     appId: String,
     appName: String,
     version: String,
@@ -3131,7 +3131,7 @@ internal fun downloadRecordEntry(
 ): DownloadRecord =
     downloadRecordDirect(appId = appId, appName = appName, version = version, timeMillis = timeMillis, ok = ok, note = note)
 
-internal fun isSafeHttpsAuthorityEntry(url: String): Boolean =
+internal inline fun isSafeHttpsAuthorityEntry(url: String): Boolean =
     isSafeHttpsAuthorityDirect(url = url)
 
 internal fun storageCleanResultEntry(

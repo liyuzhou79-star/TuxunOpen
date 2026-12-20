@@ -2293,7 +2293,7 @@ medianPositive(values = values, count = count)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun appHealthIssueEntry(
+internal inline fun appHealthIssueEntry(
     kind: AppHealthIssueKind,
     severity: AppHealthSeverity,
     title: String,
@@ -2302,7 +2302,7 @@ internal fun appHealthIssueEntry(
 ): AppHealthIssue =
     appHealthIssueDirect(kind = kind, severity = severity, title = title, detail = detail, actionLabel = actionLabel)
 
-internal fun downloadTrafficEntryEntry(
+internal inline fun downloadTrafficEntryEntry(
     appId: String,
     appName: String,
     version: String,
@@ -2326,20 +2326,20 @@ private fun rankingEntriesEntry(
 ): List<CategoryRankingEntry> =
     rankingEntriesDirect(apps = apps, scoreOf = scoreOf, labelOf = labelOf)
 
-internal fun recommendationReasonEntry(
+internal inline fun recommendationReasonEntry(
     kind: RecommendationReasonKind,
     text: String,
     weight: Int,
 ): RecommendationReason =
     recommendationReasonDirect(kind = kind, text = text, weight = weight)
 
-internal fun recommendationResultEntry(
+internal inline fun recommendationResultEntry(
     items: List<AppRecommendation>,
     profile: TasteProfile,
 ): RecommendationResult =
     recommendationResultDirect(items = items, profile = profile)
 
-internal fun trafficBucketEntry(
+internal inline fun trafficBucketEntry(
     label: String,
     bytes: Long,
     count: Int,

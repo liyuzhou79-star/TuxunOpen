@@ -2104,7 +2104,7 @@ storageSlices(usage = usage)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun monthKeyOfEntry(millis: Long): String =
+internal inline fun monthKeyOfEntry(millis: Long): String =
     monthKeyOfDirect(millis = millis)
 
 internal fun monthlyStorageSnapshotEntry(

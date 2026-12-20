@@ -1814,10 +1814,10 @@ internal fun CatalogSubscriptionStore.mergeImportedCatalogSubscriptionStoreEntry
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun formatPerfMillisEntry(millis: Long): String =
+internal inline fun formatPerfMillisEntry(millis: Long): String =
     formatPerfMillisDirect(millis = millis)
 
-internal fun normalizeSubscriptionValueEntry(value: String): String =
+internal inline fun normalizeSubscriptionValueEntry(value: String): String =
     normalizeSubscriptionValueDirect(value = value)
 
 internal fun perfSampleEntry(
@@ -1830,7 +1830,7 @@ internal fun perfSampleEntry(
 ): PerfSample =
     perfSampleDirect(kind = kind, durationMillis = durationMillis, timeMillis = timeMillis, detail = detail, appCount = appCount, ok = ok)
 
-internal fun shareCardFactEntry(
+internal inline fun shareCardFactEntry(
     label: String,
     value: String,
 ): ShareCardFact =
