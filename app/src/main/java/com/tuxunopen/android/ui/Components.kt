@@ -121,7 +121,6 @@ import com.tuxunopen.android.data.orEmptyDirect
 import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.buildListDirect
 import com.tuxunopen.android.data.isSafeHttpsAuthority
 
 /**
@@ -490,17 +489,23 @@ fun Modifier.verticalScrollbar(
         }
         val viewport = size.height
         if (viewport <= 0f) return@drawWithContent
+        // Perf (v10.2.0): convert each dp size once
+        // per draw instead of per use; same thumb.
+        val minThumb = 28.dp.toPx()
+        val inset = 4.dp.toPx()
+        val thickness = 3.dp.toPx()
+        val corner = 1.5.dp.toPx()
         val thumbHeight = (viewport * viewport / (viewport + max))
-            .coerceInDirect(minDirect(28.dp.toPx(), viewport), viewport)
+            .coerceInDirect(minDirect(minThumb, viewport), viewport)
         var fraction = state.value.toFloat() / max.toFloat()
         if (reverseScrolling) fraction = 1f - fraction
         val thumbY = (viewport - thumbHeight) *
             fraction.coerceInDirect(0f, 1f)
         drawRoundRect(
             color = color.copy(alpha = alpha.value),
-            topLeft = Offset(size.width - 4.dp.toPx(), thumbY),
-            size = Size(3.dp.toPx(), thumbHeight),
-            cornerRadius = CornerRadius(1.5.dp.toPx()),
+            topLeft = Offset(size.width - inset, thumbY),
+            size = Size(thickness, thumbHeight),
+            cornerRadius = CornerRadius(corner),
         )
     }
 }
@@ -522,17 +527,23 @@ fun Modifier.horizontalScrollbar(
         }
         val viewport = size.width
         if (viewport <= 0f) return@drawWithContent
+        // Perf (v10.2.0): same once-per-draw dp
+        // conversion as the vertical thumb.
+        val minThumb = 28.dp.toPx()
+        val inset = 4.dp.toPx()
+        val thickness = 3.dp.toPx()
+        val corner = 1.5.dp.toPx()
         val thumbWidth = (viewport * viewport / (viewport + max))
-            .coerceInDirect(minDirect(28.dp.toPx(), viewport), viewport)
+            .coerceInDirect(minDirect(minThumb, viewport), viewport)
         var fraction = state.value.toFloat() / max.toFloat()
         if (reverseScrolling) fraction = 1f - fraction
         val thumbX = (viewport - thumbWidth) *
             fraction.coerceInDirect(0f, 1f)
         drawRoundRect(
             color = color.copy(alpha = alpha.value),
-            topLeft = Offset(thumbX, size.height - 4.dp.toPx()),
-            size = Size(thumbWidth, 3.dp.toPx()),
-            cornerRadius = CornerRadius(1.5.dp.toPx()),
+            topLeft = Offset(thumbX, size.height - inset),
+            size = Size(thumbWidth, thickness),
+            cornerRadius = CornerRadius(corner),
         )
     }
 }
@@ -569,8 +580,14 @@ private fun Modifier.lazyScrollbar(
         if (avgItem <= 0f) return@drawWithContent
         val estimatedContent = avgItem * total
         if (estimatedContent <= track) return@drawWithContent
+        // Perf (v10.2.0): same once-per-draw dp
+        // conversion as the scroll-state thumbs.
+        val minThumb = 28.dp.toPx()
+        val inset = 4.dp.toPx()
+        val thickness = 3.dp.toPx()
+        val corner = 1.5.dp.toPx()
         val thumbLength = (track * track / estimatedContent)
-            .coerceInDirect(minDirect(28.dp.toPx(), track), track)
+            .coerceInDirect(minDirect(minThumb, track), track)
         val maxFirstIndex = (total - track / avgItem)
             .coerceAtLeastDirect(1f)
         val scrolledItems = state.firstVisibleItemIndex +
@@ -582,19 +599,19 @@ private fun Modifier.lazyScrollbar(
             drawRoundRect(
                 color = color.copy(alpha = alpha.value),
                 topLeft = Offset(
-                    size.width - 4.dp.toPx(), thumbOffset,
+                    size.width - inset, thumbOffset,
                 ),
-                size = Size(3.dp.toPx(), thumbLength),
-                cornerRadius = CornerRadius(1.5.dp.toPx()),
+                size = Size(thickness, thumbLength),
+                cornerRadius = CornerRadius(corner),
             )
         } else {
             drawRoundRect(
                 color = color.copy(alpha = alpha.value),
                 topLeft = Offset(
-                    thumbOffset, size.height - 4.dp.toPx(),
+                    thumbOffset, size.height - inset,
                 ),
-                size = Size(thumbLength, 3.dp.toPx()),
-                cornerRadius = CornerRadius(1.5.dp.toPx()),
+                size = Size(thumbLength, thickness),
+                cornerRadius = CornerRadius(corner),
             )
         }
     }
@@ -769,12 +786,16 @@ fun SourceBadge(app: CatalogApp) {
     // and license note already say it), no quality-score chip
     // (score narration, same as the v3.9.0 row cleanup).
     // Nothing left = no row and no gap at all.
-    val labels = buildListDirect {
-        if (app.origin == "curated") add("精选")
-        if (app.origin == "auto") add("自动发现")
-        if (isStale(app)) add("久未更新")
+    // Perf (v10.2.0): same badges in the same order,
+    // drawn directly instead of building a list on
+    // every recomposition of the detail header.
+    val originLabel = when (app.origin) {
+        "curated" -> "精选"
+        "auto" -> "自动发现"
+        else -> null
     }
-    if (labels.isEmptyDirect()) return
+    val stale = isStale(app)
+    if (originLabel == null && !stale) return
     // FlowRow, not a horizontal scroll: long labels wrap to the
     // next line instead of hiding off the right edge (v1.8.0).
     FlowRow(
@@ -782,9 +803,8 @@ fun SourceBadge(app: CatalogApp) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        for (label in labels) {
-            InfoChip(label)
-        }
+        if (originLabel != null) InfoChip(originLabel)
+        if (stale) InfoChip("久未更新")
     }
 }
 

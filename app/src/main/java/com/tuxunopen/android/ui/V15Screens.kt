@@ -126,6 +126,12 @@ import com.tuxunopen.android.data.buildStringDirect
 // Batch management: update / uninstall / export installed apps
 // ---------------------------------------------------------------------
 
+// Perf (v10.2.0): constant filter names hoisted
+// out of composition; contents and order unchanged.
+private val BATCH_FILTERS = listOfDirect(
+    "全部", "有更新", "已最新",
+)
+
 @Composable
 fun BatchManageScreen(
     state: StoreState,
@@ -358,9 +364,7 @@ fun BatchManageScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            for (name in listOfDirect(
-                                "全部", "有更新", "已最新",
-                            )) {
+                            for (name in BATCH_FILTERS) {
                                 FilterChip(
                                     selected = filter == name,
                                     onClick = {

@@ -1941,7 +1941,34 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 ) {
                     return@launch
                 }
+                // Perf (v10.2.0): progress arrives per
+                // 64KB chunk; at fast speeds that was
+                // 100+ main-thread launches and row
+                // recompositions a second. Same percent,
+                // same attempt and no note within 250ms
+                // is dropped here; percent changes,
+                // retry/pause notes and every terminal
+                // state still go through at once, and
+                // pause/cancel checks stay per chunk
+                // inside the downloader. Percent and
+                // speed formulas are unchanged.
+                var lastProgressAt = 0L
+                var lastProgressKey = ""
                 Downloader.downloadAndVerify(context, app) { state ->
+                    if (state is DownloadState.Downloading &&
+                        state.note == null
+                    ) {
+                        val now = System.currentTimeMillis()
+                        val key = state.percent.toString() +
+                            "/" + state.attempt
+                        if (key == lastProgressKey &&
+                            now - lastProgressAt < 250L
+                        ) {
+                            return@downloadAndVerify
+                        }
+                        lastProgressKey = key
+                        lastProgressAt = now
+                    }
                     scope.launch(Dispatchers.Main) {
                         if (downloadTokens[app.id] == token) {
                             downloads[app.id] = state

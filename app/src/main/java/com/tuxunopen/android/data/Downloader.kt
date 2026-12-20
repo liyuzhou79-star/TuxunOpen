@@ -1616,8 +1616,25 @@ object Downloader {
                 conn.inputStream.use { input ->
                     FileOutputStream(tmp, append).use { output ->
                         val buffer = ByteArray(64 * 1024)
+                        // Perf (v10.2.0): the live cap was
+                        // re-read from settings on every
+                        // 64KB chunk. Reuse it for 250ms;
+                        // a settings change still reaches
+                        // in-flight downloads within a
+                        // quarter second, pacing math and
+                        // chunk sizes are unchanged.
+                        var cachedLimit = speedLimitBytesPerSecond()
+                        var cachedLimitAt =
+                            System.currentTimeMillis()
                         while (true) {
-                            val limit = speedLimitBytesPerSecond()
+                            val limitNow =
+                                System.currentTimeMillis()
+                            if (limitNow - cachedLimitAt >= 250L) {
+                                cachedLimit =
+                                    speedLimitBytesPerSecond()
+                                cachedLimitAt = limitNow
+                            }
+                            val limit = cachedLimit
                             // Under a cap, read in smaller bites
                             // (~2 per second per download) so pacing
                             // is smooth instead of 64 KB bursts.

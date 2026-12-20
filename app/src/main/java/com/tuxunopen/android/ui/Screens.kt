@@ -270,6 +270,12 @@ fun rememberTopBarVisible(listState: LazyListState): Boolean {
 // this entry is 全部 = the whole catalog.
 val CATEGORIES = listOfDirect("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "全部", "官方外链")
 
+// Perf (v10.2.0): one shared hot-keyword list;
+// both search surfaces rebuilt it per recomposition.
+private val HOT_KEYWORDS = listOfDirect(
+    "浏览器", "播放器", "下载", "密码", "聊天", "文件", "键盘",
+)
+
 /**
  * Categories to show as chips (v6.29.0): the known ones in
  * their fixed order, then any category the catalog actually
@@ -2979,9 +2985,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
-                for (kw in listOfDirect(
-                    "浏览器", "播放器", "下载", "密码", "聊天", "文件", "键盘",
-                )) {
+                for (kw in HOT_KEYWORDS) {
                     FilterChip(
                         selected = false,
                         onClick = { query = kw },
@@ -3500,10 +3504,7 @@ exit = androidx.compose.animation.fadeOut(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    for (kw in listOfDirect(
-                        "浏览器", "播放器", "下载", "密码",
-                        "聊天", "文件", "键盘",
-                    )) {
+                    for (kw in HOT_KEYWORDS) {
                         FilterChip(
                             selected = false,
                             onClick = {

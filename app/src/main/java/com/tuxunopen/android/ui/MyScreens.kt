@@ -196,6 +196,21 @@ import com.tuxunopen.android.data.buildStringDirect
  * representative names, accumulated without building
  * a full list per group.
  */
+// Perf (v10.2.0): constant chip lists hoisted out
+// of composition; contents and order unchanged.
+private val THEME_MODES = listOfDirect(
+    0 to "跟随系统", 1 to "浅色", 2 to "深色",
+)
+private val TAG_PRESETS = listOfDirect(
+    "常用", "待试", "工具", "影音", "游戏",
+)
+private val KNOWN_SPDX = listOfDirect(
+    "MIT", "Apache-2.0", "GPL-2.0", "GPL-3.0", "LGPL-2.1",
+    "LGPL-3.0", "AGPL-3.0", "MPL-2.0", "BSD-2-Clause",
+    "BSD-3-Clause", "EPL-1.0", "EPL-2.0", "EUPL-1.2",
+    "ISC", "Zlib", "Unlicense", "CC0-1.0",
+)
+
 private data class GroupSummary(
     val label: String,
     val count: Int,
@@ -3008,9 +3023,7 @@ private fun SettingsScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for ((mode, label) in listOfDirect(
-                            0 to "跟随系统", 1 to "浅色", 2 to "深色",
-                        )) {
+                        for ((mode, label) in THEME_MODES) {
                             FilterChip(
                                 selected = state.settings.themeMode == mode,
                                 onClick = {
@@ -3445,6 +3458,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.2.0 · 2927" to "下载进度推状态节流、限速读缓存、常数名单提顶层、徽标滚动条免分配。",
                         "v10.1.0 · 2927" to "未来时间防毒、已装清单导入封顶去重、GitHub 登录回包封顶。",
                         "v10.0.0 · 2927" to "本地小记录解析封顶补齐、小组件快照钳制、下载计划口径一致。",
                         "v9.9.0 · 2919" to "列表行类型补齐复用、删未用引用、已装状态只查一次。",
@@ -5229,9 +5243,7 @@ exit = androidx.compose.animation.fadeOut(),
                             val tagParts = remember(tagEditText) {
                                 tagEditText.splitTagDirect()
                             }
-                            for (preset in listOfDirect(
-                                "常用", "待试", "工具", "影音", "游戏",
-                            )) {
+                            for (preset in TAG_PRESETS) {
                                 FilterChip(
                                     selected = preset in tagParts,
                                     onClick = {
@@ -6655,12 +6667,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     val others = remember(present) {
         val presentSet = HashSet(present)
         val rest = ArrayList<String>()
-        for (spdx in listOfDirect(
-            "MIT", "Apache-2.0", "GPL-2.0", "GPL-3.0", "LGPL-2.1",
-            "LGPL-3.0", "AGPL-3.0", "MPL-2.0", "BSD-2-Clause",
-            "BSD-3-Clause", "EPL-1.0", "EPL-2.0", "EUPL-1.2",
-            "ISC", "Zlib", "Unlicense", "CC0-1.0",
-        )) {
+        for (spdx in KNOWN_SPDX) {
             if (spdx !in presentSet) rest.add(spdx)
         }
         rest
