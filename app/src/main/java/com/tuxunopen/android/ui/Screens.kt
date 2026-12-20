@@ -684,7 +684,7 @@ fun HomeScreen(
                         apps, visibleSections,
                     ) ?: runEntry {
                     val visible = visibleSections.toSetEntry()
-                    inline fun shown(
+                    fun shown(
                         section: com.tuxunopen.android.data
                             .HomeSection,
                     ) = section in visible

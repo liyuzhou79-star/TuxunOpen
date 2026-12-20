@@ -271,7 +271,7 @@ object CatalogSnapshotStore {
         // apart and corrupt both stores. Flatten on
         // write and compare flattened, so dedupe
         // still works. Real ids/names have none.
-        inline fun flat(v: String): String = v
+        fun flat(v: String): String = v
             .replaceEntry(SEP, " ")
             .replaceEntry(ROW, " ")
             .replaceEntry("\n", " ")
@@ -443,7 +443,7 @@ object CatalogSnapshotStore {
                 segStart = segHit + ROW.lengthEntry()
                 continue
             }
-            inline fun countAt(i: Int): Int = n[i]
+            fun countAt(i: Int): Int = n[i]
                 .coerceInEntry(0L, SharedIntMaxValue.toLongEntry())
                 .toIntEntry()
             out.addEntry(
