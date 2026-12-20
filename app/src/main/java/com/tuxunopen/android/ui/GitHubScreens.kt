@@ -304,7 +304,7 @@ fun GitHubScreen(
         }
     }
 
-    launchedEffectDirect(Unit) {
+    launchedEffectEntry(Unit) {
         if (signedIn) {
             refreshUser()
             loadStarred()
@@ -315,7 +315,7 @@ fun GitHubScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("GitHub 账号", onBack)
+        SubTopBarEntry("GitHub 账号", onBack)
         AppColumnSpaced12Entry(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbarEntry()
                 .thenDirect(SharedPaddingH16V12)) {
@@ -332,7 +332,7 @@ fun GitHubScreen(
                                 "在 GitHub 页面输入这个验证码",
                             )
                             SpacerH16Entry()
-                            AppTextDirect(
+                            AppTextEntry(
                                 currentDevice.userCode,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 40.spDirect(),
@@ -343,7 +343,7 @@ fun GitHubScreen(
                             SpacerH16Entry()
                             AppButtonEntry(
                                 onClick = {
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                     context.safeOpenUrlEntry(
                                         currentDevice.verificationUri,
                                     )
@@ -376,7 +376,7 @@ fun GitHubScreen(
                                 )
                             }
                             SpacerH8Entry()
-                            TextButtonDirect(colors = appTextButtonColorsEntry(), onClick = {
+                            TextButtonEntry(colors = appTextButtonColorsEntry(), onClick = {
                                 stopPolling()
                                 message = "已取消登录"
                             }, shapes = appButtonShapesEntry()) {
@@ -408,7 +408,7 @@ fun GitHubScreen(
                             }
                         }
                     }
-                    SectionTitleDirect("我星标的")
+                    SectionTitleEntry("我星标的")
                     val shelf = starredApps
                     when {
                         shelf == null && busy -> AppCenterRowEntry(
@@ -432,7 +432,7 @@ fun GitHubScreen(
                                 for (app in shelf) {
                                     AppCenterRowEntry(
                                         modifier = SharedFillMaxWidth
-                                            .clickableDirect(
+                                            .clickableEntry(
                                                 role = SharedRoleButton,
                                             ) { onApp(app) }
                                             .thenDirect(SharedPaddingH16V10),
@@ -518,7 +518,7 @@ fun GitHubScreen(
                             SpacerH18Entry()
                             AppButtonEntry(
                                 onClick = {
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                     startLogin()
                                 },
                                 enabled = !busy,
@@ -547,12 +547,12 @@ private fun GitHubAvatar(url: String?) {
     // Perf (v10.7.0): memory-cache hit shows at
     // once instead of flashing the placeholder
     // while the effect re-checks the same cache.
-    var bitmap by rememberDirect(url) {
+    var bitmap by rememberEntry(url) {
         mutableStateDirect<androidx.compose.ui.graphics.ImageBitmap?>(
             if (url == null) null else peekImageCacheEntry(url, 256),
         )
     }
-    launchedEffectDirect(url) {
+    launchedEffectEntry(url) {
         if (url != null) {
             bitmap = loadImageCachedEntry(context, url, maxDimensionPx = 256)
         }
@@ -589,7 +589,7 @@ fun GitHubStarButton(app: CatalogApp) {
     // split cached by app identity instead of
     // re-trimming/re-validating on every
     // recomposition of the detail page. Same repo.
-    val repoParts = rememberDirect(app) {
+    val repoParts = rememberEntry(app) {
         starRepoPartsCached(app)
     }
     val repo = repoParts?.firstDirect() ?: return
@@ -600,8 +600,8 @@ fun GitHubStarButton(app: CatalogApp) {
     var note by rememberNullState<String>(app.id)
     var showLoginPrompt by rememberFalseStateEntry(app.id)
 
-    launchedEffectDirect(app.id) {
-        val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return@launchedEffectDirect
+    launchedEffectEntry(app.id) {
+        val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return@launchedEffectEntry
         val owner = repoParts.secondDirect()
         val name = repoParts.third
         try {
@@ -616,7 +616,7 @@ fun GitHubStarButton(app: CatalogApp) {
     Column {
         AppOutlinedButtonEntry(
             onClick = {
-                hapticsTickDirect()
+                hapticsTickEntry()
                 val token = GitHubAuth.tokenGitHubAuthEntry(context)
                 if (token == null) {
                     showLoginPrompt = true
@@ -699,7 +699,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 )
             },
             confirmButton = {
-                TextButtonDirect(
+                TextButtonEntry(
                     colors = appTextButtonColorsEntry(),
                     onClick = { showLoginPrompt = false },
                     shapes = appButtonShapesEntry(),

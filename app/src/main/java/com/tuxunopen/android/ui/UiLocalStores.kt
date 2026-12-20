@@ -329,7 +329,7 @@ object CatalogSnapshotStore {
             editor.putStringDirect(KEY_LOG, rows.joinDirect(ROW))
         }
         editor.putStringDirect(KEY_IDS, idsText.toStringDirect())
-        val point = snapshotPointDirect(
+        val point = snapshotPointEntry(
             timeMillis = now,
             total = apps.sizeDirect(),
             curated = curatedCount,
@@ -447,7 +447,7 @@ object CatalogSnapshotStore {
                 .coerceInDirect(0L, SharedIntMaxValue.toLongDirect())
                 .toIntDirect()
             out.addDirect(
-                snapshotPointDirect(
+                snapshotPointEntry(
                     n[0], countAt(1), countAt(2),
                     countAt(3), countAt(4),
                 ),
@@ -1521,3 +1521,19 @@ internal fun DownloadPlanStore.saveDownloadPlanStoreEntry(context: Context, plan
 
 internal fun groupPermissionsEntry(raw: List<String>): List<PermissionGroup> =
     groupPermissions(raw = raw)
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun snapshotPointEntry(
+    timeMillis: Long,
+    total: Int,
+    curated: Int,
+    auto: Int,
+    external: Int,
+): SnapshotPoint =
+    snapshotPointDirect(timeMillis = timeMillis, total = total, curated = curated, auto = auto, external = external)

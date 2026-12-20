@@ -87,7 +87,7 @@ fun CompareScreen(
     // answers directly; catalog ids are deduped at
     // parse, so the hit is the same app. Same picks,
     // same order.
-    val picked = rememberDirect(state.apps, state.compareIds) {
+    val picked = rememberEntry(state.apps, state.compareIds) {
         // Perf (v10.32.0): screen and tray share one
         // re-entry cache; same picks, same order.
         comparePickedCachedEntry(state)
@@ -199,7 +199,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     // re-entering the picker rescanned the whole
     // catalog for the same query. Same candidates,
     // same order, same total.
-    val candidatePair = rememberDirect(
+    val candidatePair = rememberEntry(
         state.apps, q, pickerExpanded,
     ) {
         compareCandidatesCached(
@@ -209,7 +209,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     val candidates = candidatePair.firstDirect()
     val candidateCount = candidatePair.secondDirect()
     AppPageList {
-        itemDirect(key = "picker-head", contentType = "picker-head") {
+        itemEntry(key = "picker-head", contentType = "picker-head") {
             Column {
                 AppHeadlineBoldTextEntry(
                     if (picked.isEmptyDirect()) {
@@ -225,7 +225,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             AppAssistChipEntry(
                                 onClick = { state.toggleCompareEntry(app) },
                                 label = {
-                                    AppTextDirect(
+                                    AppTextEntry(
                                         app.name,
                                         maxLines = 1,
                                         overflow = SharedOverflowEllipsis,
@@ -259,8 +259,8 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             }
         }
         if (candidates.isEmptyDirect()) {
-            itemDirect(key = "picker-empty", contentType = "picker-empty") {
-                EmptyStateDirect(
+            itemEntry(key = "picker-empty", contentType = "picker-empty") {
+                EmptyStateEntry(
                     icon = IconCompareArrows,
                     title = "没搜到",
                     subtitle = "换个词试试，或者清空搜索看全部。",
@@ -269,7 +269,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 )
             }
         }
-        itemsDirect(
+        itemsEntry(
             candidates,
             key = { "pick-" + it.listKey },
             contentType = { "pick" },
@@ -300,7 +300,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                 overflow = SharedOverflowEllipsis,
                             )
                         }
-                        AppTextDirect(
+                        AppTextEntry(
                             "${app.category} · ${formatSizeEntry(app.apkSize)}" +
                                 (app.stars?.letDirect {
                                     " · ★ " + formatStarsEntry(it)
@@ -319,11 +319,11 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             }
         }
         if (candidateCount > 20) {
-            itemDirect(key = "picker-expand", contentType = "picker-expand") {
+            itemEntry(key = "picker-expand", contentType = "picker-expand") {
                 AppTextButtonEntry(
                     onClick = {
                         pickerExpanded = !pickerExpanded
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                 ) {
                     AppPlainTextEntry(
@@ -378,11 +378,11 @@ private fun compareRows(
     // pass. Same rows, same order.
     val compared = compareAppsDirect(a, b)
     val rows = arrayListDirect<CompareRow>(compared.rows.sizeDirect() + 2)
-    rows.addDirect(compareRowDirect("一句话介绍", a.intro, b.intro))
+    rows.addDirect(compareRowEntry("一句话介绍", a.intro, b.intro))
     for (row in compared.rows) {
         if (row.key == "name") continue
         rows.addDirect(
-            compareRowDirect(
+            compareRowEntry(
                 label = row.label,
                 left = row.left,
                 right = row.right,
@@ -391,7 +391,7 @@ private fun compareRows(
         )
     }
     rows.addDirect(
-        compareRowDirect("你手机里", installedText(a), installedText(b)),
+        compareRowEntry("你手机里", installedText(a), installedText(b)),
     )
     return rows
 }
@@ -407,7 +407,7 @@ private fun CompareTable(
     // lookups) rebuilt uncached on every
     // recomposition; remember them on the two apps and
     // the installed state, verdict unchanged.
-    val rows = rememberDirect(a, b, state.installedTick) {
+    val rows = rememberEntry(a, b, state.installedTick) {
         // Perf (v10.25.0): re-entry cache keyed
         // by both apps + installed tick; same
         // rows. Wins counted from the same rows.
@@ -422,7 +422,7 @@ private fun CompareTable(
         else if (row.winner == 1) rightWins++
     }
     AppPageList {
-        itemDirect(key = "compare-head", contentType = "compare-head") {
+        itemEntry(key = "compare-head", contentType = "compare-head") {
             AppFillRowSpaced10 {
                 CompareHeadCard(
                     state, a, onApp,
@@ -434,7 +434,7 @@ private fun CompareTable(
                 )
             }
         }
-        itemDirect(key = "compare-verdict", contentType = "compare-verdict") {
+        itemEntry(key = "compare-verdict", contentType = "compare-verdict") {
             AppCardEntry(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShapeEntry(),
@@ -463,7 +463,7 @@ private fun CompareTable(
                 }
             }
         }
-        itemDirect(key = "compare-table", contentType = "compare-table") {
+        itemEntry(key = "compare-table", contentType = "compare-table") {
             GroupCard {
                 AppColumnPaddingVertical6 {
                     for (index in rows.indicesDirect()) {
@@ -484,7 +484,7 @@ private fun CompareTable(
         if (comparison.onlyLeftPermissions.isNotEmptyDirect() ||
             comparison.onlyRightPermissions.isNotEmptyDirect()
         ) {
-            itemDirect(key = "compare-permissions", contentType = "compare-permissions") {
+            itemEntry(key = "compare-permissions", contentType = "compare-permissions") {
                 GroupCard {
                     AppColumnPadding18 {
                         AppTitleBoldTextEntry(
@@ -521,10 +521,10 @@ private fun CompareTable(
                 }
             }
         }
-        itemDirect(key = "compare-export", contentType = "compare-export") {
+        itemEntry(key = "compare-export", contentType = "compare-export") {
             CompareExportCard(state, a, b)
         }
-        itemDirect(key = "compare-actions", contentType = "compare-actions") {
+        itemEntry(key = "compare-actions", contentType = "compare-actions") {
             AppFillRowSpaced10 {
                 AppOutlinedButtonEntry(
                     onClick = { state.clearCompareEntry() },
@@ -623,7 +623,7 @@ private fun CompareExportCard(
             SpacerH8Entry()
             AppCenterRowEntry(
                 modifier = SharedFillMaxWidth
-                    .toggleableDirect(
+                    .toggleableEntry(
                         value = includeInstalled,
                         role = SharedRoleSwitch,
                     ) { includeInstalled = it }
@@ -650,7 +650,7 @@ private fun CompareExportCard(
                     onClick = {
                         context.safeStartActivityEntry(
                             createChooserDirect(
-                                sendIntentDirect().applyDirect {
+                                sendIntentEntry().applyDirect {
                                     type = "text/plain"
                                     putExtra(
                                         SharedIntentExtraSubject,
@@ -776,7 +776,7 @@ private fun CompareHeadCard(
                 app.name,
                 textAlign = SharedTextAlignCenter,
                 color = appOnPrimaryContainerColorEntry(),
-                modifier = Modifier.clickableDirect(role = SharedRoleButton) {
+                modifier = Modifier.clickableEntry(role = SharedRoleButton) {
                     onApp(app)
                 },
             )
@@ -816,7 +816,7 @@ private fun CompareRowView(row: CompareRow) {
             winner = row.winner == -1,
             modifier = sharedWeightEntry(1f),
         )
-        AppTextDirect(
+        AppTextEntry(
             row.label,
             style = sharedTextStyleEntry(6, SharedFontWeightBold),
             textAlign = SharedTextAlignCenter,
@@ -878,13 +878,13 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     // the compare page; the tray recomposes over
     // every tab, so it must not rescan the catalog
     // per pick. Same picks, same order.
-    val picked = rememberDirect(state.apps, state.compareIds) {
+    val picked = rememberEntry(state.apps, state.compareIds) {
         // Perf (v10.32.0): screen and tray share one
         // re-entry cache; same picks, same order.
         comparePickedCachedEntry(state)
     }
     if (picked.isEmptyDirect()) return
-    CardDirect(
+    CardEntry(
         modifier = SharedFillMaxWidthPaddingH16V10,
         shape = appExtraLargeShapeEntry(),
         colors = appCardColorsEntry(appInverseSurfaceColor(), appInverseOnSurfaceColor()), elevation = appCardElevationEntry(),
@@ -1063,3 +1063,18 @@ private fun comparePickedCachedEntry(
     state: StoreState,
 ): List<CatalogApp> =
     comparePickedCached(state = state)
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+private fun compareRowEntry(
+    label: String,
+    left: String,
+    right: String,
+    winner: Int = 0,
+): CompareRow =
+    compareRowDirect(label = label, left = left, right = right, winner = winner)

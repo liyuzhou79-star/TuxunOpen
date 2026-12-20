@@ -283,7 +283,7 @@ private object HomeListsCache {
 @Composable
 fun rememberTopBarVisible(listState: LazyListState): Boolean {
     var visible by rememberTrueState()
-    launchedEffectDirect(listState) {
+    launchedEffectEntry(listState) {
         var prevIndex = 0
         var prevOffset = 0
         // Perf (v10.8.0): the scroll position was
@@ -584,7 +584,7 @@ fun CatalogFreshness(state: StoreState) {
 private fun HomeStat(value: String, label: String) {
     AppColumnCentered {
         AppHeadlineMediumBoldTextEntry(value)
-        AppTextDirect(
+        AppTextEntry(
             label,
             style = appLabelMediumStyleEntry(),
         )
@@ -663,7 +663,7 @@ fun HomeScreen(
             ) {
                 HomeSkeleton()
             } else if (apps.isEmptyDirect()) {
-                EmptyStateDirect(
+                EmptyStateEntry(
                     icon = IconStorefront,
                     title = "目录还没加载出来",
                     subtitle = "联网后点刷新，商店会把最新目录拉下来。",
@@ -689,7 +689,7 @@ fun HomeScreen(
                 // sections compute now; unhiding one
                 // recomputes. Visible content is unchanged.
                 val visibleSections = state.visibleHomeSections
-                val homeLists = rememberDirect(apps, visibleSections) {
+                val homeLists = rememberEntry(apps, visibleSections) {
                     HomeListsCache.get(
                         apps, visibleSections,
                     ) ?: runDirect {
@@ -1174,7 +1174,7 @@ fun HomeScreen(
                     }
                 }
                 val preloadUrls = homeLists.preloadUrls
-                launchedEffectDirect(preloadUrls) {
+                launchedEffectEntry(preloadUrls) {
                     for (url in preloadUrls) {
                         loadImageCachedEntry(preloadContext, url)
                     }
@@ -1187,7 +1187,7 @@ fun HomeScreen(
                 // catalog scan per remembered id.
                 // Slim (v6.17.0): reuse the home pass id
                 // index instead of rebuilding it per section.
-                val homeRecentViewed = rememberDirect(
+                val homeRecentViewed = rememberEntry(
                     homeLists, state.recentlyViewed,
                 ) {
                     // Perf (v10.28.0): re-entry cache
@@ -1215,7 +1215,7 @@ fun HomeScreen(
                 // Slim (v6.13.0): remembered; the newly-added
                 // log used to scan the catalog per entry and
                 // dedupe on every home recomposition.
-                val homeNewlyAdded = rememberDirect(
+                val homeNewlyAdded = rememberEntry(
                     homeLists, state.newlyAddedLog,
                 ) {
                     // Perf (v10.28.0): re-entry cache
@@ -1249,7 +1249,7 @@ fun HomeScreen(
                 val homeShotRich = homeLists.shotRich
                 val homeDescRich = homeLists.descRich
                 val homeProfileComplete = homeLists.profileComplete
-                val homeHealthy = rememberDirect(
+                val homeHealthy = rememberEntry(
                     apps, state.installedTick, visibleSections,
                 ) {
                     // Perf (v10.16.0): central cache in
@@ -1275,18 +1275,18 @@ fun HomeScreen(
                     contentPadding = PageContentPaddingTop16,
                     verticalArrangement = PageSpacedBy10,
                 ) {
-                    itemDirect(key = "freshness", contentType = "freshness") { CatalogFreshness(state) }
+                    itemEntry(key = "freshness", contentType = "freshness") { CatalogFreshness(state) }
                     // 大换新第三波 (v6.91.0): home hero with
                     // real catalog counts and a full-width
                     // search entry; official M3E tokens only,
                     // same look family as the My-page hero.
-                    itemDirect(key = "home-hero", contentType = "home-hero") {
+                    itemEntry(key = "home-hero", contentType = "home-hero") {
                         // Perf (v9.2.0): counted in the
                         // home bucketing pass; was a
                         // separate full-catalog scan.
                         val externalCount =
                             homeLists.externalCount
-                        CardDirect(
+                        CardEntry(
                             modifier = SharedFillMaxWidth,
                             shape = appExtraLargeShapeEntry(),
                             colors = appCardColorsEntry(appPrimaryContainerColorEntry(), appOnPrimaryContainerColorEntry()), elevation = appCardElevationEntry(),
@@ -1301,14 +1301,14 @@ fun HomeScreen(
                                     "GitHub 与 F-Droid 精选，直连官方渠道。",
                                 )
                                 AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
-                                    HomeStatDirect(
+                                    HomeStatEntry(
                                         "${apps.sizeDirect() - externalCount}",
                                         "店内直装",
                                     )
-                                    HomeStatDirect(
+                                    HomeStatEntry(
                                         "$externalCount", "官方外链",
                                     )
-                                    HomeStatDirect(
+                                    HomeStatEntry(
                                         "${CATEGORIES.sizeDirect() - 1}",
                                         "分类",
                                     )
@@ -1329,7 +1329,7 @@ fun HomeScreen(
                     // Offline-mode banner (v1.2.0): honest state,
                     // one tap to the switch that turns it off.
                     if (state.offlineMode) {
-                        itemDirect(key = "offline-banner", contentType = "offline-banner") {
+                        itemEntry(key = "offline-banner", contentType = "offline-banner") {
                             AppCardEntry(
                                 modifier = SharedFillMaxWidth,
                                 shape = appExtraLargeShapeEntry(),
@@ -1381,9 +1381,9 @@ fun HomeScreen(
                     // Quick entries row (v1.2.0): widget-style
                     // shortcuts with live counts, horizontally
                     // scrollable so small screens never squeeze.
-                    itemDirect(key = "quick-entries", contentType = "quick-entries") {
+                    itemEntry(key = "quick-entries", contentType = "quick-entries") {
                         val quickContext = appContextEntry()
-                        val updateCount = rememberDirect(
+                        val updateCount = rememberEntry(
                             apps, state.installedTick,
                             state.ignoredUpdates,
                         ) {
@@ -1396,7 +1396,7 @@ fun HomeScreen(
                         // Slim (v6.10.0): counted on every
                         // recomposition; remembered on the
                         // downloads map now.
-                        val queueActive = rememberDirect(state.downloads) {
+                        val queueActive = rememberEntry(state.downloads) {
                             // Perf (v10.33.0): re-entry
                             // cache; same number.
                             queueActiveCached(state.downloads)
@@ -1422,7 +1422,7 @@ fun HomeScreen(
                             count
                                 }
                         }
-                        val offlineCount = rememberDirect(apps) {
+                        val offlineCount = rememberEntry(apps) {
                             // Perf (v10.10.0): count the
                             // files directly; list() built
                             // a catalog id set, parsed
@@ -1478,7 +1478,7 @@ fun HomeScreen(
                         // FlowRow (v2.7.0 audit): quick-entry
                         // cards wrap fully visible instead of
                         // hiding off the right edge.
-                        AppFlowRowDirect(
+                        AppFlowRowEntry(
                             modifier = SharedFillMaxWidth,
                             horizontalArrangement =
                                 PageSpacedBy10,
@@ -1489,7 +1489,7 @@ fun HomeScreen(
                                 val (icon, label, sub) = entry
                                 AppCardEntry(
                                     onClick = {
-                                        hapticsTickDirect()
+                                        hapticsTickEntry()
                                         onQuick(target)
                                     },
                                     shape = appExtraLargeShapeEntry(),
@@ -1529,7 +1529,7 @@ fun HomeScreen(
                             }
                             AppCardEntry(
                                 onClick = {
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                     pickRandomHome()
                                 },
                                 shape = appExtraLargeShapeEntry(),
@@ -1570,10 +1570,10 @@ fun HomeScreen(
                     // tap jumps to the category tab pre-selected.
                     val gridCategories = homeGridCategories
                     if (gridCategories.isNotEmptyDirect()) {
-                        itemDirect(key = "title-category-grid", contentType = "title-category-grid") {
-                            SectionTitleDirect("按分类逛")
+                        itemEntry(key = "title-category-grid", contentType = "title-category-grid") {
+                            SectionTitleEntry("按分类逛")
                         }
-                        itemDirect(key = "category-grid", contentType = "category-grid") {
+                        itemEntry(key = "category-grid", contentType = "category-grid") {
                             // Perf (v9.2.0): bucket sizes
                             // from the home pass; was a
                             // separate full-catalog scan.
@@ -1595,9 +1595,9 @@ fun HomeScreen(
                                                     gridCounts[cat]
                                                         ?: 0
                                                 }
-                                            CardDirect(
+                                            CardEntry(
                                                 onClick = {
-                                                    hapticsTickDirect()
+                                                    hapticsTickEntry()
                                                     onCategory(cat)
                                                 },
                                                 shape = appExtraLargeShapeEntry(),
@@ -1654,11 +1654,11 @@ fun HomeScreen(
                     // catalogs that predate the featured flag.
                     val featuredCards = featuredPool
                     if (featuredCards.sizeDirect() >= 2) {
-                        itemDirect(key = "title-featured-cards", contentType = "title-featured-cards") {
-                            SectionTitleDirect("精选大卡")
+                        itemEntry(key = "title-featured-cards", contentType = "title-featured-cards") {
+                            SectionTitleEntry("精选大卡")
                         }
-                        itemDirect(key = "featured-cards", contentType = "featured-cards") {
-                            val rowState = rememberLazyListStateDirect()
+                        itemEntry(key = "featured-cards", contentType = "featured-cards") {
+                            val rowState = rememberLazyListStateEntry()
                             ScrollbarLazyRowEntry(
                                 state = rowState,
                                 flingBehavior = rememberSnapFlingBehavior(
@@ -1669,7 +1669,7 @@ fun HomeScreen(
                                 contentPadding = RowContentPadding2,
                                 modifier = SharedFillMaxWidth,
                             ) {
-                                itemsDirect(
+                                itemsEntry(
                                     featuredCards,
                                     key = { "card-" + it.listKey },
                                     contentType = { "card" },
@@ -1703,7 +1703,7 @@ fun HomeScreen(
                                                 )
                                             }
                                             SpacerH8Entry()
-                                            AppTextDirect(
+                                            AppTextEntry(
                                                 text = listOfNotNull(
                                                     if (app.featured) {
                                                         "编辑精选"
@@ -1732,16 +1732,16 @@ fun HomeScreen(
                             SharedHomeSectionNewlyAdded to {
                     val newlyAdded = homeNewlyAdded
                     if (newlyAdded.isNotEmptyDirect()) {
-                        itemDirect(key = "title-newly", contentType = "title-newly") {
-                            SectionTitleDirect("新收录")
+                        itemEntry(key = "title-newly", contentType = "title-newly") {
+                            SectionTitleEntry("新收录")
                         }
-                        itemsDirect(
+                        itemsEntry(
                             newlyAdded,
                             key = { "new-" + it.secondDirect().listKey },
                             contentType = { "app" },
                         ) { (entry, app) ->
                             AppColumnEntry(modifier = sharedAnimateItem()) {
-                                AppRowDirect(
+                                AppRowEntry(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -1778,7 +1778,7 @@ fun HomeScreen(
                             ((day % featuredPool.sizeDirect()) + featuredPool.sizeDirect()) %
                                 featuredPool.sizeDirect()
                         ]
-                        itemDirect(key = "featured", contentType = "featured") {
+                        itemEntry(key = "featured", contentType = "featured") {
                             AppCardEntry(
                                 onClick = { onApp(featured) },
                                 shape = appExtraLargeShapeEntry(),
@@ -1791,7 +1791,7 @@ fun HomeScreen(
                                     AppIconEntry(featured, size = 72)
                                     SpacerW14Entry()
                                     AppColumnEntry(modifier = sharedWeightEntry(1f)) {
-                                        AppTextDirect(
+                                        AppTextEntry(
                                             "今日推荐",
                                             style = appLabelLargeStyleEntry(),
                                             color = appOnPrimaryContainerColorEntry(),
@@ -1827,12 +1827,12 @@ fun HomeScreen(
                             SharedHomeSectionRecentlyViewed to {
                     val recentViewed = homeRecentViewed
                     if (recentViewed.isNotEmptyDirect()) {
-                        itemDirect(key = "title-viewed", contentType = "title-viewed") {
+                        itemEntry(key = "title-viewed", contentType = "title-viewed") {
                             AppCenterRowEntry(
                                 modifier = SharedFillMaxWidth,
                             ) {
                                 AppBoxEntry(modifier = sharedWeightEntry(1f)) {
-                                    SectionTitleDirect("最近看过")
+                                    SectionTitleEntry("最近看过")
                                 }
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.clearRecentlyViewedEntry() },
@@ -1842,8 +1842,8 @@ fun HomeScreen(
                                 ) { AppPlainTextEntry("清空") }
                             }
                         }
-                        itemsDirect(recentViewed, key = { "viewed-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRowDirect(
+                        itemsEntry(recentViewed, key = { "viewed-" + it.listKey }, contentType = { "app" }) { app ->
+                            AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -1864,11 +1864,11 @@ fun HomeScreen(
                             SharedHomeSectionCurated to {
                     val curatedTop = homeCuratedTop
                     if (curatedTop.isNotEmptyDirect()) {
-                        itemDirect(key = "title-curated", contentType = "title-curated") {
-                            SectionTitleDirect("精选推荐")
+                        itemEntry(key = "title-curated", contentType = "title-curated") {
+                            SectionTitleEntry("精选推荐")
                         }
-                        itemsDirect(curatedTop, key = { "cur-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRowDirect(
+                        itemsEntry(curatedTop, key = { "cur-" + it.listKey }, contentType = { "app" }) { app ->
+                            AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -1889,11 +1889,11 @@ fun HomeScreen(
                             SharedHomeSectionExternal to {
                     val externalApps = homeExternal
                     if (externalApps.isNotEmptyDirect()) {
-                        itemDirect(key = "title-external", contentType = "title-external") {
-                            SectionTitleDirect("官方外链专区")
+                        itemEntry(key = "title-external", contentType = "title-external") {
+                            SectionTitleEntry("官方外链专区")
                         }
-                        itemsDirect(externalApps, key = { "ext-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRowDirect(
+                        itemsEntry(externalApps, key = { "ext-" + it.listKey }, contentType = { "app" }) { app ->
+                            AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -1912,7 +1912,7 @@ fun HomeScreen(
                     }
                             },
                             SharedHomeSectionRandomPick to {
-                    itemDirect(key = "random-pick", contentType = "random-pick") {
+                    itemEntry(key = "random-pick", contentType = "random-pick") {
                         androidx.compose.material3.OutlinedButton(
                             onClick = pickRandomHome,
                             shapes = appButtonShapesEntry(),
@@ -1929,11 +1929,11 @@ fun HomeScreen(
                             SharedHomeSectionAutoNew to {
                     val newAuto = homeNewAuto
                     if (newAuto.isNotEmptyDirect()) {
-                        itemDirect(key = "title-auto", contentType = "title-auto") {
-                            SectionTitleDirect("自动发现新货")
+                        itemEntry(key = "title-auto", contentType = "title-auto") {
+                            SectionTitleEntry("自动发现新货")
                         }
-                        itemsDirect(newAuto, key = { "auto-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRowDirect(
+                        itemsEntry(newAuto, key = { "auto-" + it.listKey }, contentType = { "app" }) { app ->
+                            AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -1958,15 +1958,15 @@ fun HomeScreen(
                         // updates/detail.
                         val shotRich = homeShotRich
                         if (shotRich.isNotEmptyDirect()) {
-                            itemDirect(key = "title-shot-rich", contentType = "title-shot-rich") {
-                                SectionTitleDirect("截图齐全精选")
+                            itemEntry(key = "title-shot-rich", contentType = "title-shot-rich") {
+                                SectionTitleEntry("截图齐全精选")
                             }
-                            itemsDirect(
+                            itemsEntry(
                                 shotRich,
                                 key = { "shotrich-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRowDirect(
+                                AppRowEntry(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -1991,15 +1991,15 @@ fun HomeScreen(
                         // updates/detail.
                         val descRich = homeDescRich
                         if (descRich.isNotEmptyDirect()) {
-                            itemDirect(key = "title-desc-rich", contentType = "title-desc-rich") {
-                                SectionTitleDirect("介绍清楚精选")
+                            itemEntry(key = "title-desc-rich", contentType = "title-desc-rich") {
+                                SectionTitleEntry("介绍清楚精选")
                             }
-                            itemsDirect(
+                            itemsEntry(
                                 descRich,
                                 key = { "desrich-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRowDirect(
+                                AppRowEntry(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2024,15 +2024,15 @@ fun HomeScreen(
                         // category/search/updates/detail.
                         val profileComplete = homeProfileComplete
                         if (profileComplete.isNotEmptyDirect()) {
-                            itemDirect(key = "title-profile-complete", contentType = "title-profile-complete") {
-                                SectionTitleDirect("资料齐全精选")
+                            itemEntry(key = "title-profile-complete", contentType = "title-profile-complete") {
+                                SectionTitleEntry("资料齐全精选")
                             }
-                            itemsDirect(
+                            itemsEntry(
                                 profileComplete,
                                 key = { "profile-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRowDirect(
+                                AppRowEntry(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2056,15 +2056,15 @@ fun HomeScreen(
                         // the row is always something new to try.
                         val healthy = homeHealthy
                         if (healthy.isNotEmptyDirect()) {
-                            itemDirect(key = "title-healthy", contentType = "title-healthy") {
-                                SectionTitleDirect("状态健康精选")
+                            itemEntry(key = "title-healthy", contentType = "title-healthy") {
+                                SectionTitleEntry("状态健康精选")
                             }
-                            itemsDirect(
+                            itemsEntry(
                                 healthy,
                                 key = { "healthy-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRowDirect(
+                                AppRowEntry(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2089,15 +2089,15 @@ fun HomeScreen(
                         // like every other home section.
                         val active = homeActive
                         if (active.isNotEmptyDirect()) {
-                            itemDirect(key = "title-active", contentType = "title-active") {
-                                SectionTitleDirect("维护活跃精选")
+                            itemEntry(key = "title-active", contentType = "title-active") {
+                                SectionTitleEntry("维护活跃精选")
                             }
-                            itemsDirect(
+                            itemsEntry(
                                 active,
                                 key = { "active-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRowDirect(
+                                AppRowEntry(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2121,15 +2121,15 @@ fun HomeScreen(
                         // hidden entirely when none qualify.
                         val fresh = homeFresh
                         if (fresh.isNotEmptyDirect()) {
-                            itemDirect(key = "title-fresh-week", contentType = "title-fresh-week") {
-                                SectionTitleDirect("本周新版")
+                            itemEntry(key = "title-fresh-week", contentType = "title-fresh-week") {
+                                SectionTitleEntry("本周新版")
                             }
-                            itemsDirect(
+                            itemsEntry(
                                 fresh,
                                 key = { "freshweek-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRowDirect(
+                                AppRowEntry(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2153,15 +2153,15 @@ fun HomeScreen(
                         // high-risk; unknown never qualifies.
                         val light = homeLight
                         if (light.isNotEmptyDirect()) {
-                            itemDirect(key = "title-permission-light", contentType = "title-permission-light") {
-                                SectionTitleDirect("权限克制精选")
+                            itemEntry(key = "title-permission-light", contentType = "title-permission-light") {
+                                SectionTitleEntry("权限克制精选")
                             }
-                            itemsDirect(
+                            itemsEntry(
                                 light,
                                 key = { "permlight-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRowDirect(
+                                AppRowEntry(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2185,15 +2185,15 @@ fun HomeScreen(
                         // licenses never qualify.
                         val permissive = homePermissive
                         if (permissive.isNotEmptyDirect()) {
-                            itemDirect(key = "title-permissive-picks", contentType = "title-permissive-picks") {
-                                SectionTitleDirect("许可证宽松精选")
+                            itemEntry(key = "title-permissive-picks", contentType = "title-permissive-picks") {
+                                SectionTitleEntry("许可证宽松精选")
                             }
-                            itemsDirect(
+                            itemsEntry(
                                 permissive,
                                 key = { "permissive-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRowDirect(
+                                AppRowEntry(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2217,15 +2217,15 @@ fun HomeScreen(
                         // size / external never qualifies.
                         val smallApps = homeSmallApps
                         if (smallApps.isNotEmptyDirect()) {
-                            itemDirect(key = "title-small", contentType = "title-small") {
-                                SectionTitleDirect("轻量小应用")
+                            itemEntry(key = "title-small", contentType = "title-small") {
+                                SectionTitleEntry("轻量小应用")
                             }
-                            itemsDirect(
+                            itemsEntry(
                                 smallApps,
                                 key = { "small-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRowDirect(
+                                AppRowEntry(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2246,9 +2246,9 @@ fun HomeScreen(
                             SharedHomeSectionRecentlyUpdated to {
                     val recent = homeRecent
                     if (recent.isNotEmptyDirect()) {
-                        itemDirect(key = "title-recent", contentType = "title-recent") { SectionTitleDirect("最近更新") }
-                        itemsDirect(recent, key = { "recent-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRowDirect(
+                        itemEntry(key = "title-recent", contentType = "title-recent") { SectionTitleEntry("最近更新") }
+                        itemsEntry(recent, key = { "recent-" + it.listKey }, contentType = { "app" }) { app ->
+                            AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -2272,9 +2272,9 @@ fun HomeScreen(
                     // unknown stars never qualifies.
                     val popular = homePopular
                     if (popular.isNotEmptyDirect()) {
-                        itemDirect(key = "title-popular", contentType = "title-popular") { SectionTitleDirect("大家都在用") }
-                        itemsDirect(popular, key = { "pop-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRowDirect(
+                        itemEntry(key = "title-popular", contentType = "title-popular") { SectionTitleEntry("大家都在用") }
+                        itemsEntry(popular, key = { "pop-" + it.listKey }, contentType = { "app" }) { app ->
+                            AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -2294,15 +2294,15 @@ fun HomeScreen(
                             },
                             SharedHomeSectionCategoryLists to {
                     for ((category, group) in homeCategoryGroups) {
-                        itemDirect(key = "title-$category", contentType = "title-$category") { SectionTitleDirect(category) }
+                        itemEntry(key = "title-$category", contentType = "title-$category") { SectionTitleEntry(category) }
                         val shownCatGroup =
                             if (category in expandedHomeCats) {
                                 group
                             } else {
                                 group.takeCachedDirect(5)
                             }
-                        itemsDirect(shownCatGroup, key = { it.listKey }, contentType = { "app" }) { app ->
-                            AppRowDirect(
+                        itemsEntry(shownCatGroup, key = { it.listKey }, contentType = { "app" }) { app ->
+                            AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -2318,7 +2318,7 @@ fun HomeScreen(
                             )
                         }
                         if (group.sizeDirect() > 5) {
-                            itemDirect(key = "cat-expand-$category", contentType = "cat-expand-$category") {
+                            itemEntry(key = "cat-expand-$category", contentType = "cat-expand-$category") {
                                 AppTextButtonEntry(
                                     onClick = {
                                         expandedHomeCats =
@@ -2331,7 +2331,7 @@ fun HomeScreen(
                                                 expandedHomeCats +
                                                     category
                                             }
-                                        hapticsTickDirect()
+                                        hapticsTickEntry()
                                     },
                                 ) {
                                     AppPlainTextEntry(
@@ -2357,8 +2357,8 @@ fun HomeScreen(
                         homeSections[section]?.invoke(this)
                     }
                     if (visibleSections.isEmptyDirect()) {
-                        itemDirect(key = "home-sections-empty", contentType = "home-sections-empty") {
-                            EmptyStateDirect(
+                        itemEntry(key = "home-sections-empty", contentType = "home-sections-empty") {
+                            EmptyStateEntry(
                                 icon = IconTune,
                                 title = "首页区块全藏起来了",
                                 subtitle = "目录状态还在上面。" +
@@ -2370,7 +2370,7 @@ fun HomeScreen(
                     }
                     // Smart recommendations (v1.6.0): local
                     // signals only, reasons on every card.
-                    itemDirect(key = "smart-recommend", contentType = "smart-recommend") {
+                    itemEntry(key = "smart-recommend", contentType = "smart-recommend") {
                         SmartRecommendSection(
                             state = state,
                             onApp = onApp,
@@ -2399,7 +2399,7 @@ fun CategoryScreen(
     }
     // Home shortcut grid jump: honor a changed target even if this
     // screen was already composed once.
-    launchedEffectDirect(initialCategory) {
+    launchedEffectEntry(initialCategory) {
         if (!initialCategory.isNullOrBlankDirect()) {
             selected = initialCategory
         }
@@ -2415,12 +2415,12 @@ fun CategoryScreen(
     // again recounted all 2919 apps. Hoisted
     // out, they live as long as the page does.
     // Chip order and counts unchanged.
-    val categoryCounts = rememberDirect(state.apps) {
+    val categoryCounts = rememberEntry(state.apps) {
         // Perf (v10.11.0): central cache shared
         // with search + category overview.
         state.categoryCountsEntry()
     }
-    val orderedCategories = rememberDirect(categoryCounts) {
+    val orderedCategories = rememberEntry(categoryCounts) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the count table identity; same chip order.
         orderedCatsCached(categoryCounts) ?: runDirect {
@@ -2454,7 +2454,7 @@ fun CategoryScreen(
                     selected = selected == category,
                     onClick = {
                         selected = category
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     label = {
                         AppPlainTextEntry(
@@ -2468,7 +2468,7 @@ fun CategoryScreen(
         }
         // v6.19.0: sort row + 13 sub-filters deleted (user
         // feedback); category chips are the only filter.
-        AnimatedContentDirect(targetState = selected, label = "category", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { category ->
+        AnimatedContentEntry(targetState = selected, label = "category", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { category ->
             // Slim (v5.3.0): filter+sort+pin used to re-run over
             // the whole catalog on every recomposition; cache it.
             // Slim (v6.22.0): dead sort/sub-filter state
@@ -2485,7 +2485,7 @@ fun CategoryScreen(
             val group = state.categoryGroupEntry(category)
             // Perf (v6.37.0): take(20) copied on every
             // recomposition (download ticks included).
-            val shownGroup = rememberDirect(group, showAllCat) {
+            val shownGroup = rememberEntry(group, showAllCat) {
                 if (showAllCat) group else group.takeCachedDirect(20)
             }
             // Slim (v5.8.0): featured sort cached on the
@@ -2494,7 +2494,7 @@ fun CategoryScreen(
             val featured =
                 state.categoryFeaturedAppsEntry(category)
             if (group.isEmptyDirect()) {
-                EmptyStateDirect(
+                EmptyStateEntry(
                     icon = IconSearchOff,
                     title = "这个分类暂时是空的",
                     subtitle = "目录刷新后如果有新 App，" +
@@ -2504,14 +2504,14 @@ fun CategoryScreen(
                 )
             } else {
                 AppPageList(state = catListState) {
-                    itemDirect(key = "category-header-" + category, contentType = "category-header-" + category) {
+                    itemEntry(key = "category-header-" + category, contentType = "category-header-" + category) {
                         CategoryHeaderStats(
                             state, category, group, onOpenDepth,
                             onApp,
                         )
                     }
                     if (featured.isNotEmptyDirect()) {
-                        itemDirect(key = "category-featured-" + category, contentType = "category-featured-" + category) {
+                        itemEntry(key = "category-featured-" + category, contentType = "category-featured-" + category) {
                             CategoryFeaturedRow(
                                 state = state,
                                 apps = featured,
@@ -2519,8 +2519,8 @@ fun CategoryScreen(
                             )
                         }
                     }
-                    itemsDirect(shownGroup, key = { it.listKey }, contentType = { "app" }) { app ->
-                        AppRowDirect(
+                    itemsEntry(shownGroup, key = { it.listKey }, contentType = { "app" }) { app ->
+                        AppRowEntry(
                             modifier = sharedAnimateItem(),
                             app = app,
                             pinned = app.origin == "curated",
@@ -2537,11 +2537,11 @@ fun CategoryScreen(
                         )
                     }
                     if (group.sizeDirect() > 20) {
-                        itemDirect(key = "category-expand-" + category, contentType = "category-expand-" + category) {
+                        itemEntry(key = "category-expand-" + category, contentType = "category-expand-" + category) {
                             AppTextButtonEntry(
                                 onClick = {
                                     showAllCat = !showAllCat
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 },
                             ) {
                                 AppPlainTextEntry(
@@ -2592,7 +2592,7 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
 private fun CategoryStat(value: String, label: String) {
     AppColumnCentered {
         AppHeadlineMediumBoldTextEntry(value, color = appOnPrimaryContainerColorEntry())
-        AppTextDirect(
+        AppTextEntry(
             label,
             style = appLabelMediumStyleEntry(),
             color = appOnPrimaryContainerColorEntry(),
@@ -2611,7 +2611,7 @@ private fun CategoryHeaderStats(
     // In-category random (v7.3.0): pool is the
     // already-filtered group (全部 = whole catalog
     // in time order), no extra catalog scan.
-    var lastCatRandomId by rememberSaveableDirect(category) {
+    var lastCatRandomId by rememberSaveableEntry(category) {
         mutableStateDirect<String?>(null)
     }
     @Suppress("UNUSED_EXPRESSION")
@@ -2622,7 +2622,7 @@ private fun CategoryHeaderStats(
     // Simpler (v7.6.0): one pass also counts in-store
     // apps; header title + chip already show the total,
     // so the old 收录 stat only repeated it.
-    val headerCounts = rememberDirect(
+    val headerCounts = rememberEntry(
         group, state.installedTick, state.ignoredUpdates,
     ) {
         // Perf (v10.28.0): re-entry cache keyed by
@@ -2680,26 +2680,26 @@ private fun CategoryHeaderStats(
             }
             SpacerH14Entry()
             AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
-                CategoryStatDirect(
+                CategoryStatEntry(
                     "" + inStoreCount, "店内直装",
                 )
-                CategoryStatDirect(
+                CategoryStatEntry(
                     "" + installedCount, "你已装",
                 )
-                CategoryStatDirect(
+                CategoryStatEntry(
                     "" + updateCount, "有新版",
                 )
             }
             AppFlowRowSpaced8V4 {
                 AppTextButtonEntry(
                     onClick = {
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                         onOpenDepth(category)
                     },
                 ) { AppPlainTextEntry("趋势 / 活跃榜 / 质量榜") }
                 AppTextButtonEntry(
                     onClick = {
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                         val picked = group
                             .randomAvoidingDirect(
                                 lastCatRandomId,
@@ -2736,13 +2736,13 @@ private fun CategoryFeaturedRow(
     onApp: (CatalogApp) -> Unit,
 ) {
     Column {
-        SectionTitleDirect("本分类精选")
+        SectionTitleEntry("本分类精选")
         ScrollbarLazyRowEntry(
             horizontalArrangement = SpacedBy12,
             contentPadding = RowContentPadding2,
             modifier = SharedFillMaxWidth,
         ) {
-            itemsDirect(apps, key = { "cat-card-" + it.listKey }, contentType = { "app" }) { app ->
+            itemsEntry(apps, key = { "cat-card-" + it.listKey }, contentType = { "app" }) { app ->
                 AppCardEntry(
                     onClick = { onApp(app) },
                     shape = appExtraLargeShapeEntry(),
@@ -2775,7 +2775,7 @@ private fun CategoryFeaturedRow(
                             overflow = SharedOverflowEllipsis,
                         )
                         SpacerH8Entry()
-                        AppTextDirect(
+                        AppTextEntry(
                             app.versionName + " · " +
                                 formatSizeEntry(app.apkSize) +
                                 (app.stars?.letDirect {
@@ -2929,7 +2929,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             state.markSavedSearchUsedEntry(saved.id)
             savedFeedback = "已套用保存的搜索「${saved.name}」：" +
                 saved.summary() + "。"
-            hapticsTickDirect()
+            hapticsTickEntry()
         }
         val conditionMeaningful = query.isNotBlankDirect() || anyFilter
         AppExpandVisibilityEntry(searchTopVisible &&
@@ -3159,13 +3159,13 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // longer throws the count away and recounts
         // all 2919 apps on the way back up. Chip
         // order and counts unchanged.
-        val searchCatCounts = rememberDirect(state.apps) {
+        val searchCatCounts = rememberEntry(state.apps) {
             // Perf (v10.11.0): central cache, same
             // counts and chip order.
             state.categoryCountsEntry()
         }
         val searchCategories =
-            rememberDirect(searchCatCounts) {
+            rememberEntry(searchCatCounts) {
                 orderedCategories(searchCatCounts, true)
             }
         AppExpandVisibilityEntry(searchTopVisible) {
@@ -3176,7 +3176,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     onClick = {
                         categoryFilter =
                             if (categoryFilter == cat) null else cat
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     label = {
                         AppPlainTextEntry(
@@ -3204,7 +3204,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // once in a matches() filter and again inside
         // search() for ordering. Category first, then one
         // scoring pass; same results, same order.
-        val results = rememberDirect(
+        val results = rememberEntry(
             state.apps, query, categoryFilter,
         ) {
             // Perf (v10.17.0): file-local cache;
@@ -3226,7 +3226,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var showAllResults by rememberSaveableFalseStateEntry(query, categoryFilter)
         // Perf (v6.37.0): take(30) copied on every
         // recomposition; cache it on its inputs.
-        val shownResults = rememberDirect(results, showAllResults) {
+        val shownResults = rememberEntry(results, showAllResults) {
             if (showAllResults) {
                 results
             } else {
@@ -3246,7 +3246,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         // "Did you mean" for typo'd queries with no/weak hits.
-        val suggestions = rememberDirect(results, query, state.apps) {
+        val suggestions = rememberEntry(results, query, state.apps) {
             if (results.isEmptyDirect() && query.isNotBlankDirect()) {
                 // Perf (v10.17.0): same re-entry
                 // cache as the results; the edit-
@@ -3257,7 +3257,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 emptyListDirect()
             }
         }
-        AppTextDirect(
+        AppTextEntry(
             "找到 ${results.sizeDirect()} 个" +
                 (categoryFilter?.letDirect { "（分类：$it）" } ?: ""),
             style = appLabelLargeStyleEntry(),
@@ -3274,14 +3274,14 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         selected = false,
                         onClick = {
                             query = suggestion.name
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                         label = { AppPlainTextEntry(suggestion.name) }, border = appFilterChipBorderEntry(true, false),
                     )
                 }
             }
         }
-        AnimatedContentDirect(
+        AnimatedContentEntry(
             targetState = results.isEmptyDirect(),
             label = "search-results",
         transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
@@ -3293,7 +3293,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             AppColumnSpaced10Entry(modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbarEntry()
                     .thenDirect(SharedPaddingH16V12)) {
-                EmptyStateDirect(
+                EmptyStateEntry(
                     icon = IconSearchOff,
                     title = "没找到「$query」",
                     subtitle = if (anyFilter) {
@@ -3311,7 +3311,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     onAction = if (anyFilter) {
                         {
                             categoryFilter = null
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         }
                     } else {
                         null
@@ -3326,7 +3326,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             selected = false,
                             onClick = {
                                 query = kw
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                             label = { AppPlainTextEntry(kw) }, border = appFilterChipBorderEntry(true, false),
                         )
@@ -3341,7 +3341,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 // five, same order.
                 val popular = state.popularAppsEntry()
                 for (app in popular) {
-                    AppRowDirect(
+                    AppRowEntry(
                         app = app,
                         favorite = app.id in state.favorites,
                         compareSelected = app.id in state.compareIds,
@@ -3360,8 +3360,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         } else {
             AppPageList(state = searchListState) {
-                itemsDirect(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
-                    AppRowDirect(
+                itemsEntry(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
+                    AppRowEntry(
                         modifier = sharedAnimateItem(),
                         app = app,
                                 favorite = app.id in state.favorites,
@@ -3381,11 +3381,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     )
                 }
                 if (results.sizeDirect() > 30) {
-                    itemDirect(key = "search-expand", contentType = "search-expand") {
+                    itemEntry(key = "search-expand", contentType = "search-expand") {
                         AppTextButtonEntry(
                             onClick = {
                                 showAllResults = !showAllResults
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppPlainTextEntry(
@@ -3451,7 +3451,7 @@ fun BatchProgressCard(state: StoreState) {
             else -> Unit
         }
     }
-    val queuedBytes = rememberDirect(state.apps, queuedIds) {
+    val queuedBytes = rememberEntry(state.apps, queuedIds) {
         if (queuedIds.isEmptyDirect()) {
             0L
         } else {
@@ -3631,10 +3631,10 @@ fun BatchProgressCard(state: StoreState) {
             SpacerH10Entry()
             AppLinearProgressEntry(
                 progress = { fraction },
-                modifier = SharedFillMaxWidth.heightDirect(10.dpDirect())
+                modifier = SharedFillMaxWidth.heightEntry(10.dpDirect())
                     .thenDirect(sharedClipModifierEntry(appExtraSmallShapeEntry())),
             )
-            AppTextDirect(
+            AppTextEntry(
                 text = "总进度 ${(fraction * 100).toIntDirect()}%",
                 style = appLabelMediumStyleEntry(),
                 color = appOnPrimaryContainerColorEntry(),
@@ -3699,7 +3699,7 @@ fun UpdatesScreen(
                     selected = onlyUpdatable,
                     onClick = {
                         onlyUpdatable = true
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     label = {
                         AppPlainTextEntry("只看可更新 " + updates.sizeDirect())
@@ -3709,7 +3709,7 @@ fun UpdatesScreen(
                     selected = !onlyUpdatable,
                     onClick = {
                         onlyUpdatable = false
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     label = {
                         AppPlainTextEntry("全部 " + installedApps.sizeDirect())
@@ -3728,7 +3728,7 @@ fun UpdatesScreen(
         // their first 10 on every recomposition,
         // download ticks included; cached on their
         // inputs now, same lists and order.
-        val shownIgnored = rememberDirect(
+        val shownIgnored = rememberEntry(
             ignored, ignoredExpanded,
         ) {
             if (ignoredExpanded) {
@@ -3747,7 +3747,7 @@ fun UpdatesScreen(
                 }
             }
         }
-        val shownUpToDate = rememberDirect(
+        val shownUpToDate = rememberEntry(
             upToDate, upToDateExpanded,
         ) {
             if (upToDateExpanded) {
@@ -3772,7 +3772,7 @@ fun UpdatesScreen(
         // summary sumOf on every recomposition; one partition
         // plus a remembered byte total now, numbers unchanged.
         val (inStoreUpdates, externalUpdates) =
-            rememberDirect(updates) {
+            rememberEntry(updates) {
                 // Perf (v10.33.0): re-entry cache
                 // keyed by the updates identity.
                 updatesPartitionCached(updates) ?: runDirect {
@@ -3792,7 +3792,7 @@ fun UpdatesScreen(
                 built
                 }
             }
-        val inStoreUpdateBytes = rememberDirect(inStoreUpdates) {
+        val inStoreUpdateBytes = rememberEntry(inStoreUpdates) {
             // Perf (v10.33.0): re-entry cache; same total.
             inStoreBytesCached(inStoreUpdates) ?: runDirect {
             // Perf (v6.65.0): sumOf lambda pass; add
@@ -3807,7 +3807,7 @@ fun UpdatesScreen(
         }
         // Perf (v9.5.0): same caching for the main
         // list head; same first 15, same order.
-        val visibleUpdates = rememberDirect(
+        val visibleUpdates = rememberEntry(
             shownUpdates, showAllUpdates,
         ) {
             if (showAllUpdates) {
@@ -3828,7 +3828,7 @@ fun UpdatesScreen(
         }
         when {
             updates.isEmptyDirect() && onlyUpdatable -> {
-                EmptyStateDirect(
+                EmptyStateEntry(
                     icon = IconCheckCircle,
                     title = "都已经是最新版",
                     subtitle = if (installedApps.isEmptyDirect()) {
@@ -3850,7 +3850,7 @@ fun UpdatesScreen(
             }
             else -> {
                 AppPageList(state = updatesListState) {
-                    itemDirect(key = "summary", contentType = "summary") {
+                    itemEntry(key = "summary", contentType = "summary") {
                         // Modern (v7.1.0): summary was a
                         // plain column; now an extraLarge
                         // surfaceContainer card like the
@@ -3972,7 +3972,7 @@ fun UpdatesScreen(
                     if (updates.isNotEmptyDirect() &&
                         shownUpdates.isEmptyDirect()
                     ) {
-                        itemDirect(key = "updates-filter-empty", contentType = "updates-filter-empty") {
+                        itemEntry(key = "updates-filter-empty", contentType = "updates-filter-empty") {
                             AppBodyTextEntry(
                                 "这个筛选下没有更新，换上面" +
                                     "的筛选看看。",
@@ -3981,10 +3981,10 @@ fun UpdatesScreen(
                             )
                         }
                     }
-                    itemsDirect(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
+                    itemsEntry(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                         val info = state.installedEntry(app)
                         AppColumnEntry(modifier = sharedAnimateItem()) {
-                            AppRowDirect(
+                            AppRowEntry(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -4013,11 +4013,11 @@ fun UpdatesScreen(
                         }
                     }
                     if (shownUpdates.sizeDirect() > 15) {
-                        itemDirect(key = "updates-expand", contentType = "updates-expand") {
+                        itemEntry(key = "updates-expand", contentType = "updates-expand") {
                             androidx.compose.material3.TextButton(
                                 onClick = {
                                     showAllUpdates = !showAllUpdates
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 },
                                 shapes = appButtonShapesEntry(),
                                 contentPadding = SharedButtonContentPadding,
@@ -4035,9 +4035,9 @@ fun UpdatesScreen(
                         }
                     }
                     if (ignored.isNotEmptyDirect()) {
-                        itemDirect(key = "ignored-title", contentType = "ignored-title") {
+                        itemEntry(key = "ignored-title", contentType = "ignored-title") {
                             Column {
-                                SectionTitleDirect("已忽略的更新")
+                                SectionTitleEntry("已忽略的更新")
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.setIgnoredEntry(emptySetDirect()) },
                                     shapes = appButtonShapesEntry(),
@@ -4046,9 +4046,9 @@ fun UpdatesScreen(
                                 ) { AppPlainTextEntry("全部恢复提醒") }
                             }
                         }
-                        itemsDirect(shownIgnored, key = { "ig-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsEntry(shownIgnored, key = { "ig-" + it.listKey }, contentType = { "app" }) { app ->
                             AppColumnEntry(modifier = sharedAnimateItem()) {
-                                AppRowDirect(
+                                AppRowEntry(
                                     app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -4071,12 +4071,12 @@ fun UpdatesScreen(
                             }
                         }
                         if (ignored.sizeDirect() > 10) {
-                            itemDirect(key = "ignored-toggle", contentType = "ignored-toggle") {
+                            itemEntry(key = "ignored-toggle", contentType = "ignored-toggle") {
                                 androidx.compose.material3.TextButton(
                                     onClick = {
                                         ignoredExpanded =
                                             !ignoredExpanded
-                                        hapticsTickDirect()
+                                        hapticsTickEntry()
                                     },
                                     shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
@@ -4096,10 +4096,10 @@ fun UpdatesScreen(
                         }
                     }
                     if (!onlyUpdatable && upToDate.isNotEmptyDirect()) {
-                        itemDirect(key = "uptodate-title", contentType = "uptodate-title") {
-                            SectionTitleDirect("已是最新版")
+                        itemEntry(key = "uptodate-title", contentType = "uptodate-title") {
+                            SectionTitleEntry("已是最新版")
                         }
-                        itemsDirect(
+                        itemsEntry(
                             shownUpToDate,
                             key = { "ok-" + it.listKey },
                             contentType = { "app" },
@@ -4109,7 +4109,7 @@ fun UpdatesScreen(
                             // the caption below it.
                             val info = state.installedEntry(app)
                             AppColumnEntry(modifier = sharedAnimateItem()) {
-                                AppRowDirect(
+                                AppRowEntry(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -4136,12 +4136,12 @@ fun UpdatesScreen(
                             }
                         }
                         if (upToDate.sizeDirect() > 10) {
-                            itemDirect(key = "uptodate-toggle", contentType = "uptodate-toggle") {
+                            itemEntry(key = "uptodate-toggle", contentType = "uptodate-toggle") {
                                 androidx.compose.material3.TextButton(
                                     onClick = {
                                         upToDateExpanded =
                                             !upToDateExpanded
-                                        hapticsTickDirect()
+                                        hapticsTickEntry()
                                     },
                                     shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
@@ -4191,7 +4191,7 @@ fun HomeSkeleton() {
             color = appOnSurfaceVariantColorEntry(),
         )
         AppBoxEntry(
-            modifier = SharedFillMaxWidth.heightDirect(72.dpDirect())
+            modifier = SharedFillMaxWidth.heightEntry(72.dpDirect())
                 .thenDirect(sharedClipModifierEntry(appLargeShapeEntry())).thenDirect(sharedBackgroundModifierEntry(block)),
         )
         AppRowSpaced10 {
@@ -4298,7 +4298,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     ) {
         AppRowEnd(modifier = SharedFillMaxWidth) {
             AppTextButtonEntry( onClick = {
-                hapticsTickDirect()
+                hapticsTickEntry()
                 onFinish()
             }) { AppPlainTextEntry("跳过") }
         }
@@ -4330,7 +4330,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 )
             }
         }
-        AppRowDirect(
+        AppRowEntry(
             modifier = SharedFillMaxWidthPaddingV16,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -4351,7 +4351,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         }
         AppButtonEntry(
             onClick = {
-                hapticsTickDirect()
+                hapticsTickEntry()
                 if (page >= pages.lastIndexDirect()) {
                     onFinish()
                 } else {
@@ -4705,3 +4705,18 @@ internal fun rememberTopBarVisibleEntry(listState: LazyListState): Boolean =
 
 internal fun categoryIconEntry(category: String) =
     categoryIcon(category = category)
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+@Composable
+private fun CategoryStatEntry(value: String, label: String) =
+    CategoryStatDirect(value = value, label = label)
+
+@Composable
+private fun HomeStatEntry(value: String, label: String) =
+    HomeStatDirect(value = value, label = label)

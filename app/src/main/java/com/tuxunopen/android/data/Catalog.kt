@@ -2641,6 +2641,89 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectDirect(i) ?: continue
+            // Slim (v10.109.0): eighth slim. The bundled
+            // fallback stores the longest per-app key
+            // names short (catalog outgrew the bundled
+            // size budget at 3457 apps); restore the
+            // long names here, only when the long name
+            // is absent, so the online full shape and
+            // every older slim shape read as before and
+            // all caps/checks below run unchanged.
+            if (!a.hasDirect("description") && a.hasDirect("d")) {
+                a.putDirect("description", a.removeDirect("d"))
+            }
+            if (!a.hasDirect("packageName") && a.hasDirect("p")) {
+                a.putDirect("packageName", a.removeDirect("p"))
+            }
+            if (!a.hasDirect("permissions") && a.hasDirect("pm")) {
+                a.putDirect("permissions", a.removeDirect("pm"))
+            }
+            if (!a.hasDirect("screenshots") && a.hasDirect("ss")) {
+                a.putDirect("screenshots", a.removeDirect("ss"))
+            }
+            if (!a.hasDirect("licenseName") && a.hasDirect("ln")) {
+                a.putDirect("licenseName", a.removeDirect("ln"))
+            }
+            if (!a.hasDirect("releaseNotes") && a.hasDirect("rn")) {
+                a.putDirect("releaseNotes", a.removeDirect("rn"))
+            }
+            if (!a.hasDirect("versionName") && a.hasDirect("vn")) {
+                a.putDirect("versionName", a.removeDirect("vn"))
+            }
+            if (!a.hasDirect("category") && a.hasDirect("c")) {
+                a.putDirect("category", a.removeDirect("c"))
+            }
+            if (!a.hasDirect("author") && a.hasDirect("a")) {
+                a.putDirect("author", a.removeDirect("a"))
+            }
+            if (!a.hasDirect("version") && a.hasDirect("v")) {
+                a.putDirect("version", a.removeDirect("v"))
+            }
+            if (!a.hasDirect("history") && a.hasDirect("h")) {
+                a.putDirect("history", a.removeDirect("h"))
+            }
+            if (!a.hasDirect("quality") && a.hasDirect("q")) {
+                a.putDirect("quality", a.removeDirect("q"))
+            }
+            if (!a.hasDirect("name") && a.hasDirect("n")) {
+                a.putDirect("name", a.removeDirect("n"))
+            }
+            if (!a.hasDirect("license") && a.hasDirect("l")) {
+                a.putDirect("license", a.removeDirect("l"))
+            }
+            if (!a.hasDirect("source") && a.hasDirect("so")) {
+                a.putDirect("source", a.removeDirect("so"))
+            }
+            if (!a.hasDirect("intro") && a.hasDirect("in")) {
+                a.putDirect("intro", a.removeDirect("in"))
+            }
+            if (!a.hasDirect("stars") && a.hasDirect("st")) {
+                a.putDirect("stars", a.removeDirect("st"))
+            }
+            if (!a.hasDirect("forks") && a.hasDirect("f")) {
+                a.putDirect("forks", a.removeDirect("f"))
+            }
+            if (!a.hasDirect("origin") && a.hasDirect("o")) {
+                a.putDirect("origin", a.removeDirect("o"))
+            }
+            if (!a.hasDirect("healthScore") && a.hasDirect("hs")) {
+                a.putDirect("healthScore", a.removeDirect("hs"))
+            }
+            if (!a.hasDirect("healthFlags") && a.hasDirect("hf")) {
+                a.putDirect("healthFlags", a.removeDirect("hf"))
+            }
+            if (!a.hasDirect("downloadPolicy") && a.hasDirect("dp")) {
+                a.putDirect("downloadPolicy", a.removeDirect("dp"))
+            }
+            if (!a.hasDirect("stale") && a.hasDirect("sl")) {
+                a.putDirect("stale", a.removeDirect("sl"))
+            }
+            if (!a.hasDirect("featured") && a.hasDirect("fe")) {
+                a.putDirect("featured", a.removeDirect("fe"))
+            }
+            if (!a.hasDirect("versionCode") && a.hasDirect("vc")) {
+                a.putDirect("versionCode", a.removeDirect("vc"))
+            }
             // Cap (v9.3.0): id/package/version/url/
             // license fields were uncapped; a hostile
             // mirror could park megabyte strings per

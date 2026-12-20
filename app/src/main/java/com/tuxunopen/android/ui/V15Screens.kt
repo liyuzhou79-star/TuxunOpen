@@ -147,7 +147,7 @@ fun BatchManageScreen(
     // whole catalog every time. Same pairs, same
     // order.
     val installedPairs = state.installedPairsEntry()
-    val installedApps = rememberDirect(installedPairs) {
+    val installedApps = rememberEntry(installedPairs) {
         // Perf (v10.25.0): re-entry caches keyed
         // by the installed-pairs identity (and
         // filter/selection below); same lists.
@@ -162,7 +162,7 @@ fun BatchManageScreen(
         out
         }
     }
-    val installedById = rememberDirect(installedPairs) {
+    val installedById = rememberEntry(installedPairs) {
         batchInstalledByIdCached(installedPairs) ?: runDirect {
         // Perf (v6.65.0): toMap lambda pass; fill the
         // table directly (later duplicate still wins).
@@ -182,7 +182,7 @@ fun BatchManageScreen(
     // remembered updatable id set (from the already-cached
     // installed table) and one remembered partition pass
     // now serve all of them; order and wording unchanged.
-    val updatableIds = rememberDirect(installedById) {
+    val updatableIds = rememberEntry(installedById) {
         batchUpdatableCached(installedById) ?: runDirect {
         val ids = hashSetDirect<String>(installedById.sizeDirect() * 2)
         for ((app, info) in installedById) {
@@ -196,7 +196,7 @@ fun BatchManageScreen(
     }
     fun updatable(app: CatalogApp): Boolean =
         app.id in updatableIds
-    val batchLists = rememberDirect(
+    val batchLists = rememberEntry(
         installedApps, updatableIds, filter,
         state.batchSelection,
     ) {
@@ -237,7 +237,7 @@ fun BatchManageScreen(
 
     // Drop stale picks (uninstalled / left the catalog) once,
     // so the persisted selection never points at ghosts.
-    launchedEffectDirect(installedApps.sizeDirect()) {
+    launchedEffectEntry(installedApps.sizeDirect()) {
         // Perf (v6.65.0): map + toSet copied twice;
         // fill the id set directly.
         val installedIds =
@@ -303,9 +303,9 @@ fun BatchManageScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("批量管理", onBack)
+        SubTopBarEntry("批量管理", onBack)
         if (installedApps.isEmptyDirect()) {
-            EmptyStateDirect(
+            EmptyStateEntry(
                 icon = IconApps,
                 title = "还没装目录里的 App",
                 subtitle = "装了之后能在这里批量更新、" +
@@ -314,7 +314,7 @@ fun BatchManageScreen(
             return@AppColumnFillMaxSize
         }
         AppPageList16 {
-            itemDirect(key = "batch-summary", contentType = "batch-summary") {
+            itemEntry(key = "batch-summary", contentType = "batch-summary") {
                 GroupCard {
                     AppColumnPadding18 {
                         AppTitleBoldTextEntry(
@@ -334,7 +334,7 @@ fun BatchManageScreen(
                                     selected = filter == name,
                                     onClick = {
                                         filter = name
-                                        hapticsTickDirect()
+                                        hapticsTickEntry()
                                     },
                                     label = { AppPlainTextEntry(name) }, border = appFilterChipBorderEntry(true, filter == name),
                                 )
@@ -447,7 +447,7 @@ fun BatchManageScreen(
                 }
             }
             if (operation != null) {
-                itemDirect(key = "batch-operation", contentType = "batch-operation") {
+                itemEntry(key = "batch-operation", contentType = "batch-operation") {
                     GroupCard {
                         AppColumnPadding18 {
                             AppCenterRowEntry(
@@ -469,12 +469,12 @@ fun BatchManageScreen(
                                 )
                             }
                             SpacerH6Entry()
-                            AppTextDirect(
+                            AppTextEntry(
                                 operation.summaryText(),
                                 style = sharedTextStyleEntry(1, SharedFontWeightMedium),
                             )
                             SpacerH8Entry()
-                            val progress by animateFloatDirect(
+                            val progress by animateFloatEntry(
                                 targetValue =
                                     operation.progressPercent /
                                         100f,
@@ -597,8 +597,8 @@ fun BatchManageScreen(
                 }
             }
             if (visible.isEmptyDirect()) {
-                itemDirect(key = "batch-empty", contentType = "batch-empty") {
-                    EmptyStateDirect(
+                itemEntry(key = "batch-empty", contentType = "batch-empty") {
+                    EmptyStateEntry(
                         icon = IconCheckCircle,
                         title = if (filter == "有更新") {
                             "没有可更新的已装 App"
@@ -615,7 +615,7 @@ fun BatchManageScreen(
             } else {
                 visible.takeCachedDirect(15)
             }
-            itemsDirect(shownBatch, key = { it.listKey }, contentType = { "app" }) { app ->
+            itemsEntry(shownBatch, key = { it.listKey }, contentType = { "app" }) { app ->
                 val info = installedById[app]
                 val canUpdate = updatable(app)
                 val checked = app.id in state.batchSelection
@@ -701,11 +701,11 @@ fun BatchManageScreen(
                 }
             }
             if (visible.sizeDirect() > 15) {
-                itemDirect(key = "batch-expand", contentType = "batch-expand") {
+                itemEntry(key = "batch-expand", contentType = "batch-expand") {
                     AppTextButtonEntry(
                         onClick = {
                             showAllBatch = !showAllBatch
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppPlainTextEntry(
@@ -728,7 +728,7 @@ fun BatchManageScreen(
         // Perf (v10.32.0): re-entry cache keyed by
         // both list/set identities; same total,
         // same ignored count, same names line.
-        val batchConfirm = rememberDirect(
+        val batchConfirm = rememberEntry(
             selectedUpdatable, state.ignoredUpdates,
         ) {
             batchConfirmCached(
@@ -791,7 +791,7 @@ fun BatchManageScreen(
                             selectedUpdatable.sizeDirect() +
                             " 个，去「我的 → 下载队列」" +
                             "看进度，下好逐个点安装。"
-                        hapticsDoubleClickDirect()
+                        hapticsDoubleClickEntry()
                     },
                 ) { AppPlainTextEntry("开始更新") }
             },
@@ -980,7 +980,7 @@ fun BatchManageScreen(
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
                             showExport = false
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                         modifier = SharedFillMaxWidth,
                     ) { AppPlainTextEntry("复制文本清单") }
@@ -998,7 +998,7 @@ fun BatchManageScreen(
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
                             showExport = false
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                         modifier = SharedFillMaxWidth,
                     ) { AppPlainTextEntry("复制 JSON 清单") }
@@ -1027,7 +1027,7 @@ fun NotificationCenterScreen(
     var feedback by rememberNullState<String>()
     var showClearConfirm by rememberFalseStateEntry()
 
-    launchedEffectDirect(Unit) { state.refreshInboxEntry() }
+    launchedEffectEntry(Unit) { state.refreshInboxEntry() }
 
     val all = state.inbox
     // Slim (v6.14.0): each inbox row scanned the whole
@@ -1046,16 +1046,16 @@ fun NotificationCenterScreen(
     // returning no longer re-filters/re-counts.
     // Marking read swaps the list and it
     // rebuilds once. Same rows, same number.
-    val inboxPair = rememberDirect(all, unreadOnly) {
+    val inboxPair = rememberEntry(all, unreadOnly) {
         inboxCached(all, unreadOnly)
     }
     val visible = inboxPair.firstDirect()
     val unread = inboxPair.secondDirect()
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("通知中心", onBack)
+        SubTopBarEntry("通知中心", onBack)
         AppPageList16 {
-            itemDirect(key = "inbox-summary", contentType = "inbox-summary") {
+            itemEntry(key = "inbox-summary", contentType = "inbox-summary") {
                 GroupCard {
                     AppColumnPadding18 {
                         AppTitleBoldTextEntry(
@@ -1073,7 +1073,7 @@ fun NotificationCenterScreen(
                                 selected = unreadOnly,
                                 onClick = {
                                     unreadOnly = !unreadOnly
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 },
                                 label = { AppPlainTextEntry("只看未读") }, border = appFilterChipBorderEntry(true, unreadOnly),
                             )
@@ -1151,8 +1151,8 @@ fun NotificationCenterScreen(
                 }
             }
             if (visible.isEmptyDirect()) {
-                itemDirect(key = "inbox-empty", contentType = "inbox-empty") {
-                    EmptyStateDirect(
+                itemEntry(key = "inbox-empty", contentType = "inbox-empty") {
+                    EmptyStateEntry(
                         icon = IconNotifications,
                         title = when {
                             all.isEmptyDirect() -> "还没有通知"
@@ -1169,7 +1169,7 @@ fun NotificationCenterScreen(
             } else {
                 visible.takeCachedDirect(15)
             }
-            itemsIndexedDirect(shownInbox, key = { index, entry -> "inbox-" + entry.id + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
+            itemsIndexedEntry(shownInbox, key = { index, entry -> "inbox-" + entry.id + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = entry.appId?.letDirect { id ->
                     appsById[id]
                 }
@@ -1188,7 +1188,7 @@ fun NotificationCenterScreen(
                                     "看细节。已标已读。"
                             }
                         }
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     modifier = sharedAnimateItem().thenDirect(SharedFillMaxWidth),
                     shape = appLargeShapeEntry(),
@@ -1264,11 +1264,11 @@ fun NotificationCenterScreen(
                 }
             }
             if (visible.sizeDirect() > 15) {
-                itemDirect(key = "inbox-expand", contentType = "inbox-expand") {
+                itemEntry(key = "inbox-expand", contentType = "inbox-expand") {
                     AppTextButtonEntry(
                         onClick = {
                             showAllInbox = !showAllInbox
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppPlainTextEntry(
@@ -1328,7 +1328,7 @@ fun PreloadSettingsCard(state: StoreState) {
     // and the total count re-ran uncached on every
     // recomposition; one remembered pass counts both,
     // numbers unchanged.
-    val iconCounts = rememberDirect(state.apps, cacheTick) {
+    val iconCounts = rememberEntry(state.apps, cacheTick) {
         // Perf (v10.14.0): central total; entering
         // settings rescanned the catalog to count
         // icon-bearing apps. Same total.
@@ -1343,7 +1343,7 @@ fun PreloadSettingsCard(state: StoreState) {
     }
     val cachedIcons = iconCounts.firstDirect()
     val totalIcons = iconCounts.secondDirect()
-    val iconCacheBytes = rememberDirect(cacheTick, state.apps) {
+    val iconCacheBytes = rememberEntry(cacheTick, state.apps) {
         // Perf (v10.10.0): icons dir only, not the
         // whole storage usage walk. Same bytes.
         StorageManager.iconCacheBytesStorageManagerEntry(context)
@@ -1414,7 +1414,7 @@ fun PreloadSettingsCard(state: StoreState) {
         SpacerH6Entry()
         AppCenterRowEntry(
             modifier = SharedFillMaxWidth
-                .semanticsDirect(mergeDescendants = true) {
+                .semanticsEntry(mergeDescendants = true) {
                     contentDescription =
                         "连截图一起预加载。" +
                             if (settings.preloadScreenshots) {
@@ -1423,7 +1423,7 @@ fun PreloadSettingsCard(state: StoreState) {
                                 "已关闭"
                             }
                 }
-                .clickableDirect(role = SharedRoleSwitch) {
+                .clickableEntry(role = SharedRoleSwitch) {
                     state.updatePreloadScreenshotsEntry(
                         !settings.preloadScreenshots,
                     )
@@ -1458,7 +1458,7 @@ fun PreloadSettingsCard(state: StoreState) {
         )
         if (totalIcons > 0) {
             SpacerH6Entry()
-            val share by animateFloatDirect(
+            val share by animateFloatEntry(
                 targetValue = cachedIcons.toFloatDirect() / totalIcons,
                 animationSpec = SharedFloatSpring,
                                 label = "preload-cache-share",
@@ -1495,7 +1495,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     val result =
                         StorageManager.cleanIconsStorageManagerEntry(context)
                     cacheTick++
-                    hapticsTickDirect()
+                    hapticsTickEntry()
                     state.updatePreloadNoteEntry(
                         "图标缓存已清掉，释放 " +
                             formatSizeEntry(result.freedBytes) +

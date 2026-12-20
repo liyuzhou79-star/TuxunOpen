@@ -110,10 +110,10 @@ fun starsText(stars: Int): String =
 @Composable
 fun RatingNoteCard(state: StoreState, app: CatalogApp) {
     val saved = state.ratingNoteOfEntry(app)
-    var stars by rememberDirect(app.id, saved?.updatedAtMillis) {
+    var stars by rememberEntry(app.id, saved?.updatedAtMillis) {
         mutableIntStateOf(saved?.rating ?: 0)
     }
-    var draft by rememberDirect(app.id, saved?.updatedAtMillis) {
+    var draft by rememberEntry(app.id, saved?.updatedAtMillis) {
         mutableStateDirect(saved?.note ?: "")
     }
     var confirmClear by rememberFalseStateEntry()
@@ -141,7 +141,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 }
             }
             SpacerH10Entry()
-            AppFlowRowDirect(
+            AppFlowRowEntry(
                 modifier = SharedFillMaxWidth,
                 horizontalArrangement = SpacedBy4,
                 verticalArrangement = SpacedBy8,
@@ -151,7 +151,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         onClick = {
                             stars = if (stars == value) 0 else value
                             justSaved = false
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                         modifier = SharedSize48.semanticsDirect {
                             contentDescription =
@@ -229,7 +229,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         onClick = { confirmClear = true },
                     ) { AppPlainTextEntry("删掉") }
                 }
-                AnimatedContentDirect(
+                AnimatedContentEntry(
                     targetState = when {
                         justSaved && !dirty -> "已保存"
                         dirty -> "还没保存"
@@ -308,14 +308,14 @@ fun RatingsScreen(
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsByIdEntry()
-    val sorted = rememberDirect(state.ratingNotes) {
+    val sorted = rememberEntry(state.ratingNotes) {
         // Perf (v10.22.0): re-entry cache keyed
         // by the notes list identity; leaving
         // and returning no longer re-sorts.
         // Same order.
         ratingsSortedCached(state.ratingNotes)
     }
-    val shownRatings = rememberDirect(sorted, ratingsExpanded) {
+    val shownRatings = rememberEntry(sorted, ratingsExpanded) {
         if (ratingsExpanded || sorted.sizeDirect() <= 15) {
             sorted
         } else {
@@ -327,7 +327,7 @@ fun RatingsScreen(
     // over the notes on every recomposition. One
     // remembered pass now serves all three; wording
     // and the average are unchanged.
-    val ratingSummary = rememberDirect(state.ratingNotes) {
+    val ratingSummary = rememberEntry(state.ratingNotes) {
         // Perf (v10.22.0): same re-entry cache
         // family as the sorted list above.
         // Same three numbers.
@@ -337,9 +337,9 @@ fun RatingsScreen(
     val noted = ratingSummary.secondDirect()
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("我的评分", onBack)
+        SubTopBarEntry("我的评分", onBack)
         AppPageList {
-            itemDirect(key = "summary", contentType = "summary") {
+            itemEntry(key = "summary", contentType = "summary") {
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShapeEntry(),
@@ -375,8 +375,8 @@ fun RatingsScreen(
                 }
             }
             if (sorted.isEmptyDirect()) {
-                itemDirect(key = "empty", contentType = "empty") {
-                    EmptyStateDirect(
+                itemEntry(key = "empty", contentType = "empty") {
+                    EmptyStateEntry(
                         icon = IconStarBorder,
                         title = "这里还空着",
                         subtitle = "去任意 App 详情页打个分、写句笔记，" +
@@ -384,7 +384,7 @@ fun RatingsScreen(
                     )
                 }
             }
-            itemsIndexedDirect(shownRatings, key = { index, entry -> "rating-" + entry.appId + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
+            itemsIndexedEntry(shownRatings, key = { index, entry -> "rating-" + entry.appId + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = appById[entry.appId]
                 AppCardEntry(
                     onClick = { app?.letDirect(onApp) },
@@ -459,11 +459,11 @@ fun RatingsScreen(
                 }
             }
             if (sorted.sizeDirect() > 15) {
-                itemDirect(key = "ratings-toggle", contentType = "ratings-toggle") {
+                itemEntry(key = "ratings-toggle", contentType = "ratings-toggle") {
                     AppTextButtonEntry(
                         onClick = {
                             ratingsExpanded = !ratingsExpanded
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppIconEntry(
@@ -485,7 +485,7 @@ fun RatingsScreen(
                     }
                 }
             }
-            itemDirect(key = "footer", contentType = "footer") { SpacerH24Entry() }
+            itemEntry(key = "footer", contentType = "footer") { SpacerH24Entry() }
         }
     }
     val target = deleteTarget
@@ -527,7 +527,7 @@ fun DownloadPlanCard(state: StoreState) {
     // Perf (v10.10.0): one network snapshot,
     // remembered until 重新检测; before this every
     // recomposition asked the system twice.
-    val (isOnline, isWifi) = rememberDirect(networkTick) {
+    val (isOnline, isWifi) = rememberEntry(networkTick) {
         NetworkCheck.snapshotNetworkCheckEntry(context)
     }
     AppColumnPaddingH18V10 {
@@ -578,7 +578,7 @@ fun DownloadPlanCard(state: StoreState) {
             AppTextButtonEntry(
                 onClick = {
                     networkTick++
-                    hapticsTickDirect()
+                    hapticsTickEntry()
                 },
             ) { AppPlainTextEntry("重新检测") }
         }
@@ -723,7 +723,7 @@ private fun ChangeAppRow(
                     color = appOnSurfaceVariantColorEntry(),
                 )
             }
-            AppTextDirect(
+            AppTextEntry(
                 badge,
                 style = sharedTextStyleEntry(7, SharedFontWeightBold),
                 color = appPrimaryColorEntry(),
@@ -764,9 +764,9 @@ fun CatalogChangesScreen(
     fun appOf(id: String): CatalogApp? = appsById[id]
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("目录变更中心", onBack)
+        SubTopBarEntry("目录变更中心", onBack)
         AppPageList {
-            itemDirect(key = "summary", contentType = "summary") {
+            itemEntry(key = "summary", contentType = "summary") {
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShapeEntry(),
@@ -826,8 +826,8 @@ fun CatalogChangesScreen(
             }
             if (changelog != null && !changelog.isEmpty) {
                 if (changelog.addedIds.isNotEmptyDirect()) {
-                    itemDirect(key = "title-added", contentType = "title-added") {
-                        SectionTitleDirect("这次新增（${changelog.addedIds.sizeDirect()}）")
+                    itemEntry(key = "title-added", contentType = "title-added") {
+                        SectionTitleEntry("这次新增（${changelog.addedIds.sizeDirect()}）")
                     }
                     val shownAdded = if (showAllAdded) {
                         changelog.addedIds
@@ -836,14 +836,14 @@ fun CatalogChangesScreen(
                     }
                     // v6.28.0: restored/imported id lists can
                     // repeat an id; index joins the key.
-                    itemsIndexedDirect(
+                    itemsIndexedEntry(
                         shownAdded,
                         key = { index, id -> "chg-add-$id-$index" },
                         contentType = { _, _ -> "chg" },
                     ) { _, id ->
                         val app = appOf(id)
                         if (app != null) {
-                            ChangeAppRowDirect(app, "新增", onApp)
+                            ChangeAppRowEntry(app, "新增", onApp)
                         } else {
                             AppBodyTextEntry(
                                 "$id（新增，但当前目录里找不到它）",
@@ -854,11 +854,11 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.addedIds.sizeDirect() > 15) {
-                    itemDirect(key = "chg-added-expand", contentType = "chg-added-expand") {
+                    itemEntry(key = "chg-added-expand", contentType = "chg-added-expand") {
                         AppTextButtonEntry(
                             onClick = {
                                 showAllAdded = !showAllAdded
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppPlainTextEntry(
@@ -873,22 +873,22 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.updatedIds.isNotEmptyDirect()) {
-                    itemDirect(key = "title-updated", contentType = "title-updated") {
-                        SectionTitleDirect("这次更新（${changelog.updatedIds.sizeDirect()}）")
+                    itemEntry(key = "title-updated", contentType = "title-updated") {
+                        SectionTitleEntry("这次更新（${changelog.updatedIds.sizeDirect()}）")
                     }
                     val shownUpdated = if (showAllUpdated) {
                         changelog.updatedIds
                     } else {
                         changelog.updatedIds.takeCachedDirect(15)
                     }
-                    itemsIndexedDirect(
+                    itemsIndexedEntry(
                         shownUpdated,
                         key = { index, id -> "chg-upd-$id-$index" },
                         contentType = { _, _ -> "chg" },
                     ) { _, id ->
                         val app = appOf(id)
                         if (app != null) {
-                            ChangeAppRowDirect(app, "已更新", onApp)
+                            ChangeAppRowEntry(app, "已更新", onApp)
                         } else {
                             AppBodyTextEntry(
                                 "$id（已更新，但当前目录里找不到它）",
@@ -899,11 +899,11 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.updatedIds.sizeDirect() > 15) {
-                    itemDirect(key = "chg-updated-expand", contentType = "chg-updated-expand") {
+                    itemEntry(key = "chg-updated-expand", contentType = "chg-updated-expand") {
                         AppTextButtonEntry(
                             onClick = {
                                 showAllUpdated = !showAllUpdated
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppPlainTextEntry(
@@ -918,10 +918,10 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.removedIds.isNotEmptyDirect()) {
-                    itemDirect(key = "title-removed", contentType = "title-removed") {
-                        SectionTitleDirect("这次下架（${changelog.removedIds.sizeDirect()}）")
+                    itemEntry(key = "title-removed", contentType = "title-removed") {
+                        SectionTitleEntry("这次下架（${changelog.removedIds.sizeDirect()}）")
                     }
-                    itemDirect(key = "removed-list", contentType = "removed-list") {
+                    itemEntry(key = "removed-list", contentType = "removed-list") {
                         GroupCard {
                             AppColumnSpaced6(modifier = SharedPaddingH18V12) {
                                 AppBodyTextEntry(
@@ -946,7 +946,7 @@ fun CatalogChangesScreen(
                                         onClick = {
                                             showAllRemoved =
                                                 !showAllRemoved
-                                            hapticsTickDirect()
+                                            hapticsTickEntry()
                                         },
                                     ) {
                                         AppPlainTextEntry(
@@ -966,12 +966,12 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            itemDirect(key = "title-history", contentType = "title-history") {
+            itemEntry(key = "title-history", contentType = "title-history") {
                 AppCenterRowEntry(
                     modifier = SharedFillMaxWidth,
                 ) {
                     AppBoxEntry(modifier = sharedWeightEntry(1f)) {
-                        SectionTitleDirect(
+                        SectionTitleEntry(
                             "变更历史（记了 ${state.changeHistory.sizeDirect()} 次）",
                         )
                     }
@@ -983,8 +983,8 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.changeHistory.isEmptyDirect()) {
-                itemDirect(key = "history-empty", contentType = "history-empty") {
-                    EmptyStateDirect(
+                itemEntry(key = "history-empty", contentType = "history-empty") {
+                    EmptyStateEntry(
                         icon = IconHistory,
                         title = "还没有记下变更",
                         subtitle = "以后每次目录刷新带出增删或更新，" +
@@ -1000,7 +1000,7 @@ fun CatalogChangesScreen(
             // v6.27.0: two records can share timeMillis +
             // totalCount (restore/import); duplicate LazyColumn
             // keys crash, so the index joins the key.
-            itemsIndexedDirect(
+            itemsIndexedEntry(
                 shownHistory,
                 key = { index, record ->
                     "hist-" + record.timeMillis + "-" +
@@ -1021,10 +1021,10 @@ fun CatalogChangesScreen(
                     AppColumnPadding16 {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
-                                .clickableDirect(role = SharedRoleButton) {
+                                .clickableEntry(role = SharedRoleButton) {
                                     expandedHistory =
                                         if (expanded) null else recordKey
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 }
                                 .semanticsDirect {
                                     contentDescription =
@@ -1109,11 +1109,11 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.changeHistory.sizeDirect() > 15) {
-                itemDirect(key = "chg-history-expand", contentType = "chg-history-expand") {
+                itemEntry(key = "chg-history-expand", contentType = "chg-history-expand") {
                     AppTextButtonEntry(
                         onClick = {
                             showAllHistory = !showAllHistory
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppPlainTextEntry(
@@ -1128,17 +1128,17 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.dataNewlyAddedIds.isNotEmptyDirect()) {
-                itemDirect(key = "title-newly-log", contentType = "title-newly-log") {
-                    SectionTitleDirect("这台手机见证的新收录")
+                itemEntry(key = "title-newly-log", contentType = "title-newly-log") {
+                    SectionTitleEntry("这台手机见证的新收录")
                 }
-                itemsIndexedDirect(
+                itemsIndexedEntry(
                     state.dataNewlyAddedIds.takeCachedDirect(10),
                     key = { index, id -> "newlog-$id-$index" },
                     contentType = { _, _ -> "chg" },
                 ) { _, id ->
                     val app = appOf(id)
                     if (app != null) {
-                        ChangeAppRowDirect(app, "新收录", onApp)
+                        ChangeAppRowEntry(app, "新收录", onApp)
                     } else {
                         AppBodyTextEntry(
                             "$id（已不在目录里）",
@@ -1149,10 +1149,10 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.catalogCountSnapshots.sizeDirect() >= 2) {
-                itemDirect(key = "title-trend", contentType = "title-trend") { SectionTitleDirect("目录规模趋势") }
-                itemDirect(key = "trend", contentType = "trend") {
+                itemEntry(key = "title-trend", contentType = "title-trend") { SectionTitleEntry("目录规模趋势") }
+                itemEntry(key = "trend", contentType = "trend") {
                     // Slim (v6.12.0): remembered.
-                    val points = rememberDirect(
+                    val points = rememberEntry(
                         state.catalogCountSnapshots,
                     ) {
                         // Perf (v10.28.0): re-entry
@@ -1161,7 +1161,7 @@ fun CatalogChangesScreen(
                             state.catalogCountSnapshots,
                         )
                     }
-                    val maxTotal = rememberDirect(points) {
+                    val maxTotal = rememberEntry(points) {
                         // Perf (v10.28.0): same cache
                         // family; same peak.
                         trendMaxCached(points)
@@ -1185,14 +1185,14 @@ fun CatalogChangesScreen(
                                                 ) + "，目录共 " +
                                                 "${point.count} 个 App"
                                         }) {
-                                        AppTextDirect(
+                                        AppTextEntry(
                                             point.count.toStringDirect(),
                                             style = sharedTextStyleEntry(6, SharedFontWeightBold),
                                         )
                                         SpacerH4Entry()
                                         AppBoxEntry(
                                             modifier = SharedWidth22
-                                                .heightDirect(
+                                                .heightEntry(
                                                     (24 + 72 * point.count /
                                                         maxTotal).dpDirect(),
                                                 )
@@ -1208,7 +1208,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            itemDirect(key = "footer", contentType = "footer") { SpacerH24Entry() }
+            itemEntry(key = "footer", contentType = "footer") { SpacerH24Entry() }
         }
     }
     if (confirmClearHistory) {
@@ -1249,7 +1249,7 @@ fun CatalogChangesScreen(
 fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val layout = state.homeLayout
     // Slim (v6.11.0): counted on every recomposition.
-    val visibleCount = rememberDirect(layout) {
+    val visibleCount = rememberEntry(layout) {
         // Perf (v10.33.0): re-entry cache keyed by
         // the layout identity; same number.
         layoutVisibleCached(layout) ?: runDirect {
@@ -1264,9 +1264,9 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
         }
     }
     AppColumnFillMaxSize {
-        SubTopBarDirect("首页区块", onBack)
+        SubTopBarEntry("首页区块", onBack)
         AppPageList {
-            itemDirect(key = "intro", contentType = "intro") {
+            itemEntry(key = "intro", contentType = "intro") {
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShapeEntry(),
@@ -1287,7 +1287,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         if (visibleCount == 0) {
                             SpacerH8Entry()
-                            AppTextDirect(
+                            AppTextEntry(
                                 "注意：区块全藏起来了，首页只剩目录状态。" +
                                     "打开任意一个开关就能恢复。",
                                 style = sharedTextStyleEntry(1, SharedFontWeightBold),
@@ -1301,7 +1301,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            itemsDirect(
+            itemsEntry(
                 layout,
                 key = { "home-section-" + it.section.id },
                 // Sections are big and unlike each
@@ -1382,7 +1382,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            itemDirect(key = "footer", contentType = "footer") { SpacerH24Entry() }
+            itemEntry(key = "footer", contentType = "footer") { SpacerH24Entry() }
         }
     }
 }
@@ -1689,3 +1689,18 @@ private fun ChangeAppRowDirect(
 ) {
     ChangeAppRow(app = app, badge = badge, onApp = onApp)
 }
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+@Composable
+private fun ChangeAppRowEntry(
+    app: CatalogApp,
+    badge: String,
+    onApp: (CatalogApp) -> Unit,
+) =
+    ChangeAppRowDirect(app = app, badge = badge, onApp = onApp)

@@ -42,72 +42,72 @@ private data class Palette(
 )
 
 private val CatPalette = Palette(
-    primary = colorDirect(0xFF1B5E20),
-    primaryContainer = colorDirect(0xFFC8E6C9),
-    onPrimaryContainer = colorDirect(0xFF002200),
-    secondary = colorDirect(0xFF455A4E),
-    tertiary = colorDirect(0xFF5D4037),
-    darkPrimary = colorDirect(0xFFA5D6A7),
-    darkPrimaryContainer = colorDirect(0xFF1B5E20),
-    darkOnPrimaryContainer = colorDirect(0xFFC8E6C9),
+    primary = colorEntry(0xFF1B5E20),
+    primaryContainer = colorEntry(0xFFC8E6C9),
+    onPrimaryContainer = colorEntry(0xFF002200),
+    secondary = colorEntry(0xFF455A4E),
+    tertiary = colorEntry(0xFF5D4037),
+    darkPrimary = colorEntry(0xFFA5D6A7),
+    darkPrimaryContainer = colorEntry(0xFF1B5E20),
+    darkOnPrimaryContainer = colorEntry(0xFFC8E6C9),
 )
 
 private fun lightScheme(p: Palette): ColorScheme = lightColorScheme(
     primary = p.primary,
-    onPrimary = colorDirect(0xFFFFFFFF),
+    onPrimary = colorEntry(0xFFFFFFFF),
     primaryContainer = p.primaryContainer,
     onPrimaryContainer = p.onPrimaryContainer,
     secondary = p.secondary,
-    secondaryContainer = colorDirect(0xFFD7E8DB),
-    onSecondaryContainer = colorDirect(0xFF0E1F14),
+    secondaryContainer = colorEntry(0xFFD7E8DB),
+    onSecondaryContainer = colorEntry(0xFF0E1F14),
     tertiary = p.tertiary,
-    error = colorDirect(0xFFBA1A1A),
-    onError = colorDirect(0xFFFFFFFF),
-    errorContainer = colorDirect(0xFFFFDAD6),
-    onErrorContainer = colorDirect(0xFF410002),
-    background = colorDirect(0xFFF4F7F4),
-    surface = colorDirect(0xFFF4F7F4),
-    surfaceContainerLow = colorDirect(0xFFEFF4EF),
-    surfaceContainer = colorDirect(0xFFE8EEE8),
-    surfaceContainerHigh = colorDirect(0xFFE2E9E2),
-    onSurface = colorDirect(0xFF191C19),
-    onSurfaceVariant = colorDirect(0xFF424940),
-    outline = colorDirect(0xFF72796F),
+    error = colorEntry(0xFFBA1A1A),
+    onError = colorEntry(0xFFFFFFFF),
+    errorContainer = colorEntry(0xFFFFDAD6),
+    onErrorContainer = colorEntry(0xFF410002),
+    background = colorEntry(0xFFF4F7F4),
+    surface = colorEntry(0xFFF4F7F4),
+    surfaceContainerLow = colorEntry(0xFFEFF4EF),
+    surfaceContainer = colorEntry(0xFFE8EEE8),
+    surfaceContainerHigh = colorEntry(0xFFE2E9E2),
+    onSurface = colorEntry(0xFF191C19),
+    onSurfaceVariant = colorEntry(0xFF424940),
+    outline = colorEntry(0xFF72796F),
 )
 
 private fun darkScheme(p: Palette): ColorScheme = darkColorScheme(
     primary = p.darkPrimary,
-    onPrimary = colorDirect(0xFF003300),
+    onPrimary = colorEntry(0xFF003300),
     primaryContainer = p.darkPrimaryContainer,
     onPrimaryContainer = p.darkOnPrimaryContainer,
-    secondary = colorDirect(0xFFBCCBBB),
-    secondaryContainer = colorDirect(0xFF33473A),
-    onSecondaryContainer = colorDirect(0xFFD7E8DB),
-    tertiary = colorDirect(0xFFD7C2B8),
-    error = colorDirect(0xFFFFB4AB),
-    onError = colorDirect(0xFF690005),
-    errorContainer = colorDirect(0xFF93000A),
-    onErrorContainer = colorDirect(0xFFFFDAD6),
-    background = colorDirect(0xFF101410),
-    surface = colorDirect(0xFF101410),
-    surfaceContainerLow = colorDirect(0xFF171C17),
-    surfaceContainer = colorDirect(0xFF1B211B),
-    surfaceContainerHigh = colorDirect(0xFF252B25),
-    onSurface = colorDirect(0xFFE1E4DE),
-    onSurfaceVariant = colorDirect(0xFFC2C8BF),
-    outline = colorDirect(0xFF8C938A),
+    secondary = colorEntry(0xFFBCCBBB),
+    secondaryContainer = colorEntry(0xFF33473A),
+    onSecondaryContainer = colorEntry(0xFFD7E8DB),
+    tertiary = colorEntry(0xFFD7C2B8),
+    error = colorEntry(0xFFFFB4AB),
+    onError = colorEntry(0xFF690005),
+    errorContainer = colorEntry(0xFF93000A),
+    onErrorContainer = colorEntry(0xFFFFDAD6),
+    background = colorEntry(0xFF101410),
+    surface = colorEntry(0xFF101410),
+    surfaceContainerLow = colorEntry(0xFF171C17),
+    surfaceContainer = colorEntry(0xFF1B211B),
+    surfaceContainerHigh = colorEntry(0xFF252B25),
+    onSurface = colorEntry(0xFFE1E4DE),
+    onSurfaceVariant = colorEntry(0xFFC2C8BF),
+    outline = colorEntry(0xFF8C938A),
 )
 
 /** Expressive 形状档：只用 shapes token，UI 代码里不手写圆角（Beta 样板）。 */
 val AppShapes = Shapes(
-    extraSmall = roundedCornerShapeDirect(4.dpDirect()),
-    small = roundedCornerShapeDirect(8.dpDirect()),
-    medium = roundedCornerShapeDirect(12.dpDirect()),
-    large = roundedCornerShapeDirect(20.dpDirect()),
-    largeIncreased = roundedCornerShapeDirect(24.dpDirect()),
-    extraLarge = roundedCornerShapeDirect(28.dpDirect()),
-    extraLargeIncreased = roundedCornerShapeDirect(36.dpDirect()),
-    extraExtraLarge = roundedCornerShapeDirect(44.dpDirect()),
+    extraSmall = roundedCornerShapeEntry(4.dpDirect()),
+    small = roundedCornerShapeEntry(8.dpDirect()),
+    medium = roundedCornerShapeEntry(12.dpDirect()),
+    large = roundedCornerShapeEntry(20.dpDirect()),
+    largeIncreased = roundedCornerShapeEntry(24.dpDirect()),
+    extraLarge = roundedCornerShapeEntry(28.dpDirect()),
+    extraLargeIncreased = roundedCornerShapeEntry(36.dpDirect()),
+    extraExtraLarge = roundedCornerShapeEntry(44.dpDirect()),
 )
 
 @Composable
@@ -135,7 +135,7 @@ fun TuxunOpenTheme(
     // activity (wallpaper/config change) starts
     // with an empty composition anyway. Same
     // colors, shapes, motion and font factor.
-    val colorScheme: ColorScheme = rememberDirect(
+    val colorScheme: ColorScheme = rememberEntry(
         dynamicColor, darkTheme, amoled,
     ) {
         val baseScheme: ColorScheme = when {
@@ -157,18 +157,18 @@ fun TuxunOpenTheme(
         // of lift so cards still read as cards.
         if (darkTheme && amoled) {
             baseScheme.copy(
-                background = colorDirect(0xFF000000),
-                surface = colorDirect(0xFF000000),
-                surfaceDim = colorDirect(0xFF000000),
+                background = colorEntry(0xFF000000),
+                surface = colorEntry(0xFF000000),
+                surfaceDim = colorEntry(0xFF000000),
                 surfaceContainerLowest =
-                    colorDirect(0xFF000000),
+                    colorEntry(0xFF000000),
                 surfaceContainerLow =
-                    colorDirect(0xFF0A0A0A),
-                surfaceContainer = colorDirect(0xFF111111),
+                    colorEntry(0xFF0A0A0A),
+                surfaceContainer = colorEntry(0xFF111111),
                 surfaceContainerHigh =
-                    colorDirect(0xFF1A1A1A),
+                    colorEntry(0xFF1A1A1A),
                 surfaceContainerHighest =
-                    colorDirect(0xFF222222),
+                    colorEntry(0xFF222222),
             )
         } else {
             baseScheme
@@ -183,7 +183,7 @@ fun TuxunOpenTheme(
         largeFont -> 1.18f
         else -> 1f
     }
-    val scaled = rememberDirect(density, factor) {
+    val scaled = rememberEntry(density, factor) {
         androidx.compose.ui.unit.Density(
             density = density.density,
             fontScale = density.fontScale * factor,

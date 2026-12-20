@@ -320,7 +320,7 @@ fun SubscriptionManageScreen(
     // Slim (v6.5.0): two uncached filters re-ran on every
     // recompose; one remembered partition pass now, same
     // lists in the same order.
-    val (categorySubs, authorSubs) = rememberDirect(subs) {
+    val (categorySubs, authorSubs) = rememberEntry(subs) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the subscription list identity; same
         // two lists in the same order.
@@ -347,7 +347,7 @@ fun SubscriptionManageScreen(
     // state (100+ author rows when expanded); lowercase
     // sets are built once, rows just look up. Matching
     // stays case-insensitive, exactly as before.
-    val checkedCategories = rememberDirect(categorySubs) {
+    val checkedCategories = rememberEntry(categorySubs) {
         // Perf (v10.28.0): re-entry cache; same set.
         checkedCatsCached(categorySubs) ?: runDirect {
         // Perf (v6.66.0): mapTo lambda pass; fill
@@ -360,7 +360,7 @@ fun SubscriptionManageScreen(
         out
         }
     }
-    val checkedAuthors = rememberDirect(authorSubs) {
+    val checkedAuthors = rememberEntry(authorSubs) {
         // Perf (v10.28.0): re-entry cache; same set.
         checkedAuthorsCached(authorSubs) ?: runDirect {
         val out = hashSetDirect<String>(authorSubs.sizeDirect() * 2)
@@ -371,7 +371,7 @@ fun SubscriptionManageScreen(
         out
         }
     }
-    val singleApps = rememberDirect(state.apps, state.subscriptions) {
+    val singleApps = rememberEntry(state.apps, state.subscriptions) {
         singleAppsCached(state.apps, state.subscriptions)
     }
     // Slim (v6.5.0): category counts, the category table and
@@ -379,7 +379,7 @@ fun SubscriptionManageScreen(
     // in their own remember. One pass now builds all three;
     // first-appearance order is kept exactly as groupBy /
     // distinct produced it.
-    val subIndex = rememberDirect(state.apps) {
+    val subIndex = rememberEntry(state.apps) {
         subIndexCached(state.apps)
     }
     val categoryCounts = subIndex.firstDirect()
@@ -391,7 +391,7 @@ fun SubscriptionManageScreen(
 
     val categories = subIndex.secondDirect()
     val authors = subIndex.third
-    val matchedAuthors = rememberDirect(authors, authorQuery) {
+    val matchedAuthors = rememberEntry(authors, authorQuery) {
         // Perf (v10.28.0): re-entry cache keyed by
         // author table identity + query; same hits.
         matchedAuthorsCached(authors, authorQuery)
@@ -427,7 +427,7 @@ fun SubscriptionManageScreen(
     // searching always shows every match.
     // Perf (v6.37.0): take(12) copied on every
     // recomposition; cache it on its inputs.
-    val shownAuthors = rememberDirect(
+    val shownAuthors = rememberEntry(
         matchedAuthors, authorQuery, authorsExpanded,
     ) {
         // Perf (v10.34.0): first-twelve cached by
@@ -443,7 +443,7 @@ fun SubscriptionManageScreen(
     // Recent hits: replay stored change-history entries through
     // the data detector, only entries after each subscription
     // was created count (same guard as the notifier).
-    val recentHits = rememberDirect(subs, state.changeHistory, state.apps) {
+    val recentHits = rememberEntry(subs, state.changeHistory, state.apps) {
         // Perf (v10.28.0): re-entry cache keyed by
         // subscriptions + history + catalog
         // identities; same hits, same order.
@@ -451,9 +451,9 @@ fun SubscriptionManageScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("订阅管理", onBack)
+        SubTopBarEntry("订阅管理", onBack)
         AppPageList {
-            itemDirect(key = "sub-summary", contentType = "sub-summary") {
+            itemEntry(key = "sub-summary", contentType = "sub-summary") {
                 V19Card(primary = true) {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -478,9 +478,9 @@ fun SubscriptionManageScreen(
                     }
                 }
             }
-            itemDirect(key = "sub-gate", contentType = "sub-gate") {
+            itemEntry(key = "sub-gate", contentType = "sub-gate") {
                 GroupCard {
-                    SwitchRowDirect(
+                    SwitchRowEntry(
                         IconNotifications,
                         "目录变更提醒",
                         if (state.settings.notifyCatalogChanges) {
@@ -504,7 +504,7 @@ fun SubscriptionManageScreen(
                 }
             }
             if (note != null) {
-                itemDirect(key = "sub-note", contentType = "sub-note") {
+                itemEntry(key = "sub-note", contentType = "sub-note") {
                     AppBodySemiBoldTextEntry(
                         note ?: "",
                         color = appPrimaryColorEntry(),
@@ -514,15 +514,15 @@ fun SubscriptionManageScreen(
             }
 
             if (subs.isNotEmptyDirect()) {
-                itemDirect(key = "sub-mine-title", contentType = "sub-mine-title") {
-                    V19SectionTitleDirect("我的分类与作者订阅")
+                itemEntry(key = "sub-mine-title", contentType = "sub-mine-title") {
+                    V19SectionTitleEntry("我的分类与作者订阅")
                 }
                 val shownSubs = if (showAllSubs) {
                     subs
                 } else {
                     subs.takeCachedDirect(15)
                 }
-                itemsDirect(shownSubs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
+                itemsEntry(shownSubs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
                     SubscriptionRow(
                         state = state,
                         sub = sub,
@@ -533,18 +533,18 @@ fun SubscriptionManageScreen(
                             } else {
                                 sub.key
                             }
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                         onApp = onApp,
                         onNote = { note = it },
                     )
                 }
                 if (subs.sizeDirect() > 15) {
-                    itemDirect(key = "subs-expand", contentType = "subs-expand") {
+                    itemEntry(key = "subs-expand", contentType = "subs-expand") {
                         AppTextButtonEntry(
                             onClick = {
                                 showAllSubs = !showAllSubs
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppPlainTextEntry(
@@ -558,7 +558,7 @@ fun SubscriptionManageScreen(
                         }
                     }
                 }
-                itemDirect(key = "sub-clear", contentType = "sub-clear") {
+                itemEntry(key = "sub-clear", contentType = "sub-clear") {
                     AppOutlinedButtonEntry(
                         onClick = { confirmClear = true },
                         modifier = SharedFillMaxWidth,
@@ -573,15 +573,15 @@ fun SubscriptionManageScreen(
             }
 
             if (recentHits.isNotEmptyDirect()) {
-                itemDirect(key = "sub-hits-title", contentType = "sub-hits-title") {
-                    V19SectionTitleDirect("最近命中的新应用")
+                itemEntry(key = "sub-hits-title", contentType = "sub-hits-title") {
+                    V19SectionTitleEntry("最近命中的新应用")
                 }
                 val shownHits = if (showAllHits) {
                     recentHits
                 } else {
                     recentHits.takeCachedDirect(10)
                 }
-                itemsDirect(shownHits, key = { "hit-" + it.firstDirect().listKey }, contentType = { "app" }) { hit ->
+                itemsEntry(shownHits, key = { "hit-" + it.firstDirect().listKey }, contentType = { "app" }) { hit ->
                     val app = hit.firstDirect()
                     AppCardEntry(
                         onClick = { onApp(app) },
@@ -621,11 +621,11 @@ fun SubscriptionManageScreen(
             }
 
                 if (recentHits.sizeDirect() > 10) {
-                    itemDirect(key = "hits-expand", contentType = "hits-expand") {
+                    itemEntry(key = "hits-expand", contentType = "hits-expand") {
                         AppTextButtonEntry(
                             onClick = {
                                 showAllHits = !showAllHits
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppPlainTextEntry(
@@ -639,10 +639,10 @@ fun SubscriptionManageScreen(
                         }
                     }
                 }
-            itemDirect(key = "sub-categories-title", contentType = "sub-categories-title") {
-                V19SectionTitleDirect("订阅分类")
+            itemEntry(key = "sub-categories-title", contentType = "sub-categories-title") {
+                V19SectionTitleEntry("订阅分类")
             }
-            itemDirect(key = "sub-categories", contentType = "sub-categories") {
+            itemEntry(key = "sub-categories", contentType = "sub-categories") {
                 GroupCard {
                     if (state.apps.isEmptyDirect()) {
                         AppBodyTextEntry(
@@ -656,7 +656,7 @@ fun SubscriptionManageScreen(
                         val count = categoryCounts[category] ?: 0
                         val checked =
                             category.lowercaseDirect() in checkedCategories
-                        SwitchRowDirect(
+                        SwitchRowEntry(
                             categoryIconEntry(category),
                             category,
                             (CATEGORY_INTROS[category] ?: "") +
@@ -687,10 +687,10 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            itemDirect(key = "sub-authors-title", contentType = "sub-authors-title") {
-                V19SectionTitleDirect("订阅作者")
+            itemEntry(key = "sub-authors-title", contentType = "sub-authors-title") {
+                V19SectionTitleEntry("订阅作者")
             }
-            itemDirect(key = "sub-author-search", contentType = "sub-author-search") {
+            itemEntry(key = "sub-author-search", contentType = "sub-author-search") {
                 Column {
                     AppOutlinedTextFieldEntry(
                         value = authorQuery,
@@ -724,8 +724,8 @@ fun SubscriptionManageScreen(
                 }
             }
             if (authors.isNotEmptyDirect() && shownAuthors.isEmptyDirect()) {
-                itemDirect(key = "sub-author-empty", contentType = "sub-author-empty") {
-                    EmptyStateDirect(
+                itemEntry(key = "sub-author-empty", contentType = "sub-author-empty") {
+                    EmptyStateEntry(
                         icon = IconSearch,
                         title = "没找到这位作者",
                         subtitle = "换个写法再搜，或清空搜索看全部作者。",
@@ -737,7 +737,7 @@ fun SubscriptionManageScreen(
             // v6.28.0: authors are grouped by exact name, so
             // "Foo" and "foo" are two rows whose lowercased
             // keys collided and crashed; index joins the key.
-            itemsIndexedDirect(
+            itemsIndexedEntry(
                 shownAuthors,
                 key = { index, entry ->
                     // Perf (v6.37.0): precomputed lowercase
@@ -748,7 +748,7 @@ fun SubscriptionManageScreen(
             ) { _, (author, apps, authorKey) ->
                 val checked = authorKey in checkedAuthors
                 GroupCard {
-                    SwitchRowDirect(
+                    SwitchRowEntry(
                         IconPerson,
                         author,
                         "收录了 ${apps.sizeDirect()} 个：" +
@@ -789,11 +789,11 @@ fun SubscriptionManageScreen(
             }
 
             if (authorQuery.isBlankDirect() && authors.sizeDirect() > 12) {
-                itemDirect(key = "sub-authors-toggle", contentType = "sub-authors-toggle") {
+                itemEntry(key = "sub-authors-toggle", contentType = "sub-authors-toggle") {
                     AppTextButtonEntry(
                         onClick = {
                             authorsExpanded = !authorsExpanded
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppIconEntry(
@@ -816,10 +816,10 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            itemDirect(key = "sub-single-title", contentType = "sub-single-title") {
-                V19SectionTitleDirect("单应用更新订阅")
+            itemEntry(key = "sub-single-title", contentType = "sub-single-title") {
+                V19SectionTitleEntry("单应用更新订阅")
             }
-            itemDirect(key = "sub-single", contentType = "sub-single") {
+            itemEntry(key = "sub-single", contentType = "sub-single") {
                 GroupCard {
                     if (singleApps.isEmptyDirect()) {
                         AppBodyTextEntry(
@@ -833,7 +833,7 @@ fun SubscriptionManageScreen(
                     for (app in singleApps) {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
-                                .clickableDirect(role = SharedRoleButton) {
+                                .clickableEntry(role = SharedRoleButton) {
                                     onApp(app)
                                 }
                                 .thenDirect(SharedPaddingH18V10),
@@ -865,7 +865,7 @@ fun SubscriptionManageScreen(
                     }
                 }
             }
-            itemDirect(key = "sub-how", contentType = "sub-how") {
+            itemEntry(key = "sub-how", contentType = "sub-how") {
                 V19Card {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -889,7 +889,7 @@ fun SubscriptionManageScreen(
                     )
                 }
             }
-            itemDirect(key = "sub-bottom", contentType = "sub-bottom") { SpacerH24Entry() }
+            itemEntry(key = "sub-bottom", contentType = "sub-bottom") { SpacerH24Entry() }
         }
     }
 
@@ -932,7 +932,7 @@ private fun SubscriptionRow(
     onApp: (CatalogApp) -> Unit,
     onNote: (String) -> Unit,
 ) {
-    val matching = rememberDirect(state.apps, sub.key) {
+    val matching = rememberEntry(state.apps, sub.key) {
         subMatchingCached(state.apps, sub)
     }
     // Slim (v4.8.0): default 12, expandable to every match
@@ -942,7 +942,7 @@ private fun SubscriptionRow(
         AppColumnPaddingH18 {
             AppCenterRowEntry(
                 modifier = SharedFillMaxWidth
-                    .clickableDirect(role = SharedRoleButton) { onToggleExpand() }
+                    .clickableEntry(role = SharedRoleButton) { onToggleExpand() }
                     .thenDirect(SharedPaddingV12),
             ) {
                 AppIconEntry(
@@ -1046,7 +1046,7 @@ private fun SubscriptionRow(
                     for (app in shownMatching) {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
-                                .clickableDirect(role = SharedRoleButton) {
+                                .clickableEntry(role = SharedRoleButton) {
                                     onApp(app)
                                 }
                                 .thenDirect(SharedPaddingV8),
@@ -1054,7 +1054,7 @@ private fun SubscriptionRow(
                             AppIconEntry(app, size = 40)
                             SpacerW12Entry()
                             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
-                                AppTextDirect(
+                                AppTextEntry(
                                     app.name,
                                     style = sharedTextStyleEntry(9, SharedFontWeightSemiBold),
                                     maxLines = 1,
@@ -1074,7 +1074,7 @@ private fun SubscriptionRow(
                         AppTextButtonEntry(
                             onClick = {
                                 showAllMatching = !showAllMatching
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppPlainTextEntry(
@@ -1224,7 +1224,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
         } else {
             val median = summary.medianMillis
             if (median != null) {
-                PerfBarDirect(
+                PerfBarEntry(
                     label = "中位耗时（参考线 " +
                         formatPerfMillisDirect(kind.referenceMillis) + "）",
                     valueText = formatPerfMillisDirect(median),
@@ -1276,13 +1276,13 @@ fun PerformanceScreen(
     var confirmCleanIcons by rememberFalseStateEntry()
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val report = rememberDirect(tick) { PerfAuditStore.report(context) }
-    val usage = rememberDirect(tick) { StorageManager.usageStorageManagerEntry(context) }
-    val memory = rememberDirect(tick) { readMemorySnapshot(context) }
+    val report = rememberEntry(tick) { PerfAuditStore.report(context) }
+    val usage = rememberEntry(tick) { StorageManager.usageStorageManagerEntry(context) }
+    val memory = rememberEntry(tick) { readMemorySnapshot(context) }
     var iconCoverage by rememberDirect {
         mutableStateDirect<Pair<Int, Int>?>(null)
     }
-    launchedEffectDirect(state.apps, tick) {
+    launchedEffectEntry(state.apps, tick) {
         val apps = state.apps
         iconCoverage = withIoDirect {
             // Slim (v6.21.0): one pass instead of map+filter+count.
@@ -1304,9 +1304,9 @@ fun PerformanceScreen(
     val settings = state.settings
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("性能与内存", onBack)
+        SubTopBarEntry("性能与内存", onBack)
         AppPageList {
-            itemDirect(key = "perf-summary", contentType = "perf-summary") {
+            itemEntry(key = "perf-summary", contentType = "perf-summary") {
                 V19Card(primary = true) {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -1331,7 +1331,7 @@ fun PerformanceScreen(
                         AppIconButtonEntry( onClick = {
                             tick++
                             note = "已重新读取内存、缓存和耗时记录。"
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         }) {
                             AppDescribedIconEntry(
                                 IconRefresh,
@@ -1351,7 +1351,7 @@ fun PerformanceScreen(
                 }
             }
             if (note != null) {
-                itemDirect(key = "perf-note", contentType = "perf-note") {
+                itemEntry(key = "perf-note", contentType = "perf-note") {
                     AppBodySemiBoldTextEntry(
                         note ?: "",
                         color = appPrimaryColorEntry(),
@@ -1360,10 +1360,10 @@ fun PerformanceScreen(
                 }
             }
 
-            itemDirect(key = "perf-kinds-title", contentType = "perf-kinds-title") {
-                V19SectionTitleDirect("启动与目录耗时")
+            itemEntry(key = "perf-kinds-title", contentType = "perf-kinds-title") {
+                V19SectionTitleEntry("启动与目录耗时")
             }
-            itemsDirect(
+            itemsEntry(
                 report.summaries,
                 key = { "perf-" + it.kind.id },
                 contentType = { "perf" },
@@ -1371,7 +1371,7 @@ fun PerformanceScreen(
                 PerfKindCard(summary)
             }
             if (report.recentSamples.isNotEmptyDirect()) {
-                itemDirect(key = "perf-recent", contentType = "perf-recent") {
+                itemEntry(key = "perf-recent", contentType = "perf-recent") {
                     V19Card {
                         AppTitleBoldTextEntry(
                             "最近记录",
@@ -1392,7 +1392,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            itemDirect(key = "perf-report-actions", contentType = "perf-report-actions") {
+            itemEntry(key = "perf-report-actions", contentType = "perf-report-actions") {
                 AppFlowRowSpaced8 {
                     AppOutlinedButtonEntry(
                         onClick = {
@@ -1406,7 +1406,7 @@ fun PerformanceScreen(
                             } else {
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppIconEntry(
@@ -1420,7 +1420,7 @@ fun PerformanceScreen(
                             try {
                                 context.safeStartActivityEntry(
                                     createChooserDirect(
-                                        sendIntentDirect()
+                                        sendIntentEntry()
                                             .applyDirect {
                                                 type = "text/plain"
                                                 putExtra(
@@ -1456,12 +1456,12 @@ fun PerformanceScreen(
                 }
             }
 
-            itemDirect(key = "perf-memory-title", contentType = "perf-memory-title") {
-                V19SectionTitleDirect("内存与图片缓存")
+            itemEntry(key = "perf-memory-title", contentType = "perf-memory-title") {
+                V19SectionTitleEntry("内存与图片缓存")
             }
-            itemDirect(key = "perf-memory", contentType = "perf-memory") {
+            itemEntry(key = "perf-memory", contentType = "perf-memory") {
                 V19Card {
-                    PerfBarDirect(
+                    PerfBarEntry(
                         label = "商店进程堆内存",
                         valueText = formatSizeEntry(memory.heapUsedBytes) +
                             " / 上限 " +
@@ -1477,7 +1477,7 @@ fun PerformanceScreen(
                             memory.heapMaxBytes * 3 / 4,
                     )
                     SpacerH12Entry()
-                    PerfBarDirect(
+                    PerfBarEntry(
                         label = "手机可用内存",
                         valueText = formatSizeEntry(
                             memory.deviceAvailBytes,
@@ -1506,7 +1506,7 @@ fun PerformanceScreen(
                     val coverage = iconCoverage
                     if (coverage != null && coverage.secondDirect() > 0) {
                         SpacerH12Entry()
-                        PerfBarDirect(
+                        PerfBarEntry(
                             label = "目录图标已缓存",
                             valueText = "${coverage.firstDirect()} / " +
                                 "${coverage.secondDirect()} 个",
@@ -1541,10 +1541,10 @@ fun PerformanceScreen(
                 }
             }
 
-            itemDirect(key = "perf-presets-title", contentType = "perf-presets-title") {
-                V19SectionTitleDirect("流畅与省流量")
+            itemEntry(key = "perf-presets-title", contentType = "perf-presets-title") {
+                V19SectionTitleEntry("流畅与省流量")
             }
-            itemDirect(key = "perf-presets", contentType = "perf-presets") {
+            itemEntry(key = "perf-presets", contentType = "perf-presets") {
                 V19Card {
                     AppTitleBoldTextEntry(
                         "一键档位",
@@ -1567,7 +1567,7 @@ fun PerformanceScreen(
                                 state.updateImagePreloadCountEntry(120)
                                 note = "已切到流畅优先：总是预加载，" +
                                     "每次最多 120 张。"
-                                hapticsDoubleClickDirect()
+                                hapticsDoubleClickEntry()
                             },
                         ) {
                             AppIconEntry(
@@ -1584,7 +1584,7 @@ fun PerformanceScreen(
                                 state.updatePreloadScreenshotsEntry(false)
                                 note = "已切到省流量：不预加载图片，" +
                                     "滑到哪加载到哪。"
-                                hapticsDoubleClickDirect()
+                                hapticsDoubleClickEntry()
                             },
                         ) {
                             AppIconEntry(
@@ -1596,7 +1596,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            itemDirect(key = "perf-preload", contentType = "perf-preload") {
+            itemEntry(key = "perf-preload", contentType = "perf-preload") {
                 GroupCard {
                     AppColumnPaddingH18V12 {
                         AppTitleBoldTextEntry(
@@ -1671,7 +1671,7 @@ fun PerformanceScreen(
                             }
                         }
                     }
-                    SwitchRowDirect(
+                    SwitchRowEntry(
                         IconApps,
                         "预加载截图",
                         "连详情页截图一起提前拉好，占流量和缓存更多",
@@ -1713,7 +1713,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            itemDirect(key = "perf-download", contentType = "perf-download") {
+            itemEntry(key = "perf-download", contentType = "perf-download") {
                 GroupCard {
                     AppColumnPaddingH18V12 {
                         AppTitleBoldTextEntry(
@@ -1750,7 +1750,7 @@ fun PerformanceScreen(
                             }
                         }
                     }
-                    SwitchRowDirect(
+                    SwitchRowEntry(
                         IconRefresh,
                         "打开商店自动刷新目录",
                         "关掉后启动更快、更省流量，目录要手动刷新",
@@ -1767,7 +1767,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            itemDirect(key = "perf-how", contentType = "perf-how") {
+            itemEntry(key = "perf-how", contentType = "perf-how") {
                 V19Card {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -1790,7 +1790,7 @@ fun PerformanceScreen(
                     )
                 }
             }
-            itemDirect(key = "perf-bottom", contentType = "perf-bottom") { SpacerH24Entry() }
+            itemEntry(key = "perf-bottom", contentType = "perf-bottom") { SpacerH24Entry() }
         }
     }
 
@@ -1812,7 +1812,7 @@ fun PerformanceScreen(
                         confirmClearPerf = false
                         tick++
                         note = "耗时记录已清空。"
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                 ) { AppPlainTextEntry("清空") }
             },
@@ -1842,7 +1842,7 @@ fun PerformanceScreen(
                         tick++
                         note = "图标缓存已清理，腾出 " +
                             formatSizeEntry(freed) + "。"
-                        hapticsDoubleClickDirect()
+                        hapticsDoubleClickEntry()
                     },
                 ) { AppPlainTextEntry("清理") }
             },
@@ -1942,7 +1942,7 @@ private fun drawRoundedBitmap(
         bitmap,
         Rect(srcX, srcY, srcX + srcW, srcY + srcH),
         dest,
-        paintDirect(SharedPaintAntiAliasFlag or Paint.FILTER_BITMAP_FLAG),
+        paintEntry(SharedPaintAntiAliasFlag or Paint.FILTER_BITMAP_FLAG),
     )
     canvas.restore()
 }
@@ -2051,21 +2051,21 @@ private fun renderShareCardBitmap(
     val canvas = Canvas(bitmap)
     canvas.drawColor(colors.surface)
     // Header band with rounded bottom corners.
-    val headerPaint = paintDirect(SharedPaintAntiAliasFlag).applyDirect {
+    val headerPaint = paintEntry(SharedPaintAntiAliasFlag).applyDirect {
         color = colors.header
     }
     canvas.drawRoundRect(
-        rectFDirect(0f, -80f, width.toFloatDirect(), headerHeight),
+        rectFEntry(0f, -80f, width.toFloatDirect(), headerHeight),
         64f, 64f, headerPaint,
     )
     // Icon, or an honest letter tile when there is none.
-    val iconRect = rectFDirect(
+    val iconRect = rectFEntry(
         margin, margin, margin + iconSize, margin + iconSize,
     )
     if (icon != null) {
         drawRoundedBitmapEntry(canvas, icon, iconRect, 44f)
     } else {
-        val tilePaint = paintDirect(SharedPaintAntiAliasFlag).applyDirect {
+        val tilePaint = paintEntry(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.primary
         }
         canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
@@ -2109,11 +2109,11 @@ private fun renderShareCardBitmap(
             badgeX = margin
             y += 76f
         }
-        val pillPaint = paintDirect(SharedPaintAntiAliasFlag).applyDirect {
+        val pillPaint = paintEntry(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.badge
         }
         canvas.drawRoundRect(
-            rectFDirect(badgeX, y, badgeX + pillWidth, y + 60f),
+            rectFEntry(badgeX, y, badgeX + pillWidth, y + 60f),
             30f, 30f, pillPaint,
         )
         val metrics = badgePaint.fontMetrics
@@ -2135,7 +2135,7 @@ private fun renderShareCardBitmap(
     if (screenshot != null) {
         drawRoundedBitmapEntry(
             canvas, screenshot,
-            rectFDirect(
+            rectFEntry(
                 margin, y, width - margin, y + screenshotHeight,
             ),
             36f,
@@ -2144,11 +2144,11 @@ private fun renderShareCardBitmap(
     }
     if (!card.personalLine.isNullOrBlankDirect()) {
         val boxHeight = personalHeight.toFloatDirect()
-        val boxPaint = paintDirect(SharedPaintAntiAliasFlag).applyDirect {
+        val boxPaint = paintEntry(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.personalBox
         }
         canvas.drawRoundRect(
-            rectFDirect(margin, y, width - margin, y + boxHeight),
+            rectFEntry(margin, y, width - margin, y + boxHeight),
             32f, 32f, boxPaint,
         )
         if (personalLayout != null) {
@@ -2259,7 +2259,7 @@ fun ShareCardDialog(
     var bitmap by rememberNullState<Bitmap>(app.id)
     var busy by rememberTrueState(app.id)
     var note by rememberNullState<String>(app.id)
-    val card = rememberDirect(app, includePersonal, state.installedTick) {
+    val card = rememberEntry(app, includePersonal, state.installedTick) {
         AppShareCards.build(
             app = app,
             context = context,
@@ -2272,21 +2272,21 @@ fun ShareCardDialog(
     // and the colors object were rebuilt on
     // every recomposition; remembered by
     // scheme identity, same values.
-    val colors = rememberDirect(scheme) {
+    val colors = rememberEntry(scheme) {
         ShareCardColors(
-        surface = scheme.surface.toArgbDirect(),
-        header = scheme.primaryContainer.toArgbDirect(),
-        onHeader = scheme.onPrimaryContainer.toArgbDirect(),
-        onSurface = scheme.onSurface.toArgbDirect(),
-        onSurfaceVariant = scheme.onSurfaceVariant.toArgbDirect(),
-        badge = scheme.secondaryContainer.toArgbDirect(),
-        onBadge = scheme.onSecondaryContainer.toArgbDirect(),
-        primary = scheme.primary.toArgbDirect(),
-        personalBox = scheme.tertiaryContainer.toArgbDirect(),
-        onPersonalBox = scheme.onTertiaryContainer.toArgbDirect(),
+        surface = scheme.surface.toArgbEntry(),
+        header = scheme.primaryContainer.toArgbEntry(),
+        onHeader = scheme.onPrimaryContainer.toArgbEntry(),
+        onSurface = scheme.onSurface.toArgbEntry(),
+        onSurfaceVariant = scheme.onSurfaceVariant.toArgbEntry(),
+        badge = scheme.secondaryContainer.toArgbEntry(),
+        onBadge = scheme.onSecondaryContainer.toArgbEntry(),
+        primary = scheme.primary.toArgbEntry(),
+        personalBox = scheme.tertiaryContainer.toArgbEntry(),
+        onPersonalBox = scheme.onTertiaryContainer.toArgbEntry(),
         )
     }
-    launchedEffectDirect(card) {
+    launchedEffectEntry(card) {
         busy = true
         note = null
         bitmap = try {
@@ -2357,7 +2357,7 @@ fun ShareCardDialog(
                         contentScale = ContentScale.FillWidth,
                     )
                 } else {
-                    EmptyStateDirect(
+                    EmptyStateEntry(
                         icon = IconErrorOutline,
                         title = "分享卡没生成出来",
                         subtitle = note
@@ -2382,7 +2382,7 @@ fun ShareCardDialog(
                             checked = includePersonal,
                             onCheckedChange = {
                                 includePersonal = it
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         )
                     }
@@ -2425,7 +2425,7 @@ fun ShareCardDialog(
                                         ".fileprovider",
                                     file,
                                 )
-                                val intent = sendIntentDirect()
+                                val intent = sendIntentEntry()
                                     .applyDirect {
                                         type = "image/png"
                                         putExtra(
@@ -2449,7 +2449,7 @@ fun ShareCardDialog(
                                         "分享 " + card.title + " 卡片",
                                     ),
                                 )
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             } catch (e: Exception) {
                                 note = "调起图片分享失败：" +
                                     (e.messageDirect() ?: "未知错误") +
@@ -2480,7 +2480,7 @@ fun ShareCardDialog(
                                 } else {
                                     "保存到相册失败，换分享图片试试。"
                                 }
-                                if (ok) hapticsDoubleClickDirect()
+                                if (ok) hapticsDoubleClickEntry()
                             }
                         },
                         enabled = !busy && bitmap != null, borderEnabled = !busy && bitmap != null,
@@ -2502,7 +2502,7 @@ fun ShareCardDialog(
                             } else {
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppIconEntry(
@@ -2516,7 +2516,7 @@ fun ShareCardDialog(
                             try {
                                 context.safeStartActivityEntry(
                                     createChooserDirect(
-                                        sendIntentDirect().applyDirect {
+                                        sendIntentEntry().applyDirect {
                                             type = "text/plain"
                                             putExtra(
                                                 SharedIntentExtraSubject,
@@ -2531,7 +2531,7 @@ fun ShareCardDialog(
                                         "分享 " + card.title,
                                     ),
                                 )
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             } catch (e: Exception) {
                                 note = "调起文字分享失败：" +
                                     (e.messageDirect() ?: "未知错误")
@@ -2834,3 +2834,23 @@ private fun drawRoundedBitmapEntry(
 
 private fun shareCardCaptionEntry(card: AppShareCard): String =
     shareCardCaption(card = card)
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+@Composable
+private fun PerfBarEntry(
+    label: String,
+    valueText: String,
+    fraction: Float,
+    over: Boolean = false,
+) =
+    PerfBarDirect(label = label, valueText = valueText, fraction = fraction, over = over)
+
+@Composable
+private fun V19SectionTitleEntry(text: String) =
+    V19SectionTitleDirect(text = text)

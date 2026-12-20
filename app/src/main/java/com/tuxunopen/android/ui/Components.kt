@@ -808,7 +808,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     // the identity; without it in the keys the same
     // app shown at a different size kept the old
     // tier's bitmap and never reloaded.
-    var bitmap by rememberDirect(
+    var bitmap by rememberEntry(
         app.id, app.iconUrl, maxDimensionPx,
     ) {
         mutableStateDirect(
@@ -818,9 +818,9 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         )
     }
     val iconContext = appContextEntry()
-    launchedEffectDirect(app.iconUrl, maxDimensionPx) {
-        if (bitmap != null) return@launchedEffectDirect
-        val url = app.iconUrl ?: return@launchedEffectDirect
+    launchedEffectEntry(app.iconUrl, maxDimensionPx) {
+        if (bitmap != null) return@launchedEffectEntry
+        val url = app.iconUrl ?: return@launchedEffectEntry
         bitmap = loadImageCachedEntry(iconContext, url, maxDimensionPx = maxDimensionPx)
     }
     val shape = appLargeShapeEntry()
@@ -834,9 +834,9 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // of every row; remember it by the
         // inputs it is built from.
         val tileColor = appSurfaceContainerHighColorEntry()
-        val iconModifier = rememberDirect(size, shape, tileColor) {
-            Modifier.sizeDirect(size.dpDirect()).clipDirect(shape)
-                .backgroundDirect(tileColor)
+        val iconModifier = rememberEntry(size, shape, tileColor) {
+            Modifier.sizeDirect(size.dpDirect()).clipEntry(shape)
+                .backgroundEntry(tileColor)
         }
         Image(
             bitmap = bmp,
@@ -863,10 +863,10 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         }
         // No official icon source for this app: honest generic placeholder,
         // never a redrawn fake brand mark.
-        val tileModifier = rememberDirect(size, shape, bg) {
-            Modifier.sizeDirect(size.dpDirect()).clipDirect(shape).backgroundDirect(bg)
+        val tileModifier = rememberEntry(size, shape, bg) {
+            Modifier.sizeDirect(size.dpDirect()).clipEntry(shape).backgroundEntry(bg)
         }
-        val glyphModifier = rememberDirect(size) {
+        val glyphModifier = rememberEntry(size) {
             Modifier.sizeDirect((size * 0.52f).dpDirect())
         }
         AppBoxDirect(
@@ -932,18 +932,18 @@ private const val SCROLLBAR_ACTIVE_ALPHA = 0.55f
 // every recomposition at 85 call sites, though
 // every value is a fixed constant. One shared
 // instance each; same dp values everywhere.
-internal val PageContentPadding = paddingValuesDirect(
+internal val PageContentPadding = paddingValuesEntry(
     horizontal = 16.dpDirect(), vertical = 12.dpDirect(),
 )
-internal val PageContentPadding16 = paddingValuesDirect(16.dpDirect())
-internal val PageContentPaddingTop16 = paddingValuesDirect(
+internal val PageContentPadding16 = paddingValuesEntry(16.dpDirect())
+internal val PageContentPaddingTop16 = paddingValuesEntry(
     start = 16.dpDirect(), end = 16.dpDirect(), top = 16.dpDirect(), bottom = 12.dpDirect(),
 )
-internal val RowContentPadding2 = paddingValuesDirect(
+internal val RowContentPadding2 = paddingValuesEntry(
     horizontal = 2.dpDirect(),
 )
-internal val ZeroContentPadding = paddingValuesDirect(0.dpDirect())
-internal val PageSpacedBy10 = spacedByDirect(10.dpDirect())
+internal val ZeroContentPadding = paddingValuesEntry(0.dpDirect())
+internal val PageSpacedBy10 = spacedByEntry(10.dpDirect())
 
 // Perf (v10.63.0): theme token reads
 // (colorScheme / typography / shapes) ran inline
@@ -1414,7 +1414,7 @@ internal fun AppTextButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    TextButtonDirect(
+    TextButtonEntry(
         colors = appTextButtonColorsEntry(),
         onClick = onClick,
         modifier = modifier,
@@ -1476,7 +1476,7 @@ internal fun AppCard(
     containerColor: Color,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    CardDirect(
+    CardEntry(
         modifier = modifier,
         shape = shape,
         colors = appCardColorsEntry(containerColor),
@@ -1494,7 +1494,7 @@ internal fun AppCard(
     containerColor: Color,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    CardDirect(
+    CardEntry(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
@@ -1605,7 +1605,7 @@ internal fun AppBodyText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1627,7 +1627,7 @@ internal fun AppBodyText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1649,7 +1649,7 @@ internal fun AppSmallText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1671,7 +1671,7 @@ internal fun AppSmallText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1693,7 +1693,7 @@ internal fun AppLargeText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1715,7 +1715,7 @@ internal fun AppLargeText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1737,7 +1737,7 @@ internal fun AppTitleText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1759,7 +1759,7 @@ internal fun AppTitleText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1781,7 +1781,7 @@ internal fun AppTitleBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1803,7 +1803,7 @@ internal fun AppTitleBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1825,7 +1825,7 @@ internal fun AppTitleSemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1847,7 +1847,7 @@ internal fun AppTitleSemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1869,7 +1869,7 @@ internal fun AppBodySemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1891,7 +1891,7 @@ internal fun AppBodySemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1913,7 +1913,7 @@ internal fun AppHeadlineBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1935,7 +1935,7 @@ internal fun AppHeadlineBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -1953,7 +1953,7 @@ internal fun AppIcon(
     modifier: Modifier = Modifier,
     tint: Color = SharedColorUnspecified,
 ) {
-    IconDirect(
+    IconEntry(
         imageVector = imageVector,
         contentDescription = null,
         modifier = modifier,
@@ -1972,7 +1972,7 @@ internal fun AppCenterRow(
         Arrangement.Start,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppRowDirect(
+    AppRowEntry(
         modifier = modifier,
         horizontalArrangement = horizontalArrangement,
         verticalAlignment = Alignment.CenterVertically,
@@ -2323,19 +2323,19 @@ internal fun appTopAppBarColors(): TopAppBarColors {
 // shared instance per constant serves every
 // site via then(); sizes and chain order are
 // unchanged.
-internal val SharedHeight96: Modifier = Modifier.heightDirect(96.dpDirect())
-internal val SharedPadding14: Modifier = Modifier.paddingDirect(14.dpDirect())
-internal val SharedPaddingH14V10: Modifier = Modifier.paddingDirect(horizontal = 14.dpDirect(), vertical = 10.dpDirect())
-internal val SharedPaddingH14V12: Modifier = Modifier.paddingDirect(horizontal = 14.dpDirect(), vertical = 12.dpDirect())
-internal val SharedPaddingH16V10: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 10.dpDirect())
-internal val SharedPaddingH16V12: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 12.dpDirect())
-internal val SharedPaddingH16V14: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 14.dpDirect())
-internal val SharedPaddingH16V4: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 4.dpDirect())
-internal val SharedPaddingH16V8: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 8.dpDirect())
-internal val SharedPaddingTop10: Modifier = Modifier.paddingDirect(top = 10.dpDirect())
-internal val SharedPaddingTop4: Modifier = Modifier.paddingDirect(top = 4.dpDirect())
-internal val SharedPaddingV4: Modifier = Modifier.paddingDirect(vertical = 4.dpDirect())
-internal val SharedPaddingV8: Modifier = Modifier.paddingDirect(vertical = 8.dpDirect())
+internal val SharedHeight96: Modifier = Modifier.heightEntry(96.dpDirect())
+internal val SharedPadding14: Modifier = Modifier.paddingEntry(14.dpDirect())
+internal val SharedPaddingH14V10: Modifier = Modifier.paddingEntry(horizontal = 14.dpDirect(), vertical = 10.dpDirect())
+internal val SharedPaddingH14V12: Modifier = Modifier.paddingEntry(horizontal = 14.dpDirect(), vertical = 12.dpDirect())
+internal val SharedPaddingH16V10: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 10.dpDirect())
+internal val SharedPaddingH16V12: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 12.dpDirect())
+internal val SharedPaddingH16V14: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 14.dpDirect())
+internal val SharedPaddingH16V4: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 4.dpDirect())
+internal val SharedPaddingH16V8: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 8.dpDirect())
+internal val SharedPaddingTop10: Modifier = Modifier.paddingEntry(top = 10.dpDirect())
+internal val SharedPaddingTop4: Modifier = Modifier.paddingEntry(top = 4.dpDirect())
+internal val SharedPaddingV4: Modifier = Modifier.paddingEntry(vertical = 4.dpDirect())
+internal val SharedPaddingV8: Modifier = Modifier.paddingEntry(vertical = 8.dpDirect())
 
 // Perf (v10.56.0): remaining card-color sites
 // (container+content, container+disabled pair)
@@ -2547,7 +2547,7 @@ private val cachedClipModifiers =
 internal fun sharedClipModifier(shape: Shape): Modifier {
     val cached = cachedClipModifiers[shape]
     if (cached != null) return cached
-    val fresh = Modifier.clipDirect(shape)
+    val fresh = Modifier.clipEntry(shape)
     if (cachedClipModifiers.sizeDirect() >= 16) {
         cachedClipModifiers.clearDirect()
     }
@@ -2588,7 +2588,7 @@ internal fun sharedBackgroundModifier(
     val key = color.value.toLongDirect()
     val cached = cachedBackgroundModifiers[key]
     if (cached != null) return cached
-    val fresh = Modifier.backgroundDirect(color)
+    val fresh = Modifier.backgroundEntry(color)
     if (cachedBackgroundModifiers.sizeDirect() >= 64) {
         cachedBackgroundModifiers.clearDirect()
     }
@@ -2803,14 +2803,14 @@ internal fun rememberEmptyStringSetState() =
 // own independent state and restore behaviour.
 @Composable
 internal fun rememberSaveableLazyListState(key: String) =
-    rememberSaveableDirect(
+    rememberSaveableEntry(
         key = key,
         saver = LazyListState.Saver,
     ) { LazyListState() }
 
 @Composable
 internal fun rememberSaveableScrollState() =
-    rememberSaveableDirect(
+    rememberSaveableEntry(
         saver = ScrollState.Saver,
     ) { ScrollState(0) }
 
@@ -3067,7 +3067,7 @@ internal fun AppRowSpaced10(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppRowDirect(modifier = modifier,
+    AppRowEntry(modifier = modifier,
         horizontalArrangement = PageSpacedBy10,
         content = content)
 }
@@ -3076,7 +3076,7 @@ internal fun AppRowSpaced8(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppRowDirect(modifier = modifier,
+    AppRowEntry(modifier = modifier,
         horizontalArrangement = SpacedBy8,
         content = content)
 }
@@ -3104,7 +3104,7 @@ internal fun AppFlowRowSpaced8(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    AppFlowRowDirect(
+    AppFlowRowEntry(
         modifier = modifier,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
@@ -3115,7 +3115,7 @@ internal fun AppFlowRowSpaced8(
 internal fun AppFlowRowFillSpaced8(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    AppFlowRowDirect(
+    AppFlowRowEntry(
         modifier = SharedFillMaxWidth,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
@@ -3126,7 +3126,7 @@ internal fun AppFlowRowFillSpaced8(
 internal fun AppFlowRowFillH16V4Spaced8(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    AppFlowRowDirect(
+    AppFlowRowEntry(
         modifier = SharedFillMaxWidthPaddingH16V4,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
@@ -3137,7 +3137,7 @@ internal fun AppFlowRowFillH16V4Spaced8(
 internal fun AppFlowRowFillH16V2Spaced8(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    AppFlowRowDirect(
+    AppFlowRowEntry(
         modifier = SharedFillMaxWidthPaddingH16V2,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
@@ -3146,7 +3146,7 @@ internal fun AppFlowRowFillH16V2Spaced8(
 }
 @Composable
 internal fun AppPageList(
-    state: LazyListState = rememberLazyListStateDirect(),
+    state: LazyListState = rememberLazyListStateEntry(),
     content: LazyListScope.() -> Unit,
 ) {
     ScrollbarLazyColumnEntry(
@@ -3159,7 +3159,7 @@ internal fun AppPageList(
 }
 @Composable
 internal fun AppPageList16(
-    state: LazyListState = rememberLazyListStateDirect(),
+    state: LazyListState = rememberLazyListStateEntry(),
     content: LazyListScope.() -> Unit,
 ) {
     ScrollbarLazyColumnEntry(
@@ -3174,7 +3174,7 @@ internal fun AppPageList16(
 internal fun AppFillRowSpaced10(
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppRowDirect(
+    AppRowEntry(
         modifier = SharedFillMaxWidth,
         horizontalArrangement = PageSpacedBy10,
         content = content,
@@ -3297,7 +3297,7 @@ internal fun AppRowTop(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppRowDirect(
+    AppRowEntry(
         modifier = modifier,
         verticalAlignment = Alignment.Top,
         content = content,
@@ -3308,7 +3308,7 @@ internal fun AppRowEnd(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppRowDirect(
+    AppRowEntry(
         modifier = modifier,
         horizontalArrangement = Arrangement.End,
         content = content,
@@ -3319,7 +3319,7 @@ internal fun AppRowSpaceBetween(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppRowDirect(
+    AppRowEntry(
         modifier = modifier,
         horizontalArrangement = Arrangement.SpaceBetween,
         content = content,
@@ -3330,7 +3330,7 @@ internal fun AppRowSpaced10Bottom(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppRowDirect(
+    AppRowEntry(
         modifier = modifier,
         horizontalArrangement = PageSpacedBy10,
         verticalAlignment = Alignment.Bottom,
@@ -3342,7 +3342,7 @@ internal fun AppRowSpaced8Bottom(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppRowDirect(
+    AppRowEntry(
         modifier = modifier,
         horizontalArrangement = SpacedBy8,
         verticalAlignment = Alignment.Bottom,
@@ -3354,7 +3354,7 @@ internal fun AppFlowRowSpaced8V4(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    AppFlowRowDirect(
+    AppFlowRowEntry(
         modifier = modifier,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy4,
@@ -3366,7 +3366,7 @@ internal fun AppFlowRowSpaced10V8(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    AppFlowRowDirect(
+    AppFlowRowEntry(
         modifier = modifier,
         horizontalArrangement = PageSpacedBy10,
         verticalArrangement = SpacedBy8,
@@ -3378,7 +3378,7 @@ internal fun AppFlowRowSpaced6(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    AppFlowRowDirect(
+    AppFlowRowEntry(
         modifier = modifier,
         horizontalArrangement = SpacedBy6,
         verticalArrangement = SpacedBy6,
@@ -3390,7 +3390,7 @@ internal fun AppFlowRowSpaced6V4(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    AppFlowRowDirect(
+    AppFlowRowEntry(
         modifier = modifier,
         horizontalArrangement = SpacedBy6,
         verticalArrangement = SpacedBy4,
@@ -3404,7 +3404,7 @@ internal fun AppDescribedIcon(
     modifier: Modifier = Modifier,
     tint: Color = SharedColorUnspecified,
 ) {
-    IconDirect(
+    IconEntry(
         imageVector = imageVector,
         contentDescription = contentDescription,
         modifier = modifier,
@@ -3424,7 +3424,7 @@ internal fun AppTitleSmallSemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3443,7 +3443,7 @@ internal fun AppTitleSmallSemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3462,7 +3462,7 @@ internal fun AppTitleSmallBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3481,7 +3481,7 @@ internal fun AppTitleSmallBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3500,7 +3500,7 @@ internal fun AppHeadlineSmallBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3519,7 +3519,7 @@ internal fun AppHeadlineSmallBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3538,7 +3538,7 @@ internal fun AppHeadlineMediumBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3557,7 +3557,7 @@ internal fun AppHeadlineMediumBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3576,7 +3576,7 @@ internal fun AppTitleSmallText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3595,7 +3595,7 @@ internal fun AppTitleSmallText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3614,7 +3614,7 @@ internal fun AppBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3633,7 +3633,7 @@ internal fun AppBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         modifier = modifier,
         color = color,
@@ -3651,26 +3651,26 @@ internal fun AppBoldText(
 // so one shared instance per constant serves
 // every site; chained modifiers still stack on
 // top and every size value is unchanged.
-internal val SharedPaddingH18V10: Modifier = Modifier.paddingDirect(horizontal = 18.dpDirect(), vertical = 10.dpDirect())
-internal val SharedFillMaxWidth: Modifier = Modifier.fillMaxWidthDirect()
-internal val SharedFillMaxSize: Modifier = Modifier.fillMaxSizeDirect()
-internal val SharedPadding18: Modifier = Modifier.paddingDirect(18.dpDirect())
-internal val SharedPadding16: Modifier = Modifier.paddingDirect(16.dpDirect())
-internal val SharedPadding20: Modifier = Modifier.paddingDirect(20.dpDirect())
-internal val SharedHeight2: Modifier = Modifier.heightDirect(2.dpDirect())
-internal val SharedHeight4: Modifier = Modifier.heightDirect(4.dpDirect())
-internal val SharedHeight6: Modifier = Modifier.heightDirect(6.dpDirect())
-internal val SharedHeight8: Modifier = Modifier.heightDirect(8.dpDirect())
-internal val SharedHeight10: Modifier = Modifier.heightDirect(10.dpDirect())
-internal val SharedHeight12: Modifier = Modifier.heightDirect(12.dpDirect())
-internal val SharedHeight24: Modifier = Modifier.heightDirect(24.dpDirect())
-internal val SharedWidth4: Modifier = Modifier.widthDirect(4.dpDirect())
-internal val SharedWidth6: Modifier = Modifier.widthDirect(6.dpDirect())
-internal val SharedWidth8: Modifier = Modifier.widthDirect(8.dpDirect())
-internal val SharedWidth10: Modifier = Modifier.widthDirect(10.dpDirect())
-internal val SharedWidth12: Modifier = Modifier.widthDirect(12.dpDirect())
-internal val SharedWidth14: Modifier = Modifier.widthDirect(14.dpDirect())
-internal val SharedWidth16: Modifier = Modifier.widthDirect(16.dpDirect())
+internal val SharedPaddingH18V10: Modifier = Modifier.paddingEntry(horizontal = 18.dpDirect(), vertical = 10.dpDirect())
+internal val SharedFillMaxWidth: Modifier = Modifier.fillMaxWidthEntry()
+internal val SharedFillMaxSize: Modifier = Modifier.fillMaxSizeEntry()
+internal val SharedPadding18: Modifier = Modifier.paddingEntry(18.dpDirect())
+internal val SharedPadding16: Modifier = Modifier.paddingEntry(16.dpDirect())
+internal val SharedPadding20: Modifier = Modifier.paddingEntry(20.dpDirect())
+internal val SharedHeight2: Modifier = Modifier.heightEntry(2.dpDirect())
+internal val SharedHeight4: Modifier = Modifier.heightEntry(4.dpDirect())
+internal val SharedHeight6: Modifier = Modifier.heightEntry(6.dpDirect())
+internal val SharedHeight8: Modifier = Modifier.heightEntry(8.dpDirect())
+internal val SharedHeight10: Modifier = Modifier.heightEntry(10.dpDirect())
+internal val SharedHeight12: Modifier = Modifier.heightEntry(12.dpDirect())
+internal val SharedHeight24: Modifier = Modifier.heightEntry(24.dpDirect())
+internal val SharedWidth4: Modifier = Modifier.widthEntry(4.dpDirect())
+internal val SharedWidth6: Modifier = Modifier.widthEntry(6.dpDirect())
+internal val SharedWidth8: Modifier = Modifier.widthEntry(8.dpDirect())
+internal val SharedWidth10: Modifier = Modifier.widthEntry(10.dpDirect())
+internal val SharedWidth12: Modifier = Modifier.widthEntry(12.dpDirect())
+internal val SharedWidth14: Modifier = Modifier.widthEntry(14.dpDirect())
+internal val SharedWidth16: Modifier = Modifier.widthEntry(16.dpDirect())
 internal val SharedSize16: Modifier = Modifier.sizeDirect(16.dpDirect())
 internal val SharedSize18: Modifier = Modifier.sizeDirect(18.dpDirect())
 internal val SharedSize20: Modifier = Modifier.sizeDirect(20.dpDirect())
@@ -3686,122 +3686,122 @@ internal val SharedSize48: Modifier = Modifier.sizeDirect(48.dpDirect())
 // shared instance per constant serves every
 // site; chained modifiers still stack on top
 // and every size value is unchanged.
-internal val SharedHeight14: Modifier = Modifier.heightDirect(14.dpDirect())
-internal val SharedHeight16: Modifier = Modifier.heightDirect(16.dpDirect())
-internal val SharedHeight18: Modifier = Modifier.heightDirect(18.dpDirect())
-internal val SharedWidth28: Modifier = Modifier.widthDirect(28.dpDirect())
+internal val SharedHeight14: Modifier = Modifier.heightEntry(14.dpDirect())
+internal val SharedHeight16: Modifier = Modifier.heightEntry(16.dpDirect())
+internal val SharedHeight18: Modifier = Modifier.heightEntry(18.dpDirect())
+internal val SharedWidth28: Modifier = Modifier.widthEntry(28.dpDirect())
 internal val SharedSize40: Modifier = Modifier.sizeDirect(40.dpDirect())
 internal val SharedSize56: Modifier = Modifier.sizeDirect(56.dpDirect())
-internal val SharedPadding22: Modifier = Modifier.paddingDirect(22.dpDirect())
-internal val SharedPaddingVertical6: Modifier = Modifier.paddingDirect(vertical = 6.dpDirect())
-internal val SharedPaddingTop8: Modifier = Modifier.paddingDirect(top = 8.dpDirect())
-internal val SharedPaddingBottom6: Modifier = Modifier.paddingDirect(bottom = 6.dpDirect())
-internal val SharedPaddingHorizontal4: Modifier = Modifier.paddingDirect(horizontal = 4.dpDirect())
-internal val SharedPaddingH16V2: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 2.dpDirect())
-internal val SharedPaddingStart4Top8: Modifier = Modifier.paddingDirect(start = 4.dpDirect(), top = 8.dpDirect())
-internal val SharedPaddingStart8Top4: Modifier = Modifier.paddingDirect(start = 8.dpDirect(), top = 4.dpDirect())
-internal val SharedPaddingH18V12: Modifier = Modifier.paddingDirect(horizontal = 18.dpDirect(), vertical = 12.dpDirect())
-internal val SharedPaddingH18V14: Modifier = Modifier.paddingDirect(horizontal = 18.dpDirect(), vertical = 14.dpDirect())
-internal val SharedPaddingH4V6: Modifier = Modifier.paddingDirect(horizontal = 4.dpDirect(), vertical = 6.dpDirect())
+internal val SharedPadding22: Modifier = Modifier.paddingEntry(22.dpDirect())
+internal val SharedPaddingVertical6: Modifier = Modifier.paddingEntry(vertical = 6.dpDirect())
+internal val SharedPaddingTop8: Modifier = Modifier.paddingEntry(top = 8.dpDirect())
+internal val SharedPaddingBottom6: Modifier = Modifier.paddingEntry(bottom = 6.dpDirect())
+internal val SharedPaddingHorizontal4: Modifier = Modifier.paddingEntry(horizontal = 4.dpDirect())
+internal val SharedPaddingH16V2: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 2.dpDirect())
+internal val SharedPaddingStart4Top8: Modifier = Modifier.paddingEntry(start = 4.dpDirect(), top = 8.dpDirect())
+internal val SharedPaddingStart8Top4: Modifier = Modifier.paddingEntry(start = 8.dpDirect(), top = 4.dpDirect())
+internal val SharedPaddingH18V12: Modifier = Modifier.paddingEntry(horizontal = 18.dpDirect(), vertical = 12.dpDirect())
+internal val SharedPaddingH18V14: Modifier = Modifier.paddingEntry(horizontal = 18.dpDirect(), vertical = 14.dpDirect())
+internal val SharedPaddingH4V6: Modifier = Modifier.paddingEntry(horizontal = 4.dpDirect(), vertical = 6.dpDirect())
 
 // Perf (v10.54.0): remaining constant Modifier
 // chains (widthIn ranges and frequent two-step
 // chains on already-shared bases) were rebuilt on
 // every recomposition. One shared instance per
 // constant; every size value is unchanged.
-internal val SharedWidthIn64To96: Modifier = Modifier.widthInDirect(min = 64.dpDirect(), max = 96.dpDirect())
-internal val SharedWidthIn220To280: Modifier = Modifier.widthInDirect(min = 220.dpDirect(), max = 280.dpDirect())
-internal val SharedWidthIn104To160: Modifier = Modifier.widthInDirect(min = 104.dpDirect(), max = 160.dpDirect())
-internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.heightDirect(8.dpDirect())
-internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.paddingDirect(vertical = 5.dpDirect())
-internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.paddingDirect(14.dpDirect())
+internal val SharedWidthIn64To96: Modifier = Modifier.widthInEntry(min = 64.dpDirect(), max = 96.dpDirect())
+internal val SharedWidthIn220To280: Modifier = Modifier.widthInEntry(min = 220.dpDirect(), max = 280.dpDirect())
+internal val SharedWidthIn104To160: Modifier = Modifier.widthInEntry(min = 104.dpDirect(), max = 160.dpDirect())
+internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.heightEntry(8.dpDirect())
+internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.paddingEntry(vertical = 5.dpDirect())
+internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.paddingEntry(14.dpDirect())
 internal val SharedSize56CircleClip: Modifier = SharedSize56.thenDirect(sharedClipModifierEntry(CircleShape))
 internal val SharedFillMaxWidthHeightInMin52: Modifier =
-    SharedFillMaxWidth.heightInDirect(min = 52.dpDirect())
+    SharedFillMaxWidth.heightInEntry(min = 52.dpDirect())
 internal val SharedFillMaxWidthHeightInMin56: Modifier =
-    SharedFillMaxWidth.heightInDirect(min = 56.dpDirect())
+    SharedFillMaxWidth.heightInEntry(min = 56.dpDirect())
 internal val SharedFillMaxWidthHeightIn110To220: Modifier =
-    SharedFillMaxWidth.heightInDirect(min = 110.dpDirect(), max = 220.dpDirect())
+    SharedFillMaxWidth.heightInEntry(min = 110.dpDirect(), max = 220.dpDirect())
 internal val SharedFillMaxWidthHeightInMax760: Modifier =
-    SharedFillMaxWidth.heightInDirect(max = 760.dpDirect())
+    SharedFillMaxWidth.heightInEntry(max = 760.dpDirect())
 
 // Perf (v10.62.0): last literal Modifier constants
 // (padding/size/width/height/fillMax leftovers)
 // were rebuilt on every recomposition. One shared
 // instance per constant; every dp value unchanged.
 internal val SharedPaddingH14V9: Modifier =
-    Modifier.paddingDirect(horizontal = 14.dpDirect(), vertical = 9.dpDirect())
+    Modifier.paddingEntry(horizontal = 14.dpDirect(), vertical = 9.dpDirect())
 internal val SharedPaddingTop8Bottom6: Modifier =
-    Modifier.paddingDirect(top = 8.dpDirect(), bottom = 6.dpDirect())
+    Modifier.paddingEntry(top = 8.dpDirect(), bottom = 6.dpDirect())
 internal val SharedSize22: Modifier = Modifier.sizeDirect(22.dpDirect())
-internal val SharedPadding2: Modifier = Modifier.paddingDirect(2.dpDirect())
+internal val SharedPadding2: Modifier = Modifier.paddingEntry(2.dpDirect())
 internal val SharedPaddingH32V48: Modifier =
-    Modifier.paddingDirect(horizontal = 32.dpDirect(), vertical = 48.dpDirect())
+    Modifier.paddingEntry(horizontal = 32.dpDirect(), vertical = 48.dpDirect())
 internal val SharedSize84: Modifier = Modifier.sizeDirect(84.dpDirect())
 internal val SharedPaddingStart4Top24Bottom12: Modifier =
-    Modifier.paddingDirect(start = 4.dpDirect(), top = 24.dpDirect(), bottom = 12.dpDirect())
+    Modifier.paddingEntry(start = 4.dpDirect(), top = 24.dpDirect(), bottom = 12.dpDirect())
 internal val SharedFillMaxHeight: Modifier = Modifier.fillMaxHeightDirect()
 internal val SharedPaddingStart16End4Top12Bottom12: Modifier =
-    Modifier.paddingDirect(
+    Modifier.paddingEntry(
         start = 16.dpDirect(), end = 4.dpDirect(), top = 12.dpDirect(), bottom = 12.dpDirect(),
     )
-internal val SharedWidth18: Modifier = Modifier.widthDirect(18.dpDirect())
+internal val SharedWidth18: Modifier = Modifier.widthEntry(18.dpDirect())
 internal val SharedPaddingH8V64: Modifier =
-    Modifier.paddingDirect(horizontal = 8.dpDirect(), vertical = 64.dpDirect())
+    Modifier.paddingEntry(horizontal = 8.dpDirect(), vertical = 64.dpDirect())
 internal val SharedPaddingH12V10: Modifier =
-    Modifier.paddingDirect(horizontal = 12.dpDirect(), vertical = 10.dpDirect())
+    Modifier.paddingEntry(horizontal = 12.dpDirect(), vertical = 10.dpDirect())
 internal val SharedPaddingBottom22: Modifier =
-    Modifier.paddingDirect(bottom = 22.dpDirect())
+    Modifier.paddingEntry(bottom = 22.dpDirect())
 internal val SharedPaddingH2V8: Modifier =
-    Modifier.paddingDirect(horizontal = 2.dpDirect(), vertical = 8.dpDirect())
+    Modifier.paddingEntry(horizontal = 2.dpDirect(), vertical = 8.dpDirect())
 internal val SharedSize32: Modifier = Modifier.sizeDirect(32.dpDirect())
-internal val SharedWidth22: Modifier = Modifier.widthDirect(22.dpDirect())
+internal val SharedWidth22: Modifier = Modifier.widthEntry(22.dpDirect())
 internal val SharedSize30: Modifier = Modifier.sizeDirect(30.dpDirect())
 internal val SharedSize26: Modifier = Modifier.sizeDirect(26.dpDirect())
 internal val SharedPaddingStart4Top14: Modifier =
-    Modifier.paddingDirect(start = 4.dpDirect(), top = 14.dpDirect())
+    Modifier.paddingEntry(start = 4.dpDirect(), top = 14.dpDirect())
 internal val SharedPaddingH18: Modifier =
-    Modifier.paddingDirect(horizontal = 18.dpDirect())
+    Modifier.paddingEntry(horizontal = 18.dpDirect())
 internal val SharedPaddingV12: Modifier =
-    Modifier.paddingDirect(vertical = 12.dpDirect())
+    Modifier.paddingEntry(vertical = 12.dpDirect())
 internal val SharedPaddingV10: Modifier =
-    Modifier.paddingDirect(vertical = 10.dpDirect())
+    Modifier.paddingEntry(vertical = 10.dpDirect())
 internal val SharedPaddingV3: Modifier =
-    Modifier.paddingDirect(vertical = 3.dpDirect())
-internal val SharedHeight5: Modifier = Modifier.heightDirect(5.dpDirect())
-internal val SharedHeight3: Modifier = Modifier.heightDirect(3.dpDirect())
+    Modifier.paddingEntry(vertical = 3.dpDirect())
+internal val SharedHeight5: Modifier = Modifier.heightEntry(5.dpDirect())
+internal val SharedHeight3: Modifier = Modifier.heightEntry(3.dpDirect())
 internal val SharedPaddingStart4: Modifier =
-    Modifier.paddingDirect(start = 4.dpDirect())
+    Modifier.paddingEntry(start = 4.dpDirect())
 internal val SharedPaddingStart4Top4: Modifier =
-    Modifier.paddingDirect(start = 4.dpDirect(), top = 4.dpDirect())
+    Modifier.paddingEntry(start = 4.dpDirect(), top = 4.dpDirect())
 internal val SharedSize80: Modifier = Modifier.sizeDirect(80.dpDirect())
-internal val SharedWidth24: Modifier = Modifier.widthDirect(24.dpDirect())
-internal val SharedWidth30: Modifier = Modifier.widthDirect(30.dpDirect())
+internal val SharedWidth24: Modifier = Modifier.widthEntry(24.dpDirect())
+internal val SharedWidth30: Modifier = Modifier.widthEntry(30.dpDirect())
 internal val SharedPaddingStart16End4Bottom8: Modifier =
-    Modifier.paddingDirect(start = 16.dpDirect(), end = 4.dpDirect(), bottom = 8.dpDirect())
+    Modifier.paddingEntry(start = 16.dpDirect(), end = 4.dpDirect(), bottom = 8.dpDirect())
 internal val SharedPaddingH16V6: Modifier =
-    Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 6.dpDirect())
+    Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 6.dpDirect())
 internal val SharedPaddingTop6: Modifier =
-    Modifier.paddingDirect(top = 6.dpDirect())
+    Modifier.paddingEntry(top = 6.dpDirect())
 internal val SharedPaddingH4V8: Modifier =
-    Modifier.paddingDirect(horizontal = 4.dpDirect(), vertical = 8.dpDirect())
+    Modifier.paddingEntry(horizontal = 4.dpDirect(), vertical = 8.dpDirect())
 internal val SharedSize52: Modifier = Modifier.sizeDirect(52.dpDirect())
 internal val SharedFillMaxWidth55Height18: Modifier =
-    Modifier.fillMaxWidthDirect(0.55f).heightDirect(18.dpDirect())
+    Modifier.fillMaxWidthEntry(0.55f).heightEntry(18.dpDirect())
 internal val SharedFillMaxWidth85Height14: Modifier =
-    Modifier.fillMaxWidthDirect(0.85f).heightDirect(14.dpDirect())
+    Modifier.fillMaxWidthEntry(0.85f).heightEntry(14.dpDirect())
 internal val SharedFillMaxWidth40Height12: Modifier =
-    Modifier.fillMaxWidthDirect(0.4f).heightDirect(12.dpDirect())
-internal val SharedHeight40: Modifier = Modifier.heightDirect(40.dpDirect())
+    Modifier.fillMaxWidthEntry(0.4f).heightEntry(12.dpDirect())
+internal val SharedHeight40: Modifier = Modifier.heightEntry(40.dpDirect())
 internal val SharedPaddingH24V16: Modifier =
-    Modifier.paddingDirect(horizontal = 24.dpDirect(), vertical = 16.dpDirect())
+    Modifier.paddingEntry(horizontal = 24.dpDirect(), vertical = 16.dpDirect())
 internal val SharedPaddingH8V12: Modifier =
-    Modifier.paddingDirect(horizontal = 8.dpDirect(), vertical = 12.dpDirect())
+    Modifier.paddingEntry(horizontal = 8.dpDirect(), vertical = 12.dpDirect())
 internal val SharedSize120: Modifier = Modifier.sizeDirect(120.dpDirect())
 internal val SharedSize60: Modifier = Modifier.sizeDirect(60.dpDirect())
-internal val SharedHeight28: Modifier = Modifier.heightDirect(28.dpDirect())
+internal val SharedHeight28: Modifier = Modifier.heightEntry(28.dpDirect())
 internal val SharedPaddingV16: Modifier =
-    Modifier.paddingDirect(vertical = 16.dpDirect())
+    Modifier.paddingEntry(vertical = 16.dpDirect())
 internal val SharedSize10: Modifier = Modifier.sizeDirect(10.dpDirect())
 internal val SharedSize8: Modifier = Modifier.sizeDirect(8.dpDirect())
 
@@ -3819,21 +3819,21 @@ internal val SharedSize8: Modifier = Modifier.sizeDirect(8.dpDirect())
 // are unchanged at every call site.
 @Composable
 internal fun rememberFalseState(vararg keys: Any?) =
-    rememberDirect(*keys) { mutableStateDirect(false) }
+    rememberEntry(*keys) { mutableStateDirect(false) }
 
 @Composable
 internal fun rememberSaveableFalseState(
     vararg keys: Any?,
-) = rememberSaveableDirect(*keys) { mutableStateDirect(false) }
+) = rememberSaveableEntry(*keys) { mutableStateDirect(false) }
 
 @Composable
 internal fun rememberTrueState(vararg keys: Any?) =
-    rememberDirect(*keys) { mutableStateDirect(true) }
+    rememberEntry(*keys) { mutableStateDirect(true) }
 
 @Composable
 internal fun rememberSaveableTrueState(
     vararg keys: Any?,
-) = rememberSaveableDirect(*keys) { mutableStateDirect(true) }
+) = rememberSaveableEntry(*keys) { mutableStateDirect(true) }
 
 // Perf (v10.74.0): int state without boxing;
 // every call site delegates with `by`, initial
@@ -3860,7 +3860,7 @@ internal fun <T> rememberNullState() =
 
 @Composable
 internal fun <T> rememberNullState(key: Any?) =
-    rememberDirect(key) { mutableStateDirect<T?>(null) }
+    rememberEntry(key) { mutableStateDirect<T?>(null) }
 
 @Composable
 internal fun <T> rememberSaveableNullState() =
@@ -3872,12 +3872,12 @@ internal fun <T> rememberSaveableNullState() =
 // One shared instance per spacing; the same
 // HorizontalOrVertical value serves rows and
 // columns, and every gap is unchanged.
-internal val SpacedBy4 = spacedByDirect(4.dpDirect())
-internal val SpacedBy6 = spacedByDirect(6.dpDirect())
-internal val SpacedBy8 = spacedByDirect(8.dpDirect())
-internal val SpacedBy12 = spacedByDirect(12.dpDirect())
-internal val SpacedBy14 = spacedByDirect(14.dpDirect())
-internal val SpacedBy16 = spacedByDirect(16.dpDirect())
+internal val SpacedBy4 = spacedByEntry(4.dpDirect())
+internal val SpacedBy6 = spacedByEntry(6.dpDirect())
+internal val SpacedBy8 = spacedByEntry(8.dpDirect())
+internal val SpacedBy12 = spacedByEntry(12.dpDirect())
+internal val SpacedBy14 = spacedByEntry(14.dpDirect())
+internal val SpacedBy16 = spacedByEntry(16.dpDirect())
 
 // Perf (v10.51.0): all 235 button sites passed
 // no arguments to ButtonDefaults.shapes(), so
@@ -4205,7 +4205,7 @@ private fun ScrollbarAlphaEffect(
     alpha: Animatable<Float, AnimationVector1D>,
     isScrolling: () -> Boolean,
 ) {
-    launchedEffectDirect(alpha) {
+    launchedEffectEntry(alpha) {
         snapshotFlow(isScrolling).collectLatest { scrolling ->
             if (scrolling) {
                 alpha.animateTo(
@@ -4234,7 +4234,7 @@ fun Modifier.verticalScrollbar(
     // convert once per density instead.
     val density =
         androidx.compose.ui.platform.LocalDensity.current
-    val thumbMetrics = rememberDirect(density) {
+    val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
             withDirect(density) { 28.dpDirect().toPx() },
             withDirect(density) { 4.dpDirect().toPx() },
@@ -4267,7 +4267,7 @@ fun Modifier.verticalScrollbar(
             fraction.coerceInDirect(0f, 1f)
         drawRoundRect(
             color = color.copy(alpha = alpha.value),
-            topLeft = offsetDirect(size.width - inset, thumbY),
+            topLeft = offsetEntry(size.width - inset, thumbY),
             size = Size(thickness, thumbHeight),
             cornerRadius = CornerRadius(corner),
         )
@@ -4287,7 +4287,7 @@ fun Modifier.horizontalScrollbar(
     // convert once per density instead.
     val density =
         androidx.compose.ui.platform.LocalDensity.current
-    val thumbMetrics = rememberDirect(density) {
+    val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
             withDirect(density) { 28.dpDirect().toPx() },
             withDirect(density) { 4.dpDirect().toPx() },
@@ -4318,7 +4318,7 @@ fun Modifier.horizontalScrollbar(
             fraction.coerceInDirect(0f, 1f)
         drawRoundRect(
             color = color.copy(alpha = alpha.value),
-            topLeft = offsetDirect(thumbX, size.height - inset),
+            topLeft = offsetEntry(thumbX, size.height - inset),
             size = Size(thumbWidth, thickness),
             cornerRadius = CornerRadius(corner),
         )
@@ -4343,7 +4343,7 @@ private fun Modifier.lazyScrollbar(
     // convert once per density instead.
     val density =
         androidx.compose.ui.platform.LocalDensity.current
-    val thumbMetrics = rememberDirect(density) {
+    val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
             withDirect(density) { 28.dpDirect().toPx() },
             withDirect(density) { 4.dpDirect().toPx() },
@@ -4388,7 +4388,7 @@ private fun Modifier.lazyScrollbar(
         if (vertical) {
             drawRoundRect(
                 color = color.copy(alpha = alpha.value),
-                topLeft = offsetDirect(
+                topLeft = offsetEntry(
                     size.width - inset, thumbOffset,
                 ),
                 size = Size(thickness, thumbLength),
@@ -4397,7 +4397,7 @@ private fun Modifier.lazyScrollbar(
         } else {
             drawRoundRect(
                 color = color.copy(alpha = alpha.value),
-                topLeft = offsetDirect(
+                topLeft = offsetEntry(
                     thumbOffset, size.height - inset,
                 ),
                 size = Size(thumbLength, thickness),
@@ -4411,7 +4411,7 @@ private fun Modifier.lazyScrollbar(
 @Composable
 fun ScrollbarLazyColumn(
     modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListStateDirect(),
+    state: LazyListState = rememberLazyListStateEntry(),
     contentPadding: PaddingValues = ZeroContentPadding,
     reverseLayout: Boolean = false,
     verticalArrangement: Arrangement.Vertical =
@@ -4441,7 +4441,7 @@ fun ScrollbarLazyColumn(
 @Composable
 fun ScrollbarLazyRow(
     modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListStateDirect(),
+    state: LazyListState = rememberLazyListStateEntry(),
     contentPadding: PaddingValues = ZeroContentPadding,
     reverseLayout: Boolean = false,
     horizontalArrangement: Arrangement.Horizontal =
@@ -4539,7 +4539,7 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
                     tint = appPrimaryColorEntry(),
                 )
             }
-            AppTextDirect(
+            AppTextEntry(
                 label,
                 style = appLabelLargeStyleEntry(),
                 softWrap = true,
@@ -4566,7 +4566,7 @@ fun SourceBadge(app: CatalogApp) {
     // Perf (v10.5.0): pure function of the entry;
     // remember it instead of re-judging on every
     // recomposition of the detail header.
-    val stale = rememberDirect(app) { isStaleEntry(app) }
+    val stale = rememberEntry(app) { isStaleEntry(app) }
     if (originLabel == null && !stale) return
     // FlowRow, not a horizontal scroll: long labels wrap to the
     // next line instead of hiding off the right edge (v1.8.0).
@@ -4590,7 +4590,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         // External-jump audit (v3.3.0): an empty link used to
         // fail silently; say so plainly instead.
         try {
-            toastMakeTextDirect(
+            toastMakeTextEntry(
                 this, "这个链接是空的，已拦下",
                 SharedToastLengthShort,
             ).showDirect()
@@ -4874,7 +4874,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         !lower.startsWithDirect("http://"))
     ) {
         try {
-            toastMakeTextDirect(
+            toastMakeTextEntry(
                 this, "这个链接不是普通网页链接，已拦下",
                 SharedToastLengthShort,
             ).showDirect()
@@ -4891,7 +4891,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         startActivity(
             intentDirect(
                 SharedIntentActionView,
-                uriParseDirect(normalized),
+                uriParseEntry(normalized),
             ).applyDirect {
                 if (this@safeOpenUrl !is android.app.Activity) {
                     addFlags(
@@ -4902,7 +4902,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         )
     } catch (_: Exception) {
         try {
-            toastMakeTextDirect(
+            toastMakeTextEntry(
                 this, "打不开这个链接，可能没有浏览器可用",
                 SharedToastLengthShort,
             ).showDirect()
@@ -4949,7 +4949,7 @@ fun android.content.Context.safeStartActivity(
             (shareSubject != null &&
                 shareSubject.lengthDirect() > 400_000)
         ) {
-            toastMakeTextDirect(
+            toastMakeTextEntry(
                 this,
                 "内容太长，分享发不出去，改用复制或导出文件",
                 android.widget.Toast.LENGTH_LONG,
@@ -4969,7 +4969,7 @@ fun android.content.Context.safeStartActivity(
         startActivity(intent)
     } catch (_: Exception) {
         try {
-            toastMakeTextDirect(
+            toastMakeTextEntry(
                 this, failMessage,
                 SharedToastLengthShort,
             ).showDirect()
@@ -4991,7 +4991,7 @@ fun uninstallIntentOrNull(
     if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
         intentDirect(
             android.content.Intent.ACTION_DELETE,
-            uriParseDirect("package:" + packageName),
+            uriParseEntry("package:" + packageName),
         )
     } else {
         null
@@ -5014,7 +5014,7 @@ fun android.content.Context.safeCopyText(
     // is never silently truncated.
     if (text.lengthDirect() > 400_000) {
         try {
-            toastMakeTextDirect(
+            toastMakeTextEntry(
                 this,
                 "内容太长，复制发不出去，改用导出文件",
                 android.widget.Toast.LENGTH_LONG,
@@ -5027,13 +5027,13 @@ fun android.content.Context.safeCopyText(
         clipboard.setText(
             androidx.compose.ui.text.AnnotatedString(text),
         )
-        toastMakeTextDirect(
+        toastMakeTextEntry(
             this, doneMessage,
             SharedToastLengthShort,
         ).showDirect()
     } catch (_: Exception) {
         try {
-            toastMakeTextDirect(
+            toastMakeTextEntry(
                 this, "复制失败，请长按手动复制",
                 SharedToastLengthShort,
             ).showDirect()
@@ -5096,7 +5096,7 @@ fun InstallButton(
             ) {
                 AppIconEntry(IconOpenInNew)
                 SpacerW8Entry()
-                AppTextDirect("离线模式开着")
+                AppTextEntry("离线模式开着")
             }
             return
         }
@@ -5111,7 +5111,7 @@ fun InstallButton(
         ) {
             AppIconEntry(IconOpenInNew)
             SpacerW8Entry()
-            AppTextDirect("前往官方 GitHub")
+            AppTextEntry("前往官方 GitHub")
         }
         return
     }
@@ -5128,7 +5128,7 @@ fun InstallButton(
         is DownloadState.Failed -> "failed"
         DownloadState.Idle -> "idle"
     }
-    AnimatedContentDirect(targetState = kind, label = "install-button", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) {
+    AnimatedContentEntry(targetState = kind, label = "install-button", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) {
         when (val state = download) {
             is DownloadState.Downloading -> {
                 AppColumnDirect(modifier = modifier) {
@@ -5137,7 +5137,7 @@ fun InstallButton(
                     ) {
                         AppLoading18()
                         SpacerW8Entry()
-                        AppTextDirect(
+                        AppTextEntry(
                             "下载中 ${state.percent}% · 点按取消" +
                                 if (state.bytesPerSecond > 0) {
                                     " · " + formatSizeEntry(state.bytesPerSecond) + "/s"
@@ -5161,7 +5161,7 @@ fun InstallButton(
                     }
                     if (retryNote != null) {
                         SpacerH4Entry()
-                        AppTextDirect(
+                        AppTextEntry(
                             text = retryNote,
                             style = sharedTextStyleEntry(8, SharedFontWeightSemiBold),
                             color = appPrimaryColorEntry(),
@@ -5176,7 +5176,7 @@ fun InstallButton(
                 ) {
                     AppLoading18()
                     SpacerW8Entry()
-                    AppTextDirect("排队中 · 点按取消")
+                    AppTextEntry("排队中 · 点按取消")
                 }
             }
             DownloadState.Verifying -> {
@@ -5187,7 +5187,7 @@ fun InstallButton(
                 ) {
                     AppLoading18()
                     SpacerW8Entry()
-                    AppTextDirect("校验中")
+                    AppTextEntry("校验中")
                 }
             }
             is DownloadState.ReadyToInstall -> {
@@ -5197,7 +5197,7 @@ fun InstallButton(
                 ) {
                     AppIconEntry(IconCheckCircle)
                     SpacerW8Entry()
-                    AppTextDirect("待安装，点这里装")
+                    AppTextEntry("待安装，点这里装")
                 }
             }
             is DownloadState.Failed -> {
@@ -5207,7 +5207,7 @@ fun InstallButton(
                 ) {
                     AppIconEntry(IconRefresh)
                     SpacerW8Entry()
-                    AppTextDirect("重试")
+                    AppTextEntry("重试")
                 }
             }
             DownloadState.Idle -> {
@@ -5218,7 +5218,7 @@ fun InstallButton(
                     ) {
                         AppIconEntry(IconDownload)
                         SpacerW8Entry()
-                        AppTextDirect("安装")
+                        AppTextEntry("安装")
                     }
                     update -> AppButtonEntry(
                         onClick = onDownload,
@@ -5226,7 +5226,7 @@ fun InstallButton(
                     ) {
                         AppIconEntry(IconSystemUpdate)
                         SpacerW8Entry()
-                        AppTextDirect("更新")
+                        AppTextEntry("更新")
                     }
                     else -> AppOutlinedButtonEntry(
                         onClick = onOpen,
@@ -5234,7 +5234,7 @@ fun InstallButton(
                     ) {
                         AppIconEntry(IconOpenInNew)
                         SpacerW8Entry()
-                        AppTextDirect("打开")
+                        AppTextEntry("打开")
                     }
                 }
             }
@@ -5263,8 +5263,8 @@ fun AppRow(
     // the meta line re-formatted on every recomposition
     // (download progress recomposes rows often). Both are
     // pure functions of the catalog entry; compute once.
-    val stale = rememberDirect(app) { isStaleEntry(app) }
-    val metaLine = rememberDirect(app) {
+    val stale = rememberEntry(app) { isStaleEntry(app) }
+    val metaLine = rememberEntry(app) {
         if (app.isExternal) {
             // External-only: no in-store package, so no
             // size to show (was a meaningless 0 B). Say
@@ -5319,10 +5319,10 @@ fun AppRow(
                     SpacerH4Entry()
                     AppFlowRowSpaced6V4 {
                         if (pinned) {
-                            BadgeDirect(
+                            BadgeEntry(
                                 containerColor = appPrimaryContainerColorEntry(),
                                 contentColor = appOnPrimaryContainerColorEntry(),
-                            ) { AppTextDirect("精选") }
+                            ) { AppTextEntry("精选") }
                         }
                         if (stale) {
                             // Perf (v10.5.0): the row
@@ -5331,10 +5331,10 @@ fun AppRow(
                             // re-judged it (time-zone
                             // read included) on every
                             // recomposition. Same badge.
-                            BadgeDirect(
+                            BadgeEntry(
                                 containerColor = appErrorContainerColorEntry(),
                                 contentColor = appOnErrorContainerColorEntry(),
-                            ) { AppTextDirect("久未更新") }
+                            ) { AppTextEntry("久未更新") }
                         }
                         if (favorite) {
                             AppDescribedIconEntry(
@@ -5355,7 +5355,7 @@ fun AppRow(
                     )
                     SpacerH4Entry()
                 }
-                AppTextDirect(
+                AppTextEntry(
                     text = metaLine,
                     style = appLabelMediumStyleEntry(),
                     color = appOnSurfaceVariantColorEntry(),
@@ -5394,7 +5394,7 @@ fun AppRow(
                             appOnSurfaceVariantColorEntry()
                         },
                         modifier = SharedSize22
-                            .backgroundDirect(
+                            .backgroundEntry(
                                 if (compareSelected) {
                                     appPrimaryContainerColorEntry()
                                 } else {
@@ -5444,7 +5444,7 @@ fun EmptyState(
             )
         }
         SpacerH16Entry()
-        AppTextDirect(
+        AppTextEntry(
             text = title,
             style = sharedTextStyleEntry(2, SharedFontWeightSemiBold),
         )
@@ -5456,7 +5456,7 @@ fun EmptyState(
         if (actionLabel != null && onAction != null) {
             SpacerH18Entry()
             AppButtonEntry( onClick = onAction) {
-                AppTextDirect(actionLabel)
+                AppTextEntry(actionLabel)
             }
         }
     }
@@ -5464,7 +5464,7 @@ fun EmptyState(
 
 @Composable
 fun SectionTitle(text: String) {
-    AppTextDirect(
+    AppTextEntry(
         text = text,
         // 大换新 (v6.97.0, Play section headers):
         style = sharedTextStyleEntry(3, SharedFontWeightBold),
@@ -5486,12 +5486,12 @@ fun RemoteImage(
 ) {
     // Perf (v6.30.0): memory-cache hit shows at once, no
     // placeholder flash when scrolling back (see AppIcon).
-    var bitmap by rememberDirect(url) {
+    var bitmap by rememberEntry(url) {
         mutableStateDirect(peekImageCacheEntry(url, 512))
     }
     val imgContext = appContextEntry()
-    launchedEffectDirect(url) {
-        if (bitmap != null) return@launchedEffectDirect
+    launchedEffectEntry(url) {
+        if (bitmap != null) return@launchedEffectEntry
         // Thumbnails never need 1024px; 512 halves peak
         // bitmap memory on screenshot-heavy detail pages.
         bitmap = loadImageCachedEntry(imgContext, url, maxDimensionPx = 512)
@@ -5703,7 +5703,7 @@ internal fun rememberLazyListStateDirect():
 // same values, same look and behaviour everywhere.
 @Composable
 internal fun AppPlainText(text: String) {
-    AppTextDirect(text)
+    AppTextEntry(text)
 }
 
 @Composable
@@ -5794,7 +5794,7 @@ internal fun AppBadge(
     contentColor: Color,
     content: @Composable RowScope.() -> Unit,
 ) {
-    BadgeDirect(
+    BadgeEntry(
         containerColor = containerColor,
         contentColor = contentColor,
         content = content,
@@ -5803,7 +5803,7 @@ internal fun AppBadge(
 
 @Composable
 internal fun AppSpacer(modifier: Modifier) {
-    AppSpacerDirect(modifier)
+    AppSpacerEntry(modifier)
 }
 
 // v10.96.0 shared entries: navigation enum constants
@@ -7556,7 +7556,7 @@ internal fun AppExpandVisibilityEntry(
 @Composable
 internal fun ScrollbarLazyColumnEntry(
     modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListStateDirect(),
+    state: LazyListState = rememberLazyListStateEntry(),
     contentPadding: PaddingValues = ZeroContentPadding,
     reverseLayout: Boolean = false,
     verticalArrangement: Arrangement.Vertical =
@@ -7663,7 +7663,7 @@ internal fun appCardElevationEntry(): CardElevation =
 @Composable
 internal fun ScrollbarLazyRowEntry(
     modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListStateDirect(),
+    state: LazyListState = rememberLazyListStateEntry(),
     contentPadding: PaddingValues = ZeroContentPadding,
     reverseLayout: Boolean = false,
     horizontalArrangement: Arrangement.Horizontal =
@@ -7845,3 +7845,479 @@ appOutlinedButtonColors()
 @Composable
 internal fun appBackgroundColorEntry(): Color =
 appBackgroundColor()
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+@Composable
+internal fun <S> AnimatedContentEntry(
+    targetState: S,
+    modifier: Modifier = Modifier,
+    transitionSpec: AnimatedContentTransitionScope<S>.() -> ContentTransform = {
+        fadeIn() togetherWith fadeOut()
+    },
+    contentAlignment: Alignment = Alignment.TopStart,
+    contentKey: (targetState: S) -> Any? = { it },
+    label: String = "AnimatedContent",
+    content: @Composable AnimatedContentScope.(targetState: S) -> Unit,
+) =
+    AnimatedContentDirect(targetState = targetState, modifier = modifier, transitionSpec = transitionSpec, contentAlignment = contentAlignment, contentKey = contentKey, label = label, content = content)
+
+@Composable
+internal fun AppFlowRowEntry(
+    modifier: Modifier = Modifier,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    maxItemsInEachRow: Int = Int.MAX_VALUE,
+    content: @Composable FlowRowScope.() -> Unit,
+) =
+    AppFlowRowDirect(modifier = modifier, horizontalArrangement = horizontalArrangement, verticalArrangement = verticalArrangement, maxItemsInEachRow = maxItemsInEachRow, content = content)
+
+@Composable
+internal fun AppRowEntry(
+    modifier: Modifier = Modifier,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    verticalAlignment: Alignment.Vertical = Alignment.Top,
+    content: @Composable RowScope.() -> Unit = {},
+) =
+    AppRowDirect(modifier = modifier, horizontalArrangement = horizontalArrangement, verticalAlignment = verticalAlignment, content = content)
+
+@Composable
+internal fun AppRowEntry(
+    app: com.tuxunopen.android.data.CatalogApp,
+    installed: com.tuxunopen.android.data.InstalledInfo?,
+    download: com.tuxunopen.android.data.DownloadState,
+    favorite: Boolean = false,
+    pinned: Boolean = false,
+    compareSelected: Boolean = false,
+    onToggleCompare: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    onDownload: () -> Unit,
+    onInstall: () -> Unit,
+    onOpen: () -> Unit,
+    onCancel: () -> Unit = {},
+) =
+    AppRowDirect(app = app, installed = installed, download = download, favorite = favorite, pinned = pinned, compareSelected = compareSelected, onToggleCompare = onToggleCompare, modifier = modifier, onClick = onClick, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel)
+
+@Composable
+internal fun AppSpacerEntry(modifier: Modifier = Modifier) =
+    AppSpacerDirect(modifier = modifier)
+
+@Composable
+internal fun AppTextEntry(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
+    fontWeight: FontWeight? = null,
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
+    letterSpacing: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    lineHeight: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    onTextLayout: (
+        androidx.compose.ui.text.TextLayoutResult,
+    ) -> Unit = {},
+    style: TextStyle =
+        androidx.compose.material3.LocalTextStyle.current,
+) =
+    AppTextDirect(text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
+
+@Composable
+internal fun AppTextEntry(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
+    fontWeight: FontWeight? = null,
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
+    letterSpacing: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    lineHeight: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    onTextLayout: (
+        androidx.compose.ui.text.TextLayoutResult,
+    ) -> Unit = {},
+    style: TextStyle =
+        androidx.compose.material3.LocalTextStyle.current,
+) =
+    AppTextDirect(text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
+
+@Composable
+internal fun BadgeEntry(
+    modifier: Modifier = Modifier,
+    containerColor: Color = BadgeDefaults.containerColor,
+    contentColor: Color? = null,
+    content: @Composable RowScope.() -> Unit = {},
+) =
+    BadgeDirect(modifier = modifier, containerColor = containerColor, contentColor = contentColor, content = content)
+
+@Composable
+internal fun CardEntry(
+    modifier: Modifier = Modifier,
+    shape: Shape = CardDefaults.shape,
+    colors: CardColors = CardDefaults.cardColors(),
+    elevation: CardElevation = CardDefaults.cardElevation(),
+    border: BorderStroke? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) =
+    CardDirect(modifier = modifier, shape = shape, colors = colors, elevation = elevation, border = border, content = content)
+
+@Composable
+internal fun CardEntry(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: Shape = CardDefaults.shape,
+    colors: CardColors = CardDefaults.cardColors(),
+    elevation: CardElevation = CardDefaults.cardElevation(),
+    border: BorderStroke? = null,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) =
+    CardDirect(onClick = onClick, modifier = modifier, enabled = enabled, shape = shape, colors = colors, elevation = elevation, border = border, interactionSource = interactionSource, content = content)
+
+@Composable
+internal fun EmptyStateEntry(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) =
+    EmptyStateDirect(icon = icon, title = title, subtitle = subtitle, actionLabel = actionLabel, onAction = onAction)
+
+@Composable
+internal fun IconEntry(
+    imageVector: ImageVector,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = appContentColor(),
+) =
+    IconDirect(imageVector = imageVector, contentDescription = contentDescription, modifier = modifier, tint = tint)
+
+@Composable
+internal fun MenuRowEntry(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) =
+    MenuRowDirect(icon = icon, title = title, subtitle = subtitle, onClick = onClick)
+
+@Composable
+internal fun SectionTitleEntry(text: String) =
+    SectionTitleDirect(text = text)
+
+@Composable
+internal fun SubTopBarEntry(
+    title: String,
+    onBack: () -> Unit,
+) =
+    SubTopBarDirect(title = title, onBack = onBack)
+
+@Composable
+internal fun SwitchRowEntry(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) =
+    SwitchRowDirect(icon = icon, title = title, subtitle = subtitle, checked = checked, onCheckedChange = onCheckedChange)
+
+@Composable
+internal fun TextButtonEntry(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shapes: ButtonShapes,
+    colors: ButtonColors = ButtonDefaults.textButtonColors(),
+    elevation: ButtonElevation? = null,
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) =
+    TextButtonDirect(onClick = onClick, modifier = modifier, enabled = enabled, shapes = shapes, colors = colors, elevation = elevation, border = border, contentPadding = contentPadding, interactionSource = interactionSource, content = content)
+
+@Composable
+internal fun animateFloatEntry(
+    targetValue: Float,
+    animationSpec:
+        androidx.compose.animation.core.AnimationSpec<Float>,
+    label: String,
+): androidx.compose.runtime.State<Float> =
+    animateFloatDirect(targetValue = targetValue, animationSpec = animationSpec, label = label)
+
+internal fun Modifier.backgroundEntry(
+    color: Color,
+    shape: Shape =
+        androidx.compose.ui.graphics.RectangleShape,
+): Modifier =
+    this.backgroundDirect(color = color, shape = shape)
+
+internal fun Modifier.backgroundEntry(
+    brush: androidx.compose.ui.graphics.Brush,
+    shape: Shape =
+        androidx.compose.ui.graphics.RectangleShape,
+    alpha: Float = 1f,
+): Modifier =
+    this.backgroundDirect(brush = brush, shape = shape, alpha = alpha)
+
+internal fun Modifier.clickableEntry(
+    enabled: Boolean = true,
+    onClickLabel: String? = null,
+    role: androidx.compose.ui.semantics.Role? = null,
+    onClick: () -> Unit,
+): Modifier =
+    this.clickableDirect(enabled = enabled, onClickLabel = onClickLabel, role = role, onClick = onClick)
+
+internal fun Modifier.clipEntry(shape: Shape): Modifier =
+    this.clipDirect(shape = shape)
+
+internal fun colorEntry(value: Long): Color =
+    colorDirect(value = value)
+
+internal fun Modifier.fillMaxSizeEntry(
+    fraction: Float = 1f,
+): Modifier =
+    this.fillMaxSizeDirect(fraction = fraction)
+
+internal fun Modifier.fillMaxWidthEntry(
+    fraction: Float = 1f,
+): Modifier =
+    this.fillMaxWidthDirect(fraction = fraction)
+
+internal fun hapticsDoubleClickEntry() =
+    hapticsDoubleClickDirect()
+
+internal fun hapticsTickEntry() =
+    hapticsTickDirect()
+
+internal fun Modifier.heightEntry(
+    height: androidx.compose.ui.unit.Dp,
+): Modifier =
+    this.heightDirect(height = height)
+
+internal fun Modifier.heightInEntry(
+    min: Dp = Dp.Unspecified,
+    max: Dp = Dp.Unspecified,
+): Modifier =
+    this.heightInDirect(min = min, max = max)
+
+internal fun LazyListScope.itemEntry(
+    key: Any? = null,
+    contentType: Any? = null,
+    content: @Composable LazyItemScope.() -> Unit,
+) =
+    this.itemDirect(key = key, contentType = contentType, content = content)
+
+internal fun <T> LazyListScope.itemsEntry(
+    list: List<T>,
+    key: ((item: T) -> Any)? = null,
+    contentType: ((item: T) -> Any?)? = null,
+    itemContent: @Composable LazyItemScope.(item: T) -> Unit,
+) =
+    this.itemsDirect(list = list, key = key, contentType = contentType, itemContent = itemContent)
+
+internal fun LazyListScope.itemsEntry(
+    count: Int,
+    key: ((index: Int) -> Any)? = null,
+    contentType: ((index: Int) -> Any?)? = null,
+    itemContent: @Composable LazyItemScope.(index: Int) -> Unit,
+) =
+    this.itemsDirect(count = count, key = key, contentType = contentType, itemContent = itemContent)
+
+internal fun <T> LazyListScope.itemsIndexedEntry(
+    list: List<T>,
+    key: ((index: Int, item: T) -> Any)? = null,
+    contentType: ((index: Int, item: T) -> Any?)? = null,
+    itemContent: @Composable LazyItemScope.(
+        index: Int,
+        item: T,
+    ) -> Unit,
+) =
+    this.itemsIndexedDirect(list = list, key = key, contentType = contentType, itemContent = itemContent)
+
+@Composable
+internal fun launchedEffectEntry(
+    vararg keys: Any?,
+    block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit,
+) =
+    launchedEffectDirect(*keys, block = block)
+
+internal fun offsetEntry(x: Float, y: Float): Offset =
+    offsetDirect(x = x, y = y)
+
+internal fun Modifier.paddingEntry(
+    all: androidx.compose.ui.unit.Dp,
+): Modifier =
+    this.paddingDirect(all = all)
+
+internal fun Modifier.paddingEntry(
+    horizontal: androidx.compose.ui.unit.Dp = 0.dp,
+    vertical: androidx.compose.ui.unit.Dp = 0.dp,
+): Modifier =
+    this.paddingDirect(horizontal = horizontal, vertical = vertical)
+
+internal fun Modifier.paddingEntry(
+    start: androidx.compose.ui.unit.Dp = 0.dp,
+    top: androidx.compose.ui.unit.Dp = 0.dp,
+    end: androidx.compose.ui.unit.Dp = 0.dp,
+    bottom: androidx.compose.ui.unit.Dp = 0.dp,
+): Modifier =
+    this.paddingDirect(start = start, top = top, end = end, bottom = bottom)
+
+internal fun Modifier.paddingEntry(
+    paddingValues: PaddingValues,
+): Modifier =
+    this.paddingDirect(paddingValues = paddingValues)
+
+internal fun paddingValuesEntry(all: Dp): PaddingValues =
+    paddingValuesDirect(all = all)
+
+internal fun paddingValuesEntry(
+    horizontal: Dp = 0.dpDirect(),
+    vertical: Dp = 0.dpDirect(),
+): PaddingValues =
+    paddingValuesDirect(horizontal = horizontal, vertical = vertical)
+
+internal fun paddingValuesEntry(
+    start: Dp = 0.dpDirect(),
+    top: Dp = 0.dpDirect(),
+    end: Dp = 0.dpDirect(),
+    bottom: Dp = 0.dpDirect(),
+): PaddingValues =
+    paddingValuesDirect(start = start, top = top, end = end, bottom = bottom)
+
+internal fun paintEntry(flags: Int): android.graphics.Paint =
+    paintDirect(flags = flags)
+
+internal fun paintEntry(): android.graphics.Paint =
+    paintDirect()
+
+internal fun rectFEntry(
+    left: Float,
+    top: Float,
+    right: Float,
+    bottom: Float,
+): android.graphics.RectF =
+    rectFDirect(left = left, top = top, right = right, bottom = bottom)
+
+internal fun rectFEntry(): android.graphics.RectF =
+    rectFDirect()
+
+@Composable
+internal fun <T> rememberEntry(
+    vararg keys: Any?,
+    calculation: () -> T,
+): T =
+    rememberDirect(*keys, calculation = calculation)
+
+@Composable
+internal fun rememberLazyListStateEntry(): androidx.compose.foundation.lazy.LazyListState =
+    rememberLazyListStateDirect()
+
+@Composable
+internal fun <T : Any> rememberSaveableEntry(
+    vararg inputs: Any?,
+    saver: Saver<T, out Any> = autoSaver(),
+    key: String? = null,
+    init: () -> T,
+): T =
+    rememberSaveableDirect(*inputs, saver = saver, key = key, init = init)
+
+@Composable
+internal fun <T> rememberSaveableEntry(
+    vararg inputs: Any?,
+    stateSaver: Saver<T, out Any>,
+    key: String? = null,
+    init: () -> MutableState<T>,
+): MutableState<T> =
+    rememberSaveableDirect(*inputs, stateSaver = stateSaver, key = key, init = init)
+
+internal fun roundedCornerShapeEntry(
+    size: Dp,
+): RoundedCornerShape =
+    roundedCornerShapeDirect(size = size)
+
+internal fun roundedCornerShapeEntry(
+    percent: Int,
+): RoundedCornerShape =
+    roundedCornerShapeDirect(percent = percent)
+
+internal fun roundedCornerShapeEntry(
+    topStart: Dp,
+    topEnd: Dp,
+    bottomEnd: Dp,
+    bottomStart: Dp,
+): RoundedCornerShape =
+    roundedCornerShapeDirect(topStart = topStart, topEnd = topEnd, bottomEnd = bottomEnd, bottomStart = bottomStart)
+
+internal fun Modifier.semanticsEntry(
+    mergeDescendants: Boolean = false,
+    properties: SemanticsPropertyReceiver.() -> Unit,
+): Modifier =
+    this.semanticsDirect(mergeDescendants = mergeDescendants, properties = properties)
+
+internal fun sendIntentEntry(): android.content.Intent =
+    sendIntentDirect()
+
+internal fun spacedByEntry(
+    space: Dp,
+): Arrangement.HorizontalOrVertical =
+    spacedByDirect(space = space)
+
+internal fun Color.toArgbEntry(): Int =
+    this.toArgbDirect()
+
+internal fun toastMakeTextEntry(
+    context: android.content.Context,
+    text: CharSequence,
+    duration: Int,
+): android.widget.Toast =
+    toastMakeTextDirect(context = context, text = text, duration = duration)
+
+internal fun Modifier.toggleableEntry(
+    value: Boolean,
+    enabled: Boolean = true,
+    role: androidx.compose.ui.semantics.Role? = null,
+    onValueChange: (Boolean) -> Unit,
+): Modifier =
+    this.toggleableDirect(value = value, enabled = enabled, role = role, onValueChange = onValueChange)
+
+internal fun uriParseEntry(uriString: String): android.net.Uri =
+    uriParseDirect(uriString = uriString)
+
+internal fun Modifier.widthEntry(
+    width: androidx.compose.ui.unit.Dp,
+): Modifier =
+    this.widthDirect(width = width)
+
+internal fun Modifier.widthInEntry(
+    min: Dp = Dp.Unspecified,
+    max: Dp = Dp.Unspecified,
+): Modifier =
+    this.widthInDirect(min = min, max = max)

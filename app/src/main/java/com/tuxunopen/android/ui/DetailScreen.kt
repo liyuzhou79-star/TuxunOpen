@@ -205,7 +205,7 @@ fun DetailScreen(
         // single scroll column exactly as before.
         BoxWithConstraints(modifier = SharedFillMaxSize) {
             val wide = maxWidth >= 720.dpDirect()
-            AppRowDirect(modifier = SharedFillMaxSize) {
+            AppRowEntry(modifier = SharedFillMaxSize) {
                 if (wide) {
                     AppColumnSpaced14(modifier = sharedWeightEntry(0.38f)
                             .thenDirect(SharedFillMaxHeight)
@@ -347,7 +347,7 @@ fun DetailScreen(
                         val shareContext =
                             appContextEntry()
                         AppIconButtonEntry( onClick = {
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                             shareContext.safeStartActivityEntry(
                                 createChooserDirect(
                                     intentDirect(
@@ -374,7 +374,7 @@ fun DetailScreen(
                             )
                         }
                         AppIconButtonEntry( onClick = { state.toggleFavoriteEntry(app) }) {
-                            AnimatedContentDirect(
+                            AnimatedContentEntry(
                                 targetState = app.id in state.favorites,
                                 label = "favorite",
                             transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
@@ -428,7 +428,7 @@ fun DetailScreen(
             // instead of re-formatting on every
             // recomposition (download progress recomposes
             // this page often). Text unchanged.
-            val dateChip = rememberDirect(app) {
+            val dateChip = rememberEntry(app) {
                 // Perf (v10.32.0): re-entry cache
                 // keyed by app identity + day bucket
                 // (the age text rolls at midnight);
@@ -463,13 +463,13 @@ fun DetailScreen(
             // re-trimmed and re-compared on every
             // recomposition; pure function of the entry,
             // compute once. Text unchanged.
-            val restDescription = rememberDirect(app) {
+            val restDescription = rememberEntry(app) {
                 // Perf (v10.32.0): re-entry cache
                 // keyed by app identity; same text.
                 detailRestCached(app)
             }
             if (restDescription.isNotBlankDirect()) {
-                SectionTitleDirect("介绍")
+                SectionTitleEntry("介绍")
                 AppLargeTextEntry(
                     restDescription,
                 )
@@ -487,7 +487,7 @@ fun DetailScreen(
                         } else {
                             state.toggleCompareEntry(app)
                         }
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     label = {
                         AppPlainTextEntry(
@@ -506,7 +506,7 @@ fun DetailScreen(
                     selected = app.id in state.subscriptions,
                     onClick = {
                         state.toggleSubscriptionEntry(app)
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     label = { AppPlainTextEntry("更新提醒") }, border = appFilterChipBorderEntry(true, app.id in state.subscriptions),
                 )
@@ -518,7 +518,7 @@ fun DetailScreen(
                         state.toggleCatalogSubscriptionEntry(
                             CatalogSubscriptionKind.AUTHOR, app.author,
                         )
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     label = { AppPlainTextEntry("关注作者") }, border = appFilterChipBorderEntry(true, state.isCatalogSubscribedEntry(
                         CatalogSubscriptionKind.AUTHOR, app.author,
@@ -528,7 +528,7 @@ fun DetailScreen(
                     selected = false,
                     onClick = {
                         showShareCard = true
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     label = { AppPlainTextEntry("分享卡片") }, border = appFilterChipBorderEntry(true, false),
                 )
@@ -537,8 +537,8 @@ fun DetailScreen(
                 ShareCardDialog(state, app) { showShareCard = false }
             }
             if (app.screenshots.isNotEmptyDirect()) {
-                SectionTitleDirect("截图")
-                var viewerIndex by rememberDirect(app.id) {
+                SectionTitleEntry("截图")
+                var viewerIndex by rememberEntry(app.id) {
                     mutableStateDirect<Int?>(null)
                 }
                 // Slim (v5.9.0): lazy row instead of an eager
@@ -549,7 +549,7 @@ fun DetailScreen(
                     modifier = SharedFillMaxWidth,
                     horizontalArrangement = PageSpacedBy10,
                 ) {
-                    itemsDirect(
+                    itemsEntry(
                         app.screenshots.sizeDirect(),
                         key = { "shot-" + it },
                         contentType = { "shot" },
@@ -558,7 +558,7 @@ fun DetailScreen(
                         AppCardEntry(
                             onClick = {
                                 viewerIndex = index
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                             shape = appExtraLargeShapeEntry(),
                             containerColor = appSurfaceContainerColorEntry(),
@@ -569,8 +569,8 @@ fun DetailScreen(
                                 // screenshots were cropped into a
                                 // portrait strip; show them whole.
                                 modifier = Modifier
-                                    .widthInDirect(min = 180.dpDirect(), max = 240.dpDirect())
-                                    .heightInDirect(min = 180.dpDirect(), max = 300.dpDirect()),
+                                    .widthInEntry(min = 180.dpDirect(), max = 240.dpDirect())
+                                    .heightInEntry(min = 180.dpDirect(), max = 300.dpDirect()),
                                 contentScale = SharedContentScaleFit,
                                 contentDescription = app.name +
                                     " 截图 ${index + 1}，点按全屏看",
@@ -609,7 +609,7 @@ fun DetailScreen(
                         )
                     }
                     SpacerH4Entry()
-                    HelpRowDirect(
+                    HelpRowEntry(
                         label = "开源许可证",
                         value = app.licenseName +
                             if (app.license.isNotBlankDirect()) "（${app.license}）" else "",
@@ -617,7 +617,7 @@ fun DetailScreen(
                         helpBody = licenseExplanationEntry(app.license),
                     )
                     if (app.stars != null) {
-                        HelpRowDirect(
+                        HelpRowEntry(
                             label = "星标",
                             value = "★ ${formatStarsEntry(app.stars)}" +
                                 (app.forks?.letDirect { " · 被复制 ${formatStarsEntry(it)} 次" } ?: ""),
@@ -627,7 +627,7 @@ fun DetailScreen(
                                 "但星多不等于绝对安全，所以商店还会核对来源、许可证和安装包。",
                         )
                     }
-                    HelpRowDirect(
+                    HelpRowEntry(
                         label = "官方来源",
                         value = app.sourceLabel,
                         helpTitle = "什么是官方来源？",
@@ -682,7 +682,7 @@ fun DetailScreen(
                     }
                     AppFadeVisibilityEntry(techExpanded) {
                         Column {
-                            InfoRowDirect("包名", app.packageName)
+                            InfoRowEntry("包名", app.packageName)
                             val clipboard = androidx.compose.ui.platform
                                 .LocalClipboardManager.current
                             androidx.compose.material3.TextButton(
@@ -703,15 +703,15 @@ fun DetailScreen(
                             if (!app.isExternal &&
                                 app.apkName.isNotBlankDirect()
                             ) {
-                                InfoRowDirect("下载文件", app.apkName)
-                                InfoRowDirect(
+                                InfoRowEntry("下载文件", app.apkName)
+                                InfoRowEntry(
                                     "校验值",
                                     app.digest
                                         ?: "官方没提供，安装前核对包名与签名",
                                 )
                             }
                             if (installed?.certSha256 != null) {
-                                InfoRowDirect("已装版签名指纹", installed.certSha256)
+                                InfoRowEntry("已装版签名指纹", installed.certSha256)
                             }
                         }
                     }
@@ -720,13 +720,13 @@ fun DetailScreen(
             // No permission data and not installed = no section
             // (v4.1.0), same rule as screenshots above.
             if (installed != null || app.permissions.isNotEmptyDirect()) {
-            SectionTitleDirect("权限")
+            SectionTitleEntry("权限")
             GroupCard {
                 AppColumnPadding18 {
                     if (installed != null &&
                         installed.permissions.isNotEmptyDirect()
                     ) {
-                        val installedGroups = rememberDirect(
+                        val installedGroups = rememberEntry(
                             installed.permissions,
                         ) {
                             // Perf (v10.25.0): re-entry
@@ -743,7 +743,7 @@ fun DetailScreen(
                             "已装版本没有声明任何权限。",
                         )
                     } else {
-                        val catalogGroups = rememberDirect(
+                        val catalogGroups = rememberEntry(
                             app.permissions,
                         ) {
                             // Perf (v10.25.0): re-entry
@@ -761,7 +761,7 @@ fun DetailScreen(
             }
 
             if (app.releaseNotes.isNotBlankDirect()) {
-                SectionTitleDirect("更新说明")
+                SectionTitleEntry("更新说明")
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShapeEntry(),
@@ -769,7 +769,7 @@ fun DetailScreen(
                 ) {
                     // Long notes fold (v4.2.0): up to ~1500 chars
                     // used to stretch the whole detail page.
-                    val notes = rememberDirect(app.releaseNotes) {
+                    val notes = rememberEntry(app.releaseNotes) {
                         // Perf (v10.25.0): re-entry
                         // cache; same cleaned text.
                         cleanNotesCached(app.releaseNotes)
@@ -789,7 +789,7 @@ fun DetailScreen(
                             AppTextButtonEntry(
                                 onClick = {
                                     notesExpanded = !notesExpanded
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 },
                             ) {
                                 AppPlainTextEntry(
@@ -823,7 +823,7 @@ fun DetailScreen(
             // notes were two passes in two remembers;
             // collect both in one pass. Same rows, same
             // notes, same order.
-            val historyPair = rememberDirect(
+            val historyPair = rememberEntry(
                 app.history, app.versionName, app.releaseNotes,
             ) {
                 // Perf (v10.25.0): re-entry cache
@@ -867,7 +867,7 @@ fun DetailScreen(
             val olderHistory = historyPair.firstDirect()
             if (olderHistory.isNotEmptyDirect()) {
                 val historyNotes = historyPair.secondDirect()
-                SectionTitleDirect("版本历史")
+                SectionTitleEntry("版本历史")
                 val historyContext =
                     appContextEntry()
                 GroupCard {
@@ -893,7 +893,7 @@ fun DetailScreen(
                             if (index > 0) {
                                 SpacerH10Entry()
                             }
-                            AppTextDirect(
+                            AppTextEntry(
                                 entry.version + " · " +
                                     formatDateEntry(entry.publishedAt) +
                                     if (entry.apkSize > 0) {
@@ -972,7 +972,7 @@ fun DetailScreen(
             // candidate. One remembered pass now splits
             // both; scoring, order and the 4-row caps
             // (v4.4.0) are unchanged.
-            val detailRelated = rememberDirect(state.apps, app.id) {
+            val detailRelated = rememberEntry(state.apps, app.id) {
                 DetailRelatedCache.get(
                     state.apps, app.id,
                 ) ?: runDirect {
@@ -1066,11 +1066,11 @@ fun DetailScreen(
             }
             val sameAuthor = detailRelated.firstDirect()
             if (sameAuthor.isNotEmptyDirect()) {
-                SectionTitleDirect("同一作者")
+                SectionTitleEntry("同一作者")
                 GroupCard {
                     Column {
                         for (rel in sameAuthor) {
-                            AppRowDirect(
+                            AppRowEntry(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
                                 compareSelected = rel.id in state.compareIds,
@@ -1094,11 +1094,11 @@ fun DetailScreen(
             // already listed above, not repeated.
             val related = detailRelated.secondDirect()
             if (related.isNotEmptyDirect()) {
-                SectionTitleDirect("同类推荐")
+                SectionTitleEntry("同类推荐")
                 GroupCard {
                     Column {
                         for ((rel, _) in related) {
-                            AppRowDirect(
+                            AppRowEntry(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
                                 compareSelected = rel.id in state.compareIds,
@@ -1161,7 +1161,7 @@ private fun ScreenshotGallery(
         zoomOffset = if (zoomScale <= 1f) {
             SharedOffsetZero
         } else {
-            offsetDirect(
+            offsetEntry(
                 (zoomOffset.x + panChange.x)
                     .coerceInDirect(-1200f, 1200f),
                 (zoomOffset.y + panChange.y)
@@ -1169,8 +1169,8 @@ private fun ScreenshotGallery(
             )
         }
     }
-    launchedEffectDirect(pagerState.currentPage) {
-        hapticsTickDirect()
+    launchedEffectEntry(pagerState.currentPage) {
+        hapticsTickEntry()
         zoomScale = 1f
         zoomOffset = SharedOffsetZero
     }
@@ -1278,7 +1278,7 @@ private fun ScreenshotGallery(
                                         8.dpDirect()
                                     },
                                     height = 8.dpDirect(),
-                                ).backgroundDirect(
+                                ).backgroundEntry(
                                     color = if (
                                         i == pagerState.currentPage
                                     ) {
@@ -1340,7 +1340,7 @@ private fun ScreenshotGallery(
                     }
                     SpacerH4Entry()
                 }
-                AppTextDirect(
+                AppTextEntry(
                     text = "${pagerState.currentPage + 1} / " +
                         "${screenshots.sizeDirect()}",
                     style = sharedTextStyleEntry(7, SharedFontWeightSemiBold),
@@ -1358,7 +1358,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
     // the first six plus a count until expanded. The title
     // count and the help dialog are unchanged.
     var itemsExpanded by rememberFalseStateEntry(group)
-    val itemsText = rememberDirect(group, itemsExpanded) {
+    val itemsText = rememberEntry(group, itemsExpanded) {
         if (itemsExpanded || group.items.sizeDirect() <= 6) {
             group.items.joinDirect("、")
         } else {
@@ -1377,7 +1377,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 AppTextButtonEntry(
                     onClick = {
                         itemsExpanded = !itemsExpanded
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                 ) {
                     AppPlainTextEntry(
@@ -1425,7 +1425,7 @@ private fun InfoRow(label: String, value: String) {
     // Stacked (v2.4.0): the fixed 110dp label column squeezed
     // long values into a narrow strip at large font sizes.
     AppColumnFillMaxWidthPaddingV5 {
-        AppTextDirect(
+        AppTextEntry(
             label,
             style = appLabelLargeStyleEntry(),
             color = appOnSurfaceVariantColorEntry(),
@@ -1448,7 +1448,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
     // explanation dialog is unchanged.
     AppColumnFillMaxWidthPaddingV4 {
         AppCenterRowEntry() {
-            AppTextDirect(
+            AppTextEntry(
                 label,
                 style = appLabelLargeStyleEntry(),
                 color = appOnSurfaceVariantColorEntry(),
@@ -1807,3 +1807,18 @@ private fun permissionGroupsCachedEntry(
     raw: List<String>,
 ): List<PermissionGroup> =
     permissionGroupsCached(raw = raw)
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+@Composable
+private fun HelpRowEntry(label: String, value: String, helpTitle: String, helpBody: String) =
+    HelpRowDirect(label = label, value = value, helpTitle = helpTitle, helpBody = helpBody)
+
+@Composable
+private fun InfoRowEntry(label: String, value: String) =
+    InfoRowDirect(label = label, value = value)

@@ -207,7 +207,7 @@ fun MonthlyReportScreen(
     }
     // Last 12 months, newest first; sampling the current
     // month's storage snapshot is part of the data call.
-    val reports = rememberDirect(state.apps) {
+    val reports = rememberEntry(state.apps) {
         MonthlyUsageReports.reportsMonthlyUsageReportsEntry(context, months = 12)
     }
     var selectedKey by rememberDirect {
@@ -215,7 +215,7 @@ fun MonthlyReportScreen(
     }
     val report = reports.firstDirect { it.monthKey == selectedKey }
         ?: reports.firstDirect()
-    val entries = rememberDirect(state.apps, report.monthKey) {
+    val entries = rememberEntry(state.apps, report.monthKey) {
         // Perf (v10.16.0): file-local cache keyed by
         // the traffic list identity; month switches
         // and re-entries no longer re-filter the log.
@@ -226,7 +226,7 @@ fun MonthlyReportScreen(
     // default to first 15, reset on month change. The
     // export still covers the whole month.
     var showAllEntries by rememberFalseStateEntry(selectedKey)
-    val packages = rememberDirect(state.apps) {
+    val packages = rememberEntry(state.apps) {
         OfflinePackages.list(context, state.apps)
     }
     // Slim (v6.13.0): id index remembered; each list row
@@ -239,12 +239,12 @@ fun MonthlyReportScreen(
     // filter+sort plus its max re-ran inside the list
     // scope. Remember both on the report; wording and
     // order unchanged.
-    val exportText = rememberDirect(report) {
+    val exportText = rememberEntry(report) {
         // Perf (v10.25.0): month switch back and
         // re-entry cache; same export text.
         monthExportCached(report)
     }
-    val activeDays = rememberDirect(report) {
+    val activeDays = rememberEntry(report) {
         monthActiveDaysCached(report) ?: runDirect {
         // Perf (v6.60.0): filter + sortedByDescending +
         // take built three lists; copy once, drop empty
@@ -270,9 +270,9 @@ fun MonthlyReportScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("存储与流量月报", onBack)
+        SubTopBarEntry("存储与流量月报", onBack)
         AppPageList {
-            itemDirect(key = "month-picker", contentType = "month-picker") {
+            itemEntry(key = "month-picker", contentType = "month-picker") {
                 Column {
                     AppBodyTextEntry(
                         "按月看下载流量和商店占用。" +
@@ -289,7 +289,7 @@ fun MonthlyReportScreen(
                                 onClick = {
                                     selectedKey = item.monthKey
                                     note = null
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 },
                                 label = { AppPlainTextEntry(item.label) },
                                 leadingIcon = {
@@ -303,7 +303,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            itemDirect(key = "month-summary", contentType = "month-summary") {
+            itemEntry(key = "month-summary", contentType = "month-summary") {
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShapeEntry(),
@@ -345,7 +345,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            itemDirect(key = "month-trend", contentType = "month-trend") {
+            itemEntry(key = "month-trend", contentType = "month-trend") {
                 ReportCard {
                     AppTitleBoldTextEntry(
                         "近 12 个月流量趋势",
@@ -365,14 +365,14 @@ fun MonthlyReportScreen(
                         val item = reports[index]
                         AppColumnEntry(
                             modifier = SharedFillMaxWidth
-                                .clickableDirect(role = SharedRoleButton) {
+                                .clickableEntry(role = SharedRoleButton) {
                                     selectedKey = item.monthKey
                                     note = null
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 }
                                 .thenDirect(SharedPaddingV4),
                         ) {
-                            ReportBarDirect(
+                            ReportBarEntry(
                                 item.label +
                                     if (item.monthKey ==
                                         report.monthKey
@@ -389,8 +389,8 @@ fun MonthlyReportScreen(
                 }
             }
             if (report.trafficCount == 0) {
-                itemDirect(key = "month-empty", contentType = "month-empty") {
-                    EmptyStateDirect(
+                itemEntry(key = "month-empty", contentType = "month-empty") {
+                    EmptyStateEntry(
                         icon = IconDownload,
                         title = "这个月还没下过东西",
                         subtitle = "换个有记录的月份看看，" +
@@ -399,7 +399,7 @@ fun MonthlyReportScreen(
                     )
                 }
             } else {
-                itemDirect(key = "month-network", contentType = "month-network") {
+                itemEntry(key = "month-network", contentType = "month-network") {
                     ReportCard {
                         AppTitleBoldTextEntry(
                             "流量都走的什么网络",
@@ -408,7 +408,7 @@ fun MonthlyReportScreen(
                         val maxBytes = report.byNetwork
                             .maxOfDirectOrNull { it.bytes } ?: 0L
                         for (bucket in report.byNetwork) {
-                            ReportBarDirect(
+                            ReportBarEntry(
                                 bucket.label +
                                     "（${bucket.count} 次）",
                                 bucket.bytes,
@@ -435,7 +435,7 @@ fun MonthlyReportScreen(
                     }
                 }
                 if (report.byApp.isNotEmptyDirect()) {
-                    itemDirect(key = "month-top", contentType = "month-top") {
+                    itemEntry(key = "month-top", contentType = "month-top") {
                         ReportCard {
                             AppTitleBoldTextEntry(
                                 "这个月最费流量的 App",
@@ -444,7 +444,7 @@ fun MonthlyReportScreen(
                             val maxBytes = report.byApp
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
                             for (bucket in report.byApp.takeCachedDirect(5)) {
-                                ReportBarDirect(
+                                ReportBarEntry(
                                     bucket.label +
                                         "（${bucket.count} 次）",
                                     bucket.bytes,
@@ -456,7 +456,7 @@ fun MonthlyReportScreen(
                     }
                 }
                 if (activeDays.isNotEmptyDirect()) {
-                    itemDirect(key = "month-days", contentType = "month-days") {
+                    itemEntry(key = "month-days", contentType = "month-days") {
                         ReportCard {
                             AppTitleBoldTextEntry(
                                 "下得最多的日子",
@@ -465,7 +465,7 @@ fun MonthlyReportScreen(
                             val maxBytes = activeDays
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
                             for (bucket in activeDays) {
-                                ReportBarDirect(
+                                ReportBarEntry(
                                     bucket.label +
                                         "（${bucket.count} 次）",
                                     bucket.bytes,
@@ -477,7 +477,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            itemDirect(key = "storage-now", contentType = "storage-now") {
+            itemEntry(key = "storage-now", contentType = "storage-now") {
                 ReportCard {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -518,7 +518,7 @@ fun MonthlyReportScreen(
                             // re-entry reuse them.
                             // Same rows, same max.
                             val (slices, maxBytes) =
-                                rememberDirect(live) {
+                                rememberEntry(live) {
                                     monthLiveSlicesCached(
                                         live,
                                     )
@@ -531,7 +531,7 @@ fun MonthlyReportScreen(
                                 )
                             } else {
                                 for (slice in slices) {
-                                    ReportBarDirect(
+                                    ReportBarEntry(
                                         slice.label + " · " +
                                             slice.percentLabel,
                                         slice.bytes,
@@ -568,7 +568,7 @@ fun MonthlyReportScreen(
                                     snapshot,
                                 )
                             for ((label, bytes) in rows) {
-                                ReportBarDirect(label, bytes, maxBytes)
+                                ReportBarEntry(label, bytes, maxBytes)
                                 SpacerH10Entry()
                             }
                             AppSmallTextEntry(
@@ -594,13 +594,13 @@ fun MonthlyReportScreen(
                 }
             }
             if (report.isCurrentMonth && packages.isNotEmptyDirect()) {
-                itemDirect(key = "storage-largest-title", contentType = "storage-largest-title") {
-                    SectionTitleDirect("占地方的离线包")
+                itemEntry(key = "storage-largest-title", contentType = "storage-largest-title") {
+                    SectionTitleEntry("占地方的离线包")
                 }
                 // v6.27.0: file.name alone can repeat across
                 // folders; absolutePath is the unique key (same
                 // as the offline-packages page).
-                itemsDirect(
+                itemsEntry(
                     packages.takeCachedDirect(5),
                     key = { "pkg-" + it.file.absolutePathDirect() },
                     contentType = { "pkg" },
@@ -611,7 +611,7 @@ fun MonthlyReportScreen(
                             modifier = SharedFillMaxWidth
                                 .thenDirect(
                                     if (app != null) {
-                                        Modifier.clickableDirect(
+                                        Modifier.clickableEntry(
                                             role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
@@ -644,8 +644,8 @@ fun MonthlyReportScreen(
                 }
             }
             if (entries.isNotEmptyDirect()) {
-                itemDirect(key = "month-detail-title", contentType = "month-detail-title") {
-                    SectionTitleDirect("这个月的下载明细")
+                itemEntry(key = "month-detail-title", contentType = "month-detail-title") {
+                    SectionTitleEntry("这个月的下载明细")
                 }
                 val shownEntries = if (showAllEntries) {
                     entries
@@ -655,7 +655,7 @@ fun MonthlyReportScreen(
                 // v6.27.0: identical time+app+bytes rows (same
                 // package re-downloaded / restored log) would
                 // collide; index joins the key.
-                itemsIndexedDirect(
+                itemsIndexedEntry(
                     shownEntries,
                     key = { index, entry ->
                         "entry-" + entry.timeMillis + "-" +
@@ -670,7 +670,7 @@ fun MonthlyReportScreen(
                             modifier = SharedFillMaxWidth
                                 .thenDirect(
                                     if (app != null) {
-                                        Modifier.clickableDirect(
+                                        Modifier.clickableEntry(
                                             role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
@@ -710,11 +710,11 @@ fun MonthlyReportScreen(
                 }
             }
             if (entries.sizeDirect() > 15) {
-                itemDirect(key = "month-detail-expand", contentType = "month-detail-expand") {
+                itemEntry(key = "month-detail-expand", contentType = "month-detail-expand") {
                     AppTextButtonEntry(
                         onClick = {
                             showAllEntries = !showAllEntries
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppPlainTextEntry(
@@ -728,7 +728,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            itemDirect(key = "month-export", contentType = "month-export") {
+            itemEntry(key = "month-export", contentType = "month-export") {
                 ReportCard {
                     AppTitleBoldTextEntry(
                         "导出这份月报",
@@ -746,7 +746,7 @@ fun MonthlyReportScreen(
                             onClick = {
                                 context.safeStartActivityEntry(
                                     createChooserDirect(
-                                        sendIntentDirect()
+                                        sendIntentEntry()
                                             .applyDirect {
                                                 type = "text/plain"
                                                 putExtra(
@@ -865,7 +865,7 @@ fun WidgetScreen(
     var refreshing by rememberFalseStateEntry()
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val snapshot = rememberDirect(state.apps, tick) {
+    val snapshot = rememberEntry(state.apps, tick) {
         WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context)
             ?: WidgetSnapshot.emptyWidgetSnapshotEntry()
     }
@@ -874,7 +874,7 @@ fun WidgetScreen(
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsByIdEntry()
-    val placedCount = rememberDirect(tick) {
+    val placedCount = rememberEntry(tick) {
         try {
             android.appwidget.AppWidgetManager
                 .getInstance(context)
@@ -900,9 +900,9 @@ fun WidgetScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("桌面小部件", onBack)
+        SubTopBarEntry("桌面小部件", onBack)
         AppPageList {
-            itemDirect(key = "widget-preview", contentType = "widget-preview") {
+            itemEntry(key = "widget-preview", contentType = "widget-preview") {
                 Column {
                     AppBodyTextEntry(
                         "把更新数和推荐放到桌面上，" +
@@ -1009,7 +1009,7 @@ fun WidgetScreen(
                     )
                 }
             }
-            itemDirect(key = "widget-actions", contentType = "widget-actions") {
+            itemEntry(key = "widget-actions", contentType = "widget-actions") {
                 AppFillRowSpaced10 {
                     AppButtonEntry(
                         onClick = {
@@ -1103,10 +1103,10 @@ fun WidgetScreen(
                 }
             }
             if (snapshot.updates.isNotEmptyDirect()) {
-                itemDirect(key = "widget-updates-title", contentType = "widget-updates-title") {
-                    SectionTitleDirect("小部件里的待更新")
+                itemEntry(key = "widget-updates-title", contentType = "widget-updates-title") {
+                    SectionTitleEntry("小部件里的待更新")
                 }
-                itemsIndexedDirect(
+                itemsIndexedEntry(
                     snapshot.updates,
                     key = { index, item ->
                         "wu-" + item.appId + "-" + index
@@ -1119,7 +1119,7 @@ fun WidgetScreen(
                             modifier = SharedFillMaxWidth
                                 .thenDirect(
                                     if (app != null) {
-                                        Modifier.clickableDirect(
+                                        Modifier.clickableEntry(
                                             role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
@@ -1157,10 +1157,10 @@ fun WidgetScreen(
                 }
             }
             if (snapshot.recommendations.isNotEmptyDirect()) {
-                itemDirect(key = "widget-rec-title", contentType = "widget-rec-title") {
-                    SectionTitleDirect("小部件里的推荐")
+                itemEntry(key = "widget-rec-title", contentType = "widget-rec-title") {
+                    SectionTitleEntry("小部件里的推荐")
                 }
-                itemsIndexedDirect(
+                itemsIndexedEntry(
                     snapshot.recommendations,
                     key = { index, item ->
                         "wr-" + item.appId + "-" + index
@@ -1173,7 +1173,7 @@ fun WidgetScreen(
                             modifier = SharedFillMaxWidth
                                 .thenDirect(
                                     if (app != null) {
-                                        Modifier.clickableDirect(
+                                        Modifier.clickableEntry(
                                             role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
@@ -1204,8 +1204,8 @@ fun WidgetScreen(
             if (snapshot.updates.isEmptyDirect() &&
                 snapshot.recommendations.isEmptyDirect()
             ) {
-                itemDirect(key = "widget-empty", contentType = "widget-empty") {
-                    EmptyStateDirect(
+                itemEntry(key = "widget-empty", contentType = "widget-empty") {
+                    EmptyStateEntry(
                         icon = IconWidgets,
                         title = "暂时没什么可放桌面的",
                         subtitle = "目录加载好、收藏几个 App " +
@@ -1214,7 +1214,7 @@ fun WidgetScreen(
                     )
                 }
             }
-            itemDirect(key = "widget-foot", contentType = "widget-foot") {
+            itemEntry(key = "widget-foot", contentType = "widget-foot") {
                 SpacerH24Entry()
             }
         }
@@ -1360,3 +1360,14 @@ private fun monthSnapshotRowsCached(
 private fun ReportBarDirect(label: String, bytes: Long, maxBytes: Long) {
     ReportBar(label = label, bytes = bytes, maxBytes = maxBytes)
 }
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+@Composable
+private fun ReportBarEntry(label: String, bytes: Long, maxBytes: Long) =
+    ReportBarDirect(label = label, bytes = bytes, maxBytes = maxBytes)

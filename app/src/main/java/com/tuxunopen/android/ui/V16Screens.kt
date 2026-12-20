@@ -114,7 +114,7 @@ import com.tuxunopen.android.data.runDirect
 private fun StatBar(label: String, valueText: String, fraction: Float) {
     AppColumnEntry(
         modifier = SharedFillMaxWidth
-            .semanticsDirect(mergeDescendants = true) {
+            .semanticsEntry(mergeDescendants = true) {
                 contentDescription = label + "，" + valueText
             },
     ) {
@@ -163,7 +163,7 @@ private fun shareText(
 ) {
     context.safeStartActivityEntry(
         createChooserDirect(
-            sendIntentDirect().applyDirect {
+            sendIntentEntry().applyDirect {
                 type = "text/plain"
                 putExtra(SharedIntentExtraText, text)
             },
@@ -192,7 +192,7 @@ fun AppHealthScreen(
     var recheckTick by rememberZeroIntStateEntry()
     // Installed map comes from StoreState's live read; the
     // report itself is the data layer's AppHealthCheck.
-    val report = rememberDirect(
+    val report = rememberEntry(
         state.apps, state.installedTick, recheckTick,
     ) {
         // Perf (v10.14.0): installed map from the
@@ -207,7 +207,7 @@ fun AppHealthScreen(
         }
         AppHealthCheck.check(state.apps, installed)
     }
-    val shown = rememberDirect(report, filter) {
+    val shown = rememberEntry(report, filter) {
         // Perf (v10.25.0): re-entry cache keyed
         // by report identity + filter; same rows.
         healthShownCached(report, filter) ?: runDirect {
@@ -232,9 +232,9 @@ fun AppHealthScreen(
         }
     }
     AppColumnFillMaxSize {
-        SubTopBarDirect("应用健康体检", onBack)
+        SubTopBarEntry("应用健康体检", onBack)
         if (report.checkedCount == 0) {
-            EmptyStateDirect(
+            EmptyStateEntry(
                 icon = IconHealthAndSafety,
                 title = "还没有可体检的 App",
                 subtitle = "体检只看目录里、并且已经装在这台手机上的 App。" +
@@ -245,7 +245,7 @@ fun AppHealthScreen(
             return@AppColumnFillMaxSize
         }
         AppPageList {
-            itemDirect(key = "health-score", contentType = "health-score") {
+            itemEntry(key = "health-score", contentType = "health-score") {
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShapeEntry(),
@@ -283,7 +283,7 @@ fun AppHealthScreen(
                                 onClick = {
                                     state.refreshInstalledEntry()
                                     recheckTick++
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 },
                             ) {
                                 AppIconEntry(
@@ -299,7 +299,7 @@ fun AppHealthScreen(
                                         "分享体检报告",
                                         report.toShareText(),
                                     )
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 },
                             ) {
                                 AppIconEntry(
@@ -312,7 +312,7 @@ fun AppHealthScreen(
                     }
                 }
             }
-            itemDirect(key = "health-filter", contentType = "health-filter") {
+            itemEntry(key = "health-filter", contentType = "health-filter") {
                 AppFlowRowFillSpaced8 {
                     val labels = listOfDirect(
                         "全部 ${report.checkedCount}",
@@ -324,7 +324,7 @@ fun AppHealthScreen(
                             selected = filter == index,
                             onClick = {
                                 filter = index
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                             label = { AppPlainTextEntry(label) }, border = appFilterChipBorderEntry(true, filter == index),
                         )
@@ -332,8 +332,8 @@ fun AppHealthScreen(
                 }
             }
             if (shown.isEmptyDirect()) {
-                itemDirect(key = "health-empty", contentType = "health-empty") {
-                    EmptyStateDirect(
+                itemEntry(key = "health-empty", contentType = "health-empty") {
+                    EmptyStateEntry(
                         icon = IconCheckCircle,
                         title = if (filter == 1) {
                             "没有要处理的 App"
@@ -354,15 +354,15 @@ fun AppHealthScreen(
             } else {
                 shown.takeCachedDirect(15)
             }
-            itemsDirect(shownHealth, key = { "health-" + it.app.listKey }, contentType = { "app" }) { entry ->
+            itemsEntry(shownHealth, key = { "health-" + it.app.listKey }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
             }
             if (shown.sizeDirect() > 15) {
-                itemDirect(key = "health-expand", contentType = "health-expand") {
+                itemEntry(key = "health-expand", contentType = "health-expand") {
                     AppTextButtonEntry(
                         onClick = {
                             showAllHealth = !showAllHealth
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppPlainTextEntry(
@@ -675,7 +675,7 @@ fun SmartRecommendSection(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val result = rememberDirect(
+    val result = rememberEntry(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
     ) {
@@ -690,11 +690,11 @@ fun SmartRecommendSection(
             modifier = SharedFillMaxWidth,
         ) {
             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
-                SectionTitleDirect("为你推荐")
+                SectionTitleEntry("为你推荐")
             }
             AppTextButtonEntry(
                 onClick = {
-                    hapticsTickDirect()
+                    hapticsTickEntry()
                     onOpenAll()
                 },
             ) { AppPlainTextEntry("查看全部") }
@@ -704,12 +704,12 @@ fun SmartRecommendSection(
             contentPadding = RowContentPadding2,
             modifier = SharedFillMaxWidth,
         ) {
-            itemsDirect(result.items, key = { "rec-" + it.app.listKey }, contentType = { "app" }) { rec ->
+            itemsEntry(result.items, key = { "rec-" + it.app.listKey }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,
                     onApp = onApp,
-                    modifier = Modifier.widthInDirect(min = 240.dpDirect(), max = 300.dpDirect()),
+                    modifier = Modifier.widthInEntry(min = 240.dpDirect(), max = 300.dpDirect()),
                 )
             }
         }
@@ -727,7 +727,7 @@ fun SmartRecommendScreen(
     // Slim (v6.21.0): sort chips deleted, fixed overall
     // order; default to first 15 of up to 30 cards.
     var showAllRec by rememberSaveableFalseStateEntry()
-    val result = rememberDirect(
+    val result = rememberEntry(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
     ) {
@@ -737,9 +737,9 @@ fun SmartRecommendScreen(
     }
     val shown = result.items
     AppColumnFillMaxSize {
-        SubTopBarDirect("为你推荐", onBack)
+        SubTopBarEntry("为你推荐", onBack)
         if (result.items.isEmptyDirect()) {
-            EmptyStateDirect(
+            EmptyStateEntry(
                 icon = IconAutoAwesome,
                 title = "暂时没有可推荐的",
                 subtitle = "目录里没装、没收藏的 App 都推完了，" +
@@ -757,7 +757,7 @@ fun SmartRecommendScreen(
             val shownRec = recommendShownCached(
                 shown, showAllRec,
             )
-            itemsDirect(shownRec, key = { "recpage-" + it.app.listKey }, contentType = { "app" }) { rec ->
+            itemsEntry(shownRec, key = { "recpage-" + it.app.listKey }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,
@@ -766,11 +766,11 @@ fun SmartRecommendScreen(
                 )
             }
             if (shown.sizeDirect() > 15) {
-                itemDirect(key = "rec-expand", contentType = "rec-expand") {
+                itemEntry(key = "rec-expand", contentType = "rec-expand") {
                     AppTextButtonEntry(
                         onClick = {
                             showAllRec = !showAllRec
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppPlainTextEntry(
@@ -807,8 +807,8 @@ fun TrafficStatsScreen(
     var showAllTraffic by rememberFalseStateEntry(tick)
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val stats = rememberDirect(tick) { DownloadTrafficStore.statsDownloadTrafficStoreEntry(context) }
-    val records = rememberDirect(tick) { DownloadRecords.listDownloadRecordsEntry(context) }
+    val stats = rememberEntry(tick) { DownloadTrafficStore.statsDownloadTrafficStoreEntry(context) }
+    val records = rememberEntry(tick) { DownloadRecords.listDownloadRecordsEntry(context) }
     // Perf (v10.12.0): central name index; the
     // traffic page rebuilt it on every entry.
     // Same lookups.
@@ -818,12 +818,12 @@ fun TrafficStatsScreen(
     } else {
         stats.byApp.takeCachedDirect(15)
     }
-    val currentKind = rememberDirect(tick) {
+    val currentKind = rememberEntry(tick) {
         DownloadTrafficStore.currentNetworkKindDownloadTrafficStoreEntry(context)
     }
     // Perf (v10.10.0): remembered until the page
     // refreshes (tick), not re-asked per recomposition.
-    val online = rememberDirect(tick) {
+    val online = rememberEntry(tick) {
         NetworkCheck.isOnlineNetworkCheckEntry(context)
     }
 
@@ -845,7 +845,7 @@ fun TrafficStatsScreen(
                         confirmClear = false
                         tick++
                         note = "流量记录已清掉，之后的新下载会重新开始记。"
-                        hapticsDoubleClickDirect()
+                        hapticsDoubleClickEntry()
                     },
                 ) { AppPlainTextEntry("清掉") }
             },
@@ -858,9 +858,9 @@ fun TrafficStatsScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("流量统计", onBack)
+        SubTopBarEntry("流量统计", onBack)
         AppPageList {
-            itemDirect(key = "traffic-now", contentType = "traffic-now") {
+            itemEntry(key = "traffic-now", contentType = "traffic-now") {
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShapeEntry(),
@@ -930,7 +930,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            itemDirect(key = "traffic-network", contentType = "traffic-network") {
+            itemEntry(key = "traffic-network", contentType = "traffic-network") {
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShapeEntry(),
@@ -954,7 +954,7 @@ fun TrafficStatsScreen(
                                 1L,
                             )
                             for (bucket in stats.byNetwork) {
-                                StatBarDirect(
+                                StatBarEntry(
                                     bucket.label,
                                     formatTrafficSizeEntry(bucket.bytes) +
                                         " · ${bucket.count} 次",
@@ -978,7 +978,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            itemDirect(key = "traffic-days", contentType = "traffic-days") {
+            itemEntry(key = "traffic-days", contentType = "traffic-days") {
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShapeEntry(),
@@ -1000,7 +1000,7 @@ fun TrafficStatsScreen(
                                 1L,
                             )
                             for (bucket in stats.byDay) {
-                                StatBarDirect(
+                                StatBarEntry(
                                     bucket.label.substringDirect(5),
                                     formatTrafficSizeEntry(bucket.bytes),
                                     bucket.bytes.toFloatDirect() / peak,
@@ -1011,13 +1011,13 @@ fun TrafficStatsScreen(
                 }
             }
             if (stats.byApp.isNotEmptyDirect()) {
-                itemDirect(key = "traffic-top-title", contentType = "traffic-top-title") {
-                    SectionTitleDirect("最费流量的 App")
+                itemEntry(key = "traffic-top-title", contentType = "traffic-top-title") {
+                    SectionTitleEntry("最费流量的 App")
                 }
                 // v6.27.0: label is an app name; two catalog
                 // apps sharing a name would collide on this key
                 // and crash. Index joins the key.
-                itemsIndexedDirect(shownByApp, key = { index, bucket -> "traffic-top-" + bucket.label + "-" + index }, contentType = { _, _ -> "app" }) { _, bucket ->
+                itemsIndexedEntry(shownByApp, key = { index, bucket -> "traffic-top-" + bucket.label + "-" + index }, contentType = { _, _ -> "app" }) { _, bucket ->
                     val app = byName[bucket.label]
                     AppCardEntry(
                         onClick = { app?.letDirect(onApp) },
@@ -1058,11 +1058,11 @@ fun TrafficStatsScreen(
                 }
             }
             if (stats.byApp.sizeDirect() > 15) {
-                itemDirect(key = "traffic-expand", contentType = "traffic-expand") {
+                itemEntry(key = "traffic-expand", contentType = "traffic-expand") {
                     AppTextButtonEntry(
                         onClick = {
                             showAllTraffic = !showAllTraffic
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppPlainTextEntry(
@@ -1076,7 +1076,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            itemDirect(key = "traffic-export", contentType = "traffic-export") {
+            itemEntry(key = "traffic-export", contentType = "traffic-export") {
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShapeEntry(),
@@ -1105,7 +1105,7 @@ fun TrafficStatsScreen(
                                         DownloadHistoryExport
                                             .exportText(context),
                                     )
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 },
                             ) {
                                 AppIconEntry(
@@ -1127,7 +1127,7 @@ fun TrafficStatsScreen(
                                     } else {
                                         "复制失败，文本太长或剪贴板忙，改用分享。"
                                     }
-                                    hapticsDoubleClickDirect()
+                                    hapticsDoubleClickEntry()
                                 },
                             ) {
                                 AppIconEntry(
@@ -1149,7 +1149,7 @@ fun TrafficStatsScreen(
                                     } else {
                                         "复制失败，文本太长或剪贴板忙，改用分享。"
                                     }
-                                    hapticsDoubleClickDirect()
+                                    hapticsDoubleClickEntry()
                                 },
                             ) {
                                 AppIconEntry(
@@ -1179,10 +1179,10 @@ private fun RankingRows(
 ) {
     if (rows.isEmptyDirect()) return
     AppColumnSpaced10 {
-        SectionTitleDirect(title)
+        SectionTitleEntry(title)
         for (row in rows) {
             Column {
-                AppRowDirect(
+                AppRowEntry(
                     app = row.app,
                     pinned = row.app.origin == "curated",
                     favorite = row.app.id in state.favorites,
@@ -1197,7 +1197,7 @@ private fun RankingRows(
                     onOpen = { state.openEntry(row.app) },
                     onCancel = { state.cancelDownloadEntry(row.app) },
                 )
-                AppTextDirect(
+                AppTextEntry(
                     "第 ${row.rank} 名 · " + row.metricLabel,
                     style = sharedTextStyleEntry(8, SharedFontWeightSemiBold),
                     color = appPrimaryColorEntry(),
@@ -1255,13 +1255,13 @@ fun CategoryDepthScreen(
     // counts each scanned the whole catalog per category
     // on every recomposition; one remembered count table
     // now serves both.
-    val categoryCounts = rememberDirect(state.apps) {
+    val categoryCounts = rememberEntry(state.apps) {
         // Perf (v10.11.0): central cache shared
         // with the category + search pages.
         state.categoryCountsEntry()
     }
     // Slim (v6.11.0): remembered on the count table.
-    val present = rememberDirect(categoryCounts) {
+    val present = rememberEntry(categoryCounts) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the count table identity; same order.
         presentCatsCached(categoryCounts)
@@ -1273,9 +1273,9 @@ fun CategoryDepthScreen(
         )
     }
     AppColumnFillMaxSize {
-        SubTopBarDirect("分类深度", onBack)
+        SubTopBarEntry("分类深度", onBack)
         if (present.isEmptyDirect()) {
-            EmptyStateDirect(
+            EmptyStateEntry(
                 icon = IconInsights,
                 title = "目录还没加载出来",
                 subtitle = "分类深度要读目录数据，刷新目录后再来。",
@@ -1290,7 +1290,7 @@ fun CategoryDepthScreen(
                     selected = selected == cat,
                     onClick = {
                         selected = cat
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     label = {
                         AppPlainTextEntry(
@@ -1301,25 +1301,25 @@ fun CategoryDepthScreen(
                 )
             }
         }
-        AnimatedContentDirect(targetState = selected, label = "category-depth", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { cat ->
-            val board = rememberDirect(state.apps, cat) {
+        AnimatedContentEntry(targetState = selected, label = "category-depth", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { cat ->
+            val board = rememberEntry(state.apps, cat) {
                 categoryBoardCached(state.apps, cat)
             }
             if (board == null) {
-                EmptyStateDirect(
+                EmptyStateEntry(
                     icon = IconInsights,
                     title = "这个分类暂时是空的",
                     subtitle = "目录刷新后如果有新 App，会出现在这里。",
                     actionLabel = "刷新目录",
                     onAction = { state.refreshEntry() },
                 )
-                return@AnimatedContentDirect
+                return@AnimatedContentEntry
             }
             // Slim (v6.4.0): the group filter plus two
             // counts ran uncached on every recomposition;
             // one remembered pass counts installed and
             // favourites in this category.
-            val groupCounts = rememberDirect(
+            val groupCounts = rememberEntry(
                 state.apps, cat, state.installedTick,
                 state.favorites,
             ) {
@@ -1350,7 +1350,7 @@ fun CategoryDepthScreen(
             val installedCount = groupCounts.firstDirect()
             val favCount = groupCounts.secondDirect()
             AppPageList {
-                itemDirect(key = "depth-head-$cat", contentType = "depth-head-$cat") {
+                itemEntry(key = "depth-head-$cat", contentType = "depth-head-$cat") {
                     AppCardEntry(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShapeEntry(),
@@ -1405,7 +1405,7 @@ fun CategoryDepthScreen(
                         }
                     }
                 }
-                itemDirect(key = "depth-trend-$cat", contentType = "depth-trend-$cat") {
+                itemEntry(key = "depth-trend-$cat", contentType = "depth-trend-$cat") {
                     AppCardEntry(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShapeEntry(),
@@ -1445,7 +1445,7 @@ fun CategoryDepthScreen(
                                 1,
                             )
                             for (bucket in board.trend.releasesPerMonth) {
-                                StatBarDirect(
+                                StatBarEntry(
                                     bucket.label,
                                     bucket.count.toStringDirect() + " 次发版",
                                     bucket.count.toFloatDirect() / peak,
@@ -1454,12 +1454,12 @@ fun CategoryDepthScreen(
                         }
                     }
                 }
-                itemDirect(key = "depth-boards-$cat", contentType = "depth-boards-$cat") {
+                itemEntry(key = "depth-boards-$cat", contentType = "depth-boards-$cat") {
                     AppColumnSpaced6 {
-                        RankingRowsDirect(
+                        RankingRowsEntry(
                             state, "活跃榜", board.activityBoard, onApp,
                         )
-                        RankingRowsDirect(
+                        RankingRowsEntry(
                             state, "质量榜", board.qualityBoard, onApp,
                         )
                         if (board.qualityBoard.isEmptyDirect()) {
@@ -1469,10 +1469,10 @@ fun CategoryDepthScreen(
                                     "目录刷新后会补上，不拿假分凑榜。",
                             )
                         }
-                        RankingRowsDirect(
+                        RankingRowsEntry(
                             state, "人气榜 · 星标", board.starsBoard, onApp,
                         )
-                        RankingRowsDirect(
+                        RankingRowsEntry(
                             state, "轻量榜 · 包最小",
                             board.smallestBoard, onApp,
                         )
@@ -1632,3 +1632,23 @@ private fun recommendCachedEntry(
     limit: Int,
 ): com.tuxunopen.android.data.RecommendationResult =
     recommendCached(state = state, limit = limit)
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+@Composable
+private fun RankingRowsEntry(
+    state: StoreState,
+    title: String,
+    rows: List<CategoryRankingEntry>,
+    onApp: (CatalogApp) -> Unit,
+) =
+    RankingRowsDirect(state = state, title = title, rows = rows, onApp = onApp)
+
+@Composable
+private fun StatBarEntry(label: String, valueText: String, fraction: Float) =
+    StatBarDirect(label = label, valueText = valueText, fraction = fraction)

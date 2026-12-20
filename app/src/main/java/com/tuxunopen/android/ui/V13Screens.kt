@@ -121,7 +121,7 @@ fun CatalogSourceCard(state: StoreState) {
         for (source in CatalogRepository.sourceOptions) {
             AppCenterRowEntry(
                 modifier = SharedFillMaxWidth
-                    .clickableDirect(role = SharedRoleRadioButton) {
+                    .clickableEntry(role = SharedRoleRadioButton) {
                         state.updateCatalogSourceEntry(source)
                     }
                     .thenDirect(SharedPaddingVertical6),
@@ -132,7 +132,7 @@ fun CatalogSourceCard(state: StoreState) {
                 )
                 SpacerW8Entry()
                 AppColumnEntry(modifier = sharedWeightEntry(1f)) {
-                    AppTextDirect(
+                    AppTextEntry(
                         source.label +
                             if (source == selected) "（当前选择）" else "",
                         style = appTitleSmallStyleEntry(),
@@ -168,7 +168,7 @@ fun CatalogSourceCard(state: StoreState) {
  */
 @Composable
 fun StoragePolicyRows(state: StoreState) {
-    SwitchRowDirect(
+    SwitchRowEntry(
         IconCleaningServices, "下载完成自动清理",
         "下完一个 App 后，删掉它旧版本的缓存包和过期的离线包；" +
             "刚下好的那个保留，等你安装",
@@ -197,7 +197,7 @@ fun StoragePolicyRows(state: StoreState) {
             }
         }
         SpacerH8Entry()
-        AppFlowRowDirect(
+        AppFlowRowEntry(
             modifier = SharedFillMaxWidth,
             verticalArrangement = SpacedBy8,
         ) {
@@ -237,7 +237,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     var confirm by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val usage = rememberDirect(tick) { StorageManager.usageStorageManagerEntry(context) }
+    val usage = rememberEntry(tick) { StorageManager.usageStorageManagerEntry(context) }
 
     fun report(result: StorageCleanResult, what: String) {
         feedback = if (result.isEmpty) {
@@ -264,7 +264,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             }
         }
         tick++
-        hapticsDoubleClickDirect()
+        hapticsDoubleClickEntry()
     }
 
     // Perf (v10.32.0): the seven itemized rows
@@ -273,41 +273,41 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     // recomposition; cached by the usage object
     // identity, a clean/refresh swaps it and the
     // rows rebuild once. Same rows, same text.
-    val rows = rememberDirect(usage) {
+    val rows = rememberEntry(usage) {
         storageRowsCached(usage) ?: runDirect {
     listOfDirect(
-        storageRowSpecDirect(
+        storageRowSpecEntry(
             "icons", IconRefresh, "图标与截图缓存",
             "${usage.iconCacheCount} 个文件，删了下次打开重新加载",
             usage.iconCacheBytes, "清理",
         ),
-        storageRowSpecDirect(
+        storageRowSpecEntry(
             "offline", IconDownload, "离线安装包",
             "${usage.offlinePackageCount} 个下好的安装包，" +
                 "删了需要时重新下载，已装的 App 不受影响",
             usage.offlinePackageBytes, "清理",
         ),
-        storageRowSpecDirect(
+        storageRowSpecEntry(
             "partials", IconDownload, "没下完的半成品",
             "${usage.partialCount} 个，删了就不能断点续传，下次从头下",
             usage.partialBytes, "清理",
         ),
-        storageRowSpecDirect(
+        storageRowSpecEntry(
             "other", IconStorage, "其他缓存",
             "不属于上面几类的缓存文件",
             usage.otherCacheBytes, "清理",
         ),
-        storageRowSpecDirect(
+        storageRowSpecEntry(
             "catalog", IconDescription, "目录缓存",
             "上次拉到的目录。删了先用包内自带目录，刷新后恢复最新",
             usage.catalogCacheBytes, "清理",
         ),
-        storageRowSpecDirect(
+        storageRowSpecEntry(
             "log", IconDescription, "调试日志",
             "关于页能导出的那份日志",
             usage.logBytes, "清理",
         ),
-        storageRowSpecDirect(
+        storageRowSpecEntry(
             "records", IconHistory, "本地记录",
             "设置、收藏、分组、保存的搜索等本地文件共 " +
                 formatSizeEntry(usage.recordsBytes) +
@@ -320,7 +320,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     }
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("存储占用管理", onBack)
+        SubTopBarEntry("存储占用管理", onBack)
         AppColumnSpaced10Entry(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbarEntry()
                 .thenDirect(SharedPaddingH16V12)) {
@@ -376,7 +376,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     color = appPrimaryColorEntry(),
                 )
             }
-            SectionTitleDirect("分项占用")
+            SectionTitleEntry("分项占用")
             GroupCard {
                 for (row in rows) {
                     AppColumnPaddingH18V10 {
@@ -457,10 +457,10 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            SectionTitleDirect("保留策略")
+            SectionTitleEntry("保留策略")
             GroupCard {
                 StoragePolicyRows(state)
-                MenuRowDirect(
+                MenuRowEntry(
                     IconCleaningServices,
                     "现在按保留策略清理",
                     "立刻删掉超过「" +
@@ -530,7 +530,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             onDismissRequest = { confirm = null },
             title = { AppPlainTextEntry(title) },
             text = {
-                AppTextDirect(
+                AppTextEntry(
                     body,
                     modifier = Modifier.verticalScrollWithScrollbarEntry(),
                 )
@@ -604,7 +604,7 @@ fun ChangelogScreen(
     val updates = state.updatesListEntry()
     // Perf (v6.61.0): the active list and its byte
     // total were two passes; one pass builds both.
-    val activePair = rememberDirect(updates, state.ignoredUpdates) {
+    val activePair = rememberEntry(updates, state.ignoredUpdates) {
         // Perf (v10.22.0): re-entry cache keyed
         // by both list identities; same active
         // list and byte total.
@@ -620,9 +620,9 @@ fun ChangelogScreen(
     var showAllChangelog by rememberSaveableFalseStateEntry()
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("更新日志聚合", onBack)
+        SubTopBarEntry("更新日志聚合", onBack)
         if (updates.isEmptyDirect()) {
-            EmptyStateDirect(
+            EmptyStateEntry(
                 icon = IconCheckCircle,
                 title = "没有可更新的 App",
                 subtitle = "你装的目录 App 都是最新版。" +
@@ -635,7 +635,7 @@ fun ChangelogScreen(
             )
         } else {
             AppPageList {
-                itemDirect(key = "changelog-summary", contentType = "changelog-summary") {
+                itemEntry(key = "changelog-summary", contentType = "changelog-summary") {
                     Column {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth,
@@ -679,11 +679,11 @@ fun ChangelogScreen(
                                     }
                                     out
                                 }
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             }) { AppPlainTextEntry("全部展开") }
                             AppTextButtonEntry( onClick = {
                                 expanded = emptySetDirect()
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             }) { AppPlainTextEntry("全部收起") }
                         }
                     }
@@ -693,12 +693,12 @@ fun ChangelogScreen(
                 } else {
                     updates.takeCachedDirect(15)
                 }
-                itemsDirect(shownUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
+                itemsEntry(shownUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                     val info = state.installedEntry(app)
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded
                     AppColumnEntry(modifier = sharedAnimateItem()) {
-                        AppRowDirect(
+                        AppRowEntry(
                             app = app,
                             favorite = app.id in state.favorites,
                             compareSelected = app.id in state.compareIds,
@@ -731,7 +731,7 @@ fun ChangelogScreen(
                                 } else {
                                     expanded + app.id
                                 }
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             }) {
                                 AppIconEntry(
                                     if (isExpanded) {
@@ -791,11 +791,11 @@ fun ChangelogScreen(
                     }
                 }
                 if (updates.sizeDirect() > 15) {
-                    itemDirect(key = "changelog-expand", contentType = "changelog-expand") {
+                    itemEntry(key = "changelog-expand", contentType = "changelog-expand") {
                         AppTextButtonEntry(
                             onClick = {
                                 showAllChangelog = !showAllChangelog
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppPlainTextEntry(
@@ -894,3 +894,20 @@ private fun storageRowSpecDirect(
     bytes: Long,
     cleanLabel: String?,
 ): StorageRowSpec = StorageRowSpec(key = key, icon = icon, title = title, detail = detail, bytes = bytes, cleanLabel = cleanLabel)
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+private fun storageRowSpecEntry(
+    key: String,
+    icon: ImageVector,
+    title: String,
+    detail: String,
+    bytes: Long,
+    cleanLabel: String?,
+): StorageRowSpec =
+    storageRowSpecDirect(key = key, icon = icon, title = title, detail = detail, bytes = bytes, cleanLabel = cleanLabel)

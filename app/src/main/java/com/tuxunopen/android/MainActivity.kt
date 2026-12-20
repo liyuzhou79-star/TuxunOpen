@@ -27,13 +27,13 @@ import com.tuxunopen.android.ui.AppColumnEntry
 import com.tuxunopen.android.ui.AppPlainTextEntry
 import com.tuxunopen.android.data.messageDirect
 
-import com.tuxunopen.android.ui.AnimatedContentDirect
-import com.tuxunopen.android.ui.BadgeDirect
-import com.tuxunopen.android.ui.fillMaxSizeDirect
+import com.tuxunopen.android.ui.AnimatedContentEntry
+import com.tuxunopen.android.ui.BadgeEntry
+import com.tuxunopen.android.ui.fillMaxSizeEntry
 
 import com.tuxunopen.android.data.intentDirect
 
-import com.tuxunopen.android.ui.paddingDirect
+import com.tuxunopen.android.ui.paddingEntry
 import com.tuxunopen.android.data.sizeDirect
 
 import com.tuxunopen.android.data.SharedSdkInt
@@ -46,20 +46,20 @@ import com.tuxunopen.android.ui.SharedMyPageOffline
 import com.tuxunopen.android.ui.SharedMyPageQueue
 import com.tuxunopen.android.ui.SharedMyPageRoot
 import com.tuxunopen.android.ui.SharedMyPageSettings
-import com.tuxunopen.android.ui.hapticsTickDirect
+import com.tuxunopen.android.ui.hapticsTickEntry
 import com.tuxunopen.android.data.SharedIntentActionView
 import com.tuxunopen.android.data.getStringExtraDirect
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.mutableStateDirect
 import com.tuxunopen.android.data.withIoDirect
 
-import com.tuxunopen.android.ui.rememberDirect
+import com.tuxunopen.android.ui.rememberEntry
 import com.tuxunopen.android.ui.AppNavigationBarItem
 import com.tuxunopen.android.ui.AppDescribedIcon
 import com.tuxunopen.android.ui.AppBox
 import com.tuxunopen.android.ui.AppColumn
 import com.tuxunopen.android.ui.AppPlainText
-import com.tuxunopen.android.ui.launchedEffectDirect
+import com.tuxunopen.android.ui.launchedEffectEntry
 import com.tuxunopen.android.ui.appCoroutineScope
 import com.tuxunopen.android.ui.appContext
 
@@ -363,7 +363,7 @@ private fun StoreRoot(shortcut: String? = null) {
         mutableStateDirect(shortcut == "recommend")
     }
 
-    launchedEffectDirect(Unit) {
+    launchedEffectEntry(Unit) {
         Haptics.enabled = state.settings.haptics
         state.startEntry()
         // First frame on screen: record the startup sample once
@@ -381,12 +381,12 @@ private fun StoreRoot(shortcut: String? = null) {
     // installed set or favorites change, so the home-screen
     // widget provider only ever reads a ready snapshot.
     // Local catalog only, no network, off the main thread.
-    launchedEffectDirect(
+    launchedEffectEntry(
         state.catalogState?.fetchedAtMillis,
         state.installedTick,
         state.favorites,
     ) {
-        if (state.apps.isEmptyDirect()) return@launchedEffectDirect
+        if (state.apps.isEmptyDirect()) return@launchedEffectEntry
         try {
             withIoDirect {
                 com.tuxunopen.android.data.WidgetDataProvider
@@ -429,7 +429,7 @@ private fun StoreRoot(shortcut: String? = null) {
     // Badge count only changes with the catalog, the installed
     // set or the ignore list; do not recount on every recompose
     // (download ticks, tab switches) of the root.
-    val updateCount = rememberDirect(
+    val updateCount = rememberEntry(
         state.apps, state.installedTick, state.ignoredUpdates,
     ) {
         // Perf (v10.11.0): central cache shared with
@@ -460,7 +460,7 @@ private fun StoreRoot(shortcut: String? = null) {
         var crashNotice by rememberDirect {
             mutableStateDirect<String?>(null)
         }
-        launchedEffectDirect(Unit) {
+        launchedEffectEntry(Unit) {
             crashNotice = withIoDirect {
                 com.tuxunopen.android.data.AppLog
                     .lastCrash(context)
@@ -520,7 +520,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             selected = tab == Tab.HOME,
                             onClick = {
                                 tab = Tab.HOME
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                             icon = { AppDescribedIconEntry(Icons.Filled.Home, contentDescription = "首页") },
                             label = { AppPlainTextEntry("首页") },
@@ -529,7 +529,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             selected = tab == Tab.CATEGORY,
                             onClick = {
                                 tab = Tab.CATEGORY
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                             icon = {
                                 AppDescribedIconEntry(Icons.Filled.Category, contentDescription = "分类")
@@ -540,7 +540,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             selected = tab == Tab.UPDATES,
                             onClick = {
                                 tab = Tab.UPDATES
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                             icon = {
                                 BadgedBox(
@@ -562,7 +562,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             selected = tab == Tab.MY,
                             onClick = {
                                 tab = Tab.MY
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                             icon = {
                                 BadgedBox(
@@ -590,9 +590,9 @@ private fun StoreRoot(shortcut: String? = null) {
             },
         ) { padding ->
             AppBoxEntry(
-                modifier = Modifier.fillMaxSizeDirect().paddingDirect(padding),
+                modifier = Modifier.fillMaxSizeEntry().paddingEntry(padding),
             ) {
-                AnimatedContentDirect(
+                AnimatedContentEntry(
                     // Target carries the WHOLE nav state
                     // (v2.8.1 crash audit): v2.7.0 keyed the
                     // transition by app id but the content
@@ -642,7 +642,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             },
                         ) { comparing = false }
                         app != null -> {
-                            launchedEffectDirect(app.id) {
+                            launchedEffectEntry(app.id) {
                                 state.markViewedEntry(app)
                             }
                             DetailScreen(

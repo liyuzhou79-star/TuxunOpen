@@ -127,7 +127,7 @@ private fun sharePlainText(
 ) {
     context.safeStartActivityEntry(
         createChooserDirect(
-            sendIntentDirect().applyDirect {
+            sendIntentEntry().applyDirect {
                 type = "text/plain"
                 putExtra(SharedIntentExtraText, text)
             },
@@ -145,7 +145,7 @@ private fun CompactAppRow(
 ) {
     AppCenterRowEntry(
         modifier = SharedFillMaxWidth
-            .clickableDirect(role = SharedRoleButton) { onApp(app) }
+            .clickableEntry(role = SharedRoleButton) { onApp(app) }
             .thenDirect(SharedPaddingVertical6),
     ) {
         AppIconEntry(app, size = 36)
@@ -223,7 +223,7 @@ fun FavoritesShareScreen(
 ) {
     val context = appContextEntry()
     val clipboard = appClipboardManagerEntry()
-    val favoriteApps = rememberDirect(state.apps, state.favorites) {
+    val favoriteApps = rememberEntry(state.apps, state.favorites) {
         favoriteAppsCached(state.apps, state.favorites)
     }
     var shareTitle by rememberSaveableDirect {
@@ -252,7 +252,7 @@ fun FavoritesShareScreen(
     // scanned the whole catalog for its app. One
     // remembered partition plus an id index now serve
     // both; selection and wording unchanged.
-    val importPartition = rememberDirect(preview) {
+    val importPartition = rememberEntry(preview) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the preview identity; same two lists.
         importPartitionCached(preview) ?: runDirect {
@@ -293,11 +293,11 @@ fun FavoritesShareScreen(
             )
             preview = result
             selectedIds = linkedHashSetDirect(result.newIds)
-            hapticsTickDirect()
+            hapticsTickEntry()
         } catch (e: IllegalArgumentException) {
             preview = null
             error = e.messageDirect() ?: "导入内容读不懂，请粘贴分享的完整文本。"
-            hapticsTickDirect()
+            hapticsTickEntry()
         }
     }
 
@@ -315,17 +315,17 @@ fun FavoritesShareScreen(
             preview = null
             importText = ""
             error = null
-            hapticsDoubleClickDirect()
+            hapticsDoubleClickEntry()
         } catch (e: IllegalArgumentException) {
             error = e.messageDirect() ?: "导入没成功，收藏没有被改动。"
-            hapticsTickDirect()
+            hapticsTickEntry()
         }
     }
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("收藏夹分享", onBack)
+        SubTopBarEntry("收藏夹分享", onBack)
         AppPageList {
-            itemDirect(key = "fav-share-head", contentType = "fav-share-head") {
+            itemEntry(key = "fav-share-head", contentType = "fav-share-head") {
                 V17Card {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -386,7 +386,7 @@ fun FavoritesShareScreen(
                                         note = shareNote,
                                     ),
                                 )
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                             enabled = favoriteApps.isNotEmptyDirect(),
                         ) {
@@ -411,7 +411,7 @@ fun FavoritesShareScreen(
                                 } else {
                                     "复制失败，文本太长或剪贴板忙，改用分享。"
                                 }
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                             enabled = favoriteApps.isNotEmptyDirect(), borderEnabled = favoriteApps.isNotEmptyDirect(),
                         ) {
@@ -450,7 +450,7 @@ fun FavoritesShareScreen(
                             } else {
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                         enabled = favoriteApps.isNotEmptyDirect(),
                         modifier = SharedFillMaxWidth, borderEnabled = favoriteApps.isNotEmptyDirect(),
@@ -464,7 +464,7 @@ fun FavoritesShareScreen(
                 }
             }
             if (state.favoriteGroups.isNotEmptyDirect()) {
-                itemDirect(key = "fav-share-groups", contentType = "fav-share-groups") {
+                itemEntry(key = "fav-share-groups", contentType = "fav-share-groups") {
                     V17Card {
                         AppCenterRowEntry() {
                             AppIconEntry(
@@ -503,7 +503,7 @@ fun FavoritesShareScreen(
                                         ) {
                                             error = e.messageDirect()
                                         }
-                                        hapticsTickDirect()
+                                        hapticsTickEntry()
                                     },
                                 ) {
                                     AppIconEntry(
@@ -519,8 +519,8 @@ fun FavoritesShareScreen(
                 }
             }
             if (favoriteApps.isEmptyDirect()) {
-                itemDirect(key = "fav-share-empty", contentType = "fav-share-empty") {
-                    EmptyStateDirect(
+                itemEntry(key = "fav-share-empty", contentType = "fav-share-empty") {
+                    EmptyStateEntry(
                         icon = IconFavorite,
                         title = "收藏夹还是空的",
                         subtitle = "在 App 详情页点收藏，这里就能把整个" +
@@ -529,12 +529,12 @@ fun FavoritesShareScreen(
                     )
                 }
             } else {
-                itemDirect(key = "fav-share-list-title", contentType = "fav-share-list-title") {
-                    SectionTitleDirect("收藏夹里有什么")
+                itemEntry(key = "fav-share-list-title", contentType = "fav-share-list-title") {
+                    SectionTitleEntry("收藏夹里有什么")
                 }
-                itemsDirect(shownFavApps, key = { "fav-" + it.listKey }, contentType = { "app" }) { app ->
+                itemsEntry(shownFavApps, key = { "fav-" + it.listKey }, contentType = { "app" }) { app ->
                     V17Card {
-                        CompactAppRowDirect(
+                        CompactAppRowEntry(
                             app,
                             trailing = app.versionName + " · " +
                                 formatSizeEntry(app.apkSize),
@@ -544,11 +544,11 @@ fun FavoritesShareScreen(
                 }
             }
             if (favoriteApps.sizeDirect() > 20) {
-                itemDirect(key = "fav-share-expand", contentType = "fav-share-expand") {
+                itemEntry(key = "fav-share-expand", contentType = "fav-share-expand") {
                     AppTextButtonEntry(
                         onClick = {
                             showAllFavShare = !showAllFavShare
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppPlainTextEntry(
@@ -562,8 +562,8 @@ fun FavoritesShareScreen(
                     }
                 }
             }
-            itemDirect(key = "fav-import", contentType = "fav-import") {
-                SectionTitleDirect("导入别人的收藏夹")
+            itemEntry(key = "fav-import", contentType = "fav-import") {
+                SectionTitleEntry("导入别人的收藏夹")
                 V17Card {
                     AppBodyTextEntry(
                         "把朋友分享的整段文字粘贴进来，先预览再决定" +
@@ -601,7 +601,7 @@ fun FavoritesShareScreen(
                                     preview = null
                                     error = null
                                 }
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppIconEntry(
@@ -650,7 +650,7 @@ fun FavoritesShareScreen(
             }
             val currentPreview = preview
             if (currentPreview != null) {
-                itemDirect(key = "fav-import-preview", contentType = "fav-import-preview") {
+                itemEntry(key = "fav-import-preview", contentType = "fav-import-preview") {
                     V17Card {
                         AppTitleBoldTextEntry(
                             currentPreview.title.ifBlankDirect { "导入预览" },
@@ -687,7 +687,7 @@ fun FavoritesShareScreen(
                 }
                 val newItems = importPartition.firstDirect()
                 if (newItems.isNotEmptyDirect()) {
-                    itemDirect(key = "fav-import-new-title", contentType = "fav-import-new-title") {
+                    itemEntry(key = "fav-import-new-title", contentType = "fav-import-new-title") {
                         AppCenterRowEntry() {
                             AppTitleBoldTextEntry(
                                 "将新增的（勾选才导入）",
@@ -714,7 +714,7 @@ fun FavoritesShareScreen(
                                             out
                                         }
                                     }
-                                    hapticsTickDirect()
+                                    hapticsTickEntry()
                                 },
                             ) {
                                 AppPlainTextEntry(
@@ -732,7 +732,7 @@ fun FavoritesShareScreen(
                     } else {
                         newItems.takeCachedDirect(15)
                     }
-                    itemsIndexedDirect(shownNewItems, key = { index, item -> "import-new-" + item.appId + "-" + index }, contentType = { _, _ -> "app" }) { _,
+                    itemsIndexedEntry(shownNewItems, key = { index, item -> "import-new-" + item.appId + "-" + index }, contentType = { _, _ -> "app" }) { _,
                         item ->
                         val app = appById[item.appId]
                         V17Card {
@@ -745,7 +745,7 @@ fun FavoritesShareScreen(
                                         } else {
                                             selectedIds - item.appId
                                         }
-                                        hapticsTickDirect()
+                                        hapticsTickEntry()
                                     },
                                     modifier = Modifier.semanticsDirect {
                                         contentDescription =
@@ -754,7 +754,7 @@ fun FavoritesShareScreen(
                                 )
                                 AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                     if (app != null) {
-                                        CompactAppRowDirect(
+                                        CompactAppRowEntry(
                                             app,
                                             trailing = listOfNotNull(
                                                 item.groupName,
@@ -775,11 +775,11 @@ fun FavoritesShareScreen(
                     }
                 }
                 if (newItems.sizeDirect() > 15) {
-                    itemDirect(key = "fav-import-new-expand", contentType = "fav-import-new-expand") {
+                    itemEntry(key = "fav-import-new-expand", contentType = "fav-import-new-expand") {
                         AppTextButtonEntry(
                             onClick = {
                                 showAllImportNew = !showAllImportNew
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppPlainTextEntry(
@@ -795,7 +795,7 @@ fun FavoritesShareScreen(
                 }
                 val otherItems = importPartition.secondDirect()
                 if (otherItems.isNotEmptyDirect()) {
-                    itemDirect(key = "fav-import-other", contentType = "fav-import-other") {
+                    itemEntry(key = "fav-import-other", contentType = "fav-import-other") {
                         V17Card {
                             AppTitleBoldTextEntry(
                                 "不会重复导入的 ${otherItems.sizeDirect()} 个",
@@ -841,7 +841,7 @@ fun FavoritesShareScreen(
                                     onClick = {
                                         showAllImportOther =
                                             !showAllImportOther
-                                        hapticsTickDirect()
+                                        hapticsTickEntry()
                                     },
                                 ) {
                                     AppPlainTextEntry(
@@ -858,7 +858,7 @@ fun FavoritesShareScreen(
                         }
                     }
                 }
-                itemDirect(key = "fav-import-actions", contentType = "fav-import-actions") {
+                itemEntry(key = "fav-import-actions", contentType = "fav-import-actions") {
                     V17Card {
                         AppBodyTextEntry(
                             "合并导入只加勾选的 ${selectedIds.sizeDirect()} 个，" +
@@ -883,7 +883,7 @@ fun FavoritesShareScreen(
                     }
                 }
             }
-            itemDirect(key = "fav-share-tail", contentType = "fav-share-tail") {
+            itemEntry(key = "fav-share-tail", contentType = "fav-share-tail") {
                 SpacerH24Entry()
             }
         }
@@ -932,15 +932,15 @@ fun UpdatePolicyScreen(
     var checkTick by rememberZeroIntStateEntry()
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val decision = rememberDirect(settings, checkTick) {
+    val decision = rememberEntry(settings, checkTick) {
         AutoUpdatePolicy.evaluateNowAutoUpdatePolicyEntry(context, settings)
     }
-    val pending = rememberDirect(state.apps, state.installedTick, checkTick) {
+    val pending = rememberEntry(state.apps, state.installedTick, checkTick) {
         state.pendingUpdateAppsEntry()
     }
     // Perf (v6.51.0): re-summed on every recomposition;
     // pending is already remembered, cache on it.
-    val pendingBytes = rememberDirect(pending) {
+    val pendingBytes = rememberEntry(pending) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the pending list identity; same total.
         pendingBytesCached(pending) ?: runDirect {
@@ -957,16 +957,16 @@ fun UpdatePolicyScreen(
     // Slim (v5.4.0): pending list defaults to first 15;
     // count and total size still cover every pending app.
     var showAllPending by rememberSaveableFalseStateEntry()
-    val matchingPreset = rememberDirect(settings) {
+    val matchingPreset = rememberEntry(settings) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the settings identity; same preset.
         matchingPresetCached(settings)
     }
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("更新策略", onBack)
+        SubTopBarEntry("更新策略", onBack)
         AppPageList {
-            itemDirect(key = "policy-head", contentType = "policy-head") {
+            itemEntry(key = "policy-head", contentType = "policy-head") {
                 V17Card {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -1011,7 +1011,7 @@ fun UpdatePolicyScreen(
                         AppOutlinedButtonEntry(
                             onClick = {
                                 checkTick++
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppIconEntry(
@@ -1031,8 +1031,8 @@ fun UpdatePolicyScreen(
                     }
                 }
             }
-            itemDirect(key = "policy-decision", contentType = "policy-decision") {
-                SectionTitleDirect("现在会不会自动更新")
+            itemEntry(key = "policy-decision", contentType = "policy-decision") {
+                SectionTitleEntry("现在会不会自动更新")
                 V17Card {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -1093,21 +1093,21 @@ fun UpdatePolicyScreen(
                     }
                 }
             }
-            itemDirect(key = "policy-switches", contentType = "policy-switches") {
-                SectionTitleDirect("策略开关")
+            itemEntry(key = "policy-switches", contentType = "policy-switches") {
+                SectionTitleEntry("策略开关")
                 GroupCard {
-                    SwitchRowDirect(
+                    SwitchRowEntry(
                         IconSystemUpdate, "自动下载更新",
                         "刷新目录发现新版、条件都满足时自己下载，" +
                             "安装仍由你点",
                         settings.autoUpdateEnabled,
                     ) { state.setAutoUpdateEnabledEntry(it) }
-                    SwitchRowDirect(
+                    SwitchRowEntry(
                         IconWifi, "自动更新仅 Wi-Fi",
                         "没连 Wi-Fi 时不自动下，省流量；手动更新不受影响",
                         settings.autoUpdateWifiOnly,
                     ) { state.setAutoUpdateWifiOnlyEntry(it) }
-                    SwitchRowDirect(
+                    SwitchRowEntry(
                         IconBatteryChargingFull,
                         "自动更新仅充电时",
                         "没插充电器时不自动下，省电；手动更新不受影响",
@@ -1115,8 +1115,8 @@ fun UpdatePolicyScreen(
                     ) { state.setAutoUpdateChargingOnlyEntry(it) }
                 }
             }
-            itemDirect(key = "policy-window", contentType = "policy-window") {
-                SectionTitleDirect("自动更新时段")
+            itemEntry(key = "policy-window", contentType = "policy-window") {
+                SectionTitleEntry("自动更新时段")
                 V17Card {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -1194,12 +1194,12 @@ fun UpdatePolicyScreen(
                     }
                 }
             }
-            itemDirect(key = "policy-pending-title", contentType = "policy-pending-title") {
-                SectionTitleDirect("等着更新的 App")
+            itemEntry(key = "policy-pending-title", contentType = "policy-pending-title") {
+                SectionTitleEntry("等着更新的 App")
             }
             if (pending.isEmptyDirect()) {
-                itemDirect(key = "policy-pending-empty", contentType = "policy-pending-empty") {
-                    EmptyStateDirect(
+                itemEntry(key = "policy-pending-empty", contentType = "policy-pending-empty") {
+                    EmptyStateEntry(
                         icon = IconCheckCircle,
                         title = "没有等着更新的 App",
                         subtitle = "已装的 App 都是目录里的最新版，" +
@@ -1213,8 +1213,8 @@ fun UpdatePolicyScreen(
                 } else {
                     pending.takeCachedDirect(15)
                 }
-                itemsDirect(shownPending, key = { "pending-" + it.listKey }, contentType = { "app" }) { app ->
-                    AppRowDirect(
+                itemsEntry(shownPending, key = { "pending-" + it.listKey }, contentType = { "app" }) { app ->
+                    AppRowEntry(
                         app = app,
                         installed = state.installedEntry(app),
                         download = state.downloads[app.id]
@@ -1228,11 +1228,11 @@ fun UpdatePolicyScreen(
                     )
                 }
                 if (pending.sizeDirect() > 15) {
-                    itemDirect(key = "pending-expand", contentType = "pending-expand") {
+                    itemEntry(key = "pending-expand", contentType = "pending-expand") {
                         AppTextButtonEntry(
                             onClick = {
                                 showAllPending = !showAllPending
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                         ) {
                             AppPlainTextEntry(
@@ -1247,7 +1247,7 @@ fun UpdatePolicyScreen(
                     }
                 }
             }
-            itemDirect(key = "policy-tail", contentType = "policy-tail") {
+            itemEntry(key = "policy-tail", contentType = "policy-tail") {
                 SpacerH24Entry()
             }
         }
@@ -1430,8 +1430,8 @@ private fun VizSliceCard(
     V17Card {
         AppColumnEntry(
             modifier = SharedFillMaxWidth
-                .clickableDirect(role = SharedRoleButton) { onToggle() }
-                .semanticsDirect(mergeDescendants = true) {
+                .clickableEntry(role = SharedRoleButton) { onToggle() }
+                .semanticsEntry(mergeDescendants = true) {
                     contentDescription = slice.label + "，" +
                         slice.countLabel +
                         if (expanded) "，已展开" else "，点按展开"
@@ -1504,7 +1504,7 @@ private fun VizSliceCard(
                     apps.takeCachedDirect(12)
                 }
                 shownApps.forEachDirect { app ->
-                    CompactAppRowDirect(
+                    CompactAppRowEntry(
                         app,
                         trailing = formatSizeEntry(app.apkSize),
                         onApp = onApp,
@@ -1653,7 +1653,7 @@ fun CatalogVizScreen(
             "下载方式", "分类", "体积", "质量分", "活跃度",
         )
     }
-    val stats = rememberDirect(apps) { vizStatsCachedEntry(apps) }
+    val stats = rememberEntry(apps) { vizStatsCachedEntry(apps) }
     // Perf (v10.34.0): slices + max are cached by
     // stats identity + dimension (+ day, so the
     // age dimension still rolls at midnight);
@@ -1661,12 +1661,12 @@ fun CatalogVizScreen(
     // the license/category slices. Same slices,
     // same max. The expanded slice's apps keep
     // their own cache below.
-    val vizPair = rememberDirect(apps, dimension, stats) {
+    val vizPair = rememberEntry(apps, dimension, stats) {
         vizSlicesCached(apps, stats, dimension)
     }
     val slices = vizPair.firstDirect()
     val maxCount = vizPair.secondDirect()
-    val expandedApps = rememberDirect(
+    val expandedApps = rememberEntry(
         apps, dimension, expandedKey, slices,
     ) {
         val slice = slices.firstDirect { it.key == expandedKey }
@@ -1678,9 +1678,9 @@ fun CatalogVizScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBarDirect("目录分布", onBack)
+        SubTopBarEntry("目录分布", onBack)
         if (apps.isEmptyDirect()) {
-            EmptyStateDirect(
+            EmptyStateEntry(
                 icon = IconPieChart,
                 title = "目录还没加载出来",
                 subtitle = "等目录刷新完成，这里就能看许可证、" +
@@ -1691,7 +1691,7 @@ fun CatalogVizScreen(
             return@AppColumnFillMaxSize
         }
         AppPageList {
-            itemDirect(key = "viz-head", contentType = "viz-head") {
+            itemEntry(key = "viz-head", contentType = "viz-head") {
                 V17Card {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -1746,7 +1746,7 @@ fun CatalogVizScreen(
                                 )
                             }
                             sharePlainTextEntry(context, "分享目录分布", text)
-                            hapticsTickDirect()
+                            hapticsTickEntry()
                         },
                     ) {
                         AppIconEntry(IconShare)
@@ -1755,7 +1755,7 @@ fun CatalogVizScreen(
                     }
                 }
             }
-            itemDirect(key = "viz-dimensions", contentType = "viz-dimensions") {
+            itemEntry(key = "viz-dimensions", contentType = "viz-dimensions") {
                 AppFlowRowFillSpaced8 {
                     dimensions.forEachIndexedDirect { index, label ->
                         AppFilterChipEntry(
@@ -1763,7 +1763,7 @@ fun CatalogVizScreen(
                             onClick = {
                                 dimension = index
                                 expandedKey = null
-                                hapticsTickDirect()
+                                hapticsTickEntry()
                             },
                             label = { AppPlainTextEntry(label) }, border = appFilterChipBorderEntry(true, dimension == index),
                         )
@@ -1773,7 +1773,7 @@ fun CatalogVizScreen(
             // v6.28.0: the folded tail slice uses key
             // "other", which a real category/license named
             // "other" would collide with; index joins.
-            itemsIndexedDirect(
+            itemsIndexedEntry(
                 slices,
                 key = { index, slice ->
                     "viz-" + dimension + "-" + slice.key +
@@ -1796,12 +1796,12 @@ fun CatalogVizScreen(
                         } else {
                             slice.key
                         }
-                        hapticsTickDirect()
+                        hapticsTickEntry()
                     },
                     onApp = onApp,
                 )
             }
-            itemDirect(key = "viz-tail", contentType = "viz-tail") {
+            itemEntry(key = "viz-tail", contentType = "viz-tail") {
                 SpacerH24Entry()
             }
         }
@@ -2018,3 +2018,18 @@ private fun vizStatsCachedEntry(
     apps: List<CatalogApp>,
 ): CatalogDistributionStats =
     vizStatsCached(apps = apps)
+
+// v10.109.0 shared entries: UI direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+@Composable
+private fun CompactAppRowEntry(
+    app: CatalogApp,
+    trailing: String,
+    onApp: (CatalogApp) -> Unit,
+) =
+    CompactAppRowDirect(app = app, trailing = trailing, onApp = onApp)
