@@ -10106,7 +10106,7 @@ internal fun nanoTimeDirect(): Long = System.nanoTime()
 
 internal fun currentThreadDirect(): Thread = Thread.currentThread()
 
-internal fun elapsedRealtimeDirect(): Long =
+fun elapsedRealtimeDirect(): Long =
     android.os.SystemClock.elapsedRealtime()
 
 internal fun messageDigestDirect(
