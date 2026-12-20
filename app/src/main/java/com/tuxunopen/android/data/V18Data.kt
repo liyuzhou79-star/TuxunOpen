@@ -888,7 +888,7 @@ object MonthlyUsageReports {
         monthsAgo: Int,
         nowMillis: Long = System.currentTimeMillis(),
     ): String {
-        val cal = Calendar.getInstance()
+        val cal = sharedCalendar()
         cal.timeInMillis = nowMillis
         cal.set(Calendar.DAY_OF_MONTH, 1)
         cal.add(Calendar.MONTH, -monthsAgo.coerceAtLeastDirect(0))
@@ -913,7 +913,7 @@ object MonthlyUsageReports {
             ?: throw IllegalArgumentException(
                 "月份不对：" + monthKey.takeDirect(40),
             )
-        val cal = Calendar.getInstance()
+        val cal = sharedCalendar()
         cal.timeInMillis = start
         val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
         cal.add(Calendar.MONTH, 1)

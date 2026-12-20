@@ -306,7 +306,7 @@ object AutoUpdatePolicy {
         settings: StoreSettings,
         nowMillis: Long = System.currentTimeMillis(),
     ): Long? {
-        val cal = Calendar.getInstance()
+        val cal = sharedCalendar()
         cal.timeInMillis = nowMillis
         val minuteOfDay =
             cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
@@ -376,8 +376,14 @@ object AutoUpdatePolicy {
         context: Context,
         nowMillis: Long = System.currentTimeMillis(),
     ): AutoUpdateConditions {
-        val cal = Calendar.getInstance()
+        // Perf (v10.74.0): shared per-thread
+        // calendar; minuteOfDay is read up front
+        // so nothing is held across the battery /
+        // network calls below.
+        val cal = sharedCalendar()
         cal.timeInMillis = nowMillis
+        val minuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 +
+            cal.get(Calendar.MINUTE)
         val battery = try {
             context.registerReceiver(null, BATTERY_FILTER)
         } catch (_: Exception) {
@@ -411,8 +417,7 @@ object AutoUpdatePolicy {
         val (onlineNow, wifiNow) =
             NetworkCheck.snapshot(context)
         return AutoUpdateConditions(
-            minuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 +
-                cal.get(Calendar.MINUTE),
+            minuteOfDay = minuteOfDay,
             isCharging = plugged != 0 ||
                 status == BatteryManager.BATTERY_STATUS_CHARGING ||
                 status == BatteryManager.BATTERY_STATUS_FULL,

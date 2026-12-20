@@ -161,6 +161,22 @@ private fun labelCalendar(): Calendar {
     return cal
 }
 
+// Perf (v10.74.0): the remaining
+// Calendar.getInstance() sites (traffic and
+// release-month buckets, the auto-update
+// window, the month report, the download-plan
+// hour) each allocated a fresh
+// GregorianCalendar and re-read the default
+// zone. They share this per-thread calendar
+// instead: the zone is re-stamped on every
+// call (v8.8.0) and every caller stamps
+// timeInMillis before reading fields, so the
+// instants and labels are identical. Callers
+// must not hold it across a call that could
+// stamp it again on the same thread.
+internal fun sharedCalendar(): Calendar =
+    labelCalendar()
+
 // Perf (v6.37.0): String.format re-parses its pattern on
 // every call and these labels are built per entry/bar in
 // stats loops. Manual zero-padding produces the identical

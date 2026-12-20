@@ -1169,9 +1169,7 @@ object FavoriteTagsStore {
             }
             val cleaned = clean(tags)
             if (cleaned.isEmptyDirect()) continue
-            val arr = JSONArray()
-            cleaned.forEachDirect { arr.put(it) }
-            root.put(id, arr)
+            root.put(id, JSONArray(cleaned))
             written++
         }
         context.cachedPrefs(PREFS).edit()

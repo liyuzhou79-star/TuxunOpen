@@ -213,6 +213,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -2268,13 +2269,16 @@ internal fun rememberFalseState(key: Any?) =
 internal fun rememberSaveableFalseState() =
     rememberSaveable { mutableStateOf(false) }
 
+// Perf (v10.74.0): int state without boxing;
+// every call site delegates with `by`, initial
+// value and saveable behaviour are unchanged.
 @Composable
 internal fun rememberZeroIntState() =
-    remember { mutableStateOf(0) }
+    remember { mutableIntStateOf(0) }
 
 @Composable
 internal fun rememberSaveableZeroIntState() =
-    rememberSaveable { mutableStateOf(0) }
+    rememberSaveable { mutableIntStateOf(0) }
 
 @Composable
 internal fun rememberEmptyStringState() =

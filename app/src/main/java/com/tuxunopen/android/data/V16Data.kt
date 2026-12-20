@@ -1291,7 +1291,7 @@ fun downloadTrafficStats(
     // Oldest first so a bar chart reads left-to-right in time.
     // Perf (v6.83.0): one Calendar reset per offset instead
     // of a fresh getInstance() per bucket; same labels.
-    val cal = Calendar.getInstance()
+    val cal = sharedCalendar()
     for (offset in dayBuckets - 1 downTo 0) {
         cal.timeInMillis = nowMillis
         cal.add(Calendar.DAY_OF_YEAR, -offset)
@@ -1897,7 +1897,7 @@ private fun categoryTrend(
     // included via publishedAt when history is absent), oldest first.
     val buckets = LinkedHashMap<String, Int>()
     // Perf (v6.83.0): one Calendar reset per offset, as above.
-    val cal = Calendar.getInstance()
+    val cal = sharedCalendar()
     for (offset in months - 1 downTo 0) {
         cal.timeInMillis = nowMillis
         cal.add(Calendar.MONTH, -offset)

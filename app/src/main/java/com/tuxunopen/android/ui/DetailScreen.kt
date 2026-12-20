@@ -44,6 +44,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -1220,7 +1221,7 @@ private fun ScreenshotGallery(
     // Zoom (v8.2.0): pinch or double-tap to read small
     // text in a screenshot; pan while zoomed, pager locks
     // until back at 1x, zoom resets on page change.
-    var zoomScale by remember { mutableStateOf(1f) }
+    var zoomScale by remember { mutableFloatStateOf(1f) }
     var zoomOffset by remember { mutableStateOf(Offset.Zero) }
     val transformState = rememberTransformableState {
         zoomChange, panChange, _ ->

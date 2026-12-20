@@ -141,6 +141,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.74.0 · 3130" to "精简性能：日历每线程只建一份，数字状态不装箱，备份导出数组预留位置；统计与文字不变。",
     "v10.73.0 · 3130" to "离线目录第四次瘦身：默认值只存一份、作者名单、截图计数与历史数组，内容链接不变，断网打开更快、包更小。",
     "v10.72.0 · 3130" to "大包：全 App 四百五十余处图标只读一份共享，删无用引用；样子与文字不变。",
     "v10.71.0 · 3130" to "精简性能：七处排序比较器只记一份，星标数字走标签缓存，大段文字预留位置，删无人调用的旧函数；顺序与文字不变。",
@@ -7515,26 +7516,24 @@ private fun settingsBackupText(
         .put("imagePreloadCount", s.imagePreloadCount)
         .put("preloadScreenshots", s.preloadScreenshots)
         .put("notifyCatalogChanges", s.notifyCatalogChanges)
-    val favorites = JSONArray()
-    // Perf (v6.59.0): collect and sort in place
-    // instead of a sorted() copy. Same export.
-    for (id in ArrayList(state.favorites).applyDirect { sort() }) {
-        favorites.put(id)
-    }
+    // Perf (v10.74.0): JSONArray(Collection)
+    // presizes from the ready sorted list
+    // instead of put()-ing into a
+    // default-capacity array. Same order,
+    // same export text.
+    val favorites = JSONArray(
+        ArrayList(state.favorites).applyDirect { sort() },
+    )
     val tags = JSONObject()
     for ((id, list) in state.favoriteTags) {
-        val arr = JSONArray()
-        list.forEachDirect { arr.put(it) }
-        tags.put(id, arr)
+        tags.put(id, JSONArray(list))
     }
-    val ignored = JSONArray()
-    for (id in ArrayList(state.ignoredUpdates).applyDirect { sort() }) {
-        ignored.put(id)
-    }
-    val subscriptions = JSONArray()
-    for (id in ArrayList(state.subscriptions).applyDirect { sort() }) {
-        subscriptions.put(id)
-    }
+    val ignored = JSONArray(
+        ArrayList(state.ignoredUpdates).applyDirect { sort() },
+    )
+    val subscriptions = JSONArray(
+        ArrayList(state.subscriptions).applyDirect { sort() },
+    )
     return JSONObject()
         .put("app", "TuxunOpen")
         .put("type", "settings-backup")
@@ -7581,14 +7580,10 @@ private fun settingsBackupText(
         )
         .put(
             "batchSelection",
-            JSONArray().alsoDirect { arr ->
-                for (
-                    id in ArrayList(state.batchSelection)
-                        .applyDirect { sort() }
-                ) {
-                    arr.put(id)
-                }
-            },
+            JSONArray(
+                ArrayList(state.batchSelection)
+                    .applyDirect { sort() },
+            ),
         )
         .put(
             "batchOperation",

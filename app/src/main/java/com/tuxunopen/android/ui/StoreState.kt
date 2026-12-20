@@ -7,10 +7,12 @@ import android.provider.Settings
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.tuxunopen.android.data.AppLog
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.sharedCalendar
 import com.tuxunopen.android.data.CatalogSearchFilter
 import com.tuxunopen.android.data.CatalogSource
 import com.tuxunopen.android.data.FavoriteGroup
@@ -99,7 +101,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         java.util.concurrent.atomic.AtomicBoolean(false)
     var settings by mutableStateOf(SettingsStore.load(context))
         private set
-    var installedTick by mutableStateOf(0)
+    var installedTick by mutableIntStateOf(0)
         private set
 
     val downloads = mutableStateMapOf<String, DownloadState>()
@@ -149,7 +151,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Five-step font scale level (0 标准 … 4 巨无霸, v1.4.0),
      *  UI-local pref; migrates the old large-font switch. */
-    var fontScaleLevel by mutableStateOf(
+    var fontScaleLevel by mutableIntStateOf(
         FontScaleStore.load(context, settings.largeFont),
     )
         private set
@@ -2567,8 +2569,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val planReason = downloadPlan.blockReason(
             apkSizeBytes = app.apkSize,
             isWifi = NetworkCheck.isWifi(context),
-            hourOfDay = java.util.Calendar.getInstance()
-                .get(java.util.Calendar.HOUR_OF_DAY),
+            hourOfDay = sharedCalendar().applyDirect {
+                timeInMillis = System.currentTimeMillis()
+            }.get(java.util.Calendar.HOUR_OF_DAY),
         )
         if (planReason != null && !app.isExternal) {
             downloads[app.id] = DownloadState.Failed(planReason)
