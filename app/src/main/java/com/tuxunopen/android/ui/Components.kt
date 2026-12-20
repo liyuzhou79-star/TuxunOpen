@@ -2963,23 +2963,29 @@ internal fun AppColumnPaddingVertical6(
 }
 @Composable
 internal fun AppRowSpaced10(
+    modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(horizontalArrangement = PageSpacedBy10,
+    Row(modifier = modifier,
+        horizontalArrangement = PageSpacedBy10,
         content = content)
 }
 @Composable
 internal fun AppRowSpaced8(
+    modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(horizontalArrangement = SpacedBy8,
+    Row(modifier = modifier,
+        horizontalArrangement = SpacedBy8,
         content = content)
 }
 @Composable
 internal fun AppColumnSpaced10(
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = PageSpacedBy10,
+    Column(modifier = modifier,
+        verticalArrangement = PageSpacedBy10,
         content = content)
 }
 
@@ -2994,9 +3000,11 @@ internal fun AppColumnSpaced10(
 // before. Spacing, padding, motion and look same.
 @Composable
 internal fun AppFlowRowSpaced8(
+    modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
     FlowRow(
+        modifier = modifier,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
         content = content,
@@ -3037,10 +3045,12 @@ internal fun AppFlowRowFillH16V2Spaced8(
 }
 @Composable
 internal fun AppPageList(
+    state: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,
 ) {
     ScrollbarLazyColumn(
         modifier = SharedFillMaxSize,
+        state = state,
         contentPadding = PageContentPadding,
         verticalArrangement = PageSpacedBy10,
         content = content,
@@ -3048,10 +3058,12 @@ internal fun AppPageList(
 }
 @Composable
 internal fun AppPageList16(
+    state: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,
 ) {
     ScrollbarLazyColumn(
         modifier = SharedFillMaxSize,
+        state = state,
         contentPadding = PageContentPadding16,
         verticalArrangement = PageSpacedBy10,
         content = content,
@@ -3102,6 +3114,433 @@ internal fun AppLoading20() {
 @Composable
 internal fun AppLoading24() {
     LoadingIndicator(modifier = SharedSize24)
+}
+
+// Perf (v10.89.0): layout combos carrying a caller
+// modifier, page lists carrying a caller list state,
+// described icons and the remaining text styles
+// spelled the shared spec out at every call. Each
+// entry below supplies the exact same shared values
+// once and forwards modifier/state/text/description
+// untouched; content lambdas keep their scope
+// receiver. Spacing, alignment, style and look same.
+@Composable
+internal fun AppColumnSpaced8(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = SpacedBy8,
+        content = content,
+    )
+}
+@Composable
+internal fun AppColumnSpaced12(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = SpacedBy12,
+        content = content,
+    )
+}
+@Composable
+internal fun AppColumnSpaced6(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = SpacedBy6,
+        content = content,
+    )
+}
+@Composable
+internal fun AppColumnSpaced14(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = SpacedBy14,
+        content = content,
+    )
+}
+@Composable
+internal fun AppColumnCentered(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        content = content,
+    )
+}
+@Composable
+internal fun AppColumnCenterBoth(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        content = content,
+    )
+}
+@Composable
+internal fun AppRowTop(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.Top,
+        content = content,
+    )
+}
+@Composable
+internal fun AppRowEnd(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.End,
+        content = content,
+    )
+}
+@Composable
+internal fun AppRowSpaceBetween(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        content = content,
+    )
+}
+@Composable
+internal fun AppRowSpaced10Bottom(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = PageSpacedBy10,
+        verticalAlignment = Alignment.Bottom,
+        content = content,
+    )
+}
+@Composable
+internal fun AppRowSpaced8Bottom(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = SpacedBy8,
+        verticalAlignment = Alignment.Bottom,
+        content = content,
+    )
+}
+@Composable
+internal fun AppFlowRowSpaced8V4(
+    modifier: Modifier = Modifier,
+    content: @Composable FlowRowScope.() -> Unit,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = SpacedBy8,
+        verticalArrangement = SpacedBy4,
+        content = content,
+    )
+}
+@Composable
+internal fun AppFlowRowSpaced10V8(
+    modifier: Modifier = Modifier,
+    content: @Composable FlowRowScope.() -> Unit,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = PageSpacedBy10,
+        verticalArrangement = SpacedBy8,
+        content = content,
+    )
+}
+@Composable
+internal fun AppFlowRowSpaced6(
+    modifier: Modifier = Modifier,
+    content: @Composable FlowRowScope.() -> Unit,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = SpacedBy6,
+        verticalArrangement = SpacedBy6,
+        content = content,
+    )
+}
+@Composable
+internal fun AppFlowRowSpaced6V4(
+    modifier: Modifier = Modifier,
+    content: @Composable FlowRowScope.() -> Unit,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = SpacedBy6,
+        verticalArrangement = SpacedBy4,
+        content = content,
+    )
+}
+@Composable
+internal fun AppDescribedIcon(
+    imageVector: ImageVector,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+) {
+    Icon(
+        imageVector = imageVector,
+        contentDescription = contentDescription,
+        modifier = modifier,
+        tint = if (tint == Color.Unspecified) {
+            androidx.compose.material3.LocalContentColor.current
+        } else {
+            tint
+        },
+    )
+}
+@Composable
+internal fun AppTitleSmallSemiBoldText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(4, FontWeight.SemiBold),
+    )
+}
+@Composable
+internal fun AppTitleSmallSemiBoldText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(4, FontWeight.SemiBold),
+    )
+}
+@Composable
+internal fun AppTitleSmallBoldText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(4, FontWeight.Bold),
+    )
+}
+@Composable
+internal fun AppTitleSmallBoldText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(4, FontWeight.Bold),
+    )
+}
+@Composable
+internal fun AppHeadlineSmallBoldText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(3, FontWeight.Bold),
+    )
+}
+@Composable
+internal fun AppHeadlineSmallBoldText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(3, FontWeight.Bold),
+    )
+}
+@Composable
+internal fun AppHeadlineMediumBoldText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(5, FontWeight.Bold),
+    )
+}
+@Composable
+internal fun AppHeadlineMediumBoldText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(5, FontWeight.Bold),
+    )
+}
+@Composable
+internal fun AppTitleSmallText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = appTitleSmallStyle(),
+    )
+}
+@Composable
+internal fun AppTitleSmallText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = appTitleSmallStyle(),
+    )
+}
+@Composable
+internal fun AppBoldText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        fontWeight = FontWeight.Bold,
+    )
+}
+@Composable
+internal fun AppBoldText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        fontWeight = FontWeight.Bold,
+    )
 }
 
 // Perf (v10.52.0): constant Modifier chains
@@ -4030,11 +4469,7 @@ fun SourceBadge(app: CatalogApp) {
     if (originLabel == null && !stale) return
     // FlowRow, not a horizontal scroll: long labels wrap to the
     // next line instead of hiding off the right edge (v1.8.0).
-    FlowRow(
-        modifier = SharedPaddingTop8Bottom6,
-        horizontalArrangement = SpacedBy6,
-        verticalArrangement = SpacedBy6,
-    ) {
+    AppFlowRowSpaced6(modifier = SharedPaddingTop8Bottom6) {
         if (originLabel != null) InfoChip(originLabel)
         if (stale) InfoChip("久未更新")
     }
@@ -4781,12 +5216,7 @@ fun AppRow(
                 )
                 if (pinned || stale || favorite) {
                     SpacerH4()
-                    FlowRow(
-                        horizontalArrangement =
-                            SpacedBy6,
-                        verticalArrangement =
-                            SpacedBy4,
-                    ) {
+                    AppFlowRowSpaced6V4 {
                         if (pinned) {
                             Badge(
                                 containerColor = appPrimaryContainerColor(),
@@ -4806,7 +5236,7 @@ fun AppRow(
                             ) { Text("久未更新") }
                         }
                         if (favorite) {
-                            Icon(
+                            AppDescribedIcon(
                                 IconFavorite,
                                 contentDescription = "已收藏",
                                 tint = appErrorColor(),
@@ -4850,7 +5280,7 @@ fun AppRow(
             }
             if (onToggleCompare != null) {
                 AppIconButton( onClick = onToggleCompare) {
-                    Icon(
+                    AppDescribedIcon(
                         IconCompareArrows,
                         contentDescription = if (compareSelected) {
                             "把 ${app.name} 移出对比"
@@ -4900,11 +5330,7 @@ fun EmptyState(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
-    Column(
-        modifier = SharedFillMaxWidthPaddingH32V48,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
+    AppColumnCenterBoth(modifier = SharedFillMaxWidthPaddingH32V48) {
         Box(
             modifier = sharedThenClip(SharedSize84, appExtraLargeShape())
                 .then(sharedBackgroundModifier(appSurfaceContainerHighColor())),

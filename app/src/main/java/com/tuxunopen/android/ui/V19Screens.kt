@@ -574,7 +574,7 @@ fun SubscriptionManageScreen(
                                     maxLines = 3,
                                 )
                             }
-                            Icon(
+                            AppDescribedIcon(
                                 IconNewReleases,
                                 contentDescription = "订阅命中",
                                 tint = appPrimaryColor(),
@@ -941,7 +941,7 @@ private fun SubscriptionRow(
                         color = appOnSurfaceVariantColor(),
                     )
                 }
-                Icon(
+                AppDescribedIcon(
                     if (expanded) {
                         IconExpandLess
                     } else {
@@ -961,10 +961,7 @@ private fun SubscriptionRow(
                         modifier = SharedFillMaxWidthPaddingVertical6,
                     ) {
                         Column(modifier = sharedWeight(1f)) {
-                            Text(
-                                "更新也提醒",
-                                style = sharedTextStyle(4, FontWeight.SemiBold),
-                            )
+                            AppTitleSmallSemiBoldText("更新也提醒")
                             AppBodyText(
                                 "这个订阅下的 App 出新版时也提醒，" +
                                     "不只是新收录",
@@ -1300,7 +1297,7 @@ fun PerformanceScreen(
                             note = "已重新读取内存、缓存和耗时记录。"
                             Haptics.tick()
                         }) {
-                            Icon(
+                            AppDescribedIcon(
                                 IconRefresh,
                                 contentDescription = "重新读取",
                                 tint = appOnPrimaryContainerColor(),
@@ -1605,10 +1602,7 @@ fun PerformanceScreen(
                             }
                         }
                         SpacerH10()
-                        Text(
-                            "每次预加载张数",
-                            style = sharedTextStyle(4, FontWeight.SemiBold),
-                        )
+                        AppTitleSmallSemiBoldText("每次预加载张数")
                         SpacerH6()
                         AppFlowRowSpaced8 {
                             for (count in imagePreloadCountPresets) {
@@ -2295,12 +2289,9 @@ fun ShareCardDialog(
             shape = appExtraLargeShape(),
             containerColor = appSurfaceColor(),
         ) {
-            Column(
-                modifier = SharedFillMaxWidth
+            AppColumnSpaced12(modifier = SharedFillMaxWidth
                     .verticalScrollWithScrollbar()
-                    .then(SharedPadding20),
-                verticalArrangement = SpacedBy12,
-            ) {
+                    .then(SharedPadding20)) {
                 AppHeadlineBoldText(
                     "分享卡片",
                 )
@@ -2311,12 +2302,8 @@ fun ShareCardDialog(
                 )
                 val bmp = bitmap
                 if (busy) {
-                    Column(
-                        modifier = SharedFillMaxWidth
-                            .aspectRatio(0.8f),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
+                    AppColumnCenterBoth(modifier = SharedFillMaxWidth
+                            .aspectRatio(0.8f)) {
                         LoadingIndicator(
                             modifier = SharedSize48,
                         )
@@ -2346,10 +2333,7 @@ fun ShareCardDialog(
                         modifier = SharedFillMaxWidth,
                     ) {
                         Column(modifier = sharedWeight(1f)) {
-                            Text(
-                                "带上我的评分和笔记",
-                                style = sharedTextStyle(4, FontWeight.SemiBold),
-                            )
+                            AppTitleSmallSemiBoldText("带上我的评分和笔记")
                             AppBodyText(
                                 "默认不带。打开后卡片和配文里会" +
                                     "出现你的评分与笔记，发之前" +

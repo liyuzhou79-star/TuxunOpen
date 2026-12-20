@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -305,12 +304,9 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
 
     AppColumnFillMaxSize {
         SubTopBar("存储占用管理", onBack)
-        Column(
-            modifier = SharedFillMaxSize
+        AppColumnSpaced10(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12),
-            verticalArrangement = PageSpacedBy10,
-        ) {
+                .then(SharedPaddingH16V12)) {
             AppCard(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShape(),
@@ -382,10 +378,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            Text(
-                                formatSize(row.bytes),
-                                style = sharedTextStyle(4, FontWeight.SemiBold),
-                            )
+                            AppTitleSmallSemiBoldText(formatSize(row.bytes))
                         }
                         SpacerH6()
                         AppLinearProgress(
@@ -401,11 +394,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             modifier = SharedFillMaxWidthHeight6,
                         )
                         if (row.cleanLabel != null) {
-                            Row(
-                                modifier = SharedFillMaxWidth,
-                                horizontalArrangement =
-                                    Arrangement.End,
-                            ) {
+                            AppRowEnd(modifier = SharedFillMaxWidth) {
                                 AppTextButton(
                                     onClick = {
                                         when (row.key) {

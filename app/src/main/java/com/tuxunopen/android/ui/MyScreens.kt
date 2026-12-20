@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,7 +42,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
@@ -137,6 +135,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.89.0 · 3240" to "精简性能：带修饰的列/行/标签排、带状态的整页列表、带说明图标与剩余文字样式收进共享入口，一百四十多处少重复规格；目录与样子不变。",
     "v10.88.0 · 3240" to "精简性能：七百多处取时间、记住状态、副作用、条目动画与数据读取收进共享入口；目录与样子不变。",
     "v10.87.0 · 3240" to "爬虫第二波扩张：星标门槛更低、每轮查询更多、搜索翻得更深，离线目录同步到最新；输入框共用颜色形状收进共享入口，样子不变。",
     "v10.86.0 · 3140" to "精简性能：标签流式排版、整页列表、淡入展开与加载圈的共用参数收进共享入口，一百多处少重复规格；目录与样子不变。",
@@ -1122,13 +1121,10 @@ private fun MyRoot(
     onApp: (CatalogApp) -> Unit = {},
 ) {
     AppColumnFillMaxSize {
-        AppTopAppBar( title = { Text("我的", fontWeight = FontWeight.Bold) }, windowInsets = appTopAppBarWindowInsets())
-        Column(
-            modifier = SharedFillMaxSize
+        AppTopAppBar( title = { AppBoldText("我的") }, windowInsets = appTopAppBarWindowInsets())
+        AppColumnSpaced10(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12),
-            verticalArrangement = PageSpacedBy10,
-        ) {
+                .then(SharedPaddingH16V12)) {
             CatalogFreshness(state)
             // 大换新第一波 (v6.88.0): overview hero with
             // real counts, official M3E tokens only.
@@ -1137,14 +1133,8 @@ private fun MyRoot(
                 shape = appExtraLargeShape(),
                 colors = appCardColors(appPrimaryContainerColor(), appOnPrimaryContainerColor()), elevation = appCardElevation(),
             ) {
-                Column(
-                    modifier = SharedPadding20,
-                    verticalArrangement = SpacedBy12,
-                ) {
-                    Text(
-                        "我的开源商店",
-                        style = sharedTextStyle(3, FontWeight.Bold),
-                    )
+                AppColumnSpaced12(modifier = SharedPadding20) {
+                    AppHeadlineSmallBoldText("我的开源商店")
                     // Simpler (v7.8.0): counts live on
                     // their own rows below (收藏/通知/
                     // 记录) and in the freshness card;
@@ -1662,10 +1652,10 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
 @Composable
 fun SubTopBar(title: String, onBack: () -> Unit) {
     AppTopAppBar(
-        title = { Text(title, fontWeight = FontWeight.Bold) },
+        title = { AppBoldText(title) },
         navigationIcon = {
             AppIconButton( onClick = onBack) {
-                Icon(IconMirroredArrowBack, contentDescription = "返回")
+                AppDescribedIcon(IconMirroredArrowBack, contentDescription = "返回")
             }
         },
         windowInsets = appTopAppBarWindowInsets(),
@@ -2255,12 +2245,7 @@ private fun DownloadQueueScreen(
                     "都会统一列在这里。",
             )
         } else {
-            ScrollbarLazyColumn(
-                modifier = SharedFillMaxSize,
-                state = queueListState,
-                contentPadding = PageContentPadding16,
-                verticalArrangement = PageSpacedBy10,
-            ) {
+            AppPageList16(state = queueListState) {
                 item(key = "queue-summary", contentType = "queue-summary") {
                     GroupCard {
                         AppColumnPadding18 {
@@ -2604,10 +2589,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     AppColumnFillMaxSize {
         SubTopBar("下载记录", onBack)
         val recordsContext = appContext()
-        Row(
-            modifier = SharedFillMaxWidthPaddingH16V2,
-            horizontalArrangement = Arrangement.End,
-        ) {
+        AppRowEnd(modifier = SharedFillMaxWidthPaddingH16V2) {
             androidx.compose.material3.TextButton(onClick = {
                 com.tuxunopen.android.data.DownloadRecords
                     .clear(recordsContext)
@@ -2660,7 +2642,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                         Haptics.tick()
                                     }
                                 }) {
-                                    Icon(
+                                    AppDescribedIcon(
                                         IconDelete,
                                         contentDescription = "删除 " + record.appName + " 的下载记录",
                                         tint = appOnSurfaceVariantColor(),
@@ -3028,11 +3010,8 @@ private fun InstalledScreen(
                                     horizontalAlignment =
                                         Alignment.End,
                                 ) {
-                                    Text(
-                                        com.tuxunopen.android.data
-                                            .formatSize(bytes),
-                                        style = sharedTextStyle(4, FontWeight.Bold),
-                                    )
+                                    AppTitleSmallBoldText(com.tuxunopen.android.data
+                                            .formatSize(bytes))
                                     AppSmallText(
                                         "占 " +
                                             (share * 100).toInt() + "%",
@@ -3047,10 +3026,7 @@ private fun InstalledScreen(
                             )
                             if (!selecting) {
                             SpacerH12()
-                            Column(
-                                verticalArrangement =
-                                    SpacedBy8,
-                            ) {
+                            AppColumnSpaced8 {
                                 InstallButton(
                                     app = app,
                                     installed = info,
@@ -3287,12 +3263,9 @@ private fun SettingsScreen(
     val s = state.settings
     AppColumnFillMaxSize {
         SubTopBar("设置", onBack)
-        Column(
-            modifier = SharedFillMaxSize
+        AppColumnSpaced10(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12),
-            verticalArrangement = PageSpacedBy10,
-        ) {
+                .then(SharedPaddingH16V12)) {
             SectionTitle("下载与目录")
             GroupCard {
                 SwitchRow(
@@ -3867,12 +3840,9 @@ private fun AboutScreen(
     var crashTick by rememberZeroIntState()
     AppColumnFillMaxSize {
         SubTopBar("关于", onBack)
-        Column(
-            modifier = SharedFillMaxSize
+        AppColumnSpaced10(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12),
-            verticalArrangement = PageSpacedBy10,
-        ) {
+                .then(SharedPaddingH16V12)) {
             // Clean tonal surface (v3.4.0): no purple
             // gradient, normal text colors.
             AppCard(
@@ -3893,11 +3863,7 @@ private fun AboutScreen(
                     )
                     SpacerW16()
                     Column {
-                        Text(
-                            "TuxunOpen",
-                            style = sharedTextStyle(3, FontWeight.Bold),
-                            color = appOnSurfaceColor(),
-                        )
+                        AppHeadlineSmallBoldText("TuxunOpen", color = appOnSurfaceColor())
                         AppBodyText(
                             "图寻开源商店 · 版本 ${BuildConfig.VERSION_NAME}",
                             color = appOnSurfaceVariantColor(),
@@ -4066,11 +4032,7 @@ private fun AboutScreen(
                             modifier = Modifier
                                 .then(SharedPaddingVertical6),
                         ) {
-                            Text(
-                                version,
-                                style = sharedTextStyle(4, FontWeight.Bold),
-                                color = appPrimaryColor(),
-                            )
+                            AppTitleSmallBoldText(version, color = appPrimaryColor())
                             AppBodyText(
                                 notes,
                                 color = appOnSurfaceVariantColor(),
@@ -5578,18 +5540,12 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
     val sizedStats = statsCounts.sizedStats
     AppColumnFillMaxSize {
         SubTopBar("商店统计", onBack)
-        Column(
-            modifier = SharedFillMaxSize
+        AppColumnSpaced10(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12),
-            verticalArrangement = PageSpacedBy10,
-        ) {
+                .then(SharedPaddingH16V12)) {
             GroupCard {
                 AppColumnPadding18 {
-                    Text(
-                        "共收录 ${apps.size} 个 App",
-                        style = sharedTextStyle(3, FontWeight.Bold),
-                    )
+                    AppHeadlineSmallBoldText("共收录 ${apps.size} 个 App")
                     SpacerH6()
                     AppBodyText(
                         "人工精选 $curatedCount 个 · " +
@@ -5745,10 +5701,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         if (topApps.isNotEmptyDirect()) {
                             SpacerH10()
-                            Text(
-                                "下得最多的",
-                                style = sharedTextStyle(4, FontWeight.Bold),
-                            )
+                            AppTitleSmallBoldText("下得最多的")
                             for ((name, count) in topApps) {
                                 StatRow(name, count, records.size)
                             }
@@ -5770,10 +5723,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         if (failNotes.isNotEmptyDirect()) {
                             SpacerH10()
-                            Text(
-                                "失败原因（出现最多的）",
-                                style = sharedTextStyle(4, FontWeight.Bold),
-                            )
+                            AppTitleSmallBoldText("失败原因（出现最多的）")
                             for ((note, count) in failNotes) {
                                 AppBodyText(
                                     "· $note（$count 次）",
@@ -5782,10 +5732,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             }
                         }
                         SpacerH12()
-                        Text(
-                            "最近 14 天每天下了几次",
-                            style = sharedTextStyle(4, FontWeight.Bold),
-                        )
+                        AppTitleSmallBoldText("最近 14 天每天下了几次")
                         SpacerH8()
                         // Slim (v6.3.0): fourteen count
                         // passes over the records became one
@@ -5829,13 +5776,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             perDay.maxOfDirect { it.second }
                                 .coerceAtLeastDirect(1)
                         }
-                        Row(
-                            modifier = SharedFillMaxWidth
-                                .horizontalScrollWithScrollbar(),
-                            horizontalArrangement =
-                                SpacedBy8,
-                            verticalAlignment = Alignment.Bottom,
-                        ) {
+                        AppRowSpaced8Bottom(modifier = SharedFillMaxWidth
+                                .horizontalScrollWithScrollbar()) {
                             for ((dayStart, count) in perDay) {
                                 val frac =
                                     count.toFloat() / maxPerDay
@@ -5846,10 +5788,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                         "dl-day-$dayStart"
                                     },
                                 )
-                                Column(
-                                    horizontalAlignment =
-                                        Alignment.CenterHorizontally,
-                                ) {
+                                AppColumnCentered {
                                     Text(
                                         count.toString(),
                                         style = sharedTextStyle(6, FontWeight.SemiBold),
@@ -6012,13 +5951,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             points.maxOfDirect { it.total }
                                 .coerceAtLeastDirect(1)
                         }
-                        Row(
-                            modifier = SharedFillMaxWidth
-                                .horizontalScrollWithScrollbar(),
-                            horizontalArrangement =
-                                PageSpacedBy10,
-                            verticalAlignment = Alignment.Bottom,
-                        ) {
+                        AppRowSpaced10Bottom(modifier = SharedFillMaxWidth
+                                .horizontalScrollWithScrollbar()) {
                             for (point in points) {
                                 val frac = point.total.toFloat() /
                                     maxTotal
@@ -6031,10 +5965,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                         "trend-" + point.timeMillis
                                     },
                                 )
-                                Column(
-                                    horizontalAlignment =
-                                        Alignment.CenterHorizontally,
-                                ) {
+                                AppColumnCentered {
                                     Text(
                                         point.total.toString(),
                                         style = sharedTextStyle(6, FontWeight.SemiBold),
@@ -6548,12 +6479,9 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     }
     AppColumnFillMaxSize {
         SubTopBar("许可证说明", onBack)
-        Column(
-            modifier = SharedFillMaxSize
+        AppColumnSpaced10(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12),
-            verticalArrangement = PageSpacedBy10,
-        ) {
+                .then(SharedPaddingH16V12)) {
             AppBodyText(
                 "TuxunOpen 只在店内提供 OSI 认可的开源许可证 App；" +
                     "许可证不允许的只给官方外链。下面每种都用大白话讲清：" +
@@ -6714,18 +6642,12 @@ private fun CatalogHealthScreen(
     }
     AppColumnFillMaxSize {
         SubTopBar("目录健康度", onBack)
-        Column(
-            modifier = SharedFillMaxSize
+        AppColumnSpaced10(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12),
-            verticalArrangement = PageSpacedBy10,
-        ) {
+                .then(SharedPaddingH16V12)) {
             GroupCard {
                 AppColumnPadding18 {
-                    Text(
-                        "目录完整度 $score 分",
-                        style = sharedTextStyle(3, FontWeight.Bold),
-                    )
+                    AppHeadlineSmallBoldText("目录完整度 $score 分")
                     SpacerH4()
                     AppBodyText(
                         "共 $total 个 App。分数是图标、截图、权限" +
@@ -6817,10 +6739,7 @@ private fun HealthGapSection(
                     AppIcon(app, size = 40)
                     SpacerW12()
                     Column(modifier = sharedWeight(1f)) {
-                        Text(
-                            app.name,
-                            style = sharedTextStyle(4, FontWeight.SemiBold),
-                        )
+                        AppTitleSmallSemiBoldText(app.name)
                         AppSmallText(
                             "${app.author} · ${app.category}",
                             color = appOnSurfaceVariantColor(),

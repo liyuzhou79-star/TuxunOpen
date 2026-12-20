@@ -10,7 +10,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -271,12 +270,9 @@ fun GitHubScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("GitHub 账号", onBack)
-        Column(
-            modifier = SharedFillMaxSize
+        AppColumnSpaced12(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12),
-            verticalArrangement = SpacedBy12,
-        ) {
+                .then(SharedPaddingH16V12)) {
             val currentDevice = device
             when {
                 currentDevice != null -> {
@@ -285,11 +281,7 @@ fun GitHubScreen(
                         shape = appExtraLargeShape(),
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
-                        Column(
-                            modifier = SharedPadding22,
-                            horizontalAlignment =
-                                Alignment.CenterHorizontally,
-                        ) {
+                        AppColumnCentered(modifier = SharedPadding22) {
                             AppTitleSemiBoldText(
                                 "在 GitHub 页面输入这个验证码",
                             )
@@ -416,7 +408,7 @@ fun GitHubScreen(
                                                 maxLines = 2,
                                             )
                                         }
-                                        Icon(
+                                        AppDescribedIcon(
                                             IconStar,
                                             contentDescription = "已星标",
                                             tint = appPrimaryColor(),

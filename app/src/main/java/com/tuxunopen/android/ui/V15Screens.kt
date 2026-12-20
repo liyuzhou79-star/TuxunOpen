@@ -11,12 +11,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -672,7 +670,7 @@ fun BatchManageScreen(
                             ) { Text("有新版") }
                         }
                         AppIconButton( onClick = { onApp(app) }) {
-                            Icon(
+                            AppDescribedIcon(
                                 IconInfo,
                                 contentDescription =
                                     "查看 " + app.name + " 详情",
@@ -887,11 +885,7 @@ fun BatchManageScreen(
             onDismissRequest = { showExport = false },
             title = { Text("导出已装清单") },
             text = {
-                Column(
-                    modifier = Modifier.verticalScrollWithScrollbar(),
-                    verticalArrangement =
-                        SpacedBy8,
-                ) {
+                AppColumnSpaced8(modifier = Modifier.verticalScrollWithScrollbar()) {
                     AppBodyText(
                         (if (selected.isNotEmptyDirect()) {
                             "导出勾选的 ${entries.size} 个。"
@@ -1187,10 +1181,7 @@ fun NotificationCenterScreen(
                     shape = appLargeShape(),
                     containerColor = if (entry.read) { appSurfaceContainerLowColor() } else { appPrimaryContainerColor() },
                 ) {
-                    Row(
-                        modifier = SharedPaddingH16V14,
-                        verticalAlignment = Alignment.Top,
-                    ) {
+                    AppRowTop(modifier = SharedPaddingH16V14) {
                         AppIcon(
                             when (entry.kind) {
                                 InboxKind.UPDATE ->
@@ -1250,7 +1241,7 @@ fun NotificationCenterScreen(
                                 feedback = "已删掉这条通知。"
                             },
                         ) {
-                            Icon(
+                            AppDescribedIcon(
                                 IconClose,
                                 contentDescription =
                                     "删掉通知：" + entry.title,
@@ -1386,10 +1377,7 @@ fun PreloadSettingsCard(state: StoreState) {
             modifier = SharedPaddingTop4,
         )
         SpacerH10()
-        Text(
-            "每轮最多预加载几张",
-            style = sharedTextStyle(4, FontWeight.SemiBold),
-        )
+        AppTitleSmallSemiBoldText("每轮最多预加载几张")
         SpacerH6()
         AppFlowRowFillSpaced8 {
             for (count in imagePreloadCountPresets) {

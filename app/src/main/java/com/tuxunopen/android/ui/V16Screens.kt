@@ -8,7 +8,6 @@ package com.tuxunopen.android.ui
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
@@ -236,11 +234,7 @@ fun AppHealthScreen(
                                 modifier = SharedSize30,
                             )
                             SpacerW10()
-                            Text(
-                                "平均健康分 ${report.averageScore} / 100",
-                                style = sharedTextStyle(3, FontWeight.Bold),
-                                color = appOnPrimaryContainerColor(),
-                            )
+                            AppHeadlineSmallBoldText("平均健康分 ${report.averageScore} / 100", color = appOnPrimaryContainerColor())
                         }
                         SpacerH8()
                         AppBodyText(
@@ -447,11 +441,8 @@ private fun HealthEntryCard(
                         )
                         SpacerW6()
                         Column(modifier = sharedWeight(1f)) {
-                            Text(
-                                issue.title + "（" +
-                                    issue.severity.label + "）",
-                                style = sharedTextStyle(4, FontWeight.SemiBold),
-                            )
+                            AppTitleSmallSemiBoldText(issue.title + "（" +
+                                    issue.severity.label + "）")
                             AppBodyText(
                                 issue.detail,
                                 color = appOnSurfaceVariantColor(),
@@ -601,7 +592,7 @@ private fun RecommendCard(
                     )
                 }
                 if (rec.app.id in state.favorites) {
-                    Icon(
+                    AppDescribedIcon(
                         IconFavorite,
                         contentDescription = "已收藏",
                         tint = appErrorColor(),
@@ -920,10 +911,7 @@ fun TrafficStatsScreen(
                     shape = appExtraLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
-                    Column(
-                        modifier = SharedPadding18,
-                        verticalArrangement = PageSpacedBy10,
-                    ) {
+                    AppColumnSpaced10(modifier = SharedPadding18) {
                         AppTitleBoldText(
                             "按网络类型（估算）",
                         )
@@ -971,10 +959,7 @@ fun TrafficStatsScreen(
                     shape = appExtraLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
-                    Column(
-                        modifier = SharedPadding18,
-                        verticalArrangement = SpacedBy8,
-                    ) {
+                    AppColumnSpaced8(modifier = SharedPadding18) {
                         AppTitleBoldText(
                             "近 14 天",
                         )
@@ -1086,11 +1071,7 @@ fun TrafficStatsScreen(
                             color = appOnSurfaceVariantColor(),
                         )
                         SpacerH12()
-                        FlowRow(
-                            modifier = SharedFillMaxWidth,
-                            horizontalArrangement = PageSpacedBy10,
-                            verticalArrangement = SpacedBy8,
-                        ) {
+                        AppFlowRowSpaced10V8(modifier = SharedFillMaxWidth) {
                             AppButton(
                                 onClick = {
                                     shareText(
@@ -1278,11 +1259,7 @@ fun CategoryDepthScreen(
             )
             return@AppColumnFillMaxSize
         }
-        FlowRow(
-            modifier = SharedFillMaxWidthPaddingH16V8,
-            horizontalArrangement = SpacedBy8,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowSpaced8(modifier = SharedFillMaxWidthPaddingH16V8) {
             for (cat in present) {
                 AppFilterChip(
                     selected = selected == cat,
@@ -1409,10 +1386,7 @@ fun CategoryDepthScreen(
                         shape = appExtraLargeShape(),
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
-                        Column(
-                            modifier = SharedPadding18,
-                            verticalArrangement = SpacedBy8,
-                        ) {
+                        AppColumnSpaced8(modifier = SharedPadding18) {
                             AppCenterRow() {
                                 AppIcon(
                                     IconBarChart,
@@ -1456,9 +1430,7 @@ fun CategoryDepthScreen(
                     }
                 }
                 item(key = "depth-boards-$cat", contentType = "depth-boards-$cat") {
-                    Column(
-                        verticalArrangement = SpacedBy6,
-                    ) {
+                    AppColumnSpaced6 {
                         RankingRows(
                             state, "活跃榜", board.activityBoard, onApp,
                         )

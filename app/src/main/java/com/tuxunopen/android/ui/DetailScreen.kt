@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -162,17 +161,12 @@ fun DetailScreen(
             // 大换新 (v6.98.0): long names ellipsize in
             // the top bar instead of squeezing controls.
             title = {
-                Text(
-                    app.name,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style
-                        .TextOverflow.Ellipsis,
-                )
+                AppBoldText(app.name, maxLines = 1, overflow = androidx.compose.ui.text.style
+                        .TextOverflow.Ellipsis)
             },
             navigationIcon = {
                 AppIconButton( onClick = onBack) {
-                    Icon(IconMirroredArrowBack, contentDescription = "返回")
+                    AppDescribedIcon(IconMirroredArrowBack, contentDescription = "返回")
                 }
             },
             windowInsets = appTopAppBarWindowInsets(),
@@ -184,14 +178,10 @@ fun DetailScreen(
             val wide = maxWidth >= 720.dp
             Row(modifier = SharedFillMaxSize) {
                 if (wide) {
-                    Column(
-                        modifier = sharedWeight(0.38f)
+                    AppColumnSpaced14(modifier = sharedWeight(0.38f)
                             .then(SharedFillMaxHeight)
                             .verticalScrollWithScrollbar()
-                            .then(SharedPaddingStart16End4Top12Bottom12),
-                        verticalArrangement =
-                            SpacedBy14,
-                    ) {
+                            .then(SharedPaddingStart16End4Top12Bottom12)) {
                         AppCard(
                             modifier = SharedFillMaxWidth,
                             shape = appExtraLargeShape(),
@@ -200,11 +190,7 @@ fun DetailScreen(
                             AppColumnPadding22 {
                                 AppIcon(app, size = 96)
                                 SpacerH14()
-                                Text(
-                                    app.name,
-                                    style = sharedTextStyle(5, FontWeight.Bold),
-                                    color = appOnSurfaceColor(),
-                                )
+                                AppHeadlineMediumBoldText(app.name, color = appOnSurfaceColor())
                                 AppLargeText(
                                     "作者：${app.author}",
                                     color = appOnSurfaceColor(),
@@ -253,7 +239,7 @@ fun DetailScreen(
                                             state.toggleFavorite(app)
                                         },
                                     ) {
-                                        Icon(
+                                        AppDescribedIcon(
                                             if (app.id in
                                                 state.favorites
                                             ) {
@@ -285,14 +271,11 @@ fun DetailScreen(
                         }
                     }
                 }
-        Column(
-            modifier = Modifier
+        AppColumnSpaced14(modifier = Modifier
                 .weight(if (wide) 0.62f else 1f)
                 .then(SharedFillMaxHeight)
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12),
-            verticalArrangement = SpacedBy14,
-        ) {
+                .then(SharedPaddingH16V12)) {
             if (!wide) {
             // Hero: who this app is, at a glance.
             AppCard(
@@ -305,11 +288,7 @@ fun DetailScreen(
                         AppIcon(app, size = 96)
                         SpacerW18()
                         Column(modifier = sharedWeight(1f)) {
-                            Text(
-                                app.name,
-                                style = sharedTextStyle(5, FontWeight.Bold),
-                                color = appOnSurfaceColor(),
-                            )
+                            AppHeadlineMediumBoldText(app.name, color = appOnSurfaceColor())
                             SpacerH2()
                             AppLargeText(
                                 "作者：${app.author}",
@@ -359,7 +338,7 @@ fun DetailScreen(
                                 ),
                             )
                         }) {
-                            Icon(
+                            AppDescribedIcon(
                                 IconShare,
                                 contentDescription = "分享 ${app.name}",
                                 tint = appPrimaryColor(),
@@ -371,7 +350,7 @@ fun DetailScreen(
                                 label = "favorite",
                             transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
                             ) { fav ->
-                                Icon(
+                                AppDescribedIcon(
                                     if (fav) {
                                         IconFavorite
                                     } else {
@@ -1239,18 +1218,15 @@ private fun ScreenshotGallery(
                     modifier = sharedWeight(1f),
                 )
                 AppIconButton( onClick = onDismiss) {
-                    Icon(
+                    AppDescribedIcon(
                         IconClose,
                         contentDescription = "关闭截图",
                     )
                 }
             }
-            Column(
-                modifier = Modifier.align(Alignment.BottomCenter)
+            AppColumnCentered(modifier = Modifier.align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .then(SharedPaddingBottom22),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+                    .then(SharedPaddingBottom22)) {
                 if (screenshots.size > 1) {
                     AppCenterRow(
                         horizontalArrangement =
@@ -1306,7 +1282,7 @@ private fun ScreenshotGallery(
                             },
                             enabled = pagerState.currentPage > 0,
                         ) {
-                            Icon(
+                            AppDescribedIcon(
                                 IconMirroredKeyboardArrowLeft,
                                 contentDescription = "上一张截图",
                             )
@@ -1329,7 +1305,7 @@ private fun ScreenshotGallery(
                             enabled = pagerState.currentPage <
                                 screenshots.size - 1,
                         ) {
-                            Icon(
+                            AppDescribedIcon(
                                 IconMirroredKeyboardArrowRight,
                                 contentDescription = "下一张截图",
                             )
@@ -1363,15 +1339,9 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 " 等 ${group.items.size} 项"
         }
     }
-    Row(
-        modifier = SharedFillMaxWidthPaddingV5,
-        verticalAlignment = Alignment.Top,
-    ) {
+    AppRowTop(modifier = SharedFillMaxWidthPaddingV5) {
         Column(modifier = sharedWeight(1f)) {
-            Text(
-                text = group.title + "（" + group.items.size + " 项）",
-                style = sharedTextStyle(4, FontWeight.SemiBold),
-            )
+            AppTitleSmallSemiBoldText(text = group.title + "（" + group.items.size + " 项）")
             AppBodyText(
                 text = itemsText,
                 color = appOnSurfaceVariantColor(),
@@ -1394,7 +1364,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             }
         }
         AppIconButton( onClick = { show = true }) {
-            Icon(
+            AppDescribedIcon(
                 IconHelpOutline,
                 contentDescription = group.title + "权限是什么？",
                 tint = appPrimaryColor(),
@@ -1458,7 +1428,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 modifier = sharedWeight(1f),
             )
             AppIconButton( onClick = { show = true }) {
-                Icon(
+                AppDescribedIcon(
                     IconHelpOutline,
                     contentDescription = label + "是什么？",
                     tint = appPrimaryColor(),

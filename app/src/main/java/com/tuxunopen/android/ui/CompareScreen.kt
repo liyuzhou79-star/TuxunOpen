@@ -12,11 +12,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -80,10 +78,10 @@ fun CompareScreen(
     }
     AppColumnFillMaxSize {
         AppTopAppBar(
-            title = { Text("应用对比", fontWeight = FontWeight.Bold) },
+            title = { AppBoldText("应用对比") },
             navigationIcon = {
                 AppIconButton( onClick = onBack) {
-                    Icon(
+                    AppDescribedIcon(
                         IconMirroredArrowBack,
                         contentDescription = "返回",
                     )
@@ -218,7 +216,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                     )
                                 },
                                 trailingIcon = {
-                                    Icon(
+                                    AppDescribedIcon(
                                         IconClose,
                                         contentDescription =
                                             "移出 ${app.name}",
@@ -755,10 +753,7 @@ private fun CompareHeadCard(
         shape = appExtraLargeShape(),
         containerColor = appPrimaryContainerColor(),
     ) {
-        Column(
-            modifier = SharedPadding16,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        AppColumnCentered(modifier = SharedPadding16) {
             AppIcon(app, size = 64)
             SpacerH10()
             AppTitleBoldText(
@@ -831,7 +826,7 @@ private fun CompareCell(
         horizontalArrangement = Arrangement.Center,
     ) {
         if (winner) {
-            Icon(
+            AppDescribedIcon(
                 IconCheckCircle,
                 contentDescription = "这一项占优",
                 tint = appPrimaryColor(),
@@ -886,8 +881,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
             )
             SpacerW10()
             Column(modifier = sharedWeight(1f)) {
-                Text(
-                    // Perf (v6.66.0): joinToString
+                AppTitleSmallBoldText(// Perf (v6.66.0): joinToString
                     // lambda pass; build directly.
                     "对比：" + buildStringDirect {
                         var first = true
@@ -896,11 +890,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                             first = false
                             append(app.name)
                         }
-                    },
-                    style = sharedTextStyle(4, FontWeight.Bold),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                    }, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 AppSmallText(
                     if (picked.size < 2) {
                         "再选一个就能并排比"

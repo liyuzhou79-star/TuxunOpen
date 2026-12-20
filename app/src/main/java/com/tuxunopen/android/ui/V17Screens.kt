@@ -129,12 +129,7 @@ private fun CompactAppRow(
         AppIcon(app, size = 36)
         SpacerW12()
         Column(modifier = sharedWeight(1f)) {
-            Text(
-                app.name,
-                style = appTitleSmallStyle(),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            AppTitleSmallText(app.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (app.intro.isNotBlankDirect()) {
                 AppSmallText(
                     app.intro,
@@ -746,10 +741,7 @@ fun FavoritesShareScreen(
                                             onApp = onApp,
                                         )
                                     } else {
-                                        Text(
-                                            item.displayName,
-                                            style = appTitleSmallStyle(),
-                                        )
+                                        AppTitleSmallText(item.displayName)
                                         AppSmallText(
                                             item.appId,
                                             color = appOnSurfaceVariantColor(),
@@ -1059,10 +1051,7 @@ fun UpdatePolicyScreen(
                                 )
                                 SpacerW8()
                                 Column(modifier = sharedWeight(1f)) {
-                                    Text(
-                                        reason.label,
-                                        style = appTitleSmallStyle(),
-                                    )
+                                    AppTitleSmallText(reason.label)
                                     AppSmallText(
                                         reason.description,
                                         color = appOnSurfaceVariantColor(),
@@ -1146,10 +1135,7 @@ fun UpdatePolicyScreen(
                         )
                     }
                     SpacerH14()
-                    Text(
-                        "自己定开始时间",
-                        style = appTitleSmallStyle(),
-                    )
+                    AppTitleSmallText("自己定开始时间")
                     SpacerH6()
                     AppFlowRowFillSpaced8 {
                         for (hour in 0..23) {
@@ -1167,10 +1153,7 @@ fun UpdatePolicyScreen(
                         }
                     }
                     SpacerH12()
-                    Text(
-                        "自己定结束时间（和开始一样就是全天）",
-                        style = appTitleSmallStyle(),
-                    )
+                    AppTitleSmallText("自己定结束时间（和开始一样就是全天）")
                     SpacerH6()
                     AppFlowRowFillSpaced8 {
                         for (hour in 0..23) {

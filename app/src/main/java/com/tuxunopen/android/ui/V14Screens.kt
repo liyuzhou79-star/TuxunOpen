@@ -11,13 +11,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -205,11 +203,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 modifier = SharedFillMaxWidth,
             )
             SpacerH10()
-            FlowRow(
-                modifier = SharedFillMaxWidth,
-                horizontalArrangement = PageSpacedBy10,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowSpaced10V8(modifier = SharedFillMaxWidth) {
                 AppButton(
                     onClick = {
                         saveError =
@@ -441,7 +435,7 @@ fun RatingsScreen(
                             onClick = { deleteTarget = entry },
                             modifier = SharedSize48,
                         ) {
-                            Icon(
+                            AppDescribedIcon(
                                 IconDelete,
                                 contentDescription =
                                     "删掉 ${app?.name ?: entry.appId} " +
@@ -601,10 +595,7 @@ fun DownloadPlanCard(state: StoreState) {
         SpacerH10()
         AppCenterRow() {
             Column(modifier = sharedWeight(1f)) {
-                Text(
-                    "只在每天某个时段下载大包",
-                    style = appTitleSmallStyle(),
-                )
+                AppTitleSmallText("只在每天某个时段下载大包")
                 AppBodyText(
                     if (plan.windowEnabled) {
                         "时段 ${plan.startHour}:00–${plan.endHour}:00，" +
@@ -920,11 +911,7 @@ fun CatalogChangesScreen(
                     }
                     item(key = "removed-list", contentType = "removed-list") {
                         GroupCard {
-                            Column(
-                                modifier = SharedPaddingH18V12,
-                                verticalArrangement =
-                                    SpacedBy6,
-                            ) {
+                            AppColumnSpaced6(modifier = SharedPaddingH18V12) {
                                 AppBodyText(
                                     "下架的 App 已经不在目录里，" +
                                         "点不进去；已经装在手机上的" +
@@ -1176,25 +1163,16 @@ fun CatalogChangesScreen(
                                 color = appOnSurfaceVariantColor(),
                             )
                             SpacerH12()
-                            Row(
-                                modifier = SharedFillMaxWidth
-                                    .horizontalScrollWithScrollbar(),
-                                horizontalArrangement =
-                                    PageSpacedBy10,
-                                verticalAlignment = Alignment.Bottom,
-                            ) {
+                            AppRowSpaced10Bottom(modifier = SharedFillMaxWidth
+                                    .horizontalScrollWithScrollbar()) {
                                 for (point in points) {
-                                    Column(
-                                        horizontalAlignment =
-                                            Alignment.CenterHorizontally,
-                                        modifier = Modifier.semantics {
+                                    AppColumnCentered(modifier = Modifier.semantics {
                                             contentDescription =
                                                 formatDateTime(
                                                     point.dateMillis,
                                                 ) + "，目录共 " +
                                                 "${point.count} 个 App"
-                                        },
-                                    ) {
+                                        }) {
                                         Text(
                                             point.count.toString(),
                                             style = sharedTextStyle(6, FontWeight.Bold),
@@ -1359,7 +1337,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 enabled = index > 0,
                                 modifier = SharedSize48,
                             ) {
-                                Icon(
+                                AppDescribedIcon(
                                     IconKeyboardArrowUp,
                                     contentDescription =
                                         "把「${section.label}」往上移",
@@ -1372,7 +1350,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 enabled = index < layout.lastIndex,
                                 modifier = SharedSize48,
                             ) {
-                                Icon(
+                                AppDescribedIcon(
                                     IconKeyboardArrowDown,
                                     contentDescription =
                                         "把「${section.label}」往下移",
@@ -1449,10 +1427,7 @@ fun AccessibilityFontCard(state: StoreState) {
             shape = appLargeShape(),
             containerColor = appSurfaceContainerLowColor(),
         ) {
-            Column(
-                modifier = SharedPadding16,
-                verticalArrangement = SpacedBy6,
-            ) {
+            AppColumnSpaced6(modifier = SharedPadding16) {
                 AppHeadlineBoldText(
                     "预览标题：开源 App 精选",
                 )

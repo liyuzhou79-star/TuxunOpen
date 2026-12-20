@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -299,10 +298,7 @@ private fun V20Bar(
 
 @Composable
 private fun V20FactRow(label: String, value: String) {
-    Row(
-        modifier = SharedFillMaxWidthPaddingV5,
-        verticalAlignment = Alignment.Top,
-    ) {
+    AppRowTop(modifier = SharedFillMaxWidthPaddingV5) {
         AppBodyText(
             label,
             color = appOnSurfaceVariantColor(),
@@ -2437,6 +2433,11 @@ null, null, ),
     "这一版为什么说全 App 更轻一点？",
     "全 App 七百多处重复写的取当前时间、记住状态、启动副作用、列表条目动画和目录数据读取收进共享入口，每处不再重复写同一份写法；状态、动效、数据和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说带修饰的排版更轻一点？",
+    "全 App 一百四十多处带各自修饰的列、行、标签排、整页列表、带说明的图标和几种文字样式，共用参数收进共享入口，每处不再重复写同一份规格；间距、对齐、粗细和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2517,10 +2518,7 @@ fun HelpCenterScreen(
             item(key = "help-actions", contentType = "help-actions") {
                 // Stacked (v2.5.0): two half-width buttons
                 // squeezed their labels at large fonts.
-                Column(
-                    modifier = SharedFillMaxWidth,
-                    verticalArrangement = PageSpacedBy10,
-                ) {
+                AppColumnSpaced10(modifier = SharedFillMaxWidth) {
                     AppButton(
                         onClick = {
                             runV20Action(
@@ -3420,7 +3418,7 @@ fun CatalogCoverageScreen(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
-                                Icon(
+                                AppDescribedIcon(
                                     IconMirroredKeyboardArrowRight,
                                     contentDescription = "查看详情",
                                     tint = appOnSurfaceVariantColor(),
@@ -3687,10 +3685,7 @@ fun FeatureListScreen(
                 }
             }
             item(key = "features-actions", contentType = "features-actions") {
-                Column(
-                    modifier = SharedFillMaxWidth,
-                    verticalArrangement = PageSpacedBy10,
-                ) {
+                AppColumnSpaced10(modifier = SharedFillMaxWidth) {
                     AppOutlinedButton(
                         onClick = {
                             sharePlainText(
@@ -3868,7 +3863,7 @@ fun FeatureListScreen(
                                 )
                             }
                             if (action != null) {
-                                Icon(
+                                AppDescribedIcon(
                                     IconMirroredKeyboardArrowRight,
                                     contentDescription = "打开" + item.title,
                                     tint = appOnSurfaceVariantColor(),

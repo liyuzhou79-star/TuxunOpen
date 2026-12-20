@@ -499,7 +499,7 @@ fun CatalogFreshness(state: StoreState) {
                 AppLoading24()
             } else {
                 AppIconButton( onClick = { state.refresh() }) {
-                    Icon(IconRefresh, contentDescription = "刷新目录")
+                    AppDescribedIcon(IconRefresh, contentDescription = "刷新目录")
                 }
             }
         }
@@ -521,7 +521,7 @@ fun CatalogFreshness(state: StoreState) {
                     modifier = sharedWeight(1f),
                 )
                 AppIconButton( onClick = { state.dismissRefreshNote() }) {
-                    Icon(
+                    AppDescribedIcon(
                         IconClose,
                         contentDescription = "关掉目录更新提示",
                         modifier = SharedSize18,
@@ -537,11 +537,8 @@ fun CatalogFreshness(state: StoreState) {
 /** Home quick-entry destinations (v1.2.0), routed by MainActivity. */
 @Composable
 private fun HomeStat(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            value,
-            style = sharedTextStyle(5, FontWeight.Bold),
-        )
+    AppColumnCentered {
+        AppHeadlineMediumBoldText(value)
         Text(
             label,
             style = appLabelMediumStyle(),
@@ -588,23 +585,23 @@ fun HomeScreen(
     AppColumnFillMaxSize {
         AppTopAppBar(
             title = {
-                Text("TuxunOpen", fontWeight = FontWeight.Bold)
+                AppBoldText("TuxunOpen")
             },
             actions = {
                 AppIconButton( onClick = onCustomizeHome) {
-                    Icon(
+                    AppDescribedIcon(
                         IconTune,
                         contentDescription = "排首页区块",
                     )
                 }
                 AppIconButton( onClick = pickRandomHome) {
-                    Icon(
+                    AppDescribedIcon(
                         IconShuffle,
                         contentDescription = "随机 App",
                     )
                 }
                 AppIconButton( onClick = onSearch) {
-                    Icon(IconSearch, contentDescription = "搜索")
+                    AppDescribedIcon(IconSearch, contentDescription = "搜索")
                 }
             },
             scrollBehavior = scrollBehavior,
@@ -1249,15 +1246,8 @@ fun HomeScreen(
                             shape = appExtraLargeShape(),
                             colors = appCardColors(appPrimaryContainerColor(), appOnPrimaryContainerColor()), elevation = appCardElevation(),
                         ) {
-                            Column(
-                                modifier = SharedPadding20,
-                                verticalArrangement =
-                                    SpacedBy12,
-                            ) {
-                                Text(
-                                    "图寻开源商店",
-                                    style = sharedTextStyle(3, FontWeight.Bold),
-                                )
+                            AppColumnSpaced12(modifier = SharedPadding20) {
+                                AppHeadlineSmallBoldText("图寻开源商店")
                                 // Simpler (v7.5.0): one short
                                 // line; freshness card above
                                 // already carries total +
@@ -1265,11 +1255,7 @@ fun HomeScreen(
                                 AppBodyText(
                                     "GitHub 与 F-Droid 精选，直连官方渠道。",
                                 )
-                                Row(
-                                    modifier = SharedFillMaxWidth,
-                                    horizontalArrangement =
-                                        Arrangement.SpaceBetween,
-                                ) {
+                                AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
                                     HomeStat(
                                         "${apps.size - externalCount}",
                                         "店内直装",
@@ -1479,7 +1465,7 @@ fun HomeScreen(
                                             contentAlignment =
                                                 Alignment.Center,
                                         ) {
-                                            Icon(
+                                            AppDescribedIcon(
                                                 icon,
                                                 contentDescription = label,
                                                 tint = appOnSecondaryContainerColor(),
@@ -1517,7 +1503,7 @@ fun HomeScreen(
                                         contentAlignment =
                                             Alignment.Center,
                                     ) {
-                                        Icon(
+                                        AppDescribedIcon(
                                             IconShuffle,
                                             contentDescription = "随便逛逛",
                                             tint = appOnSecondaryContainerColor(),
@@ -1771,14 +1757,8 @@ fun HomeScreen(
                                             style = appLabelLargeStyle(),
                                             color = appOnPrimaryContainerColor(),
                                         )
-                                        Text(
-                                            featured.name,
-                                            style = sharedTextStyle(3, FontWeight.Bold),
-                                            color = appOnPrimaryContainerColor(),
-                                            maxLines = 2,
-                                            overflow =
-                                                TextOverflow.Ellipsis,
-                                        )
+                                        AppHeadlineSmallBoldText(featured.name, color = appOnPrimaryContainerColor(), maxLines = 2, overflow =
+                                                TextOverflow.Ellipsis)
                                         if (featured.intro
                                                 .isNotBlankDirect()
                                         ) {
@@ -2423,17 +2403,13 @@ fun CategoryScreen(
     }
     AppColumnFillMaxSize {
         AppTopAppBar(
-            title = { Text("分类", fontWeight = FontWeight.Bold) },
+            title = { AppBoldText("分类") },
             windowInsets = appTopAppBarWindowInsets(),
         )
         // FlowRow (v2.3.0): all categories visible, wrapping
         // instead of hiding off the right edge.
         AppExpandVisibility(catTopVisible) {
-        FlowRow(
-            modifier = SharedFillMaxWidthPaddingH16V8,
-            horizontalArrangement = SpacedBy8,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowSpaced8(modifier = SharedFillMaxWidthPaddingH16V8) {
             for (category in orderedCategories) {
                 AppFilterChip(
                     selected = selected == category,
@@ -2488,12 +2464,7 @@ fun CategoryScreen(
                     onAction = { state.refresh() },
                 )
             } else {
-                ScrollbarLazyColumn(
-                    modifier = SharedFillMaxSize,
-                    state = catListState,
-                    contentPadding = PageContentPadding,
-                    verticalArrangement = PageSpacedBy10,
-                ) {
+                AppPageList(state = catListState) {
                     item(key = "category-header-" + category, contentType = "category-header-" + category) {
                         CategoryHeaderStats(
                             state, category, group, onOpenDepth,
@@ -2580,12 +2551,8 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
  *  on this device, average size, freshest app — all real numbers. */
 @Composable
 private fun CategoryStat(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            value,
-            style = sharedTextStyle(5, FontWeight.Bold),
-            color = appOnPrimaryContainerColor(),
-        )
+    AppColumnCentered {
+        AppHeadlineMediumBoldText(value, color = appOnPrimaryContainerColor())
         Text(
             label,
             style = appLabelMediumStyle(),
@@ -2674,10 +2641,7 @@ private fun CategoryHeaderStats(
                 )
             }
             SpacerH14()
-            Row(
-                modifier = SharedFillMaxWidth,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+            AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
                 CategoryStat(
                     "" + inStoreCount, "店内直装",
                 )
@@ -2688,12 +2652,7 @@ private fun CategoryHeaderStats(
                     "" + updateCount, "有新版",
                 )
             }
-            FlowRow(
-                horizontalArrangement =
-                    SpacedBy8,
-                verticalArrangement =
-                    SpacedBy4,
-            ) {
+            AppFlowRowSpaced8V4 {
                 AppTextButton(
                     onClick = {
                         Haptics.tick()
@@ -2818,7 +2777,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     }
     AppColumnFillMaxSize {
         AppTopAppBar(
-            title = { Text("搜索", fontWeight = FontWeight.Bold) },
+            title = { AppBoldText("搜索") },
             windowInsets = appTopAppBarWindowInsets(),
         )
         AppOutlinedTextField(
@@ -2840,7 +2799,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             trailingIcon = if (query.isNotEmptyDirect()) {
                 {
                     AppIconButton( onClick = { query = "" }) {
-                        Icon(IconClose, contentDescription = "清空搜索")
+                        AppDescribedIcon(IconClose, contentDescription = "清空搜索")
                     }
                 }
             } else {
@@ -2868,7 +2827,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 },
                                 modifier = SharedSize24,
                             ) {
-                                Icon(
+                                AppDescribedIcon(
                                     IconClose,
                                     contentDescription = "删掉搜索记录 " + h,
                                     modifier = SharedSize16,
@@ -2949,7 +2908,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     label = { Text(saved.name) },
                     leadingIcon = if (saved.pinned) {
                         {
-                            Icon(
+                            AppDescribedIcon(
                                 IconPushPin,
                                 contentDescription = "已置顶",
                                 modifier = SharedSize16,
@@ -3083,11 +3042,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 onDismissRequest = { showSavedManager = false },
                 title = { Text("管理保存的搜索") },
                 text = {
-                    Column(
-                        modifier = Modifier.verticalScrollWithScrollbar(),
-                        verticalArrangement =
-                            PageSpacedBy10,
-                    ) {
+                    AppColumnSpaced10(modifier = Modifier.verticalScrollWithScrollbar()) {
                         if (state.savedSearches.isEmptyDirect()) {
                             AppBodyText(
                                 "还没有保存的搜索。选好筛选后点" +
@@ -3099,7 +3054,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 AppCenterRow(
                                 ) {
                                     if (saved.pinned) {
-                                        Icon(
+                                        AppDescribedIcon(
                                             IconPushPin,
                                             contentDescription = "已置顶",
                                             tint = appPrimaryColor(),
@@ -3108,11 +3063,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         )
                                         SpacerW6()
                                     }
-                                    Text(
-                                        saved.name,
-                                        style = sharedTextStyle(4, FontWeight.SemiBold),
-                                        modifier = sharedWeight(1f),
-                                    )
+                                    AppTitleSmallSemiBoldText(saved.name, modifier = sharedWeight(1f))
                                 }
                                 AppSmallText(
                                     saved.summary() +
@@ -3301,12 +3252,9 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             // No-result rescue (v2.4.0): never a dead end — clear
             // filters in one tap, hot words, and the most-starred
             // apps to keep browsing. Whole column scrolls.
-            Column(
-                modifier = SharedFillMaxSize
+            AppColumnSpaced10(modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbar()
-                    .then(SharedPaddingH16V12),
-                verticalArrangement = PageSpacedBy10,
-            ) {
+                    .then(SharedPaddingH16V12)) {
                 EmptyState(
                     icon = IconSearchOff,
                     title = "没找到「$query」",
@@ -3373,12 +3321,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 SpacerH24()
             }
         } else {
-            ScrollbarLazyColumn(
-                modifier = SharedFillMaxSize,
-                state = searchListState,
-                contentPadding = PageContentPadding,
-                verticalArrangement = PageSpacedBy10,
-            ) {
+            AppPageList(state = searchListState) {
                 items(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
                     AppRow(
                         modifier = sharedAnimateItem(),
@@ -3574,13 +3517,7 @@ fun BatchProgressCard(state: StoreState) {
             if (downloading.isNotEmptyDirect() ||
                 queuedIds.isNotEmptyDirect() || active > 0
             ) {
-                FlowRow(
-                    horizontalArrangement =
-                        SpacedBy8,
-                    verticalArrangement =
-                        SpacedBy4,
-                    modifier = SharedFillMaxWidth,
-                ) {
+                AppFlowRowSpaced8V4(modifier = SharedFillMaxWidth) {
                     if (downloading.isNotEmptyDirect() ||
                         queuedIds.isNotEmptyDirect()
                     ) {
@@ -3678,13 +3615,13 @@ fun UpdatesScreen(
 ) {
     AppColumnFillMaxSize {
         AppTopAppBar(
-            title = { Text("更新", fontWeight = FontWeight.Bold) },
+            title = { AppBoldText("更新") },
             actions = {
                 AppIconButton( onClick = {
                     state.refreshInstalled()
                     state.refresh()
                 }) {
-                    Icon(IconRefresh, contentDescription = "重新检测")
+                    AppDescribedIcon(IconRefresh, contentDescription = "重新检测")
                 }
             },
             windowInsets = appTopAppBarWindowInsets(),
@@ -3874,12 +3811,7 @@ fun UpdatesScreen(
                 )
             }
             else -> {
-                ScrollbarLazyColumn(
-                    modifier = SharedFillMaxSize,
-                    state = updatesListState,
-                    contentPadding = PageContentPadding,
-                    verticalArrangement = PageSpacedBy10,
-                ) {
+                AppPageList(state = updatesListState) {
                     item(key = "summary", contentType = "summary") {
                         // Modern (v7.1.0): summary was a
                         // plain column; now an extraLarge
@@ -3961,13 +3893,7 @@ fun UpdatesScreen(
                                 if (updates
                                         .isNotEmptyDirect()
                                 ) {
-                                    FlowRow(
-                                        horizontalArrangement =
-                                            SpacedBy8,
-                                        verticalArrangement =
-                                            SpacedBy4,
-                                        modifier = SharedFillMaxWidth,
-                                    ) {
+                                    AppFlowRowSpaced8V4(modifier = SharedFillMaxWidth) {
                                         androidx.compose
                                             .material3.TextButton(
                                             onClick = {
@@ -4223,12 +4149,9 @@ fun HomeSkeleton() {
     )
     val block = appSurfaceContainerHighColor()
         .copy(alpha = alpha)
-    Column(
-        modifier = SharedFillMaxSize
+    AppColumnSpaced10(modifier = SharedFillMaxSize
             .verticalScrollWithScrollbar()
-            .then(SharedPaddingH16V12),
-        verticalArrangement = PageSpacedBy10,
-    ) {
+            .then(SharedPaddingH16V12)) {
         AppTitleSemiBoldText(
             "正在加载目录…",
             color = appOnSurfaceVariantColor(),
@@ -4339,10 +4262,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             .navigationBarsPadding()
             .then(SharedPaddingH24V16),
     ) {
-        Row(
-            modifier = SharedFillMaxWidth,
-            horizontalArrangement = Arrangement.End,
-        ) {
+        AppRowEnd(modifier = SharedFillMaxWidth) {
             AppTextButton( onClick = {
                 Haptics.tick()
                 onFinish()
@@ -4353,13 +4273,9 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             modifier = sharedWeight(1f).then(SharedFillMaxWidth),
         ) { index ->
             val (icon, title, body) = pages[index]
-            Column(
-                modifier = SharedFillMaxSize
+            AppColumnCenterBoth(modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbar()
-                    .then(SharedPaddingH8V12),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
+                    .then(SharedPaddingH8V12)) {
                 Box(
                     modifier = sharedThenClip(SharedSize120, appExtraLargeShape())
                         .then(sharedBackgroundModifier(
@@ -4373,10 +4289,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     )
                 }
                 SpacerH28()
-                Text(
-                    title,
-                    style = sharedTextStyle(5, FontWeight.Bold),
-                )
+                AppHeadlineMediumBoldText(title)
                 SpacerH12()
                 AppLargeText(
                     body,
