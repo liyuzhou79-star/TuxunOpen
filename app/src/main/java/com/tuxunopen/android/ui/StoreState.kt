@@ -82,7 +82,7 @@ import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.hashSetEntry
 import com.tuxunopen.android.data.intentEntry
 
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.synchronizedEntry
@@ -171,7 +171,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 import com.tuxunopen.android.data.joinEntry
-import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.firstEntryOrNull
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
@@ -1806,7 +1806,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 app.name.lowercaseEntry() to (app to info),
             )
         }
-        keyed.sortByEntry { it.firstDirect() }
+        keyed.sortByEntry { it.firstEntry() }
         val pairs =
             arrayListEntry<Pair<CatalogApp, InstalledInfo>>(
                 keyed.sizeEntry(),
@@ -2415,7 +2415,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             updates.sizeEntry(),
         )
         for (update in updates) {
-            val key = update.firstDirect().id + "@" + update.firstDirect().version
+            val key = update.firstEntry().id + "@" + update.firstEntry().version
             keys.addEntry(key)
             if (key !in already) fresh.addEntry(update)
         }
@@ -2425,7 +2425,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // collect directly. Same apps, same order.
             val freshApps =
                 arrayListEntry<CatalogApp>(fresh.sizeEntry())
-            for (pair in fresh) freshApps.addEntry(pair.firstDirect())
+            for (pair in fresh) freshApps.addEntry(pair.firstEntry())
             UpdateNotifier.notifyUpdatesUpdateNotifierEntry(
                 context, freshApps,
             )

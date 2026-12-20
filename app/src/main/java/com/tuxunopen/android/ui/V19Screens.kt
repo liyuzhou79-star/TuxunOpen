@@ -25,7 +25,7 @@ import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.hashSetEntry
 import com.tuxunopen.android.data.tripleEntry
 
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.sizeEntry
@@ -53,7 +53,7 @@ import com.tuxunopen.android.data.fileEntry
 import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.launchEntry
 import com.tuxunopen.android.data.withIoEntry
-import com.tuxunopen.android.data.withDefaultDirect
+import com.tuxunopen.android.data.withDefaultEntry
 
 import androidx.compose.runtime.Immutable
 import android.content.ContentValues
@@ -113,7 +113,7 @@ import kotlinx.coroutines.coroutineScope
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.minOfDirectOrNull
-import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.firstEntryOrNull
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.isBlankEntry
@@ -382,7 +382,7 @@ fun SubscriptionManageScreen(
     val subIndex = rememberEntry(state.apps) {
         subIndexCached(state.apps)
     }
-    val categoryCounts = subIndex.firstDirect()
+    val categoryCounts = subIndex.firstEntry()
     var authorsExpanded by rememberSaveableFalseStateEntry()
     var authorQuery by rememberSaveableEmptyStringStateEntry()
     var expandedKey by rememberSaveableNullState<String>()
@@ -406,7 +406,7 @@ fun SubscriptionManageScreen(
             val out = ArrayList<
                 Triple<String, List<CatalogApp>, String>>()
             for (author in authors) {
-                if (author.firstDirect().containsEntry(
+                if (author.firstEntry().containsEntry(
                         needle, ignoreCase = true,
                     )
                 ) {
@@ -581,8 +581,8 @@ fun SubscriptionManageScreen(
                 } else {
                     recentHits.takeCachedEntry(10)
                 }
-                itemsEntry(shownHits, key = { "hit-" + it.firstDirect().listKey }, contentType = { "app" }) { hit ->
-                    val app = hit.firstDirect()
+                itemsEntry(shownHits, key = { "hit-" + it.firstEntry().listKey }, contentType = { "app" }) { hit ->
+                    val app = hit.firstEntry()
                     AppCardEntry(
                         onClick = { onApp(app) },
                         modifier = SharedFillMaxWidth,
@@ -1508,14 +1508,14 @@ fun PerformanceScreen(
                         SpacerH12Entry()
                         PerfBarEntry(
                             label = "目录图标已缓存",
-                            valueText = "${coverage.firstDirect()} / " +
+                            valueText = "${coverage.firstEntry()} / " +
                                 "${coverage.secondEntry()} 个",
-                            fraction = coverage.firstDirect().toFloatEntry() /
+                            fraction = coverage.firstEntry().toFloatEntry() /
                                 coverage.secondEntry().toFloatEntry(),
                         )
                         SpacerH6Entry()
                         AppBodyTextEntry(
-                            if (coverage.firstDirect() >= coverage.secondEntry()) {
+                            if (coverage.firstEntry() >= coverage.secondEntry()) {
                                 "图标都缓存好了，滑列表不用等网络。"
                             } else {
                                 "还没缓存的图标滑到时才加载；" +
@@ -2308,7 +2308,7 @@ fun ShareCardDialog(
                 }
                 iconJob.await() to shotJob.await()
             }
-            withDefaultDirect {
+            withDefaultEntry {
                 renderShareCardBitmap(card, icon, shot, colors)
             }
         } catch (e: Exception) {
@@ -2339,7 +2339,7 @@ fun ShareCardDialog(
                 val bmp = bitmap
                 if (busy) {
                     AppColumnCenterBoth(modifier = SharedFillMaxWidth
-                            .aspectRatioDirect(0.8f)) {
+                            .aspectRatioEntry(0.8f)) {
                         LoadingIndicator(
                             modifier = SharedSize48,
                         )

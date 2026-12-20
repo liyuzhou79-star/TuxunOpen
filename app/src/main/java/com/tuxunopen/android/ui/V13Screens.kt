@@ -21,7 +21,7 @@ import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.tripleEntry
 
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.sizeEntry
@@ -612,7 +612,7 @@ fun ChangelogScreen(
             updates, state.ignoredUpdates,
         )
     }
-    val active = activePair.firstDirect()
+    val active = activePair.firstEntry()
     val activeBytes = activePair.secondEntry()
     var expanded by rememberEmptyStringSetStateEntry()
     // Slim (v5.4.0): list defaults to first 15; expand-all /

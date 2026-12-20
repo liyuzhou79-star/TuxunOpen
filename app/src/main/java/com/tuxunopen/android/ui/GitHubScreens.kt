@@ -27,7 +27,7 @@ import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.tripleEntry
 
 import com.tuxunopen.android.data.spEntry
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.sizeEntry
 
@@ -162,7 +162,7 @@ fun GitHubScreen(
                     }
                     matched to unmatched
                 }
-                starredApps = matchPair.firstDirect()
+                starredApps = matchPair.firstEntry()
                 unmatchedCount = matchPair.secondEntry()
                 message = null
             } catch (e: GitHubAuth.HttpError) {
@@ -592,7 +592,7 @@ fun GitHubStarButton(app: CatalogApp) {
     val repoParts = rememberEntry(app) {
         starRepoPartsCached(app)
     }
-    val repo = repoParts?.firstDirect() ?: return
+    val repo = repoParts?.firstEntry() ?: return
     val context = appContextEntry()
     val scope = appCoroutineScopeEntry()
     var starred by rememberNullState<Boolean>(app.id)

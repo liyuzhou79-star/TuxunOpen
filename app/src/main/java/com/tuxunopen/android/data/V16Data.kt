@@ -818,7 +818,7 @@ data class TasteProfile(
                 "收藏或给应用打分后，推荐会越来越对味。"
         } else {
             val cats = topCategories.takeEntry(3)
-                .joinEntry("、") { it.firstDirect() }
+                .joinEntry("、") { it.firstEntry() }
             "根据你的 $favoriteCount 个收藏、$ratedCount 个评分" +
                 "和 $installedCount 个已装应用推算，" +
                 "你偏爱：$cats。全程在本机计算，不上传。"
@@ -1213,7 +1213,7 @@ enum class TrafficNetworkKind(val id: String, val label: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
-            return entries.firstDirect {
+            return entries.firstEntry {
                 it.id == wanted
             } ?: UNKNOWN
         }
@@ -2147,7 +2147,7 @@ private val recommendationComparator:
 private val countPairTailComparator:
     Comparator<Pair<String, Int>> =
     compareByDescending<Pair<String, Int>> { it.secondEntry() }
-        .thenBy { it.firstDirect() }
+        .thenBy { it.firstEntry() }
 
 private val trafficBucketComparator: Comparator<TrafficBucket> =
     compareByDescending<TrafficBucket> { it.bytes }
@@ -2315,7 +2315,7 @@ internal fun downloadTrafficEntryEntry(
 
 internal fun publishedAgeDaysEntry(
     iso: String?,
-    nowMillis: Long = nowMillisDirect(),
+    nowMillis: Long = nowMillisEntry(),
 ): Long? =
     publishedAgeDaysDirect(iso = iso, nowMillis = nowMillis)
 

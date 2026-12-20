@@ -53,7 +53,7 @@ import androidx.compose.ui.semantics.contentDescription
 import com.tuxunopen.android.data.AutoUpdatePolicy
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.DistributionSlice
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.FavoriteImportItemStatus
@@ -70,7 +70,7 @@ import com.tuxunopen.android.data.publishedAgeDays
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.joinEntry
-import com.tuxunopen.android.data.maxOfDirectOrNull
+import com.tuxunopen.android.data.maxOfEntryOrNull
 import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.lowercaseEntry
@@ -206,7 +206,7 @@ private fun favoriteAppsCached(
             rows.addEntry(app.name.lowercaseEntry() to app)
         }
     }
-    rows.sortByEntry { it.firstDirect() }
+    rows.sortByEntry { it.firstEntry() }
     val sorted = arrayListEntry<CatalogApp>(rows.sizeEntry())
     for (row in rows) sorted.addEntry(row.secondEntry())
     favShareApps = apps
@@ -685,7 +685,7 @@ fun FavoritesShareScreen(
                         }
                     }
                 }
-                val newItems = importPartition.firstDirect()
+                val newItems = importPartition.firstEntry()
                 if (newItems.isNotEmptyEntry()) {
                     itemEntry(key = "fav-import-new-title", contentType = "fav-import-new-title") {
                         AppCenterRowEntry() {
@@ -1270,7 +1270,7 @@ private fun appsForSlice(
     val bucket = if (dimension == 6) {
         com.tuxunopen.android.data
             .catalogSizeBuckets
-            .firstDirect { it.key == slice.key }
+            .firstEntry { it.key == slice.key }
     } else {
         null
     }
@@ -1314,7 +1314,7 @@ private fun appsForSlice(
         }
         if (ok) rows.addEntry(app.name.lowercaseEntry() to app)
     }
-    rows.sortByEntry { it.firstDirect() }
+    rows.sortByEntry { it.firstEntry() }
     val sorted = arrayListEntry<CatalogApp>(rows.sizeEntry())
     for (row in rows) sorted.addEntry(row.secondEntry())
     return sorted
@@ -1664,12 +1664,12 @@ fun CatalogVizScreen(
     val vizPair = rememberEntry(apps, dimension, stats) {
         vizSlicesCached(apps, stats, dimension)
     }
-    val slices = vizPair.firstDirect()
+    val slices = vizPair.firstEntry()
     val maxCount = vizPair.secondEntry()
     val expandedApps = rememberEntry(
         apps, dimension, expandedKey, slices,
     ) {
-        val slice = slices.firstDirect { it.key == expandedKey }
+        val slice = slices.firstEntry { it.key == expandedKey }
         if (slice == null) {
             emptyListEntry()
         } else {

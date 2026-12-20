@@ -1111,7 +1111,7 @@ object Downloader {
     // 1s base) reproduce the old fixed 3-try behaviour.
 
     private val cancelledIds =
-        java.util.Collections.synchronizedSet(mutableSetOfDirect<String>())
+        java.util.Collections.synchronizedSet(mutableSetOfEntry<String>())
 
     // Downloads currently transferring; the speed cap is shared
     // across all of them, so chunk sizing divides by this.
@@ -1545,7 +1545,7 @@ object Downloader {
                 context, app, transferredBytes, ok = true,
             )
             if (settings.notifyDone) notifyDone(context, app, target)
-            val ready = downloadReadyDirect(target)
+            val ready = downloadReadyEntry(target)
             onState(ready)
             return ready
         } catch (e: java.util.concurrent.CancellationException) {
@@ -1624,7 +1624,7 @@ object Downloader {
     /** Total size of a Content-Range header; null for a star total. */
     private fun contentRangeTotal(header: String?): Long? {
         if (header.isNullOrBlankEntry()) return null
-        return header.substringAfterDirect('/', "").trimEntry().toLongOrNullEntry()
+        return header.substringAfterEntry('/', "").trimEntry().toLongOrNullEntry()
     }
 
     /**

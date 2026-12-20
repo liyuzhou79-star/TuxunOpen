@@ -47,7 +47,7 @@ enum class CatalogSubscriptionKind(val id: String, val label: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
-            return entries.firstDirect {
+            return entries.firstEntry {
                 it.id == wanted
             }
         }
@@ -519,7 +519,7 @@ object CatalogSubscriptionStore {
         value: String,
     ): CatalogSubscription? {
         val key = "${kind.id}:${normalizeSubscriptionValueEntry(value)}"
-        return loadRawCatalogSubscriptionStoreEntry(context).firstDirect { it.key == key }
+        return loadRawCatalogSubscriptionStoreEntry(context).firstEntry { it.key == key }
     }
 
     fun isSubscribed(
@@ -543,7 +543,7 @@ object CatalogSubscriptionStore {
         val clean = cleanValueCatalogSubscriptionStoreEntry(value)
         if (clean.isEmptyEntry()) return null
         val cur = loadRawCatalogSubscriptionStoreEntry(context)
-        val existing = cur.firstDirect {
+        val existing = cur.firstEntry {
             it.key == "${kind.id}:${normalizeSubscriptionValueEntry(clean)}"
         }
         if (existing == null && cur.sizeEntry() >= MAX_SUBSCRIPTIONS) {
@@ -820,7 +820,7 @@ fun fromId(id: String?): PerfEventKind? {
     // Perf (v6.43.0): normalize once,
     // not once per enum entry.
     val wanted = id?.trimEntry()?.lowercaseEntry()
-    return entries.firstDirect {
+    return entries.firstEntry {
         it.id == wanted
     }
 }

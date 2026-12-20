@@ -24,7 +24,7 @@ import com.tuxunopen.android.data.illegalStateEntry
 import com.tuxunopen.android.data.intentEntry
 import com.tuxunopen.android.data.tripleEntry
 
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.sizeEntry
@@ -70,7 +70,7 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.imagePreloadCountPresets
 import com.tuxunopen.android.data.takeCachedEntry
-import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.firstEntryOrNull
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
@@ -157,7 +157,7 @@ fun BatchManageScreen(
         val out = arrayListEntry<CatalogApp>(
             installedPairs.sizeEntry(),
         )
-        for (pair in installedPairs) out.addEntry(pair.firstDirect())
+        for (pair in installedPairs) out.addEntry(pair.firstEntry())
         batchInstalledAppsStore(installedPairs, out)
         out
         }
@@ -169,7 +169,7 @@ fun BatchManageScreen(
         val out = LinkedHashMap<
             CatalogApp, InstalledInfo>()
         for (pair in installedPairs) {
-            out[pair.firstDirect()] = pair.secondEntry()
+            out[pair.firstEntry()] = pair.secondEntry()
         }
         batchInstalledByIdStore(installedPairs, out)
         out
@@ -230,7 +230,7 @@ fun BatchManageScreen(
         builtLists
         }
     }
-    val visible = batchLists.firstDirect()
+    val visible = batchLists.firstEntry()
     val selected = batchLists.secondEntry()
     val selectedUpdatable = batchLists.third
     val operation = state.batchOperation
@@ -735,7 +735,7 @@ fun BatchManageScreen(
                 selectedUpdatable, state.ignoredUpdates,
             )
         }
-        val totalBytes = batchConfirm.firstDirect()
+        val totalBytes = batchConfirm.firstEntry()
         val ignoredCount = batchConfirm.secondEntry()
         AppAlertDialogEntry(
             onDismissRequest = { showUpdateConfirm = false },
@@ -1049,7 +1049,7 @@ fun NotificationCenterScreen(
     val inboxPair = rememberEntry(all, unreadOnly) {
         inboxCached(all, unreadOnly)
     }
-    val visible = inboxPair.firstDirect()
+    val visible = inboxPair.firstEntry()
     val unread = inboxPair.secondEntry()
 
     AppColumnFillMaxSize {
@@ -1341,7 +1341,7 @@ fun PreloadSettingsCard(state: StoreState) {
         )
         cached to total
     }
-    val cachedIcons = iconCounts.firstDirect()
+    val cachedIcons = iconCounts.firstEntry()
     val totalIcons = iconCounts.secondEntry()
     val iconCacheBytes = rememberEntry(cacheTick, state.apps) {
         // Perf (v10.10.0): icons dir only, not the

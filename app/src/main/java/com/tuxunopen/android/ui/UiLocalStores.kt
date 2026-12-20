@@ -65,9 +65,9 @@ import java.io.File
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.takeLastEntry
 import com.tuxunopen.android.data.replaceEntry
-import com.tuxunopen.android.data.dropLastDirect
+import com.tuxunopen.android.data.dropLastEntry
 import com.tuxunopen.android.data.joinEntry
-import com.tuxunopen.android.data.lastDirectOrNull
+import com.tuxunopen.android.data.lastEntryOrNull
 import com.tuxunopen.android.data.sortByLongDescendingEntry
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.splitEntry
@@ -80,12 +80,12 @@ import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.endsWithEntry
 import com.tuxunopen.android.data.removePrefixEntry
 import com.tuxunopen.android.data.removeSuffixEntry
-import com.tuxunopen.android.data.substringAfterLastDirect
+import com.tuxunopen.android.data.substringAfterLastEntry
 import com.tuxunopen.android.data.toLongOrNullEntry
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceInEntry
 import com.tuxunopen.android.data.getOrPutEntry
-import com.tuxunopen.android.data.firstLineDirect
+import com.tuxunopen.android.data.firstLineEntry
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.sortEntry
 import com.tuxunopen.android.data.emptyListEntry
@@ -344,7 +344,7 @@ object CatalogSnapshotStore {
         val updated = when {
             last == null -> listOfEntry(point)
             sameDay && last.total == point.total -> existing
-            sameDay -> existing.dropLastDirect(1) + point
+            sameDay -> existing.dropLastEntry(1) + point
             else -> existing + point
         }.takeLastEntry(60)
         editor.putStringEntry(
@@ -567,7 +567,7 @@ object OfflinePackages {
                 version = base.removePrefixEntry(bestPrefix)
             }
             if (app == null) {
-                version = base.substringAfterLastDirect("-", "")
+                version = base.substringAfterLastEntry("-", "")
             }
             out.addEntry(
                 OfflinePackage(
@@ -1117,7 +1117,7 @@ object SubscriptionNotifier {
                     com.tuxunopen.android.R.mipmap.ic_launcher,
                 )
                 .setContentTitle(headline)
-                .setContentText(lines.firstLineDirect() ?: "")
+                .setContentText(lines.firstLineEntry() ?: "")
                 .setStyle(
                     androidx.core.app.NotificationCompat.BigTextStyle()
                         .bigText(

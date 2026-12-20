@@ -183,7 +183,7 @@ private class SafePrefs(
         key: String?,
         defValue: Long,
     ): Long = try {
-        delegate.getLongDirect(key, defValue)
+        delegate.getLongEntry(key, defValue)
     } catch (_: ClassCastException) {
         defValue
     }
@@ -192,7 +192,7 @@ private class SafePrefs(
         key: String?,
         defValue: Float,
     ): Float = try {
-        delegate.getFloatDirect(key, defValue)
+        delegate.getFloatEntry(key, defValue)
     } catch (_: ClassCastException) {
         defValue
     }
@@ -351,7 +351,7 @@ internal fun <T> List<T>.takeCachedDirect(n: Int): List<T> {
     if (n <= 0) return emptyListEntry()
     synchronizedEntry(takeSliceLock) {
         val hit = takeSliceCache[this]
-        if (hit != null && hit.firstDirect() == n &&
+        if (hit != null && hit.firstEntry() == n &&
             hit.secondEntry() == size
         ) {
             @Suppress("UNCHECKED_CAST")
@@ -1625,7 +1625,7 @@ internal fun <K, V> mutableMapOfDirect(
     vararg pairs: Pair<K, V>,
 ): MutableMap<K, V> {
     val out = linkedHashMapEntry<K, V>(pairs.sizeEntry() * 2)
-    for (pair in pairs) out[pair.firstDirect()] = pair.secondEntry()
+    for (pair in pairs) out[pair.firstEntry()] = pair.secondEntry()
     return out
 }
 
@@ -1645,7 +1645,7 @@ internal fun <K, V> mapOfDirect(
 ): Map<K, V> {
     if (pairs.isEmptyEntry()) return emptyMapEntry()
     val out = linkedHashMapEntry<K, V>(pairs.sizeEntry() * 2)
-    for (pair in pairs) out[pair.firstDirect()] = pair.secondEntry()
+    for (pair in pairs) out[pair.firstEntry()] = pair.secondEntry()
     return out
 }
 
@@ -5996,7 +5996,7 @@ object FavoritesStore {
             }
         }
         context.cachedPrefsEntry(PREFS).editEntry()
-            .putStringSetDirect("ids", clean).applyEntry()
+            .putStringSetEntry("ids", clean).applyEntry()
     }
 
     /**
@@ -6721,7 +6721,7 @@ object UpdateSubscriptionStore {
 
     /** Drop subscriptions the catalog no longer knows. */
     fun prune(context: Context, validIds: Set<String>): Set<String> {
-        persist(context, entries(context).filterKeysDirect { it in validIds })
+        persist(context, entries(context).filterKeysEntry { it in validIds })
         return list(context)
     }
 
@@ -7702,7 +7702,7 @@ object CatalogSnapshotStore {
         if (newlyAdded.isNotEmptyEntry()) {
             editor.putStringEntry(
                 "lastNewlyAddedIds", newlyAdded.joinEntry("\n"),
-            ).putLongDirect("lastNewlyAddedAt", nowMillis)
+            ).putLongEntry("lastNewlyAddedAt", nowMillis)
         }
         if (historyEntry != null) {
             // Perf (v6.61.0): collect capped directly
@@ -9468,7 +9468,7 @@ object SearchMatch {
             // Anchored subsequence: "tx" -> TuxunOpen (t..x..),
             // the way people abbreviate a pinyin-ish name.
             if (qc.lengthEntry() >= 2 && compactName.isNotEmptyEntry() &&
-                qc.firstDirect() == compactName.firstDirect() &&
+                qc.firstEntry() == compactName.firstEntry() &&
                 isSubsequenceSearchMatchEntry(qc, compactName)
             ) {
                 return 58
@@ -11398,15 +11398,15 @@ internal fun java.io.File.canonicalPathEntry(): String =
 
 internal fun catalogActivityScoreEntry(
     app: CatalogApp,
-    nowMillis: Long = nowMillisDirect(),
+    nowMillis: Long = nowMillisEntry(),
 ): Int =
     catalogActivityScoreDirect(app = app, nowMillis = nowMillis)
 
 internal fun catalogChangeEntryEntry(
     timeMillis: Long,
-    addedIds: List<String> = emptyListDirect(),
-    removedIds: List<String> = emptyListDirect(),
-    updatedIds: List<String> = emptyListDirect(),
+    addedIds: List<String> = emptyListEntry(),
+    removedIds: List<String> = emptyListEntry(),
+    updatedIds: List<String> = emptyListEntry(),
     previousCount: Int = 0,
     currentCount: Int = 0,
     generatedAt: String? = null,
@@ -11415,9 +11415,9 @@ internal fun catalogChangeEntryEntry(
     catalogChangeEntryDirect(timeMillis = timeMillis, addedIds = addedIds, removedIds = removedIds, updatedIds = updatedIds, previousCount = previousCount, currentCount = currentCount, generatedAt = generatedAt, previousGeneratedAt = previousGeneratedAt)
 
 internal fun catalogChangelogEntry(
-    addedIds: List<String> = emptyListDirect(),
-    removedIds: List<String> = emptyListDirect(),
-    updatedIds: List<String> = emptyListDirect(),
+    addedIds: List<String> = emptyListEntry(),
+    removedIds: List<String> = emptyListEntry(),
+    updatedIds: List<String> = emptyListEntry(),
     generatedAt: String? = null,
     previousGeneratedAt: String? = null,
 ): CatalogChangelog =
@@ -11435,7 +11435,7 @@ internal fun catalogDiffEntry(
     previousCount: Int,
     currentCount: Int,
     isFirstSnapshot: Boolean,
-    updatedIds: List<String> = emptyListDirect(),
+    updatedIds: List<String> = emptyListEntry(),
     historyEntry: CatalogChangeEntry? = null,
 ): CatalogDiff =
     catalogDiffDirect(newlyAddedIds = newlyAddedIds, removedIds = removedIds, previousCount = previousCount, currentCount = currentCount, isFirstSnapshot = isFirstSnapshot, updatedIds = updatedIds, historyEntry = historyEntry)
@@ -11448,8 +11448,8 @@ internal fun catalogEntry(
     catalogDirect(generatedAt = generatedAt, apps = apps, changelog = changelog)
 
 internal fun catalogSearchFilterEntry(
-    sources: Set<String> = emptySetDirect(),
-    licenses: Set<String> = emptySetDirect(),
+    sources: Set<String> = emptySetEntry(),
+    licenses: Set<String> = emptySetEntry(),
     minSizeBytes: Long? = null,
     maxSizeBytes: Long? = null,
 ): CatalogSearchFilter =
@@ -11490,7 +11490,7 @@ internal fun compareAppsEntry(left: CatalogApp, right: CatalogApp): AppCompariso
 internal fun <T : Comparable<T>> T.compareToEntry(
     other: T,
 ): Int =
-    this.compareToDirect(other = other)
+    this.compareToEntry(other = other)
 
 internal fun compareVersionsEntry(a: String, b: String): Int =
     compareVersionsDirect(a = a, b = b)
@@ -11766,7 +11766,7 @@ internal fun installedInfoEntry(
     versionCode: Long,
     certSha256: String?,
     apkBytes: Long = 0L,
-    permissions: List<String> = emptyListDirect(),
+    permissions: List<String> = emptyListEntry(),
 ): InstalledInfo =
     installedInfoDirect(versionName = versionName, versionCode = versionCode, certSha256 = certSha256, apkBytes = apkBytes, permissions = permissions)
 
@@ -12344,7 +12344,7 @@ internal fun simpleDateFormatEntry(
     simpleDateFormatDirect(pattern = pattern, locale = locale)
 
 internal fun <T : Comparable<T>> MutableList<T>.sortEntry() =
-    this.sortDirect()
+    this.sortEntry()
 
 internal fun <T> MutableList<T>.sortWithEntry(
     comparator: Comparator<in T>,
@@ -12352,7 +12352,7 @@ internal fun <T> MutableList<T>.sortWithEntry(
     this.sortWithDirect(comparator = comparator)
 
 internal fun <T : Comparable<T>> Iterable<T>.sortedEntry(): List<T> =
-    this.sortedDirect()
+    this.sortedEntry()
 
 internal fun Int.spEntry(): TextUnit =
     this.spDirect()
@@ -12920,7 +12920,7 @@ internal inline fun maxEntry(a: Int, b: Int, c: Int): Int =
 internal inline fun <T, R : Comparable<R>> Iterable<T>.maxOfEntry(
     selector: (T) -> R,
 ): R =
-    this.maxOfDirect(selector = selector)
+    this.maxOfEntry(selector = selector)
 
 internal inline fun <T> MutableList<T>.mergeSortByIndexEntry(
     descending: Boolean,
@@ -12977,12 +12977,12 @@ internal inline fun <R> runEntry(block: () -> R): R =
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDescendingEntry(
     selector: (T) -> R,
 ) =
-    this.sortByDescendingDirect(selector = selector)
+    this.sortByDescendingEntry(selector = selector)
 
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByEntry(
     selector: (T) -> R,
 ) =
-    this.sortByDirect(selector = selector)
+    this.sortByEntry(selector = selector)
 
 internal inline fun <T> MutableList<T>.sortByIntDescendingEntry(
     selector: (T) -> Int,
@@ -12993,7 +12993,7 @@ internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyEntry(
     descending: Boolean,
     selector: (T) -> R,
 ) =
-    this.sortByKeyDirect(descending = descending, selector = selector)
+    this.sortByKeyEntry(descending = descending, selector = selector)
 
 internal inline fun <T> MutableList<T>.sortByLongDescendingEntry(
     selector: (T) -> Long,
@@ -13038,3 +13038,190 @@ internal suspend fun <T> withNonCancellableEntry(
     block: suspend CoroutineScope.() -> T,
 ): T =
     withNonCancellableDirect(block = block)
+
+// v10.113.0 shared entries: remaining
+// direct spellings written once.
+// written once. Signatures extracted
+// verbatim from the originals (inline/
+// suspend kept); each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+internal fun <T : Comparable<T>> T.compareToEntry(
+    other: T,
+): Int =
+    this.compareToDirect(other = other)
+
+internal fun downloadReadyEntry(
+    file: java.io.File,
+): DownloadState.ReadyToInstall =
+    downloadReadyDirect(file = file)
+
+internal fun <T> List<T>.dropLastEntry(n: Int): List<T> =
+    this.dropLastDirect(n = n)
+
+internal fun java.io.File.existsEntry(): Boolean =
+    this.existsDirect()
+
+internal inline fun <K, V> Map<K, V>.filterKeysEntry(
+    predicate: (K) -> Boolean,
+): Map<K, V> =
+    this.filterKeysDirect(predicate = predicate)
+
+internal inline fun <K, V> Map<K, V>.filterValuesEntry(
+    predicate: (V) -> Boolean,
+): Map<K, V> =
+    this.filterValuesDirect(predicate = predicate)
+
+internal inline fun <T> Iterable<T>.firstEntry(
+    predicate: (T) -> Boolean,
+): T? =
+    this.firstDirect(predicate = predicate)
+
+internal fun String.firstLineEntry(): String =
+    this.firstLineDirect()
+
+internal fun SharedPreferences.getFloatEntry(
+    key: String?,
+    defValue: Float,
+): Float =
+    this.getFloatDirect(key = key, defValue = defValue)
+
+internal fun SharedPreferences.getLongEntry(
+    key: String?,
+    defValue: Long,
+): Long =
+    this.getLongDirect(key = key, defValue = defValue)
+
+internal fun hasSchemePrefixEntry(lower: String): Boolean =
+    hasSchemePrefixDirect(lower = lower)
+
+internal fun String.importIdsEntry(
+    maxParts: Int = SharedIntMaxValue,
+): List<String> =
+    this.importIdsDirect(maxParts = maxParts)
+
+internal fun isMonthKeyEntry(key: String): Boolean =
+    isMonthKeyDirect(key = key)
+
+internal fun String.linesEntry(): List<String> =
+    this.linesDirect()
+
+internal inline fun <T, R : Comparable<R>> Iterable<T>.maxOfEntry(
+    selector: (T) -> R,
+): R =
+    this.maxOfDirect(selector = selector)
+
+internal fun java.io.File.mkdirsEntry(): Boolean =
+    this.mkdirsDirect()
+
+internal fun <T> mutableSetOfEntry(
+    vararg elements: T,
+): MutableSet<T> =
+    mutableSetOfDirect(*elements)
+
+internal fun java.net.URLConnection.outputStreamEntry(
+): java.io.OutputStream =
+    this.outputStreamDirect()
+
+internal fun SharedPreferences.Editor.putLongEntry(
+    key: String?,
+    value: Long,
+): SharedPreferences.Editor =
+    this.putLongDirect(key = key, value = value)
+
+internal fun SharedPreferences.Editor.putStringSetEntry(
+    key: String?,
+    values: Set<String>?,
+): SharedPreferences.Editor =
+    this.putStringSetDirect(key = key, values = values)
+
+internal fun String.replaceCompareUnsafeEntry(): String =
+    this.replaceCompareUnsafeDirect()
+
+internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDescendingEntry(
+    selector: (T) -> R,
+) =
+    this.sortByDescendingDirect(selector = selector)
+
+internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByEntry(
+    selector: (T) -> R,
+) =
+    this.sortByDirect(selector = selector)
+
+internal inline fun <T> MutableList<T>.sortByDoubleEntry(
+    selector: (T) -> Double,
+) =
+    this.sortByDoubleDirect(selector = selector)
+
+internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyEntry(
+    descending: Boolean,
+    selector: (T) -> R,
+) =
+    this.sortByKeyDirect(descending = descending, selector = selector)
+
+internal fun <T : Comparable<T>> MutableList<T>.sortEntry() =
+    this.sortDirect()
+
+internal fun <T : Comparable<T>> Iterable<T>.sortedEntry(): List<T> =
+    this.sortedDirect()
+
+internal fun Iterable<String>.sortedJoinEntry(
+    separator: String,
+): String =
+    this.sortedJoinDirect(separator = separator)
+
+internal fun String.splitCharsEntry(
+    vararg seps: Char,
+    maxParts: Int = SharedIntMaxValue,
+): List<String> =
+    this.splitCharsDirect(*seps, maxParts = maxParts)
+
+internal fun String.splitImportEntry(
+    maxParts: Int = SharedIntMaxValue,
+): List<String> =
+    this.splitImportDirect(maxParts = maxParts)
+
+internal fun String.stripMdBulletEntry(): String =
+    this.stripMdBulletDirect()
+
+internal fun String.stripMdLinksEntry(): String =
+    this.stripMdLinksDirect()
+
+internal fun <T> List<T>.subListEntry(
+    fromIndex: Int,
+    toIndex: Int,
+): List<T> =
+    this.subListDirect(fromIndex = fromIndex, toIndex = toIndex)
+
+internal fun String.substringAfterEntry(
+    delimiter: Char,
+    missingDelimiterValue: String = this,
+): String =
+    this.substringAfterDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
+
+internal fun String.substringAfterEntry(
+    delimiter: String,
+    missingDelimiterValue: String = this,
+): String =
+    this.substringAfterDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
+
+internal fun String.substringAfterLastEntry(
+    delimiter: Char,
+    missingDelimiterValue: String = this,
+): String =
+    this.substringAfterLastDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
+
+internal fun String.substringAfterLastEntry(
+    delimiter: String,
+    missingDelimiterValue: String = this,
+): String =
+    this.substringAfterLastDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
+
+internal fun String.uppercaseEntry(): String =
+    this.uppercaseDirect()
+
+internal suspend fun <T> withDefaultEntry(
+    block: suspend CoroutineScope.() -> T,
+): T =
+    withDefaultDirect(block = block)

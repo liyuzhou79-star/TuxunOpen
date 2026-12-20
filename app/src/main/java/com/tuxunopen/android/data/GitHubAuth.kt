@@ -642,7 +642,7 @@ object GitHubAuth {
                     "Content-Type",
                     "application/x-www-form-urlencoded",
                 )
-                conn.outputStreamDirect().use {
+                conn.outputStreamEntry().use {
                     it.writeEntry(encoded.toByteArrayEntry(SharedUtf8))
                 }
             }

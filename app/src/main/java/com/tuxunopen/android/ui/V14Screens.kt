@@ -62,7 +62,7 @@ import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.takeLastEntry
 import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.maxOfEntry
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.lastEntry
 import com.tuxunopen.android.data.indexOfEntry
 import com.tuxunopen.android.data.trimEntry
@@ -74,7 +74,7 @@ import com.tuxunopen.android.data.coerceInEntry
 import com.tuxunopen.android.data.coerceAtLeastEntry
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.sortWithEntry
-import com.tuxunopen.android.data.subListDirect
+import com.tuxunopen.android.data.subListEntry
 import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.runEntry
 
@@ -319,7 +319,7 @@ fun RatingsScreen(
         if (ratingsExpanded || sorted.sizeEntry() <= 15) {
             sorted
         } else {
-            sorted.subListDirect(0, 15)
+            sorted.subListEntry(0, 15)
         }
     }
     // Slim (v6.8.0): the rated list, the noted count
@@ -333,7 +333,7 @@ fun RatingsScreen(
         // Same three numbers.
         ratingSummaryCached(state.ratingNotes)
     }
-    val ratedCount = ratingSummary.firstDirect()
+    val ratedCount = ratingSummary.firstEntry()
     val noted = ratingSummary.secondEntry()
 
     AppColumnFillMaxSize {
@@ -1170,7 +1170,7 @@ fun CatalogChangesScreen(
                         AppColumnPaddingH18V14 {
                             AppBodyTextEntry(
                                 "最近 ${points.sizeEntry()} 个记录点，" +
-                                    "目录从 ${points.firstDirect().count} 个" +
+                                    "目录从 ${points.firstEntry().count} 个" +
                                     "变到 ${points.lastEntry().count} 个 App。",
                                 color = appOnSurfaceVariantColorEntry(),
                             )

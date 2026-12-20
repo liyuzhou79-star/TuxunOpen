@@ -1130,7 +1130,7 @@ object SavedSearches {
     }
 
     fun get(context: Context, id: String): SavedSearch? =
-        loadRawSavedSearchesEntry(context).firstDirect { it.id == id }
+        loadRawSavedSearchesEntry(context).firstEntry { it.id == id }
 
     /**
      * Save a condition. A blank [name] gets the condition summary.
@@ -1167,7 +1167,7 @@ object SavedSearches {
             )
         }
         val searches = loadRawSavedSearchesEntry(context)
-        val existing = searches.firstDirect { sameConditionSavedSearchesEntry(it, draft) }
+        val existing = searches.firstEntry { sameConditionSavedSearchesEntry(it, draft) }
         if (existing != null) {
             val updated = existing.copy(
                 name = draft.name.ifBlankDirect { existing.name },
@@ -1216,7 +1216,7 @@ object SavedSearches {
         nowMillis: Long = nowMillisEntry(),
     ): SavedSearch? {
         val searches = loadRawSavedSearchesEntry(context)
-        val current = searches.firstDirect { it.id == id } ?: return null
+        val current = searches.firstEntry { it.id == id } ?: return null
         val updated = current.copy(
             name = name?.trimEntry()?.takeEntry(MAX_NAME)
                 ?.takeIfEntry { it.isNotEmptyEntry() } ?: current.name,
@@ -1282,7 +1282,7 @@ object SavedSearches {
         nowMillis: Long = nowMillisEntry(),
     ): SavedSearch? {
         val searches = loadRawSavedSearchesEntry(context)
-        val current = searches.firstDirect { it.id == id } ?: return null
+        val current = searches.firstEntry { it.id == id } ?: return null
         val updated = current.copy(
             useCount = current.useCount + 1,
             lastUsedAtMillis = nowMillis,
@@ -1662,7 +1662,7 @@ object PersonalNotesStore {
 
     /** The entry for [appId], or null when never rated/noted. */
     fun get(context: Context, appId: String): PersonalAppNote? =
-        loadRawPersonalNotesStoreEntry(context).firstDirect { it.appId == appId.trimEntry() }
+        loadRawPersonalNotesStoreEntry(context).firstEntry { it.appId == appId.trimEntry() }
 
     fun count(context: Context): Int = loadRawPersonalNotesStoreEntry(context).sizeEntry()
 
@@ -1978,7 +1978,7 @@ enum class HomeSection(
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
-            return entries.firstDirect {
+            return entries.firstEntry {
                 it.id == wanted
             }
         }
@@ -2347,7 +2347,7 @@ enum class InboxKind(val id: String, val label: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
-            return entries.firstDirect {
+            return entries.firstEntry {
                 it.id == wanted
             }
         }
@@ -2562,7 +2562,7 @@ object NotificationInboxStore {
     }
 
     fun get(context: Context, id: String): InboxEntry? =
-        loadRawNotificationInboxStoreEntry(context).firstDirect { it.id == id }
+        loadRawNotificationInboxStoreEntry(context).firstEntry { it.id == id }
 
     /**
      * Record one entry and return what is stored. See the store
@@ -2588,7 +2588,7 @@ object NotificationInboxStore {
         val existing = if (key.isBlankEntry()) {
             null
         } else {
-            entries.firstDirect { it.dedupeKey == key }
+            entries.firstEntry { it.dedupeKey == key }
         }
         if (existing != null) {
             if (existing.title == cleanTitle &&
@@ -3130,7 +3130,7 @@ enum class BatchOperation(val id: String, val label: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
-            return entries.firstDirect {
+            return entries.firstEntry {
                 it.id == wanted
             }
         }
@@ -3153,7 +3153,7 @@ enum class BatchItemStatus(val id: String, val label: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
-            return entries.firstDirect {
+            return entries.firstEntry {
                 it.id == wanted
             }
         }
@@ -3295,7 +3295,7 @@ object BatchSelectionStore {
             prefsBatchSelectionStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
         } else {
             prefsBatchSelectionStoreEntry(context).editEntry()
-                .putStringEntry(KEY, cleaned.sortedJoinDirect("\n"))
+                .putStringEntry(KEY, cleaned.sortedJoinEntry("\n"))
                 .applyEntry()
         }
     }
@@ -3520,7 +3520,7 @@ object BatchOperationStore {
     ): BatchOperationState? {
         val current = load(context) ?: return null
         val next = current.copy(
-            statuses = current.statuses.filterValuesDirect {
+            statuses = current.statuses.filterValuesEntry {
                 it == SharedBatchItemStatusDone
             },
             updatedAtMillis = nowMillis,
@@ -3963,7 +3963,7 @@ normalizeHomeSections(stored = stored)
 internal fun favoriteGroupEntry(
     id: String,
     name: String,
-    appIds: List<String> = emptyListDirect(),
+    appIds: List<String> = emptyListEntry(),
     createdAtMillis: Long = 0L,
     updatedAtMillis: Long = 0L,
     sortOrder: Int = 0,

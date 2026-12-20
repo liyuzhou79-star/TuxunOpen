@@ -62,7 +62,7 @@ import com.tuxunopen.android.data.intentEntry
 import com.tuxunopen.android.data.urlEntry
 
 import com.tuxunopen.android.data.dpEntry
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.synchronizedEntry
 import com.tuxunopen.android.data.indicesEntry
@@ -82,8 +82,8 @@ import com.tuxunopen.android.data.isWhitespaceEntry
 import com.tuxunopen.android.data.isISOControlEntry
 import com.tuxunopen.android.data.toByteArrayEntry
 import com.tuxunopen.android.data.renameToEntry
-import com.tuxunopen.android.data.existsDirect
-import com.tuxunopen.android.data.mkdirsDirect
+import com.tuxunopen.android.data.existsEntry
+import com.tuxunopen.android.data.mkdirsEntry
 import com.tuxunopen.android.data.copyToEntry
 import com.tuxunopen.android.data.digestEntry
 import com.tuxunopen.android.data.addFlagsEntry
@@ -368,7 +368,7 @@ import kotlinx.coroutines.sync.withLock
 import java.util.IdentityHashMap
 import java.net.HttpURLConnection
 import java.net.URL
-import com.tuxunopen.android.data.hasSchemePrefixDirect
+import com.tuxunopen.android.data.hasSchemePrefixEntry
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.isNotBlankEntry
@@ -754,7 +754,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                     markImageFailedEntry(url)
                     return@withIoEntry null
                 }
-                if (!dir.existsDirect()) dir.mkdirsDirect()
+                if (!dir.existsEntry()) dir.mkdirsEntry()
                 // Atomic-ish write (v9.8.0): beside
                 // then rename, so a killed load never
                 // leaves a truncated image in cache.
@@ -2664,10 +2664,10 @@ internal fun queueEntryComparator(
                     if (rankA != rankB) {
                         rankA.compareToEntry(rankB)
                     } else {
-                        (index[a.firstDirect().id]
+                        (index[a.firstEntry().id]
                             ?: SharedIntMaxValue)
                             .compareToEntry(
-                                index[b.firstDirect().id]
+                                index[b.firstEntry().id]
                                     ?: SharedIntMaxValue,
                             )
                     }
@@ -2702,10 +2702,10 @@ internal fun installedSizeComparator(
                             1
                         }
                     } else {
-                        (index[a.firstDirect().id]
+                        (index[a.firstEntry().id]
                             ?: SharedIntMaxValue)
                             .compareToEntry(
-                                index[b.firstDirect().id]
+                                index[b.firstEntry().id]
                                     ?: SharedIntMaxValue,
                             )
                     }
@@ -2931,136 +2931,136 @@ internal val IconMirroredMenuBook: ImageVector = Icons.AutoMirrored.Filled.MenuB
 // receiver, so weight/align in children resolve
 // as before. Sizes, padding and look unchanged.
 @Composable
-internal fun SpacerH2() { AppSpacerDirect(SharedHeight2) }
+internal fun SpacerH2() { AppSpacerEntry(SharedHeight2) }
 @Composable
-internal fun SpacerH3() { AppSpacerDirect(SharedHeight3) }
+internal fun SpacerH3() { AppSpacerEntry(SharedHeight3) }
 @Composable
-internal fun SpacerH4() { AppSpacerDirect(SharedHeight4) }
+internal fun SpacerH4() { AppSpacerEntry(SharedHeight4) }
 @Composable
-internal fun SpacerH5() { AppSpacerDirect(SharedHeight5) }
+internal fun SpacerH5() { AppSpacerEntry(SharedHeight5) }
 @Composable
-internal fun SpacerH6() { AppSpacerDirect(SharedHeight6) }
+internal fun SpacerH6() { AppSpacerEntry(SharedHeight6) }
 @Composable
-internal fun SpacerH8() { AppSpacerDirect(SharedHeight8) }
+internal fun SpacerH8() { AppSpacerEntry(SharedHeight8) }
 @Composable
-internal fun SpacerH10() { AppSpacerDirect(SharedHeight10) }
+internal fun SpacerH10() { AppSpacerEntry(SharedHeight10) }
 @Composable
-internal fun SpacerH12() { AppSpacerDirect(SharedHeight12) }
+internal fun SpacerH12() { AppSpacerEntry(SharedHeight12) }
 @Composable
-internal fun SpacerH14() { AppSpacerDirect(SharedHeight14) }
+internal fun SpacerH14() { AppSpacerEntry(SharedHeight14) }
 @Composable
-internal fun SpacerH16() { AppSpacerDirect(SharedHeight16) }
+internal fun SpacerH16() { AppSpacerEntry(SharedHeight16) }
 @Composable
-internal fun SpacerH18() { AppSpacerDirect(SharedHeight18) }
+internal fun SpacerH18() { AppSpacerEntry(SharedHeight18) }
 @Composable
-internal fun SpacerH24() { AppSpacerDirect(SharedHeight24) }
+internal fun SpacerH24() { AppSpacerEntry(SharedHeight24) }
 @Composable
-internal fun SpacerH28() { AppSpacerDirect(SharedHeight28) }
+internal fun SpacerH28() { AppSpacerEntry(SharedHeight28) }
 @Composable
-internal fun SpacerW4() { AppSpacerDirect(SharedWidth4) }
+internal fun SpacerW4() { AppSpacerEntry(SharedWidth4) }
 @Composable
-internal fun SpacerW6() { AppSpacerDirect(SharedWidth6) }
+internal fun SpacerW6() { AppSpacerEntry(SharedWidth6) }
 @Composable
-internal fun SpacerW8() { AppSpacerDirect(SharedWidth8) }
+internal fun SpacerW8() { AppSpacerEntry(SharedWidth8) }
 @Composable
-internal fun SpacerW10() { AppSpacerDirect(SharedWidth10) }
+internal fun SpacerW10() { AppSpacerEntry(SharedWidth10) }
 @Composable
-internal fun SpacerW12() { AppSpacerDirect(SharedWidth12) }
+internal fun SpacerW12() { AppSpacerEntry(SharedWidth12) }
 @Composable
-internal fun SpacerW14() { AppSpacerDirect(SharedWidth14) }
+internal fun SpacerW14() { AppSpacerEntry(SharedWidth14) }
 @Composable
-internal fun SpacerW16() { AppSpacerDirect(SharedWidth16) }
+internal fun SpacerW16() { AppSpacerEntry(SharedWidth16) }
 @Composable
-internal fun SpacerW18() { AppSpacerDirect(SharedWidth18) }
+internal fun SpacerW18() { AppSpacerEntry(SharedWidth18) }
 @Composable
 internal fun AppColumnFillMaxSize(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedFillMaxSize, content = content)
+    AppColumnEntry(modifier = SharedFillMaxSize, content = content)
 }
 @Composable
 internal fun AppColumnFillMaxWidth(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedFillMaxWidth, content = content)
+    AppColumnEntry(modifier = SharedFillMaxWidth, content = content)
 }
 @Composable
 internal fun AppColumnFillMaxWidthPadding16(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedFillMaxWidthPadding16, content = content)
+    AppColumnEntry(modifier = SharedFillMaxWidthPadding16, content = content)
 }
 @Composable
 internal fun AppColumnFillMaxWidthPaddingV4(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedFillMaxWidthPaddingV4, content = content)
+    AppColumnEntry(modifier = SharedFillMaxWidthPaddingV4, content = content)
 }
 @Composable
 internal fun AppColumnFillMaxWidthPaddingV5(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedFillMaxWidthPaddingV5, content = content)
+    AppColumnEntry(modifier = SharedFillMaxWidthPaddingV5, content = content)
 }
 @Composable
 internal fun AppColumnPadding14(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedPadding14, content = content)
+    AppColumnEntry(modifier = SharedPadding14, content = content)
 }
 @Composable
 internal fun AppColumnPadding16(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedPadding16, content = content)
+    AppColumnEntry(modifier = SharedPadding16, content = content)
 }
 @Composable
 internal fun AppColumnPadding18(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedPadding18, content = content)
+    AppColumnEntry(modifier = SharedPadding18, content = content)
 }
 @Composable
 internal fun AppColumnPadding20(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedPadding20, content = content)
+    AppColumnEntry(modifier = SharedPadding20, content = content)
 }
 @Composable
 internal fun AppColumnPadding22(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedPadding22, content = content)
+    AppColumnEntry(modifier = SharedPadding22, content = content)
 }
 @Composable
 internal fun AppColumnPaddingH18(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedPaddingH18, content = content)
+    AppColumnEntry(modifier = SharedPaddingH18, content = content)
 }
 @Composable
 internal fun AppColumnPaddingH18V10(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedPaddingH18V10, content = content)
+    AppColumnEntry(modifier = SharedPaddingH18V10, content = content)
 }
 @Composable
 internal fun AppColumnPaddingH18V12(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedPaddingH18V12, content = content)
+    AppColumnEntry(modifier = SharedPaddingH18V12, content = content)
 }
 @Composable
 internal fun AppColumnPaddingH18V14(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedPaddingH18V14, content = content)
+    AppColumnEntry(modifier = SharedPaddingH18V14, content = content)
 }
 @Composable
 internal fun AppColumnPaddingVertical6(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnDirect(modifier = SharedPaddingVertical6, content = content)
+    AppColumnEntry(modifier = SharedPaddingVertical6, content = content)
 }
 @Composable
 internal fun AppRowSpaced10(
@@ -3740,7 +3740,7 @@ internal val SharedPaddingH32V48: Modifier =
 internal val SharedSize84: Modifier = Modifier.sizeEntry(84.dpEntry())
 internal val SharedPaddingStart4Top24Bottom12: Modifier =
     Modifier.paddingEntry(start = 4.dpEntry(), top = 24.dpEntry(), bottom = 12.dpEntry())
-internal val SharedFillMaxHeight: Modifier = Modifier.fillMaxHeightDirect()
+internal val SharedFillMaxHeight: Modifier = Modifier.fillMaxHeightEntry()
 internal val SharedPaddingStart16End4Top12Bottom12: Modifier =
     Modifier.paddingEntry(
         start = 16.dpEntry(), end = 4.dpEntry(), top = 12.dpEntry(), bottom = 12.dpEntry(),
@@ -4485,7 +4485,7 @@ fun Modifier.verticalScrollWithScrollbar(
     val state = rememberSaveableScrollState()
     return this
         .verticalScrollbar(state, reverseScrolling)
-        .verticalScrollDirect(
+        .verticalScrollEntry(
             state = state,
             enabled = enabled,
             reverseScrolling = reverseScrolling,
@@ -4505,7 +4505,7 @@ fun Modifier.horizontalScrollWithScrollbar(
     val state = rememberSaveableScrollState()
     return this
         .horizontalScrollbar(state, reverseScrolling)
-        .horizontalScrollDirect(
+        .horizontalScrollEntry(
             state = state,
             enabled = enabled,
             reverseScrolling = reverseScrolling,
@@ -4606,7 +4606,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     // (intent:..., file:..., javascript:...), whitespace or
     // control characters inside, and absurdly long URLs —
     // catalog data must never reach startActivity raw.
-    val schemeLike = hasSchemePrefixDirect(lower)
+    val schemeLike = hasSchemePrefixEntry(lower)
     // Perf (v6.66.0): any{} lambda pass; scan
     // directly to the hit. Same verdict.
     var dirty = url.lengthEntry() > 8192
@@ -5131,7 +5131,7 @@ fun InstallButton(
     AnimatedContentEntry(targetState = kind, label = "install-button", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) {
         when (val state = download) {
             is DownloadState.Downloading -> {
-                AppColumnDirect(modifier = modifier) {
+                AppColumnEntry(modifier = modifier) {
                     AppButtonEntry(
                         onClick = onCancel,
                     ) {
@@ -5305,7 +5305,7 @@ fun AppRow(
         ) {
             AppIconEntry(app, size = 56)
             SpacerW16Entry()
-            AppColumnDirect(modifier = sharedWeightEntry(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 // Name owns its line; badges wrap below in a
                 // FlowRow (v2.3.0 family audit). Badges sharing
                 // the name Row squeezed long names and clipped
@@ -5505,7 +5505,7 @@ fun RemoteImage(
             contentScale = contentScale,
         )
     } else {
-        AppBoxDirect(modifier = modifier.thenEntry(sharedBackgroundModifierEntry(appSurfaceContainerHighColorEntry())))
+        AppBoxEntry(modifier = modifier.thenEntry(sharedBackgroundModifierEntry(appSurfaceContainerHighColorEntry())))
     }
 }
 
@@ -8340,3 +8340,48 @@ internal fun Modifier.sizeEntry(size: DpSize): Modifier =
 internal fun Modifier.thenEntry(
     other: Modifier,
 ): Modifier = thenDirect(other)
+
+// v10.113.0 shared entries: remaining
+// direct spellings written once.
+// written once. Signatures extracted
+// verbatim from the originals (inline/
+// suspend kept); each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+internal fun Modifier.aspectRatioEntry(
+    ratio: Float,
+    matchHeightConstraintsFirst: Boolean = false,
+): Modifier =
+    this.aspectRatioDirect(ratio = ratio, matchHeightConstraintsFirst = matchHeightConstraintsFirst)
+
+internal fun Modifier.fillMaxHeightEntry(
+    fraction: Float = 1f,
+): Modifier =
+    this.fillMaxHeightDirect(fraction = fraction)
+
+internal fun Modifier.horizontalScrollEntry(
+    state: ScrollState,
+    enabled: Boolean = true,
+    flingBehavior: FlingBehavior? = null,
+    reverseScrolling: Boolean = false,
+): Modifier =
+    this.horizontalScrollDirect(state = state, enabled = enabled, flingBehavior = flingBehavior, reverseScrolling = reverseScrolling)
+
+internal fun Modifier.nestedScrollEntry(
+    connection:
+        androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
+    dispatcher:
+        androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher =
+        androidx.compose.ui.input.nestedscroll
+            .NestedScrollDispatcher(),
+): Modifier =
+    this.nestedScrollDirect(connection = connection, dispatcher = dispatcher)
+
+internal fun Modifier.verticalScrollEntry(
+    state: ScrollState,
+    enabled: Boolean = true,
+    flingBehavior: FlingBehavior? = null,
+    reverseScrolling: Boolean = false,
+): Modifier =
+    this.verticalScrollDirect(state = state, enabled = enabled, flingBehavior = flingBehavior, reverseScrolling = reverseScrolling)

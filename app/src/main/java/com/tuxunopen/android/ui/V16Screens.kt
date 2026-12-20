@@ -77,9 +77,9 @@ import com.tuxunopen.android.data.formatTrafficSize
 import kotlin.math.max
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
-import com.tuxunopen.android.data.maxOfDirectOrNull
-import com.tuxunopen.android.data.firstDirect
-import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.maxOfEntryOrNull
+import com.tuxunopen.android.data.firstEntry
+import com.tuxunopen.android.data.firstEntryOrNull
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
@@ -1269,7 +1269,7 @@ fun CategoryDepthScreen(
     var selected by rememberEntry {
         mutableStateEntry(
             initialCategory?.takeIfEntry { it in present }
-                ?: present.firstDirectOrNull() ?: CATEGORIES.firstDirect(),
+                ?: present.firstDirectOrNull() ?: CATEGORIES.firstEntry(),
         )
     }
     AppColumnFillMaxSize {
@@ -1347,7 +1347,7 @@ fun CategoryDepthScreen(
                 builtCounts
                 }
             }
-            val installedCount = groupCounts.firstDirect()
+            val installedCount = groupCounts.firstEntry()
             val favCount = groupCounts.secondEntry()
             AppPageList {
                 itemEntry(key = "depth-head-$cat", contentType = "depth-head-$cat") {

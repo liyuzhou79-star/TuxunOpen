@@ -105,7 +105,7 @@ enum class FeatureAction(val id: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseRootEntry()
-            return entries.firstDirect {
+            return entries.firstEntry {
                 it.id == wanted
             }
         }
@@ -1553,12 +1553,12 @@ data class CatalogCoverageReport(
                     core.addEntry(metric)
                 }
             }
-            core.sortByDoubleDirect { it.percent }
+            core.sortByDoubleEntry { it.percent }
             return core
         }
 
     fun metric(id: String): CoverageMetric? =
-        metrics.firstDirect { it.id == id }
+        metrics.firstEntry { it.id == id }
 
     /** One plain paragraph for the report header. */
     fun summaryLine(): String {
@@ -1572,7 +1572,7 @@ data class CatalogCoverageReport(
         if (completenessScore >= 0) {
             sb.appendEntry("核心资料齐全度 $completenessScore 分（满分 100）。")
         }
-        val weakest = weakestCoreMetrics.firstDirect {
+        val weakest = weakestCoreMetrics.firstEntry {
             !it.isComplete
         }
         if (weakest != null) {
@@ -1664,7 +1664,7 @@ data class CatalogCoverageReport(
         }
         sb.appendLineEntry(
             "更新新鲜度：" + freshness.rows()
-                .joinEntry("，") { "${it.firstDirect()} ${it.secondEntry()} 个" } + "。",
+                .joinEntry("，") { "${it.firstEntry()} ${it.secondEntry()} 个" } + "。",
         )
         for (slice in distribution.byCategory) {
             sb.appendLineEntry("- 分类「${slice.label}」${slice.countLabel}")
@@ -1757,7 +1757,7 @@ data class CatalogCoverageReport(
         }
         sb.appendLineEntry(
             "- 更新新鲜度：" + freshness.rows()
-                .joinEntry("，") { "${it.firstDirect()} ${it.secondEntry()} 个" },
+                .joinEntry("，") { "${it.firstEntry()} ${it.secondEntry()} 个" },
         )
         for (slice in distribution.byCategory) {
             sb.appendLineEntry("- 分类「${slice.label}」${slice.countLabel}")
@@ -1924,7 +1924,7 @@ object CatalogCoverageReports {
                     )
                 }
             }
-            missingPairs.sortByEntry { it.firstDirect() }
+            missingPairs.sortByEntry { it.firstEntry() }
             // Perf (v6.65.0): map copied the missing
             // apps; collect directly. Same list/order.
             val missing = arrayListEntry<CatalogApp>(

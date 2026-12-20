@@ -17,7 +17,7 @@ import com.tuxunopen.android.data.lastIndexEntry
 
 import com.tuxunopen.android.data.arrayListEntry
 
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.indicesEntry
@@ -50,7 +50,7 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.compareApps
 import com.tuxunopen.android.data.hasUpdate
-import com.tuxunopen.android.data.replaceCompareUnsafeDirect
+import com.tuxunopen.android.data.replaceCompareUnsafeEntry
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
@@ -206,7 +206,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             state.apps, q, pickerExpanded,
         )
     }
-    val candidates = candidatePair.firstDirect()
+    val candidates = candidatePair.firstEntry()
     val candidateCount = candidatePair.secondEntry()
     AppPageList {
         itemEntry(key = "picker-head", contentType = "picker-head") {
@@ -601,7 +601,7 @@ private fun CompareExportCard(
             // export file name past filesystem
             // limits and fail the save. Real
             // names sit far below 60 chars.
-            name.replaceCompareUnsafeDirect()
+            name.replaceCompareUnsafeEntry()
                 .trimCharsEntry('-')
                 .takeEntry(60)
                 .trimCharsEntry('-')

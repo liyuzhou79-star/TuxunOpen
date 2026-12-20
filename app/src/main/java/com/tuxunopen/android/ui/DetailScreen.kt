@@ -23,7 +23,7 @@ import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.intentEntry
 
 import com.tuxunopen.android.data.dpEntry
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendLineEntry
 import com.tuxunopen.android.data.sizeEntry
@@ -84,8 +84,8 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.trimEndEntry
-import com.tuxunopen.android.data.stripMdLinksDirect
-import com.tuxunopen.android.data.stripMdBulletDirect
+import com.tuxunopen.android.data.stripMdLinksEntry
+import com.tuxunopen.android.data.stripMdBulletEntry
 import com.tuxunopen.android.data.replaceEntry
 import com.tuxunopen.android.data.isBlankEntry
 import com.tuxunopen.android.data.isNotBlankEntry
@@ -101,7 +101,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 import com.tuxunopen.android.data.minEntry
 import com.tuxunopen.android.data.maxEntry
 import com.tuxunopen.android.data.containsEntry
-import com.tuxunopen.android.data.linesDirect
+import com.tuxunopen.android.data.linesEntry
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.getOrPutEntry
@@ -864,7 +864,7 @@ fun DetailScreen(
                 built
                 }
             }
-            val olderHistory = historyPair.firstDirect()
+            val olderHistory = historyPair.firstEntry()
             if (olderHistory.isNotEmptyEntry()) {
                 val historyNotes = historyPair.secondEntry()
                 SectionTitleEntry("版本历史")
@@ -1038,11 +1038,11 @@ fun DetailScreen(
                             val better = score > prev.secondEntry() ||
                                 (score == prev.secondEntry() &&
                                     (rel.quality >
-                                        prev.firstDirect().quality ||
+                                        prev.firstEntry().quality ||
                                         (rel.quality ==
-                                            prev.firstDirect().quality &&
+                                            prev.firstEntry().quality &&
                                             (rel.stars ?: 0L) >
-                                            (prev.firstDirect().stars
+                                            (prev.firstEntry().stars
                                                 ?: 0L))))
                             if (!better) break
                             pos--
@@ -1064,7 +1064,7 @@ fun DetailScreen(
                 }
                 }
             }
-            val sameAuthor = detailRelated.firstDirect()
+            val sameAuthor = detailRelated.firstEntry()
             if (sameAuthor.isNotEmptyEntry()) {
                 SectionTitleEntry("同一作者")
                 GroupCard {
@@ -1609,12 +1609,12 @@ fun cleanReleaseNotes(raw: String): String {
     // the output and stop at 60 lines. Same output.
     val out = stringBuilderEntry(1024)
     var kept = 0
-    for (line in raw.linesDirect()) {
+    for (line in raw.linesEntry()) {
         val cleaned = line.trimEntry()
             .removePrefixEntry("##").removePrefixEntry("#").trimEntry()
-            .stripMdLinksDirect()
+            .stripMdLinksEntry()
             .replaceEntry("**", "").replaceEntry("`", "")
-            .stripMdBulletDirect()
+            .stripMdBulletEntry()
         if (cleaned.isBlankEntry()) continue
         if (kept > 0) out.appendEntry('\n')
         out.appendEntry(cleaned)

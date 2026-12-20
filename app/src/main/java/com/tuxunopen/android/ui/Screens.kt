@@ -130,7 +130,7 @@ import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.sortByDescendingEntry
 import com.tuxunopen.android.data.sortByIntDescendingEntry
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.isNotBlankEntry
@@ -463,7 +463,7 @@ fun orderedCategories(
         known.sizeEntry() + unknownPairs.sizeEntry(),
     )
     out.addAllEntry(known)
-    for (pair in unknownPairs) out.addEntry(pair.firstDirect())
+    for (pair in unknownPairs) out.addEntry(pair.firstEntry())
     return out
 }
 
@@ -1111,7 +1111,7 @@ fun HomeScreen(
                                 categoryGroups.sizeEntry(),
                             )
                             for (group in categoryGroups) {
-                                out.addEntry(group.firstDirect())
+                                out.addEntry(group.firstEntry())
                             }
                             out
                         },
@@ -1128,7 +1128,7 @@ fun HomeScreen(
                                 active, 5,
                             ) { a, b -> a.secondEntry() > b.secondEntry() }
                             for (pair in top) {
-                                out.addEntry(pair.firstDirect())
+                                out.addEntry(pair.firstEntry())
                             }
                             out
                         },
@@ -1270,7 +1270,7 @@ fun HomeScreen(
                 val homeListState = rememberSaveableLazyListStateEntry("home-scroll")
                 ScrollbarLazyColumnEntry(
                     modifier = SharedFillMaxSize
-                        .nestedScrollDirect(scrollBehavior.nestedScrollConnection),
+                        .nestedScrollEntry(scrollBehavior.nestedScrollConnection),
                     state = homeListState,
                     contentPadding = PageContentPaddingTop16,
                     verticalArrangement = PageSpacedBy10,
@@ -2394,7 +2394,7 @@ fun CategoryScreen(
     var selected by rememberSaveableEntry {
         mutableStateEntry(
             initialCategory?.takeIfEntry { it.isNotBlankEntry() }
-                ?: CATEGORIES.firstDirect(),
+                ?: CATEGORIES.firstEntry(),
         )
     }
     // Home shortcut grid jump: honor a changed target even if this
@@ -2435,7 +2435,7 @@ fun CategoryScreen(
         }
         pairs.sortByIntDescendingEntry { it.secondEntry() }
         val out = arrayListEntry<String>(pairs.sizeEntry())
-        for (pair in pairs) out.addEntry(pair.firstDirect())
+        for (pair in pairs) out.addEntry(pair.firstEntry())
         orderedCatsStore(categoryCounts, out)
         out
         }
@@ -3601,7 +3601,7 @@ fun BatchProgressCard(state: StoreState) {
                                 // fire in the same order.
                                 val ids = hashSetEntry<String>(downloading.sizeEntry() * 2)
                                 for (item in downloading) {
-                                    ids.addEntry(item.firstDirect())
+                                    ids.addEntry(item.firstEntry())
                                 }
                                 ids.addAllEntry(queuedIds)
                                 val byId = state.appsByIdEntry()
@@ -4666,7 +4666,7 @@ private fun visibleUpdatesStore(
 // order.
 private val countPairComparator: Comparator<Pair<String, Int>> =
     compareByDescending<Pair<String, Int>> { it.secondEntry() }
-        .thenBy { it.firstDirect() }
+        .thenBy { it.firstEntry() }
 
 private val categoryFeaturedComparator: Comparator<CatalogApp> =
     compareByDescending<CatalogApp> { it.featured }

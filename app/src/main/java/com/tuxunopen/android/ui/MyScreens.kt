@@ -130,7 +130,7 @@ import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.GitHubAuth
 import com.tuxunopen.android.data.USER_AGENT
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
@@ -142,14 +142,14 @@ import com.tuxunopen.android.data.formatMonthDay
 import com.tuxunopen.android.data.compareVersions
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.maxOfEntry
-import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.firstEntryOrNull
 import com.tuxunopen.android.data.sortByIntDescendingEntry
 import com.tuxunopen.android.data.lastEntry
 import com.tuxunopen.android.data.trimEntry
-import com.tuxunopen.android.data.uppercaseDirect
+import com.tuxunopen.android.data.uppercaseEntry
 import com.tuxunopen.android.data.splitTagEntry
-import com.tuxunopen.android.data.splitImportDirect
-import com.tuxunopen.android.data.importIdsDirect
+import com.tuxunopen.android.data.splitImportEntry
+import com.tuxunopen.android.data.importIdsEntry
 import com.tuxunopen.android.data.isBlankEntry
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isNullOrBlankEntry
@@ -194,6 +194,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.113.0 · 3457" to "精简性能：两百多处剩余内部写法收进共享入口，离线目录同步；样子不变。",
     "v10.112.0 · 3457" to "精简性能：一千五百多处内联、尾随与泛型调用写法收进共享入口，离线目录同步；样子不变。",
     "v10.111.0 · 3457" to "精简性能：一千二百多处多包同名写法收进共享入口，离线目录第九轮瘦身；样子不变。",
     "v10.110.0 · 3457" to "精简性能：六千三百多处数据层直达写法收进共享入口；目录与样子不变。",
@@ -1426,10 +1427,10 @@ private fun MyRoot(
                 MenuRowEntry(
                     IconDownload,
                     "离线安装包",
-                    if (offlineTotals.firstDirect() == 0) {
+                    if (offlineTotals.firstEntry() == 0) {
                         "缓存里还没有下好的安装包"
                     } else {
-                        "缓存了 ${offlineTotals.firstDirect()} 个安装包，共 " +
+                        "缓存了 ${offlineTotals.firstEntry()} 个安装包，共 " +
                             com.tuxunopen.android.data.formatSize(
                                 offlineTotals.secondEntry(),
                             )
@@ -1451,7 +1452,7 @@ private fun MyRoot(
                         "目录新增、更新、下架了什么，一页看清"
                     } else {
                         "最近一次：" +
-                            state.changeHistory.firstDirect().summary() +
+                            state.changeHistory.firstEntry().summary() +
                             "，共记了 ${state.changeHistory.sizeEntry()} 次"
                     },
                 ) {
@@ -1539,7 +1540,7 @@ private fun MyRoot(
                     )
                     val installed = mutableListOfEntry<CatalogApp>()
                     for (pair in state.installedPairsEntry()) {
-                        installed += pair.firstDirect()
+                        installed += pair.firstEntry()
                     }
                     installed.sortWithEntry(
                         catalogIndexComparator(shareIndex),
@@ -2396,7 +2397,7 @@ private fun DownloadQueueScreen(
                                             onClick = {
                                                 active.forEachEntry {
                                                     state.cancelDownloadEntry(
-                                                        it.firstDirect(),
+                                                        it.firstEntry(),
                                                     )
                                                 }
                                             },
@@ -2413,7 +2414,7 @@ private fun DownloadQueueScreen(
                                             onClick = {
                                                 finished.forEachEntry {
                                                     state.dismissDownloadEntry(
-                                                        it.firstDirect(),
+                                                        it.firstEntry(),
                                                     )
                                                 }
                                             },
@@ -2435,7 +2436,7 @@ private fun DownloadQueueScreen(
                 } else {
                     entries.takeCachedEntry(15)
                 }
-                itemsEntry(shownEntries, key = { it.firstDirect().listKey }, contentType = { "app" }) { (app, download) ->
+                itemsEntry(shownEntries, key = { it.firstEntry().listKey }, contentType = { "app" }) { (app, download) ->
                     AppCardEntry(
                         onClick = { onApp(app) },
                         modifier = sharedAnimateItem().thenEntry(SharedFillMaxWidth),
@@ -3493,10 +3494,10 @@ private fun SettingsScreen(
                                     "有新版就发通知。"
                             } else {
                                 "已订阅 ${state.subscriptions.sizeEntry()} 个" +
-                                    if (subscribed.firstDirect() > 0) {
+                                    if (subscribed.firstEntry() > 0) {
                                         "：" + subscribed.secondEntry()
                                             .joinEntry("、") +
-                                            if (subscribed.firstDirect() > 5) {
+                                            if (subscribed.firstEntry() > 5) {
                                                 "等"
                                             } else {
                                                 ""
@@ -4371,7 +4372,7 @@ private fun FavoritesScreen(
         built
         }
     }
-    val allTags = tagIndex.firstDirect()
+    val allTags = tagIndex.firstEntry()
     val tagCounts = tagIndex.secondEntry()
     val untaggedCount = tagIndex.third
     // Slim (v6.6.0): the ungrouped chip recounted every
@@ -4413,7 +4414,7 @@ private fun FavoritesScreen(
         built
         }
     }
-    val ungroupedCount = groupIndex.firstDirect()
+    val ungroupedCount = groupIndex.firstEntry()
     val groupCounts = groupIndex.secondEntry()
     var tagsExpanded by rememberSaveableFalseStateEntry()
     val shownTags = if (tagsExpanded || allTags.sizeEntry() <= 12) {
@@ -4468,7 +4469,7 @@ private fun FavoritesScreen(
         favorites.takeCachedEntry(20)
     }
     val selectedGroup = state.favoriteGroups
-        .firstDirect { it.id == groupFilter }
+        .firstEntry { it.id == groupFilter }
     AppColumnFillMaxSize {
         SubTopBarEntry("我的收藏", onBack)
         AppFlowRowFillH16V4Spaced8 {
@@ -5371,7 +5372,7 @@ private fun parseFavoritesImport(
     // once and dedupe inline. Found, unknown and
     // total counts are unchanged.
     val jsonIds = arrayListEntry<String>()
-    for (captured in raw.importIdsDirect(maxParts = 10_000)) {
+    for (captured in raw.importIdsEntry(maxParts = 10_000)) {
         val id = captured.trimEntry()
         if (id.isNotEmptyEntry()) jsonIds.addEntry(id)
     }
@@ -5379,7 +5380,7 @@ private fun parseFavoritesImport(
         jsonIds
     } else {
         val out = arrayListEntry<String>()
-        for (part in raw.splitImportDirect(maxParts = 10_000)) {
+        for (part in raw.splitImportEntry(maxParts = 10_000)) {
             val entry = part.trimEntry()
                 .trimCharsEntry('-', '·', '•', '"', '\'')
             if (entry.isNotEmptyEntry()) out.addEntry(entry)
@@ -5959,7 +5960,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             color = appOnSurfaceVariantColorEntry(),
                         )
                     } else {
-                        val first = points.firstDirect()
+                        val first = points.firstEntry()
                         val last = points.lastEntry()
                         val delta = last.total - first.total
                         AppBodySemiBoldTextEntry(
@@ -6251,8 +6252,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         "共 ${authorGroups.sizeEntry()} 位作者/团队。" +
                             if (authorGroups.isNotEmptyEntry()) {
                                 "收录最多的是 " +
-                                    authorGroups.firstDirect().label + "（" +
-                                    authorGroups.firstDirect().count +
+                                    authorGroups.firstEntry().label + "（" +
+                                    authorGroups.firstEntry().count +
                                     " 个）。"
                             } else {
                                 ""
@@ -6398,7 +6399,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         AppBodyTextEntry(
                             "一半的 App 不超过 " +
                                 com.tuxunopen.android.data.formatSize(
-                                    sizedStats.firstDirect(),
+                                    sizedStats.firstEntry(),
                                 ) + "，全部加起来 " +
                                 com.tuxunopen.android.data.formatSize(
                                     sizedStats.secondEntry(),
@@ -6415,7 +6416,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
 
 /** Plain family for an SPDX id: 宽松 / 弱传染性 / 传染性 / 其他. */
 internal fun licenseFamily(spdx: String): String {
-    val id = spdx.uppercaseDirect()
+    val id = spdx.uppercaseEntry()
     return when {
         id.startsWithEntry("AGPL") || id.startsWithEntry("GPL") -> "传染性"
         id.startsWithEntry("LGPL") || id.startsWithEntry("MPL") ||

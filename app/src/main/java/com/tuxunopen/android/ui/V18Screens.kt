@@ -52,7 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.DownloadTrafficStore
 import com.tuxunopen.android.data.MonthlyUsageReports
 import com.tuxunopen.android.data.OfflinePackages
@@ -67,8 +67,8 @@ import com.tuxunopen.android.data.storageSlices
 import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.joinEntry
-import com.tuxunopen.android.data.maxOfDirectOrNull
-import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.maxOfEntryOrNull
+import com.tuxunopen.android.data.firstEntryOrNull
 import com.tuxunopen.android.data.sortByLongDescendingEntry
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
@@ -213,8 +213,8 @@ fun MonthlyReportScreen(
     var selectedKey by rememberEntry {
         mutableStateEntry(reports.firstDirectOrNull()?.monthKey ?: "")
     }
-    val report = reports.firstDirect { it.monthKey == selectedKey }
-        ?: reports.firstDirect()
+    val report = reports.firstEntry { it.monthKey == selectedKey }
+        ?: reports.firstEntry()
     val entries = rememberEntry(state.apps, report.monthKey) {
         // Perf (v10.16.0): file-local cache keyed by
         // the traffic list identity; month switches

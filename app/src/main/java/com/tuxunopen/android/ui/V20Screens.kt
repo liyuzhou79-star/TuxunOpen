@@ -50,7 +50,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.todayEpochDay
-import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.CatalogCoverageReport
 import com.tuxunopen.android.data.CoverageMetric
 import com.tuxunopen.android.data.CatalogCoverageReports
@@ -2568,6 +2568,11 @@ null, null, ),
     "这一版为什么说内部调用又轻了一层？",
     "以前因内联、尾随写法和带类型参数而没收的一千五百多处内部调用这一版收进共享入口，只写一份；包内离线目录同步到最新并继续多轮瘦身，名单内容、顺序、数字和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说剩下的内部写法也收齐了？",
+    "以前因混合重载、默认值位置和单行写法而没收的两百多处内部调用这一版收进共享入口，只写一份；包内离线目录同步到最新并继续多轮瘦身，名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2628,7 +2633,7 @@ fun HelpCenterScreen(
         builtPair
         }
     }
-    val shown = shownPair.firstDirect()
+    val shown = shownPair.firstEntry()
     val groupedShown = shownPair.secondEntry()
     val browsingAll = query.isBlankEntry() && group == null
     AppColumnFillMaxSize {
@@ -3057,7 +3062,7 @@ fun CatalogCoverageScreen(
     val extras = rememberEntry(apps) {
         coverageExtrasCached(apps)
     }
-    val freshness = extras.firstDirect()
+    val freshness = extras.firstEntry()
     val qualityMean = extras.secondEntry()
     val healthMean = extras.third
     val shareText = rememberEntry(report, cs?.sourceLabel, cs?.fetchedAtMillis) {
@@ -3304,7 +3309,7 @@ fun CatalogCoverageScreen(
                                 if (qualityMean == null) {
                                     "还没打分"
                                 } else {
-                                    "${qualityMean.firstDirect()} 分" +
+                                    "${qualityMean.firstEntry()} 分" +
                                         "（${qualityMean.secondEntry()} 个已打分）"
                                 },
                             )
@@ -3313,7 +3318,7 @@ fun CatalogCoverageScreen(
                                 if (healthMean == null) {
                                     "还没打分"
                                 } else {
-                                    "${healthMean.firstDirect()} 分" +
+                                    "${healthMean.firstEntry()} 分" +
                                         "（${healthMean.secondEntry()} 个已打分）"
                                 },
                             )
@@ -3472,7 +3477,7 @@ fun CatalogCoverageScreen(
                             selected = gapMetric?.label,
                         ) { picked ->
                             gapMetricId = report.metrics
-                                .firstDirect { it.label == picked }?.id
+                                .firstEntry { it.label == picked }?.id
                             showAllGaps = false
                         }
                     }
@@ -3778,7 +3783,7 @@ fun FeatureListScreen(
         built
         }
     }
-    val shown = shownPair.firstDirect()
+    val shown = shownPair.firstEntry()
     val groupedShown = shownPair.secondEntry()
     val browsingAll = query.isBlankEntry() && group == null
     AppColumnFillMaxSize {

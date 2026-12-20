@@ -74,7 +74,7 @@ enum class AutoUpdateBlockReason(
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
-            return entries.firstDirect {
+            return entries.firstEntry {
                 it.id == wanted
             }
         }
@@ -281,7 +281,7 @@ object AutoUpdatePolicy {
     /** The preset matching the settings window, if any. */
     fun matchingPreset(
         settings: StoreSettings,
-    ): AutoUpdateWindowPreset? = autoUpdateWindowPresets.firstDirect {
+    ): AutoUpdateWindowPreset? = autoUpdateWindowPresets.firstEntry {
         it.startHour == settings.autoUpdateWindowStart &&
             it.endHour == settings.autoUpdateWindowEnd
     }
@@ -465,7 +465,7 @@ fun fromId(id: String?): FavoriteImportItemStatus? {
     // Perf (v6.43.0): normalize once,
     // not once per enum entry.
     val wanted = id?.trimEntry()?.lowercaseEntry()
-    return entries.firstDirect {
+    return entries.firstEntry {
         it.id == wanted
     }
 }
@@ -956,7 +956,7 @@ val tail = text.substringEntry(compactAt + COMPACT_PREFIX.lengthEntry())
 val ids = runEntry {
 val seen = hashSetEntry<String>()
 val out = arrayListEntry<String>()
-for (part in tail.splitCharsDirect(',', ' ', '\n', '\t', ';', maxParts = 10_000)) {
+for (part in tail.splitCharsEntry(',', ' ', '\n', '\t', ';', maxParts = 10_000)) {
 val id = part.trimEntry()
 if (id.lengthEntry() in 1..128 && isValidIdEntry(id) &&
 seen.addEntry(id)) {
@@ -1742,7 +1742,7 @@ fun catalogDistributionStats(
     )
     val byLicenseFamily = distributionSlices(
         apps,
-        keyOf = { licenseFamily(it).firstDirect() },
+        keyOf = { licenseFamily(it).firstEntry() },
         labelOf = { _, first -> licenseFamily(first).secondEntry() to "" },
     )
     val bySource = distributionSlices(

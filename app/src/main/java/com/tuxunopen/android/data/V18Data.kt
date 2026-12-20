@@ -605,7 +605,7 @@ object MonthlyStorageSnapshotStore {
             val obj = arr.optJSONObjectEntry(i) ?: continue
             val monthKey = obj.optStringEntry("monthKey").trimEntry()
             val recordedAt = obj.optLongEntry("recordedAtMillis")
-            if (!isMonthKeyDirect(monthKey) ||
+            if (!isMonthKeyEntry(monthKey) ||
                 recordedAt <= 0 || recordedAt > maxTime
             ) {
                 continue
@@ -1020,9 +1020,9 @@ object MonthlyUsageReports {
             }
         }
         val snapshot = snapshots
-            .firstDirect { it.monthKey == monthKey }
+            .firstEntry { it.monthKey == monthKey }
         val prevSnapshot = snapshots
-            .firstDirect { it.monthKey == prevKey }
+            .firstEntry { it.monthKey == prevKey }
         val isCurrent = monthKey == monthKeyOfEntry(nowMillis)
         // Perf (v6.65.0): values.toList() + count{}
         // walked the day buckets twice; build the list
@@ -1752,12 +1752,12 @@ object WidgetDataProvider {
         // sort it in place. Same widget order.
         waiting.sortWithEntry(
             compareByDescending<Pair<CatalogApp, InstalledInfo>> {
-                it.firstDirect().id in subscribedIds
+                it.firstEntry().id in subscribedIds
             }.thenByDescending {
-                it.firstDirect().publishedAt ?: ""
+                it.firstEntry().publishedAt ?: ""
             }.thenBy(SharedCaseInsensitiveOrder) {
-                it.firstDirect().name
-            }.thenBy { it.firstDirect().id },
+                it.firstEntry().name
+            }.thenBy { it.firstEntry().id },
         )
         return widgetSnapshotEntry(
             generatedAtMillis = nowMillis,
@@ -1773,7 +1773,7 @@ object WidgetDataProvider {
                 // directly. Same total.
                 var total = 0L
                 for (pair in waiting) {
-                    total += pair.firstDirect().apkSize
+                    total += pair.firstEntry().apkSize
                         .coerceAtLeastEntry(0L)
                 }
                 total
@@ -2147,8 +2147,8 @@ internal fun widgetSnapshotEntry(
     ignoredUpdateCount: Int = 0,
     externalUpdateCount: Int = 0,
     updateTotalBytes: Long = 0L,
-    updates: List<WidgetUpdateItem> = emptyListDirect(),
-    recommendations: List<WidgetRecommendedItem> = emptyListDirect(),
+    updates: List<WidgetUpdateItem> = emptyListEntry(),
+    recommendations: List<WidgetRecommendedItem> = emptyListEntry(),
 ): WidgetSnapshot =
     widgetSnapshotDirect(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
 
