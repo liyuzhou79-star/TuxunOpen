@@ -38,7 +38,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -281,8 +280,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         Text(
                             status,
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                     }
                 }
@@ -409,8 +407,7 @@ fun RatingsScreen(
                                     "写了笔记 $noted 个"
                             },
                             style = sharedTextStyle(2, FontWeight.Bold),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                         Text(
                             if (ratedCount == 0) {
@@ -427,8 +424,7 @@ fun RatingsScreen(
                                     " 星。评分和笔记只存在这台手机上。"
                             },
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                     }
                 }
@@ -493,10 +489,8 @@ fun RatingsScreen(
                                 Spacer(SharedHeight4)
                                 Text(
                                     entry.note,
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                     maxLines = 3,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -505,10 +499,8 @@ fun RatingsScreen(
                                 Text(
                                     "这个 App 已经不在当前目录里了，" +
                                         "笔记还留着，可以删掉。",
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodySmallStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                         }
@@ -523,8 +515,7 @@ fun RatingsScreen(
                                 contentDescription =
                                     "删掉 ${app?.name ?: entry.appId} " +
                                         "的评分和笔记",
-                                tint = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                tint = appOnSurfaceVariantColor(),
                             )
                         }
                     }
@@ -907,8 +898,7 @@ fun CatalogChangesScreen(
                         Text(
                             "目录里现在有 ${state.apps.size} 个 App",
                             style = sharedTextStyle(2, FontWeight.Bold),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                         Text(
                             when {
@@ -935,8 +925,7 @@ fun CatalogChangesScreen(
                                         " · 下架 ${changelog.removedIds.size} 个。"
                             },
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                         Spacer(SharedHeight10)
                         Button(
@@ -987,8 +976,7 @@ fun CatalogChangesScreen(
                             Text(
                                 "$id（新增，但当前目录里找不到它）",
                                 style = appBodyMediumStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = appOnSurfaceVariantColor(),
                                 modifier = SharedPaddingH4V6,
                             )
                         }
@@ -1037,8 +1025,7 @@ fun CatalogChangesScreen(
                             Text(
                                 "$id（已更新，但当前目录里找不到它）",
                                 style = appBodyMediumStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = appOnSurfaceVariantColor(),
                                 modifier = SharedPaddingH4V6,
                             )
                         }
@@ -1081,10 +1068,8 @@ fun CatalogChangesScreen(
                                     "下架的 App 已经不在目录里，" +
                                         "点不进去；已经装在手机上的" +
                                         "不受影响，只是商店里不再更新它。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                                 val shownRemoved =
                                     if (showAllRemoved) {
@@ -1095,8 +1080,7 @@ fun CatalogChangesScreen(
                                 for (id in shownRemoved) {
                                     Text(
                                         "· $id",
-                                        style = MaterialTheme.typography
-                                            .bodyMedium,
+                                        style = appBodyMediumStyle(),
                                     )
                                 }
                                 if (changelog.removedIds.size > 10) {
@@ -1229,10 +1213,8 @@ fun CatalogChangesScreen(
                                         (record.generatedAt?.letDirect {
                                             " · 目录生成于 " + formatDate(it)
                                         } ?: ""),
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                             Icon(
@@ -1242,8 +1224,7 @@ fun CatalogChangesScreen(
                                     Icons.Filled.ExpandMore
                                 },
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                tint = appOnSurfaceVariantColor(),
                             )
                         }
                         if (expanded) {
@@ -1266,22 +1247,19 @@ fun CatalogChangesScreen(
                             if (record.addedIds.isNotEmptyDirect()) {
                                 Text(
                                     nameLine("新增：", record.addedIds),
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
+                                    style = appBodyMediumStyle(),
                                 )
                             }
                             if (record.updatedIds.isNotEmptyDirect()) {
                                 Text(
                                     nameLine("更新：", record.updatedIds),
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
+                                    style = appBodyMediumStyle(),
                                 )
                             }
                             if (record.removedIds.isNotEmptyDirect()) {
                                 Text(
                                     nameLine("下架：", record.removedIds),
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
+                                    style = appBodyMediumStyle(),
                                 )
                             }
                         }
@@ -1326,8 +1304,7 @@ fun CatalogChangesScreen(
                         Text(
                             "$id（已不在目录里）",
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                             modifier = SharedPaddingH4V6,
                         )
                     }
@@ -1360,8 +1337,7 @@ fun CatalogChangesScreen(
                                     "目录从 ${points.firstDirect().count} 个" +
                                     "变到 ${points.lastDirect().count} 个 App。",
                                 style = appBodyMediumStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = appOnSurfaceVariantColor(),
                             )
                             Spacer(SharedHeight12)
                             Row(
@@ -1395,11 +1371,9 @@ fun CatalogChangesScreen(
                                                         maxTotal).dp,
                                                 )
                                                 .then(sharedClipModifier(
-                                                    MaterialTheme.shapes
-                                                        .small))
+                                                    appSmallShape()))
                                                 .then(sharedBackgroundModifier(
-                                                    MaterialTheme
-                                                        .colorScheme.primary)),
+                                                    appPrimaryColor())),
                                         )
                                     }
                                 }
@@ -1494,8 +1468,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             "首页现在显示 $visibleCount / " +
                                 "${layout.size} 个区块",
                             style = sharedTextStyle(2, FontWeight.Bold),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                         Text(
                             "用上下箭头排顺序，用开关藏起不看的区块，" +
@@ -1503,8 +1476,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 "离线提示和页脚是固定项，藏不掉，" +
                                 "免得把重要状态藏没了。",
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                         if (visibleCount == 0) {
                             Spacer(SharedHeight8)
@@ -1563,8 +1535,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                     if (hidden) "（已隐藏）" else "",
                                 style = sharedTextStyle(0, FontWeight.SemiBold),
                                 color = if (hidden) {
-                                    MaterialTheme.colorScheme
-                                        .onSurfaceVariant
+                                    appOnSurfaceVariantColor()
                                 } else {
                                     appOnSurfaceColor()
                                 },
@@ -1572,8 +1543,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             Text(
                                 section.description,
                                 style = appBodyMediumStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = appOnSurfaceVariantColor(),
                             )
                         }
                         Column {

@@ -44,7 +44,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -491,8 +490,7 @@ exit = SharedFadeExit,
                             Text(
                                 feedback ?: "",
                                 style = sharedTextStyle(1, FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme
-                                    .primary,
+                                color = appPrimaryColor(),
                                 modifier = Modifier
                                     .then(SharedPaddingTop10),
                             )
@@ -511,8 +509,7 @@ exit = SharedFadeExit,
                                 Icon(
                                     Icons.Filled.History,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme
-                                        .primary,
+                                    tint = appPrimaryColor(),
                                 )
                                 Spacer(SharedWidth8)
                                 Text(
@@ -524,10 +521,8 @@ exit = SharedFadeExit,
                                     formatDateTime(
                                         operation.startedAtMillis,
                                     ),
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodySmallStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                             Spacer(SharedHeight6)
@@ -548,8 +543,7 @@ exit = SharedFadeExit,
                                 modifier = SharedFillMaxWidth
                                     .then(SharedHeight8)
                                     .then(sharedClipModifier(
-                                        MaterialTheme.shapes
-                                            .extraSmall)),
+                                        appExtraSmallShape())),
                                             color = appLinearProgressColor(),
                                             trackColor = appLinearProgressTrackColor(),
                                             strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -564,8 +558,7 @@ exit = SharedFadeExit,
                                 ) {
                                     Text(
                                         app?.name ?: id,
-                                        style = MaterialTheme
-                                            .typography.bodyMedium,
+                                        style = appBodyMediumStyle(),
                                         modifier = sharedWeight(1f),
                                     )
                                     Badge(
@@ -573,39 +566,23 @@ exit = SharedFadeExit,
                                             operation.statusOf(id)
                                         ) {
                                             BatchItemStatus.DONE ->
-                                                MaterialTheme
-                                                    .colorScheme
-                                                    .secondaryContainer
+                                                appSecondaryContainerColor()
                                             BatchItemStatus.FAILED ->
-                                                MaterialTheme
-                                                    .colorScheme
-                                                    .errorContainer
+                                                appErrorContainerColor()
                                             BatchItemStatus.RUNNING ->
-                                                MaterialTheme
-                                                    .colorScheme
-                                                    .primaryContainer
-                                            else -> MaterialTheme
-                                                .colorScheme
-                                                .surfaceContainerHigh
+                                                appPrimaryContainerColor()
+                                            else -> appSurfaceContainerHighColor()
                                         },
                                         contentColor = when (
                                             operation.statusOf(id)
                                         ) {
                                             BatchItemStatus.DONE ->
-                                                MaterialTheme
-                                                    .colorScheme
-                                                    .onSecondaryContainer
+                                                appOnSecondaryContainerColor()
                                             BatchItemStatus.FAILED ->
-                                                MaterialTheme
-                                                    .colorScheme
-                                                    .onErrorContainer
+                                                appOnErrorContainerColor()
                                             BatchItemStatus.RUNNING ->
-                                                MaterialTheme
-                                                    .colorScheme
-                                                    .onPrimaryContainer
-                                            else -> MaterialTheme
-                                                .colorScheme
-                                                .onSurfaceVariant
+                                                appOnPrimaryContainerColor()
+                                            else -> appOnSurfaceVariantColor()
                                         },
                                     ) {
                                         Text(
@@ -725,11 +702,9 @@ exit = SharedFadeExit,
                     modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
                     shape = appLargeShape(),
                     colors = appCardColors(if (checked) {
-                            MaterialTheme.colorScheme
-                                .secondaryContainer
+                            appSecondaryContainerColor()
                         } else {
-                            MaterialTheme.colorScheme
-                                .surfaceContainerLow
+                            appSurfaceContainerLowColor()
                         }), elevation = appCardElevation(),
                 ) {
                     Row(
@@ -764,10 +739,8 @@ exit = SharedFadeExit,
                                     } else {
                                         ""
                                     },
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodyMediumStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                             val download =
                                 state.downloads[app.id]
@@ -793,19 +766,15 @@ exit = SharedFadeExit,
                                                 download.reason
                                         DownloadState.Idle -> ""
                                     },
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
-                                    color = MaterialTheme.colorScheme
-                                        .primary,
+                                    style = appBodySmallStyle(),
+                                    color = appPrimaryColor(),
                                 )
                             }
                         }
                         if (canUpdate) {
                             Badge(
-                                containerColor = MaterialTheme
-                                    .colorScheme.primaryContainer,
-                                contentColor = MaterialTheme
-                                    .colorScheme.onPrimaryContainer,
+                                containerColor = appPrimaryContainerColor(),
+                                contentColor = appOnPrimaryContainerColor(),
                             ) { Text("有新版") }
                         }
                         IconButton(colors = appIconButtonColors(), onClick = { onApp(app) }, shapes = appIconButtonShapes()) {
@@ -1353,8 +1322,7 @@ exit = SharedFadeExit,
                             Text(
                                 feedback ?: "",
                                 style = sharedTextStyle(1, FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme
-                                    .primary,
+                                color = appPrimaryColor(),
                                 modifier = Modifier
                                     .then(SharedPaddingTop10),
                             )
@@ -1405,11 +1373,9 @@ exit = SharedFadeExit,
                     modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
                     shape = appLargeShape(),
                     colors = appCardColors(if (entry.read) {
-                            MaterialTheme.colorScheme
-                                .surfaceContainerLow
+                            appSurfaceContainerLowColor()
                         } else {
-                            MaterialTheme.colorScheme
-                                .primaryContainer
+                            appPrimaryContainerColor()
                         }), elevation = appCardElevation(),
                 ) {
                     Row(
@@ -1437,8 +1403,7 @@ exit = SharedFadeExit,
                             ) {
                                 Text(
                                     entry.title,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
+                                    style = appTitleMediumStyle(),
                                     fontWeight = if (entry.read) {
                                         FontWeight.Medium
                                     } else {
@@ -1449,21 +1414,17 @@ exit = SharedFadeExit,
                                 if (!entry.read) {
                                     Badge(
                                         containerColor =
-                                            MaterialTheme.colorScheme
-                                                .error,
+                                            appErrorColor(),
                                         contentColor =
-                                            MaterialTheme.colorScheme
-                                                .onError,
+                                            appOnErrorColor(),
                                     ) { Text("未读") }
                                 }
                             }
                             if (entry.body.isNotBlankDirect()) {
                                 Text(
                                     entry.body,
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                             Text(
@@ -1476,10 +1437,8 @@ exit = SharedFadeExit,
                                     } else {
                                         ""
                                     },
-                                style = MaterialTheme.typography
-                                    .bodySmall,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodySmallStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                         }
                         IconButton(
@@ -1624,8 +1583,7 @@ fun PreloadSettingsCard(state: StoreState) {
                         "提前拉好图标，滑列表时不用等图片" +
                         "一张张出来；关掉最省流量。",
                     style = appBodyMediumStyle(),
-                    color = MaterialTheme.colorScheme
-                        .onSurfaceVariant,
+                    color = appOnSurfaceVariantColor(),
                 )
             }
         }
@@ -1714,8 +1672,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     "详情页的截图也提前拉好。截图比图标大，" +
                         "流量贵时别开。",
                     style = appBodyMediumStyle(),
-                    color = MaterialTheme.colorScheme
-                        .onSurfaceVariant,
+                    color = appOnSurfaceVariantColor(),
                 )
             }
             androidx.compose.material3.Switch(

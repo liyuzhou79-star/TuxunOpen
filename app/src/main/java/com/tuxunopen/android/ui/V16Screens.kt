@@ -40,7 +40,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -276,16 +275,14 @@ fun AppHealthScreen(
                             Icon(
                                 Icons.Filled.HealthAndSafety,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                tint = appOnPrimaryContainerColor(),
                                 modifier = SharedSize30,
                             )
                             Spacer(SharedWidth10)
                             Text(
                                 "平均健康分 ${report.averageScore} / 100",
                                 style = sharedTextStyle(3, FontWeight.Bold),
-                                color = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                color = appOnPrimaryContainerColor(),
                             )
                         }
                         Spacer(SharedHeight8)
@@ -303,8 +300,7 @@ fun AppHealthScreen(
                                 formatDateTime(report.checkedAtMillis) +
                                 "。查不到的数据不扣分，也不算问题。",
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                         Spacer(SharedHeight12)
                         Row(horizontalArrangement = PageSpacedBy10) {
@@ -525,8 +521,7 @@ private fun HealthEntryCard(
                             Text(
                                 issue.detail,
                                 style = appBodyMediumStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = appOnSurfaceVariantColor(),
                             )
                         }
                     }
@@ -692,8 +687,7 @@ private fun RecommendCard(
                 Text(
                     rec.app.intro,
                     style = appBodyMediumStyle(),
-                    color = MaterialTheme.colorScheme
-                        .onSurfaceVariant,
+                    color = appOnSurfaceVariantColor(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -974,8 +968,7 @@ fun TrafficStatsScreen(
                                     Icons.Filled.SignalCellularAlt
                                 },
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                tint = appOnPrimaryContainerColor(),
                                 modifier = SharedSize28,
                             )
                             Spacer(SharedWidth10)
@@ -988,8 +981,7 @@ fun TrafficStatsScreen(
                                         currentKind.label
                                 },
                                 style = sharedTextStyle(2, FontWeight.Bold),
-                                color = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                color = appOnPrimaryContainerColor(),
                             )
                         }
                         Spacer(SharedHeight8)
@@ -1017,16 +1009,14 @@ fun TrafficStatsScreen(
                                     ""
                                 },
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                         if (note != null) {
                             Spacer(SharedHeight6)
                             Text(
                                 note ?: "",
                                 style = sharedTextStyle(1, FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                color = appOnPrimaryContainerColor(),
                             )
                         }
                     }
@@ -1052,8 +1042,7 @@ fun TrafficStatsScreen(
                                     "这里就会按 Wi-Fi、移动数据分开统计，" +
                                     "记的是真实下载字节。",
                                 style = appBodyMediumStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = appOnSurfaceVariantColor(),
                             )
                         } else {
                             val peak = max(
@@ -1072,8 +1061,7 @@ fun TrafficStatsScreen(
                             Text(
                                 DownloadTrafficStore.ESTIMATE_NOTICE,
                                 style = appBodySmallStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = appOnSurfaceVariantColor(),
                             )
                             OutlinedButton(
                                 colors = appOutlinedButtonColors(),
@@ -1110,8 +1098,7 @@ fun TrafficStatsScreen(
                             Text(
                                 "下过 App 之后这里按天出图。",
                                 style = appBodyMediumStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = appOnSurfaceVariantColor(),
                             )
                         } else {
                             val peak = max(
@@ -1169,8 +1156,7 @@ fun TrafficStatsScreen(
                                             "，点开看详情"
                                         },
                                     style = appBodySmallStyle(),
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                             Icon(
@@ -1223,8 +1209,7 @@ fun TrafficStatsScreen(
                                 "复制 CSV 能进表格软件。" +
                                 "导出只在你点的时候发生，不自动上传。",
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                         Spacer(SharedHeight12)
                         FlowRow(
@@ -1519,8 +1504,7 @@ fun CategoryDepthScreen(
                                 Icon(
                                     categoryIcon(cat),
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme
-                                        .onPrimaryContainer,
+                                    tint = appOnPrimaryContainerColor(),
                                     modifier = SharedSize28,
                                 )
                                 Spacer(SharedWidth10)
@@ -1528,8 +1512,7 @@ fun CategoryDepthScreen(
                                     cat + " · " + board.appCount +
                                         " 个 App",
                                     style = sharedTextStyle(2, FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme
-                                        .onPrimaryContainer,
+                                    color = appOnPrimaryContainerColor(),
                                 )
                             }
                             Spacer(SharedHeight8)
@@ -1563,8 +1546,7 @@ fun CategoryDepthScreen(
                                         ""
                                     },
                                 style = appBodyMediumStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                color = appOnPrimaryContainerColor(),
                             )
                         }
                     }
@@ -1607,8 +1589,7 @@ fun CategoryDepthScreen(
                                     "（含历史版本），看作者还在不在维护，" +
                                     "不是商店收录时间，也不是下载量。",
                                 style = appBodySmallStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = appOnSurfaceVariantColor(),
                             )
                             val peak = max(
                                 board.trend.releasesPerMonth

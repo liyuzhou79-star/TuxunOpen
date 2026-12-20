@@ -57,7 +57,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialogDefaults
@@ -238,25 +237,20 @@ fun DetailScreen(
                                 Text(
                                     app.name,
                                     style = sharedTextStyle(5, FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme
-                                        .onSurface,
+                                    color = appOnSurfaceColor(),
                                 )
                                 Text(
                                     "作者：${app.author}",
-                                    style = MaterialTheme.typography
-                                        .bodyLarge,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurface,
+                                    style = appBodyLargeStyle(),
+                                    color = appOnSurfaceColor(),
                                 )
                                 SourceBadge(app)
                                 Text(
                                     app.intro.ifBlankDirect {
                                         app.description
                                     },
-                                    style = MaterialTheme.typography
-                                        .bodyLarge,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurface,
+                                    style = appBodyLargeStyle(),
+                                    color = appOnSurfaceColor(),
                                 )
                                 Spacer(SharedHeight18)
                                 InstallButton(
@@ -285,9 +279,7 @@ fun DetailScreen(
                                             "去下载队列点「继续全部」" +
                                             "接着下。",
                                         style = sharedTextStyle(1, FontWeight.SemiBold),
-                                        color = MaterialTheme
-                                            .colorScheme
-                                            .onSurface,
+                                        color = appOnSurfaceColor(),
                                     )
                                 }
                                 Spacer(SharedHeight8)
@@ -319,8 +311,7 @@ fun DetailScreen(
                                                 } else {
                                                     "收藏"
                                                 },
-                                            tint = MaterialTheme
-                                                .colorScheme.primary,
+                                            tint = appPrimaryColor(),
                                         )
                                     }
                                     Text(
@@ -329,11 +320,8 @@ fun DetailScreen(
                                         } else {
                                             "收藏这个 App"
                                         },
-                                        style = MaterialTheme
-                                            .typography.bodyMedium,
-                                        color = MaterialTheme
-                                            .colorScheme
-                                            .onSurface,
+                                        style = appBodyMediumStyle(),
+                                        color = appOnSurfaceColor(),
                                     )
                                 }
                             }
@@ -469,8 +457,7 @@ fun DetailScreen(
                                 "许可证不允许店内下载，去官方页面获取"
                             },
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                     }
                 }
@@ -998,10 +985,8 @@ exit = SharedFadeExit,
                             if (historyNotes[index].isNotBlankDirect()) {
                                 Text(
                                     historyNotes[index],
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodySmallStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                         }
@@ -1396,11 +1381,9 @@ private fun ScreenshotGallery(
                                     ) {
                                         appPrimaryColor()
                                     } else {
-                                        MaterialTheme.colorScheme
-                                            .onSurfaceVariant
+                                        appOnSurfaceVariantColor()
                                     },
-                                    shape = MaterialTheme.shapes
-                                        .extraSmall,
+                                    shape = appExtraSmallShape(),
                                 ),
                             )
                         }
@@ -1434,10 +1417,8 @@ private fun ScreenshotGallery(
                         }
                         Text(
                             "左右滑换图 · 双指或双击放大",
-                            style = MaterialTheme.typography
-                                .bodySmall,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            style = appBodySmallStyle(),
+                            color = appOnSurfaceVariantColor(),
                         )
                         IconButton(
                             colors = appIconButtonColors(),

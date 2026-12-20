@@ -19,7 +19,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -311,8 +310,7 @@ fun GitHubScreen(
                                 fontSize = 40.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 4.sp,
-                                color = MaterialTheme.colorScheme
-                                    .onSurface,
+                                color = appOnSurfaceColor(),
                             )
                             Spacer(SharedHeight16)
                             Button(
@@ -356,10 +354,8 @@ fun GitHubScreen(
                                 Spacer(SharedWidth10)
                                 Text(
                                     "等你在 GitHub 上确认…",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                             Spacer(SharedHeight8)
@@ -392,10 +388,8 @@ fun GitHubScreen(
                                 )
                                 Text(
                                     "能给店里的 App 点星标了",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                         }
@@ -424,8 +418,7 @@ fun GitHubScreen(
                             "还没星标过店里的 App。去任意 App 的" +
                                 "详情页点「给它点星标」。",
                             style = appBodyLargeStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                         else -> {
                             GroupCard {
@@ -453,19 +446,15 @@ fun GitHubScreen(
                                                 app.intro.ifBlank {
                                                     app.description
                                                 },
-                                                style = MaterialTheme
-                                                    .typography.bodyMedium,
-                                                color = MaterialTheme
-                                                    .colorScheme
-                                                    .onSurfaceVariant,
+                                                style = appBodyMediumStyle(),
+                                                color = appOnSurfaceVariantColor(),
                                                 maxLines = 2,
                                             )
                                         }
                                         Icon(
                                             Icons.Filled.Star,
                                             contentDescription = "已星标",
-                                            tint = MaterialTheme
-                                                .colorScheme.primary,
+                                            tint = appPrimaryColor(),
                                         )
                                     }
                                 }
@@ -475,10 +464,8 @@ fun GitHubScreen(
                                     "还有 $unmatchedCount 个星标的" +
                                         "项目不在本店目录里，这里" +
                                         "就不列了。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                         }
@@ -521,8 +508,7 @@ fun GitHubScreen(
                                 "登录 GitHub 后，能直接在店里给" +
                                     "喜欢的 App 点星标，还能看到" +
                                     "自己星标过的 App。",
-                                style = MaterialTheme.typography
-                                    .bodyLarge,
+                                style = appBodyLargeStyle(),
                             )
                             Spacer(SharedHeight10)
                             Text(
@@ -532,10 +518,8 @@ fun GitHubScreen(
                                     "给公开项目点星标。登录令牌" +
                                     "加密存在这台手机上，退出" +
                                     "登录就删掉。",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodyMediumStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                             Spacer(SharedHeight18)
                             Button(

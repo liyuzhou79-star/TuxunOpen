@@ -32,7 +32,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -321,10 +320,8 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         if (app.intro.isNotBlankDirect()) {
                             Text(
                                 app.intro,
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodyMediumStyle(),
+                                color = appOnSurfaceVariantColor(),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -335,8 +332,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                     " · ★ " + formatStars(it)
                                 } ?: ""),
                             style = appLabelMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -546,8 +542,7 @@ private fun CompareTable(
                                     comparison.commonPermissions,
                                 ),
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                         Spacer(SharedHeight4)
                         Text(
@@ -697,8 +692,7 @@ private fun CompareExportCard(
                     Text(
                         "默认不带，免得把你装了什么发给别人。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                 }
                 Spacer(SharedWidth12)

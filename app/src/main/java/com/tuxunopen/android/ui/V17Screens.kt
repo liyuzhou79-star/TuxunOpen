@@ -38,7 +38,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -170,8 +169,7 @@ private fun CompactAppRow(
                 Text(
                     app.intro,
                     style = appBodySmallStyle(),
-                    color = MaterialTheme.colorScheme
-                        .onSurfaceVariant,
+                    color = appOnSurfaceVariantColor(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -529,8 +527,7 @@ fun FavoritesShareScreen(
                             ) {
                                 Text(
                                     "${group.name}（${group.appIds.size} 个）",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
+                                    style = appBodyMediumStyle(),
                                     modifier = sharedWeight(1f),
                                 )
                                 TextButton(
@@ -752,8 +749,7 @@ fun FavoritesShareScreen(
                             currentPreview.groups.forEachDirect { group ->
                                 Text(
                                     "· " + group.summary,
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
+                                    style = appBodyMediumStyle(),
                                 )
                             }
                         }
@@ -844,16 +840,12 @@ fun FavoritesShareScreen(
                                     } else {
                                         Text(
                                             item.displayName,
-                                            style = MaterialTheme
-                                                .typography.titleSmall,
+                                            style = appTitleSmallStyle(),
                                         )
                                         Text(
                                             item.appId,
-                                            style = MaterialTheme
-                                                .typography.bodySmall,
-                                            color = MaterialTheme
-                                                .colorScheme
-                                                .onSurfaceVariant,
+                                            style = appBodySmallStyle(),
+                                            color = appOnSurfaceVariantColor(),
                                         )
                                     }
                                 }
@@ -908,24 +900,19 @@ fun FavoritesShareScreen(
                                     Column(modifier = sharedWeight(1f)) {
                                         Text(
                                             item.displayName,
-                                            style = MaterialTheme
-                                                .typography.bodyMedium,
+                                            style = appBodyMediumStyle(),
                                         )
                                         if (item.groupName != null) {
                                             Text(
                                                 "分组：" + item.groupName,
-                                                style = MaterialTheme
-                                                    .typography.bodySmall,
-                                                color = MaterialTheme
-                                                    .colorScheme
-                                                    .onSurfaceVariant,
+                                                style = appBodySmallStyle(),
+                                                color = appOnSurfaceVariantColor(),
                                             )
                                         }
                                     }
                                     Text(
                                         item.status.label,
-                                        style = MaterialTheme
-                                            .typography.bodySmall,
+                                        style = appBodySmallStyle(),
                                         color = if (
                                             item.status ==
                                             FavoriteImportItemStatus
@@ -933,8 +920,7 @@ fun FavoritesShareScreen(
                                         ) {
                                             appErrorColor()
                                         } else {
-                                            MaterialTheme.colorScheme
-                                                .onSurfaceVariant
+                                            appOnSurfaceVariantColor()
                                         },
                                     )
                                 }
@@ -1223,15 +1209,12 @@ fun UpdatePolicyScreen(
                                 Column(modifier = sharedWeight(1f)) {
                                     Text(
                                         reason.label,
-                                        style = MaterialTheme
-                                            .typography.titleSmall,
+                                        style = appTitleSmallStyle(),
                                     )
                                     Text(
                                         reason.description,
-                                        style = MaterialTheme
-                                            .typography.bodySmall,
-                                        color = MaterialTheme.colorScheme
-                                            .onSurfaceVariant,
+                                        style = appBodySmallStyle(),
+                                        color = appOnSurfaceVariantColor(),
                                     )
                                 }
                             }
@@ -1318,8 +1301,7 @@ fun UpdatePolicyScreen(
                         Text(
                             matchingPreset.description,
                             style = appBodySmallStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                     }
                     Spacer(SharedHeight14)

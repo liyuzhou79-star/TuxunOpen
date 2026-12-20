@@ -67,7 +67,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.AlertDialog
@@ -1296,9 +1295,7 @@ fun HomeScreen(
                         Card(
                             modifier = SharedFillMaxWidth,
                             shape = appExtraLargeShape(),
-                            colors = appCardColors(MaterialTheme
-                                    .colorScheme.primaryContainer, MaterialTheme
-                                    .colorScheme.onPrimaryContainer), elevation = appCardElevation(),
+                            colors = appCardColors(appPrimaryContainerColor(), appOnPrimaryContainerColor()), elevation = appCardElevation(),
                         ) {
                             Column(
                                 modifier = SharedPadding20,
@@ -1315,8 +1312,7 @@ fun HomeScreen(
                                 // updated-at + refresh.
                                 Text(
                                     "GitHub 与 F-Droid 精选，直连官方渠道。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
+                                    style = appBodyMediumStyle(),
                                 )
                                 Row(
                                     modifier = SharedFillMaxWidth,
@@ -1371,8 +1367,7 @@ fun HomeScreen(
                                     Icon(
                                         Icons.Filled.CloudOff,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme
-                                            .onErrorContainer,
+                                        tint = appOnErrorContainerColor(),
                                     )
                                     Spacer(SharedWidth12)
                                     Column(
@@ -1381,17 +1376,12 @@ fun HomeScreen(
                                         Text(
                                             "离线模式开着",
                                             style = sharedTextStyle(0, FontWeight.Bold),
-                                            color = MaterialTheme
-                                                .colorScheme
-                                                .onErrorContainer,
+                                            color = appOnErrorContainerColor(),
                                         )
                                         Text(
                                             "目录不刷新、新下载会被拦下。",
-                                            style = MaterialTheme
-                                                .typography.bodyMedium,
-                                            color = MaterialTheme
-                                                .colorScheme
-                                                .onErrorContainer,
+                                            style = appBodyMediumStyle(),
+                                            color = appOnErrorContainerColor(),
                                         )
                                     }
                                     }
@@ -1536,8 +1526,7 @@ fun HomeScreen(
                                         Haptics.tick()
                                         onQuick(target)
                                     },
-                                    shape = MaterialTheme.shapes
-                                        .extraLarge,
+                                    shape = appExtraLargeShape(),
                                     colors = appCardColors(appSurfaceContainerLowColor()),
                                     modifier = SharedWidthIn104To160, elevation = appCardElevation(),
                                 ) {
@@ -1549,21 +1538,16 @@ fun HomeScreen(
                                             modifier = Modifier
                                                 .then(SharedSize44)
                                                 .then(sharedClipModifier(
-                                                    MaterialTheme.shapes
-                                                        .large))
+                                                    appLargeShape()))
                                                 .then(sharedBackgroundModifier(
-                                                    MaterialTheme
-                                                        .colorScheme
-                                                        .secondaryContainer)),
+                                                    appSecondaryContainerColor())),
                                             contentAlignment =
                                                 Alignment.Center,
                                         ) {
                                             Icon(
                                                 icon,
                                                 contentDescription = label,
-                                                tint = MaterialTheme
-                                                    .colorScheme
-                                                    .onSecondaryContainer,
+                                                tint = appOnSecondaryContainerColor(),
                                             )
                                         }
                                         Spacer(SharedHeight8)
@@ -1574,11 +1558,8 @@ fun HomeScreen(
                                         )
                                         Text(
                                             sub,
-                                            style = MaterialTheme
-                                                .typography.bodySmall,
-                                            color = MaterialTheme
-                                                .colorScheme
-                                                .onSurfaceVariant,
+                                            style = appBodySmallStyle(),
+                                            color = appOnSurfaceVariantColor(),
                                             maxLines = 2,
                                         )
                                     }
@@ -1601,17 +1582,14 @@ fun HomeScreen(
                                             .then(sharedClipModifier(
                                                 appLargeShape()))
                                             .then(sharedBackgroundModifier(
-                                                MaterialTheme.colorScheme
-                                                    .secondaryContainer)),
+                                                appSecondaryContainerColor())),
                                         contentAlignment =
                                             Alignment.Center,
                                     ) {
                                         Icon(
                                             Icons.Filled.Shuffle,
                                             contentDescription = "随便逛逛",
-                                            tint = MaterialTheme
-                                                .colorScheme
-                                                .onSecondaryContainer,
+                                            tint = appOnSecondaryContainerColor(),
                                         )
                                     }
                                     Spacer(SharedHeight8)
@@ -1622,10 +1600,8 @@ fun HomeScreen(
                                     )
                                     Text(
                                         "随机看一个",
-                                        style = MaterialTheme.typography
-                                            .bodySmall,
-                                        color = MaterialTheme.colorScheme
-                                            .onSurfaceVariant,
+                                        style = appBodySmallStyle(),
+                                        color = appOnSurfaceVariantColor(),
                                         maxLines = 2,
                                     )
                                 }
@@ -1674,14 +1650,11 @@ fun HomeScreen(
                                                     Haptics.tick()
                                                     onCategory(cat)
                                                 },
-                                                shape = MaterialTheme.shapes
-                                                    .extraLarge,
+                                                shape = appExtraLargeShape(),
                                                 colors = CardDefaults
                                                     .cardColors(
                                                         containerColor =
-                                                            MaterialTheme
-                                                                .colorScheme
-                                                                .surfaceContainerLow,
+                                                            appSurfaceContainerLowColor(),
                                                     ),
                                                 modifier =
                                                     sharedWeight(1f), elevation = appCardElevation(),
@@ -1694,13 +1667,9 @@ fun HomeScreen(
                                                         modifier = Modifier
                                                             .then(SharedSize44)
                                                             .then(sharedClipModifier(
-                                                                MaterialTheme
-                                                                    .shapes
-                                                                    .large))
+                                                                appLargeShape()))
                                                             .then(sharedBackgroundModifier(
-                                                                MaterialTheme
-                                                                    .colorScheme
-                                                                    .secondaryContainer)),
+                                                                appSecondaryContainerColor())),
                                                         contentAlignment =
                                                             Alignment.Center,
                                                     ) {
@@ -1708,9 +1677,7 @@ fun HomeScreen(
                                                             categoryIcon(cat),
                                                             contentDescription =
                                                                 null,
-                                                            tint = MaterialTheme
-                                                                .colorScheme
-                                                                .onSecondaryContainer,
+                                                            tint = appOnSecondaryContainerColor(),
                                                         )
                                                     }
                                                     Spacer(
@@ -1722,12 +1689,8 @@ fun HomeScreen(
                                                     )
                                                     Text(
                                                         "$count 个 App",
-                                                        style = MaterialTheme
-                                                            .typography
-                                                            .bodyMedium,
-                                                        color = MaterialTheme
-                                                            .colorScheme
-                                                            .onSurfaceVariant,
+                                                        style = appBodyMediumStyle(),
+                                                        color = appOnSurfaceVariantColor(),
                                                     )
                                                 }
                                             }
@@ -1769,8 +1732,7 @@ fun HomeScreen(
                                 ) { app ->
                                     Card(
                                         onClick = { onApp(app) },
-                                        shape = MaterialTheme.shapes
-                                            .extraLarge,
+                                        shape = appExtraLargeShape(),
                                         colors = appCardColors(appSurfaceContainerLowColor()),
                                         modifier = SharedWidthIn220To280, elevation = appCardElevation(),
                                     ) {
@@ -1790,12 +1752,8 @@ fun HomeScreen(
                                             if (app.intro.isNotBlankDirect()) {
                                                 Text(
                                                     app.intro,
-                                                    style = MaterialTheme
-                                                        .typography
-                                                        .bodyMedium,
-                                                    color = MaterialTheme
-                                                        .colorScheme
-                                                        .onSurfaceVariant,
+                                                    style = appBodyMediumStyle(),
+                                                    color = appOnSurfaceVariantColor(),
                                                     maxLines = 2,
                                                     overflow =
                                                         TextOverflow
@@ -1817,8 +1775,7 @@ fun HomeScreen(
                                                     formatSize(app.apkSize),
                                                 ).joinDirect(" · "),
                                                 style = sharedTextStyle(6, FontWeight.SemiBold),
-                                                color = MaterialTheme
-                                                    .colorScheme.primary,
+                                                color = appPrimaryColor(),
                                                 maxLines = 2,
                                                 overflow =
                                                     TextOverflow.Ellipsis,
@@ -1864,10 +1821,8 @@ fun HomeScreen(
                                             .formatDateTime(
                                                 entry.timeMillis,
                                             ),
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
-                                    color = MaterialTheme.colorScheme
-                                        .primary,
+                                    style = appBodySmallStyle(),
+                                    color = appPrimaryColor(),
                                     modifier = SharedPaddingStart8Top4,
                                 )
                             }
@@ -1898,16 +1853,13 @@ fun HomeScreen(
                                     Column(modifier = sharedWeight(1f)) {
                                         Text(
                                             "今日推荐",
-                                            style = MaterialTheme.typography
-                                                .labelLarge,
-                                            color = MaterialTheme.colorScheme
-                                                .onPrimaryContainer,
+                                            style = appLabelLargeStyle(),
+                                            color = appOnPrimaryContainerColor(),
                                         )
                                         Text(
                                             featured.name,
                                             style = sharedTextStyle(3, FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme
-                                                .onPrimaryContainer,
+                                            color = appOnPrimaryContainerColor(),
                                             maxLines = 2,
                                             overflow =
                                                 TextOverflow.Ellipsis,
@@ -1917,11 +1869,8 @@ fun HomeScreen(
                                         ) {
                                             Text(
                                                 featured.intro,
-                                                style = MaterialTheme
-                                                    .typography.bodyMedium,
-                                                color = MaterialTheme
-                                                    .colorScheme
-                                                    .onPrimaryContainer,
+                                                style = appBodyMediumStyle(),
+                                                color = appOnPrimaryContainerColor(),
                                                 maxLines = 3,
                                                 overflow =
                                                     TextOverflow
@@ -1933,11 +1882,8 @@ fun HomeScreen(
                                                 "★ " + formatStars(
                                                     featured.stars,
                                                 ),
-                                                style = MaterialTheme
-                                                    .typography.bodySmall,
-                                                color = MaterialTheme
-                                                    .colorScheme
-                                                    .onPrimaryContainer,
+                                                style = appBodySmallStyle(),
+                                                color = appOnPrimaryContainerColor(),
                                             )
                                         }
                                     }
@@ -2814,15 +2760,13 @@ private fun CategoryHeaderStats(
                     modifier = SharedSize48
                         .then(sharedClipModifier(appLargeShape()))
                         .then(sharedBackgroundModifier(
-                            MaterialTheme.colorScheme
-                                .surfaceContainerLowest)),
+                            appSurfaceContainerLowestColor())),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         categoryIcon(category),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme
-                            .onPrimaryContainer,
+                        tint = appOnPrimaryContainerColor(),
                         modifier = SharedSize28,
                     )
                 }
@@ -2935,10 +2879,8 @@ private fun CategoryFeaturedRow(
                                 )
                                 Text(
                                     app.author,
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodySmallStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -2948,8 +2890,7 @@ private fun CategoryFeaturedRow(
                         Text(
                             app.intro,
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -2961,8 +2902,7 @@ private fun CategoryFeaturedRow(
                                     " · ★ " + formatStars(it)
                                 } ?: ""),
                             style = appLabelMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                         Spacer(SharedHeight12)
                         InstallButton(
@@ -3257,8 +3197,7 @@ exit = SharedFadeExit,
                             )
                             Text(
                                 "置顶（常用筛选排在最前面）",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
+                                style = appBodyMediumStyle(),
                             )
                         }
                         AnimatedVisibility(
@@ -3269,8 +3208,7 @@ exit = SharedFadeExit,
 ) {
                             Text(
                                 saveSearchError ?: "",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
+                                style = appBodyMediumStyle(),
                                 color = appErrorColor(),
                             )
                         }
@@ -3334,8 +3272,7 @@ exit = SharedFadeExit,
                             Text(
                                 "还没有保存的搜索。选好筛选后点" +
                                     "「保存当前条件」就能存下来。",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
+                                style = appBodyMediumStyle(),
                             )
                         }
                         for (saved in state.savedSearches) {
@@ -3348,8 +3285,7 @@ exit = SharedFadeExit,
                                         Icon(
                                             Icons.Filled.PushPin,
                                             contentDescription = "已置顶",
-                                            tint = MaterialTheme
-                                                .colorScheme.primary,
+                                            tint = appPrimaryColor(),
                                             modifier = Modifier
                                                 .then(SharedSize16),
                                         )
@@ -3368,10 +3304,8 @@ exit = SharedFadeExit,
                                         } else {
                                             ""
                                         },
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodySmallStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                                 FlowRow(
                                     horizontalArrangement =
@@ -3849,8 +3783,7 @@ fun BatchProgressCard(state: StoreState) {
                     else -> "已下好 $ready 个，等你安装"
                 },
                 style = sharedTextStyle(2, FontWeight.Bold),
-                color = MaterialTheme.colorScheme
-                    .onPrimaryContainer,
+                color = appOnPrimaryContainerColor(),
             )
             Text(
                 text = "已下 " + formatSize(doneBytes) +
@@ -3862,15 +3795,13 @@ fun BatchProgressCard(state: StoreState) {
                     } +
                     " · " + etaText,
                 style = appBodyMediumStyle(),
-                color = MaterialTheme.colorScheme
-                    .onPrimaryContainer,
+                color = appOnPrimaryContainerColor(),
             )
             if (retryNote != null) {
                 Text(
                     text = retryNote,
                     style = sharedTextStyle(1, FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme
-                        .onPrimaryContainer,
+                    color = appOnPrimaryContainerColor(),
                 )
             }
             if (downloading.isNotEmptyDirect() ||
@@ -4221,10 +4152,8 @@ fun UpdatesScreen(
                         // actions wrap in a FlowRow.
                         Card(
                             modifier = SharedFillMaxWidth,
-                            shape = MaterialTheme.shapes
-                                .extraLarge,
-                            colors = appCardColors(MaterialTheme.colorScheme
-                                        .surfaceContainer), elevation = appCardElevation(),
+                            shape = appExtraLargeShape(),
+                            colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
                         ) {
                             Column(
                                 modifier = Modifier
@@ -4351,10 +4280,8 @@ fun UpdatesScreen(
                             Text(
                                 "这个筛选下没有更新，换上面" +
                                     "的筛选看看。",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodyMediumStyle(),
+                                color = appOnSurfaceVariantColor(),
                                 modifier = SharedPaddingH4V8,
                             )
                         }
@@ -4509,10 +4436,8 @@ fun UpdatesScreen(
                                         (info?.versionName
                                             ?: "最新版") +
                                         "，暂时没有新版",
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodySmallStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                     modifier = SharedPaddingStart8Top4,
                                 )
                             }
@@ -4719,8 +4644,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     Icon(
                         icon,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme
-                            .onPrimaryContainer,
+                        tint = appOnPrimaryContainerColor(),
                         modifier = SharedSize60,
                     )
                 }
@@ -4751,8 +4675,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                             if (i == page) {
                                 appPrimaryColor()
                             } else {
-                                MaterialTheme.colorScheme
-                                    .surfaceContainerHigh
+                                appSurfaceContainerHighColor()
                             })),
                 )
             }

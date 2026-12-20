@@ -82,7 +82,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -2648,6 +2647,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "离线目录为什么又变小了？",
     "v10.67.0 起包内离线目录不再重复存解析器本来就有默认值的字段，网址共用前缀和常用权限名只存一份记号、打开时还原，条数和内容不变，断网首次打开更快。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "主题颜色字形这版又动了什么？",
+    "上一轮把单行写的主题颜色、字形、圆角收成只记一份，多行写的约 391 处漏了，每次刷新仍逐处现读。这一版全部补走同一套共享入口，图标占位配色、信息标签边框和分享卡颜色也只记一份。颜色、字号、圆角和样子逐条不变，换主题照常自动切换。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2947,8 +2951,7 @@ fun HelpCenterScreen(
                                         Icons.Filled.ExpandMore
                                     },
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                    tint = appOnSurfaceVariantColor(),
                                 )
                             }
                             AnimatedVisibility(
@@ -2960,10 +2963,8 @@ exit = SharedFadeExit,
                                     Spacer(SharedHeight10)
                                     Text(
                                         faq.answer,
-                                        style = MaterialTheme.typography
-                                        .bodyLarge,
-                                        color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                        style = appBodyLargeStyle(),
+                                        color = appOnSurfaceVariantColor(),
                                     )
                                     val action = faq.action
                                     val actionLabel = faq.actionLabel
@@ -3477,8 +3478,7 @@ fun CatalogCoverageScreen(
                                     "下面这些条目共用了同一个包名或 id，" +
                                         "是目录数据的问题，不是你的手机的问题。",
                                     style = appBodyMediumStyle(),
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    color = appOnSurfaceVariantColor(),
                                 )
                                 for (group in report.duplicateGroups) {
                                     Spacer(SharedHeight10)
@@ -3501,10 +3501,8 @@ fun CatalogCoverageScreen(
                                                 append(app.name)
                                             }
                                         },
-                                        style = MaterialTheme.typography
-                                            .bodyMedium,
-                                        color = MaterialTheme.colorScheme
-                                            .onSurfaceVariant,
+                                        style = appBodyMediumStyle(),
+                                        color = appOnSurfaceVariantColor(),
                                     )
                                 }
                             }
@@ -3524,8 +3522,7 @@ fun CatalogCoverageScreen(
                                     "「没覆盖」只说明目录里没记录到，" +
                                     "不等于 App 本身没有。",
                                 style = appBodyMediumStyle(),
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                color = appOnSurfaceVariantColor(),
                             )
                             Spacer(SharedHeight8)
                             for (metric in report.metrics) {
@@ -3704,10 +3701,8 @@ fun CatalogCoverageScreen(
                                     Text(
                                         app.category + " · " + app.author +
                                             " · " + app.sourceLabel,
-                                        style = MaterialTheme.typography
-                                            .bodyMedium,
-                                        color = MaterialTheme.colorScheme
-                                            .onSurfaceVariant,
+                                        style = appBodyMediumStyle(),
+                                        color = appOnSurfaceVariantColor(),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -3716,8 +3711,7 @@ fun CatalogCoverageScreen(
                                     Icons.AutoMirrored.Filled
                                         .KeyboardArrowRight,
                                     contentDescription = "查看详情",
-                                    tint = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    tint = appOnSurfaceVariantColor(),
                                 )
                             }
                         }
@@ -4125,8 +4119,7 @@ fun FeatureListScreen(
                         Text(
                             featureGroup.description,
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                             modifier = SharedPaddingStart4,
                         )
                     }
@@ -4149,10 +4142,7 @@ fun FeatureListScreen(
                         enabled = action != null,
                         modifier = SharedFillMaxWidth,
                         shape = appLargeShape(),
-                        colors = appCardColors(MaterialTheme.colorScheme
-                                .surfaceContainerLow, MaterialTheme
-                                .colorScheme.surfaceContainerLow, MaterialTheme
-                                .colorScheme.onSurface), elevation = appCardElevation(),
+                        colors = appCardColors(appSurfaceContainerLowColor(), appSurfaceContainerLowColor(), appOnSurfaceColor()), elevation = appCardElevation(),
                     ) {
                         Row(
                             modifier = SharedFillMaxWidth
@@ -4166,8 +4156,7 @@ fun FeatureListScreen(
                                 Icon(
                                     featureIcon(item.iconId),
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme
-                                        .primary,
+                                    tint = appPrimaryColor(),
                                     modifier = SharedSize28,
                                 )
                             }
@@ -4180,19 +4169,15 @@ fun FeatureListScreen(
                                 Spacer(SharedHeight2)
                                 Text(
                                     item.description,
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                                 if (item.note.isNotBlankDirect()) {
                                     Spacer(SharedHeight2)
                                     Text(
                                         item.note,
-                                        style = MaterialTheme.typography
-                                            .bodySmall,
-                                        color = MaterialTheme.colorScheme
-                                            .onSurfaceVariant,
+                                        style = appBodySmallStyle(),
+                                        color = appOnSurfaceVariantColor(),
                                     )
                                 }
                                 Spacer(SharedHeight4)
@@ -4200,8 +4185,7 @@ fun FeatureListScreen(
                                     "入口：" + item.entry +
                                         " · " + item.sinceLabel,
                                     style = sharedTextStyle(8, FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme
-                                        .primary,
+                                    color = appPrimaryColor(),
                                 )
                             }
                             if (action != null) {
@@ -4209,8 +4193,7 @@ fun FeatureListScreen(
                                     Icons.AutoMirrored.Filled
                                         .KeyboardArrowRight,
                                     contentDescription = "打开" + item.title,
-                                    tint = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    tint = appOnSurfaceVariantColor(),
                                 )
                             }
                         }

@@ -471,8 +471,7 @@ fun SubscriptionManageScreen(
                         Icon(
                             Icons.Filled.NotificationsActive,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            tint = appOnPrimaryContainerColor(),
                         )
                         Spacer(SharedWidth10)
                         Text(
@@ -480,8 +479,7 @@ fun SubscriptionManageScreen(
                                 "${authorSubs.size} 位作者、" +
                                 "${state.subscriptions.size} 个单应用更新",
                             style = sharedTextStyle(2, FontWeight.Bold),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                             modifier = sharedWeight(1f),
                         )
                     }
@@ -490,8 +488,7 @@ fun SubscriptionManageScreen(
                         Text(
                             "最近命中 ${recentHits.size} 个，往下翻就能看。",
                             style = sharedTextStyle(1, FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                     }
                 }
@@ -631,17 +628,13 @@ fun SubscriptionManageScreen(
                                     "${app.author} · ${app.category} · " +
                                         formatDateTime(hit.second) +
                                         " 发现",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                                 Text(
                                     app.intro,
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                     maxLines = 3,
                                 )
                             }
@@ -687,8 +680,7 @@ fun SubscriptionManageScreen(
                             "目录还没加载好，分类先列出来，" +
                                 "订阅开关照样能开。",
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                             modifier = SharedPaddingH18V12,
                         )
                     }
@@ -762,8 +754,7 @@ fun SubscriptionManageScreen(
                                 "新 App 收录就提醒你。"
                         },
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                 }
             }
@@ -875,8 +866,7 @@ fun SubscriptionManageScreen(
                                 "「更新提醒订阅」，装着的它有新版就" +
                                 "发通知。",
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                             modifier = SharedPaddingH18V14,
                         )
                     }
@@ -894,18 +884,15 @@ fun SubscriptionManageScreen(
                             Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     app.name,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
+                                    style = appTitleMediumStyle(),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     "目录版本 ${app.versionName} · " +
                                         "有新版就提醒，点开看详情",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -945,8 +932,7 @@ fun SubscriptionManageScreen(
                             "每个订阅还能单独打开「更新也提醒」。" +
                             "订阅会跟着设置备份一起导出恢复。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                 }
             }
@@ -1051,8 +1037,7 @@ private fun SubscriptionRow(
                                 " · 还没提醒过"
                             },
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                 }
                 Icon(
@@ -1088,10 +1073,8 @@ exit = SharedFadeExit,
                             Text(
                                 "这个订阅下的 App 出新版时也提醒，" +
                                     "不只是新收录",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodyMediumStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                         }
                         Spacer(SharedWidth12)
@@ -1119,8 +1102,7 @@ exit = SharedFadeExit,
                             "目录里现在还没有这个订阅下的 App，" +
                                 "有新收录会第一时间提醒你。",
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                             modifier = Modifier.then(SharedPaddingV8),
                         )
                     }
@@ -1157,10 +1139,8 @@ exit = SharedFadeExit,
                                 Text(
                                     "${app.versionName} · ${app.category}" +
                                         " · ${app.author}",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -1439,8 +1419,7 @@ fun PerformanceScreen(
                         Icon(
                             Icons.Filled.Speed,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            tint = appOnPrimaryContainerColor(),
                         )
                         Spacer(SharedWidth10)
                         Text(
@@ -1455,8 +1434,7 @@ fun PerformanceScreen(
                                     }
                             },
                             style = sharedTextStyle(2, FontWeight.Bold),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                             modifier = sharedWeight(1f),
                         )
                         IconButton(colors = appIconButtonColors(), onClick = {
@@ -1467,8 +1445,7 @@ fun PerformanceScreen(
                             Icon(
                                 Icons.Filled.Refresh,
                                 contentDescription = "重新读取",
-                                tint = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                tint = appOnPrimaryContainerColor(),
                             )
                         }
                     }
@@ -1516,11 +1493,9 @@ fun PerformanceScreen(
                             Text(
                                 formatDateTime(sample.timeMillis) +
                                     " · " + sample.summaryLine(),
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
+                                style = appBodyMediumStyle(),
                                 color = if (sample.ok) {
-                                    MaterialTheme.colorScheme
-                                        .onSurfaceVariant
+                                    appOnSurfaceVariantColor()
                                 } else {
                                     appErrorColor()
                                 },
@@ -1655,8 +1630,7 @@ fun PerformanceScreen(
                             formatSize(usage.catalogCacheBytes) +
                             "，目录里现在 ${state.apps.size} 个 App。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                     val coverage = iconCoverage
                     if (coverage != null && coverage.second > 0) {
@@ -1677,8 +1651,7 @@ fun PerformanceScreen(
                                     "打开下面的预加载能提前拉好。"
                             },
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                     }
                     Spacer(SharedHeight12)
@@ -1718,8 +1691,7 @@ fun PerformanceScreen(
                             "加载到哪。两个档位改的都是下面这组" +
                             "真实设置，随时能再改。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight12)
                     FlowRow(
@@ -1796,8 +1768,7 @@ fun PerformanceScreen(
                                     "。"
                                 },
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                         Spacer(SharedHeight10)
                         FlowRow(
@@ -1913,10 +1884,8 @@ fun PerformanceScreen(
                             Spacer(SharedHeight8)
                             Text(
                                 preloadNote,
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodyMediumStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                         }
                     }
@@ -1938,8 +1907,7 @@ fun PerformanceScreen(
                                 "都慢、也更吃内存；网络差时 1 个" +
                                 "更稳。",
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                         Spacer(SharedHeight10)
                         FlowRow(
@@ -2010,8 +1978,7 @@ fun PerformanceScreen(
                             "不卡没有单独测——图标缓存覆盖率和" +
                             "预加载设置就是最直接的影响，上面都能改。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                 }
             }
@@ -2512,7 +2479,12 @@ fun ShareCardDialog(
         )
     }
     val scheme = MaterialTheme.colorScheme
-    val colors = ShareCardColors(
+    // Perf (v10.68.0): ten toArgb conversions
+    // and the colors object were rebuilt on
+    // every recomposition; remembered by
+    // scheme identity, same values.
+    val colors = remember(scheme) {
+        ShareCardColors(
         surface = scheme.surface.toArgb(),
         header = scheme.primaryContainer.toArgb(),
         onHeader = scheme.onPrimaryContainer.toArgb(),
@@ -2523,7 +2495,8 @@ fun ShareCardDialog(
         primary = scheme.primary.toArgb(),
         personalBox = scheme.tertiaryContainer.toArgb(),
         onPersonalBox = scheme.onTertiaryContainer.toArgb(),
-    )
+        )
+    }
     LaunchedEffect(card) {
         busy = true
         note = null
@@ -2594,8 +2567,7 @@ fun ShareCardDialog(
                         Text(
                             "正在生成分享卡…",
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                     }
                 } else if (bmp != null) {
@@ -2628,10 +2600,8 @@ fun ShareCardDialog(
                                 "默认不带。打开后卡片和配文里会" +
                                     "出现你的评分与笔记，发之前" +
                                     "看一眼预览。",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodyMediumStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                         }
                         Spacer(SharedWidth12)
@@ -2649,8 +2619,7 @@ fun ShareCardDialog(
                         "你还没给这个 App 评分或写笔记，" +
                             "卡片只带目录资料。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                 }
                 if (note != null && bmp != null) {

@@ -33,7 +33,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -281,8 +280,7 @@ fun MonthlyReportScreen(
                             "打开这页会自动给本月留一份" +
                             "存储快照，以后回看才有数。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight10)
                     FlowRow(
@@ -329,8 +327,7 @@ fun MonthlyReportScreen(
                             Icon(
                                 Icons.Filled.DataUsage,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                tint = appOnPrimaryContainerColor(),
                             )
                             Spacer(SharedWidth10)
                             Text(
@@ -339,16 +336,14 @@ fun MonthlyReportScreen(
                                         report.trafficBytes,
                                     ),
                                 style = sharedTextStyle(2, FontWeight.Bold),
-                                color = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                color = appOnPrimaryContainerColor(),
                             )
                         }
                         Spacer(SharedHeight6)
                         Text(
                             report.summary,
                             style = appBodyMediumStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                         if (report.mobileBytes > 0L) {
                             Spacer(SharedHeight6)
@@ -359,10 +354,8 @@ fun MonthlyReportScreen(
                                     ) +
                                     "，想省流量可以在设置里开" +
                                     "「仅 Wi-Fi 下载」。",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                style = appBodyMediumStyle(),
+                                color = appOnPrimaryContainerColor(),
                             )
                         }
                     }
@@ -378,8 +371,7 @@ fun MonthlyReportScreen(
                     Text(
                         "点任意一个月看它的月报。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight10)
                     val maxBytes = reports
@@ -459,8 +451,7 @@ fun MonthlyReportScreen(
                         Text(
                             DownloadTrafficStore.ESTIMATE_NOTICE,
                             style = appBodySmallStyle(),
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
+                            color = appOnSurfaceVariantColor(),
                         )
                     }
                 }
@@ -561,10 +552,8 @@ fun MonthlyReportScreen(
                                 Text(
                                     "现在几乎不占地方，" +
                                         "缓存和记录都是空的。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             } else {
                                 for (slice in slices) {
@@ -585,10 +574,8 @@ fun MonthlyReportScreen(
                                     "完整的、${live.partialCount} 个" +
                                     "未下完的。想清理去" +
                                     "「存储占用管理」，那里能分项删。",
-                                style = MaterialTheme.typography
-                                    .bodySmall,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodySmallStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                         }
                         snapshot != null -> {
@@ -618,10 +605,8 @@ fun MonthlyReportScreen(
                                     ) +
                                     " 采的样，是那个月最后一次" +
                                     "打开月报时的占用。",
-                                style = MaterialTheme.typography
-                                    .bodySmall,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodySmallStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                         }
                         else -> {
@@ -630,10 +615,8 @@ fun MonthlyReportScreen(
                                     "占多少没法回看，不拿今天的数" +
                                     "冒充。从这个月起打开月报" +
                                     "就会自动留快照。",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodyMediumStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                         }
                     }
@@ -681,10 +664,8 @@ fun MonthlyReportScreen(
                                         } else {
                                             " · 可离线安装"
                                         },
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                             Spacer(SharedWidth12)
@@ -754,10 +735,8 @@ fun MonthlyReportScreen(
                                         } else {
                                             ""
                                         },
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                             Spacer(SharedWidth12)
@@ -803,8 +782,7 @@ fun MonthlyReportScreen(
                             " 的流量和存储占用发给朋友、" +
                             "复制成文本，或存成文件。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight12)
                     Row(
@@ -1004,8 +982,7 @@ fun WidgetScreen(
                             "不用打开商店就知道有没有新版。" +
                             "下面是小部件现在显示的样子。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight12)
                     Card(
@@ -1023,24 +1000,20 @@ fun WidgetScreen(
                                 Icon(
                                     Icons.Filled.Widgets,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme
-                                        .onPrimaryContainer,
+                                    tint = appOnPrimaryContainerColor(),
                                 )
                                 Spacer(SharedWidth10)
                                 Text(
                                     snapshot.headline,
                                     style = sharedTextStyle(3, FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme
-                                        .onPrimaryContainer,
+                                    color = appOnPrimaryContainerColor(),
                                 )
                             }
                             Spacer(SharedHeight4)
                             Text(
                                 snapshot.subHeadline,
-                                style = MaterialTheme.typography
-                                    .bodyLarge,
-                                color = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                style = appBodyLargeStyle(),
+                                color = appOnPrimaryContainerColor(),
                             )
                             // Perf (v6.65.0): take + map
                             // copied the preview lines;
@@ -1079,10 +1052,8 @@ fun WidgetScreen(
                                 } else {
                                     lines.joinDirect("\n")
                                 },
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                style = appBodyMediumStyle(),
+                                color = appOnPrimaryContainerColor(),
                             )
                             Spacer(SharedHeight10)
                             Text(
@@ -1100,10 +1071,8 @@ fun WidgetScreen(
                                 } else {
                                     "还没生成过，点下面刷新生成。"
                                 },
-                                style = MaterialTheme.typography
-                                    .bodySmall,
-                                color = MaterialTheme.colorScheme
-                                    .onPrimaryContainer,
+                                style = appBodySmallStyle(),
+                                color = appOnPrimaryContainerColor(),
                             )
                         }
                     }
@@ -1123,8 +1092,7 @@ fun WidgetScreen(
                                     "拖出来就行。"
                         },
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                 }
             }
@@ -1267,8 +1235,7 @@ fun WidgetScreen(
                             Icon(
                                 Icons.Filled.SystemUpdate,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme
-                                    .primary,
+                                tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth12)
                             Column(
@@ -1285,10 +1252,8 @@ fun WidgetScreen(
                                         } else {
                                             ""
                                         },
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                             Spacer(SharedWidth12)
@@ -1336,18 +1301,14 @@ fun WidgetScreen(
                                 )
                                 Text(
                                     item.intro,
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodyMediumStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                                 Text(
                                     item.subLabel + " · " +
                                         item.reason,
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
-                                    color = MaterialTheme.colorScheme
-                                        .primary,
+                                    style = appBodySmallStyle(),
+                                    color = appPrimaryColor(),
                                 )
                             }
                         }

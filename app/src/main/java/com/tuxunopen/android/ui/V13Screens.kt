@@ -34,7 +34,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -163,14 +162,12 @@ fun CatalogSourceCard(state: StoreState) {
                     Text(
                         source.description,
                         style = appBodySmallStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                     Text(
                         source.url,
                         style = appBodySmallStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                     )
                 }
             }
@@ -366,15 +363,13 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         Icon(
                             Icons.Filled.Storage,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            tint = appOnPrimaryContainerColor(),
                         )
                         Spacer(SharedWidth10)
                         Text(
                             "商店共占 " + formatSize(usage.totalBytes),
                             style = sharedTextStyle(2, FontWeight.Bold),
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
+                            color = appOnPrimaryContainerColor(),
                         )
                     }
                     Spacer(SharedHeight6)
@@ -389,8 +384,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             "（缓存、离线包、半成品和日志；" +
                             "目录缓存和历史记录不动）。",
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onPrimaryContainer,
+                        color = appOnPrimaryContainerColor(),
                     )
                     Spacer(SharedHeight12)
                     Button(
@@ -439,15 +433,12 @@ exit = SharedFadeExit,
                             Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     row.title,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
+                                    style = appTitleMediumStyle(),
                                 )
                                 Text(
                                     row.detail,
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
+                                    style = appBodySmallStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                 )
                             }
                             Text(
@@ -819,10 +810,8 @@ fun ChangelogScreen(
                                     " → 新版 ${app.versionName}" +
                                     " · 发布于 ${formatDate(app.publishedAt)}" +
                                     if (ignored) " · 已忽略" else "",
-                                style = MaterialTheme.typography
-                                    .bodySmall,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                style = appBodySmallStyle(),
+                                color = appOnSurfaceVariantColor(),
                                 modifier = sharedWeight(1f),
                             )
                             TextButton(colors = appTextButtonColors(), onClick = {
@@ -875,8 +864,7 @@ exit = SharedFadeExit,
                                                 app.releaseNotes,
                                             )
                                         },
-                                        style = MaterialTheme.typography
-                                            .bodyMedium,
+                                        style = appBodyMediumStyle(),
                                     )
                                     Spacer(SharedHeight8)
                                     Row(

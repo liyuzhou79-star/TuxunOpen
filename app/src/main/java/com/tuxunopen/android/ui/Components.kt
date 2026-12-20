@@ -631,8 +631,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // was rebuilt on every recomposition
         // of every row; remember it by the
         // inputs it is built from.
-        val tileColor = MaterialTheme.colorScheme
-            .surfaceContainerHigh
+        val tileColor = appSurfaceContainerHighColor()
         val iconModifier = remember(size, shape, tileColor) {
             Modifier.size(size.dp).clip(shape)
                 .background(tileColor)
@@ -647,16 +646,18 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // Perf (v6.37.0): pick the placeholder colors
         // directly instead of building a list of pairs
         // on every recomposition. Same three pairs.
-        val scheme = MaterialTheme.colorScheme
+        // Perf (v10.68.0): same three pairs via
+        // the shared token helpers instead of
+        // reading the whole scheme per row.
         val (bg, fg) = when (
             (app.id.hashCode() and Int.MAX_VALUE) % 3
         ) {
-            0 -> scheme.primaryContainer to
-                scheme.onPrimaryContainer
-            1 -> scheme.secondaryContainer to
-                scheme.onSecondaryContainer
-            else -> scheme.tertiaryContainer to
-                scheme.onTertiaryContainer
+            0 -> appPrimaryContainerColor() to
+                appOnPrimaryContainerColor()
+            1 -> appSecondaryContainerColor() to
+                appOnSecondaryContainerColor()
+            else -> appTertiaryContainerColor() to
+                appOnTertiaryContainerColor()
         }
         // No official icon source for this app: honest generic placeholder,
         // never a redrawn fake brand mark.
@@ -851,6 +852,27 @@ internal fun appOnErrorContainerColor(): Color =
         MaterialTheme.colorScheme.onErrorContainer
     }
 
+// Perf (v10.68.0): onError / tertiary pair /
+// labelSmall were the only tokens without a
+// shared helper; same cached-token pattern.
+@Composable
+internal fun appOnErrorColor(): Color =
+    cachedThemeColor("onError") {
+        MaterialTheme.colorScheme.onError
+    }
+
+@Composable
+internal fun appTertiaryContainerColor(): Color =
+    cachedThemeColor("tertiaryContainer") {
+        MaterialTheme.colorScheme.tertiaryContainer
+    }
+
+@Composable
+internal fun appOnTertiaryContainerColor(): Color =
+    cachedThemeColor("onTertiaryContainer") {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    }
+
 @Composable
 internal fun appOnPrimaryContainerColor(): Color =
     cachedThemeColor("onPrimaryContainer") {
@@ -962,6 +984,13 @@ internal fun appLabelMediumStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyle("labelMedium") {
         MaterialTheme.typography.labelMedium
+    }
+
+@Composable
+internal fun appLabelSmallStyle():
+    androidx.compose.ui.text.TextStyle =
+    cachedThemeStyle("labelSmall") {
+        MaterialTheme.typography.labelSmall
     }
 
 @Composable
@@ -2111,6 +2140,16 @@ internal fun appInputChipBorder(
         InputChipDefaults.inputChipBorder(enabled, selected)
     }
 
+// Perf (v10.68.0): InfoChip built a fresh
+// BorderStroke on every recomposition; cached
+// per color-scheme identity like the chip and
+// button borders above. Same 1.dp outline.
+@Composable
+internal fun appInfoChipBorder(): BorderStroke =
+    cachedBorder("infoChip") {
+        BorderStroke(1.dp, appOutlineVariantColor())
+    }
+
 private var cachedCardColorsFor: ColorScheme? = null
 private val cachedCardColors = HashMap<Long, CardColors>()
 
@@ -2493,10 +2532,7 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
         shape = appMediumShape(),
         color = appSurfaceContainerColor(),
         contentColor = appOnSurfaceVariantColor(),
-        border = BorderStroke(
-            1.dp,
-            appOutlineVariantColor(),
-        ),
+        border = appInfoChipBorder(),
     ) {
         Row(
             modifier = SharedPaddingH14V9,
@@ -3341,10 +3377,8 @@ fun AppRow(
                     ) {
                         if (pinned) {
                             Badge(
-                                containerColor = MaterialTheme
-                                    .colorScheme.primaryContainer,
-                                contentColor = MaterialTheme
-                                    .colorScheme.onPrimaryContainer,
+                                containerColor = appPrimaryContainerColor(),
+                                contentColor = appOnPrimaryContainerColor(),
                             ) { Text("精选") }
                         }
                         if (stale) {
@@ -3355,11 +3389,8 @@ fun AppRow(
                             // read included) on every
                             // recomposition. Same badge.
                             Badge(
-                                containerColor = MaterialTheme
-                                    .colorScheme.errorContainer,
-                                contentColor = MaterialTheme
-                                    .colorScheme
-                                    .onErrorContainer,
+                                containerColor = appErrorContainerColor(),
+                                contentColor = appOnErrorContainerColor(),
                             ) { Text("久未更新") }
                         }
                         if (favorite) {
@@ -3376,8 +3407,7 @@ fun AppRow(
                     Text(
                         text = app.intro,
                         style = appBodyMediumStyle(),
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                        color = appOnSurfaceVariantColor(),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -3421,17 +3451,14 @@ fun AppRow(
                         tint = if (compareSelected) {
                             appPrimaryColor()
                         } else {
-                            MaterialTheme.colorScheme
-                                .onSurfaceVariant
+                            appOnSurfaceVariantColor()
                         },
                         modifier = SharedSize22
                             .background(
                                 if (compareSelected) {
-                                    MaterialTheme.colorScheme
-                                        .primaryContainer
+                                    appPrimaryContainerColor()
                                 } else {
-                                    MaterialTheme.colorScheme
-                                        .surfaceContainerHigh
+                                    appSurfaceContainerHighColor()
                                 },
                                 appSmallShape(),
                             )
