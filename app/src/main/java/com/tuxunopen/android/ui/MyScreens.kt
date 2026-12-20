@@ -147,6 +147,7 @@ import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatMonthDay
+import com.tuxunopen.android.data.compareVersions
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.maxOfDirect
 import com.tuxunopen.android.data.firstDirectOrNull
@@ -3401,6 +3402,7 @@ private fun AboutScreen(
                             // even when the read throws. The
                             // release JSON is a few KB; 512KB
                             // is generous headroom.
+                            val httpCode = conn.responseCode
                             val body = try {
                                 conn.inputStream.use { input ->
                                     val out =
@@ -3427,14 +3429,37 @@ private fun AboutScreen(
                             } finally {
                                 conn.disconnect()
                             }
+                            // Honesty (v10.4.0): a 404 or
+                            // rate-limit body has no tag
+                            // and used to read as already
+                            // latest; a newer-than-store
+                            // test build read as an
+                            // update. Check the HTTP code
+                            // and compare versions with
+                            // the updates page's own
+                            // comparator; tag is capped.
+                            if (httpCode !in 200..299) {
+                                throw java.io.IOException(
+                                    "http " + httpCode,
+                                )
+                            }
                             val tag = org.json.JSONObject(body)
-                                .optString("tag_name").removePrefixDirect("v")
+                                .optString("tag_name")
+                                .removePrefixDirect("v")
+                                .trimDirect().takeDirect(32)
                             if (tag.isNotBlankDirect() &&
-                                tag != BuildConfig.VERSION_NAME
+                                compareVersions(
+                                    tag,
+                                    BuildConfig.VERSION_NAME,
+                                ) > 0
                             ) {
                                 "有新版 v$tag，点开去下载"
-                            } else {
+                            } else if (
+                                tag.isNotBlankDirect()
+                            ) {
                                 "已经是最新版 v${BuildConfig.VERSION_NAME}"
+                            } else {
+                                "检查失败，点开手动看"
                             }
                         } catch (e: Exception) {
                             "检查失败，点开手动看"
@@ -3458,6 +3483,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.4.0 · 2927" to "重定向逐跳守卫、自更新判定修正、登录轮询封顶。",
                         "v10.3.0 · 2927" to "id 名单与目录快照分段扫描封顶、最近浏览去重限量、冷启动入口白名单。",
                         "v10.2.0 · 2927" to "下载进度推状态节流、限速读缓存、常数名单提顶层、徽标滚动条免分配。",
                         "v10.1.0 · 2927" to "未来时间防毒、已装清单导入封顶去重、GitHub 登录回包封顶。",

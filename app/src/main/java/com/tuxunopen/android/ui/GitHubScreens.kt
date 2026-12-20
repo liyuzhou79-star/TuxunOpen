@@ -202,7 +202,11 @@ fun GitHubScreen(
                         return@launch
                     }
                     GitHubAuth.PollResult.Pending -> Unit
-                    GitHubAuth.PollResult.SlowDown -> interval += 5
+                    // Cap (v10.4.0): repeated slow-down
+                    // answers must not push the poll
+                    // sleep past the code's own life.
+                    GitHubAuth.PollResult.SlowDown ->
+                        interval = minOf(interval + 5, 120)
                     GitHubAuth.PollResult.Expired -> {
                         stopPolling()
                         message = "验证码过期了，重新获取一个"

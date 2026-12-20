@@ -288,10 +288,36 @@ private suspend fun loadImageFromDiskOrNetwork(
         return@withContext null
     }
     try {
-        val conn = (URL(url).openConnection() as HttpURLConnection).applyDirect {
-            connectTimeout = 10_000
-            readTimeout = 20_000
-            setRequestProperty("User-Agent", USER_AGENT)
+        // Redirect guard (v10.4.0): follow by hand,
+        // at most 3 hops, every hop through the same
+        // https host guard as the first URL. Automatic
+        // following let a catalog icon 302 the store
+        // onto a LAN host or down to plain http.
+        var current = url
+        var hops = 0
+        var conn: HttpURLConnection
+        while (true) {
+            conn = (URL(current).openConnection()
+                as HttpURLConnection).applyDirect {
+                connectTimeout = 10_000
+                readTimeout = 20_000
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", USER_AGENT)
+            }
+            val code = conn.responseCode
+            if (code !in 300..399) break
+            val location = conn
+                .getHeaderField("Location")
+                ?.trimDirect()
+            conn.disconnect()
+            if (location.isNullOrEmpty() || ++hops > 3) {
+                return@withContext null
+            }
+            current = URL(URL(current), location)
+                .toString()
+            if (!isSafeHttpsAuthority(current)) {
+                return@withContext null
+            }
         }
         try {
             if (conn.responseCode in 200..299) {

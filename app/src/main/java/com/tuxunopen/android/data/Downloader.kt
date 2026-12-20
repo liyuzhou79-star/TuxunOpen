@@ -2205,10 +2205,39 @@ object IconPreloader {
         if (!isSafeHttpsAuthority(url)) return false
         var conn: HttpURLConnection? = null
         try {
-            conn = (URL(url).openConnection() as HttpURLConnection).applyDirect {
-                connectTimeout = 10_000
-                readTimeout = 20_000
-                setRequestProperty("User-Agent", USER_AGENT)
+            // Redirect guard (v10.4.0): same manual
+            // following as the UI image loader - at
+            // most 3 hops, every hop re-checked by
+            // the https host guard, so a preloaded
+            // icon can never 302 onto the LAN/http.
+            var current = url
+            var hops = 0
+            while (true) {
+                conn = (URL(current).openConnection()
+                    as HttpURLConnection).applyDirect {
+                    connectTimeout = 10_000
+                    readTimeout = 20_000
+                    instanceFollowRedirects = false
+                    setRequestProperty(
+                        "User-Agent", USER_AGENT,
+                    )
+                }
+                val code = conn.responseCode
+                if (code !in 300..399) break
+                val location = conn
+                    .getHeaderField("Location")
+                    ?.trimDirect()
+                conn.disconnect()
+                if (location.isNullOrEmpty() ||
+                    ++hops > 3
+                ) {
+                    return false
+                }
+                current = URL(URL(current), location)
+                    .toString()
+                if (!isSafeHttpsAuthority(current)) {
+                    return false
+                }
             }
             if (conn.responseCode !in 200..299) return false
             val bytes = conn.inputStream.use { input ->

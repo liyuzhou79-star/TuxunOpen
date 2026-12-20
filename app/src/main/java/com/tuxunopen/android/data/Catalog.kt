@@ -2903,10 +2903,23 @@ object CatalogRepository {
             lastSuccessfulSource(context) == source ||
                 (source == CatalogSource.OFFICIAL &&
                     lastSuccessfulSource(context) == null)
-        val conn = (URL(source.url).openConnection()
-            as HttpURLConnection).applyDirect {
+        // Redirect guard (v10.4.0): follow by hand
+        // and check BEFORE each hop, not after the
+        // request already landed on a stranger host.
+        // Same-host https only, at most 3 hops; a
+        // mirror jumping elsewhere (or down to http)
+        // is a fetch failure, so mirrors fall back
+        // to official. ETag rides along each hop.
+        var currentUrl = source.url
+        var hops = 0
+        lateinit var conn: HttpURLConnection
+        var code = -1
+        while (true) {
+            conn = (URL(currentUrl).openConnection()
+                as HttpURLConnection).applyDirect {
             connectTimeout = 20_000
             readTimeout = 90_000
+            instanceFollowRedirects = false
             setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Accept", "application/json")
             // Fix (v6.88.0): ask for gzip explicitly; the
@@ -2920,22 +2933,30 @@ object CatalogRepository {
             ) {
                 setRequestProperty("If-None-Match", etag)
             }
-        }
-        try {
-            val code = conn.responseCode
-            // Redirect guard (v9.8.0): a mirror 302 to
-            // another host (or down to http) is not the
-            // source the user picked; count it as a
-            // fetch failure so mirrors fall back to
-            // official instead of trusting a stranger.
-            val finalUrl = conn.url
-            if (finalUrl.protocol != "https" ||
-                finalUrl.host != URL(source.url).host
+            }
+            code = conn.responseCode
+            if (code !in 300..399) break
+            val location = conn
+                .getHeaderField("Location")
+                ?.trimDirect()
+            val next = if (location.isNullOrEmpty()) {
+                null
+            } else {
+                URL(URL(currentUrl), location)
+            }
+            conn.disconnect()
+            if (next == null ||
+                next.protocol != "https" ||
+                next.host != URL(source.url).host ||
+                ++hops > 3
             ) {
                 throw IllegalStateException(
                     "${source.label}跳转到了别的地址，已不用它",
                 )
             }
+            currentUrl = next.toString()
+        }
+        try {
             if (code == 304) {
                 // Catalog unchanged: reuse cache, save the traffic.
                 val cached = loadCached(context)
