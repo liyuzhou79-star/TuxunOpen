@@ -51,7 +51,7 @@ import com.tuxunopen.android.data.SharedIntentActionView
 import com.tuxunopen.android.data.getStringExtraEntry
 import com.tuxunopen.android.data.toStringEntry
 import com.tuxunopen.android.data.mutableStateEntry
-import com.tuxunopen.android.data.withIoDirect
+import com.tuxunopen.android.data.withIoEntry
 
 import com.tuxunopen.android.ui.rememberEntry
 import com.tuxunopen.android.ui.AppNavigationBarItem
@@ -122,8 +122,8 @@ import com.tuxunopen.android.ui.appScaffoldContentColor
 import com.tuxunopen.android.ui.appScaffoldContentWindowInsets
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.isEmptyEntry
-import com.tuxunopen.android.data.takeIfDirect
-import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.takeIfEntry
+import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.arrayOfDirect
 
@@ -163,7 +163,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             StoreRoot(
-                shortcut?.takeIfDirect {
+                shortcut?.takeIfEntry {
                     it == "updates" ||
                         it == "favorites" ||
                         it == "recommend" ||
@@ -268,7 +268,7 @@ class MainActivity : ComponentActivity() {
             ): android.content.pm.ShortcutInfo {
                 val target = intentEntry(
                     this, MainActivity::class.java,
-                ).applyDirect {
+                ).applyEntry {
                     action = SharedIntentActionView
                     putExtra(EXTRA_SHORTCUT, id)
                 }
@@ -373,7 +373,7 @@ private fun StoreRoot(shortcut: String? = null) {
             .recordFirstFrame(
                 context.applicationContext,
                 appCount = state.apps.sizeEntry()
-                    .takeIfDirect { it > 0 } ?: -1,
+                    .takeIfEntry { it > 0 } ?: -1,
             )
     }
     // v1.8.0 widget data: keep the stored snapshot (update
@@ -388,7 +388,7 @@ private fun StoreRoot(shortcut: String? = null) {
     ) {
         if (state.apps.isEmptyEntry()) return@launchedEffectEntry
         try {
-            withIoDirect {
+            withIoEntry {
                 com.tuxunopen.android.data.WidgetDataProvider
                     .refreshAndStore(context.applicationContext)
             }
@@ -461,7 +461,7 @@ private fun StoreRoot(shortcut: String? = null) {
             mutableStateEntry<String?>(null)
         }
         launchedEffectEntry(Unit) {
-            crashNotice = withIoDirect {
+            crashNotice = withIoEntry {
                 com.tuxunopen.android.data.AppLog
                     .lastCrash(context)
             }

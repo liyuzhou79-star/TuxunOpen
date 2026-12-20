@@ -60,8 +60,8 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.takeLastEntry
-import com.tuxunopen.android.data.joinDirect
-import com.tuxunopen.android.data.maxOfDirect
+import com.tuxunopen.android.data.joinEntry
+import com.tuxunopen.android.data.maxOfEntry
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.lastEntry
 import com.tuxunopen.android.data.indexOfEntry
@@ -70,13 +70,13 @@ import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.isNullOrEmptyEntry
-import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.coerceAtLeastDirect
-import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.coerceInEntry
+import com.tuxunopen.android.data.coerceAtLeastEntry
+import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.sortWithEntry
 import com.tuxunopen.android.data.subListDirect
-import com.tuxunopen.android.data.buildStringDirect
-import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.buildStringEntry
+import com.tuxunopen.android.data.runEntry
 
 /**
  * v1.4.0 screens: personal rating notes (detail card + list),
@@ -93,7 +93,7 @@ private const val MAX_NOTE_LENGTH = 2000
 fun starsText(stars: Int): String =
     // Perf (v10.39.0): six fixed rows; constants
     // instead of two repeats plus concatenation.
-    when (stars.coerceInDirect(0, 5)) {
+    when (stars.coerceInEntry(0, 5)) {
         0 -> "☆☆☆☆☆"
         1 -> "★☆☆☆☆"
         2 -> "★★☆☆☆"
@@ -387,7 +387,7 @@ fun RatingsScreen(
             itemsIndexedEntry(shownRatings, key = { index, entry -> "rating-" + entry.appId + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = appById[entry.appId]
                 AppCardEntry(
-                    onClick = { app?.letDirect(onApp) },
+                    onClick = { app?.letEntry(onApp) },
                     enabled = app != null,
                     modifier = sharedFillAnimateItem(),
                     shape = appLargeShapeEntry(),
@@ -1009,9 +1009,9 @@ fun CatalogChangesScreen(
                 contentType = { _, _ -> "hist" },
             ) { _, record ->
                 val recordKey = record.timeMillis.toStringEntry() +
-                    "-" + record.addedIds.joinDirect(",") +
-                    "-" + record.updatedIds.joinDirect(",") +
-                    "-" + record.removedIds.joinDirect(",")
+                    "-" + record.addedIds.joinEntry(",") +
+                    "-" + record.updatedIds.joinEntry(",") +
+                    "-" + record.removedIds.joinEntry(",")
                 val expanded = expandedHistory == recordKey
                 AppCardEntry(
                     modifier = sharedFillAnimateItem(),
@@ -1057,7 +1057,7 @@ fun CatalogChangesScreen(
                                         } else {
                                             ""
                                         }) +
-                                        (record.generatedAt?.letDirect {
+                                        (record.generatedAt?.letEntry {
                                             " · 目录生成于 " + formatDateEntry(it)
                                         } ?: ""),
                                     color = appOnSurfaceVariantColorEntry(),
@@ -1080,7 +1080,7 @@ fun CatalogChangesScreen(
                             fun nameLine(
                                 prefix: String,
                                 ids: List<String>,
-                            ): String = buildStringDirect {
+                            ): String = buildStringEntry {
                                 appendEntry(prefix)
                                 var first = true
                                 for (id in ids) {
@@ -1252,7 +1252,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val visibleCount = rememberEntry(layout) {
         // Perf (v10.33.0): re-entry cache keyed by
         // the layout identity; same number.
-        layoutVisibleCached(layout) ?: runDirect {
+        layoutVisibleCached(layout) ?: runEntry {
         // Perf (v6.66.0): count{} lambda pass;
         // count directly. Same number.
         var count = 0
@@ -1637,8 +1637,8 @@ private fun trendMaxCached(
     if (cached != null && trendMaxSource === points) {
         return cached
     }
-    val built = points.maxOfDirect { it.count }
-        .coerceAtLeastDirect(1)
+    val built = points.maxOfEntry { it.count }
+        .coerceAtLeastEntry(1)
     trendMaxSource = points
     trendMaxCache = built
     return built

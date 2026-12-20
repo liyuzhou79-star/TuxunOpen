@@ -161,7 +161,7 @@ object GitHubAuth {
                 KEY_TOKEN,
                 Base64.encodeToString(sealed, Base64.NO_WRAP),
             )
-            .applyDirect()
+            .applyEntry()
     }
 
     fun clear(context: Context) {
@@ -174,7 +174,7 @@ object GitHubAuth {
             .removeEntry(KEY_TOKEN)
             .removeEntry(KEY_LOGIN)
             .removeEntry(KEY_AVATAR)
-            .applyDirect()
+            .applyEntry()
     }
 
     // Fail-safe (v9.1.0): only https avatar URLs are
@@ -182,7 +182,7 @@ object GitHubAuth {
     // broken response/cache never reaches the image
     // loader. Real GitHub avatars are https.
     private fun httpsOrNull(url: String?): String? =
-        url?.trimEntry()?.takeIfDirect {
+        url?.trimEntry()?.takeIfEntry {
             // Fail-safe (v10.1.0): same https host
             // guard as downloads/images; a private-
             // host or oversized avatar never reaches
@@ -239,7 +239,7 @@ object GitHubAuth {
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(KEY_LOGIN, login.takeEntry(100))
             .putStringEntry(KEY_AVATAR, httpsOrNullGitHubAuthEntry(user.avatarUrl))
-            .applyDirect()
+            .applyEntry()
     }
 
     // Perf (v10.22.0): every token read/write
@@ -255,11 +255,11 @@ object GitHubAuth {
     private var cachedSecretKey: SecretKey? = null
 
     private fun secretKey(): SecretKey {
-        cachedSecretKey?.letDirect { return it }
+        cachedSecretKey?.letEntry { return it }
         val keyStore = KeyStore.getInstance("AndroidKeyStore")
         keyStore.load(null)
         (keyStore.getEntry(KEY_ALIAS, null)
-            as? KeyStore.SecretKeyEntry)?.letDirect {
+            as? KeyStore.SecretKeyEntry)?.letEntry {
             cachedSecretKey = it.secretKey
             return it.secretKey
         }
@@ -334,9 +334,9 @@ object GitHubAuth {
                 "https://github.com/login/device"
             },
             expiresInSeconds = json.optIntEntry("expires_in", 900)
-                .coerceInDirect(60, 3600),
+                .coerceInEntry(60, 3600),
             intervalSeconds = json.optIntEntry("interval", 5)
-                .coerceInDirect(1, 60),
+                .coerceInEntry(1, 60),
         )
     }
 
@@ -525,7 +525,7 @@ object GitHubAuth {
      */
     fun starredRepos(token: String): List<String> {
         val out = arrayListEntry<String>()
-        val seen = hashSetDirect<String>()
+        val seen = hashSetEntry<String>()
         var page = 1
         while (page <= 10) {
             val (code, body) = request(
@@ -633,7 +633,7 @@ object GitHubAuth {
             if (form != null) {
                 // Perf (v10.41.0): direct join, same
                 // encoded body.
-                val encoded = form.entriesEntry().joinDirect("&") {
+                val encoded = form.entriesEntry().joinEntry("&") {
                     URLEncoder.encode(it.key, "UTF-8") + "=" +
                         URLEncoder.encode(it.value, "UTF-8")
                 }

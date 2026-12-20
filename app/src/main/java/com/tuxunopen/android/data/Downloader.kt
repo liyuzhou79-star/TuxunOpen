@@ -120,7 +120,7 @@ object DownloadRecords {
                     appName = p[1],
                     version = p[2],
                     timeMillis = (p[3].toLongOrNullEntry()
-                        ?: 0L).coerceAtLeastDirect(0L),
+                        ?: 0L).coerceAtLeastEntry(0L),
                     ok = p[4] == "1",
                     note = p[5],
                 ),
@@ -133,7 +133,7 @@ object DownloadRecords {
 
     fun clear(context: Context) {
         context.cachedPrefsEntry(PREFS)
-            .editEntry().removeEntry(KEY).applyDirect()
+            .editEntry().removeEntry(KEY).applyEntry()
     }
 
     /** Replace the whole history (backup import); newest first, capped. */
@@ -191,18 +191,18 @@ object DownloadRecords {
                 flat.substringEntry(0, max)
             }
         }
-        val raw = rows.joinDirect(ROW) {
+        val raw = rows.joinEntry(ROW) {
             listOfEntry(
                 clean(it.appId, 200), clean(it.appName, 200),
                 clean(it.version, 100),
-                it.timeMillis.coerceAtLeastDirect(0L)
+                it.timeMillis.coerceAtLeastEntry(0L)
                     .toStringEntry(),
                 if (it.ok) "1" else "0",
                 clean(it.note, 500),
-            ).joinDirect(SEP)
+            ).joinEntry(SEP)
         }
         context.cachedPrefsEntry(PREFS)
-            .editEntry().putStringEntry(KEY, raw).applyDirect()
+            .editEntry().putStringEntry(KEY, raw).applyEntry()
     }
 
 private fun persistIdleEntry(context: Context, rows: List<DownloadRecord>) =
@@ -227,7 +227,7 @@ object NetworkCheck {
     internal fun manager(
         context: Context,
     ): ConnectivityManager? {
-        cachedManager?.letDirect { return it }
+        cachedManager?.letEntry { return it }
         val cm = context.applicationContext
             .getSystemServiceEntry(SharedConnectivityService)
             as? ConnectivityManager
@@ -495,8 +495,8 @@ object StorageManager {
             }
         }
         val otherCache = (cacheBytes -
-            iconBytes - downloadDirBytes).coerceAtLeastDirect(0L) +
-            (downloadDirBytes - packageBytes).coerceAtLeastDirect(0L)
+            iconBytes - downloadDirBytes).coerceAtLeastEntry(0L) +
+            (downloadDirBytes - packageBytes).coerceAtLeastEntry(0L)
         return StorageUsage(
             iconCacheBytes = iconBytes,
             iconCacheCount = iconCount,
@@ -1139,9 +1139,9 @@ object Downloader {
     ) {
         if (limitBytesPerSecond <= 0 || chunkBytes <= 0) return
         val slotMs = chunkBytes * 1000L / limitBytesPerSecond
-        val waitMs = synchronizedDirect(paceLock) {
+        val waitMs = synchronizedEntry(paceLock) {
             val now = nanoTimeEntry() / 1_000_000L
-            val start = maxDirect(now, nextPaceSlotMs)
+            val start = maxEntry(now, nextPaceSlotMs)
             nextPaceSlotMs = start + slotMs
             start - now
         }
@@ -1151,7 +1151,7 @@ object Downloader {
                 throw java.util.concurrent.CancellationException("cancelled")
             }
             try {
-                Thread.sleep(minDirect(remaining, 100L))
+                Thread.sleep(minEntry(remaining, 100L))
             } catch (_: InterruptedException) {
                 currentThreadEntry().interrupt()
                 throw java.util.concurrent.CancellationException("cancelled")
@@ -1216,7 +1216,7 @@ object Downloader {
     }
 
     private fun percentOf(done: Long, total: Long): Int =
-        if (total > 0) (done * 100 / total).toIntEntry().coerceInDirect(0, 100) else 0
+        if (total > 0) (done * 100 / total).toIntEntry().coerceInEntry(0, 100) else 0
 
     /** Transient trouble worth an auto-retry: IO errors, 408/429, 5xx. */
     private fun isTransient(e: Exception): Boolean = when (e) {
@@ -1231,7 +1231,7 @@ object Downloader {
 
     private fun downloadDir(context: Context): File =
         fileEntry(context.cacheDir, "downloads")
-            .applyDirect { if (!exists()) mkdirs() }
+            .applyEntry { if (!exists()) mkdirs() }
 
     fun targetFile(context: Context, app: CatalogApp): File {
         // Sanitize id/version (v2.7.1): a tag like
@@ -1288,7 +1288,7 @@ object Downloader {
         if (app.apkSize > 0) {
             val keptBytes = part.lengthEntry()
             val needed = (app.apkSize - keptBytes)
-                .coerceAtLeastDirect(0L) + 8L * 1024 * 1024
+                .coerceAtLeastEntry(0L) + 8L * 1024 * 1024
             val usable = try {
                 android.os.StatFs(
                     target.parentFileEntry()?.absolutePathEntry()
@@ -1459,7 +1459,7 @@ object Downloader {
                                 ((nanoTimeEntry() -
                                     startedAt) / 1_000_000L -
                                     pausedMillis)
-                                    .coerceAtLeastDirect(1L)
+                                    .coerceAtLeastEntry(1L)
                             // Speed counts only bytes
                             // fetched in this try, so
                             // resumed bytes never fake a
@@ -1710,7 +1710,7 @@ object Downloader {
             // the plain guard verdict, not a parse
             // error (v10.41.0).
             if (parsed == null) parsed = urlEntry(current)
-            val conn = (parsed!!.openConnectionEntry() as HttpURLConnection).applyDirect {
+            val conn = (parsed!!.openConnectionEntry() as HttpURLConnection).applyEntry {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
@@ -1725,7 +1725,7 @@ object Downloader {
                     val location = conn
                         .getHeaderFieldEntry("Location")
                         ?.trimEntry()
-                        ?.takeIfDirect {
+                        ?.takeIfEntry {
                             it.isNotEmptyEntry()
                         }
                         ?: throw illegalStateEntry(
@@ -1833,9 +1833,9 @@ object Downloader {
                             // (~2 per second per download) so pacing
                             // is smooth instead of 64 KB bursts.
                             val want = if (limit > 0) {
-                                (limit / (2L * maxDirect(
+                                (limit / (2L * maxEntry(
                                     1, activeDownloads.get(),
-                                ))).coerceInDirect(4096L, buffer.sizeEntry().toLongEntry())
+                                ))).coerceInEntry(4096L, buffer.sizeEntry().toLongEntry())
                                     .toIntEntry()
                             } else {
                                 buffer.sizeEntry()
@@ -2009,7 +2009,7 @@ object Downloader {
     // Perf (v6.78.0): one SHA-256 per thread, reused by
     // file hashing and icon cache naming (digest()
     // resets it); hashes unchanged.
-    private val SHA256 = threadLocalDirect {
+    private val SHA256 = threadLocalEntry {
         messageDigestEntry("SHA-256")
     }
 
@@ -2033,7 +2033,7 @@ object Downloader {
         val uri = FileProvider.getUriForFile(
             context, "${context.packageName}.fileprovider", file,
         )
-        return intentEntry(SharedIntentActionView).applyDirect {
+        return intentEntry(SharedIntentActionView).applyEntry {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(SharedIntentFlagGrantRead)
             addFlags(SharedIntentFlagNewTask)
@@ -2057,7 +2057,7 @@ object Downloader {
     private fun notificationManager(
         context: Context,
     ): NotificationManager {
-        cachedNotificationManager?.letDirect { return it }
+        cachedNotificationManager?.letEntry { return it }
         val manager = context.applicationContext
             .getSystemServiceEntry(SharedNotificationService)
             as NotificationManager
@@ -2202,7 +2202,7 @@ object OfflinePackages {
         // Perf (v6.81.0): id set for candidate lookup in
         // parseName instead of scanning every catalog id
         // per cache file (catalog is ~1000 apps now).
-        val knownIds = hashSetDirect<String>(catalog.sizeEntry() * 2)
+        val knownIds = hashSetEntry<String>(catalog.sizeEntry() * 2)
         for (app in catalog) {
             if (app.id.isNotBlankEntry()) knownIds.addEntry(app.id)
         }
@@ -2230,7 +2230,7 @@ object OfflinePackages {
                 ),
             )
         }
-        out.sortByLongDescendingDirect { it.modifiedMillis }
+        out.sortByLongDescendingEntry { it.modifiedMillis }
         return out
     }
 
@@ -2346,7 +2346,7 @@ object IconPreloader {
 
     // Perf (v6.78.0): per-thread digest reuse for cache
     // naming; hashes unchanged.
-    private val SHA256 = threadLocalDirect {
+    private val SHA256 = threadLocalEntry {
         messageDigestEntry("SHA-256")
     }
 
@@ -2360,7 +2360,7 @@ object IconPreloader {
     // Perf (v6.86.0): presized and capped below;
     // clearing only lets auto-preload retry a dead
     // URL once, cached icons unaffected.
-    private val failedUrls = hashSetDirect<String>(256)
+    private val failedUrls = hashSetEntry<String>(256)
 
     // Perf (v10.26.0): the icons directory path
     // never moves within a process; the File was
@@ -2373,14 +2373,14 @@ object IconPreloader {
     private var cachedIconsDir: File? = null
 
     private fun iconsDir(context: Context): File {
-        cachedIconsDir?.letDirect { return it }
+        cachedIconsDir?.letEntry { return it }
         val dir = fileEntry(context.cacheDir, "icons")
         cachedIconsDir = dir
         return dir
     }
 
     fun cacheDir(context: Context): File =
-        iconsDirIconPreloaderEntry(context).applyDirect {
+        iconsDirIconPreloaderEntry(context).applyEntry {
             // mkdirs() stats every path segment; this is called
             // per icon lookup, so only pay it when missing.
             if (!exists()) mkdirs()
@@ -2405,8 +2405,8 @@ object IconPreloader {
     }
 
     private fun cacheName(url: String): String =
-        synchronizedDirect(nameMemo) {
-            nameMemo.getOrPutDirect(url) {
+        synchronizedEntry(nameMemo) {
+            nameMemo.getOrPutEntry(url) {
                 SHA256.get()
                     .digestEntry(url.toByteArrayEntry(SharedUtf8))
                     .hexStringEntry()
@@ -2493,7 +2493,7 @@ object IconPreloader {
         // to still build the whole catalog name
         // table just to count zero hits.
         if (files.isEmptyEntry()) return 0
-        val names = hashSetDirect<String>(files.sizeEntry() * 2)
+        val names = hashSetEntry<String>(files.sizeEntry() * 2)
         for (file in files) {
             if (file.lengthEntry() > 0) names.addEntry(file.name)
         }
@@ -2602,7 +2602,7 @@ object IconPreloader {
         // Perf (v10.29.0): seen can grow past the
         // limit (cached/dup offers still enter it);
         // presize for a full pass, same offers.
-        val seen = hashSetDirect<String>(limit * 2)
+        val seen = hashSetEntry<String>(limit * 2)
         // Stop as soon as the pass is full: every offer() is a
         // cache-file stat, and the old code stat'ed the whole
         // catalog (icons + every screenshot) only to take the
@@ -2671,7 +2671,7 @@ object IconPreloader {
             var code = -1
             while (true) {
                 conn = (parsed.openConnectionEntry()
-                    as HttpURLConnection).applyDirect {
+                    as HttpURLConnection).applyEntry {
                     connectTimeout = 10_000
                     readTimeout = 20_000
                     instanceFollowRedirects = false
@@ -2702,7 +2702,7 @@ object IconPreloader {
                 // length, clamped to the icon cap so a lying
                 // header cannot force a huge allocation.
                 val hint = conn.contentLengthLong
-                    .coerceInDirect(16L * 1024, MAX_ICON_BYTES)
+                    .coerceInEntry(16L * 1024, MAX_ICON_BYTES)
                     .toIntEntry()
                 val out = java.io.ByteArrayOutputStream(hint)
                 val buffer = ioBufferEntry()
@@ -2771,9 +2771,9 @@ object IconPreloader {
         if (!force && !shouldPreloadIconPreloaderEntry(context)) {
             return@withLock 0
         }
-        withIoDirect {
+        withIoEntry {
             var downloaded = 0
-            val seen = hashSetDirect<String>(urls.sizeEntry() * 2)
+            val seen = hashSetEntry<String>(urls.sizeEntry() * 2)
             for (url in urls) {
                 if (downloaded >= maxCount) break
                 val clean = url.trimEntry()
@@ -2875,12 +2875,12 @@ data class DownloadQueueSnapshot(
     val hasActive: Boolean get() = activeCount > 0
 
     val remainingBytes: Long
-        get() = (totalBytes - doneBytes).coerceAtLeastDirect(0L)
+        get() = (totalBytes - doneBytes).coerceAtLeastEntry(0L)
 
     /** Whole-queue percent, 0..100; 0 when no sizes are known. */
     val percent: Int
         get() = if (totalBytes > 0) {
-            (doneBytes * 100 / totalBytes).toIntEntry().coerceInDirect(0, 100)
+            (doneBytes * 100 / totalBytes).toIntEntry().coerceInEntry(0, 100)
         } else {
             0
         }
@@ -2926,15 +2926,15 @@ fun downloadQueueSnapshot(
             DownloadState.Idle -> idle++
             DownloadState.Queued -> {
                 queued += id
-                totalBytes += (queuedSizes[id] ?: 0L).coerceAtLeastDirect(0L)
+                totalBytes += (queuedSizes[id] ?: 0L).coerceAtLeastEntry(0L)
             }
             is DownloadState.Downloading -> {
                 downloading += id
                 if (state.attempt > 1) retrying++
-                doneBytes += state.doneBytes.coerceAtLeastDirect(0L)
-                totalBytes += maxDirect(state.totalBytes, state.doneBytes)
-                    .coerceAtLeastDirect(0L)
-                speed += state.bytesPerSecond.coerceAtLeastDirect(0L)
+                doneBytes += state.doneBytes.coerceAtLeastEntry(0L)
+                totalBytes += maxEntry(state.totalBytes, state.doneBytes)
+                    .coerceAtLeastEntry(0L)
+                speed += state.bytesPerSecond.coerceAtLeastEntry(0L)
             }
             DownloadState.Verifying -> verifying += id
             is DownloadState.ReadyToInstall -> ready += id
@@ -2973,8 +2973,8 @@ fun downloadQueueSnapshot(
     // are collected instead of the whole catalog
     // (later duplicate id still wins). Same
     // queued bytes, same snapshot numbers.
-    runDirect {
-        val sizes = linkedHashMapDirect<String, Long>(
+    runEntry {
+        val sizes = linkedHashMapEntry<String, Long>(
             states.sizeEntry() * 2,
         )
         for (app in apps) {

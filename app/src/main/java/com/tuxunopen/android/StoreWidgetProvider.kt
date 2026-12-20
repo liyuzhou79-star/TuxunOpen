@@ -24,11 +24,11 @@ import com.tuxunopen.android.data.WidgetSnapshotStore
 import com.tuxunopen.android.data.WidgetSnapshot
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.takeEntry
-import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.isEmptyEntry
-import com.tuxunopen.android.data.forEachDirect
-import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.mutableListOfDirect
+import com.tuxunopen.android.data.forEachEntry
+import com.tuxunopen.android.data.applyEntry
+import com.tuxunopen.android.data.mutableListOfEntry
 
 /**
  * Home-screen widget (v1.8.0): update count + recommendations.
@@ -67,7 +67,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         // aborted the rest; build once and guard
         // each id on its own.
         val views = buildViews(context, snapshot)
-        ids.forEachDirect { id ->
+        ids.forEachEntry { id ->
             try {
                 manager.updateAppWidget(id, views)
             } catch (_: Exception) {
@@ -122,7 +122,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         target: String,
         requestCode: Int,
     ): PendingIntent {
-        val intent = intentEntry(context, MainActivity::class.java).applyDirect {
+        val intent = intentEntry(context, MainActivity::class.java).applyEntry {
             action = SharedIntentActionView
             putExtra(MainActivity.EXTRA_SHORTCUT, target)
             flags = SharedIntentFlagNewTask or
@@ -168,7 +168,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             R.id.widget_lines, openIntent(context, "recommend", 2),
         )
         val refresh = intentEntry(context, StoreWidgetProvider::class.java)
-            .applyDirect { action = ACTION_REFRESH }
+            .applyEntry { action = ACTION_REFRESH }
         views.setOnClickPendingIntent(
             R.id.widget_refresh,
             PendingIntent.getBroadcast(
@@ -196,15 +196,15 @@ class StoreWidgetProvider : AppWidgetProvider() {
             ) {
                 return cached
             }
-            val lines = mutableListOfDirect<String>()
+            val lines = mutableListOfEntry<String>()
             snapshot.updates.takeEntry(3)
-                .forEachDirect { item ->
+                .forEachEntry { item ->
                     lines += "↑ " + item.name + "  " +
                         item.subLabel
                 }
             if (lines.isEmptyEntry()) {
                 snapshot.recommendations.takeEntry(3)
-                    .forEachDirect { item ->
+                    .forEachEntry { item ->
                         lines += "★ " + item.name + "  " +
                             item.subLabel
                     }
@@ -212,7 +212,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             val built = if (lines.isEmptyEntry()) {
                 "打开 TuxunOpen 看看开源应用"
             } else {
-                lines.joinDirect("\n")
+                lines.joinEntry("\n")
             }
             linesSnapshot = snapshot
             linesCache = built
@@ -233,7 +233,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 val snapshot = WidgetDataProvider.currentWidgetDataProviderEntry(context)
                 val provider = StoreWidgetProvider()
                 val views = provider.buildViews(context, snapshot)
-                ids.forEachDirect { id ->
+                ids.forEachEntry { id ->
                     try {
                         manager.updateAppWidget(id, views)
                     } catch (_: Exception) {

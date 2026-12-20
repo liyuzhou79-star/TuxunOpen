@@ -22,12 +22,12 @@ import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
 import com.tuxunopen.android.data.SharedDownloadVerifying
 
-import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.hashMapEntry
 import com.tuxunopen.android.data.valuesEntry
 import com.tuxunopen.android.data.lastIndexEntry
 
 import com.tuxunopen.android.data.arrayListEntry
-import com.tuxunopen.android.data.hashSetDirect
+import com.tuxunopen.android.data.hashSetEntry
 import com.tuxunopen.android.data.tripleEntry
 
 import com.tuxunopen.android.data.dpEntry
@@ -64,7 +64,7 @@ import com.tuxunopen.android.data.toLongEntry
 import com.tuxunopen.android.data.toFloatEntry
 
 import com.tuxunopen.android.data.mutableStateEntry
-import com.tuxunopen.android.data.launchDirect
+import com.tuxunopen.android.data.launchEntry
 
 import com.tuxunopen.android.data.nowMillisEntry
 
@@ -127,9 +127,9 @@ import com.tuxunopen.android.data.isDescriptionRich
 import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
-import com.tuxunopen.android.data.joinDirect
-import com.tuxunopen.android.data.sortByDescendingDirect
-import com.tuxunopen.android.data.sortByIntDescendingDirect
+import com.tuxunopen.android.data.joinEntry
+import com.tuxunopen.android.data.sortByDescendingEntry
+import com.tuxunopen.android.data.sortByIntDescendingEntry
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.lowercaseEntry
@@ -137,24 +137,24 @@ import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isNullOrBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
-import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.coerceAtLeastDirect
-import com.tuxunopen.android.data.maxDirect
-import com.tuxunopen.android.data.takeIfDirect
-import com.tuxunopen.android.data.forEachDirect
+import com.tuxunopen.android.data.coerceInEntry
+import com.tuxunopen.android.data.coerceAtLeastEntry
+import com.tuxunopen.android.data.maxEntry
+import com.tuxunopen.android.data.takeIfEntry
+import com.tuxunopen.android.data.forEachEntry
 import com.tuxunopen.android.data.getOrNullEntry
-import com.tuxunopen.android.data.getOrPutDirect
+import com.tuxunopen.android.data.getOrPutEntry
 import com.tuxunopen.android.data.randomAvoidingEntry
-import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.sortWithEntry
 import com.tuxunopen.android.data.removeAtEntry
 import com.tuxunopen.android.data.emptyListEntry
 import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.mapOfEntry
-import com.tuxunopen.android.data.repeatDirect
-import com.tuxunopen.android.data.alsoDirect
-import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.repeatEntry
+import com.tuxunopen.android.data.alsoEntry
+import com.tuxunopen.android.data.runEntry
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -177,7 +177,7 @@ fun pinCuratedFirst(
     if (category == "全部") {
         val all = arrayListEntry<CatalogApp>(apps.sizeEntry())
         all.addAllEntry(apps)
-        all.sortByDescendingDirect { it.publishedAt ?: "" }
+        all.sortByDescendingEntry { it.publishedAt ?: "" }
         return all
     }
     // Perf (v7.4.0): curated entries number in
@@ -421,7 +421,7 @@ private fun searchSuggestionsCached(
 fun countCategories(
     apps: List<com.tuxunopen.android.data.CatalogApp>,
 ): Map<String, Int> {
-    val counts = hashMapDirect<String, Int>(32)
+    val counts = hashMapEntry<String, Int>(32)
     for (app in apps) {
         counts[app.category] =
             (counts[app.category] ?: 0) + 1
@@ -692,7 +692,7 @@ fun HomeScreen(
                 val homeLists = rememberEntry(apps, visibleSections) {
                     HomeListsCache.get(
                         apps, visibleSections,
-                    ) ?: runDirect {
+                    ) ?: runEntry {
                     val visible = visibleSections.toSetEntry()
                     fun shown(
                         section: com.tuxunopen.android.data
@@ -828,7 +828,7 @@ fun HomeScreen(
                     // only filled when a section needs
                     // it; do not size it for the whole
                     // catalog otherwise. Same lookups.
-                    val byId = hashMapDirect<String, CatalogApp>(
+                    val byId = hashMapEntry<String, CatalogApp>(
                         if (needById) apps.sizeEntry() * 2 else 0,
                     )
                     // Perf (v9.2.0): icon preload only
@@ -892,7 +892,7 @@ fun HomeScreen(
                         if (showAutoNew) 8 else 0,
                     )
                     val byCategory =
-                        hashMapDirect<String, ArrayList<CatalogApp>>(
+                        hashMapEntry<String, ArrayList<CatalogApp>>(
                             if (needCategories) 16 else 0,
                         )
                     // Perf (v10.5.0): activity score
@@ -983,7 +983,7 @@ fun HomeScreen(
                             // presized instead of
                             // doubling-copy growth from
                             // empty on every home pass.
-                            byCategory.getOrPutDirect(app.category) {
+                            byCategory.getOrPutEntry(app.category) {
                                 arrayListEntry(256)
                             }.addEntry(app)
                         }
@@ -1022,7 +1022,7 @@ fun HomeScreen(
                             if (category == "全部") {
                                 groups.addEntry(category to apps)
                             } else {
-                                byCategory[category]?.letDirect {
+                                byCategory[category]?.letEntry {
                                     groups.addEntry(category to it)
                                 }
                             }
@@ -1035,7 +1035,7 @@ fun HomeScreen(
                                 unknown.addEntry(name to list)
                             }
                         }
-                        unknown.sortByIntDescendingDirect {
+                        unknown.sortByIntDescendingEntry {
                             it.secondEntry().sizeEntry()
                         }
                         groups.addAllEntry(unknown)
@@ -1045,7 +1045,7 @@ fun HomeScreen(
                         // Perf (v6.62.0): mapNotNull
                         // copied the preload urls;
                         // collect directly. Same urls.
-                        preloadUrls = runDirect {
+                        preloadUrls = runEntry {
                             val out = arrayListEntry<String>(
                                 preloadTop.sizeEntry(),
                             )
@@ -1063,7 +1063,7 @@ fun HomeScreen(
                             // Perf (v6.62.0): filter
                             // copied the fresh pool;
                             // collect directly first.
-                            runDirect {
+                            runEntry {
                                 // Perf (v9.2.0): same pool
                                 // (non-external, not stale,
                                 // catalog order), collected
@@ -1106,7 +1106,7 @@ fun HomeScreen(
                         // Perf (v6.62.0): map copied
                         // the grid categories; collect
                         // directly. Same categories.
-                        gridCategories = runDirect {
+                        gridCategories = runEntry {
                             val out = arrayListEntry<String>(
                                 categoryGroups.sizeEntry(),
                             )
@@ -1122,7 +1122,7 @@ fun HomeScreen(
                         // Perf (v6.62.0): map copied
                         // the active list; collect
                         // directly. Same list.
-                        active = runDirect {
+                        active = runEntry {
                             val out = arrayListEntry<CatalogApp>(5)
                             val top = topBounded(
                                 active, 5,
@@ -1160,13 +1160,13 @@ fun HomeScreen(
                             mapOfEntry()
                         } else {
                             val counts =
-                                hashMapDirect<String, Int>(16)
+                                hashMapEntry<String, Int>(16)
                             for ((name, list) in byCategory) {
                                 counts[name] = list.sizeEntry()
                             }
                             counts
                         },
-                    ).alsoDirect { built ->
+                    ).alsoEntry { built ->
                         HomeListsCache.put(
                             apps, visibleSections, built,
                         )
@@ -1195,7 +1195,7 @@ fun HomeScreen(
                     // list identity; same five apps.
                     homeRecentCached(
                         homeLists, state.recentlyViewed,
-                    ) ?: runDirect {
+                    ) ?: runEntry {
                     val byId = homeLists.byId
                     // Perf (v6.53.0): mapNotNull + take
                     // built two lists; collect once,
@@ -1223,13 +1223,13 @@ fun HomeScreen(
                     // identity; same five entries.
                     homeNewlyCached(
                         homeLists, state.newlyAddedLog,
-                    ) ?: runDirect {
+                    ) ?: runEntry {
                     val byId = homeLists.byId
                     // Perf (v6.53.0): mapNotNull +
                     // distinctBy + take built three
                     // lists; one pass, dedupe inline,
                     // stop at five. Same entries.
-                    val seen = hashSetDirect<String>(state.newlyAddedLog.sizeEntry() * 2)
+                    val seen = hashSetEntry<String>(state.newlyAddedLog.sizeEntry() * 2)
                     val out = ArrayList<
                         Pair<NewlyAddedEntry, CatalogApp>,
                     >(5)
@@ -1400,7 +1400,7 @@ fun HomeScreen(
                             // Perf (v10.33.0): re-entry
                             // cache; same number.
                             queueActiveCached(state.downloads)
-                                ?: runDirect {
+                                ?: runEntry {
                             // Perf (v6.65.0): count{}
                             // lambda pass; count directly.
                             var count = 0
@@ -1710,12 +1710,12 @@ fun HomeScreen(
                                                     } else {
                                                         null
                                                     },
-                                                    app.stars?.letDirect {
+                                                    app.stars?.letEntry {
                                                         "★ " +
                                                             formatStarsEntry(it)
                                                     },
                                                     formatSizeEntry(app.apkSize),
-                                                ).joinDirect(" · "),
+                                                ).joinEntry(" · "),
                                                 style = sharedTextStyleEntry(6, SharedFontWeightSemiBold),
                                                 color = appPrimaryColorEntry(),
                                                 maxLines = 2,
@@ -2393,7 +2393,7 @@ fun CategoryScreen(
 ) {
     var selected by rememberSaveableEntry {
         mutableStateEntry(
-            initialCategory?.takeIfDirect { it.isNotBlankEntry() }
+            initialCategory?.takeIfEntry { it.isNotBlankEntry() }
                 ?: CATEGORIES.firstDirect(),
         )
     }
@@ -2423,7 +2423,7 @@ fun CategoryScreen(
     val orderedCategories = rememberEntry(categoryCounts) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the count table identity; same chip order.
-        orderedCatsCached(categoryCounts) ?: runDirect {
+        orderedCatsCached(categoryCounts) ?: runEntry {
         val pairs = arrayListEntry<Pair<String, Int>>()
         for (category in orderedCategories(
             categoryCounts, true,
@@ -2433,7 +2433,7 @@ fun CategoryScreen(
                     (categoryCounts[category] ?: 0),
             )
         }
-        pairs.sortByIntDescendingDirect { it.secondEntry() }
+        pairs.sortByIntDescendingEntry { it.secondEntry() }
         val out = arrayListEntry<String>(pairs.sizeEntry())
         for (pair in pairs) out.addEntry(pair.firstDirect())
         orderedCatsStore(categoryCounts, out)
@@ -2628,7 +2628,7 @@ private fun CategoryHeaderStats(
         // Perf (v10.28.0): re-entry cache keyed by
         // group identity + tick + ignored set;
         // same three numbers.
-        headerCountsCached(state, group) ?: runDirect {
+        headerCountsCached(state, group) ?: runEntry {
         var installed = 0
         var updates = 0
         var inStore = 0
@@ -2778,7 +2778,7 @@ private fun CategoryFeaturedRow(
                         AppTextEntry(
                             app.versionName + " · " +
                                 formatSizeEntry(app.apkSize) +
-                                (app.stars?.letDirect {
+                                (app.stars?.letEntry {
                                     " · ★ " + formatStarsEntry(it)
                                 } ?: ""),
                             style = appLabelMediumStyleEntry(),
@@ -3233,7 +3233,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 // Perf (v10.33.0): re-entry cache
                 // keyed by the results identity;
                 // same first 30, same order.
-                shownResultsCached(results) ?: runDirect {
+                shownResultsCached(results) ?: runEntry {
                 // Perf (v6.63.0): take copied; cap-stop.
                 val out = arrayListEntry<CatalogApp>(30)
                 for (app in results) {
@@ -3259,7 +3259,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         }
         AppTextEntry(
             "找到 ${results.sizeEntry()} 个" +
-                (categoryFilter?.letDirect { "（分类：$it）" } ?: ""),
+                (categoryFilter?.letEntry { "（分类：$it）" } ?: ""),
             style = appLabelLargeStyleEntry(),
             color = appOnSurfaceVariantColorEntry(),
             modifier = SharedPaddingH16V2,
@@ -3440,7 +3440,7 @@ fun BatchProgressCard(state: StoreState) {
             is DownloadState.Downloading -> {
                 downloading.addEntry(id to download)
                 doneBytes += download.doneBytes
-                downloadingTotalBytes += maxDirect(
+                downloadingTotalBytes += maxEntry(
                     download.totalBytes, download.doneBytes,
                 )
                 speed += download.bytesPerSecond
@@ -3461,7 +3461,7 @@ fun BatchProgressCard(state: StoreState) {
             // deduped at parse and a missing id
             // still counts 0. Same total.
             val byId = state.appsByIdEntry()
-            val seen = hashSetDirect<String>(queuedIds.sizeEntry() * 2)
+            val seen = hashSetEntry<String>(queuedIds.sizeEntry() * 2)
             var total = 0L
             for (id in queuedIds) {
                 if (!seen.addEntry(id)) continue
@@ -3475,7 +3475,7 @@ fun BatchProgressCard(state: StoreState) {
     if (active == 0 && ready == 0) return
     val totalBytes = downloadingTotalBytes + queuedBytes
     val fraction = if (totalBytes > 0) {
-        (doneBytes.toFloatEntry() / totalBytes).coerceInDirect(0f, 1f)
+        (doneBytes.toFloatEntry() / totalBytes).coerceInEntry(0f, 1f)
     } else {
         0f
     }
@@ -3486,7 +3486,7 @@ fun BatchProgressCard(state: StoreState) {
         speed <= 0L -> "正在连接，速度出来后会显示还要多久"
         else -> {
             val remainSec = (totalBytes - doneBytes)
-                .coerceAtLeastDirect(0L) / speed
+                .coerceAtLeastEntry(0L) / speed
             when {
                 remainSec < 60 -> "不到 1 分钟下完"
                 remainSec < 3600 -> "大约还要 ${remainSec / 60} 分钟"
@@ -3599,7 +3599,7 @@ fun BatchProgressCard(state: StoreState) {
                                 // sorted by catalog
                                 // position so cancels
                                 // fire in the same order.
-                                val ids = hashSetDirect<String>(downloading.sizeEntry() * 2)
+                                val ids = hashSetEntry<String>(downloading.sizeEntry() * 2)
                                 for (item in downloading) {
                                     ids.addEntry(item.firstDirect())
                                 }
@@ -3736,7 +3736,7 @@ fun UpdatesScreen(
             } else {
                 // Perf (v10.33.0): re-entry cache;
                 // same first 10, same order.
-                shownIgnoredCached(ignored) ?: runDirect {
+                shownIgnoredCached(ignored) ?: runEntry {
                 val out = arrayListEntry<CatalogApp>(10)
                 for (app in ignored) {
                     if (out.sizeEntry() >= 10) break
@@ -3755,7 +3755,7 @@ fun UpdatesScreen(
             } else {
                 // Perf (v10.33.0): re-entry cache;
                 // same first 10, same order.
-                shownUpToDateCached(upToDate) ?: runDirect {
+                shownUpToDateCached(upToDate) ?: runEntry {
                 val out = arrayListEntry<CatalogApp>(10)
                 for (app in upToDate) {
                     if (out.sizeEntry() >= 10) break
@@ -3775,7 +3775,7 @@ fun UpdatesScreen(
             rememberEntry(updates) {
                 // Perf (v10.33.0): re-entry cache
                 // keyed by the updates identity.
-                updatesPartitionCached(updates) ?: runDirect {
+                updatesPartitionCached(updates) ?: runEntry {
                 // Perf (v6.63.0): partition chain -> one
                 // direct split pass, same lists/order.
                 val inStore = arrayListEntry<CatalogApp>(updates.sizeEntry())
@@ -3794,7 +3794,7 @@ fun UpdatesScreen(
             }
         val inStoreUpdateBytes = rememberEntry(inStoreUpdates) {
             // Perf (v10.33.0): re-entry cache; same total.
-            inStoreBytesCached(inStoreUpdates) ?: runDirect {
+            inStoreBytesCached(inStoreUpdates) ?: runEntry {
             // Perf (v6.65.0): sumOf lambda pass; add
             // directly. Same total.
             var total = 0L
@@ -3815,7 +3815,7 @@ fun UpdatesScreen(
             } else {
                 // Perf (v10.33.0): re-entry cache;
                 // same first 15, same order.
-                visibleUpdatesCached(shownUpdates) ?: runDirect {
+                visibleUpdatesCached(shownUpdates) ?: runEntry {
                 val out = arrayListEntry<CatalogApp>(15)
                 for (app in shownUpdates) {
                     if (out.sizeEntry() >= 15) break
@@ -3910,7 +3910,7 @@ fun UpdatesScreen(
                                     AppButtonFullEntry(
                                         onClick = {
                                             batchUpdates
-                                                .forEachDirect {
+                                                .forEachEntry {
                                                     state
                                                         .download(it)
                                                 }
@@ -3934,7 +3934,7 @@ fun UpdatesScreen(
                                                 state.setIgnoredEntry(
                                                     state
                                                         .ignoredUpdates +
-                                                        runDirect {
+                                                        runEntry {
                                                             val ids =
                                                                 LinkedHashSet<
                                                                     String>()
@@ -4206,7 +4206,7 @@ fun HomeSkeleton() {
                     .thenEntry(sharedBackgroundModifierEntry(block)),
             )
         }
-        repeatDirect(6) {
+        repeatEntry(6) {
             AppCardEntry(
                 shape = appLargeShapeEntry(),
                 containerColor = appSurfaceContainerLowColorEntry(),
@@ -4355,7 +4355,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 if (page >= pages.lastIndexEntry()) {
                     onFinish()
                 } else {
-                    scope.launchDirect {
+                    scope.launchEntry {
                         pagerState.animateScrollToPage(page + 1)
                     }
                 }

@@ -20,8 +20,8 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 
-import com.tuxunopen.android.data.hashMapDirect
-import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.hashMapEntry
+import com.tuxunopen.android.data.linkedHashMapEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 
 import com.tuxunopen.android.data.arrayListEntry
@@ -77,20 +77,20 @@ import com.tuxunopen.android.data.formatTrafficSize
 import kotlin.math.max
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
-import com.tuxunopen.android.data.maxOfDirectOrNull
+import com.tuxunopen.android.data.maxOfEntryOrNull
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
-import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.takeIfDirect
-import com.tuxunopen.android.data.forEachIndexedDirect
+import com.tuxunopen.android.data.coerceInEntry
+import com.tuxunopen.android.data.takeIfEntry
+import com.tuxunopen.android.data.forEachIndexedEntry
 import com.tuxunopen.android.data.substringEntry
-import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.letEntry
+import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.runEntry
 
 /**
  * v1.6.0 UI: installed-app health check, local smart
@@ -130,7 +130,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
         }
         SpacerH4Entry()
         AppLinearProgressEntry(
-            progress = { fraction.coerceInDirect(0f, 1f) },
+            progress = { fraction.coerceInEntry(0f, 1f) },
             modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry()),
         )
     }
@@ -163,7 +163,7 @@ private fun shareText(
 ) {
     context.safeStartActivityEntry(
         createChooserEntry(
-            sendIntentEntry().applyDirect {
+            sendIntentEntry().applyEntry {
                 type = "text/plain"
                 putExtra(SharedIntentExtraText, text)
             },
@@ -210,7 +210,7 @@ fun AppHealthScreen(
     val shown = rememberEntry(report, filter) {
         // Perf (v10.25.0): re-entry cache keyed
         // by report identity + filter; same rows.
-        healthShownCached(report, filter) ?: runDirect {
+        healthShownCached(report, filter) ?: runEntry {
         val built = if (filter == 1 || filter == 2) {
             // Perf (v10.34.0): presized to the
             // report; the filtered list cannot
@@ -319,7 +319,7 @@ fun AppHealthScreen(
                         "要处理 ${report.problemCount}",
                         "没问题 ${report.healthyCount}",
                     )
-                    labels.forEachIndexedDirect { index, label ->
+                    labels.forEachIndexedEntry { index, label ->
                         AppFilterChipEntry(
                             selected = filter == index,
                             onClick = {
@@ -507,7 +507,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // map + toSet were multi-pass; fill the map and
     // set directly (later rating still wins).
     val ratings =
-        linkedHashMapDirect<String, Int>(state.ratingNotes.sizeEntry() * 2)
+        linkedHashMapEntry<String, Int>(state.ratingNotes.sizeEntry() * 2)
     for (note in state.ratingNotes) {
         if (note.hasRating) ratings[note.appId] = note.rating
     }
@@ -551,7 +551,7 @@ private class RecommendCacheEntry(
 )
 
 private val recommendCache =
-    hashMapDirect<Int, RecommendCacheEntry>()
+    hashMapEntry<Int, RecommendCacheEntry>()
 
 private fun recommendCached(
     state: StoreState,
@@ -1020,7 +1020,7 @@ fun TrafficStatsScreen(
                 itemsIndexedEntry(shownByApp, key = { index, bucket -> "traffic-top-" + bucket.label + "-" + index }, contentType = { _, _ -> "app" }) { _, bucket ->
                     val app = byName[bucket.label]
                     AppCardEntry(
-                        onClick = { app?.letDirect(onApp) },
+                        onClick = { app?.letEntry(onApp) },
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShapeEntry(),
                         containerColor = appSurfaceContainerLowColorEntry(),
@@ -1219,7 +1219,7 @@ private fun RankingRows(
 private var depthApps: List<CatalogApp>? = null
 private var depthDay = -1L
 private val depthBoards =
-    hashMapDirect<String, CategoryBoard?>()
+    hashMapEntry<String, CategoryBoard?>()
 
 private fun categoryBoardCached(
     apps: List<CatalogApp>,
@@ -1268,7 +1268,7 @@ fun CategoryDepthScreen(
     }
     var selected by rememberEntry {
         mutableStateEntry(
-            initialCategory?.takeIfDirect { it in present }
+            initialCategory?.takeIfEntry { it in present }
                 ?: present.firstDirectOrNull() ?: CATEGORIES.firstDirect(),
         )
     }
@@ -1326,7 +1326,7 @@ fun CategoryDepthScreen(
                 // Perf (v10.28.0): re-entry cache
                 // keyed by catalog + category + tick
                 // + favorites; same two numbers.
-                groupCountsCached(state, cat) ?: runDirect {
+                groupCountsCached(state, cat) ?: runEntry {
                 // Perf (v10.14.0): count over the
                 // category's own central list, not
                 // the whole catalog; the app set is

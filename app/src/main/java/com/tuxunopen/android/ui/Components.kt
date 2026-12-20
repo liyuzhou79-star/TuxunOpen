@@ -16,7 +16,7 @@ import com.tuxunopen.android.data.publishedAgeDaysEntry
 import com.tuxunopen.android.data.formatStarsEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.writeEntry
-import com.tuxunopen.android.data.threadLocalDirect
+import com.tuxunopen.android.data.threadLocalEntry
 import com.tuxunopen.android.data.delayEntry
 import com.tuxunopen.android.data.mutexEntry
 
@@ -49,7 +49,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentScope
-import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.hashMapEntry
 
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 
@@ -64,7 +64,7 @@ import com.tuxunopen.android.data.urlEntry
 import com.tuxunopen.android.data.dpEntry
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondEntry
-import com.tuxunopen.android.data.synchronizedDirect
+import com.tuxunopen.android.data.synchronizedEntry
 import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.elapsedRealtimeEntry
@@ -106,7 +106,7 @@ import com.tuxunopen.android.data.toFloatEntry
 import com.tuxunopen.android.data.lengthEntry
 import com.tuxunopen.android.data.toStringEntry
 import com.tuxunopen.android.data.mutableStateEntry
-import com.tuxunopen.android.data.withIoDirect
+import com.tuxunopen.android.data.withIoEntry
 
 import com.tuxunopen.android.data.nowMillisEntry
 
@@ -375,19 +375,19 @@ import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.startsWithEntry
 import com.tuxunopen.android.data.containsEntry
-import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.coerceAtLeastDirect
-import com.tuxunopen.android.data.minDirect
-import com.tuxunopen.android.data.maxDirect
+import com.tuxunopen.android.data.coerceInEntry
+import com.tuxunopen.android.data.coerceAtLeastEntry
+import com.tuxunopen.android.data.minEntry
+import com.tuxunopen.android.data.maxEntry
 import com.tuxunopen.android.data.orEmptyEntry
-import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.letEntry
+import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.isSafeHttpsAuthority
 import com.tuxunopen.android.data.endsWithEntry
-import com.tuxunopen.android.data.alsoDirect
+import com.tuxunopen.android.data.alsoEntry
 import com.tuxunopen.android.data.emptySetEntry
-import com.tuxunopen.android.data.runDirect
-import com.tuxunopen.android.data.withDirect
+import com.tuxunopen.android.data.runEntry
+import com.tuxunopen.android.data.withEntry
 import com.tuxunopen.android.data.substringEntry
 
 /**
@@ -402,7 +402,7 @@ private val imageMemoryCache =
     object : android.util.LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap): Int =
             (value.width.toLongEntry() * value.height.toLongEntry() * 4L)
-                .coerceInDirect(1L, SharedIntMaxValue.toLongEntry()).toIntEntry()
+                .coerceInEntry(1L, SharedIntMaxValue.toLongEntry()).toIntEntry()
     }
 
 /** One in-flight load per cache key; concurrent callers queue. */
@@ -474,12 +474,12 @@ fun peekImageCache(
 private val imageDiskKeyCache =
     java.util.concurrent.ConcurrentHashMap<String, String>(8192)
 
-private val SHA256 = threadLocalDirect {
+private val SHA256 = threadLocalEntry {
     messageDigestEntry("SHA-256")
 }
 
 private fun imageDiskKey(url: String): String {
-    imageDiskKeyCache[url]?.letDirect { return it }
+    imageDiskKeyCache[url]?.letEntry { return it }
     // Perf (v6.78.0): per-thread digest reuse; explicit
     // UTF-8 (Android's default) keeps cache keys identical.
     val key = SHA256.get()
@@ -498,13 +498,13 @@ private fun decodeSampled(
 ): ImageBitmap? {
     // v2.8.1: a zero/negative cap from any future caller must
     // not spin the sampling loop or overflow sample.
-    val capPx = maxDimensionPx.coerceInDirect(64, 4096)
+    val capPx = maxDimensionPx.coerceInEntry(64, 4096)
     if (bytes == null && file == null) return null
     // Perf (v10.48.0): the file path was
     // resolved twice (probe + decode) and
     // each stage built its own Options.
     val path = file?.absolutePathEntry()
-    val bounds = BitmapFactory.Options().applyDirect { inJustDecodeBounds = true }
+    val bounds = BitmapFactory.Options().applyEntry { inJustDecodeBounds = true }
     // Guard (v10.38.0): the bounds probe sat
     // outside the decode guard below, so a
     // hostile image throwing (or OOMing) in the
@@ -531,7 +531,7 @@ private fun decodeSampled(
     // died with OutOfMemoryError (an Error, uncatchable by
     // catch(Exception)) when a card was tapped.
     var sample = 1
-    val longEdge = maxDirect(bounds.outWidth, bounds.outHeight)
+    val longEdge = maxEntry(bounds.outWidth, bounds.outHeight)
     while (sample <= 32768 && longEdge / (sample * 2) >= capPx) {
         sample *= 2
     }
@@ -551,7 +551,7 @@ private fun decodeSampled(
         val bitmap = if (bytes != null) {
             BitmapFactory.decodeByteArray(bytes, 0, bytes.sizeEntry(), bounds)
         } else {
-            path?.letDirect {
+            path?.letEntry {
                 BitmapFactory.decodeFile(it, bounds)
             }
         }
@@ -576,18 +576,18 @@ suspend fun loadImageCached(
     maxDimensionPx: Int = 1024,
 ): ImageBitmap? {
     val cacheKey = url + "@" + maxDimensionPx
-    imageMemoryCache.get(cacheKey)?.letDirect { return it }
+    imageMemoryCache.get(cacheKey)?.letEntry { return it }
     // v10.27.0: refcounted gate (see above);
     // acquiring and releasing both happen under
     // the map lock so the count can never race
     // the removal.
-    val gate = synchronizedDirect(imageLoadMutexes) {
+    val gate = synchronizedEntry(imageLoadMutexes) {
         val existing = imageLoadMutexes[cacheKey]
         if (existing != null) {
             existing.refs++
             existing
         } else {
-            ImageLoadGate().alsoDirect {
+            ImageLoadGate().alsoEntry {
                 it.refs = 1
                 imageLoadMutexes[cacheKey] = it
             }
@@ -596,7 +596,7 @@ suspend fun loadImageCached(
     try {
         return gate.mutex.withLock {
             // Whoever held the lock before us may have filled it.
-            imageMemoryCache.get(cacheKey)?.letDirect { return@withLock it }
+            imageMemoryCache.get(cacheKey)?.letEntry { return@withLock it }
             val loaded = loadImageFromDiskOrNetwork(
                 context, url, maxDimensionPx,
             )
@@ -604,7 +604,7 @@ suspend fun loadImageCached(
             loaded
         }
     } finally {
-        synchronizedDirect(imageLoadMutexes) {
+        synchronizedEntry(imageLoadMutexes) {
             gate.refs--
             if (gate.refs <= 0) {
                 imageLoadMutexes.removeEntry(cacheKey, gate)
@@ -626,7 +626,7 @@ private var cachedIconsDir: java.io.File? = null
 private fun iconsDir(
     context: android.content.Context,
 ): java.io.File {
-    cachedIconsDir?.letDirect { return it }
+    cachedIconsDir?.letEntry { return it }
     val dir = fileEntry(context.cacheDir, "icons")
     cachedIconsDir = dir
     return dir
@@ -636,7 +636,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     context: android.content.Context,
     url: String,
     maxDimensionPx: Int,
-): ImageBitmap? = withIoDirect {
+): ImageBitmap? = withIoEntry {
     // Perf (v6.46.0): no mkdirs syscall and no SHA-256
     // re-hash per load; the directory is created only
     // when bytes are actually written below, and the
@@ -645,19 +645,19 @@ private suspend fun loadImageFromDiskOrNetwork(
     val file = fileEntry(dir, imageDiskKey(url))
     if (file.lengthEntry() > 0) {
         decodeSampled(null, file, maxDimensionPx)
-            ?.letDirect { return@withIoDirect it }
+            ?.letEntry { return@withIoEntry it }
     }
     // Offline mode (v1.2.0): cache hits above still show, but
     // nothing new is fetched over the network.
-    if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) return@withIoDirect null
-    if (imageRecentlyFailed(url)) return@withIoDirect null
+    if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) return@withIoEntry null
+    if (imageRecentlyFailed(url)) return@withIoEntry null
     // Catalog image URLs are remote data: https only
     // (v9.3.0; every real icon/shot is https), so a
     // file:/ftp:/plain-http URL can never make the
     // store read local files or fetch cleartext.
     if (!url.startsWithEntry("https://", true)) {
         markImageFailedEntry(url)
-        return@withIoDirect null
+        return@withIoEntry null
     }
     // Guard (v9.6.0, host rules v9.8.0): absurd
     // lengths, a userinfo @ disguising the real
@@ -666,7 +666,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     // URLs are <= 2048 and plain public domains.
     if (!isSafeHttpsAuthorityEntry(url)) {
         markImageFailedEntry(url)
-        return@withIoDirect null
+        return@withIoEntry null
     }
     try {
         // Redirect guard (v10.4.0): follow by hand,
@@ -684,7 +684,7 @@ private suspend fun loadImageFromDiskOrNetwork(
         var conn: HttpURLConnection
         while (true) {
             conn = (parsed.openConnectionEntry()
-                as HttpURLConnection).applyDirect {
+                as HttpURLConnection).applyEntry {
                 connectTimeout = 10_000
                 readTimeout = 20_000
                 instanceFollowRedirects = false
@@ -698,13 +698,13 @@ private suspend fun loadImageFromDiskOrNetwork(
             conn.disconnectEntry()
             if (location.isNullOrEmpty() || ++hops > 3) {
                 markImageFailedEntry(url)
-                return@withIoDirect null
+                return@withIoEntry null
             }
             parsed = urlEntry(parsed, location)
             current = parsed.toStringEntry()
             if (!isSafeHttpsAuthorityEntry(current)) {
                 markImageFailedEntry(url)
-                return@withIoDirect null
+                return@withIoEntry null
             }
         }
         try {
@@ -716,7 +716,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                     // reported length, clamped to the same
                     // 16MB cap enforced while reading.
                     val hint = conn.contentLengthLong
-                        .coerceInDirect(64L * 1024, 16L * 1024 * 1024)
+                        .coerceInEntry(64L * 1024, 16L * 1024 * 1024)
                         .toIntEntry()
                     val out = java.io.ByteArrayOutputStream(hint)
                     val buf = com.tuxunopen.android.data
@@ -734,9 +734,9 @@ private suspend fun loadImageFromDiskOrNetwork(
                         out.writeEntry(buf, 0, n)
                     }
                     out.toByteArrayEntry()
-                } ?: runDirect {
+                } ?: runEntry {
                     markImageFailedEntry(url)
-                    return@withIoDirect null
+                    return@withIoEntry null
                 }
                 // Decode first (v10.31.0): the
                 // bytes used to land in the disk
@@ -752,7 +752,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                 )
                 if (decoded == null) {
                     markImageFailedEntry(url)
-                    return@withIoDirect null
+                    return@withIoEntry null
                 }
                 if (!dir.existsDirect()) dir.mkdirsDirect()
                 // Atomic-ish write (v9.8.0): beside
@@ -803,7 +803,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     // instead of flashing the placeholder while an async
     // load re-checks the same cache. Cache key/size tier
     // are exactly loadImageCached's.
-    val maxDimensionPx = (size * 4).coerceInDirect(96, 512)
+    val maxDimensionPx = (size * 4).coerceInEntry(96, 512)
     // Perf (v10.7.0): the decode tier is part of
     // the identity; without it in the keys the same
     // app shown at a different size kept the old
@@ -812,7 +812,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         app.id, app.iconUrl, maxDimensionPx,
     ) {
         mutableStateEntry(
-            app.iconUrl?.letDirect {
+            app.iconUrl?.letEntry {
                 peekImageCacheEntry(it, maxDimensionPx)
             },
         )
@@ -955,15 +955,15 @@ internal val PageSpacedBy10 = spacedByEntry(10.dpEntry())
 // Composition runs on the main thread, so no
 // locking is needed.
 private var cachedTokenScheme: ColorScheme? = null
-private val cachedTokenColors = hashMapDirect<String, Color>()
+private val cachedTokenColors = hashMapEntry<String, Color>()
 private var cachedTokenTypography:
     androidx.compose.material3.Typography? = null
 private val cachedTokenStyles =
-    hashMapDirect<String, androidx.compose.ui.text.TextStyle>()
+    hashMapEntry<String, androidx.compose.ui.text.TextStyle>()
 private var cachedTokenShapes:
     androidx.compose.material3.Shapes? = null
 private val cachedTokenShapesByName =
-    hashMapDirect<String, Shape>()
+    hashMapEntry<String, Shape>()
 
 @Composable
 private fun cachedThemeColor(
@@ -2084,7 +2084,7 @@ internal fun AppAssistChip(
 // only the object identity becomes stable for
 // skipping. A scheme change rebuilds the table.
 private var cachedSharedDefaultsScheme: ColorScheme? = null
-private val cachedSharedDefaults = hashMapDirect<String, Any>()
+private val cachedSharedDefaults = hashMapEntry<String, Any>()
 
 @Composable
 private fun <T : Any> sharedDefault(
@@ -2348,7 +2348,7 @@ internal val SharedPaddingV8: Modifier = Modifier.paddingEntry(vertical = 8.dpEn
 // and are capped. Main thread only.
 private var cachedCardColors2For: ColorScheme? = null
 private val cachedCardColors2 =
-    hashMapDirect<Long, HashMap<Long, CardColors>>()
+    hashMapEntry<Long, HashMap<Long, CardColors>>()
 
 @Composable
 internal fun appCardColors(
@@ -2362,7 +2362,7 @@ internal fun appCardColors(
     }
     val inner = cachedCardColors2[
         containerColor.value.toLongEntry()
-    ] ?: hashMapDirect<Long, CardColors>().alsoDirect {
+    ] ?: hashMapEntry<Long, CardColors>().alsoEntry {
         cachedCardColors2[
             containerColor.value.toLongEntry()
         ] = it
@@ -2378,7 +2378,7 @@ internal fun appCardColors(
         cachedCardColors2.clearEntry()
         cachedCardColors2[
             containerColor.value.toLongEntry()
-        ] = hashMapDirect<Long, CardColors>().alsoDirect {
+        ] = hashMapEntry<Long, CardColors>().alsoEntry {
             it[key] = fresh
         }
         return fresh
@@ -2407,14 +2407,14 @@ internal fun appCardColors(
         containerColor.value.toLongEntry()
     ] ?: HashMap<
         Long, HashMap<Long, CardColors>,
-        >().alsoDirect {
+        >().alsoEntry {
         cachedCardColors3[
             containerColor.value.toLongEntry()
         ] = it
     }
     val inner = mid[
         disabledContainerColor.value.toLongEntry()
-    ] ?: hashMapDirect<Long, CardColors>().alsoDirect {
+    ] ?: hashMapEntry<Long, CardColors>().alsoEntry {
         mid[disabledContainerColor.value.toLongEntry()] = it
     }
     val key = disabledContentColor.value.toLongEntry()
@@ -2433,14 +2433,14 @@ internal fun appCardColors(
         containerColor.value.toLongEntry()
     ] ?: HashMap<
         Long, HashMap<Long, CardColors>,
-        >().alsoDirect {
+        >().alsoEntry {
         cachedCardColors3[
             containerColor.value.toLongEntry()
         ] = it
     }
     val innerAfter = midAfter[
         disabledContainerColor.value.toLongEntry()
-    ] ?: hashMapDirect<Long, CardColors>().alsoDirect {
+    ] ?: hashMapEntry<Long, CardColors>().alsoEntry {
         midAfter[
             disabledContainerColor.value.toLongEntry()
         ] = it
@@ -2458,7 +2458,7 @@ internal fun appCardColors(
 // exactly what the merge produced. A theme typography
 // change clears the table. Main thread only.
 private var cachedTextStylesFor: Typography? = null
-private val cachedTextStyles = hashMapDirect<Int, TextStyle>()
+private val cachedTextStyles = hashMapEntry<Int, TextStyle>()
 
 @Composable
 internal fun sharedTextStyle(
@@ -2508,7 +2508,7 @@ internal fun sharedTextStyle(
 // scope -- and share that instance everywhere.
 // Shares are identical; composition is
 // main-thread only and the table is capped.
-private val cachedWeightModifiers = hashMapDirect<Int, Modifier>()
+private val cachedWeightModifiers = hashMapEntry<Int, Modifier>()
 
 internal fun RowScope.sharedWeight(weight: Float): Modifier {
     val key = weight.toRawBits()
@@ -2562,7 +2562,7 @@ internal fun sharedClipModifier(shape: Shape): Modifier {
 // new shape object, so the pair rebuilds then.
 // Order and values identical to the old chain.
 private val cachedThenClipModifiers =
-    hashMapDirect<Pair<Modifier, Shape>, Modifier>()
+    hashMapEntry<Pair<Modifier, Shape>, Modifier>()
 
 internal fun sharedThenClip(
     base: Modifier,
@@ -2580,7 +2580,7 @@ internal fun sharedThenClip(
 }
 
 private val cachedBackgroundModifiers =
-    hashMapDirect<Long, Modifier>()
+    hashMapEntry<Long, Modifier>()
 
 internal fun sharedBackgroundModifier(
     color: Color,
@@ -2631,7 +2631,7 @@ private var cachedUpdatesComparator:
 internal fun catalogIndexComparator(
     index: Map<String, Int>,
 ): Comparator<CatalogApp> =
-    synchronizedDirect(comparatorCacheLock) {
+    synchronizedEntry(comparatorCacheLock) {
         val cached = cachedIndexComparator
         if (cached != null && cachedIndexFor === index) {
             cached
@@ -2651,7 +2651,7 @@ internal fun catalogIndexComparator(
 internal fun queueEntryComparator(
     index: Map<String, Int>,
 ): Comparator<Pair<CatalogApp, DownloadState>> =
-    synchronizedDirect(comparatorCacheLock) {
+    synchronizedEntry(comparatorCacheLock) {
         val cached = cachedQueueComparator
         if (cached != null && cachedQueueFor === index) {
             cached
@@ -2681,7 +2681,7 @@ internal fun queueEntryComparator(
 internal fun installedSizeComparator(
     index: Map<String, Int>,
 ): Comparator<Pair<CatalogApp, InstalledInfo>> =
-    synchronizedDirect(comparatorCacheLock) {
+    synchronizedEntry(comparatorCacheLock) {
         val cached = cachedInstalledSizeComparator
         if (cached != null &&
             cachedInstalledSizeFor === index
@@ -2719,7 +2719,7 @@ internal fun installedSizeComparator(
 internal fun licenseCountComparator(
     counts: Map<String, Int>,
 ): Comparator<String> =
-    synchronizedDirect(comparatorCacheLock) {
+    synchronizedEntry(comparatorCacheLock) {
         val cached = cachedLicenseCountComparator
         if (cached != null &&
             cachedLicenseCountFor === counts
@@ -2744,7 +2744,7 @@ internal fun licenseCountComparator(
 internal fun updatesComparator(
     ignored: Set<String>,
 ): Comparator<CatalogApp> =
-    synchronizedDirect(comparatorCacheLock) {
+    synchronizedEntry(comparatorCacheLock) {
         val cached = cachedUpdatesComparator
         if (cached != null &&
             cachedUpdatesFor === ignored
@@ -3915,7 +3915,7 @@ internal fun appButtonShapes(): ButtonShapes {
 // elevation and borders are unchanged. The outlined
 // text field default shape is cached the same way.
 private var cachedChipShapesFor: Shapes? = null
-private val cachedChipShapes = hashMapDirect<String, ChipShapes>()
+private val cachedChipShapes = hashMapEntry<String, ChipShapes>()
 
 @Composable
 private fun cachedChipShapes(
@@ -4049,7 +4049,7 @@ internal fun AppOutlinedTextField(
 // Defaults factory's own output, identical to
 // before; only object identity becomes stable.
 private var cachedBorderScheme: ColorScheme? = null
-private val cachedBorders = hashMapDirect<String, Any>()
+private val cachedBorders = hashMapEntry<String, Any>()
 
 @Composable
 private fun <T : Any> cachedBorder(
@@ -4145,7 +4145,7 @@ internal fun appInfoChipBorder(): BorderStroke =
     }
 
 private var cachedCardColorsFor: ColorScheme? = null
-private val cachedCardColors = hashMapDirect<Long, CardColors>()
+private val cachedCardColors = hashMapEntry<Long, CardColors>()
 
 @Composable
 internal fun appCardColors(containerColor: Color): CardColors {
@@ -4236,10 +4236,10 @@ fun Modifier.verticalScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
-            withDirect(density) { 28.dpEntry().toPx() },
-            withDirect(density) { 4.dpEntry().toPx() },
-            withDirect(density) { 3.dpEntry().toPx() },
-            withDirect(density) { 1.5.dpEntry().toPx() },
+            withEntry(density) { 28.dpEntry().toPx() },
+            withEntry(density) { 4.dpEntry().toPx() },
+            withEntry(density) { 3.dpEntry().toPx() },
+            withEntry(density) { 1.5.dpEntry().toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4260,11 +4260,11 @@ fun Modifier.verticalScrollbar(
         val thickness = thumbMetrics[2]
         val corner = thumbMetrics[3]
         val thumbHeight = (viewport * viewport / (viewport + max))
-            .coerceInDirect(minDirect(minThumb, viewport), viewport)
+            .coerceInEntry(minEntry(minThumb, viewport), viewport)
         var fraction = state.value.toFloatEntry() / max.toFloatEntry()
         if (reverseScrolling) fraction = 1f - fraction
         val thumbY = (viewport - thumbHeight) *
-            fraction.coerceInDirect(0f, 1f)
+            fraction.coerceInEntry(0f, 1f)
         drawRoundRect(
             color = color.copy(alpha = alpha.value),
             topLeft = offsetEntry(size.width - inset, thumbY),
@@ -4289,10 +4289,10 @@ fun Modifier.horizontalScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
-            withDirect(density) { 28.dpEntry().toPx() },
-            withDirect(density) { 4.dpEntry().toPx() },
-            withDirect(density) { 3.dpEntry().toPx() },
-            withDirect(density) { 1.5.dpEntry().toPx() },
+            withEntry(density) { 28.dpEntry().toPx() },
+            withEntry(density) { 4.dpEntry().toPx() },
+            withEntry(density) { 3.dpEntry().toPx() },
+            withEntry(density) { 1.5.dpEntry().toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4311,11 +4311,11 @@ fun Modifier.horizontalScrollbar(
         val thickness = thumbMetrics[2]
         val corner = thumbMetrics[3]
         val thumbWidth = (viewport * viewport / (viewport + max))
-            .coerceInDirect(minDirect(minThumb, viewport), viewport)
+            .coerceInEntry(minEntry(minThumb, viewport), viewport)
         var fraction = state.value.toFloatEntry() / max.toFloatEntry()
         if (reverseScrolling) fraction = 1f - fraction
         val thumbX = (viewport - thumbWidth) *
-            fraction.coerceInDirect(0f, 1f)
+            fraction.coerceInEntry(0f, 1f)
         drawRoundRect(
             color = color.copy(alpha = alpha.value),
             topLeft = offsetEntry(thumbX, size.height - inset),
@@ -4345,10 +4345,10 @@ private fun Modifier.lazyScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
-            withDirect(density) { 28.dpEntry().toPx() },
-            withDirect(density) { 4.dpEntry().toPx() },
-            withDirect(density) { 3.dpEntry().toPx() },
-            withDirect(density) { 1.5.dpEntry().toPx() },
+            withEntry(density) { 28.dpEntry().toPx() },
+            withEntry(density) { 4.dpEntry().toPx() },
+            withEntry(density) { 3.dpEntry().toPx() },
+            withEntry(density) { 1.5.dpEntry().toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4377,13 +4377,13 @@ private fun Modifier.lazyScrollbar(
         val thickness = thumbMetrics[2]
         val corner = thumbMetrics[3]
         val thumbLength = (track * track / estimatedContent)
-            .coerceInDirect(minDirect(minThumb, track), track)
+            .coerceInEntry(minEntry(minThumb, track), track)
         val maxFirstIndex = (total - track / avgItem)
-            .coerceAtLeastDirect(1f)
+            .coerceAtLeastEntry(1f)
         val scrolledItems = state.firstVisibleItemIndex +
             state.firstVisibleItemScrollOffset / avgItem
         val fraction = (scrolledItems / maxFirstIndex)
-            .coerceInDirect(0f, 1f)
+            .coerceInEntry(0f, 1f)
         val thumbOffset = (track - thumbLength) * fraction
         if (vertical) {
             drawRoundRect(
@@ -4892,7 +4892,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
             intentEntry(
                 SharedIntentActionView,
                 uriParseEntry(normalized),
-            ).applyDirect {
+            ).applyEntry {
                 if (this@safeOpenUrl !is android.app.Activity) {
                     addFlags(
                         SharedIntentFlagNewTask,
@@ -5104,7 +5104,7 @@ fun InstallButton(
             onClick = {
                 context.safeOpenUrlEntry(
                     app.sourceUrl
-                        ?: app.sourceRepo?.letDirect { "https://github.com/$it" },
+                        ?: app.sourceRepo?.letEntry { "https://github.com/$it" },
                 )
             },
             modifier = modifier,
@@ -5271,14 +5271,14 @@ fun AppRow(
             // where the download lives.
             "${app.versionName} · " +
                 formatAgeEntry(app.publishedAt) +
-                (app.stars?.letDirect {
+                (app.stars?.letEntry {
                     " · ★ ${formatStarsEntry(it)}"
                 } ?: "")
         } else {
             "${app.versionName} · " +
                 "${formatSizeEntry(app.apkSize)} · " +
                 formatAgeEntry(app.publishedAt) +
-                (app.stars?.letDirect {
+                (app.stars?.letEntry {
                     " · ★ ${formatStarsEntry(it)}"
                 } ?: "")
         }

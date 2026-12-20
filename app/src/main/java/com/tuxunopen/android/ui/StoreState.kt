@@ -71,21 +71,21 @@ import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
 import com.tuxunopen.android.data.downloadFailedEntry
 
-import com.tuxunopen.android.data.hashMapDirect
-import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.hashMapEntry
+import com.tuxunopen.android.data.linkedHashMapEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.keysEntry
 import com.tuxunopen.android.data.valuesEntry
 import com.tuxunopen.android.data.lastIndexEntry
 
 import com.tuxunopen.android.data.arrayListEntry
-import com.tuxunopen.android.data.hashSetDirect
+import com.tuxunopen.android.data.hashSetEntry
 import com.tuxunopen.android.data.intentEntry
 
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendEntry
-import com.tuxunopen.android.data.synchronizedDirect
+import com.tuxunopen.android.data.synchronizedEntry
 import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.indicesEntry
 
@@ -108,11 +108,11 @@ import com.tuxunopen.android.data.removeEntry
 
 import com.tuxunopen.android.data.fileEntry
 import com.tuxunopen.android.data.mutableStateEntry
-import com.tuxunopen.android.data.launchDirect
-import com.tuxunopen.android.data.launchIoDirect
-import com.tuxunopen.android.data.launchMainDirect
-import com.tuxunopen.android.data.withMainDirect
-import com.tuxunopen.android.data.withNonCancellableDirect
+import com.tuxunopen.android.data.launchEntry
+import com.tuxunopen.android.data.launchIoEntry
+import com.tuxunopen.android.data.launchMainEntry
+import com.tuxunopen.android.data.withMainEntry
+import com.tuxunopen.android.data.withNonCancellableEntry
 
 import com.tuxunopen.android.data.nowMillisEntry
 
@@ -170,33 +170,33 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
-import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.equalsIgnoreCaseEntry
 import com.tuxunopen.android.data.ifBlankOrNullDirect
-import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.coerceAtLeastDirect
-import com.tuxunopen.android.data.takeIfDirect
-import com.tuxunopen.android.data.forEachDirect
-import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.alsoDirect
+import com.tuxunopen.android.data.coerceInEntry
+import com.tuxunopen.android.data.coerceAtLeastEntry
+import com.tuxunopen.android.data.takeIfEntry
+import com.tuxunopen.android.data.forEachEntry
+import com.tuxunopen.android.data.letEntry
+import com.tuxunopen.android.data.applyEntry
+import com.tuxunopen.android.data.alsoEntry
 import com.tuxunopen.android.data.emptyListEntry
 import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.emptyMapEntry
-import com.tuxunopen.android.data.mutableMapOfDirect
+import com.tuxunopen.android.data.mutableMapOfEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.removeAtEntry
-import com.tuxunopen.android.data.sortByDirect
+import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.sortWithEntry
-import com.tuxunopen.android.data.runDirect
-import com.tuxunopen.android.data.coerceAtMostDirect
+import com.tuxunopen.android.data.runEntry
+import com.tuxunopen.android.data.coerceAtMostEntry
 
 /** Single UI state holder for the whole store. */
 class StoreState(private val context: Context, private val scope: CoroutineScope) {
@@ -268,7 +268,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         private set
 
     fun updateFontScaleLevel(level: Int) {
-        val clamped = level.coerceInDirect(0, 4)
+        val clamped = level.coerceInEntry(0, 4)
         fontScaleLevel = clamped
         FontScaleStore.saveFontScaleStoreEntry(context, clamped)
         // Keep the data-layer switch in sync so nothing disagrees.
@@ -354,7 +354,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         updateSettings(
             settings.copy(
                 downloadSpeedLimitKbps =
-                    kbps.coerceInDirect(0, 1_000_000),
+                    kbps.coerceInEntry(0, 1_000_000),
             ),
         )
     }
@@ -509,7 +509,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // main thread only assigns.
         val freshSubs = CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context)
         val freshInbox = NotificationInboxStore.listNotificationInboxStoreEntry(context)
-        scope.launchMainDirect {
+        scope.launchMainEntry {
             catalogSubscriptions = freshSubs
             inbox = freshInbox
         }
@@ -547,7 +547,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun updateOfflineRetentionDays(days: Int) {
         updateSettings(
-            settings.copy(offlineRetentionDays = days.coerceAtLeastDirect(0)),
+            settings.copy(offlineRetentionDays = days.coerceAtLeastEntry(0)),
         )
     }
 
@@ -568,7 +568,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         } else {
             // Perf (v6.66.0): firstOrNull lambda
             // pass; scan directly to the hit.
-            runDirect {
+            runEntry {
                 var found: FavoriteGroup? = null
                 for (group in favoriteGroups) {
                     if (app.id in group.appIds) {
@@ -660,9 +660,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  reload whatever is left locally (bundled fallback) so the
      *  screen never claims a cache that is gone. */
     fun reloadLocalCatalog() {
-        scope.launchIoDirect {
+        scope.launchIoEntry {
             val local = CatalogRepository.loadLocalCatalogRepositoryEntry(context)
-            withMainDirect { catalogState = local }
+            withMainEntry { catalogState = local }
         }
     }
 
@@ -691,7 +691,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val merged = LinkedHashMap<
             String, List<String>>(
             (favoriteTags.sizeEntry() * 2)
-                .coerceAtMostDirect(512),
+                .coerceAtMostEntry(512),
         )
         merged.putAll(favoriteTags)
         for ((id, tags) in incoming) {
@@ -717,7 +717,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     ): com.tuxunopen.android.data.PersonalAppNote? =
         // Perf (v6.66.0): firstOrNull lambda pass;
         // scan directly to the hit.
-        runDirect {
+        runEntry {
             var found:
                 com.tuxunopen.android.data.PersonalAppNote? =
                 null
@@ -773,9 +773,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // never disagree on an extreme value.
         val clamped = plan.copy(
             thresholdMb =
-                plan.thresholdMb.coerceInDirect(0, 10_000),
-            startHour = plan.startHour.coerceInDirect(0, 23),
-            endHour = plan.endHour.coerceInDirect(0, 23),
+                plan.thresholdMb.coerceInEntry(0, 10_000),
+            startHour = plan.startHour.coerceInEntry(0, 23),
+            endHour = plan.endHour.coerceInEntry(0, 23),
         )
         downloadPlan = clamped
         DownloadPlanStore.saveDownloadPlanStoreEntry(context, clamped)
@@ -801,8 +801,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun setAutoUpdateWindow(startHour: Int, endHour: Int) {
         updateSettings(
             settings.copy(
-                autoUpdateWindowStartHour = startHour.coerceInDirect(0, 23),
-                autoUpdateWindowEndHour = endHour.coerceInDirect(0, 23),
+                autoUpdateWindowStartHour = startHour.coerceInEntry(0, 23),
+                autoUpdateWindowEndHour = endHour.coerceInEntry(0, 23),
             ),
         )
     }
@@ -858,7 +858,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 app.id !in ignored &&
                 InstalledApps.versionInfoInstalledAppsEntry(
                     context, app.packageName,
-                )?.letDirect { hasUpdateEntry(app, it) } == true
+                )?.letEntry { hasUpdateEntry(app, it) } == true
             ) {
                 out.addEntry(app)
             }
@@ -879,7 +879,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      */
     fun queuePendingUpdates(): Int {
         val pending = pendingUpdateApps()
-        pending.forEachDirect { download(it) }
+        pending.forEachEntry { download(it) }
         lastPolicyNote = if (pending.isEmptyEntry()) {
             "现在没有等着更新的 App。"
         } else {
@@ -910,10 +910,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // about every catalog package; that ran on the main
         // thread right after a refresh published. Scan on
         // IO, queue back on Main; same apps, same order.
-        scope.launchIoDirect {
+        scope.launchIoEntry {
             val pending = pendingUpdateApps()
-            withMainDirect {
-                pending.forEachDirect { app ->
+            withMainEntry {
+                pending.forEachEntry { app ->
                     val current = downloads[app.id]
                     if (current !is DownloadState.Downloading &&
                         current !is DownloadState.Verifying &&
@@ -932,9 +932,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun updateDownloadRetry(count: Int, backoffSeconds: Int) {
         updateSettings(
             settings.copy(
-                downloadRetryCount = count.coerceInDirect(0, 5),
+                downloadRetryCount = count.coerceInEntry(0, 5),
                 downloadRetryBackoffSeconds =
-                    backoffSeconds.coerceInDirect(1, 30),
+                    backoffSeconds.coerceInEntry(1, 30),
             ),
         )
     }
@@ -1185,7 +1185,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun updateImagePreloadCount(count: Int) {
         updateSettings(
             settings.copy(
-                imagePreloadCount = count.coerceInDirect(0, 1000),
+                imagePreloadCount = count.coerceInEntry(0, 1000),
             ),
         )
     }
@@ -1198,7 +1198,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun autoPreload() {
         val current = apps
         if (current.isEmptyEntry() || preloadRunning) return
-        scope.launchIoDirect {
+        scope.launchIoEntry {
             IconPreloader.preloadCatalogImagesIconPreloaderEntry(context, current)
         }
     }
@@ -1221,12 +1221,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         preloadRunning = true
         preloadNote = "正在预加载图片…"
-        scope.launchIoDirect {
+        scope.launchIoEntry {
             val urls = IconPreloader.preloadUrlsIconPreloaderEntry(
                 context, current,
                 includeScreenshots = settings.preloadScreenshots,
                 limit = settings.imagePreloadCount
-                    .takeIfDirect { it > 0 } ?: 300,
+                    .takeIfEntry { it > 0 } ?: 300,
             )
             val fetched = if (urls.isEmptyEntry()) {
                 0
@@ -1236,7 +1236,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     maxCount = urls.sizeEntry(), force = true,
                 )
             }
-            withMainDirect {
+            withMainEntry {
                 preloadRunning = false
                 preloadNote = when {
                     urls.isEmptyEntry() ->
@@ -1270,7 +1270,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private fun recordCatalog(
         catalog: com.tuxunopen.android.data.Catalog,
         recordDataSnapshot: Boolean = false,
-    ) = synchronizedDirect(recordCatalogLock) {
+    ) = synchronizedEntry(recordCatalogLock) {
         // Perf (v6.17.0): the data snapshot write used to run
         // inside fetchRemote, before the fresh catalog could
         // publish. It now runs here, in the post-publish
@@ -1308,10 +1308,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // so any late state callback is dropped, and the gate waiter
     // removes itself (or hands its granted slot on) on cancellation.
     // Last download token auto-installed per app (repeat-callback guard).
-    private val autoInstalledTokens = mutableMapOfDirect<String, Long>()
-    private val inboxNotedTokens = mutableMapOfDirect<String, Long>()
-    private val downloadJobs = mutableMapOfDirect<String, Job>()
-    private val downloadTokens = mutableMapOfDirect<String, Long>()
+    private val autoInstalledTokens = mutableMapOfEntry<String, Long>()
+    private val inboxNotedTokens = mutableMapOfEntry<String, Long>()
+    private val downloadJobs = mutableMapOfEntry<String, Job>()
+    private val downloadTokens = mutableMapOfEntry<String, Long>()
     private var nextDownloadToken = 0L
 
     /**
@@ -1334,7 +1334,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             settings = settings.copy(notifyUpdates = updateNotify)
             SettingsStore.saveSettingsStoreEntry(context, settings)
         }
-        scope.launchDirect {
+        scope.launchEntry {
             Downloader.pausedAll.collect { pausedAll = it }
         }
         // Slim (v6.20.0): these 15 stores used to be read
@@ -1345,7 +1345,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // they start empty and backfill from IO right away;
         // a value the user already changed in that first
         // moment is never overwritten.
-        scope.launchIoDirect {
+        scope.launchIoEntry {
             val loadedCompare = V12Prefs.compareIdsV12PrefsEntry(context)
             val loadedSubs = UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context)
             val loadedCatalogSubs =
@@ -1367,7 +1367,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val loadedPoints = CatalogSnapshotStore.points(context)
             val loadedIgnored = com.tuxunopen.android.data
                 .IgnoredUpdatesStore.list(context)
-            withMainDirect {
+            withMainEntry {
                 if (compareIds.isEmptyEntry()) compareIds = loadedCompare
                 if (subscriptions.isEmptyEntry()) {
                     subscriptions = loadedSubs
@@ -1543,7 +1543,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // Perf (v6.87.0): presized; cleared per tick
     // as before, lookup results unchanged.
     private val installedCache =
-        linkedHashMapDirect<String, InstalledInfo?>(4096)
+        linkedHashMapEntry<String, InstalledInfo?>(4096)
     private var installedCacheTick = -1
 
     val apps: List<CatalogApp> get() = catalogState?.catalog?.apps ?: emptyListEntry()
@@ -1571,7 +1571,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (cached != null && appsByIdSource === current) {
             return cached
         }
-        val byId = linkedHashMapDirect<String, CatalogApp>(
+        val byId = linkedHashMapEntry<String, CatalogApp>(
             current.sizeEntry() * 2,
         )
         for (app in current) byId[app.id] = app
@@ -1601,7 +1601,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         ) {
             return cached
         }
-        val index = hashMapDirect<String, Int>(
+        val index = hashMapEntry<String, Int>(
             current.sizeEntry() * 2,
         )
         for (i in current.indicesEntry()) {
@@ -1641,7 +1641,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         // Later duplicate name still wins, exactly
         // like the per-screen build.
-        val byName = linkedHashMapDirect<String, CatalogApp>(
+        val byName = linkedHashMapEntry<String, CatalogApp>(
             current.sizeEntry() * 2,
         )
         for (app in current) byName[app.name] = app
@@ -1673,7 +1673,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             return cached
         }
         val byPackage =
-            linkedHashMapDirect<String, CatalogApp>(
+            linkedHashMapEntry<String, CatalogApp>(
                 current.sizeEntry() * 2,
             )
         for (app in current) {
@@ -1700,7 +1700,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // Perf (v10.34.0): dozens of licenses;
         // presized so the table never rehashes
         // over the whole catalog. Same counts.
-        val map = hashMapDirect<String, Int>(64)
+        val map = hashMapEntry<String, Int>(64)
         for (app in current) {
             map[app.license] =
                 (map[app.license] ?: 0) + 1
@@ -1746,9 +1746,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var categoryGroupSource: List<CatalogApp>? =
         null
     private val categoryGroupCache =
-        hashMapDirect<String, List<CatalogApp>>()
+        hashMapEntry<String, List<CatalogApp>>()
     private val categoryFeaturedCache =
-        hashMapDirect<String, List<CatalogApp>>()
+        hashMapEntry<String, List<CatalogApp>>()
 
     fun categoryGroup(
         category: String,
@@ -1806,7 +1806,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 app.name.lowercaseEntry() to (app to info),
             )
         }
-        keyed.sortByDirect { it.firstDirect() }
+        keyed.sortByEntry { it.firstDirect() }
         val pairs =
             arrayListEntry<Pair<CatalogApp, InstalledInfo>>(
                 keyed.sizeEntry(),
@@ -1948,7 +1948,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var categorySliceSource:
         List<CatalogApp>? = null
     private val categorySliceCache =
-        hashMapDirect<String, List<CatalogApp>>()
+        hashMapEntry<String, List<CatalogApp>>()
 
     fun categorySlice(
         category: String,
@@ -2039,7 +2039,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     fun start() {
-        scope.launchIoDirect {
+        scope.launchIoEntry {
             // Top-level guard (v2.7.0): a startup IO failure
             // must log, never kill the store.
             try {
@@ -2061,7 +2061,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 detail = { localOrigin },
                 appCount = { localCount },
             ) {
-                CatalogRepository.loadLocalCatalogRepositoryEntry(context).alsoDirect { loaded ->
+                CatalogRepository.loadLocalCatalogRepositoryEntry(context).alsoEntry { loaded ->
                     localOrigin = when (loaded?.origin) {
                         CatalogOrigin.CACHE -> "本地缓存"
                         CatalogOrigin.BUNDLED -> "包内兜底"
@@ -2074,14 +2074,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // Perf (v6.15.0): publish the cached catalog
             // first so the home renders immediately; snapshot
             // and subscription bookkeeping run after, on IO.
-            withMainDirect { catalogState = local }
+            withMainEntry { catalogState = local }
             // Perf (v6.17.0): old-download cleanup and the
             // snapshot/subscription bookkeeping used to run
             // before the cached catalog published (cleanup)
             // and before the refresh could start (bookkeeping).
             // Both are background work now; neither gates the
             // first screen or the catalog pull.
-            scope.launchIoDirect {
+            scope.launchIoEntry {
                 com.tuxunopen.android.data.StorageCleaner
                     .cleanOldDownloads(context)
                 if (local != null) {
@@ -2098,7 +2098,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 // v6.11.0: defer image warm-up so first frame
                 // and catalog refresh are not competing with
                 // dozens of icon downloads on entry.
-                scope.launchIoDirect {
+                scope.launchIoEntry {
                     delayEntry(2_000)
                     IconPreloader.preloadCatalogImagesIconPreloaderEntry(
                         context, local.catalog.apps,
@@ -2157,7 +2157,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // entering the store never covers content with a
         // long-loading indicator while cache renders first.
         if (!silent) refreshing = true
-        scope.launchIoDirect {
+        scope.launchIoEntry {
             try {
                 val oldCatalog = catalogState?.catalog
                 var freshSource = ""
@@ -2169,7 +2169,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     appCount = { freshCount },
                 ) {
                     CatalogRepository.fetchRemoteCatalogRepositoryEntry(context)
-                        .alsoDirect { loaded ->
+                        .alsoEntry { loaded ->
                             freshSource = loaded.sourceLabel +
                                 if (loaded.sourceFellBack) {
                                     "（镜像失败切回）"
@@ -2208,10 +2208,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     // pass; fill the version table
                     // directly (later duplicate still
                     // wins).
-                    val oldVersions = runDirect {
+                    val oldVersions = runEntry {
                         val oldApps = oldCatalog?.apps
                         val out =
-                            linkedHashMapDirect<String, String>(
+                            linkedHashMapEntry<String, String>(
                                 (oldApps?.sizeEntry() ?: 0) * 2,
                             )
                         if (oldApps != null) {
@@ -2221,7 +2221,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         }
                         out
                     }
-                    val freshIds = hashSetDirect<String>(
+                    val freshIds = hashSetEntry<String>(
                         fresh.catalog.apps.sizeEntry() * 2,
                     )
                     for (app in fresh.catalog.apps) {
@@ -2267,7 +2267,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 } else {
                     null
                 }
-                withMainDirect {
+                withMainEntry {
                     // Perf (v6.16.0): unchanged catalog keeps
                     // the on-screen instance, so home lists
                     // and icons do not recompute for nothing.
@@ -2299,13 +2299,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             sourceNote.ifBlankOrNullDirect()
                         added == 0 && updated == 0 && removed == 0 ->
                             sourceNote.ifBlankOrNullDirect()
-                        else -> buildStringDirect {
+                        else -> buildStringEntry {
                             appendEntry("目录刚更新：")
                             val parts = arrayListEntry<String>(3)
                             if (added > 0) parts += "新增 $added 个"
                             if (updated > 0) parts += "更新 $updated 个"
                             if (removed > 0) parts += "下架 $removed 个"
-                            appendEntry(parts.joinDirect(" · "))
+                            appendEntry(parts.joinEntry(" · "))
                             appendEntry(sourceNote)
                         }
                     }
@@ -2314,7 +2314,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 // publishing the fresh catalog and clearing
                 // the loading indicator. It now runs after
                 // the catalog is on screen, in background.
-                scope.launchIoDirect {
+                scope.launchIoEntry {
                     // Perf (v6.16.0): snapshot/subscription/
                     // widget/notify bookkeeping also moved
                     // after publish; none of it gates screen.
@@ -2336,7 +2336,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 }
             } catch (e: Exception) {
                 AppLog.logAppLogEntry(context, "目录刷新失败：${e.messageEntry()}")
-                withMainDirect {
+                withMainEntry {
                     val current = catalogState
                     if (current != null) {
                         catalogState = current.copy(
@@ -2352,7 +2352,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 }
             } finally {
                 refreshInFlight.set(false)
-                withMainDirect { refreshing = false }
+                withMainEntry { refreshing = false }
             }
         }
     }
@@ -2396,7 +2396,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val ignored = ignoredUpdates
         val subbed = subscriptions
         val globalNotify = settings.notifyUpdates
-        val updates = arrayListEntry<Pair<CatalogApp, InstalledInfo>>(apps.sizeEntry().coerceAtMostDirect(512))
+        val updates = arrayListEntry<Pair<CatalogApp, InstalledInfo>>(apps.sizeEntry().coerceAtMostEntry(512))
         for (app in apps) {
             if (app.id in ignored) continue
             if (app.id !in subbed && !globalNotify) continue
@@ -2439,7 +2439,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             }
             val freshInbox =
                 NotificationInboxStore.listNotificationInboxStoreEntry(context)
-            scope.launchMainDirect {
+            scope.launchMainEntry {
                 inbox = freshInbox
             }
         }
@@ -2586,7 +2586,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * favorites changes; never touches the network.
      */
     fun rebuildWidget() {
-        scope.launchIoDirect {
+        scope.launchIoEntry {
             com.tuxunopen.android.StoreWidgetProvider
                 .rebuildAndRefresh(context)
         }
@@ -2607,7 +2607,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private val gateWaiters = ArrayDeque<GateWaiter>()
 
     private fun downloadLimit(): Int =
-        settings.downloadConcurrency.coerceInDirect(1, 3)
+        settings.downloadConcurrency.coerceInEntry(1, 3)
 
     private suspend fun acquireDownloadSlot() {
         val waiter = gateMutex.withLock {
@@ -2615,7 +2615,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 activeDownloads++
                 null
             } else {
-                GateWaiter().alsoDirect { gateWaiters.addLast(it) }
+                GateWaiter().alsoEntry { gateWaiters.addLast(it) }
             }
         } ?: return
         // When woken, the slot was already counted for us by the waker.
@@ -2625,14 +2625,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // Cancelled while queued (or just as the slot was granted):
             // leave the queue, and if the slot was already counted for
             // us, hand it on so the queue never stalls or leaks.
-            val wasGranted = withNonCancellableDirect {
+            val wasGranted = withNonCancellableEntry {
                 gateMutex.withLock {
                     gateWaiters.removeEntry(waiter)
                     waiter.granted
                 }
             }
             if (wasGranted) {
-                withNonCancellableDirect { releaseDownloadSlot() }
+                withNonCancellableEntry { releaseDownloadSlot() }
             }
             throw e
         }
@@ -2652,7 +2652,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 next.granted = true
                 next.deferred.complete(Unit)
             } else {
-                activeDownloads = (activeDownloads - 1).coerceAtLeastDirect(0)
+                activeDownloads = (activeDownloads - 1).coerceAtLeastEntry(0)
             }
         }
     }
@@ -2685,7 +2685,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val planReason = downloadPlan.blockReason(
             apkSizeBytes = app.apkSize,
             isWifi = NetworkCheck.isWifiNetworkCheckEntry(context),
-            hourOfDay = sharedCalendarEntry().applyDirect {
+            hourOfDay = sharedCalendarEntry().applyEntry {
                 timeInMillis = nowMillisEntry()
             }.get(SharedCalendarHourOfDay),
         )
@@ -2703,7 +2703,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         downloads[app.id] = SharedDownloadQueued
         val token = ++nextDownloadToken
         downloadTokens[app.id] = token
-        val job = scope.launchIoDirect {
+        val job = scope.launchIoEntry {
             // At most downloadConcurrency at once; the rest queue.
             // A cancel while queued cancels this job inside
             // acquireDownloadSlot, so the transfer never starts.
@@ -2715,7 +2715,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 if (!currentCoroutineContext().isActive ||
                     downloadTokens[app.id] != token
                 ) {
-                    return@launchIoDirect
+                    return@launchIoEntry
                 }
                 // Perf (v10.2.0): progress arrives per
                 // 64KB chunk; at fast speeds that was
@@ -2755,7 +2755,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         lastProgressAttempt = state.attempt
                         lastProgressAt = now
                     }
-                    scope.launchMainDirect {
+                    scope.launchMainEntry {
                         if (downloadTokens[app.id] == token) {
                             downloads[app.id] = state
                             // Batch + inbox bookkeeping (v1.5.0):
@@ -2814,7 +2814,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                                 // Slim (v6.18.0): inbox write
                                 // and re-read move off the
                                 // main-thread callback.
-                                scope.launchIoDirect {
+                                scope.launchIoEntry {
                                     NotificationInboxStore
                                         .addDownloadDone(
                                             context, app.id,
@@ -2824,7 +2824,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                                     val freshInbox =
                                         NotificationInboxStore
                                             .list(context)
-                                    withMainDirect { inbox = freshInbox }
+                                    withMainEntry { inbox = freshInbox }
                                 }
                             }
                             // Auto-install opt-in: the moment a
@@ -2845,7 +2845,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     }
                 }
             } finally {
-                withNonCancellableDirect { releaseDownloadSlot() }
+                withNonCancellableEntry { releaseDownloadSlot() }
                 if (downloadJobs[app.id] === coroutineContext[Job]) {
                     downloadJobs.removeEntry(app.id)
                 }
@@ -2933,12 +2933,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Haptics.enabled = next.haptics
         hapticsTickEntry()
         // A raised concurrency limit lets queued downloads start now.
-        scope.launchDirect { wakeDownloadQueue() }
+        scope.launchEntry { wakeDownloadQueue() }
     }
 
     fun exportLogFile(): File {
         val dir = fileEntry(context.cacheDir, "downloads")
-            .applyDirect { if (!exists()) mkdirs() }
+            .applyEntry { if (!exists()) mkdirs() }
         val file = fileEntry(dir, "tuxunopen-log.txt")
         file.writeTextEntry(AppLog.readAppLogEntry(context))
         return file

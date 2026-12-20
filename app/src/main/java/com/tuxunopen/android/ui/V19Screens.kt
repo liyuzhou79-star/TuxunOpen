@@ -17,12 +17,12 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
 
-import com.tuxunopen.android.data.hashMapDirect
-import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.hashMapEntry
+import com.tuxunopen.android.data.linkedHashMapEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 
 import com.tuxunopen.android.data.arrayListEntry
-import com.tuxunopen.android.data.hashSetDirect
+import com.tuxunopen.android.data.hashSetEntry
 import com.tuxunopen.android.data.tripleEntry
 
 import com.tuxunopen.android.data.firstDirect
@@ -51,8 +51,8 @@ import com.tuxunopen.android.data.toFloatEntry
 import com.tuxunopen.android.data.toStringEntry
 import com.tuxunopen.android.data.fileEntry
 import com.tuxunopen.android.data.mutableStateEntry
-import com.tuxunopen.android.data.launchDirect
-import com.tuxunopen.android.data.withIoDirect
+import com.tuxunopen.android.data.launchEntry
+import com.tuxunopen.android.data.withIoEntry
 import com.tuxunopen.android.data.withDefaultDirect
 
 import androidx.compose.runtime.Immutable
@@ -121,16 +121,16 @@ import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isNullOrBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
-import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.coerceAtLeastDirect
-import com.tuxunopen.android.data.maxDirect
+import com.tuxunopen.android.data.coerceInEntry
+import com.tuxunopen.android.data.coerceAtLeastEntry
+import com.tuxunopen.android.data.maxEntry
 import com.tuxunopen.android.data.containsEntry
-import com.tuxunopen.android.data.getOrPutDirect
-import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.getOrPutEntry
+import com.tuxunopen.android.data.letEntry
+import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.sortWithEntry
-import com.tuxunopen.android.data.buildStringDirect
-import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.buildStringEntry
+import com.tuxunopen.android.data.runEntry
 
 /**
  * v1.9.0 screens: catalog subscription management (category /
@@ -228,23 +228,23 @@ private fun subIndexCached(
     // One pass builds category counts, the category
     // list and the author table; first-appearance
     // order kept exactly as before.
-    val counts = hashMapDirect<String, Int>(16)
+    val counts = hashMapEntry<String, Int>(16)
     val seenCategories = linkedHashSetEntry<String>(16)
     val byAuthor =
-        linkedHashMapDirect<String, ArrayList<CatalogApp>>(
+        linkedHashMapEntry<String, ArrayList<CatalogApp>>(
             apps.sizeEntry(),
         )
     for (app in apps) {
         counts[app.category] =
             (counts[app.category] ?: 0) + 1
         seenCategories.addEntry(app.category)
-        byAuthor.getOrPutDirect(app.author) { arrayListEntry() }
+        byAuthor.getOrPutEntry(app.author) { arrayListEntry() }
             .addEntry(app)
     }
     // Perf (v10.34.0): a handful of categories;
     // presized so neither table rehashes.
     val categoryList = arrayListEntry<String>(16)
-    val seenCategoryList = hashSetDirect<String>(32)
+    val seenCategoryList = hashSetEntry<String>(32)
     for (category in CATEGORIES) {
         if (category.isBlankEntry() || category == "全部") {
             continue
@@ -285,7 +285,7 @@ private fun subIndexCached(
 
 private var subMatchApps: List<CatalogApp>? = null
 private val subMatchCache =
-    hashMapDirect<String, List<CatalogApp>>()
+    hashMapEntry<String, List<CatalogApp>>()
 
 private fun subMatchingCached(
     apps: List<CatalogApp>,
@@ -324,7 +324,7 @@ fun SubscriptionManageScreen(
         // Perf (v10.28.0): re-entry cache keyed by
         // the subscription list identity; same
         // two lists in the same order.
-        subsPartitionCached(subs) ?: runDirect {
+        subsPartitionCached(subs) ?: runEntry {
         val byCategory =
             arrayListEntry<CatalogSubscription>(subs.sizeEntry())
         val byAuthor =
@@ -349,10 +349,10 @@ fun SubscriptionManageScreen(
     // stays case-insensitive, exactly as before.
     val checkedCategories = rememberEntry(categorySubs) {
         // Perf (v10.28.0): re-entry cache; same set.
-        checkedCatsCached(categorySubs) ?: runDirect {
+        checkedCatsCached(categorySubs) ?: runEntry {
         // Perf (v6.66.0): mapTo lambda pass; fill
         // the checked set directly. Same values.
-        val out = hashSetDirect<String>(categorySubs.sizeEntry() * 2)
+        val out = hashSetEntry<String>(categorySubs.sizeEntry() * 2)
         for (sub in categorySubs) {
             out.addEntry(sub.value.lowercaseEntry())
         }
@@ -362,8 +362,8 @@ fun SubscriptionManageScreen(
     }
     val checkedAuthors = rememberEntry(authorSubs) {
         // Perf (v10.28.0): re-entry cache; same set.
-        checkedAuthorsCached(authorSubs) ?: runDirect {
-        val out = hashSetDirect<String>(authorSubs.sizeEntry() * 2)
+        checkedAuthorsCached(authorSubs) ?: runEntry {
+        val out = hashSetEntry<String>(authorSubs.sizeEntry() * 2)
         for (sub in authorSubs) {
             out.addEntry(sub.value.lowercaseEntry())
         }
@@ -395,7 +395,7 @@ fun SubscriptionManageScreen(
         // Perf (v10.28.0): re-entry cache keyed by
         // author table identity + query; same hits.
         matchedAuthorsCached(authors, authorQuery)
-            ?: runDirect {
+            ?: runEntry {
         val builtMatched =
         if (authorQuery.isBlankEntry()) {
             authors
@@ -755,7 +755,7 @@ fun SubscriptionManageScreen(
                             // Perf (v6.66.0): take +
                             // joinToString copied; build
                             // the first three directly.
-                            buildStringDirect {
+                            buildStringEntry {
                                 var shown = 0
                                 for (app in apps) {
                                     if (shown >= 3) break
@@ -1175,7 +1175,7 @@ private fun PerfBar(
         }
         SpacerH4Entry()
         AppLinearProgressEntry(
-            progress = { fraction.coerceInDirect(0f, 1f) },
+            progress = { fraction.coerceInEntry(0f, 1f) },
             modifier = sharedThenClipEntry(SharedFillMaxWidthHeight6, appExtraSmallShapeEntry()),
             color = if (over) { appErrorColorEntry() } else { appPrimaryColorEntry() },
         )
@@ -1284,7 +1284,7 @@ fun PerformanceScreen(
     }
     launchedEffectEntry(state.apps, tick) {
         val apps = state.apps
-        iconCoverage = withIoDirect {
+        iconCoverage = withIoEntry {
             // Slim (v6.21.0): one pass instead of map+filter+count.
             // Perf (v10.7.0): cached count from one
             // directory listing, not a stat per app;
@@ -1421,7 +1421,7 @@ fun PerformanceScreen(
                                 context.safeStartActivityEntry(
                                     createChooserEntry(
                                         sendIntentEntry()
-                                            .applyDirect {
+                                            .applyEntry {
                                                 type = "text/plain"
                                                 putExtra(
                                                     SharedIntentExtraText,
@@ -1877,7 +1877,7 @@ private fun textPaint(
     sizePx: Float,
     color: Int,
     bold: Boolean = false,
-): TextPaint = TextPaint(SharedPaintAntiAliasFlag).applyDirect {
+): TextPaint = TextPaint(SharedPaintAntiAliasFlag).applyEntry {
     textSize = sizePx
     this.color = color
     typeface = if (bold) {
@@ -1893,7 +1893,7 @@ private fun wrappedLayout(
     widthPx: Int,
     maxLines: Int,
 ): StaticLayout = StaticLayout.Builder
-    .obtain(text, 0, text.lengthEntry(), paint, widthPx.coerceAtLeastDirect(1))
+    .obtain(text, 0, text.lengthEntry(), paint, widthPx.coerceAtLeastEntry(1))
     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
     .setLineSpacing(0f, 1.18f)
     .setMaxLines(maxLines)
@@ -1924,20 +1924,20 @@ private fun drawRoundedBitmap(
     dest: RectF,
     radius: Float,
 ) {
-    val path = android.graphics.Path().applyDirect {
+    val path = android.graphics.Path().applyEntry {
         addRoundRect(dest, radius, radius, android.graphics.Path.Direction.CW)
     }
     canvas.save()
     canvas.clipPath(path)
     // Center-crop the source into dest.
-    val scale = maxDirect(
+    val scale = maxEntry(
         dest.width() / bitmap.width.toFloatEntry(),
         dest.height() / bitmap.height.toFloatEntry(),
     )
-    val srcW = (dest.width() / scale).toIntEntry().coerceInDirect(1, bitmap.width)
-    val srcH = (dest.height() / scale).toIntEntry().coerceInDirect(1, bitmap.height)
-    val srcX = ((bitmap.width - srcW) / 2).coerceAtLeastDirect(0)
-    val srcY = ((bitmap.height - srcH) / 2).coerceAtLeastDirect(0)
+    val srcW = (dest.width() / scale).toIntEntry().coerceInEntry(1, bitmap.width)
+    val srcH = (dest.height() / scale).toIntEntry().coerceInEntry(1, bitmap.height)
+    val srcX = ((bitmap.width - srcW) / 2).coerceAtLeastEntry(0)
+    val srcY = ((bitmap.height - srcH) / 2).coerceAtLeastEntry(0)
     canvas.drawBitmap(
         bitmap,
         Rect(srcX, srcY, srcX + srcW, srcY + srcH),
@@ -1984,7 +1984,7 @@ private fun renderShareCardBitmap(
         authorText, authorPaint, titleWidth, 2,
     )
     val authorHeight = authorLayout.height
-    val headerHeight = margin + maxDirect(
+    val headerHeight = margin + maxEntry(
         iconSize, titleHeight + 14f + authorHeight,
     ) + 56f
     val introLayout = if (card.intro.isBlankEntry()) {
@@ -2003,7 +2003,7 @@ private fun renderShareCardBitmap(
                 contentWidth - 64, 3,
             )
         }
-    val personalHeight = personalLayout?.letDirect {
+    val personalHeight = personalLayout?.letEntry {
         it.height + 48
     } ?: 0
     // Fail-safe (v10.6.0): badge/fact counts and
@@ -2020,7 +2020,7 @@ private fun renderShareCardBitmap(
             fact.value, factValuePaint, 600, 2,
         )
         factLayouts.addEntry(layout)
-        factsHeight += maxDirect(58f, layout.height + 14f)
+        factsHeight += maxEntry(58f, layout.height + 14f)
     }
     val linkLayout =
         if (card.officialUrl.isNullOrBlankEntry()) {
@@ -2030,7 +2030,7 @@ private fun renderShareCardBitmap(
                 card.officialUrl, linkPaint, contentWidth, 2,
             )
         }
-    val linkHeight = linkLayout?.letDirect {
+    val linkHeight = linkLayout?.letEntry {
         it.height + 10
     } ?: 0
     val footerLayout = wrappedLayoutEntry(
@@ -2043,7 +2043,7 @@ private fun renderShareCardBitmap(
             (if (screenshotHeight > 0) screenshotHeight + 36f else 0f) +
             (if (personalHeight > 0) personalHeight + 36f else 0f) +
             factsHeight + 36f + linkHeight + footerHeight + margin
-        ).toIntEntry().coerceInDirect(900, 4200)
+        ).toIntEntry().coerceInEntry(900, 4200)
 
     val bitmap = Bitmap.createBitmap(
         width, totalHeight, Bitmap.Config.ARGB_8888,
@@ -2051,7 +2051,7 @@ private fun renderShareCardBitmap(
     val canvas = Canvas(bitmap)
     canvas.drawColor(colors.surface)
     // Header band with rounded bottom corners.
-    val headerPaint = paintEntry(SharedPaintAntiAliasFlag).applyDirect {
+    val headerPaint = paintEntry(SharedPaintAntiAliasFlag).applyEntry {
         color = colors.header
     }
     canvas.drawRoundRect(
@@ -2065,7 +2065,7 @@ private fun renderShareCardBitmap(
     if (icon != null) {
         drawRoundedBitmapEntry(canvas, icon, iconRect, 44f)
     } else {
-        val tilePaint = paintEntry(SharedPaintAntiAliasFlag).applyDirect {
+        val tilePaint = paintEntry(SharedPaintAntiAliasFlag).applyEntry {
             color = colors.primary
         }
         canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
@@ -2102,14 +2102,14 @@ private fun renderShareCardBitmap(
         ).toStringEntry()
         val textWidth = badgePaint.measureText(badgeText)
         val pillWidth = (textWidth + 44f)
-            .coerceInDirect(0f, contentWidth.toFloatEntry())
+            .coerceInEntry(0f, contentWidth.toFloatEntry())
         if (badgeX + pillWidth > width - margin &&
             badgeX > margin
         ) {
             badgeX = margin
             y += 76f
         }
-        val pillPaint = paintEntry(SharedPaintAntiAliasFlag).applyDirect {
+        val pillPaint = paintEntry(SharedPaintAntiAliasFlag).applyEntry {
             color = colors.badge
         }
         canvas.drawRoundRect(
@@ -2125,7 +2125,7 @@ private fun renderShareCardBitmap(
         )
         badgeX += pillWidth + 18f
     }
-    y = maxDirect(y, badgeRowTop) + 60f + 36f
+    y = maxEntry(y, badgeRowTop) + 60f + 36f
 
     if (introLayout != null) {
         y = drawLayoutEntry(
@@ -2144,7 +2144,7 @@ private fun renderShareCardBitmap(
     }
     if (!card.personalLine.isNullOrBlankEntry()) {
         val boxHeight = personalHeight.toFloatEntry()
-        val boxPaint = paintEntry(SharedPaintAntiAliasFlag).applyDirect {
+        val boxPaint = paintEntry(SharedPaintAntiAliasFlag).applyEntry {
             color = colors.personalBox
         }
         canvas.drawRoundRect(
@@ -2169,7 +2169,7 @@ private fun renderShareCardBitmap(
         drawLayoutEntry(
             canvas, layout, margin + 300f, y,
         )
-        y += maxDirect(58f, layout.height + 14f)
+        y += maxEntry(58f, layout.height + 14f)
     }
     y += 36f
     if (linkLayout != null) {
@@ -2208,7 +2208,7 @@ private fun saveShareCardToGallery(
         } else {
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         }
-        val values = ContentValues().applyDirect {
+        val values = ContentValues().applyEntry {
             put(MediaStore.Images.Media.DISPLAY_NAME, card.imageFileName)
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
             if (SharedSdkInt >= SharedVersionCodeQ) {
@@ -2228,7 +2228,7 @@ private fun saveShareCardToGallery(
             return false
         }
         if (SharedSdkInt >= SharedVersionCodeQ) {
-            val done = ContentValues().applyDirect {
+            val done = ContentValues().applyEntry {
                 put(MediaStore.Images.Media.IS_PENDING, 0)
             }
             resolver.update(uri, done, null, null)
@@ -2295,13 +2295,13 @@ fun ShareCardDialog(
             // the other; same images, same card.
             val (icon, shot) = coroutineScope {
                 val iconJob = async {
-                    card.iconUrl?.letDirect { url ->
+                    card.iconUrl?.letEntry { url ->
                         loadImageCachedEntry(context, url)
                             ?.asAndroidBitmap()
                     }
                 }
                 val shotJob = async {
-                    card.screenshotUrl?.letDirect { url ->
+                    card.screenshotUrl?.letEntry { url ->
                         loadImageCachedEntry(context, url)
                             ?.asAndroidBitmap()
                     }
@@ -2402,15 +2402,15 @@ fun ShareCardDialog(
                 AppButtonEntry(
                     onClick = {
                         val ready = bitmap ?: return@AppButtonEntry
-                        scope.launchDirect {
+                        scope.launchEntry {
                             try {
-                                val file = withIoDirect {
+                                val file = withIoEntry {
                                     val dir = fileEntry(
                                         context.filesDir, "share-cards",
-                                    ).applyDirect {
+                                    ).applyEntry {
                                         if (!exists()) mkdirs()
                                     }
-                                    fileEntry(dir, card.imageFileName).applyDirect {
+                                    fileEntry(dir, card.imageFileName).applyEntry {
                                         outputStream().use { out ->
                                             ready.compress(
                                                 Bitmap.CompressFormat.PNG,
@@ -2426,7 +2426,7 @@ fun ShareCardDialog(
                                     file,
                                 )
                                 val intent = sendIntentEntry()
-                                    .applyDirect {
+                                    .applyEntry {
                                         type = "image/png"
                                         putExtra(
                                             Intent.EXTRA_STREAM, uri,
@@ -2469,8 +2469,8 @@ fun ShareCardDialog(
                         onClick = {
                             val ready = bitmap
                                 ?: return@AppOutlinedButtonEntry
-                            scope.launchDirect {
-                                val ok = withIoDirect {
+                            scope.launchEntry {
+                                val ok = withIoEntry {
                                     saveShareCardToGallery(
                                         context, card, ready,
                                     )
@@ -2516,7 +2516,7 @@ fun ShareCardDialog(
                             try {
                                 context.safeStartActivityEntry(
                                     createChooserEntry(
-                                        sendIntentEntry().applyDirect {
+                                        sendIntentEntry().applyEntry {
                                             type = "text/plain"
                                             putExtra(
                                                 SharedIntentExtraSubject,
@@ -2690,7 +2690,7 @@ private fun recentHitsCached(
     ) {
         return cached
     }
-    val seen = hashSetDirect<String>(40)
+    val seen = hashSetEntry<String>(40)
     val hits = arrayListEntry<Pair<CatalogApp, Long>>(20)
     val earliestSub =
         subs.minOfDirectOrNull { it.createdAtMillis }

@@ -21,7 +21,7 @@ import com.tuxunopen.android.data.tokenGitHubAuthEntry
 
 import com.tuxunopen.android.data.delayEntry
 
-import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.hashMapEntry
 
 import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.tripleEntry
@@ -36,8 +36,8 @@ import com.tuxunopen.android.data.cancelEntry
 import com.tuxunopen.android.data.addEntry
 
 import com.tuxunopen.android.data.mutableStateEntry
-import com.tuxunopen.android.data.launchDirect
-import com.tuxunopen.android.data.withIoDirect
+import com.tuxunopen.android.data.launchEntry
+import com.tuxunopen.android.data.withIoEntry
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -50,7 +50,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.font.FontFamily
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.GitHubAuth
 import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.substringEntry
@@ -86,7 +86,7 @@ private fun repoIndexFor(
     }
     // Perf (v8.6.0): one entry per GitHub-sourced
     // app; presized instead of rehash-growing.
-    val byRepo = hashMapDirect<String, CatalogApp>(apps.sizeEntry())
+    val byRepo = hashMapEntry<String, CatalogApp>(apps.sizeEntry())
     for (app in apps) {
         val repo = GitHubAuth.repoOfGitHubAuthEntry(app)
             ?.lowercaseEntry()
@@ -134,7 +134,7 @@ fun GitHubScreen(
     fun loadStarred() {
         val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return
         busy = true
-        scope.launchDirect {
+        scope.launchEntry {
             try {
                 // Perf (v10.11.0): matching used to
                 // run back on the main thread after
@@ -144,7 +144,7 @@ fun GitHubScreen(
                 // and match on IO with the fetch;
                 // same shelf, same unmatched count.
                 val appsSnapshot = state.apps
-                val matchPair = withIoDirect {
+                val matchPair = withIoEntry {
                     val repos = GitHubAuth.starredReposGitHubAuthEntry(token)
                     // Perf (v10.18.0): cached repo
                     // table, see repoIndexFor; same
@@ -187,9 +187,9 @@ fun GitHubScreen(
 
     fun refreshUser() {
         val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return
-        scope.launchDirect {
+        scope.launchEntry {
             try {
-                val fresh = withIoDirect {
+                val fresh = withIoEntry {
                     GitHubAuth.fetchUserGitHubAuthEntry(token)
                 }
                 if (fresh.login.isNotBlankEntry()) {
@@ -214,9 +214,9 @@ fun GitHubScreen(
     fun startLogin() {
         message = null
         busy = true
-        pollJob = scope.launchDirect {
+        pollJob = scope.launchEntry {
             val code = try {
-                withIoDirect {
+                withIoEntry {
                     GitHubAuth.requestDeviceCodeGitHubAuthEntry()
                 }
             } catch (e: Exception) {
@@ -224,7 +224,7 @@ fun GitHubScreen(
                 message = GitHubAuth.plainFailureGitHubAuthEntry(
                     "没拿到验证码", e,
                 )
-                return@launchDirect
+                return@launchEntry
             }
             device = code
             var interval = code.intervalSeconds
@@ -243,7 +243,7 @@ fun GitHubScreen(
                 deadline
             ) {
                 delayEntry(interval * 1000L)
-                when (val result = withIoDirect {
+                when (val result = withIoEntry {
                     GitHubAuth.pollTokenGitHubAuthEntry(code.deviceCode)
                 }) {
                     is GitHubAuth.PollResult.Granted -> {
@@ -262,13 +262,13 @@ fun GitHubScreen(
                         if (!stored) {
                             message = "GitHub 已授权，但登录" +
                                 "令牌没存下，重新登录一次"
-                            return@launchDirect
+                            return@launchEntry
                         }
                         signedIn = true
                         message = "登录成功"
                         refreshUser()
                         loadStarred()
-                        return@launchDirect
+                        return@launchEntry
                     }
                     GitHubAuth.PollResult.Pending ->
                         message = null
@@ -285,17 +285,17 @@ fun GitHubScreen(
                     GitHubAuth.PollResult.Expired -> {
                         stopPolling()
                         message = "验证码过期了，重新获取一个"
-                        return@launchDirect
+                        return@launchEntry
                     }
                     GitHubAuth.PollResult.Denied -> {
                         stopPolling()
                         message = "你在 GitHub 上拒绝了登录"
-                        return@launchDirect
+                        return@launchEntry
                     }
                     is GitHubAuth.PollResult.Failed -> {
                         stopPolling()
                         message = result.message
-                        return@launchDirect
+                        return@launchEntry
                     }
                 }
             }
@@ -398,7 +398,7 @@ fun GitHubScreen(
                             SpacerW14Entry()
                             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppHeadlineBoldTextEntry(
-                                    user?.login?.letDirect { "@$it" }
+                                    user?.login?.letEntry { "@$it" }
                                         ?: "已登录 GitHub",
                                 )
                                 AppBodyTextEntry(
@@ -605,7 +605,7 @@ fun GitHubStarButton(app: CatalogApp) {
         val owner = repoParts.secondEntry()
         val name = repoParts.third
         try {
-            starred = withIoDirect {
+            starred = withIoEntry {
                 GitHubAuth.isStarredGitHubAuthEntry(token, owner, name)
             }
         } catch (_: Exception) {
@@ -628,9 +628,9 @@ fun GitHubStarButton(app: CatalogApp) {
                 val name = repoParts.third
                 busy = true
                 note = null
-                scope.launchDirect {
+                scope.launchEntry {
                     try {
-                        withIoDirect {
+                        withIoEntry {
                             GitHubAuth.setStarredGitHubAuthEntry(
                                 token, owner, name, target,
                             )
@@ -727,7 +727,7 @@ private fun starRepoPartsCached(
         return starPartsCache
     }
     val repo = GitHubAuth.repoOfGitHubAuthEntry(app)
-    val built = repo?.letDirect { fullName ->
+    val built = repo?.letEntry { fullName ->
         val slash = fullName.indexOfEntry('/')
         tripleEntry(
             fullName,

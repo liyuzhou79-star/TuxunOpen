@@ -61,22 +61,22 @@ fun catalogEpochDay(raw: String?): Long? {
     // so the raw string is almost always the cache key.
     // Hit first; only a miss pays for trim/size/parse.
     // Same key, same invalid sentinel, same result.
-    catalogEpochDayCache[raw]?.letDirect { hit ->
-        return hit.takeIfDirect { it != SharedLongMinValue }
+    catalogEpochDayCache[raw]?.letEntry { hit ->
+        return hit.takeIfEntry { it != SharedLongMinValue }
     }
     val key = raw.trimEntry()
     if (key != raw) {
-        catalogEpochDayCache[key]?.letDirect { hit ->
-            return hit.takeIfDirect { it != SharedLongMinValue }
+        catalogEpochDayCache[key]?.letEntry { hit ->
+            return hit.takeIfEntry { it != SharedLongMinValue }
         }
     }
     if (catalogEpochDayCache.sizeEntry() > 4096) {
         catalogEpochDayCache.clearEntry()
     }
-    val cached = catalogEpochDayCache.getOrPutDirect(key) {
+    val cached = catalogEpochDayCache.getOrPutEntry(key) {
         parseCatalogEpochDay(key) ?: SharedLongMinValue
     }
-    return cached.takeIfDirect { it != SharedLongMinValue }
+    return cached.takeIfEntry { it != SharedLongMinValue }
 }
 
 /**
@@ -102,14 +102,14 @@ fun parseCatalogDateMillis(raw: String?): Long? {
     val epochDay = catalogEpochDayEntry(raw) ?: return null
     val zoneId = timeZoneDefaultEntry().id
     if (localMidnightZone != zoneId) {
-        synchronizedDirect(localMidnightCache) {
+        synchronizedEntry(localMidnightCache) {
             if (localMidnightZone != zoneId) {
                 localMidnightCache.clearEntry()
                 localMidnightZone = zoneId
             }
         }
     }
-    localMidnightCache[epochDay]?.letDirect { return it }
+    localMidnightCache[epochDay]?.letEntry { return it }
     val built = localMidnightOf(epochDay)
     if (localMidnightCache.sizeEntry() > 4096) {
         localMidnightCache.clearEntry()
@@ -148,7 +148,7 @@ fun catalogMonthKey(raw: String?): String? {
 // per entry. One calendar per thread, re-stamped per call
 // (same precedent as the ThreadLocal date formats).
 private val LABEL_CALENDAR =
-    threadLocalDirect { Calendar.getInstance() }
+    threadLocalEntry { Calendar.getInstance() }
 
 // Zone refresh (v8.8.0): the thread-local calendar
 // kept the time zone from its first use, so day/month
@@ -232,7 +232,7 @@ private fun civilPacked(epochDay: Long): Long {
 /** Local `yyyy-MM-dd` label for [millis] (a day-bucket key). */
 fun formatCatalogDay(millis: Long): String {
     val epochDay = localEpochDay(millis)
-    catalogDayLabelCache[epochDay]?.letDirect { return it }
+    catalogDayLabelCache[epochDay]?.letEntry { return it }
     val packed = civilPacked(epochDay)
     val year = packed shr 9
     val month = ((packed shr 5) and 0xFL).toIntEntry()
@@ -272,7 +272,7 @@ fun formatCatalogMonth(millis: Long): String {
         )
     }
     val key = year * 100L + month
-    catalogMonthLabelCache[key]?.letDirect { return it }
+    catalogMonthLabelCache[key]?.letEntry { return it }
     val label = year.toStringEntry().padStartEntry(4, '0') +
         "-" + pad2Entry(month)
     if (catalogMonthLabelCache.sizeEntry() > 512) {

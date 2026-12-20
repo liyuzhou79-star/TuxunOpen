@@ -37,8 +37,8 @@ import com.tuxunopen.android.data.clearEntry
 import com.tuxunopen.android.data.toFloatEntry
 
 import com.tuxunopen.android.data.mutableStateEntry
-import com.tuxunopen.android.data.launchDirect
-import com.tuxunopen.android.data.withIoDirect
+import com.tuxunopen.android.data.launchEntry
+import com.tuxunopen.android.data.withIoEntry
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -66,21 +66,21 @@ import com.tuxunopen.android.data.formatMonthDayTime
 import com.tuxunopen.android.data.storageSlices
 import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.takeCachedEntry
-import com.tuxunopen.android.data.joinDirect
-import com.tuxunopen.android.data.maxOfDirectOrNull
+import com.tuxunopen.android.data.joinEntry
+import com.tuxunopen.android.data.maxOfEntryOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
-import com.tuxunopen.android.data.sortByLongDescendingDirect
+import com.tuxunopen.android.data.sortByLongDescendingEntry
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.ifBlankDirect
-import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceInEntry
 import com.tuxunopen.android.data.orEmptyEntry
-import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.letEntry
+import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.clearRangeEntry
 import com.tuxunopen.android.data.arrayOfDirect
-import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.runEntry
 
 /**
  * Storage & traffic monthly report (v1.8.0).
@@ -116,7 +116,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
                     0f
                 } else {
                     (bytes.toFloatEntry() / maxBytes.toFloatEntry())
-                        .coerceInDirect(0f, 1f)
+                        .coerceInEntry(0f, 1f)
                 }
             },
             modifier = sharedThenClipEntry(SharedFillMaxWidthHeight6, appExtraSmallShapeEntry()),
@@ -245,7 +245,7 @@ fun MonthlyReportScreen(
         monthExportCached(report)
     }
     val activeDays = rememberEntry(report) {
-        monthActiveDaysCached(report) ?: runDirect {
+        monthActiveDaysCached(report) ?: runEntry {
         // Perf (v6.60.0): filter + sortedByDescending +
         // take built three lists; copy once, drop empty
         // days and sort in place, trim to five. Same days.
@@ -262,7 +262,7 @@ fun MonthlyReportScreen(
                 writeIndex, days.sizeEntry(),
             )
         }
-        days.sortByLongDescendingDirect { it.bytes }
+        days.sortByLongDescendingEntry { it.bytes }
         if (days.sizeEntry() > 5) days.clearRangeEntry(5, days.sizeEntry())
         monthActiveDaysStore(report, days)
         days
@@ -422,7 +422,7 @@ fun MonthlyReportScreen(
                                 formatTrafficSizeEntry(
                                     report.averageTrafficBytes,
                                 ) +
-                                (report.largestDownload?.letDirect {
+                                (report.largestDownload?.letEntry {
                                     "，最大的一次是 ${it.appName} " +
                                         formatTrafficSizeEntry(it.bytes)
                                 } ?: "") + "。",
@@ -605,7 +605,7 @@ fun MonthlyReportScreen(
                     key = { "pkg-" + it.file.absolutePathEntry() },
                     contentType = { "pkg" },
                 ) { pkg ->
-                    val app = pkg.appId?.letDirect { appById[it] }
+                    val app = pkg.appId?.letEntry { appById[it] }
                     ReportCard {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
@@ -625,7 +625,7 @@ fun MonthlyReportScreen(
                                         ?: pkg.file.name,
                                 )
                                 AppBodyTextEntry(
-                                    (pkg.version?.letDirect { "版本 $it" }
+                                    (pkg.version?.letEntry { "版本 $it" }
                                         ?: "版本未知") +
                                         if (pkg.isPartial) {
                                             " · 还没下完"
@@ -747,7 +747,7 @@ fun MonthlyReportScreen(
                                 context.safeStartActivityEntry(
                                     createChooserEntry(
                                         sendIntentEntry()
-                                            .applyDirect {
+                                            .applyEntry {
                                                 type = "text/plain"
                                                 putExtra(
                                                     SharedIntentExtraSubject,
@@ -934,7 +934,7 @@ fun WidgetScreen(
                             // Perf (v6.65.0): take + map
                             // copied the preview lines;
                             // build capped lines directly.
-                            val lines = runDirect {
+                            val lines = runEntry {
                                 val out = arrayListEntry<String>(3)
                                 if (snapshot.updates
                                         .isNotEmptyEntry()
@@ -966,7 +966,7 @@ fun WidgetScreen(
                                 if (lines.isEmptyEntry()) {
                                     "打开 TuxunOpen 看看开源应用"
                                 } else {
-                                    lines.joinDirect("\n")
+                                    lines.joinEntry("\n")
                                 },
                                 color = appOnPrimaryContainerColorEntry(),
                             )
@@ -1018,9 +1018,9 @@ fun WidgetScreen(
                             }
                             refreshing = true
                             note = null
-                            scope.launchDirect {
+                            scope.launchEntry {
                                 try {
-                                    withIoDirect {
+                                    withIoEntry {
                                         com.tuxunopen.android
                                             .StoreWidgetProvider
                                             .rebuildAndRefresh(context)

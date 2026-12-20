@@ -15,7 +15,7 @@ import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
-import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.linkedHashMapEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.intArrayEntry
 
@@ -24,7 +24,7 @@ import com.tuxunopen.android.data.tripleEntry
 
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendEntry
-import com.tuxunopen.android.data.appendLineDirect
+import com.tuxunopen.android.data.appendLineEntry
 import com.tuxunopen.android.data.sizeEntry
 
 import com.tuxunopen.android.data.SharedAppVersionName
@@ -72,16 +72,16 @@ import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.ifBlankOrNullDirect
-import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceInEntry
 import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.orEmptyEntry
-import com.tuxunopen.android.data.getOrPutDirect
-import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.getOrPutEntry
+import com.tuxunopen.android.data.letEntry
+import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringDirect
-import com.tuxunopen.android.data.runDirect
-import com.tuxunopen.android.data.coerceAtMostDirect
+import com.tuxunopen.android.data.buildStringEntry
+import com.tuxunopen.android.data.runEntry
+import com.tuxunopen.android.data.coerceAtMostEntry
 
 /**
 * v2.0.0 milestone pages: expanded help centre, catalog scale /
@@ -163,7 +163,7 @@ private fun sharePlainText(context: Context, title: String, text: String) {
     try {
         context.safeStartActivityEntry(
             createChooserEntry(
-            sendIntentEntry().applyDirect {
+            sendIntentEntry().applyEntry {
                 type = "text/plain"
                 putExtra(SharedIntentExtraText, text)
             },
@@ -274,7 +274,7 @@ private fun V20Bar(
     val fraction = if (total <= 0) {
         0f
     } else {
-        (count.toFloatEntry() / total.toFloatEntry()).coerceInDirect(0f, 1f)
+        (count.toFloatEntry() / total.toFloatEntry()).coerceInEntry(0f, 1f)
     }
     AppColumnEntry(
         modifier = SharedFillMaxWidth
@@ -2563,6 +2563,11 @@ null, null, ),
     "这一版为什么说内部调用和离线目录更轻一点？",
     "以前因同名分在两处而没收的三组写法这一版收进共享入口，一千二百多处只写一份；包内离线目录新增第九轮瘦身，重复的链接与更新说明套话在包内短写、打开时自动还原，名单内容、顺序、数字和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说内部调用又轻了一层？",
+    "以前因内联、尾随写法和带类型参数而没收的一千五百多处内部调用这一版收进共享入口，只写一份；包内离线目录同步到最新并继续多轮瘦身，名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2598,7 +2603,7 @@ fun HelpCenterScreen(
     val shownPair = rememberEntry(query, group) {
         // Perf (v10.35.0): re-entry cache keyed by
         // query + group; same hits, same grouping.
-        helpShownCached(query, group) ?: runDirect {
+        helpShownCached(query, group) ?: runEntry {
         // Perf (v10.8.0): query lowercased once and
         // matched against each FAQ's precomputed
         // haystack (see FaqItem.searchHaystack)
@@ -2606,16 +2611,16 @@ fun HelpCenterScreen(
         // question/answer/group per FAQ per
         // keystroke. Same hits, same group order.
         val q = query.trimEntry().lowercaseEntry()
-        val shownList = arrayListEntry<FaqItem>(HELP_FAQS.sizeEntry().coerceAtMostDirect(512))
+        val shownList = arrayListEntry<FaqItem>(HELP_FAQS.sizeEntry().coerceAtMostEntry(512))
         val grouped =
-            linkedHashMapDirect<String, ArrayList<FaqItem>>((HELP_FAQS.sizeEntry() * 2).coerceAtMostDirect(128))
+            linkedHashMapEntry<String, ArrayList<FaqItem>>((HELP_FAQS.sizeEntry() * 2).coerceAtMostEntry(128))
         for (faq in HELP_FAQS) {
             if (!((group == null || faq.group == group) &&
                 (q.isEmptyEntry() ||
                     faq.searchHaystack.containsEntry(q)))
             ) continue
             shownList.addEntry(faq)
-            grouped.getOrPutDirect(faq.group) { arrayListEntry() }
+            grouped.getOrPutEntry(faq.group) { arrayListEntry() }
                 .addEntry(faq)
         }
         val builtPair = shownList to grouped
@@ -3088,7 +3093,7 @@ fun CatalogCoverageScreen(
         } else {
             val total = report.totalCount
             val distribution = report.distribution
-            val gapMetric = gapMetricId?.letDirect { report.metric(it) }
+            val gapMetric = gapMetricId?.letEntry { report.metric(it) }
             AppPageList {
                 itemEntry(key = "coverage-hero", contentType = "coverage-hero") {
                     V20HeroEntry(
@@ -3337,7 +3342,7 @@ fun CatalogCoverageScreen(
                                         // Perf (v6.66.0):
                                         // joinToString lambda
                                         // pass; build directly.
-                                        buildStringDirect {
+                                        buildStringEntry {
                                             var first = true
                                             for (app in group.apps) {
                                                 if (!first) {
@@ -3743,7 +3748,7 @@ fun FeatureListScreen(
     // together in a re-entry cache keyed by query +
     // group; same items, same group/row order.
     val shownPair = rememberEntry(query, group) {
-        featureShownCached(query, group) ?: runDirect {
+        featureShownCached(query, group) ?: runEntry {
         // Perf (v6.65.0): filter copied the hits;
         // collect directly. Same items, same order.
         val shownOut = ArrayList<
@@ -3764,7 +3769,7 @@ fun FeatureListScreen(
             com.tuxunopen.android.data
                 .FeatureChecklistItem>>()
         for (item in shownOut) {
-            groupedOut.getOrPutDirect(item.group) {
+            groupedOut.getOrPutEntry(item.group) {
                 arrayListEntry()
             }.addEntry(item)
         }
@@ -4076,12 +4081,12 @@ private fun coverageShareCached(
     ) {
         return cached
     }
-    val built = buildStringDirect(1024) {
-        appendLineDirect("商店版本 v${SharedAppVersionName}")
+    val built = buildStringEntry(1024) {
+        appendLineEntry("商店版本 v${SharedAppVersionName}")
         if (sourceLabel != null &&
             fetchedAtMillis != null
         ) {
-            appendLineDirect(
+            appendLineEntry(
                 "目录来源 $sourceLabel，" +
                     "本机拉取于 " +
                     formatDateTimeEntry(fetchedAtMillis),
@@ -4155,8 +4160,8 @@ private fun featureShownStore(
 private var helpGroupsCache: List<String>? = null
 
 private fun helpGroupsCached(): List<String> {
-    helpGroupsCache?.letDirect { return it }
-    val seen = linkedHashSetEntry<String>((HELP_FAQS.sizeEntry() * 2).coerceAtMostDirect(512))
+    helpGroupsCache?.letEntry { return it }
+    val seen = linkedHashSetEntry<String>((HELP_FAQS.sizeEntry() * 2).coerceAtMostEntry(512))
     for (faq in HELP_FAQS) seen.addEntry(faq.group)
     val built = arrayListEntry(seen)
     helpGroupsCache = built

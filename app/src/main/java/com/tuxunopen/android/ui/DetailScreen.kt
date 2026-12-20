@@ -15,7 +15,7 @@ import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
 
-import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.hashMapEntry
 import com.tuxunopen.android.data.keysEntry
 import com.tuxunopen.android.data.lastIndexEntry
 
@@ -25,7 +25,7 @@ import com.tuxunopen.android.data.intentEntry
 import com.tuxunopen.android.data.dpEntry
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondEntry
-import com.tuxunopen.android.data.appendLineDirect
+import com.tuxunopen.android.data.appendLineEntry
 import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.lengthEntry
 import com.tuxunopen.android.data.indicesEntry
@@ -43,7 +43,7 @@ import com.tuxunopen.android.data.toDoubleEntry
 import com.tuxunopen.android.data.toStringEntry
 import com.tuxunopen.android.data.stringBuilderEntry
 import com.tuxunopen.android.data.mutableStateEntry
-import com.tuxunopen.android.data.launchDirect
+import com.tuxunopen.android.data.launchEntry
 
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -74,7 +74,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.todayEpochDay
-import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.CatalogSubscriptionKind
 import com.tuxunopen.android.data.DownloadState
@@ -95,21 +95,21 @@ import com.tuxunopen.android.data.startsWithEntry
 import com.tuxunopen.android.data.removePrefixEntry
 import com.tuxunopen.android.data.equalsIgnoreCaseEntry
 import com.tuxunopen.android.data.ifBlankDirect
-import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.coerceAtLeastDirect
-import com.tuxunopen.android.data.coerceAtMostDirect
-import com.tuxunopen.android.data.minDirect
-import com.tuxunopen.android.data.maxDirect
+import com.tuxunopen.android.data.coerceInEntry
+import com.tuxunopen.android.data.coerceAtLeastEntry
+import com.tuxunopen.android.data.coerceAtMostEntry
+import com.tuxunopen.android.data.minEntry
+import com.tuxunopen.android.data.maxEntry
 import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.linesDirect
-import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.getOrPutDirect
+import com.tuxunopen.android.data.letEntry
+import com.tuxunopen.android.data.applyEntry
+import com.tuxunopen.android.data.getOrPutEntry
 import com.tuxunopen.android.data.removeAtEntry
-import com.tuxunopen.android.data.mutableListOfDirect
-import com.tuxunopen.android.data.buildStringDirect
-import com.tuxunopen.android.data.alsoDirect
-import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.mutableListOfEntry
+import com.tuxunopen.android.data.buildStringEntry
+import com.tuxunopen.android.data.alsoEntry
+import com.tuxunopen.android.data.runEntry
 
 // Perf (v10.12.0): same-author + related scanned
 // the whole catalog on every detail open, so
@@ -352,7 +352,7 @@ fun DetailScreen(
                                 createChooserEntry(
                                     intentEntry(
                                         SharedIntentActionSend,
-                                    ).applyDirect {
+                                    ).applyEntry {
                                         type = "text/plain"
                                         putExtra(
                                             SharedIntentExtraSubject,
@@ -578,7 +578,7 @@ fun DetailScreen(
                         }
                     }
                 }
-                viewerIndex?.letDirect { startIndex ->
+                viewerIndex?.letEntry { startIndex ->
                     ScreenshotGallery(
                         screenshots = app.screenshots,
                         startIndex = startIndex,
@@ -620,7 +620,7 @@ fun DetailScreen(
                         HelpRowEntry(
                             label = "星标",
                             value = "★ ${formatStarsEntry(app.stars)}" +
-                                (app.forks?.letDirect { " · 被复制 ${formatStarsEntry(it)} 次" } ?: ""),
+                                (app.forks?.letEntry { " · 被复制 ${formatStarsEntry(it)} 次" } ?: ""),
                             helpTitle = "星标是什么？",
                             helpBody = "星标就是 GitHub 上的点赞收藏：多少人给这个项目点过星。" +
                                 "星越多，通常说明用的人越多、越受认可；" +
@@ -643,7 +643,7 @@ fun DetailScreen(
                         .LocalClipboardManager.current
                     AppFlowRowSpaced8 {
                         val repoUrl = app.sourceRepo
-                            ?.letDirect { "https://github.com/$it" }
+                            ?.letEntry { "https://github.com/$it" }
                         if (repoUrl != null) {
                             AppAssistChipEntry(
                                 onClick = {
@@ -829,7 +829,7 @@ fun DetailScreen(
                 // Perf (v10.25.0): re-entry cache
                 // keyed by history identity plus
                 // version/notes; same rows/notes.
-                historyPairCached(app) ?: runDirect {
+                historyPairCached(app) ?: runEntry {
                 val current = app.versionName.trimEntry()
                     .removePrefixEntry("v").removePrefixEntry("V")
                 val older =
@@ -937,7 +937,7 @@ fun DetailScreen(
                             }
                         }
                         val releasesUrl = app.sourceRepo
-                            ?.letDirect { "https://github.com/$it/releases" }
+                            ?.letEntry { "https://github.com/$it/releases" }
                             ?: app.sourceUrl
                         if (releasesUrl != null) {
                             SpacerH6Entry()
@@ -975,10 +975,10 @@ fun DetailScreen(
             val detailRelated = rememberEntry(state.apps, app.id) {
                 DetailRelatedCache.get(
                     state.apps, app.id,
-                ) ?: runDirect {
+                ) ?: runEntry {
                 val authorBlank = app.author.isBlankEntry()
                 val appFamily = licenseFamilyEntry(app.license)
-                val sameAuthor = mutableListOfDirect<CatalogApp>()
+                val sameAuthor = mutableListOfEntry<CatalogApp>()
                 // Slim (v6.89.0): only the top 4 related
                 // rows ever show; bounded insertion keeps
                 // just those instead of collecting every
@@ -989,7 +989,7 @@ fun DetailScreen(
                 // Perf (v6.89.0): license family cached per
                 // license string within this pass; the
                 // catalog has few distinct licenses.
-                val familyCache = hashMapDirect<String, String>(64)
+                val familyCache = hashMapEntry<String, String>(64)
                 for (rel in state.apps) {
                     if (rel.id == app.id) continue
                     if (!authorBlank &&
@@ -1011,7 +1011,7 @@ fun DetailScreen(
                     ) {
                         score += 2
                     } else if (
-                        familyCache.getOrPutDirect(rel.license) {
+                        familyCache.getOrPutEntry(rel.license) {
                             licenseFamilyEntry(rel.license)
                         } == appFamily &&
                         app.license.isNotBlankEntry()
@@ -1019,9 +1019,9 @@ fun DetailScreen(
                         score += 1
                     }
                     if (app.apkSize > 0 && rel.apkSize > 0) {
-                        val ratio = maxDirect(app.apkSize, rel.apkSize)
+                        val ratio = maxEntry(app.apkSize, rel.apkSize)
                             .toDoubleEntry() /
-                            minDirect(app.apkSize, rel.apkSize)
+                            minEntry(app.apkSize, rel.apkSize)
                         when {
                             ratio <= 1.5 -> {
                                 score += 2
@@ -1057,7 +1057,7 @@ fun DetailScreen(
                         }
                     }
                 }
-                (sameAuthor to scored).alsoDirect { built ->
+                (sameAuthor to scored).alsoEntry { built ->
                     DetailRelatedCache.put(
                         state.apps, app.id, built,
                     )
@@ -1144,8 +1144,8 @@ private fun ScreenshotGallery(
 ) {
     val pagerState = androidx.compose.foundation.pager
         .rememberPagerState(
-            initialPage = startIndex.coerceInDirect(
-                0, (screenshots.sizeEntry() - 1).coerceAtLeastDirect(0),
+            initialPage = startIndex.coerceInEntry(
+                0, (screenshots.sizeEntry() - 1).coerceAtLeastEntry(0),
             ),
             pageCount = { screenshots.sizeEntry() },
         )
@@ -1157,15 +1157,15 @@ private fun ScreenshotGallery(
     val transformState = rememberTransformableState {
         zoomChange, panChange, _ ->
         zoomScale = (zoomScale * zoomChange)
-            .coerceInDirect(1f, 4f)
+            .coerceInEntry(1f, 4f)
         zoomOffset = if (zoomScale <= 1f) {
             SharedOffsetZero
         } else {
             offsetEntry(
                 (zoomOffset.x + panChange.x)
-                    .coerceInDirect(-1200f, 1200f),
+                    .coerceInEntry(-1200f, 1200f),
                 (zoomOffset.y + panChange.y)
-                    .coerceInDirect(-1200f, 1200f),
+                    .coerceInEntry(-1200f, 1200f),
             )
         }
     }
@@ -1263,7 +1263,7 @@ private fun ScreenshotGallery(
                             AppBoxEntry(
                                 modifier = Modifier
                                     .clickableEntry {
-                                        galleryScope.launchDirect {
+                                        galleryScope.launchEntry {
                                             pagerState
                                                 .animateScrollToPage(i)
                                         }
@@ -1300,10 +1300,10 @@ private fun ScreenshotGallery(
                     ) {
                         AppIconButtonEntry(
                             onClick = {
-                                galleryScope.launchDirect {
+                                galleryScope.launchEntry {
                                     pagerState.animateScrollToPage(
                                         (pagerState.currentPage - 1)
-                                            .coerceAtLeastDirect(0),
+                                            .coerceAtLeastEntry(0),
                                     )
                                 }
                             },
@@ -1320,10 +1320,10 @@ private fun ScreenshotGallery(
                         )
                         AppIconButtonEntry(
                             onClick = {
-                                galleryScope.launchDirect {
+                                galleryScope.launchEntry {
                                     pagerState.animateScrollToPage(
                                         (pagerState.currentPage + 1)
-                                            .coerceAtMostDirect(
+                                            .coerceAtMostEntry(
                                                 screenshots.sizeEntry() - 1,
                                             ),
                                     )
@@ -1360,9 +1360,9 @@ private fun PermissionGroupRow(group: PermissionGroup) {
     var itemsExpanded by rememberFalseStateEntry(group)
     val itemsText = rememberEntry(group, itemsExpanded) {
         if (itemsExpanded || group.items.sizeEntry() <= 6) {
-            group.items.joinDirect("、")
+            group.items.joinEntry("、")
         } else {
-            group.items.takeEntry(6).joinDirect("、") +
+            group.items.takeEntry(6).joinEntry("、") +
                 " 等 ${group.items.sizeEntry()} 项"
         }
     }
@@ -1494,18 +1494,18 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
  */
 fun shareText(app: CatalogApp): String {
     val link = app.sourceUrl
-        ?: app.sourceRepo?.letDirect { "https://github.com/$it" }
-    return buildStringDirect(512) {
-        appendLineDirect("【" + app.name + "】" + app.intro)
+        ?: app.sourceRepo?.letEntry { "https://github.com/$it" }
+    return buildStringEntry(512) {
+        appendLineEntry("【" + app.name + "】" + app.intro)
         if (app.description.isNotBlankEntry() &&
             app.description.trimEntry() != app.intro.trimEntry()
         ) {
-            appendLineDirect(app.description.trimEntry().takeEntry(300))
+            appendLineEntry(app.description.trimEntry().takeEntry(300))
         }
-        appendLineDirect()
-        appendLineDirect("作者：" + app.author)
-        appendLineDirect("分类：" + app.category)
-        appendLineDirect(
+        appendLineEntry()
+        appendLineEntry("作者：" + app.author)
+        appendLineEntry("分类：" + app.category)
+        appendLineEntry(
             "版本：" + app.versionName +
                 if (app.apkSize > 0) {
                     " · 安装包 " + formatSizeEntry(app.apkSize)
@@ -1513,11 +1513,11 @@ fun shareText(app: CatalogApp): String {
                     ""
                 },
         )
-        appendLineDirect(
+        appendLineEntry(
             "更新：" + formatAgeEntry(app.publishedAt) +
                 "（" + formatDateEntry(app.publishedAt) + "）",
         )
-        appendLineDirect(
+        appendLineEntry(
             "许可证：" + app.licenseName +
                 if (app.license.isNotBlankEntry() &&
                     app.license != app.licenseName
@@ -1527,27 +1527,27 @@ fun shareText(app: CatalogApp): String {
                     ""
                 },
         )
-        appendLineDirect("官方来源：" + app.sourceLabel)
-        app.stars?.letDirect {
-            appendLineDirect("GitHub 星标：" + formatStarsEntry(it))
+        appendLineEntry("官方来源：" + app.sourceLabel)
+        app.stars?.letEntry {
+            appendLineEntry("GitHub 星标：" + formatStarsEntry(it))
         }
         if (app.packageName.isNotBlankEntry()) {
-            appendLineDirect("包名：" + app.packageName)
+            appendLineEntry("包名：" + app.packageName)
         }
-        appendLineDirect()
+        appendLineEntry()
         if (app.isExternal) {
-            appendLineDirect(
+            appendLineEntry(
                 "这个项目许可证不允许商店内下载，" +
                     "去作者官方页面获取：",
             )
         } else {
-            appendLineDirect(
+            appendLineEntry(
                 "在 TuxunOpen 图寻开源商店里可以直接下载，" +
                     "安装包直连作者官方渠道，装之前会核对包名与校验值。",
             )
-            appendLineDirect("官方页面：")
+            appendLineEntry("官方页面：")
         }
-        if (!link.isNullOrBlankEntry()) appendLineDirect(link)
+        if (!link.isNullOrBlankEntry()) appendLineEntry(link)
         appendEntry("—— 来自 TuxunOpen · GitHub 与 F-Droid 开源 App 精选")
     }
 }

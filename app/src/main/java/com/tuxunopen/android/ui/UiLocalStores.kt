@@ -4,13 +4,13 @@ import com.tuxunopen.android.data.cachedPrefsEntry
 
 import com.tuxunopen.android.data.getValueEntry
 
-import com.tuxunopen.android.data.hashMapDirect
-import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.hashMapEntry
+import com.tuxunopen.android.data.linkedHashMapEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 import com.tuxunopen.android.data.longArrayEntry
 
 import com.tuxunopen.android.data.arrayListEntry
-import com.tuxunopen.android.data.hashSetDirect
+import com.tuxunopen.android.data.hashSetEntry
 
 import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.indicesEntry
@@ -59,20 +59,20 @@ import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.cachedPrefs
-import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.substringEntry
 import java.io.File
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.takeLastEntry
 import com.tuxunopen.android.data.replaceEntry
 import com.tuxunopen.android.data.dropLastDirect
-import com.tuxunopen.android.data.joinDirect
-import com.tuxunopen.android.data.lastDirectOrNull
-import com.tuxunopen.android.data.sortByLongDescendingDirect
+import com.tuxunopen.android.data.joinEntry
+import com.tuxunopen.android.data.lastEntryOrNull
+import com.tuxunopen.android.data.sortByLongDescendingEntry
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.splitEntry
 import com.tuxunopen.android.data.indexOfEntry
-import com.tuxunopen.android.data.minDirect
+import com.tuxunopen.android.data.minEntry
 import com.tuxunopen.android.data.isBlankEntry
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
@@ -83,16 +83,17 @@ import com.tuxunopen.android.data.removeSuffixEntry
 import com.tuxunopen.android.data.substringAfterLastDirect
 import com.tuxunopen.android.data.toLongOrNullEntry
 import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.getOrPutDirect
+import com.tuxunopen.android.data.coerceInEntry
+import com.tuxunopen.android.data.getOrPutEntry
 import com.tuxunopen.android.data.firstLineDirect
-import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.sortEntry
 import com.tuxunopen.android.data.emptyListEntry
 import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.emptyMapEntry
 import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.mapOfEntry
-import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.buildStringEntry
 
 /**
  * UI-local persistence for v0.7.0 features that the data layer does not
@@ -132,20 +133,20 @@ object FontScaleStore {
 
     /** First run migrates the old large-font switch to level 1. */
     fun load(context: Context, legacyLargeFont: Boolean): Int {
-        cachedLevel?.letDirect { return it }
+        cachedLevel?.letEntry { return it }
         val p = context.cachedPrefsEntry(PREFS)
         if (!p.contains(KEY)) return if (legacyLargeFont) 1 else 0
-        val level = p.getIntEntry(KEY, 0).coerceInDirect(0, 4)
+        val level = p.getIntEntry(KEY, 0).coerceInEntry(0, 4)
         cachedLevel = level
         return level
     }
 
     fun save(context: Context, level: Int) {
-        val clamped = level.coerceInDirect(0, 4)
+        val clamped = level.coerceInEntry(0, 4)
         cachedLevel = clamped
         context.cachedPrefsEntry(PREFS).editEntry()
             .putIntEntry(KEY, clamped)
-            .applyDirect()
+            .applyEntry()
     }
 }
 
@@ -241,7 +242,7 @@ object CatalogSnapshotStore {
             // scan cap below still guards hostile
             // text) so the set never rehashes.
             val out = linkedHashSetEntry<String>(
-                minDirect(apps.sizeEntry() * 2, 8192),
+                minEntry(apps.sizeEntry() * 2, 8192),
             )
             // Fail-safe (v10.0.0): scan line by line
             // instead of materializing every line, cap
@@ -326,7 +327,7 @@ object CatalogSnapshotStore {
                     if (rows.sizeEntry() >= 80) break
                 }
             }
-            editor.putStringEntry(KEY_LOG, rows.joinDirect(ROW))
+            editor.putStringEntry(KEY_LOG, rows.joinEntry(ROW))
         }
         editor.putStringEntry(KEY_IDS, idsText.toStringEntry())
         val point = snapshotPointEntry(
@@ -348,12 +349,12 @@ object CatalogSnapshotStore {
         }.takeLastEntry(60)
         editor.putStringEntry(
             KEY_POINTS,
-            updated.joinDirect(ROW) {
+            updated.joinEntry(ROW) {
                 "${it.timeMillis},${it.total},${it.curated}," +
                     "${it.auto},${it.external}"
             },
         )
-        editor.applyDirect()
+        editor.applyEntry()
         return log(context) to updated
     }
 
@@ -444,7 +445,7 @@ object CatalogSnapshotStore {
                 continue
             }
             fun countAt(i: Int): Int = n[i]
-                .coerceInDirect(0L, SharedIntMaxValue.toLongEntry())
+                .coerceInEntry(0L, SharedIntMaxValue.toLongEntry())
                 .toIntEntry()
             out.addEntry(
                 snapshotPointEntry(
@@ -500,7 +501,7 @@ object OfflinePackages {
         ) {
             return cached
         }
-        val out = hashMapDirect<String, Int>(apps.sizeEntry() * 2)
+        val out = hashMapEntry<String, Int>(apps.sizeEntry() * 2)
         for (i in apps.indicesEntry()) {
             val prefix = apps[i].id + "-"
             if (prefix !in out) out[prefix] = i
@@ -512,7 +513,7 @@ object OfflinePackages {
 
     fun dir(context: Context): File =
         fileEntry(context.cacheDir, "downloads")
-            .applyDirect { if (!exists()) mkdirs() }
+            .applyEntry { if (!exists()) mkdirs() }
 
     fun list(context: Context, apps: List<CatalogApp>): List<OfflinePackage> {
         val files = dir(context).listFilesEntry()
@@ -579,7 +580,7 @@ object OfflinePackages {
                 ),
             )
         }
-        out.sortByLongDescendingDirect { it.modifiedMillis }
+        out.sortByLongDescendingEntry { it.modifiedMillis }
         return out
     }
 
@@ -713,14 +714,14 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     // distinct() did) straight into the buckets.
     // Perf (v10.34.0): presized to the raw list
     // (capped) and the six buckets; same groups.
-    val seen = hashSetDirect<String>(
-        minDirect(raw.sizeEntry() * 2, 512),
+    val seen = hashSetEntry<String>(
+        minEntry(raw.sizeEntry() * 2, 512),
     )
     val grouped =
-        hashMapDirect<String, ArrayList<String>>(16)
+        hashMapEntry<String, ArrayList<String>>(16)
     for (name in raw) {
         if (seen.addEntry(name)) {
-            grouped.getOrPutDirect(permissionBucket(name)) {
+            grouped.getOrPutEntry(permissionBucket(name)) {
                 arrayListEntry()
             }.addEntry(name)
         }
@@ -769,7 +770,7 @@ object UiPrefsStore {
     fun saveAutoInstall(context: Context, value: Boolean) {
         context.cachedPrefsEntry(PREFS).editEntry()
             .putBooleanEntry(KEY_AUTO_INSTALL, value)
-            .applyDirect()
+            .applyEntry()
     }
 
     // Perf (v10.26.0): these three switches are
@@ -790,7 +791,7 @@ object UiPrefsStore {
     private var cachedOnboardingDone: Boolean? = null
 
     fun amoledDark(context: Context): Boolean {
-        cachedAmoledDark?.letDirect { return it }
+        cachedAmoledDark?.letEntry { return it }
         val value = context.cachedPrefsEntry(PREFS)
             .getBooleanEntry(KEY_AMOLED, false)
         cachedAmoledDark = value
@@ -801,14 +802,14 @@ object UiPrefsStore {
         cachedAmoledDark = value
         context.cachedPrefsEntry(PREFS).editEntry()
             .putBooleanEntry(KEY_AMOLED, value)
-            .applyDirect()
+            .applyEntry()
     }
 
     /** Update-available notification (v0.9.0, UI-local pref).
      *  Default on, like the download-finished reminder; the
      *  last-notified set below keeps it from repeating. */
     fun updateNotify(context: Context): Boolean {
-        cachedUpdateNotify?.letDirect { return it }
+        cachedUpdateNotify?.letEntry { return it }
         val value = context.cachedPrefsEntry(PREFS)
             .getBooleanEntry(KEY_UPDATE_NOTIFY, true)
         cachedUpdateNotify = value
@@ -819,7 +820,7 @@ object UiPrefsStore {
         cachedUpdateNotify = value
         context.cachedPrefsEntry(PREFS).editEntry()
             .putBooleanEntry(KEY_UPDATE_NOTIFY, value)
-            .applyDirect()
+            .applyEntry()
     }
 
     // Perf (v10.20.0): raw parse cache, same shape
@@ -869,7 +870,7 @@ object UiPrefsStore {
      *  already dismissed the old welcome card count as done, so
      *  an upgrade never replays the intro at them. */
     fun onboardingDone(context: Context): Boolean {
-        cachedOnboardingDone?.letDirect { return it }
+        cachedOnboardingDone?.letEntry { return it }
         val prefs = context.cachedPrefsEntry(PREFS)
         val value = prefs.getBooleanEntry(KEY_ONBOARDING_DONE, false) ||
             prefs.getBooleanEntry("welcomeSeen", false)
@@ -886,7 +887,7 @@ object UiPrefsStore {
         // before.
         cachedOnboardingDone = if (value) true else null
         context.cachedPrefsEntry(PREFS)
-            .editEntry().putBooleanEntry(KEY_ONBOARDING_DONE, value).applyDirect()
+            .editEntry().putBooleanEntry(KEY_ONBOARDING_DONE, value).applyEntry()
     }
 
     fun saveNotifiedUpdates(context: Context, keys: Set<String>) {
@@ -895,7 +896,7 @@ object UiPrefsStore {
         // build the text directly. Same text.
         val sorted = arrayListEntry(keys)
         sorted.sortEntry()
-        val text = buildStringDirect(
+        val text = buildStringEntry(
             if (sorted.sizeEntry() > 10_000) 240_000
             else sorted.sizeEntry() * 24,
         ) {
@@ -916,7 +917,7 @@ object UiPrefsStore {
         }
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(KEY_NOTIFIED_UPDATES, text)
-            .applyDirect()
+            .applyEntry()
     }
 }
 
@@ -934,7 +935,7 @@ private var cachedNotificationManager:
 private fun notificationManager(
     context: Context,
 ): android.app.NotificationManager {
-    cachedNotificationManager?.letDirect { return it }
+    cachedNotificationManager?.letEntry { return it }
     val manager = context.applicationContext
         .getSystemServiceEntry(SharedNotificationService)
         as android.app.NotificationManager
@@ -990,7 +991,7 @@ object UpdateNotifier {
             // body; with many updates the text blew
             // past what a notification can carry and
             // the reminder silently never posted.
-            val names = buildStringDirect(1024) {
+            val names = buildStringEntry(1024) {
                 var shown = 0
                 for (app in apps) {
                     if (shown >= 20) break
@@ -1092,7 +1093,7 @@ object SubscriptionNotifier {
             // Cap (v10.6.0): same notification-body
             // ceiling as the update reminder above;
             // at most 20 alert lines, 4000 chars.
-            val lines = buildStringDirect(1024) {
+            val lines = buildStringEntry(1024) {
                 var shown = 0
                 for (alert in real) {
                     if (shown >= 20) break
@@ -1150,7 +1151,7 @@ object FavoriteTagsStore {
         // + take was five passes; collect once, dedupe
         // after truncating, stop at the cap. Same tags.
         val out = arrayListEntry<String>(MAX_TAGS_PER_APP)
-        val seen = hashSetDirect<String>(16)
+        val seen = hashSetEntry<String>(16)
         for (raw in tags) {
             val tag = raw.trimEntry().takeEntry(MAX_TAG_LENGTH)
             if (tag.isEmptyEntry() || !seen.addEntry(tag)) continue
@@ -1180,7 +1181,7 @@ object FavoriteTagsStore {
         }
         val parsed = try {
             val root = jsonObjectEntry(raw)
-            val out = linkedHashMapDirect<String, List<String>>()
+            val out = linkedHashMapEntry<String, List<String>>()
             val keys = root.keysEntry()
             // Fail-safe (v10.0.0): cap keys scanned,
             // skip over-long ids, and never presize or
@@ -1199,7 +1200,7 @@ object FavoriteTagsStore {
                 val arr = root.optJSONArrayEntry(id) ?: continue
                 val rawTags =
                     arrayListEntry<String>(MAX_TAGS_PER_APP)
-                val scan = minDirect(arr.lengthEntry(), 100)
+                val scan = minEntry(arr.lengthEntry(), 100)
                 for (i in 0 until scan) {
                     rawTags.addEntry(arr.optStringEntry(i))
                 }
@@ -1229,7 +1230,7 @@ object FavoriteTagsStore {
         }
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(KEY, root.toStringEntry())
-            .applyDirect()
+            .applyEntry()
     }
 }
 
@@ -1299,8 +1300,8 @@ object V12Prefs {
             if (out.sizeEntry() >= 2) break
         }
         context.cachedPrefsEntry(PREFS).editEntry()
-            .putStringEntry(KEY_COMPARE_IDS, out.joinDirect("\n"))
-            .applyDirect()
+            .putStringEntry(KEY_COMPARE_IDS, out.joinEntry("\n"))
+            .applyEntry()
     }
 }
 
@@ -1330,8 +1331,8 @@ data class DownloadPlan(
 ) {
     /** True when [hour] (0-23) is inside the window; wraps midnight. */
     fun inWindow(hour: Int): Boolean {
-        val start = startHour.coerceInDirect(0, 23)
-        val end = endHour.coerceInDirect(0, 23)
+        val start = startHour.coerceInEntry(0, 23)
+        val end = endHour.coerceInEntry(0, 23)
         if (start == end) return true
         return if (start < end) {
             hour in start until end
@@ -1366,8 +1367,8 @@ data class DownloadPlan(
         }
         if (windowEnabled && !inWindow(hourOfDay)) {
             return "下载计划开着：$sizeText 只在每天 " +
-                "${startHour.coerceInDirect(0, 23)}:00–" +
-                "${endHour.coerceInDirect(0, 23)}:00 下载。" +
+                "${startHour.coerceInEntry(0, 23)}:00–" +
+                "${endHour.coerceInEntry(0, 23)}:00 下载。" +
                 "等到了时段再下，或去「我的 → 设置 → 下载计划」改规则。"
         }
         return null
@@ -1394,15 +1395,15 @@ object DownloadPlanStore {
     private var cachedPlan: DownloadPlan? = null
 
     fun load(context: Context): DownloadPlan {
-        cachedPlan?.letDirect { return it }
+        cachedPlan?.letEntry { return it }
         val p = context.cachedPrefsEntry(PREFS)
         val plan = DownloadPlan(
             enabled = p.getBooleanEntry(KEY_ENABLED, false),
             thresholdMb = p.getIntEntry(KEY_THRESHOLD, 50)
-                .coerceInDirect(0, 10_000),
+                .coerceInEntry(0, 10_000),
             windowEnabled = p.getBooleanEntry(KEY_WINDOW, false),
-            startHour = p.getIntEntry(KEY_START, 0).coerceInDirect(0, 23),
-            endHour = p.getIntEntry(KEY_END, 7).coerceInDirect(0, 23),
+            startHour = p.getIntEntry(KEY_START, 0).coerceInEntry(0, 23),
+            endHour = p.getIntEntry(KEY_END, 7).coerceInEntry(0, 23),
         )
         cachedPlan = plan
         return plan
@@ -1411,9 +1412,9 @@ object DownloadPlanStore {
     fun save(context: Context, plan: DownloadPlan) {
         val clamped = plan.copy(
             thresholdMb = plan.thresholdMb
-                .coerceInDirect(0, 10_000),
-            startHour = plan.startHour.coerceInDirect(0, 23),
-            endHour = plan.endHour.coerceInDirect(0, 23),
+                .coerceInEntry(0, 10_000),
+            startHour = plan.startHour.coerceInEntry(0, 23),
+            endHour = plan.endHour.coerceInEntry(0, 23),
         )
         cachedPlan = clamped
         context.cachedPrefsEntry(PREFS).editEntry()
@@ -1422,7 +1423,7 @@ object DownloadPlanStore {
             .putBooleanEntry(KEY_WINDOW, clamped.windowEnabled)
             .putIntEntry(KEY_START, clamped.startHour)
             .putIntEntry(KEY_END, clamped.endHour)
-            .applyDirect()
+            .applyEntry()
     }
 }
 

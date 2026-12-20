@@ -59,9 +59,9 @@ import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.trimCharsEntry
 import com.tuxunopen.android.data.orEmptyEntry
-import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.letEntry
+import com.tuxunopen.android.data.applyEntry
+import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.takeEntry
 
 
@@ -302,7 +302,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         }
                         AppTextEntry(
                             "${app.category} · ${formatSizeEntry(app.apkSize)}" +
-                                (app.stars?.letDirect {
+                                (app.stars?.letEntry {
                                     " · ★ " + formatStarsEntry(it)
                                 } ?: ""),
                             style = appLabelMediumStyleEntry(),
@@ -650,7 +650,7 @@ private fun CompareExportCard(
                     onClick = {
                         context.safeStartActivityEntry(
                             createChooserEntry(
-                                sendIntentEntry().applyDirect {
+                                sendIntentEntry().applyEntry {
                                     type = "text/plain"
                                     putExtra(
                                         SharedIntentExtraSubject,
@@ -899,7 +899,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleSmallBoldTextEntry(// Perf (v6.66.0): joinToString
                     // lambda pass; build directly.
-                    "对比：" + buildStringDirect {
+                    "对比：" + buildStringEntry {
                         var first = true
                         for (app in picked) {
                             if (!first) appendEntry(" vs ")

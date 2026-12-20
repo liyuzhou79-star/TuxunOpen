@@ -18,13 +18,13 @@ import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 
-import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.hashMapEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 
 import com.tuxunopen.android.data.arrayListEntry
 
 import com.tuxunopen.android.data.secondEntry
-import com.tuxunopen.android.data.appendLineDirect
+import com.tuxunopen.android.data.appendLineEntry
 import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.lengthEntry
 
@@ -69,9 +69,9 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.publishedAgeDays
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
-import com.tuxunopen.android.data.joinDirect
-import com.tuxunopen.android.data.maxOfDirectOrNull
-import com.tuxunopen.android.data.sortByDirect
+import com.tuxunopen.android.data.joinEntry
+import com.tuxunopen.android.data.maxOfEntryOrNull
+import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.isNotBlankEntry
@@ -81,19 +81,19 @@ import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.startsWithEntry
 import com.tuxunopen.android.data.equalsIgnoreCaseEntry
 import com.tuxunopen.android.data.ifBlankDirect
-import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.coerceAtLeastEntry
 import com.tuxunopen.android.data.orEmptyEntry
-import com.tuxunopen.android.data.forEachDirect
-import com.tuxunopen.android.data.forEachIndexedDirect
-import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.forEachEntry
+import com.tuxunopen.android.data.forEachIndexedEntry
+import com.tuxunopen.android.data.letEntry
+import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.emptyListEntry
 import com.tuxunopen.android.data.emptySetEntry
-import com.tuxunopen.android.data.mutableListOfDirect
+import com.tuxunopen.android.data.mutableListOfEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringDirect
-import com.tuxunopen.android.data.runDirect
-import com.tuxunopen.android.data.coerceAtMostDirect
+import com.tuxunopen.android.data.buildStringEntry
+import com.tuxunopen.android.data.runEntry
+import com.tuxunopen.android.data.coerceAtMostEntry
 
 /**
  * v1.7.0 UI: favorites share page with import preview,
@@ -127,7 +127,7 @@ private fun sharePlainText(
 ) {
     context.safeStartActivityEntry(
         createChooserEntry(
-            sendIntentEntry().applyDirect {
+            sendIntentEntry().applyEntry {
                 type = "text/plain"
                 putExtra(SharedIntentExtraText, text)
             },
@@ -200,13 +200,13 @@ private fun favoriteAppsCached(
     // was four passes; collect (lowercase name to
     // app) in one, sort in place (stable), then
     // take the apps. Same list and order.
-    val rows = arrayListEntry<Pair<String, CatalogApp>>(apps.sizeEntry().coerceAtMostDirect(512))
+    val rows = arrayListEntry<Pair<String, CatalogApp>>(apps.sizeEntry().coerceAtMostEntry(512))
     for (app in apps) {
         if (app.id in favorites) {
             rows.addEntry(app.name.lowercaseEntry() to app)
         }
     }
-    rows.sortByDirect { it.firstDirect() }
+    rows.sortByEntry { it.firstDirect() }
     val sorted = arrayListEntry<CatalogApp>(rows.sizeEntry())
     for (row in rows) sorted.addEntry(row.secondEntry())
     favShareApps = apps
@@ -255,11 +255,11 @@ fun FavoritesShareScreen(
     val importPartition = rememberEntry(preview) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the preview identity; same two lists.
-        importPartitionCached(preview) ?: runDirect {
+        importPartitionCached(preview) ?: runEntry {
         val newItems =
-            mutableListOfDirect<FavoriteImportPreviewItem>()
+            mutableListOfEntry<FavoriteImportPreviewItem>()
         val otherItems =
-            mutableListOfDirect<FavoriteImportPreviewItem>()
+            mutableListOfEntry<FavoriteImportPreviewItem>()
         for (item in preview?.items.orEmptyEntry()) {
             if (item.status ==
                 SharedFavoriteImportItemStatusNew
@@ -431,7 +431,7 @@ fun FavoritesShareScreen(
                                         // Perf (v6.66.0):
                                         // map copied; collect
                                         // ids directly.
-                                        runDirect {
+                                        runEntry {
                                             val out =
                                                 arrayListEntry<String>(
                                                     favoriteApps.sizeEntry(),
@@ -477,7 +477,7 @@ fun FavoritesShareScreen(
                             )
                         }
                         SpacerH8Entry()
-                        state.favoriteGroups.forEachDirect { group ->
+                        state.favoriteGroups.forEachEntry { group ->
                             AppCenterRowEntry(
                                 modifier = SharedFillMaxWidthPaddingV4,
                             ) {
@@ -677,7 +677,7 @@ fun FavoritesShareScreen(
                         )
                         if (currentPreview.groups.isNotEmptyEntry()) {
                             SpacerH8Entry()
-                            currentPreview.groups.forEachDirect { group ->
+                            currentPreview.groups.forEachEntry { group ->
                                 AppBodyTextEntry(
                                     "· " + group.summary,
                                 )
@@ -703,7 +703,7 @@ fun FavoritesShareScreen(
                                         // Perf (v6.66.0):
                                         // map + toSet copied
                                         // twice; fill directly.
-                                        runDirect {
+                                        runEntry {
                                             val out =
                                                 linkedHashSetEntry<String>(
                                                     newItems.sizeEntry() * 2,
@@ -759,7 +759,7 @@ fun FavoritesShareScreen(
                                             trailing = listOfNotNull(
                                                 item.groupName,
                                                 formatSizeEntry(app.apkSize),
-                                            ).joinDirect(" · "),
+                                            ).joinEntry(" · "),
                                             onApp = onApp,
                                         )
                                     } else {
@@ -807,7 +807,7 @@ fun FavoritesShareScreen(
                                 } else {
                                     otherItems.takeCachedEntry(10)
                                 }
-                            shownOtherItems.forEachDirect { item ->
+                            shownOtherItems.forEachEntry { item ->
                                 AppCenterRowEntry(
                                     modifier = SharedFillMaxWidthPaddingV4,
                                 ) {
@@ -943,12 +943,12 @@ fun UpdatePolicyScreen(
     val pendingBytes = rememberEntry(pending) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the pending list identity; same total.
-        pendingBytesCached(pending) ?: runDirect {
+        pendingBytesCached(pending) ?: runEntry {
         // Perf (v6.66.0): sumOf lambda pass; add
         // directly. Same total.
         var total = 0L
         for (app in pending) {
-            total += app.apkSize.coerceAtLeastDirect(0L)
+            total += app.apkSize.coerceAtLeastEntry(0L)
         }
         pendingBytesStore(pending, total)
         total
@@ -1062,7 +1062,7 @@ fun UpdatePolicyScreen(
                     )
                     if (decision.blockReasons.isNotEmptyEntry()) {
                         SpacerH10Entry()
-                        decision.blockReasons.forEachDirect { reason ->
+                        decision.blockReasons.forEachEntry { reason ->
                             AppCenterRowEntry(
                                 modifier = SharedFillMaxWidthPaddingV4,
                             ) {
@@ -1137,7 +1137,7 @@ fun UpdatePolicyScreen(
                     }
                     SpacerH12Entry()
                     AppFlowRowFillSpaced8 {
-                        autoUpdateWindowPresets.forEachDirect { preset ->
+                        autoUpdateWindowPresets.forEachEntry { preset ->
                             AppFilterChipEntry(
                                 selected = matchingPreset?.id == preset.id,
                                 onClick = {
@@ -1274,7 +1274,7 @@ private fun appsForSlice(
     } else {
         null
     }
-    val rows = arrayListEntry<Pair<String, CatalogApp>>(apps.sizeEntry().coerceAtMostDirect(512))
+    val rows = arrayListEntry<Pair<String, CatalogApp>>(apps.sizeEntry().coerceAtMostEntry(512))
     for (app in apps) {
         val ok = when (dimension) {
             0 -> {
@@ -1314,7 +1314,7 @@ private fun appsForSlice(
         }
         if (ok) rows.addEntry(app.name.lowercaseEntry() to app)
     }
-    rows.sortByDirect { it.firstDirect() }
+    rows.sortByEntry { it.firstDirect() }
     val sorted = arrayListEntry<CatalogApp>(rows.sizeEntry())
     for (row in rows) sorted.addEntry(row.secondEntry())
     return sorted
@@ -1384,17 +1384,17 @@ private fun localSlices(
     // label instead of groupBy plus a sumOf per group.
     // Perf (v6.87.0): presized by label count;
     // slices/order unchanged.
-    val counts = hashMapDirect<String, Int>(
+    val counts = hashMapEntry<String, Int>(
         labelsInOrder.sizeEntry() * 2,
     )
-    val byteSums = hashMapDirect<String, Long>(
+    val byteSums = hashMapEntry<String, Long>(
         labelsInOrder.sizeEntry() * 2,
     )
     for (app in apps) {
         val label = labelOf(app)
         counts[label] = (counts[label] ?: 0) + 1
         byteSums[label] = (byteSums[label] ?: 0L) +
-            app.apkSize.coerceAtLeastDirect(0L)
+            app.apkSize.coerceAtLeastEntry(0L)
     }
     // Perf (v6.62.0): mapNotNull copied the slices;
     // build them directly. Same slices, same order.
@@ -1503,7 +1503,7 @@ private fun VizSliceCard(
                 } else {
                     apps.takeCachedEntry(12)
                 }
-                shownApps.forEachDirect { app ->
+                shownApps.forEachEntry { app ->
                     CompactAppRowEntry(
                         app,
                         trailing = formatSizeEntry(app.apkSize),
@@ -1563,7 +1563,7 @@ private var vizAgeDay = -1L
 private var vizSliceAppsSource: List<CatalogApp>? = null
 private var vizSliceAppsDay = -1L
 private val vizSliceAppsCache =
-    hashMapDirect<String, List<CatalogApp>>()
+    hashMapEntry<String, List<CatalogApp>>()
 
 private fun vizSliceAppsCached(
     apps: List<CatalogApp>,
@@ -1715,10 +1715,10 @@ fun CatalogVizScreen(
                             "四分之一在 ${formatSizeEntry(stats.p25SizeBytes)} 以下，" +
                             "四分之三在 ${formatSizeEntry(stats.p75SizeBytes)} 以下，" +
                             "九成在 ${formatSizeEntry(stats.p90SizeBytes)} 以下。" +
-                            (stats.largestApp?.letDirect {
+                            (stats.largestApp?.letEntry {
                                 "最大的是 ${it.name}（${formatSizeEntry(it.apkSize)}），"
                             } ?: "") +
-                            (stats.smallestApp?.letDirect {
+                            (stats.smallestApp?.letEntry {
                                 "最小的是 ${it.name}（${formatSizeEntry(it.apkSize)}）。"
                             } ?: ""),
                         color = appOnSurfaceVariantColorEntry(),
@@ -1726,21 +1726,21 @@ fun CatalogVizScreen(
                     SpacerH12Entry()
                     AppOutlinedButtonEntry(
                         onClick = {
-                            val text = buildStringDirect(slices.sizeEntry() * 48 + 128) {
-                                appendLineDirect(
+                            val text = buildStringEntry(slices.sizeEntry() * 48 + 128) {
+                                appendLineEntry(
                                     "TuxunOpen 目录分布 · " +
                                         dimensions[dimension],
                                 )
-                                appendLineDirect(stats.summary)
-                                slices.forEachDirect { slice ->
-                                    appendLineDirect(
+                                appendLineEntry(stats.summary)
+                                slices.forEachEntry { slice ->
+                                    appendLineEntry(
                                         "· ${slice.label}：" +
                                             slice.countLabel +
                                             "，安装包合计 " +
                                             formatSizeEntry(slice.totalBytes),
                                     )
                                 }
-                                appendLineDirect(
+                                appendLineEntry(
                                     "商店不托管安装包，" +
                                         "全部直连作者官方渠道。",
                                 )
@@ -1757,7 +1757,7 @@ fun CatalogVizScreen(
             }
             itemEntry(key = "viz-dimensions", contentType = "viz-dimensions") {
                 AppFlowRowFillSpaced8 {
-                    dimensions.forEachIndexedDirect { index, label ->
+                    dimensions.forEachIndexedEntry { index, label ->
                         AppFilterChipEntry(
                             selected = dimension == index,
                             onClick = {

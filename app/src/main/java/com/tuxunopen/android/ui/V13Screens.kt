@@ -30,7 +30,7 @@ import com.tuxunopen.android.data.addEntry
 import com.tuxunopen.android.data.toFloatEntry
 
 import androidx.compose.runtime.Immutable
-import com.tuxunopen.android.data.alsoDirect
+import com.tuxunopen.android.data.alsoEntry
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
@@ -53,12 +53,12 @@ import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.isBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
-import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.forEachDirect
+import com.tuxunopen.android.data.coerceInEntry
+import com.tuxunopen.android.data.forEachEntry
 import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringDirect
-import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.buildStringEntry
+import com.tuxunopen.android.data.runEntry
 
 /**
  * v1.3.0 screens: catalog mirror source picker, storage usage
@@ -243,7 +243,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         feedback = if (result.isEmpty) {
             "$what 没有可清理的，已经是干净的。"
         } else {
-            buildStringDirect {
+            buildStringEntry {
                 appendEntry(what)
                 appendEntry("完成，释放 ")
                 appendEntry(formatSizeEntry(result.freedBytes))
@@ -274,7 +274,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     // identity, a clean/refresh swaps it and the
     // rows rebuild once. Same rows, same text.
     val rows = rememberEntry(usage) {
-        storageRowsCached(usage) ?: runDirect {
+        storageRowsCached(usage) ?: runEntry {
     listOfEntry(
         storageRowSpecEntry(
             "icons", IconRefresh, "图标与截图缓存",
@@ -315,7 +315,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 "和搜索/浏览记录可以单独清",
             usage.recordsBytes, "清历史记录",
         ),
-    ).alsoDirect { storageRowsStore(usage, it) }
+    ).alsoEntry { storageRowsStore(usage, it) }
         }
     }
 
@@ -403,7 +403,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                 if (usage.totalBytes > 0) {
                                     (row.bytes.toFloatEntry() /
                                         usage.totalBytes.toFloatEntry())
-                                        .coerceInDirect(0f, 1f)
+                                        .coerceInEntry(0f, 1f)
                                 } else {
                                     0f
                                 }
@@ -659,7 +659,7 @@ fun ChangelogScreen(
                             if (active.isNotEmptyEntry()) {
                                 AppButtonEntry(
                                     onClick = {
-                                        active.forEachDirect {
+                                        active.forEachEntry {
                                             state.downloadEntry(it)
                                         }
                                     },
@@ -671,7 +671,7 @@ fun ChangelogScreen(
                                 // Perf (v6.66.0): map +
                                 // toSet copied twice;
                                 // fill the set directly.
-                                expanded = runDirect {
+                                expanded = runEntry {
                                     val out =
                                         linkedHashSetEntry<String>(updates.sizeEntry() * 2)
                                     for (app in updates) {

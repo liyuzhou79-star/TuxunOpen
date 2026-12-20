@@ -1,6 +1,6 @@
 package com.tuxunopen.android.ui
 
-import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.hashMapEntry
 import com.tuxunopen.android.data.intArrayEntry
 
 import com.tuxunopen.android.data.sizeEntry
@@ -15,7 +15,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import com.tuxunopen.android.data.isEmptyEntry
-import com.tuxunopen.android.data.alsoDirect
+import com.tuxunopen.android.data.alsoEntry
 
 /**
  * 全 App 唯一震动入口（标准写法，见 DESIGN.md §5b）。
@@ -72,7 +72,7 @@ object Haptics {
     // waveform is keyed by amplitude, so a
     // strength change rebuilds it. Same feel.
     private val predefinedCache =
-        hashMapDirect<Int, VibrationEffect>()
+        hashMapEntry<Int, VibrationEffect>()
     private var errorCacheAmp: Int = -1
     private var errorCache: VibrationEffect? = null
 
@@ -81,7 +81,7 @@ object Haptics {
         try {
             val effect = predefinedCache[id]
                 ?: VibrationEffect.createPredefined(id)
-                    .alsoDirect { predefinedCache[id] = it }
+                    .alsoEntry { predefinedCache[id] = it }
             vibrateHapticsEntry(effect)
         } catch (_: Exception) {
             vibrateHapticsEntry(VibrationEffect.createOneShot(fallbackMs, amplitudeHapticsEntry()))

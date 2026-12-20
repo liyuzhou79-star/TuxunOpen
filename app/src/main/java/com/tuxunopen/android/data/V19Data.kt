@@ -138,7 +138,7 @@ data class CatalogSubscriptionAlert(
         return if (parts.isEmptyEntry()) {
             "${subscription.displayLabel}没有变化"
         } else {
-            "${subscription.displayLabel}${parts.joinDirect("，")}"
+            "${subscription.displayLabel}${parts.joinEntry("，")}"
         }
     }
 
@@ -147,7 +147,7 @@ data class CatalogSubscriptionAlert(
         // Perf (v6.64.0): concat + map + take copied
         // the names three times; collect only the
         // shown names and count the rest. Same line.
-        val cap = limit.coerceAtLeastDirect(1)
+        val cap = limit.coerceAtLeastEntry(1)
         val shown = arrayListEntry<String>(newApps.sizeEntry())
         var total = 0
         for (app in newApps) {
@@ -160,7 +160,7 @@ data class CatalogSubscriptionAlert(
         }
         if (total == 0) return ""
         val rest = total - shown.sizeEntry()
-        return shown.joinDirect("、") +
+        return shown.joinEntry("、") +
             if (rest > 0) " 等 $total 个" else ""
     }
 }
@@ -203,13 +203,13 @@ object CatalogSubscriptionAlerts {
         ) {
             return emptyListEntry()
         }
-        val wanted = hashSetDirect<String>(
+        val wanted = hashSetEntry<String>(
             (diff.newlyAddedIds.sizeEntry() +
                 diff.updatedIds.sizeEntry()) * 2,
         )
         wanted.addAllEntry(diff.newlyAddedIds)
         wanted.addAllEntry(diff.updatedIds)
-        val byId = hashMapDirect<String, CatalogApp>(
+        val byId = hashMapEntry<String, CatalogApp>(
             wanted.sizeEntry() * 2,
         )
         for (app in apps) {
@@ -236,11 +236,11 @@ object CatalogSubscriptionAlerts {
         }
         val added = arrayListEntry<CatalogApp>(diff.newlyAddedIds.sizeEntry())
         for (id in diff.newlyAddedIds) {
-            byId[id]?.letDirect { added.addEntry(it) }
+            byId[id]?.letEntry { added.addEntry(it) }
         }
         val updated = arrayListEntry<CatalogApp>(diff.updatedIds.sizeEntry())
         for (id in diff.updatedIds) {
-            byId[id]?.letDirect { updated.addEntry(it) }
+            byId[id]?.letEntry { updated.addEntry(it) }
         }
         if (added.isEmptyEntry() && updated.isEmptyEntry()) return emptyListEntry()
         val alerts = arrayListEntry<CatalogSubscriptionAlert>(subscriptions.sizeEntry())
@@ -303,7 +303,7 @@ object CatalogSubscriptionAlerts {
     fun allAlertedApps(
         alerts: List<CatalogSubscriptionAlert>,
     ): List<CatalogApp> {
-        val seen = hashSetDirect<String>(alerts.sizeEntry() * 2)
+        val seen = hashSetEntry<String>(alerts.sizeEntry() * 2)
         val result = arrayListEntry<CatalogApp>(alerts.sizeEntry())
         for (alert in alerts) {
             // Perf (v6.64.0): newApps + updatedApps
@@ -333,7 +333,7 @@ object CatalogSubscriptionAlerts {
         val parts = arrayListEntry<String>()
         if (newCount > 0) parts.addEntry("$newCount 个新应用")
         if (updatedCount > 0) parts.addEntry("$updatedCount 个更新")
-        return "你订阅的分类和作者有${parts.joinDirect("、")}"
+        return "你订阅的分类和作者有${parts.joinEntry("、")}"
     }
 
 private fun entryDiffCatalogSubscriptionAlertsEntry(
@@ -387,10 +387,10 @@ object CatalogSubscriptionStore {
             // lastAlert would silence update alerts
             // for good; clamp both times to today+2d.
             createdAtMillis = obj.optLongEntry("createdAtMillis")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             notifyUpdates = obj.optBooleanEntry("notifyUpdates"),
             lastAlertAtMillis = obj.optLongEntry("lastAlertAtMillis")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
         )
     }
 
@@ -408,7 +408,7 @@ object CatalogSubscriptionStore {
     private fun deduped(
         subs: List<CatalogSubscription>,
     ): List<CatalogSubscription> {
-        val byKey = linkedHashMapDirect<String, CatalogSubscription>((subs.sizeEntry() * 2).coerceAtMostDirect(512))
+        val byKey = linkedHashMapEntry<String, CatalogSubscription>((subs.sizeEntry() * 2).coerceAtMostEntry(512))
         for (sub in subs) {
             val existing = byKey[sub.key]
             byKey[sub.key] = if (existing == null) {
@@ -422,11 +422,11 @@ object CatalogSubscriptionStore {
                     // lists for two numbers; pick
                     // the earliest positive
                     // directly. Same time.
-                    createdAtMillis = runDirect {
+                    createdAtMillis = runEntry {
                         val a = existing.createdAtMillis
                         val b = sub.createdAtMillis
                         when {
-                            a > 0 && b > 0 -> minDirect(a, b)
+                            a > 0 && b > 0 -> minEntry(a, b)
                             a > 0 -> a
                             b > 0 -> b
                             else -> 0L
@@ -434,7 +434,7 @@ object CatalogSubscriptionStore {
                     },
                     notifyUpdates = existing.notifyUpdates ||
                         sub.notifyUpdates,
-                    lastAlertAtMillis = maxDirect(
+                    lastAlertAtMillis = maxEntry(
                         existing.lastAlertAtMillis,
                         sub.lastAlertAtMillis,
                     ),
@@ -488,11 +488,11 @@ object CatalogSubscriptionStore {
     ) {
         val capped = dedupedCatalogSubscriptionStoreEntry(subs)
         if (capped.isEmptyEntry()) {
-            prefsCatalogSubscriptionStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
+            prefsCatalogSubscriptionStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
             return
         }
-        val arr = jsonArrayOfDirect(capped) { subscriptionToJsonCatalogSubscriptionStoreEntry(it) }
-        prefsCatalogSubscriptionStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyDirect()
+        val arr = jsonArrayOfEntry(capped) { subscriptionToJsonCatalogSubscriptionStoreEntry(it) }
+        prefsCatalogSubscriptionStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
     /** All subscriptions, categories first, then authors, A-Z. */
@@ -613,7 +613,7 @@ object CatalogSubscriptionStore {
             context,
             // Perf (v6.61.0): collect + append directly
             // instead of filter + concat copies.
-            runDirect {
+            runEntry {
                 val kept = arrayListEntry<CatalogSubscription>()
                 for (sub in loadRawCatalogSubscriptionStoreEntry(context)) {
                     if (sub.key != updated.key) kept.addEntry(sub)
@@ -626,7 +626,7 @@ object CatalogSubscriptionStore {
     }
 
     fun clear(context: Context) {
-        prefsCatalogSubscriptionStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
+        prefsCatalogSubscriptionStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
     }
 
     /**
@@ -646,7 +646,7 @@ object CatalogSubscriptionStore {
         // alerted keys in the same pass; ids collect
         // and sort in place. Same alerts and keys.
         val real = arrayListEntry<CatalogSubscriptionAlert>(alerts.sizeEntry())
-        val alertedKeys = hashSetDirect<String>(alerts.sizeEntry() * 2)
+        val alertedKeys = hashSetEntry<String>(alerts.sizeEntry() * 2)
         for (alert in alerts) {
             if (!alert.isEmpty) {
                 real.addEntry(alert)
@@ -672,7 +672,7 @@ object CatalogSubscriptionStore {
                     ?: alert.updatedApps.firstDirectOrNull()?.id,
                 dedupeKey = "subscription:" +
                     alert.subscription.key + ":" +
-                    ids.joinDirect(","),
+                    ids.joinEntry(","),
                 nowMillis = nowMillis,
             )
             if (entry != null) written++
@@ -694,7 +694,7 @@ object CatalogSubscriptionStore {
     }
 
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(list(context)) { subscriptionToJsonCatalogSubscriptionStoreEntry(it) }
+        val arr = jsonArrayOfEntry(list(context)) { subscriptionToJsonCatalogSubscriptionStoreEntry(it) }
         return arr
     }
 
@@ -704,9 +704,9 @@ object CatalogSubscriptionStore {
     ): List<CatalogSubscription> {
         if (arr == null) return emptyListEntry()
         val parsed = arrayListEntry<CatalogSubscription>()
-        for (i in 0 until minDirect(arr.lengthEntry(), MAX_IMPORT)) {
+        for (i in 0 until minEntry(arr.lengthEntry(), MAX_IMPORT)) {
             val obj = arr.optJSONObjectEntry(i) ?: continue
-            subscriptionFromJson(obj)?.letDirect { parsed.addEntry(it) }
+            subscriptionFromJson(obj)?.letEntry { parsed.addEntry(it) }
         }
         return dedupedCatalogSubscriptionStoreEntry(parsed)
     }
@@ -725,7 +725,7 @@ object CatalogSubscriptionStore {
         // copied the store four times; collect the
         // keys, the merged list and the new count
         // directly. Same merge, same return.
-        val before = hashSetDirect<String>()
+        val before = hashSetEntry<String>()
         val merged = arrayListEntry<CatalogSubscription>()
         for (entry in loadRawCatalogSubscriptionStoreEntry(context)) {
             before.addEntry(entry.key)
@@ -856,7 +856,7 @@ return "${kind.label} ${formatPerfMillisEntry(durationMillis)}" +
 if (parts.isEmptyEntry()) {
 ""
 } else {
-"（${parts.joinDirect("，")}）"
+"（${parts.joinEntry("，")}）"
 }
 }
 }
@@ -868,7 +868,7 @@ private val formatPerfMillisCache =
     java.util.concurrent.ConcurrentHashMap<Long, String>(2048)
 
 fun formatPerfMillis(millis: Long): String {
-    formatPerfMillisCache[millis]?.letDirect { return it }
+    formatPerfMillisCache[millis]?.letEntry { return it }
     val label = formatPerfMillisRaw(millis)
     if (formatPerfMillisCache.sizeEntry() > 2048) {
         formatPerfMillisCache.clearEntry()
@@ -915,7 +915,7 @@ val isEmpty: Boolean get() = sampleCount == 0 && failureCount == 0
 
 /** True when the median sits within the reference line. */
 val withinReference: Boolean?
-get() = medianMillis?.letDirect { it <= kind.referenceMillis}
+get() = medianMillis?.letEntry { it <= kind.referenceMillis}
 
 /** Plain verdict; says "还没记录" instead of inventing one. */
 fun verdict(): String {
@@ -928,7 +928,7 @@ val base = if (median <= kind.referenceMillis) {
 "中位 ${formatPerfMillisEntry(median)}，超过参考线 " +
 formatPerfMillisEntry(kind.referenceMillis)
 }
-val trend = trendPercent?.letDirect {
+val trend = trendPercent?.letEntry {
 when {
 it <= -10 -> "，最近变快了"
 it >= 10 -> "，最近变慢了"
@@ -972,12 +972,12 @@ val isEmpty: Boolean get() = totalSamples == 0 && totalFailures == 0
 */
 fun toShareText(): String {
 val sb = stringBuilderEntry()
-sb.appendLineDirect("TuxunOpen 性能审计（${formatDateTimeEntry(generatedAtMillis)}）")
+sb.appendLineEntry("TuxunOpen 性能审计（${formatDateTimeEntry(generatedAtMillis)}）")
 if (isEmpty) {
-sb.appendLineDirect("还没有耗时记录。用几次商店、刷新几次目录后再看。")
+sb.appendLineEntry("还没有耗时记录。用几次商店、刷新几次目录后再看。")
 return sb.toStringEntry().trimEndEntry()
 }
-sb.appendLineDirect(
+sb.appendLineEntry(
 "共 $totalSamples 条成功记录" +
 if (totalFailures > 0) {
 "，$totalFailures 条失败记录"
@@ -986,11 +986,11 @@ if (totalFailures > 0) {
 } + "。参考线只是同机对比的尺子，不是承诺。",
 )
 for (summary in summaries) {
-sb.appendLineDirect()
-sb.appendLineDirect("${summary.kind.description}")
-sb.appendLineDirect(summary.verdict())
+sb.appendLineEntry()
+sb.appendLineEntry("${summary.kind.description}")
+sb.appendLineEntry(summary.verdict())
 if (summary.sampleCount > 0) {
-sb.appendLineDirect(
+sb.appendLineEntry(
 "样本 ${summary.sampleCount} 条 · " +
 "最近 ${formatPerfMillisEntry(summary.lastMillis?: -1)} · " +
 "平均 ${formatPerfMillisEntry(summary.averageMillis?: -1)} · " +
@@ -1000,10 +1000,10 @@ sb.appendLineDirect(
 }
 }
 if (recentSamples.isNotEmptyEntry()) {
-sb.appendLineDirect()
-sb.appendLineDirect("最近记录：")
+sb.appendLineEntry()
+sb.appendLineEntry("最近记录：")
 for (sample in recentSamples) {
-sb.appendLineDirect(
+sb.appendLineEntry(
 "- ${formatDateTimeEntry(sample.timeMillis)} " +
 sample.summaryLine(),
 )
@@ -1060,7 +1060,7 @@ durationMillis = duration,
 timeMillis = time,
 detail = obj.optStringEntry("detail").trimEntry().takeEntry(MAX_DETAIL),
 appCount = obj.optIntEntry("appCount", -1)
-.coerceInDirect(-1, 1_000_000),
+.coerceInEntry(-1, 1_000_000),
 ok = obj.optBooleanEntry("ok", true),
 )
 }
@@ -1096,12 +1096,12 @@ val list = arrayListEntry<PerfSample>()
 // newest-first and capped at 200 on write;
 // scan at most 1000 instead of sorting a
 // corrupt giant array whole.
-for (i in 0 until minDirect(arr.lengthEntry(), 1000)) {
+for (i in 0 until minEntry(arr.lengthEntry(), 1000)) {
 val sample = arr.optJSONObjectEntry(i)
-?.letDirect { sampleFromJson(it)}
+?.letEntry { sampleFromJson(it)}
 if (sample != null) list.addEntry(sample)
 }
-list.sortByLongDescendingDirect { it.timeMillis}
+list.sortByLongDescendingEntry { it.timeMillis}
 if (list.sizeEntry() > MAX_SAMPLES) {
 list.clearRangeEntry(MAX_SAMPLES, list.sizeEntry())
 }
@@ -1117,16 +1117,16 @@ private fun persist(context: Context, samples: List<PerfSample>) {
 // Perf (v6.61.0): one copy, sorted in place,
 // trimmed; caller's list untouched.
 val capped = arrayListEntry(samples)
-capped.sortByLongDescendingDirect { it.timeMillis}
+capped.sortByLongDescendingEntry { it.timeMillis}
 if (capped.sizeEntry() > MAX_SAMPLES) {
 capped.clearRangeEntry(MAX_SAMPLES, capped.sizeEntry())
 }
 if (capped.isEmptyEntry()) {
-prefsPerfAuditStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
+prefsPerfAuditStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
 return
 }
-val arr = jsonArrayOfDirect(capped) { sampleToJson(it) }
-prefsPerfAuditStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyDirect()
+val arr = jsonArrayOfEntry(capped) { sampleToJson(it) }
+prefsPerfAuditStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
 }
 
 /**
@@ -1148,7 +1148,7 @@ kind = kind,
 durationMillis = durationMillis,
 timeMillis = nowMillis,
 detail = detail.trimEntry().takeEntry(MAX_DETAIL),
-appCount = appCount.coerceInDirect(-1, 1_000_000),
+appCount = appCount.coerceInEntry(-1, 1_000_000),
 ok = ok,
 )
 return try {
@@ -1185,7 +1185,7 @@ kind: PerfEventKind,
 ): PerfSample? = list(context, kind, limit = 1).firstDirectOrNull()
 
 fun clear(context: Context) {
-prefsPerfAuditStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
+prefsPerfAuditStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
 }
 
 /**
@@ -1226,7 +1226,7 @@ ok = ok,
 
 private fun percentile(sortedAsc: List<Long>, fraction: Double): Long {
 val rank = ceil(fraction * sortedAsc.sizeEntry()).toIntEntry()
-.coerceInDirect(1, sortedAsc.sizeEntry())
+.coerceInEntry(1, sortedAsc.sizeEntry())
 return sortedAsc[rank - 1]
 }
 
@@ -1244,7 +1244,7 @@ val mine = arrayListEntry<PerfSample>(samples.sizeEntry())
 for (sample in samples) {
 if (sample.kind == kind) mine.addEntry(sample)
 }
-mine.sortByLongDescendingDirect { it.timeMillis}
+mine.sortByLongDescendingEntry { it.timeMillis}
 val okSamples = arrayListEntry<PerfSample>(mine.sizeEntry())
 val durations = arrayListEntry<Long>(mine.sizeEntry())
 for (sample in mine) {
@@ -1255,8 +1255,8 @@ durations.addEntry(sample.durationMillis)
 }
 durations.sortEntry()
 // Trend: newest half (at most 10) vs the half before it.
-val recentSize = minDirect(10, okSamples.sizeEntry())
-val earlierSize = minDirect(10, okSamples.sizeEntry() - recentSize)
+val recentSize = minEntry(10, okSamples.sizeEntry())
+val earlierSize = minEntry(10, okSamples.sizeEntry() - recentSize)
 val trend = if (recentSize >= 3 && earlierSize >= 3) {
 var recentSum = 0.0
 for (i in 0 until recentSize) {
@@ -1291,10 +1291,10 @@ var sum = 0.0
 for (value in durations) sum += value
 (sum / durations.sizeEntry()).toLongEntry()
 },
-medianMillis = durations.takeIfDirect { it.isNotEmptyEntry()}
-?.letDirect { percentilePerfAuditStoreEntry(it, 0.5)},
-p95Millis = durations.takeIfDirect { it.isNotEmptyEntry()}
-?.letDirect { percentilePerfAuditStoreEntry(it, 0.95)},
+medianMillis = durations.takeIfEntry { it.isNotEmptyEntry()}
+?.letEntry { percentilePerfAuditStoreEntry(it, 0.5)},
+p95Millis = durations.takeIfEntry { it.isNotEmptyEntry()}
+?.letEntry { percentilePerfAuditStoreEntry(it, 0.95)},
 minMillis = durations.firstDirectOrNull(),
 maxMillis = durations.lastDirectOrNull(),
 trendPercent = trend,
@@ -1328,14 +1328,14 @@ return PerfAuditReport(
 generatedAtMillis = nowMillis,
 // Perf (v6.66.0): map lambda pass; collect
 // the summaries directly. Same list.
-summaries = runDirect {
+summaries = runEntry {
 val out = arrayListEntry<PerfKindSummary>(PerfEventKind.entries.sizeEntry())
 for (kind in PerfEventKind.entries) {
 out.addEntry(summarizePerfAuditStoreEntry(kind, samples))
 }
 out
 },
-recentSamples = samples.takeEntry(recentLimit.coerceAtLeastDirect(0)),
+recentSamples = samples.takeEntry(recentLimit.coerceAtLeastEntry(0)),
 )
 }
 
@@ -1470,22 +1470,22 @@ appId.replaceFileUnsafeEntry('-')
 */
 fun shareText(): String {
 val sb = stringBuilderEntry()
-sb.appendLineDirect("$intro")
-sb.appendLineDirect("作者：$author · 分类：$category")
+sb.appendLineEntry("$intro")
+sb.appendLineEntry("作者：$author · 分类：$category")
 for (fact in facts) {
-sb.appendLineDirect("${fact.label}：${fact.value}")
+sb.appendLineEntry("${fact.label}：${fact.value}")
 }
-personalLine?.letDirect { sb.appendLineDirect(it)}
-sb.appendLineDirect()
+personalLine?.letEntry { sb.appendLineEntry(it)}
+sb.appendLineEntry()
 if (isExternal) {
-sb.appendLineDirect(
+sb.appendLineEntry(
 "这个应用在 TuxunOpen 里是官方外链收录，" +
 "点官方链接自己下载。",
 )
 } else {
-sb.appendLineDirect("在 TuxunOpen 图寻开源商店里可以直接下载。")
+sb.appendLineEntry("在 TuxunOpen 图寻开源商店里可以直接下载。")
 }
-officialUrl?.letDirect { sb.appendLineDirect("官方链接：$it")}
+officialUrl?.letEntry { sb.appendLineEntry("官方链接：$it")}
 sb.appendEntry(footer)
 return sb.toStringEntry()
 }
@@ -1493,25 +1493,25 @@ return sb.toStringEntry()
 /** Markdown variant for notes/blogs; image stays separate. */
 fun markdown(): String {
 val sb = stringBuilderEntry()
-sb.appendLineDirect("## $title")
-sb.appendLineDirect()
-sb.appendLineDirect(intro)
-sb.appendLineDirect()
-sb.appendLineDirect("- 作者：$author")
-sb.appendLineDirect("- 分类：$category")
+sb.appendLineEntry("## $title")
+sb.appendLineEntry()
+sb.appendLineEntry(intro)
+sb.appendLineEntry()
+sb.appendLineEntry("- 作者：$author")
+sb.appendLineEntry("- 分类：$category")
 for (fact in facts) {
-sb.appendLineDirect("- ${fact.label}：${fact.value}")
+sb.appendLineEntry("- ${fact.label}：${fact.value}")
 }
-personalLine?.letDirect { sb.appendLineDirect("- $it")}
-officialUrl?.letDirect { sb.appendLineDirect("- 官方链接：$it")}
-sb.appendLineDirect()
+personalLine?.letEntry { sb.appendLineEntry("- $it")}
+officialUrl?.letEntry { sb.appendLineEntry("- 官方链接：$it")}
+sb.appendLineEntry()
 sb.appendEntry(footer)
 return sb.toStringEntry()
 }
 
 /** Machine-readable form of exactly what the card shows. */
 fun toJson(): JSONObject {
-val factsArr = jsonArrayOfDirect(facts) { fact ->
+val factsArr = jsonArrayOfEntry(facts) { fact ->
 jsonObjectEntry()
 .putEntry("label", fact.label)
 .putEntry("value", fact.value)
@@ -1548,9 +1548,9 @@ const val FOOTER: String =
 
 /** Official link, same derivation as the v0.9.0 text share. */
 fun officialUrl(app: CatalogApp): String? =
-app.sourceUrl?.takeIfDirect { it.isNotBlankEntry()}
-?: app.sourceRepo?.takeIfDirect { it.isNotBlankEntry()}
-?.letDirect { "https://github.com/$it"}
+app.sourceUrl?.takeIfEntry { it.isNotBlankEntry()}
+?: app.sourceRepo?.takeIfEntry { it.isNotBlankEntry()}
+?.letEntry { "https://github.com/$it"}
 
 private fun badges(app: CatalogApp): List<String> {
 val result = arrayListEntry<String>()
@@ -1596,7 +1596,7 @@ else -> app.license
 if (license.isNotBlankEntry()) {
 result.addEntry(shareCardFactEntry("许可证", license))
 }
-app.stars?.letDirect {
+app.stars?.letEntry {
 result.addEntry(shareCardFactEntry("GitHub 星标", formatStarsEntry(it)))
 }
 if (app.quality >= 0) {
@@ -1612,7 +1612,7 @@ shareCardFactEntry(
 if (app.packageName.isNotBlankEntry()) {
 result.addEntry(shareCardFactEntry("包名", app.packageName))
 }
-installed?.versionName?.takeIfDirect { it.isNotBlankEntry()}?.letDirect {
+installed?.versionName?.takeIfEntry { it.isNotBlankEntry()}?.letEntry {
 result.addEntry(shareCardFactEntry("我装的版本", it))
 }
 return result
@@ -1628,7 +1628,7 @@ private fun ratingStars(rating: Int): String = when (rating) {
     3 -> "★★★"
     4 -> "★★★★"
     5 -> "★★★★★"
-    else -> "★".repeatDirect(rating)
+    else -> "★".repeatEntry(rating)
 }
 
 private fun personalLine(
@@ -1648,7 +1648,7 @@ parts.addEntry(
 if (note.hasNote) {
 parts.addEntry("我的笔记：${note.note.trimEntry().takeEntry(120)}")
 }
-return parts.joinDirect(" · ").ifBlankOrNullDirect()
+return parts.joinEntry(" · ").ifBlankOrNullDirect()
 }
 
 /**
@@ -1669,9 +1669,9 @@ intro = app.intro.ifBlankDirect { app.description}
 .trimEntry().takeEntry(200),
 author = app.author,
 category = app.category,
-iconUrl = app.iconUrl?.takeIfDirect { it.isNotBlankEntry()},
+iconUrl = app.iconUrl?.takeIfEntry { it.isNotBlankEntry()},
 screenshotUrl = app.screenshots
-.firstOrNullDirect { it.isNotBlankEntry()},
+.firstOrNullEntry { it.isNotBlankEntry()},
 badges = badges(app),
 facts = facts(app, installed),
 officialUrl = officialUrl(app),

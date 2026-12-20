@@ -156,7 +156,7 @@ data class AutoUpdateDecision(
             "现在符合自动更新条件（$windowLabel），有新版会自动下载。"
         } else {
             "现在不会自动更新：" +
-                blockReasons.joinDirect("、") { it.label } + "。"
+                blockReasons.joinEntry("、") { it.label } + "。"
         }
 }
 
@@ -299,7 +299,7 @@ object AutoUpdatePolicy {
         if (settings.autoUpdateChargingOnly) parts.addEntry("仅充电")
         if (settings.autoUpdateWifiOnly) parts.addEntry("仅 Wi-Fi")
         if (parts.sizeEntry() == 1) parts.addEntry("不挑充电和网络")
-        return parts.joinDirect(" · ")
+        return parts.joinEntry(" · ")
     }
 
     /**
@@ -406,7 +406,7 @@ object AutoUpdatePolicy {
             BatteryManager.EXTRA_SCALE, -1,
         ) ?: -1
         val percent = if (level >= 0 && scale > 0) {
-            (level * 100 / scale).coerceInDirect(0, 100)
+            (level * 100 / scale).coerceInEntry(0, 100)
         } else {
             -1
         }
@@ -489,8 +489,8 @@ val groupName: String?,
 ) {
 /** Best display name: catalog first, then the export's. */
 val displayName: String
-get() = catalogName?.takeIfDirect { it.isNotBlankEntry()}
-?: exportedName?.takeIfDirect { it.isNotBlankEntry()}
+get() = catalogName?.takeIfEntry { it.isNotBlankEntry()}
+?: exportedName?.takeIfEntry { it.isNotBlankEntry()}
 ?: appId
 }
 
@@ -582,7 +582,7 @@ parts.addEntry("$unknownCount 个目录里没有、会跳过")
 if (groups.isNotEmptyEntry()) {
 parts.addEntry("${groups.sizeEntry()} 个分组")
 }
-return parts.joinDirect("，") + "。"
+return parts.joinEntry("，") + "。"
 }
 }
 
@@ -620,7 +620,7 @@ if (groupsAdded > 0) parts.addEntry("新建 $groupsAdded 个分组")
 if (groupsMerged > 0) {
 parts.addEntry("$groupsMerged 个分组合并进同名分组")
 }
-return parts.joinDirect("，") +
+return parts.joinEntry("，") +
 "。现在一共 $totalFavoritesAfter 个收藏。"
 }
 }
@@ -658,7 +658,7 @@ fun compactCode(ids: Collection<String>): String {
     // joinToString built several lists; append deduped
     // ids straight into the builder. Same code text.
     val out = stringBuilderEntry(COMPACT_PREFIX)
-    val seen = hashSetDirect<String>(ids.sizeEntry() * 2)
+    val seen = hashSetEntry<String>(ids.sizeEntry() * 2)
     for (raw in ids) {
         val id = raw.trimEntry()
         if (id.lengthEntry() in 1..128 &&
@@ -712,25 +712,25 @@ cleanIds.addEntry(id)
 // ever looked up, so only those are collected
 // instead of the whole catalog (later
 // duplicate wins). Same export text.
-val byId = linkedHashMapDirect<String, CatalogApp>(
+val byId = linkedHashMapEntry<String, CatalogApp>(
 idSet.sizeEntry() * 2,
 )
 for (app in catalog) {
 if (app.id in idSet) byId[app.id] = app
 }
-val favorites = jsonArrayOfDirect(cleanIds) { id ->
+val favorites = jsonArrayOfEntry(cleanIds) { id ->
 val entry = jsonObjectEntry().putEntry("id", id)
-byId[id]?.letDirect { app ->
+byId[id]?.letEntry { app ->
 entry.putEntry("name", app.name)
 entry.putEntry("packageName", app.packageName)
 entry.putEntry("version", app.versionName)
 }
 entry
 }
-val groupsArray = jsonArrayOfDirect(groups) { group ->
+val groupsArray = jsonArrayOfEntry(groups) { group ->
 // Perf (v6.64.0): filter copied the members;
 // collect directly. Same members.
-val members = runDirect {
+val members = runEntry {
 val out = arrayListEntry<String>(group.appIds.sizeEntry())
 for (id in group.appIds) if (id in idSet) out.addEntry(id)
 out
@@ -798,17 +798,17 @@ cleanIds.addEntry(id)
 // ever looked up, so only those are collected
 // instead of the whole catalog (later
 // duplicate wins). Same share text.
-val byId = linkedHashMapDirect<String, CatalogApp>(
+val byId = linkedHashMapEntry<String, CatalogApp>(
 idSet.sizeEntry() * 2,
 )
 for (app in catalog) {
 if (app.id in idSet) byId[app.id] = app
 }
-val grouped = hashSetDirect<String>()
+val grouped = hashSetEntry<String>()
 val sb = stringBuilderEntry()
-sb.appendLineDirect("${title.trimEntry().ifBlankDirect { "我的收藏"}}")
-if (note.isNotBlankEntry()) sb.appendLineDirect(note.trimEntry())
-sb.appendLineDirect("共 ${cleanIds.sizeEntry()} 个开源 App：")
+sb.appendLineEntry("${title.trimEntry().ifBlankDirect { "我的收藏"}}")
+if (note.isNotBlankEntry()) sb.appendLineEntry(note.trimEntry())
+sb.appendLineEntry("共 ${cleanIds.sizeEntry()} 个开源 App：")
 fun line(id: String): String {
 val app = byId[id]
 return if (app == null) {
@@ -821,37 +821,37 @@ return if (app == null) {
 for (group in groups) {
 // Perf (v6.64.0): filter copied the members;
 // collect directly. Same members.
-val members = runDirect {
+val members = runEntry {
 val out = arrayListEntry<String>(group.appIds.sizeEntry())
 for (id in group.appIds) if (id in idSet) out.addEntry(id)
 out
 }
 if (members.isEmptyEntry()) continue
 grouped.addAllEntry(members)
-sb.appendLineDirect()
-sb.appendLineDirect("「${group.name}」${members.sizeEntry()} 个")
-for (id in members) sb.appendLineDirect(line(id))
+sb.appendLineEntry()
+sb.appendLineEntry("「${group.name}」${members.sizeEntry()} 个")
+for (id in members) sb.appendLineEntry(line(id))
 }
 // Perf (v6.64.0): filter copied the ungrouped
 // list and any{} rescanned every group; grouped
 // already holds exactly the grouped members.
-val ungrouped = runDirect {
+val ungrouped = runEntry {
 val out = arrayListEntry<String>(cleanIds.sizeEntry())
 for (id in cleanIds) if (id !in grouped) out.addEntry(id)
 out
 }
 if (ungrouped.isNotEmptyEntry()) {
 if (grouped.isNotEmptyEntry()) {
-sb.appendLineDirect()
-sb.appendLineDirect("「未分组」${ungrouped.sizeEntry()} 个")
+sb.appendLineEntry()
+sb.appendLineEntry("「未分组」${ungrouped.sizeEntry()} 个")
 }
-for (id in ungrouped) sb.appendLineDirect(line(id))
+for (id in ungrouped) sb.appendLineEntry(line(id))
 }
-sb.appendLineDirect()
-sb.appendLineDirect("短码（只含名单，粘贴到收藏分享页也能导入）：")
-sb.appendLineDirect(compactCodeFavoritesShareEntry(cleanIds))
-sb.appendLineDirect()
-sb.appendLineDirect(SHARE_DATA_MARKER)
+sb.appendLineEntry()
+sb.appendLineEntry("短码（只含名单，粘贴到收藏分享页也能导入）：")
+sb.appendLineEntry(compactCodeFavoritesShareEntry(cleanIds))
+sb.appendLineEntry()
+sb.appendLineEntry(SHARE_DATA_MARKER)
 sb.appendEntry(
 exportCollectionJsonFavoritesShareEntry(
 ids = cleanIds,
@@ -953,8 +953,8 @@ val tail = text.substringEntry(compactAt + COMPACT_PREFIX.lengthEntry())
 // Perf (v6.55.0): split + map + filter + distinct +
 // take was five passes; collect once, dedupe inline,
 // stop at the cap. Same ids in the same order.
-val ids = runDirect {
-val seen = hashSetDirect<String>()
+val ids = runEntry {
+val seen = hashSetEntry<String>()
 val out = arrayListEntry<String>()
 for (part in tail.splitCharsDirect(',', ' ', '\n', '\t', ';', maxParts = 10_000)) {
 val id = part.trimEntry()
@@ -974,7 +974,7 @@ title = "收藏短码",
 note = "",
 exportedAtMillis = null,
 sourceType = "favorites",
-entries = runDirect {
+entries = runEntry {
 // Perf (v6.64.0): map copied the entries;
 // build directly. Same entries.
 val out = arrayListEntry<Pair<String, String?>>(ids.sizeEntry())
@@ -1039,9 +1039,9 @@ root.optJSONArrayEntry("groups")
 )
 val collection = root.optJSONObjectEntry("collection")
 val title = collection?.optStringEntry("title")?.trimEntry()
-?.takeIfDirect { it.isNotEmptyEntry()}
+?.takeIfEntry { it.isNotEmptyEntry()}
 ?: root.optStringEntry("title").trimEntry()
-.takeIfDirect { it.isNotEmptyEntry()}
+.takeIfEntry { it.isNotEmptyEntry()}
 ?: if (type == "settings-backup") {
 "设置备份里的收藏"
 } else {
@@ -1052,7 +1052,7 @@ val note = collection?.optStringEntry("note")?.trimEntry()
 val exportedAt = root.optLongEntry("exportedAt")
 // Fail-safe (v10.1.0): a far-future export time
 // is not shown as if it were real.
-.takeIfDirect { it > 0 && it <= nowMillisEntry() + 172_800_000L}
+.takeIfEntry { it > 0 && it <= nowMillisEntry() + 172_800_000L}
 return ParsedShare(
 title = title.takeEntry(60),
 note = note.takeEntry(300),
@@ -1071,7 +1071,7 @@ throw illegalArgumentEntry(
 "导入的收藏太多了，最多 $MAX_IMPORT 个。",
 )
 }
-val seen = linkedHashMapDirect<String, String?>()
+val seen = linkedHashMapEntry<String, String?>()
 for (i in 0 until array.lengthEntry()) {
 val entry = array.optEntry(i)
 val id: String
@@ -1085,7 +1085,7 @@ is JSONObject -> {
 id = entry.optStringEntry("id").trimEntry()
 name = entry.optStringEntry("name").trimEntry()
 .takeEntry(200)
-.takeIfDirect { it.isNotEmptyEntry()}
+.takeIfEntry { it.isNotEmptyEntry()}
 }
 else -> throw illegalArgumentEntry(
 "第 ${i + 1} 条收藏格式不对。",
@@ -1128,12 +1128,12 @@ val parsed = parseRawFavoritesShareEntry(text)
 // only those are collected instead of the
 // whole catalog (later duplicate wins). Same
 // preview items and statuses.
-val wanted = hashSetDirect<String>(parsed.entries.sizeEntry() * 2)
+val wanted = hashSetEntry<String>(parsed.entries.sizeEntry() * 2)
 for ((id, _) in parsed.entries) wanted.addEntry(id)
 for (group in parsed.groups) {
 for (id in group.appIds) wanted.addEntry(id)
 }
-val byId = hashMapDirect<String, CatalogApp>(
+val byId = hashMapEntry<String, CatalogApp>(
 wanted.sizeEntry() * 2,
 )
 for (app in catalog) {
@@ -1141,13 +1141,13 @@ if (app.id in wanted) byId[app.id] = app
 }
 // First group to claim an app owns it in the preview,
 // matching the one-group rule the import enforces.
-val groupOf = hashMapDirect<String, String>((parsed.groups.sizeEntry() * 2).coerceAtMostDirect(512))
+val groupOf = hashMapEntry<String, String>((parsed.groups.sizeEntry() * 2).coerceAtMostEntry(512))
 for (group in parsed.groups) {
 for (id in group.appIds) {
 if (id!in groupOf) groupOf[id] = group.name
 }
 }
-val entries = linkedHashMapDirect<String, String?>((parsed.entries.sizeEntry() * 2).coerceAtMostDirect(512))
+val entries = linkedHashMapEntry<String, String?>((parsed.entries.sizeEntry() * 2).coerceAtMostEntry(512))
 for ((id, name) in parsed.entries) entries[id] = name
 for (group in parsed.groups) {
 for (id in group.appIds) {
@@ -1164,7 +1164,7 @@ throw illegalArgumentEntry(
 // the index, names and members; build all of
 // them directly in the same passes.
 val items = arrayListEntry<FavoriteImportPreviewItem>(entries.sizeEntry())
-val itemById = hashMapDirect<String, FavoriteImportPreviewItem>((entries.sizeEntry() * 2).coerceAtMostDirect(512))
+val itemById = hashMapEntry<String, FavoriteImportPreviewItem>((entries.sizeEntry() * 2).coerceAtMostEntry(512))
 for ((id, exportedName) in entries) {
 val inCatalog = if (catalog.isEmptyEntry()) {
 null
@@ -1189,14 +1189,14 @@ groupName = groupOf[id],
 items.addEntry(item)
 itemById[id] = item
 }
-val localNames = hashSetDirect<String>(currentGroupNames.sizeEntry() * 2)
+val localNames = hashSetEntry<String>(currentGroupNames.sizeEntry() * 2)
 for (name in currentGroupNames) localNames.addEntry(name.lowercaseEntry())
 val groupPreviews = arrayListEntry<FavoriteImportGroupPreview>(parsed.groups.sizeEntry())
 for (group in parsed.groups) {
 val members = arrayListEntry<FavoriteImportPreviewItem>(group.appIds.sizeEntry())
 for (id in group.appIds) {
 if (groupOf[id] == group.name) {
-itemById[id]?.letDirect { members.addEntry(it) }
+itemById[id]?.letEntry { members.addEntry(it) }
 }
 }
 // Slim (v6.9.0): three count passes over the members;
@@ -1242,10 +1242,10 @@ catalog: List<CatalogApp> = emptyListEntry(),
 text = text,
 catalog = catalog,
 currentFavoriteIds = FavoritesStore.loadFavoritesStoreEntry(context),
-currentGroupNames = runDirect {
+currentGroupNames = runEntry {
 // Perf (v6.64.0): map + toSet copied twice;
 // collect directly. Same names.
-val out = hashSetDirect<String>()
+val out = hashSetEntry<String>()
 for (group in FavoriteGroups.listFavoriteGroupsEntry(context)) {
 out.addEntry(group.name)
 }
@@ -1283,7 +1283,7 @@ throw illegalArgumentEntry(
 // counts the selection and collects the
 // importable ids. Same checks, same ids.
 var selectedCount = 0
-val importableIds = hashSetDirect<String>(preview.items.sizeEntry() * 2)
+val importableIds = hashSetEntry<String>(preview.items.sizeEntry() * 2)
 for (item in preview.items) {
 if (selectedIds == null || item.appId in selectedIds) {
 selectedCount++
@@ -1305,7 +1305,7 @@ throw illegalArgumentEntry(
 val validIds = if (catalog.isEmptyEntry()) {
 null
 } else {
-val out = hashSetDirect<String>(catalog.sizeEntry() * 2)
+val out = hashSetEntry<String>(catalog.sizeEntry() * 2)
 for (app in catalog) out.addEntry(app.id)
 out
 }
@@ -1336,7 +1336,7 @@ groupsAdded = kept.sizeEntry()
 // Perf (v6.64.0): sumOf + flatMap + toSet
 // walked the kept groups three times; one
 // pass counts and collects. Same numbers.
-val members = hashSetDirect<String>(kept.sizeEntry() * 2)
+val members = hashSetEntry<String>(kept.sizeEntry() * 2)
 var keptMembers = 0
 for (group in kept) {
 keptMembers += group.appIds.sizeEntry()
@@ -1451,7 +1451,7 @@ fun List<DistributionSlice>.foldOtherSlices(
     limit: Int,
     otherLabel: String = "其他",
 ): List<DistributionSlice> {
-    val cap = limit.coerceAtLeastDirect(1)
+    val cap = limit.coerceAtLeastEntry(1)
     if (size <= cap) return this
     // Perf (v6.64.0): take/drop copied both halves
     // and three sumOf passes walked the tail; one
@@ -1561,11 +1561,11 @@ data class CatalogDistributionStats(
             if (isEmpty) return "目录是空的，还没有可统计的 App。"
             val sb = stringBuilderEntry()
             sb.appendEntry("目录共 $totalCount 个 App")
-            topLicense?.letDirect {
+            topLicense?.letEntry {
                 sb.appendEntry("，许可证以 ${it.label} 最多")
                 sb.appendEntry("（${it.count} 个，${it.percentLabel}）")
             }
-            topSource?.letDirect {
+            topSource?.letEntry {
                 sb.appendEntry("，来源以 ${it.label} 为主")
                 sb.appendEntry("（${it.count} 个）")
             }
@@ -1577,7 +1577,7 @@ data class CatalogDistributionStats(
                         "中位数 ${formatSizeEntry(medianSizeBytes)}，" +
                         "平均 ${formatSizeEntry(averageSizeBytes)}",
                 )
-                largestApp?.letDirect {
+                largestApp?.letEntry {
                     sb.appendEntry(
                         "，最大的是 ${it.name}" +
                             "（${formatSizeEntry(it.apkSize)}）",
@@ -1648,10 +1648,10 @@ private fun distributionSlices(
     // re-scan per group. First-appearance order, counts,
     // bytes and the sort below are unchanged; labelOf
     // only ever read the group's first app.
-    val order = arrayListEntry<String>(apps.sizeEntry().coerceAtMostDirect(512))
-    val counts = hashMapDirect<String, Int>((apps.sizeEntry() * 2).coerceAtMostDirect(128))
-    val byteSums = hashMapDirect<String, Long>((apps.sizeEntry() * 2).coerceAtMostDirect(128))
-    val firsts = hashMapDirect<String, CatalogApp>((apps.sizeEntry() * 2).coerceAtMostDirect(128))
+    val order = arrayListEntry<String>(apps.sizeEntry().coerceAtMostEntry(512))
+    val counts = hashMapEntry<String, Int>((apps.sizeEntry() * 2).coerceAtMostEntry(128))
+    val byteSums = hashMapEntry<String, Long>((apps.sizeEntry() * 2).coerceAtMostEntry(128))
+    val firsts = hashMapEntry<String, CatalogApp>((apps.sizeEntry() * 2).coerceAtMostEntry(128))
     for (app in apps) {
         val key = keyOf(app)
         if (key !in counts) {
@@ -1660,7 +1660,7 @@ private fun distributionSlices(
         }
         counts[key] = (counts[key] ?: 0) + 1
         byteSums[key] = (byteSums[key] ?: 0L) +
-            app.apkSize.coerceAtLeastDirect(0L)
+            app.apkSize.coerceAtLeastEntry(0L)
     }
     // Perf (v6.61.0): map + sortedWith copied the
     // slices; build once, sort in place. Same slices.
@@ -1691,7 +1691,7 @@ private fun distributionSlices(
 private fun percentileOf(sorted: List<Long>, percent: Int): Long {
     if (sorted.isEmptyEntry()) return 0L
     val rank = ((percent * sorted.sizeEntry() + 99) / 100)
-        .coerceInDirect(1, sorted.sizeEntry())
+        .coerceInEntry(1, sorted.sizeEntry())
     return sorted[rank - 1]
 }
 
@@ -1706,7 +1706,7 @@ fun catalogDistributionStats(
     // Perf (v6.61.0): filter + map + sorted + sum
     // walked the catalog four times; collect sizes
     // and the total in one pass, sort in place.
-    val knownSizes = arrayListEntry<Long>(apps.sizeEntry().coerceAtMostDirect(512))
+    val knownSizes = arrayListEntry<Long>(apps.sizeEntry().coerceAtMostEntry(512))
     var totalKnownBytes = 0L
     // Smallest/largest ride along in the same pass
     // (first one wins ties, as minBy/maxBy did).
@@ -1811,7 +1811,7 @@ fun catalogDistributionStats(
             if (hit) {
                 bucketCounts[index]++
                 bucketBytes[index] +=
-                    app.apkSize.coerceAtLeastDirect(0L)
+                    app.apkSize.coerceAtLeastEntry(0L)
                 break
             }
         }

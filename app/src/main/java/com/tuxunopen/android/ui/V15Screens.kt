@@ -19,7 +19,7 @@ import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 
 import com.tuxunopen.android.data.arrayListEntry
-import com.tuxunopen.android.data.hashSetDirect
+import com.tuxunopen.android.data.hashSetEntry
 import com.tuxunopen.android.data.illegalStateEntry
 import com.tuxunopen.android.data.intentEntry
 import com.tuxunopen.android.data.tripleEntry
@@ -74,13 +74,13 @@ import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
-import com.tuxunopen.android.data.coerceAtLeastDirect
-import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.coerceAtLeastEntry
+import com.tuxunopen.android.data.letEntry
+import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.emptyListEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringDirect
-import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.buildStringEntry
+import com.tuxunopen.android.data.runEntry
 
 /**
  * v1.5.0 screens: batch management for installed apps,
@@ -151,7 +151,7 @@ fun BatchManageScreen(
         // Perf (v10.25.0): re-entry caches keyed
         // by the installed-pairs identity (and
         // filter/selection below); same lists.
-        batchInstalledAppsCached(installedPairs) ?: runDirect {
+        batchInstalledAppsCached(installedPairs) ?: runEntry {
         // Perf (v6.65.0): map copied the apps;
         // collect directly. Same apps, same order.
         val out = arrayListEntry<CatalogApp>(
@@ -163,7 +163,7 @@ fun BatchManageScreen(
         }
     }
     val installedById = rememberEntry(installedPairs) {
-        batchInstalledByIdCached(installedPairs) ?: runDirect {
+        batchInstalledByIdCached(installedPairs) ?: runEntry {
         // Perf (v6.65.0): toMap lambda pass; fill the
         // table directly (later duplicate still wins).
         val out = LinkedHashMap<
@@ -183,8 +183,8 @@ fun BatchManageScreen(
     // installed table) and one remembered partition pass
     // now serve all of them; order and wording unchanged.
     val updatableIds = rememberEntry(installedById) {
-        batchUpdatableCached(installedById) ?: runDirect {
-        val ids = hashSetDirect<String>(installedById.sizeEntry() * 2)
+        batchUpdatableCached(installedById) ?: runEntry {
+        val ids = hashSetEntry<String>(installedById.sizeEntry() * 2)
         for ((app, info) in installedById) {
             if (!app.isExternal && hasUpdateEntry(app, info)) {
                 ids.addEntry(app.id)
@@ -203,7 +203,7 @@ fun BatchManageScreen(
         batchListsCached(
             installedApps, updatableIds, filter,
             state.batchSelection,
-        ) ?: runDirect {
+        ) ?: runEntry {
         val visible = arrayListEntry<CatalogApp>(installedApps.sizeEntry())
         val selected = arrayListEntry<CatalogApp>(installedApps.sizeEntry())
         val selectedUpdatable =
@@ -346,7 +346,7 @@ fun BatchManageScreen(
                                         // Perf (v6.66.0):
                                         // map copied; collect
                                         // ids directly.
-                                        runDirect {
+                                        runEntry {
                                             val out =
                                                 arrayListEntry<String>(
                                                     visible.sizeEntry(),
@@ -366,7 +366,7 @@ fun BatchManageScreen(
                                 selected = false,
                                 onClick = {
                                     state.invertBatchSelectionEntry(
-                                        runDirect {
+                                        runEntry {
                                             val out =
                                                 arrayListEntry<String>(
                                                     visible.sizeEntry(),
@@ -542,7 +542,7 @@ fun BatchManageScreen(
                                             // updatable remainder
                                             // directly (id index
                                             // from v6.16.0).
-                                            val remaining = runDirect {
+                                            val remaining = runEntry {
                                                 val out =
                                                     ArrayList<
                                                         CatalogApp>()
@@ -774,7 +774,7 @@ fun BatchManageScreen(
                             BatchOperation.UPDATE,
                             // Perf (v6.66.0): map copied;
                             // collect ids directly.
-                            runDirect {
+                            runEntry {
                                 val out = arrayListEntry<String>(
                                     selectedUpdatable.sizeEntry(),
                                 )
@@ -814,7 +814,7 @@ fun BatchManageScreen(
                     AppBodyTextEntry(
                         // Perf (v6.66.0): joinToString
                         // lambda pass; build directly.
-                        buildStringDirect {
+                        buildStringEntry {
                             var first = true
                             for (app in selected) {
                                 if (!first) appendEntry("、")
@@ -836,7 +836,7 @@ fun BatchManageScreen(
                         showUninstallConfirm = false
                         state.startBatchEntry(
                             BatchOperation.UNINSTALL,
-                            runDirect {
+                            runEntry {
                                 val out = arrayListEntry<String>(
                                     selected.sizeEntry(),
                                 )
@@ -925,7 +925,7 @@ fun BatchManageScreen(
                                 BatchOperation.EXPORT,
                                 // Perf (v6.66.0): map
                                 // copied; collect directly.
-                                runDirect {
+                                runEntry {
                                     val out =
                                         arrayListEntry<String>(
                                             entries.sizeEntry(),
@@ -947,7 +947,7 @@ fun BatchManageScreen(
                                     createChooserEntry(
                                         intentEntry(
                                             SharedIntentActionSend,
-                                        ).applyDirect {
+                                        ).applyEntry {
                                             type = "text/plain"
                                             putExtra(
                                                 SharedIntentExtraText,
@@ -1170,7 +1170,7 @@ fun NotificationCenterScreen(
                 visible.takeCachedEntry(15)
             }
             itemsIndexedEntry(shownInbox, key = { index, entry -> "inbox-" + entry.id + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
-                val app = entry.appId?.letDirect { id ->
+                val app = entry.appId?.letEntry { id ->
                     appsById[id]
                 }
                 AppCardEntry(
@@ -1722,12 +1722,12 @@ private fun batchConfirmCached(
     var bytes = 0L
     var ignored = 0
     for (app in selectedUpdatable) {
-        bytes += app.apkSize.coerceAtLeastDirect(0L)
+        bytes += app.apkSize.coerceAtLeastEntry(0L)
         if (app.id in ignoredUpdates) ignored++
     }
     // Perf (v6.66.0): joinToString lambda pass;
     // build directly.
-    val names = buildStringDirect {
+    val names = buildStringEntry {
         var first = true
         for (app in selectedUpdatable) {
             if (!first) appendEntry("、")

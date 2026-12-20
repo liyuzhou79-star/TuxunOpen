@@ -87,13 +87,13 @@ object FavoriteGroups {
         val appIds = if (rawIds == null) {
             emptyListEntry()
         } else {
-            val seen = hashSetDirect<String>()
+            val seen = hashSetEntry<String>()
             val out = arrayListEntry<String>()
 // Fail-safe (v10.43.0): scan cap; invalid
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(rawIds.lengthEntry(), 10_000)) {
+            for (i in 0 until minEntry(rawIds.lengthEntry(), 10_000)) {
                 val id = rawIds.optStringEntry(i).trimEntry()
                 if (id.lengthEntry() !in 1..128 ||
                     !isValidIdEntry(id)
@@ -112,11 +112,11 @@ object FavoriteGroups {
             // group ordering; an extreme sortOrder
             // + 1 overflows and flips the order.
             createdAtMillis = obj.optLongEntry("createdAt")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             updatedAtMillis = obj.optLongEntry("updatedAt")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             sortOrder = obj.optIntEntry("sortOrder")
-                .coerceInDirect(-100_000, 100_000),
+                .coerceInEntry(-100_000, 100_000),
         )
     }
 
@@ -158,12 +158,12 @@ object FavoriteGroups {
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+            for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
                 // Cap (v9.7.0): groups cap at MAX_GROUPS;
                 // stop scanning a corrupt giant array.
                 if (list.sizeEntry() >= MAX_GROUPS) break
                 val group = arr.optJSONObjectEntry(i)
-                    ?.letDirect { groupFromJson(it) }
+                    ?.letEntry { groupFromJson(it) }
                 if (group != null) list.addEntry(group)
             }
             list
@@ -177,8 +177,8 @@ object FavoriteGroups {
     }
 
     private fun persist(context: Context, groups: List<FavoriteGroup>) {
-        val arr = jsonArrayOfDirect(groups) { groupToJson(it) }
-        prefs(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyDirect()
+        val arr = jsonArrayOfEntry(groups) { groupToJson(it) }
+        prefs(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
     private fun sorted(
@@ -325,7 +325,7 @@ object FavoriteGroups {
 
     /** Delete every group; favorites themselves are untouched. */
     fun clear(context: Context) {
-        prefs(context).editEntry().removeEntry(KEY).applyDirect()
+        prefs(context).editEntry().removeEntry(KEY).applyEntry()
     }
 
     /**
@@ -429,7 +429,7 @@ object FavoriteGroups {
         // several passes; build the sets directly
         // (insertion order kept). Same member ids.
         if (groupId == null) {
-            val grouped = hashSetDirect<String>(groups.sizeEntry() * 2)
+            val grouped = hashSetEntry<String>(groups.sizeEntry() * 2)
             for (group in groups) {
                 for (id in group.appIds) grouped.addEntry(id)
             }
@@ -475,7 +475,7 @@ object FavoriteGroups {
         // copied the catalog; collect directly in
         // catalog order (ungrouped) or moved-in order
         // (group). Same apps, same order.
-        val out = arrayListEntry<CatalogApp>(catalog.sizeEntry().coerceAtMostDirect(512))
+        val out = arrayListEntry<CatalogApp>(catalog.sizeEntry().coerceAtMostEntry(512))
         if (groupId == null) {
             for (app in catalog) {
                 if (app.id in ids) out.addEntry(app)
@@ -486,13 +486,13 @@ object FavoriteGroups {
             // those are collected instead of the
             // whole catalog (later duplicate id
             // still wins). Same apps, same order.
-            val byId = hashMapDirect<String, CatalogApp>(
+            val byId = hashMapEntry<String, CatalogApp>(
                 ids.sizeEntry() * 2,
             )
             for (app in catalog) {
                 if (app.id in ids) byId[app.id] = app
             }
-            for (id in ids) byId[id]?.letDirect { out.addEntry(it) }
+            for (id in ids) byId[id]?.letEntry { out.addEntry(it) }
         }
         return out
     }
@@ -504,8 +504,8 @@ object FavoriteGroups {
     fun counts(context: Context): Map<String?, Int> {
         val favorites = FavoritesStore.loadFavoritesStoreEntry(context)
         val groups = list(context)
-        val grouped = hashSetDirect<String>(groups.sizeEntry() * 2)
-        val result = linkedHashMapDirect<String?, Int>((groups.sizeEntry() * 2).coerceAtMostDirect(512))
+        val grouped = hashSetEntry<String>(groups.sizeEntry() * 2)
+        val result = linkedHashMapEntry<String?, Int>((groups.sizeEntry() * 2).coerceAtMostEntry(512))
         for (group in groups) {
             // Perf (v6.64.0): filter copied the members
             // just to count and mark them; count and
@@ -533,7 +533,7 @@ object FavoriteGroups {
         // Perf (v6.64.0): withIndex + associate + map
         // copied the order and the groups; build both
         // directly. Same order, same sort orders.
-        val order = hashMapDirect<String, Int>((orderedGroupIds.sizeEntry() * 2).coerceAtMostDirect(512))
+        val order = hashMapEntry<String, Int>((orderedGroupIds.sizeEntry() * 2).coerceAtMostEntry(512))
         for (index in orderedGroupIds.indicesEntry()) {
             order[orderedGroupIds[index]] = index
         }
@@ -638,7 +638,7 @@ object FavoriteGroups {
         var membersAdded = 0
         val favorites = linkedHashSetEntry(FavoritesStore.loadFavoritesStoreEntry(context))
         for (group in incoming) {
-            val byName = groups.indexOfFirstDirect {
+            val byName = groups.indexOfFirstEntry {
                 it.name.equalsIgnoreCaseEntry(group.name, ignoreCase = true)
             }
             if (byName >= 0) {
@@ -660,8 +660,8 @@ object FavoriteGroups {
                 // Perf (v6.56.0): concat + distinct + take
                 // was three passes; collect once, dedupe
                 // inline, stop at the cap. Same members.
-                val union = runDirect {
-                    val seen = hashSetDirect<String>(current.appIds.sizeEntry() * 2)
+                val union = runEntry {
+                    val seen = hashSetEntry<String>(current.appIds.sizeEntry() * 2)
                     val out = arrayListEntry<String>(current.appIds.sizeEntry())
                     for (id in current.appIds) {
                         if (seen.addEntry(id)) {
@@ -738,8 +738,8 @@ object FavoriteGroups {
         groups: List<FavoriteGroup>,
         validIds: Set<String>?,
     ): List<FavoriteGroup> {
-        val seenNames = hashSetDirect<String>(groups.sizeEntry() * 2)
-        val claimed = hashSetDirect<String>(groups.sizeEntry() * 2)
+        val seenNames = hashSetEntry<String>(groups.sizeEntry() * 2)
+        val claimed = hashSetEntry<String>(groups.sizeEntry() * 2)
         val result = arrayListEntry<FavoriteGroup>(groups.sizeEntry())
         for (group in groups) {
             val name = group.name.trimEntry().takeEntry(MAX_NAME)
@@ -782,7 +782,7 @@ object FavoriteGroups {
 
     /** Groups as a JSON array, for backup/favorites export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(list(context)) { groupToJson(it) }
+        val arr = jsonArrayOfEntry(list(context)) { groupToJson(it) }
         return arr
     }
 
@@ -799,9 +799,9 @@ object FavoriteGroups {
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+        for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
             if (out.sizeEntry() >= MAX_GROUPS) break
-            arr.optJSONObjectEntry(i)?.letDirect { groupFromJson(it) }?.letDirect { out.addEntry(it) }
+            arr.optJSONObjectEntry(i)?.letEntry { groupFromJson(it) }?.letEntry { out.addEntry(it) }
         }
         return out
     }
@@ -879,7 +879,7 @@ data class SavedSearch(
     fun summary(): String {
         val parts = arrayListEntry<String>()
         if (query.isNotBlankEntry()) parts.addEntry(query.trimEntry())
-        category?.trimEntry()?.takeIfDirect { it.isNotEmptyEntry() }?.letDirect { parts.addEntry(it) }
+        category?.trimEntry()?.takeIfEntry { it.isNotEmptyEntry() }?.letEntry { parts.addEntry(it) }
         for (source in filter.sources.sortedEntry()) {
             parts.addEntry(
                 when (CatalogSearchFilter.normalizeSourceCatalogSearchFilterEntry(source)) {
@@ -901,7 +901,7 @@ data class SavedSearch(
             parts.addEntry("≥${formatSizeEntry(lo)}")
         }
         if (favoritesOnly) parts.addEntry("只看收藏")
-        return if (parts.isEmptyEntry()) "全部应用" else parts.joinDirect(" · ")
+        return if (parts.isEmptyEntry()) "全部应用" else parts.joinEntry(" · ")
     }
 }
 
@@ -923,14 +923,14 @@ object SavedSearches {
     private fun normalizeFilter(
         filter: CatalogSearchFilter,
     ): CatalogSearchFilter {
-        val lo = filter.minSizeBytes?.coerceAtLeastDirect(0L)
-        val hi = filter.maxSizeBytes?.coerceAtLeastDirect(0L)
+        val lo = filter.minSizeBytes?.coerceAtLeastEntry(0L)
+        val hi = filter.maxSizeBytes?.coerceAtLeastEntry(0L)
         // Perf (v6.56.0): source/license sets built
         // directly, one pass each. Same conditions.
         val sources = linkedHashSetEntry<String>(filter.sources.sizeEntry() * 2)
         for (source in filter.sources) {
             CatalogSearchFilter.normalizeSourceCatalogSearchFilterEntry(source)
-                ?.letDirect { sources.addEntry(it) }
+                ?.letEntry { sources.addEntry(it) }
         }
         val licenses = linkedHashSetEntry<String>(filter.licenses.sizeEntry() * 2)
         for (license in filter.licenses) {
@@ -941,12 +941,12 @@ object SavedSearches {
             sources = sources,
             licenses = licenses,
             minSizeBytes = if (lo != null && hi != null) {
-                minDirect(lo, hi)
+                minEntry(lo, hi)
             } else {
                 lo
             },
             maxSizeBytes = if (lo != null && hi != null) {
-                maxDirect(lo, hi)
+                maxEntry(lo, hi)
             } else {
                 hi
             },
@@ -965,8 +965,8 @@ object SavedSearches {
         val filter = jsonObjectEntry()
             .putEntry("sources", jsonArrayEntry(search.filter.sources.sortedEntry()))
             .putEntry("licenses", jsonArrayEntry(search.filter.licenses.sortedEntry()))
-        search.filter.minSizeBytes?.letDirect { filter.putEntry("minSizeBytes", it) }
-        search.filter.maxSizeBytes?.letDirect { filter.putEntry("maxSizeBytes", it) }
+        search.filter.minSizeBytes?.letEntry { filter.putEntry("minSizeBytes", it) }
+        search.filter.maxSizeBytes?.letEntry { filter.putEntry("maxSizeBytes", it) }
         return jsonObjectEntry()
             .putEntry("id", search.id)
             .putEntry("name", search.name)
@@ -989,7 +989,7 @@ object SavedSearches {
         val out = linkedHashSetEntry<String>()
         // Fail-safe (v10.1.0): source/license sets
         // are tiny; bound the scan and each value.
-        for (i in 0 until minDirect(arr.lengthEntry(), 200)) {
+        for (i in 0 until minEntry(arr.lengthEntry(), 200)) {
             val value = arr.optStringEntry(i).trimEntry()
                 .takeEntry(100)
             if (value.isNotEmptyEntry()) out.addEntry(value)
@@ -1030,18 +1030,18 @@ object SavedSearches {
             filter = filter,
             favoritesOnly = obj.optBooleanEntry("favoritesOnly"),
             category = obj.optStringEntry("category").trimEntry()
-                .takeIfDirect { it.isNotEmptyEntry() && it != "null" },
+                .takeIfEntry { it.isNotEmptyEntry() && it != "null" },
             sort = obj.optStringEntry("sort").trimEntry()
-                .takeIfDirect { it.isNotEmptyEntry() && it != "null" },
+                .takeIfEntry { it.isNotEmptyEntry() && it != "null" },
             pinned = obj.optBooleanEntry("pinned"),
             createdAtMillis = obj.optLongEntry("createdAt")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             updatedAtMillis = obj.optLongEntry("updatedAt")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             lastUsedAtMillis = obj.optLongEntry("lastUsedAt")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             useCount = obj.optIntEntry("useCount")
-                .coerceInDirect(0, 1_000_000),
+                .coerceInEntry(0, 1_000_000),
         )
         return if (search.isMeaningful) {
             search.copy(
@@ -1086,10 +1086,10 @@ object SavedSearches {
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+            for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
                 if (list.sizeEntry() >= MAX_SAVED) break
                 val search = arr.optJSONObjectEntry(i)
-                    ?.letDirect { searchFromJson(it) }
+                    ?.letEntry { searchFromJson(it) }
                 if (search != null) list.addEntry(search)
             }
             list
@@ -1101,8 +1101,8 @@ object SavedSearches {
     }
 
     private fun persist(context: Context, searches: List<SavedSearch>) {
-        val arr = jsonArrayOfDirect(searches) { searchToJsonSavedSearchesEntry(it) }
-        prefsSavedSearchesEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyDirect()
+        val arr = jsonArrayOfEntry(searches) { searchToJsonSavedSearchesEntry(it) }
+        prefsSavedSearchesEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
     /**
@@ -1156,8 +1156,8 @@ object SavedSearches {
             query = query.trimEntry().takeEntry(MAX_QUERY),
             filter = normalizeFilterSavedSearchesEntry(filter),
             favoritesOnly = favoritesOnly,
-            category = category?.trimEntry()?.takeIfDirect { it.isNotEmptyEntry() },
-            sort = sort?.trimEntry()?.takeIfDirect { it.isNotEmptyEntry() },
+            category = category?.trimEntry()?.takeIfEntry { it.isNotEmptyEntry() },
+            sort = sort?.trimEntry()?.takeIfEntry { it.isNotEmptyEntry() },
             pinned = pinned,
         )
         if (!draft.isMeaningful) {
@@ -1219,19 +1219,19 @@ object SavedSearches {
         val current = searches.firstDirect { it.id == id } ?: return null
         val updated = current.copy(
             name = name?.trimEntry()?.takeEntry(MAX_NAME)
-                ?.takeIfDirect { it.isNotEmptyEntry() } ?: current.name,
+                ?.takeIfEntry { it.isNotEmptyEntry() } ?: current.name,
             query = query?.trimEntry()?.takeEntry(MAX_QUERY) ?: current.query,
-            filter = filter?.letDirect { normalizeFilterSavedSearchesEntry(it) } ?: current.filter,
+            filter = filter?.letEntry { normalizeFilterSavedSearchesEntry(it) } ?: current.filter,
             favoritesOnly = favoritesOnly ?: current.favoritesOnly,
             category = when {
                 clearCategory -> null
                 category != null -> category.trimEntry()
-                    .takeIfDirect { it.isNotEmptyEntry() }
+                    .takeIfEntry { it.isNotEmptyEntry() }
                 else -> current.category
             },
             sort = when {
                 clearSort -> null
-                sort != null -> sort.trimEntry().takeIfDirect { it.isNotEmptyEntry() }
+                sort != null -> sort.trimEntry().takeIfEntry { it.isNotEmptyEntry() }
                 else -> current.sort
             },
             pinned = pinned ?: current.pinned,
@@ -1311,7 +1311,7 @@ object SavedSearches {
     }
 
     fun clear(context: Context) {
-        prefsSavedSearchesEntry(context).editEntry().removeEntry(KEY).applyDirect()
+        prefsSavedSearchesEntry(context).editEntry().removeEntry(KEY).applyEntry()
     }
 
     /** Replace all saved searches (backup restore). */
@@ -1338,7 +1338,7 @@ object SavedSearches {
         val searches = arrayListEntry(loadRawSavedSearchesEntry(context))
         var added = 0
         for (search in incoming) {
-            val index = searches.indexOfFirstDirect {
+            val index = searches.indexOfFirstEntry {
                 sameConditionSavedSearchesEntry(it, search)
             }
             if (index >= 0) {
@@ -1346,7 +1346,7 @@ object SavedSearches {
                 searches[index] = current.copy(
                     pinned = current.pinned || search.pinned,
                     useCount = current.useCount + search.useCount,
-                    lastUsedAtMillis = maxDirect(
+                    lastUsedAtMillis = maxEntry(
                         current.lastUsedAtMillis,
                         search.lastUsedAtMillis,
                     ),
@@ -1391,9 +1391,9 @@ object SavedSearches {
                 query = search.query.trimEntry().takeEntry(MAX_QUERY),
                 filter = normalizeFilterSavedSearchesEntry(search.filter),
                 category = search.category?.trimEntry()
-                    ?.takeIfDirect { it.isNotEmptyEntry() },
-                sort = search.sort?.trimEntry()?.takeIfDirect { it.isNotEmptyEntry() },
-                useCount = search.useCount.coerceAtLeastDirect(0),
+                    ?.takeIfEntry { it.isNotEmptyEntry() },
+                sort = search.sort?.trimEntry()?.takeIfEntry { it.isNotEmptyEntry() },
+                useCount = search.useCount.coerceAtLeastEntry(0),
             )
             if (!clean.isMeaningful) continue
             // Perf (v6.66.0): any{} lambda pass;
@@ -1419,7 +1419,7 @@ object SavedSearches {
 
     /** Saved searches as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(list(context)) { searchToJsonSavedSearchesEntry(it) }
+        val arr = jsonArrayOfEntry(list(context)) { searchToJsonSavedSearchesEntry(it) }
         return arr
     }
 
@@ -1433,9 +1433,9 @@ object SavedSearches {
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+        for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
             if (out.sizeEntry() >= MAX_SAVED) break
-            arr.optJSONObjectEntry(i)?.letDirect { searchFromJson(it) }?.letDirect { out.addEntry(it) }
+            arr.optJSONObjectEntry(i)?.letEntry { searchFromJson(it) }?.letEntry { out.addEntry(it) }
         }
         return out
     }
@@ -1551,14 +1551,14 @@ object PersonalNotesStore {
 
     private fun checkAppId(appId: String): String {
         val clean = appId.trimEntry()
-        requireDirect(clean.lengthEntry() in 1..128 && isValidIdEntry(clean)) {
+        requireEntry(clean.lengthEntry() in 1..128 && isValidIdEntry(clean)) {
             "这个应用的编号不对，没法存评分。"
         }
         return clean
     }
 
     private fun cleanRating(rating: Int): Int {
-        requireDirect(rating in 0..5) { "评分只能是 0 到 5 星。" }
+        requireEntry(rating in 0..5) { "评分只能是 0 到 5 星。" }
         return rating
     }
 
@@ -1579,12 +1579,12 @@ object PersonalNotesStore {
         }
         val entry = personalAppNoteEntry(
             appId = appId,
-            rating = obj.optIntEntry("rating", 0).coerceInDirect(0, 5),
+            rating = obj.optIntEntry("rating", 0).coerceInEntry(0, 5),
             note = cleanNotePersonalNotesStoreEntry(obj.optStringEntry("note")),
             createdAtMillis = obj.optLongEntry("createdAtMillis")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             updatedAtMillis = obj.optLongEntry("updatedAtMillis")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
         )
         return if (entry.isEmpty) null else entry
     }
@@ -1613,7 +1613,7 @@ object PersonalNotesStore {
         }
         val parsed = try {
             val arr = jsonArrayEntry(raw)
-            val seen = hashSetDirect<String>()
+            val seen = hashSetEntry<String>()
             // Perf (v6.61.0): mapNotNull + filter built
             // two lists; collect with the dedupe inline.
             val list = arrayListEntry<PersonalAppNote>()
@@ -1621,10 +1621,10 @@ object PersonalNotesStore {
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+            for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
                 if (list.sizeEntry() >= MAX_ENTRIES) break
                 val note = arr.optJSONObjectEntry(i)
-                    ?.letDirect { noteFromJson(it) }
+                    ?.letEntry { noteFromJson(it) }
                 if (note != null && seen.addEntry(note.appId)) {
                     list.addEntry(note)
                 }
@@ -1642,7 +1642,7 @@ object PersonalNotesStore {
         for (entry in entries.takeEntry(MAX_ENTRIES)) {
             if (!entry.isEmpty) arr.putEntry(noteToJsonPersonalNotesStoreEntry(entry))
         }
-        prefsPersonalNotesStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyDirect()
+        prefsPersonalNotesStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
     private fun sorted(
@@ -1689,14 +1689,14 @@ object PersonalNotesStore {
     ): PersonalAppNote? {
         val cleanId = checkAppId(appId)
         val entries = arrayListEntry(loadRawPersonalNotesStoreEntry(context))
-        val index = entries.indexOfFirstDirect { it.appId == cleanId }
+        val index = entries.indexOfFirstEntry { it.appId == cleanId }
         val current = entries.getOrNullEntry(index)
         val next = personalAppNoteEntry(
             appId = cleanId,
             rating = cleanRating(rating),
             note = cleanNotePersonalNotesStoreEntry(note),
             createdAtMillis = current?.createdAtMillis
-                ?.takeIfDirect { it > 0 } ?: nowMillis,
+                ?.takeIfEntry { it > 0 } ?: nowMillis,
             updatedAtMillis = nowMillis,
         )
         if (next.isEmpty) {
@@ -1709,7 +1709,7 @@ object PersonalNotesStore {
         if (index >= 0) {
             entries[index] = next
         } else {
-            requireDirect(entries.sizeEntry() < MAX_ENTRIES) {
+            requireEntry(entries.sizeEntry() < MAX_ENTRIES) {
                 "本机评分和笔记存得太多了，先删掉一些旧的。"
             }
             entries.addEntry(next)
@@ -1734,7 +1734,7 @@ object PersonalNotesStore {
     }
 
     fun clear(context: Context) {
-        prefsPersonalNotesStoreEntry(context).editEntry().clearEntry().applyDirect()
+        prefsPersonalNotesStoreEntry(context).editEntry().clearEntry().applyEntry()
     }
 
     /** Drop entries for apps the catalog no longer knows. */
@@ -1753,14 +1753,14 @@ object PersonalNotesStore {
 
     /** Replace everything (backup restore / tests). */
     fun replaceAll(context: Context, entries: List<PersonalAppNote>) {
-        val seen = hashSetDirect<String>(entries.sizeEntry() * 2)
+        val seen = hashSetEntry<String>(entries.sizeEntry() * 2)
         // Perf (v6.64.0): mapNotNull copied the kept
         // entries; collect directly. Same entries.
         val next = arrayListEntry<PersonalAppNote>(entries.sizeEntry())
         for (entry in entries) {
             val clean = entry.copy(
                 appId = entry.appId.trimEntry(),
-                rating = entry.rating.coerceInDirect(0, 5),
+                rating = entry.rating.coerceInEntry(0, 5),
                 note = cleanNotePersonalNotesStoreEntry(entry.note),
             )
             if (!clean.isEmpty &&
@@ -1788,11 +1788,11 @@ object PersonalNotesStore {
         val entries = arrayListEntry(loadRawPersonalNotesStoreEntry(context))
         var added = 0
         var updated = 0
-        val seen = hashSetDirect<String>(imported.sizeEntry() * 2)
+        val seen = hashSetEntry<String>(imported.sizeEntry() * 2)
         for (raw in imported) {
             val incoming = raw.copy(
                 appId = raw.appId.trimEntry(),
-                rating = raw.rating.coerceInDirect(0, 5),
+                rating = raw.rating.coerceInEntry(0, 5),
                 note = cleanNotePersonalNotesStoreEntry(raw.note),
             )
             if (incoming.isEmpty ||
@@ -1803,7 +1803,7 @@ object PersonalNotesStore {
             ) {
                 continue
             }
-            val index = entries.indexOfFirstDirect { it.appId == incoming.appId }
+            val index = entries.indexOfFirstEntry { it.appId == incoming.appId }
             if (index < 0) {
                 if (entries.sizeEntry() < MAX_ENTRIES) {
                     entries.addEntry(incoming)
@@ -1813,11 +1813,11 @@ object PersonalNotesStore {
                 entries[index].updatedAtMillis
             ) {
                 entries[index] = incoming.copy(
-                    createdAtMillis = minDirect(
+                    createdAtMillis = minEntry(
                         entries[index].createdAtMillis
-                            .takeIfDirect { it > 0 } ?: incoming.createdAtMillis,
+                            .takeIfEntry { it > 0 } ?: incoming.createdAtMillis,
                         incoming.createdAtMillis
-                            .takeIfDirect { it > 0 } ?: entries[index].createdAtMillis,
+                            .takeIfEntry { it > 0 } ?: entries[index].createdAtMillis,
                     ),
                 )
                 updated++
@@ -1829,14 +1829,14 @@ object PersonalNotesStore {
 
     /** Entries as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(list(context)) { noteToJsonPersonalNotesStoreEntry(it) }
+        val arr = jsonArrayOfEntry(list(context)) { noteToJsonPersonalNotesStoreEntry(it) }
         return arr
     }
 
     /** Parse a personal-notes JSON array (backup import). */
     fun parseJsonArray(arr: JSONArray?): List<PersonalAppNote> {
         if (arr == null) return emptyListEntry()
-        val seen = hashSetDirect<String>()
+        val seen = hashSetEntry<String>()
         // Perf (v6.64.0): range + mapNotNull + filter
         // copied the notes twice; one pass parses and
         // dedupes. Same notes, same order.
@@ -1845,10 +1845,10 @@ object PersonalNotesStore {
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+        for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
             if (out.sizeEntry() >= MAX_ENTRIES) break
             val note = arr.optJSONObjectEntry(i)
-                ?.letDirect { noteFromJson(it) } ?: continue
+                ?.letEntry { noteFromJson(it) } ?: continue
             if (seen.addEntry(note.appId)) out.addEntry(note)
         }
         return out
@@ -2039,7 +2039,7 @@ data class HomeSectionSetting(
 fun normalizeHomeSections(
     stored: List<HomeSectionSetting>,
 ): List<HomeSectionSetting> {
-    val seen = hashSetDirect<HomeSection>(stored.sizeEntry() * 2)
+    val seen = hashSetEntry<HomeSection>(stored.sizeEntry() * 2)
     val result = arrayListEntry<HomeSectionSetting>(stored.sizeEntry())
     for (setting in stored) {
         if (seen.addEntry(setting.section)) result.addEntry(setting)
@@ -2107,12 +2107,12 @@ object HomeSectionsStore {
             // Perf (v6.64.0): range + mapNotNull copied
             // the settings; collect directly.
             val out = arrayListEntry<HomeSectionSetting>()
-            val seen = hashSetDirect<HomeSection>()
+            val seen = hashSetEntry<HomeSection>()
 // Fail-safe (v10.43.0): scan cap; invalid
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+            for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
                 // Cap+dedupe (v9.7.0): one entry per section,
                 // first wins (normalizeHomeSections order).
                 if (out.sizeEntry() >= HomeSection.entries.sizeEntry()) break
@@ -2138,8 +2138,8 @@ object HomeSectionsStore {
         context: Context,
         settings: List<HomeSectionSetting>,
     ) {
-        val arr = jsonArrayOfDirect(normalizeHomeSectionsEntry(settings)) { settingToJsonHomeSectionsStoreEntry(it) }
-        prefsHomeSectionsStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyDirect()
+        val arr = jsonArrayOfEntry(normalizeHomeSectionsEntry(settings)) { settingToJsonHomeSectionsStoreEntry(it) }
+        prefsHomeSectionsStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
     /**
@@ -2157,7 +2157,7 @@ object HomeSectionsStore {
             // mapIndexed copied the layout three
             // times; index and build directly, sort
             // orders stamped as rows are added.
-            val bySection = hashMapDirect<HomeSection, HomeSectionSetting>((HomeSection.defaultOrder.sizeEntry() * 2).coerceAtMostDirect(512))
+            val bySection = hashMapEntry<HomeSection, HomeSectionSetting>((HomeSection.defaultOrder.sizeEntry() * 2).coerceAtMostEntry(512))
             for (setting in normalizeHomeSectionsEntry(stored)) {
                 bySection[setting.section] = setting
             }
@@ -2173,7 +2173,7 @@ object HomeSectionsStore {
                 )
             }
             persistHomeSectionsStoreEntry(context, migrated)
-            p.editEntry().putBooleanEntry(KEY_SLIM_V34, true).applyDirect()
+            p.editEntry().putBooleanEntry(KEY_SLIM_V34, true).applyEntry()
             return migrated
         }
         return normalizeHomeSectionsEntry(loadStoredHomeSectionsStoreEntry(context))
@@ -2226,9 +2226,9 @@ object HomeSectionsStore {
         delta: Int,
     ): List<HomeSectionSetting> {
         val current = arrayListEntry(loadHomeSectionsStoreEntry(context))
-        val from = current.indexOfFirstDirect { it.section == section }
+        val from = current.indexOfFirstEntry { it.section == section }
         if (from < 0 || delta == 0) return current
-        val to = (from + delta).coerceInDirect(0, current.lastIndexEntry())
+        val to = (from + delta).coerceInEntry(0, current.lastIndexEntry())
         if (to == from) return current
         val moved = current.removeAtEntry(from)
         current.addEntry(to, moved)
@@ -2248,14 +2248,14 @@ object HomeSectionsStore {
         val current = loadHomeSectionsStoreEntry(context)
         // Perf (v6.64.0): associateBy lambda pass;
         // fill the index directly. Same index.
-        val bySection = hashMapDirect<HomeSection, HomeSectionSetting>((current.sizeEntry() * 2).coerceAtMostDirect(512))
+        val bySection = hashMapEntry<HomeSection, HomeSectionSetting>((current.sizeEntry() * 2).coerceAtMostEntry(512))
         for (setting in current) bySection[setting.section] = setting
-        val seen = hashSetDirect<HomeSection>(orderedIds.sizeEntry() * 2)
+        val seen = hashSetEntry<HomeSection>(orderedIds.sizeEntry() * 2)
         val next = arrayListEntry<HomeSectionSetting>(orderedIds.sizeEntry())
         for (id in orderedIds) {
             val section = HomeSection.fromIdHomeSectionEntry(id) ?: continue
             if (seen.addEntry(section)) {
-                bySection[section]?.letDirect { next.addEntry(it) }
+                bySection[section]?.letEntry { next.addEntry(it) }
             }
         }
         for (setting in current) {
@@ -2268,12 +2268,12 @@ object HomeSectionsStore {
     /** Back to the factory slim home (four sections). */
     fun reset(context: Context) {
         prefsHomeSectionsStoreEntry(context).editEntry().clearEntry()
-            .putBooleanEntry(KEY_SLIM_V34, true).applyDirect()
+            .putBooleanEntry(KEY_SLIM_V34, true).applyEntry()
     }
 
     /** Layout as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(loadHomeSectionsStoreEntry(context)) { settingToJsonHomeSectionsStoreEntry(it) }
+        val arr = jsonArrayOfEntry(loadHomeSectionsStoreEntry(context)) { settingToJsonHomeSectionsStoreEntry(it) }
         return arr
     }
 
@@ -2283,12 +2283,12 @@ object HomeSectionsStore {
         // Perf (v6.64.0): range + mapNotNull copied
         // the settings; collect directly.
         val out = arrayListEntry<HomeSectionSetting>()
-        val seen = hashSetDirect<HomeSection>()
+        val seen = hashSetEntry<HomeSection>()
 // Fail-safe (v10.43.0): scan cap; invalid
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+        for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
             if (out.sizeEntry() >= HomeSection.entries.sizeEntry()) break
             val obj = arr.optJSONObjectEntry(i) ?: continue
             val section = HomeSection.fromIdHomeSectionEntry(obj.optStringEntry("id"))
@@ -2431,7 +2431,7 @@ object NotificationInboxStore {
         val title = obj.optStringEntry("title").trimEntry()
         if (title.isBlankEntry()) return null
         val appId = obj.optStringEntry("appId").trimEntry()
-            .takeIfDirect { it.lengthEntry() in 1..128 && isValidIdEntry(it) }
+            .takeIfEntry { it.lengthEntry() in 1..128 && isValidIdEntry(it) }
         return inboxEntryEntry(
             id = obj.optStringEntry("id").trimEntry()
                 .ifBlankDirect { randomUuidEntry().toStringEntry() },
@@ -2439,7 +2439,7 @@ object NotificationInboxStore {
             title = title.takeEntry(MAX_TITLE),
             body = obj.optStringEntry("body").trimEntry().takeEntry(MAX_BODY),
             appId = appId,
-            timeMillis = obj.optLongEntry("timeMillis").coerceAtLeastDirect(0L),
+            timeMillis = obj.optLongEntry("timeMillis").coerceAtLeastEntry(0L),
             read = obj.optBooleanEntry("read"),
             dedupeKey = obj.optStringEntry("dedupeKey").trimEntry().takeEntry(200),
         )
@@ -2476,16 +2476,16 @@ object NotificationInboxStore {
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+            for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
                 // Cap (v9.7.0): stored inbox is newest-first
                 // and trims to MAX_ENTRIES; scanning 1000 is
                 // generous and bounds the sort below.
                 if (list.sizeEntry() >= 1000) break
                 val entry = arr.optJSONObjectEntry(i)
-                    ?.letDirect { entryFromJson(it) }
+                    ?.letEntry { entryFromJson(it) }
                 if (entry != null) list.addEntry(entry)
             }
-            list.sortByLongDescendingDirect { it.timeMillis }
+            list.sortByLongDescendingEntry { it.timeMillis }
             if (list.sizeEntry() > MAX_ENTRIES) {
                 list.clearRangeEntry(MAX_ENTRIES, list.sizeEntry())
             }
@@ -2503,16 +2503,16 @@ object NotificationInboxStore {
         // Perf (v6.61.0): one copy, sorted in place,
         // trimmed; the caller's list is untouched.
         val capped = arrayListEntry(entries)
-        capped.sortByLongDescendingDirect { it.timeMillis }
+        capped.sortByLongDescendingEntry { it.timeMillis }
         if (capped.sizeEntry() > MAX_ENTRIES) {
             capped.clearRangeEntry(MAX_ENTRIES, capped.sizeEntry())
         }
         if (capped.isEmptyEntry()) {
-            prefsNotificationInboxStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
+            prefsNotificationInboxStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
             return
         }
-        val arr = jsonArrayOfDirect(capped) { entryToJsonNotificationInboxStoreEntry(it) }
-        prefsNotificationInboxStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyDirect()
+        val arr = jsonArrayOfEntry(capped) { entryToJsonNotificationInboxStoreEntry(it) }
+        prefsNotificationInboxStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
     /** Entries newest first, optionally one kind / unread only. */
@@ -2544,7 +2544,7 @@ object NotificationInboxStore {
         // per kind rescanned the inbox; one pass
         // counts everything. Same summary.
         var unread = 0
-        val byKind = linkedHashMapDirect<InboxKind, Int>((InboxKind.entries.sizeEntry() * 2).coerceAtMostDirect(512))
+        val byKind = linkedHashMapEntry<InboxKind, Int>((InboxKind.entries.sizeEntry() * 2).coerceAtMostEntry(512))
         for (kind in InboxKind.entries) byKind[kind] = 0
         for (entry in entries) {
             if (!entry.read) {
@@ -2582,7 +2582,7 @@ object NotificationInboxStore {
         if (cleanTitle.isBlankEntry()) return null
         val cleanBody = body.trimEntry().takeEntry(MAX_BODY)
         val cleanAppId = appId?.trimEntry()
-            ?.takeIfDirect { it.lengthEntry() in 1..128 && isValidIdEntry(it) }
+            ?.takeIfEntry { it.lengthEntry() in 1..128 && isValidIdEntry(it) }
         val key = dedupeKey.trimEntry().takeEntry(200)
         val entries = arrayListEntry(loadRawNotificationInboxStoreEntry(context))
         val existing = if (key.isBlankEntry()) {
@@ -2688,9 +2688,9 @@ object NotificationInboxStore {
             appId = null,
             dedupeKey = "catalog:" +
                 (entry.generatedAt ?: entry.timeMillis.toStringEntry()) +
-                ":${entry.addedIds.joinDirect(",")}" +
-                ":${entry.updatedIds.joinDirect(",")}" +
-                ":${entry.removedIds.joinDirect(",")}",
+                ":${entry.addedIds.joinEntry(",")}" +
+                ":${entry.updatedIds.joinEntry(",")}" +
+                ":${entry.removedIds.joinEntry(",")}",
             nowMillis = nowMillis,
         )
     }
@@ -2713,7 +2713,7 @@ object NotificationInboxStore {
         return add(
             context = context,
             kind = SharedInboxKindCatalogChange,
-            title = "目录有变化：${parts.joinDirect("，")}",
+            title = "目录有变化：${parts.joinEntry("，")}",
             body = "现在目录里一共 $currentCount 个应用。",
             dedupeKey = "catalog:" +
                 (generatedAt ?: nowMillis.toStringEntry()) +
@@ -2817,7 +2817,7 @@ object NotificationInboxStore {
 
     /** Entries as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(loadRawNotificationInboxStoreEntry(context)) { entryToJsonNotificationInboxStoreEntry(it) }
+        val arr = jsonArrayOfEntry(loadRawNotificationInboxStoreEntry(context)) { entryToJsonNotificationInboxStoreEntry(it) }
         return arr
     }
 
@@ -2831,9 +2831,9 @@ object NotificationInboxStore {
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+        for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
             if (out.sizeEntry() >= MAX_ENTRIES) break
-            arr.optJSONObjectEntry(i)?.letDirect { entryFromJson(it) }?.letDirect { out.addEntry(it) }
+            arr.optJSONObjectEntry(i)?.letEntry { entryFromJson(it) }?.letEntry { out.addEntry(it) }
         }
         return out
     }
@@ -2852,7 +2852,7 @@ object NotificationInboxStore {
         val entries = arrayListEntry(loadRawNotificationInboxStoreEntry(context))
         var added = 0
         for (incoming in imported) {
-            val index = entries.indexOfFirstDirect { local ->
+            val index = entries.indexOfFirstEntry { local ->
                 local.id == incoming.id ||
                     (incoming.dedupeKey.isNotBlankEntry() &&
                         local.dedupeKey == incoming.dedupeKey)
@@ -2870,7 +2870,7 @@ object NotificationInboxStore {
                 entries[index] = newer.copy(
                     id = local.id,
                     read = local.read || incoming.read,
-                    timeMillis = maxDirect(
+                    timeMillis = maxEntry(
                         local.timeMillis, incoming.timeMillis,
                     ),
                 )
@@ -2949,7 +2949,7 @@ object InstalledListExport {
     ): List<InstalledListEntry> {
         // Perf (v6.64.0): mapNotNull copied the rows;
         // collect directly. Same rows, catalog order.
-        val out = arrayListEntry<InstalledListEntry>(apps.sizeEntry().coerceAtMostDirect(512))
+        val out = arrayListEntry<InstalledListEntry>(apps.sizeEntry().coerceAtMostEntry(512))
         for (app in apps) {
             val installed = installedByAppId[app.id] ?: continue
             out.addEntry(entryOf(app, installed))
@@ -2981,7 +2981,7 @@ object InstalledListExport {
         var totalApkBytes = 0L
         for (entry in entries) {
             if (entry.hasUpdate) updatable++
-            totalApkBytes += entry.apkBytes.coerceAtLeastDirect(0L)
+            totalApkBytes += entry.apkBytes.coerceAtLeastEntry(0L)
         }
         return InstalledListSummary(
             total = entries.sizeEntry(),
@@ -2996,17 +2996,17 @@ object InstalledListExport {
         exportedAtMillis: Long = nowMillisEntry(),
     ): String {
         val out = stringBuilderEntry()
-        out.appendLineDirect("TuxunOpen 已装应用清单")
-        out.appendLineDirect("导出于 ${formatDateTimeEntry(exportedAtMillis)}")
-        out.appendLineDirect(summarize(entries).summaryText())
-        out.appendLineDirect()
+        out.appendLineEntry("TuxunOpen 已装应用清单")
+        out.appendLineEntry("导出于 ${formatDateTimeEntry(exportedAtMillis)}")
+        out.appendLineEntry(summarize(entries).summaryText())
+        out.appendLineEntry()
         for (entry in entries) {
             out.appendEntry("- ${entry.name} ${entry.installedVersion ?: "版本未知"}")
             if (entry.hasUpdate) {
                 out.appendEntry("（目录有新版 ${entry.catalogVersion}）")
             }
-            out.appendLineDirect()
-            out.appendLineDirect(
+            out.appendLineEntry()
+            out.appendLineEntry(
                 "  ${entry.packageName} · ${formatSizeEntry(entry.apkBytes)}",
             )
         }
@@ -3018,7 +3018,7 @@ object InstalledListExport {
         entries: List<InstalledListEntry>,
         exportedAtMillis: Long = nowMillisEntry(),
     ): String {
-        val arr = jsonArrayOfDirect(entries) { entry ->
+        val arr = jsonArrayOfEntry(entries) { entry ->
                 jsonObjectEntry()
                     .putEntry("appId", entry.appId)
                     .putEntry("name", entry.name)
@@ -3075,8 +3075,8 @@ object InstalledListExport {
         // every field, clamp numbers, and dedupe on
         // id+package (first wins) so a corrupt or
         // doubled paste cannot inflate the list.
-        val seen = hashSetDirect<String>()
-        for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
+        val seen = hashSetEntry<String>()
+        for (i in 0 until minEntry(arr.lengthEntry(), 10_000)) {
             val obj = arr.optJSONObjectEntry(i) ?: continue
             val appId = obj.optStringEntry("appId").trimEntry()
                 .takeEntry(128)
@@ -3100,12 +3100,12 @@ object InstalledListExport {
                     .ifBlankOrNullDirect(),
                 installedVersionCode =
                     obj.optLongEntry("installedVersionCode")
-                        .coerceInDirect(0L, 2_100_000_000L),
+                        .coerceInEntry(0L, 2_100_000_000L),
                 catalogVersion = obj.optStringEntry("catalogVersion")
                     .trimEntry().takeEntry(64),
                 hasUpdate = obj.optBooleanEntry("hasUpdate"),
                 apkBytes = obj.optLongEntry("apkBytes")
-                    .coerceInDirect(0L, 8L * 1024 * 1024 * 1024),
+                    .coerceInEntry(0L, 8L * 1024 * 1024 * 1024),
                 sourceType = obj.optStringEntry("sourceType")
                     .trimEntry().takeEntry(64),
                 license = obj.optStringEntry("license").trimEntry()
@@ -3230,7 +3230,7 @@ data class BatchOperationState(
         return if (extras.isEmptyEntry()) {
             base
         } else {
-            base + "（" + extras.joinDirect("，") + "）"
+            base + "（" + extras.joinEntry("，") + "）"
         }
     }
 }
@@ -3292,11 +3292,11 @@ object BatchSelectionStore {
     fun save(context: Context, ids: Set<String>) {
         val cleaned = cleanBatchSelectionStoreEntry(ids)
         if (cleaned.isEmptyEntry()) {
-            prefsBatchSelectionStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
+            prefsBatchSelectionStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
         } else {
             prefsBatchSelectionStoreEntry(context).editEntry()
                 .putStringEntry(KEY, cleaned.sortedJoinDirect("\n"))
-                .applyDirect()
+                .applyEntry()
         }
     }
 
@@ -3335,7 +3335,7 @@ object BatchSelectionStore {
     }
 
     fun clear(context: Context) {
-        prefsBatchSelectionStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
+        prefsBatchSelectionStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
     }
 
     /** Drop selected ids the catalog no longer knows. */
@@ -3390,11 +3390,11 @@ object BatchOperationStore {
         // three lists; collect in one pass, deduping as
         // we go. Same ids and order.
         val appIds = arrayListEntry<String>()
-        val seenIds = hashSetDirect<String>()
+        val seenIds = hashSetEntry<String>()
         // Fail-safe (v10.40.0): scan cap; a real
         // batch is at most catalog-sized.
         val scan = rawIds.lengthEntry()
-            .coerceAtMostDirect(10000)
+            .coerceAtMostEntry(10000)
         for (i in 0 until scan) {
             val id = rawIds.optStringEntry(i).trimEntry()
             if (id.lengthEntry() in 1..128 &&
@@ -3405,11 +3405,11 @@ object BatchOperationStore {
         }
         if (appIds.isEmptyEntry()) return null
         val rawStatuses = obj.optJSONObjectEntry("statuses")
-        val statuses = linkedHashMapDirect<String, BatchItemStatus>((appIds.sizeEntry() * 2).coerceAtMostDirect(512))
+        val statuses = linkedHashMapEntry<String, BatchItemStatus>((appIds.sizeEntry() * 2).coerceAtMostEntry(512))
         if (rawStatuses != null) {
             for (id in appIds) {
                 BatchItemStatus.fromId(rawStatuses.optStringEntry(id))
-                    ?.letDirect { statuses[id] = it }
+                    ?.letEntry { statuses[id] = it }
             }
         }
         return BatchOperationState(
@@ -3417,9 +3417,9 @@ object BatchOperationStore {
             appIds = appIds,
             statuses = statuses,
             startedAtMillis = obj.optLongEntry("startedAt")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             updatedAtMillis = obj.optLongEntry("updatedAt")
-                .coerceInDirect(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             note = obj.optStringEntry("note").trimEntry().takeEntry(200),
         )
     }
@@ -3460,7 +3460,7 @@ object BatchOperationStore {
     fun save(context: Context, state: BatchOperationState) {
         prefsBatchOperationStoreEntry(context).editEntry()
             .putStringEntry(KEY, stateToJsonBatchOperationStoreEntry(state).toStringEntry())
-            .applyDirect()
+            .applyEntry()
     }
 
     /** Start a fresh operation over [appIds] (pick order kept). */
@@ -3473,7 +3473,7 @@ object BatchOperationStore {
     ): BatchOperationState {
         // Perf (v6.60.0): one pass, same ids and order.
         val ids = arrayListEntry<String>(appIds.sizeEntry())
-        val seenStartIds = hashSetDirect<String>(appIds.sizeEntry() * 2)
+        val seenStartIds = hashSetEntry<String>(appIds.sizeEntry() * 2)
         for (raw in appIds) {
             val id = raw.trimEntry()
             if (id.lengthEntry() in 1..128 &&
@@ -3530,16 +3530,16 @@ object BatchOperationStore {
     }
 
     fun clear(context: Context) {
-        prefsBatchOperationStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
+        prefsBatchOperationStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
     }
 
     /** State as a JSON object for backup export; null = none. */
     fun exportJsonObject(context: Context): JSONObject? =
-        load(context)?.letDirect { stateToJsonBatchOperationStoreEntry(it) }
+        load(context)?.letEntry { stateToJsonBatchOperationStoreEntry(it) }
 
     /** Parse a backup's batch-operation object. */
     fun parseJsonObject(obj: JSONObject?): BatchOperationState? =
-        obj?.letDirect { stateFromJson(it) }
+        obj?.letEntry { stateFromJson(it) }
 
     /**
      * Apply an imported state only when it is newer than the

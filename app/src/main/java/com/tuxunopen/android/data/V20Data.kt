@@ -1092,7 +1092,7 @@ object FeatureChecklist {
             com.tuxunopen.android.data
                 .FeatureChecklistItem>>()
             for (item in items) {
-                out.getOrPutDirect(item.group) { arrayListEntry() }
+                out.getOrPutEntry(item.group) { arrayListEntry() }
                     .addEntry(item)
             }
             out
@@ -1103,7 +1103,7 @@ object FeatureChecklist {
             // Perf (v6.65.0): associateBy lambda pass;
             // fill the index directly.
             val out =
-                linkedHashMapDirect<String, FeatureChecklistItem>((items.sizeEntry() * 2).coerceAtMostDirect(512))
+                linkedHashMapEntry<String, FeatureChecklistItem>((items.sizeEntry() * 2).coerceAtMostEntry(512))
             for (item in items) out[item.id] = item
             out
         }
@@ -1217,7 +1217,7 @@ object FeatureChecklist {
 
     private fun buildShareText(versionLabel: String): String {
         val sb = stringBuilderEntry()
-        sb.appendLineDirect(
+        sb.appendLineEntry(
             "TuxunOpen 全功能清单" +
                 if (versionLabel.isBlankEntry()) {
                     ""
@@ -1225,19 +1225,19 @@ object FeatureChecklist {
                     "（v$versionLabel）"
                 },
         )
-        sb.appendLineDirect(summaryLineFeatureChecklistEntry())
+        sb.appendLineEntry(summaryLineFeatureChecklistEntry())
         for (group in FeatureGroup.entries) {
             val groupItems = byGroupFeatureChecklistEntry(group)
             if (groupItems.isEmptyEntry()) continue
-            sb.appendLineDirect()
-            sb.appendLineDirect("「${group.label}」${group.description}")
+            sb.appendLineEntry()
+            sb.appendLineEntry("「${group.label}」${group.description}")
             for (item in groupItems) {
-                sb.appendLineDirect(
+                sb.appendLineEntry(
                     "- ${item.title}（${item.sinceLabel}）" +
                     "：${item.description}。入口：${item.entry}",
                 )
                 if (item.note.isNotBlankEntry()) {
-                    sb.appendLineDirect("  ${item.note}")
+                    sb.appendLineEntry("  ${item.note}")
                 }
             }
         }
@@ -1260,7 +1260,7 @@ object FeatureChecklist {
 
     private fun buildMarkdown(versionLabel: String): String {
         val sb = stringBuilderEntry()
-        sb.appendLineDirect(
+        sb.appendLineEntry(
             "# TuxunOpen 全功能清单" +
                 if (versionLabel.isBlankEntry()) {
                     ""
@@ -1268,18 +1268,18 @@ object FeatureChecklist {
                     "（v$versionLabel）"
                 },
         )
-        sb.appendLineDirect()
-        sb.appendLineDirect(summaryLineFeatureChecklistEntry())
+        sb.appendLineEntry()
+        sb.appendLineEntry(summaryLineFeatureChecklistEntry())
         for (group in FeatureGroup.entries) {
             val groupItems = byGroupFeatureChecklistEntry(group)
             if (groupItems.isEmptyEntry()) continue
-            sb.appendLineDirect()
-            sb.appendLineDirect("## ${group.label}")
-            sb.appendLineDirect()
-            sb.appendLineDirect(group.description)
-            sb.appendLineDirect()
+            sb.appendLineEntry()
+            sb.appendLineEntry("## ${group.label}")
+            sb.appendLineEntry()
+            sb.appendLineEntry(group.description)
+            sb.appendLineEntry()
             for (item in groupItems) {
-                sb.appendLineDirect(
+                sb.appendLineEntry(
                     "- **${item.title}**（${item.sinceLabel}）" +
                     "：${item.description}。入口：${item.entry}" +
                     if (item.note.isNotBlankEntry()) {
@@ -1295,10 +1295,10 @@ object FeatureChecklist {
 
     /** JSON export: groups with their items, ids included. */
     fun toJson(versionLabel: String = ""): JSONObject {
-        val groupsArr = jsonArrayOfDirect(
+        val groupsArr = jsonArrayOfEntry(
             FeatureGroup.entries,
         ) { group ->
-            val itemsArr = jsonArrayOfDirect(byGroupFeatureChecklistEntry(group)) { item ->
+            val itemsArr = jsonArrayOfEntry(byGroupFeatureChecklistEntry(group)) { item ->
                     jsonObjectEntry()
                         .putEntry("id", item.id)
                         .putEntry("title", item.title)
@@ -1395,7 +1395,7 @@ data class CoverageMetric(
             0f
         } else {
             (coveredCount.toFloatEntry() / applicableCount.toFloatEntry())
-                .coerceInDirect(0f, 1f)
+                .coerceInEntry(0f, 1f)
         }
 }
 
@@ -1515,7 +1515,7 @@ data class CatalogCoverageReport(
                 }
             }
             if (count == 0) return -1
-            return (sum / count).toIntEntry().coerceInDirect(0, 100)
+            return (sum / count).toIntEntry().coerceInEntry(0, 100)
         }
 
     /**
@@ -1537,7 +1537,7 @@ data class CatalogCoverageReport(
                 }
             }
             if (count == 0) return -1
-            return (sum / count).toIntEntry().coerceInDirect(0, 100)
+            return (sum / count).toIntEntry().coerceInEntry(0, 100)
         }
 
     /** Core metrics with gaps, worst coverage first. */
@@ -1605,15 +1605,15 @@ data class CatalogCoverageReport(
         refreshError: String = "",
     ): String {
         val sb = stringBuilderEntry()
-        sb.appendLineDirect("TuxunOpen 目录覆盖报告")
+        sb.appendLineEntry("TuxunOpen 目录覆盖报告")
         if (storeVersion.isNotBlankEntry()) {
-            sb.appendLineDirect("商店版本 v$storeVersion，目录共 $totalCount 个 App")
+            sb.appendLineEntry("商店版本 v$storeVersion，目录共 $totalCount 个 App")
         }
         if (generatedAt.isNotBlankEntry()) {
-            sb.appendLineDirect("目录生成于 ${formatDateEntry(generatedAt)}")
+            sb.appendLineEntry("目录生成于 ${formatDateEntry(generatedAt)}")
         }
         if (sourceLabel.isNotBlankEntry()) {
-            sb.appendLineDirect(
+            sb.appendLineEntry(
                 "目录来源 $sourceLabel" +
                     if (fetchedAtLabel.isNotBlankEntry()) {
                         "，本机拉取于 $fetchedAtLabel"
@@ -1623,31 +1623,31 @@ data class CatalogCoverageReport(
             )
         }
         if (sourceFellBack) {
-            sb.appendLineDirect("镜像回退：所选镜像拉取失败，这份目录来自官方源")
+            sb.appendLineEntry("镜像回退：所选镜像拉取失败，这份目录来自官方源")
         }
         if (refreshError.isNotBlankEntry()) {
-            sb.appendLineDirect("最近刷新：$refreshError")
+            sb.appendLineEntry("最近刷新：$refreshError")
         }
-        sb.appendLineDirect(summaryLine())
-        sb.appendLineDirect()
-        sb.appendLineDirect("「规模」")
-        sb.appendLineDirect(
+        sb.appendLineEntry(summaryLine())
+        sb.appendLineEntry()
+        sb.appendLineEntry("「规模」")
+        sb.appendLineEntry(
             "精选收录 $curatedCount 个，自动发现 $autoCount 个；" +
             "精选推荐 $featuredCount 个，疑似停更 $staleCount 个。",
         )
-        sb.appendLineDirect(
+        sb.appendLineEntry(
             "官方截图共 $screenshotTotal 张，" +
             "版本历史共 $historyEntryTotal 条。",
         )
         if (apkSizedCount > 0) {
-            sb.appendLineDirect(
+            sb.appendLineEntry(
                 "安装包总体积 ${formatSizeEntry(apkTotalBytes)}" +
                     "（$apkSizedCount 个有体积数据），" +
                     "单个包中位体积 ${formatSizeEntry(apkMedianBytes)}。",
             )
         }
         if (qualityAverage >= 0 || healthAverage >= 0) {
-            sb.appendLineDirect(
+            sb.appendLineEntry(
                 "平均质量分 " +
                     if (qualityAverage >= 0) {
                         "$qualityAverage 分（$qualityScoredCount 个已打分）"
@@ -1662,40 +1662,40 @@ data class CatalogCoverageReport(
                     } + "。",
             )
         }
-        sb.appendLineDirect(
+        sb.appendLineEntry(
             "更新新鲜度：" + freshness.rows()
-                .joinDirect("，") { "${it.firstDirect()} ${it.secondEntry()} 个" } + "。",
+                .joinEntry("，") { "${it.firstDirect()} ${it.secondEntry()} 个" } + "。",
         )
         for (slice in distribution.byCategory) {
-            sb.appendLineDirect("- 分类「${slice.label}」${slice.countLabel}")
+            sb.appendLineEntry("- 分类「${slice.label}」${slice.countLabel}")
         }
         for (slice in distribution.bySource) {
-            sb.appendLineDirect("- 来源「${slice.label}」${slice.countLabel}")
+            sb.appendLineEntry("- 来源「${slice.label}」${slice.countLabel}")
         }
-        sb.appendLineDirect()
-        sb.appendLineDirect("「资料覆盖」")
+        sb.appendLineEntry()
+        sb.appendLineEntry("「资料覆盖」")
         for (metric in metrics) {
-            sb.appendLineDirect(
+            sb.appendLineEntry(
                 "- ${metric.label}：${metric.countLabel}" +
                 if (metric.isCore) "（核心）" else "",
             )
             if (metric.missingApps.isNotEmptyEntry() && gapLimit > 0) {
                 val names = metric.missingApps
-                    .takeEntry(gapLimit).joinDirect("、") { it.name }
+                    .takeEntry(gapLimit).joinEntry("、") { it.name }
                 val more = metric.missingApps.sizeEntry() - gapLimit
-                sb.appendLineDirect(
+                sb.appendLineEntry(
                     "  缺：$names" +
                     if (more > 0) "，等 $more 个" else "",
                 )
             }
         }
         if (duplicateGroups.isNotEmptyEntry()) {
-            sb.appendLineDirect()
-            sb.appendLineDirect("「重复条目」")
+            sb.appendLineEntry()
+            sb.appendLineEntry("「重复条目」")
             for (group in duplicateGroups) {
-                sb.appendLineDirect(
+                sb.appendLineEntry(
                     "- ${group.label}：" +
-                    group.apps.joinDirect("、") { it.name },
+                    group.apps.joinEntry("、") { it.name },
                 )
             }
         }
@@ -1710,18 +1710,18 @@ data class CatalogCoverageReport(
         fetchedAtLabel: String = "",
     ): String {
         val sb = stringBuilderEntry()
-        sb.appendLineDirect("# TuxunOpen 目录覆盖报告")
-        sb.appendLineDirect()
+        sb.appendLineEntry("# TuxunOpen 目录覆盖报告")
+        sb.appendLineEntry()
         if (storeVersion.isNotBlankEntry()) {
-            sb.appendLineDirect("商店版本 v$storeVersion，目录共 $totalCount 个 App")
-            sb.appendLineDirect()
+            sb.appendLineEntry("商店版本 v$storeVersion，目录共 $totalCount 个 App")
+            sb.appendLineEntry()
         }
         if (generatedAt.isNotBlankEntry()) {
-            sb.appendLineDirect("目录生成于 ${formatDateEntry(generatedAt)}")
-            sb.appendLineDirect()
+            sb.appendLineEntry("目录生成于 ${formatDateEntry(generatedAt)}")
+            sb.appendLineEntry()
         }
         if (sourceLabel.isNotBlankEntry()) {
-            sb.appendLineDirect(
+            sb.appendLineEntry(
                 "目录来源 $sourceLabel" +
                     if (fetchedAtLabel.isNotBlankEntry()) {
                         "，本机拉取于 $fetchedAtLabel"
@@ -1729,46 +1729,46 @@ data class CatalogCoverageReport(
                         ""
                     },
             )
-            sb.appendLineDirect()
+            sb.appendLineEntry()
         }
-        sb.appendLineDirect(summaryLine())
-        sb.appendLineDirect()
-        sb.appendLineDirect("## 规模")
-        sb.appendLineDirect()
-        sb.appendLineDirect(
+        sb.appendLineEntry(summaryLine())
+        sb.appendLineEntry()
+        sb.appendLineEntry("## 规模")
+        sb.appendLineEntry()
+        sb.appendLineEntry(
             "- 共 $totalCount 个 App（精选 $curatedCount / " +
             "自动发现 $autoCount；商店内 $inStoreCount / " +
             "官方外链 $externalCount）",
         )
-        sb.appendLineDirect(
+        sb.appendLineEntry(
             "- $categoryCount 个分类、$authorCount 位作者、" +
             "$licenseCount 种许可证",
         )
-        sb.appendLineDirect(
+        sb.appendLineEntry(
             "- 官方截图 $screenshotTotal 张，" +
             "版本历史 $historyEntryTotal 条",
         )
         if (apkSizedCount > 0) {
-            sb.appendLineDirect(
+            sb.appendLineEntry(
                 "- 安装包总体积 ${formatSizeEntry(apkTotalBytes)}" +
                     "（$apkSizedCount 个有体积数据），" +
                     "中位体积 ${formatSizeEntry(apkMedianBytes)}",
             )
         }
-        sb.appendLineDirect(
+        sb.appendLineEntry(
             "- 更新新鲜度：" + freshness.rows()
-                .joinDirect("，") { "${it.firstDirect()} ${it.secondEntry()} 个" },
+                .joinEntry("，") { "${it.firstDirect()} ${it.secondEntry()} 个" },
         )
         for (slice in distribution.byCategory) {
-            sb.appendLineDirect("- 分类「${slice.label}」${slice.countLabel}")
+            sb.appendLineEntry("- 分类「${slice.label}」${slice.countLabel}")
         }
-        sb.appendLineDirect()
-        sb.appendLineDirect("## 资料覆盖")
-        sb.appendLineDirect()
-        sb.appendLineDirect("| 资料 | 覆盖 | 说明 |")
-        sb.appendLineDirect("| --- | --- | --- |")
+        sb.appendLineEntry()
+        sb.appendLineEntry("## 资料覆盖")
+        sb.appendLineEntry()
+        sb.appendLineEntry("| 资料 | 覆盖 | 说明 |")
+        sb.appendLineEntry("| --- | --- | --- |")
         for (metric in metrics) {
-            sb.appendLineDirect(
+            sb.appendLineEntry(
                 "| ${metric.label} | ${metric.countLabel} | " +
                 "${metric.note} |",
             )
@@ -1782,25 +1782,25 @@ data class CatalogCoverageReport(
             }
         }
         if (gaps.isNotEmptyEntry() && gapLimit > 0) {
-            sb.appendLineDirect()
-            sb.appendLineDirect("## 缺口名单")
+            sb.appendLineEntry()
+            sb.appendLineEntry("## 缺口名单")
             for (metric in gaps) {
                 val names = metric.missingApps
-                    .takeEntry(gapLimit).joinDirect("、") { it.name }
+                    .takeEntry(gapLimit).joinEntry("、") { it.name }
                 val more = metric.missingApps.sizeEntry() - gapLimit
-                sb.appendLineDirect(
+                sb.appendLineEntry(
                     "- ${metric.label}缺：$names" +
                     if (more > 0) "，等 $more 个" else "",
                 )
             }
         }
         if (duplicateGroups.isNotEmptyEntry()) {
-            sb.appendLineDirect()
-            sb.appendLineDirect("## 重复条目")
+            sb.appendLineEntry()
+            sb.appendLineEntry("## 重复条目")
             for (group in duplicateGroups) {
-                sb.appendLineDirect(
+                sb.appendLineEntry(
                     "- ${group.label}：" +
-                    group.apps.joinDirect("、") { it.name },
+                    group.apps.joinEntry("、") { it.name },
                 )
             }
         }
@@ -1809,8 +1809,8 @@ data class CatalogCoverageReport(
 
     /** JSON export: scale counts, metrics with gap ids, duplicates. */
     fun toJson(): JSONObject {
-        val metricsArr = jsonArrayOfDirect(metrics) { metric ->
-            val missingArr = jsonArrayOfDirect(metric.missingApps) { it.id }
+        val metricsArr = jsonArrayOfEntry(metrics) { metric ->
+            val missingArr = jsonArrayOfEntry(metric.missingApps) { it.id }
             jsonObjectEntry()
                     .putEntry("id", metric.id)
                     .putEntry("label", metric.label)
@@ -1828,8 +1828,8 @@ data class CatalogCoverageReport(
                     .putEntry("note", metric.note)
                     .putEntry("missingAppIds", missingArr)
         }
-        val dupArr = jsonArrayOfDirect(duplicateGroups) { group ->
-            val idsArr = jsonArrayOfDirect(group.apps) { it.id }
+        val dupArr = jsonArrayOfEntry(duplicateGroups) { group ->
+            val idsArr = jsonArrayOfEntry(group.apps) { it.id }
             jsonObjectEntry()
                 .putEntry("kind", group.kind)
                 .putEntry("key", group.key)
@@ -1892,7 +1892,7 @@ object CatalogCoverageReports {
         // trim + lowercase. One pass splits both; the
         // source check compares in place. Same lists.
         val inStore = arrayListEntry<CatalogApp>(apps.sizeEntry())
-        val github = arrayListEntry<CatalogApp>(apps.sizeEntry().coerceAtMostDirect(512))
+        val github = arrayListEntry<CatalogApp>(apps.sizeEntry().coerceAtMostEntry(512))
         for (app in apps) {
             if (!app.isExternal) inStore.addEntry(app)
             if (app.sourceType.trimEntry()
@@ -1924,7 +1924,7 @@ object CatalogCoverageReports {
                     )
                 }
             }
-            missingPairs.sortByDirect { it.firstDirect() }
+            missingPairs.sortByEntry { it.firstDirect() }
             // Perf (v6.65.0): map copied the missing
             // apps; collect directly. Same list/order.
             val missing = arrayListEntry<CatalogApp>(
@@ -2051,9 +2051,9 @@ object CatalogCoverageReports {
             // duplicated few. Remember the first app per
             // key; only a second sighting starts a list.
             // Group contents/order and key sort unchanged.
-            val first = hashMapDirect<String, CatalogApp>((apps.sizeEntry() * 2).coerceAtMostDirect(128))
+            val first = hashMapEntry<String, CatalogApp>((apps.sizeEntry() * 2).coerceAtMostEntry(128))
             val dupes =
-                linkedHashMapDirect<String, MutableList<CatalogApp>>((apps.sizeEntry() * 2).coerceAtMostDirect(128))
+                linkedHashMapEntry<String, MutableList<CatalogApp>>((apps.sizeEntry() * 2).coerceAtMostEntry(128))
             for (app in apps) {
                 val key = keyOf(app).trimEntry()
                 if (key.isEmptyEntry()) continue
@@ -2079,7 +2079,7 @@ object CatalogCoverageReports {
                     CatalogDuplicateGroup(kind, key, group),
                 )
             }
-            groups.sortByDirect { it.key }
+            groups.sortByEntry { it.key }
             return groups
         }
         // Score averages + freshness in one pass. Unscored
@@ -2099,9 +2099,9 @@ object CatalogCoverageReports {
         // screenshot/history totals each rescanned the
         // catalog after this pass; they now ride along in
         // it, with the same trimming/casing rules.
-        val categories = hashSetDirect<String>()
-        val authors = hashSetDirect<String>()
-        val licenses = hashSetDirect<String>()
+        val categories = hashSetEntry<String>()
+        val authors = hashSetEntry<String>()
+        val licenses = hashSetEntry<String>()
         var curatedCount = 0
         var autoCount = 0
         var featuredCount = 0
