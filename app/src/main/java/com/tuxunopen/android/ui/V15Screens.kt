@@ -149,16 +149,9 @@ fun BatchManageScreen(
     var showExport by remember { mutableStateOf(false) }
     // Slim (v6.14.0): operation progress rows scanned the
     // whole catalog per id on every progress tick.
-    val appsById = remember(state.apps) {
-        // Perf (v6.65.0): associateBy lambda pass;
-        // fill the id index directly (later duplicate
-        // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>(
-            state.apps.size * 2,
-        )
-        for (app in state.apps) byId[app.id] = app
-        byId
-    }
+    // Perf (v10.10.0): central id index, see
+    // StoreState.appsById; same lookups.
+    val appsById = state.appsById()
 
     // Slim (v5.5.0): filter+sort re-ran over the whole
     // catalog on every recomposition; cache it. The list
@@ -1175,16 +1168,9 @@ fun NotificationCenterScreen(
     val all = state.inbox
     // Slim (v6.14.0): each inbox row scanned the whole
     // catalog by id; one remembered index serves them.
-    val appsById = remember(state.apps) {
-        // Perf (v6.65.0): associateBy lambda pass;
-        // fill the id index directly (later duplicate
-        // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>(
-            state.apps.size * 2,
-        )
-        for (app in state.apps) byId[app.id] = app
-        byId
-    }
+    // Perf (v10.10.0): central id index, see
+    // StoreState.appsById; same lookups.
+    val appsById = state.appsById()
     // Slim (v5.5.0): inbox keeps up to 100 entries and all
     // were listed; default to first 15, mark-all-read and
     // clear still cover everything.
@@ -1573,7 +1559,9 @@ fun PreloadSettingsCard(state: StoreState) {
     val cachedIcons = iconCounts.first
     val totalIcons = iconCounts.second
     val iconCacheBytes = remember(cacheTick, state.apps) {
-        StorageManager.usage(context).iconCacheBytes
+        // Perf (v10.10.0): icons dir only, not the
+        // whole storage usage walk. Same bytes.
+        StorageManager.iconCacheBytes(context)
     }
     Column(
         modifier = Modifier.padding(
@@ -1593,7 +1581,11 @@ fun PreloadSettingsCard(state: StoreState) {
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    IconPreloader.policySummary(context) +
+                    IconPreloader.policySummary(
+                        policy,
+                        settings.imagePreloadCount,
+                        settings.preloadScreenshots,
+                    ) +
                         "提前拉好图标，滑列表时不用等图片" +
                         "一张张出来；关掉最省流量。",
                     style = MaterialTheme.typography.bodyMedium,

@@ -1385,6 +1385,38 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     val apps: List<CatalogApp> get() = catalogState?.catalog?.apps ?: emptyListDirect()
 
+    // Perf (v10.10.0): nine screens each built their
+    // own remembered id index over the whole catalog
+    // (ratings, catalog changes, batch, inbox,
+    // favorites share, traffic/widget, my updates,
+    // download records), so hopping between pages
+    // rebuilt a ~3000-entry map every time. One
+    // central cache keyed by the catalog list's
+    // identity serves them all; a catalog refresh
+    // swaps the list and the index rebuilds once.
+    // Later duplicate ids still win, exactly like
+    // the per-screen builds. UI-thread callers only
+    // (composition), same as the remembers it
+    // replaces.
+    private var appsByIdSource: List<CatalogApp>? = null
+    private var appsByIdCache: Map<String, CatalogApp>? =
+        null
+
+    fun appsById(): Map<String, CatalogApp> {
+        val current = apps
+        val cached = appsByIdCache
+        if (cached != null && appsByIdSource === current) {
+            return cached
+        }
+        val byId = LinkedHashMap<String, CatalogApp>(
+            current.size * 2,
+        )
+        for (app in current) byId[app.id] = app
+        appsByIdSource = current
+        appsByIdCache = byId
+        return byId
+    }
+
     fun start() {
         scope.launch(Dispatchers.IO) {
             // Top-level guard (v2.7.0): a startup IO failure
@@ -1788,6 +1820,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     fun installed(app: CatalogApp): InstalledInfo? {
+        // Perf (v10.10.0): no package name can never
+        // be installed; answer directly instead of a
+        // PackageManager query (and exception) whose
+        // null result then sat in the cache.
+        if (!app.packageName.isNotBlankDirect()) {
+            return null
+        }
         if (installedCacheTick != installedTick) {
             installedCache.clear()
             installedCacheTick = installedTick

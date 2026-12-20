@@ -268,16 +268,9 @@ fun FavoritesShareScreen(
         }
         newItems to otherItems
     }
-    val appById = remember(state.apps) {
-        // Perf (v6.65.0): associateBy lambda pass;
-        // fill the id index directly (later duplicate
-        // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>(
-            state.apps.size * 2,
-        )
-        for (app in state.apps) byId[app.id] = app
-        byId
-    }
+    // Perf (v10.10.0): central id index, see
+    // StoreState.appsById; same lookups.
+    val appById = state.appsById()
     val shownFavApps = if (showAllFavShare) {
         favoriteApps
     } else {

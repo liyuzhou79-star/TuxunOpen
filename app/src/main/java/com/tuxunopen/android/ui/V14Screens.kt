@@ -344,13 +344,9 @@ fun RatingsScreen(
     // extra tables/lists and take(15) copied on every
     // recomposition; build directly, sort a copy in
     // place, cache the shown slice. Same order.
-    val appById = remember(state.apps) {
-        val map = LinkedHashMap<String, CatalogApp>(
-            state.apps.size,
-        )
-        for (app in state.apps) map[app.id] = app
-        map
-    }
+    // Perf (v10.10.0): central id index, see
+    // StoreState.appsById; same lookups.
+    val appById = state.appsById()
     val sorted = remember(state.ratingNotes) {
         val list = ArrayList(state.ratingNotes)
         list.sortWithDirect(
@@ -605,10 +601,12 @@ fun DownloadPlanCard(state: StoreState) {
     val plan = state.downloadPlan
     val context = LocalContext.current
     var networkTick by remember { mutableIntStateOf(0) }
-    @Suppress("UNUSED_EXPRESSION")
-    networkTick
-    val isWifi = NetworkCheck.isWifi(context)
-    val isOnline = NetworkCheck.isOnline(context)
+    // Perf (v10.10.0): one network snapshot,
+    // remembered until 重新检测; before this every
+    // recomposition asked the system twice.
+    val (isOnline, isWifi) = remember(networkTick) {
+        NetworkCheck.snapshot(context)
+    }
     Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -873,16 +871,9 @@ fun CatalogChangesScreen(
     var showAllHistory by rememberSaveable { mutableStateOf(false) }
     // Slim (v6.14.0): every row scanned the whole catalog
     // by id; one remembered index serves them all.
-    val appsById = remember(state.apps) {
-        // Perf (v6.65.0): associateBy lambda pass;
-        // fill the id index directly (later duplicate
-        // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>(
-            state.apps.size * 2,
-        )
-        for (app in state.apps) byId[app.id] = app
-        byId
-    }
+    // Perf (v10.10.0): central id index, see
+    // StoreState.appsById; same lookups.
+    val appsById = state.appsById()
     fun appOf(id: String): CatalogApp? = appsById[id]
 
     Column(modifier = Modifier.fillMaxSize()) {

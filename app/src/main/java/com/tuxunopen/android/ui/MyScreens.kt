@@ -1298,16 +1298,9 @@ private fun NewlyScreen(
     // finds new apps; default to the newest fifteen with
     // an expand toggle, app lookup via an id index.
     var newlyExpanded by rememberSaveable { mutableStateOf(false) }
-    val appById = remember(state.apps) {
-        // Perf (v6.65.0): associateBy lambda pass;
-        // fill the id index directly (later duplicate
-        // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>(
-            state.apps.size * 2,
-        )
-        for (app in state.apps) byId[app.id] = app
-        byId
-    }
+    // Perf (v10.10.0): central id index, see
+    // StoreState.appsById; same lookups.
+    val appById = state.appsById()
     val shownNewly = if (newlyExpanded) {
         state.newlyAddedLog
     } else {
@@ -1933,16 +1926,9 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     }
     // Slim (v6.13.0): id index remembered; each record row
     // used to scan the whole catalog to find its app.
-    val appById = remember(state.apps) {
-        // Perf (v6.65.0): associateBy lambda pass;
-        // fill the id index directly (later duplicate
-        // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>(
-            state.apps.size * 2,
-        )
-        for (app in state.apps) byId[app.id] = app
-        byId
-    }
+    // Perf (v10.10.0): central id index, see
+    // StoreState.appsById; same lookups.
+    val appById = state.appsById()
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("下载记录", onBack)
         val recordsContext = LocalContext.current
@@ -3097,7 +3083,9 @@ private fun DataManagementCard(state: StoreState) {
         com.tuxunopen.android.data.StorageCleaner.cacheBytes(context)
     }
     val recordCount = remember(tick) {
-        DownloadRecords.list(context).size
+        // Perf (v10.10.0): count() answers without
+        // building every record; same number.
+        DownloadRecords.count(context)
     }
     val searchCount = remember(tick) {
         com.tuxunopen.android.data.SearchHistoryStore.load(context).size
@@ -3490,6 +3478,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.10.0 · 3001" to "目录索引中央缓存、离线包与图标计数直读、网络状态一趟快照。",
                         "v10.9.0 · 2927" to "令牌不跟重定向、下载通知不串号、文件分享收窄、备份排除登录态、超长分享说人话。",
                         "v10.8.0 · 2927" to "帮助搜索预计算、功能清单查询只备一次、对比候选封顶收集、顶栏滚动免装箱。",
                         "v10.7.0 · 2927" to "图片失败负缓存、同图并发合并、图标计数一趟列目录、分享卡并行加载。",

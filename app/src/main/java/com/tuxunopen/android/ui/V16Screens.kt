@@ -837,7 +837,11 @@ fun TrafficStatsScreen(
     val currentKind = remember(tick) {
         DownloadTrafficStore.currentNetworkKind(context)
     }
-    val online = NetworkCheck.isOnline(context)
+    // Perf (v10.10.0): remembered until the page
+    // refreshes (tick), not re-asked per recomposition.
+    val online = remember(tick) {
+        NetworkCheck.isOnline(context)
+    }
 
     if (confirmClear) {
         AlertDialog(

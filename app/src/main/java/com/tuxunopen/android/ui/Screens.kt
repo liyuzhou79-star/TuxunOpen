@@ -1369,8 +1369,12 @@ fun HomeScreen(
                             count
                         }
                         val offlineCount = remember(apps) {
-                            OfflinePackages
-                                .list(quickContext, apps).size
+                            // Perf (v10.10.0): count the
+                            // files directly; list() built
+                            // a catalog id set, parsed
+                            // names and sorted for this
+                            // one number. Same count.
+                            OfflinePackages.count(quickContext)
                         }
                         val entries = listOfDirect(
                             Triple(

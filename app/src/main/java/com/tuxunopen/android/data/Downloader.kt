@@ -194,21 +194,45 @@ object DownloadRecords {
 
 object NetworkCheck {
 
-    fun isOnline(context: Context): Boolean {
+    private fun capabilities(
+        context: Context,
+    ): NetworkCapabilities? {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE)
             as ConnectivityManager
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        val network = cm.activeNetwork ?: return null
+        return cm.getNetworkCapabilities(network)
     }
 
+    fun isOnline(context: Context): Boolean =
+        capabilities(context)?.hasCapability(
+            NetworkCapabilities.NET_CAPABILITY_INTERNET,
+        ) == true
+
     fun isWifi(context: Context): Boolean {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE)
-            as ConnectivityManager
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
+        val caps = capabilities(context) ?: return false
         return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
             caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+    }
+
+    /**
+     * (online, wifi) from one system query
+     * (v10.10.0). Callers that need both used to ask
+     * twice (two service lookups, two capability
+     * reads, and the network could even flip between
+     * the answers); one snapshot is cheaper and
+     * self-consistent. Same verdicts as [isOnline]
+     * and [isWifi].
+     */
+    fun snapshot(context: Context): Pair<Boolean, Boolean> {
+        val caps = capabilities(context)
+            ?: return false to false
+        return caps.hasCapability(
+            NetworkCapabilities.NET_CAPABILITY_INTERNET,
+        ) to (caps.hasTransport(
+            NetworkCapabilities.TRANSPORT_WIFI,
+        ) || caps.hasTransport(
+            NetworkCapabilities.TRANSPORT_ETHERNET,
+        ))
     }
 }
 
@@ -339,6 +363,22 @@ object StorageManager {
         return total
     }
 
+    /**
+     * Icon-cache bytes only (v10.10.0): the preload
+     * settings card shows just this number, but
+     * usage() walks the whole cache, the offline
+     * packages and the records to produce it. Walk
+     * the icons dir alone; same bytes usage()
+     * reports for the same moment.
+     */
+    fun iconCacheBytes(context: Context): Long {
+        var total = 0L
+        walkFilesDirect(File(context.cacheDir, "icons")) {
+            file -> total += file.length()
+        }
+        return total
+    }
+
     /** Itemized usage right now; see [StorageUsage]. */
     fun usage(context: Context): StorageUsage {
         val iconsDir = File(context.cacheDir, "icons")
@@ -352,21 +392,17 @@ object StorageManager {
         // Anything in the download dir that is not a known
         // package file still counts, under other cache,
         // never twice; every number is unchanged.
-        var packageBytes = 0L
-        var completeBytes = 0L
-        var completeCount = 0
-        var partialBytes = 0L
-        var partialCount = 0
-        for (pkg in OfflinePackages.list(context)) {
-            packageBytes += pkg.sizeBytes
-            if (pkg.isPartial) {
-                partialBytes += pkg.sizeBytes
-                partialCount++
-            } else {
-                completeBytes += pkg.sizeBytes
-                completeCount++
-            }
-        }
+        // Perf (v10.10.0): totals straight from one
+        // directory pass; list() also parsed names
+        // and sorted, which usage never needed.
+        // Numbers unchanged.
+        val pkgTotals =
+            OfflinePackages.packageTotals(context)
+        val packageBytes = pkgTotals[0]
+        val completeBytes = pkgTotals[1]
+        val completeCount = pkgTotals[2].toInt()
+        val partialBytes = pkgTotals[3]
+        val partialCount = pkgTotals[4].toInt()
         val iconsPrefix = iconsDir.path + File.separator
         val downloadsPrefix =
             downloadsDir.path + File.separator
@@ -1136,10 +1172,14 @@ object Downloader {
                 onState,
             )
         }
-        if (!NetworkCheck.isOnline(context)) {
+        // Perf (v10.10.0): one network snapshot for
+        // both gates; same failures, same order.
+        val (onlineNow, wifiNow) =
+            NetworkCheck.snapshot(context)
+        if (!onlineNow) {
             return fail(context, app, "现在没网，连上网再下载。", onState)
         }
-        if (settings.wifiOnly && !NetworkCheck.isWifi(context)) {
+        if (settings.wifiOnly && !wifiNow) {
             return fail(
                 context, app,
                 "你开了「仅 Wi-Fi 下载」，现在不是 Wi-Fi。连上 Wi-Fi，或去设置里关掉这个开关。",
@@ -2025,6 +2065,64 @@ object OfflinePackages {
     }
 
     /**
+     * How many cached packages (complete + partial)
+     * sit in the download dir (v10.10.0). The home
+     * quick entry only shows the count, but list()
+     * built a whole-catalog id set, parsed every
+     * file name and sorted just to answer it. Same
+     * file rule as list(): regular files ending in
+     * .apk or .apk.part.
+     */
+    fun count(context: Context): Int {
+        val files = downloadDir(context).listFiles()
+            ?: return 0
+        var total = 0
+        for (file in files) {
+            if (!file.isFile) continue
+            val name = file.name
+            if (name.endsWithDirect(".apk") ||
+                name.endsWithDirect(".apk.part")
+            ) {
+                total++
+            }
+        }
+        return total
+    }
+
+    /**
+     * [packageBytes, completeBytes, completeCount,
+     * partialBytes, partialCount] in one directory
+     * pass (v10.10.0). Storage usage only needs
+     * these totals, but list() parsed names and
+     * sorted every package to produce them. Same
+     * file/partial rule as list(), same numbers.
+     */
+    fun packageTotals(context: Context): LongArray {
+        val totals = LongArray(5)
+        val files = downloadDir(context).listFiles()
+            ?: return totals
+        for (file in files) {
+            if (!file.isFile) continue
+            val name = file.name
+            if (!name.endsWithDirect(".apk") &&
+                !name.endsWithDirect(".apk.part")
+            ) {
+                continue
+            }
+            val size = file.length()
+            totals[0] += size
+            if (name.endsWithDirect(".part")) {
+                totals[3] += size
+                totals[4]++
+            } else {
+                totals[1] += size
+                totals[2]++
+            }
+        }
+        return totals
+    }
+
+    /**
      * Delete one cached package. Refuses anything outside the download
      * cache directory, so a stray path can never delete other files.
      */
@@ -2165,10 +2263,24 @@ object IconPreloader {
     }
 
     /** One plain-language line for the settings page. */
-    fun policySummary(context: Context): String {
-        val policy = SettingsStore.imagePreloadPolicy(context)
-        val count = SettingsStore.imagePreloadCount(context)
-        val shots = SettingsStore.preloadScreenshots(context)
+    fun policySummary(context: Context): String =
+        policySummary(
+            SettingsStore.imagePreloadPolicy(context),
+            SettingsStore.imagePreloadCount(context),
+            SettingsStore.preloadScreenshots(context),
+        )
+
+    /**
+     * Same summary from values the caller already
+     * holds (v10.10.0): the settings card re-read
+     * three prefs on every recomposition to rebuild
+     * this one line. Wording unchanged.
+     */
+    fun policySummary(
+        policy: ImagePreloadPolicy,
+        count: Int,
+        shots: Boolean,
+    ): String {
         if (policy == ImagePreloadPolicy.OFF || count <= 0) {
             return "不预加载图片，滑到哪加载到哪。"
         }

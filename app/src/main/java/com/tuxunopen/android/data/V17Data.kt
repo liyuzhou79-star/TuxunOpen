@@ -388,6 +388,10 @@ object AutoUpdatePolicy {
             BatteryManager.BATTERY_PLUGGED_WIRELESS -> "无线充电"
             else -> ""
         }
+        // Perf (v10.10.0): one network snapshot for
+        // both conditions; same verdicts.
+        val (onlineNow, wifiNow) =
+            NetworkCheck.snapshot(context)
         return AutoUpdateConditions(
             minuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 +
                 cal.get(Calendar.MINUTE),
@@ -396,8 +400,8 @@ object AutoUpdatePolicy {
                 status == BatteryManager.BATTERY_STATUS_FULL,
             batteryPercent = percent,
             pluggedLabel = pluggedLabel,
-            isWifi = NetworkCheck.isWifi(context),
-            isOnline = NetworkCheck.isOnline(context),
+            isWifi = wifiNow,
+            isOnline = onlineNow,
             offlineMode = SettingsStore.offlineModeEnabled(context),
         )
     }

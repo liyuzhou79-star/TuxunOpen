@@ -222,16 +222,9 @@ fun MonthlyReportScreen(
     }
     // Slim (v6.13.0): id index remembered; each list row
     // used to scan the whole catalog to find its app.
-    val appById = remember(state.apps) {
-        // Perf (v6.65.0): associateBy lambda pass;
-        // fill the id index directly (later duplicate
-        // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>(
-            state.apps.size * 2,
-        )
-        for (app in state.apps) byId[app.id] = app
-        byId
-    }
+    // Perf (v10.10.0): central id index, see
+    // StoreState.appsById; same lookups.
+    val appById = state.appsById()
     // Slim (v6.8.0): the export text was rebuilt whole
     // on every recomposition, and the busiest-days
     // filter+sort plus its max re-ran inside the list
@@ -981,16 +974,9 @@ fun WidgetScreen(
     }
     // Slim (v6.13.0): id index remembered; each list row
     // used to scan the whole catalog to find its app.
-    val appById = remember(state.apps) {
-        // Perf (v6.65.0): associateBy lambda pass;
-        // fill the id index directly (later duplicate
-        // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>(
-            state.apps.size * 2,
-        )
-        for (app in state.apps) byId[app.id] = app
-        byId
-    }
+    // Perf (v10.10.0): central id index, see
+    // StoreState.appsById; same lookups.
+    val appById = state.appsById()
     val placedCount = remember(tick) {
         try {
             android.appwidget.AppWidgetManager
