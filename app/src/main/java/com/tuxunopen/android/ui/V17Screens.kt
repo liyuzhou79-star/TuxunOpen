@@ -378,6 +378,7 @@ fun FavoritesShareScreen(
                     )
                     Spacer(SharedHeight12)
                     OutlinedTextField(
+                        colors = appOutlinedTextFieldColors(),
                         value = shareTitle,
                         // Cap (v10.6.0): rememberSaveable
                         // field; same ceiling as the
@@ -391,6 +392,7 @@ fun FavoritesShareScreen(
                     )
                     Spacer(SharedHeight10)
                     OutlinedTextField(
+                        colors = appOutlinedTextFieldColors(),
                         value = shareNote,
                         onValueChange = {
                             shareNote = it.takeDirect(500)
@@ -401,6 +403,7 @@ fun FavoritesShareScreen(
                     Spacer(SharedHeight12)
                     Row(horizontalArrangement = PageSpacedBy10) {
                         Button(
+                            colors = appButtonColors(),
                             onClick = {
                                 sharePlainText(
                                     context,
@@ -423,6 +426,7 @@ fun FavoritesShareScreen(
                             Text("分享收藏夹")
                         }
                         OutlinedButton(
+                            colors = appOutlinedButtonColors(),
                             onClick = {
                                 note = if (tryCopyText(
                                         clipboard,
@@ -454,6 +458,7 @@ fun FavoritesShareScreen(
                     }
                     Spacer(SharedHeight10)
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             val copiedCode = tryCopyText(
                                 clipboard,
@@ -525,6 +530,7 @@ fun FavoritesShareScreen(
                                     modifier = Modifier.weight(1f),
                                 )
                                 TextButton(
+                                    colors = appTextButtonColors(),
                                     onClick = {
                                         try {
                                             sharePlainText(
@@ -587,6 +593,7 @@ fun FavoritesShareScreen(
             if (favoriteApps.size > 20) {
                 item(key = "fav-share-expand") {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = {
                             showAllFavShare = !showAllFavShare
                             Haptics.tick()
@@ -616,6 +623,7 @@ fun FavoritesShareScreen(
                     )
                     Spacer(SharedHeight12)
                     OutlinedTextField(
+                        colors = appOutlinedTextFieldColors(),
                         value = importText,
                         onValueChange = {
                             // Paste cap (v9.8.0): same
@@ -631,6 +639,7 @@ fun FavoritesShareScreen(
                     Spacer(SharedHeight10)
                     Row(horizontalArrangement = PageSpacedBy10) {
                         OutlinedButton(
+                            colors = appOutlinedButtonColors(),
                             onClick = {
                                 val pasted = clipboard.getText()?.text
                                 if (pasted.isNullOrBlankDirect()) {
@@ -656,6 +665,7 @@ fun FavoritesShareScreen(
                             Text("从剪贴板粘贴")
                         }
                         Button(
+                            colors = appButtonColors(),
                             onClick = { buildPreview() },
                             enabled = importText.isNotBlankDirect(),
                             shapes = appButtonShapes(),
@@ -750,6 +760,7 @@ fun FavoritesShareScreen(
                                 modifier = Modifier.weight(1f),
                             )
                             TextButton(
+                                colors = appTextButtonColors(),
                                 onClick = {
                                     selectedIds = if (
                                         selectedIds.size == newItems.size
@@ -795,6 +806,7 @@ fun FavoritesShareScreen(
                         V17Card {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(
+                                    colors = appCheckboxColors(),
                                     checked = item.appId in selectedIds,
                                     onCheckedChange = { checked ->
                                         selectedIds = if (checked) {
@@ -842,6 +854,7 @@ fun FavoritesShareScreen(
                 if (newItems.size > 15) {
                     item(key = "fav-import-new-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllImportNew = !showAllImportNew
                                 Haptics.tick()
@@ -917,6 +930,7 @@ fun FavoritesShareScreen(
                             }
                             if (otherItems.size > 10) {
                                 TextButton(
+                                    colors = appTextButtonColors(),
                                     onClick = {
                                         showAllImportOther =
                                             !showAllImportOther
@@ -951,6 +965,7 @@ fun FavoritesShareScreen(
                         Spacer(SharedHeight12)
                         Row(horizontalArrangement = PageSpacedBy10) {
                             Button(
+                                colors = appButtonColors(),
                                 onClick = { applyImport(replace = false) },
                                 enabled = selectedIds.isNotEmptyDirect(),
                                 shapes = appButtonShapes(),
@@ -958,6 +973,7 @@ fun FavoritesShareScreen(
                                 Text("合并导入勾选的")
                             }
                             OutlinedButton(
+                                colors = appOutlinedButtonColors(),
                                 onClick = { confirmReplace = true },
                                 shapes = appButtonShapes(),
                             ) {
@@ -986,6 +1002,7 @@ fun FavoritesShareScreen(
             },
             confirmButton = {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = {
                         confirmReplace = false
                         applyImport(replace = true)
@@ -994,7 +1011,7 @@ fun FavoritesShareScreen(
                 ) { Text("确认替换") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmReplace = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirmReplace = false }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -1089,6 +1106,7 @@ fun UpdatePolicyScreen(
                     Spacer(SharedHeight10)
                     Row(horizontalArrangement = PageSpacedBy10) {
                         Button(
+                            colors = appButtonColors(),
                             onClick = {
                                 state.queuePendingUpdates()
                                 checkTick++
@@ -1104,6 +1122,7 @@ fun UpdatePolicyScreen(
                             Text("手动更新全部")
                         }
                         OutlinedButton(
+                            colors = appOutlinedButtonColors(),
                             onClick = {
                                 checkTick++
                                 Haptics.tick()
@@ -1258,6 +1277,7 @@ fun UpdatePolicyScreen(
                     ) {
                         autoUpdateWindowPresets.forEachDirect { preset ->
                             FilterChip(
+                                colors = appFilterChipColors(),
                                 selected = matchingPreset?.id == preset.id,
                                 onClick = {
                                     state.setAutoUpdateWindow(
@@ -1290,6 +1310,7 @@ fun UpdatePolicyScreen(
                     ) {
                         for (hour in 0..23) {
                             FilterChip(
+                                colors = appFilterChipColors(),
                                 selected =
                                     settings.autoUpdateWindowStart == hour,
                                 onClick = {
@@ -1315,6 +1336,7 @@ fun UpdatePolicyScreen(
                     ) {
                         for (hour in 0..23) {
                             FilterChip(
+                                colors = appFilterChipColors(),
                                 selected =
                                     settings.autoUpdateWindowEnd == hour,
                                 onClick = {
@@ -1365,6 +1387,7 @@ fun UpdatePolicyScreen(
                 if (pending.size > 15) {
                     item(key = "pending-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllPending = !showAllPending
                                 Haptics.tick()
@@ -1657,6 +1680,7 @@ private fun VizSliceCard(
                 }
                 if (apps.size > 12) {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = { showAllApps = !showAllApps },
                         shapes = appButtonShapes(),
                     ) {
@@ -1879,6 +1903,7 @@ fun CatalogVizScreen(
                     )
                     Spacer(SharedHeight12)
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             val text = buildStringDirect {
                                 appendLine(
@@ -1918,6 +1943,7 @@ fun CatalogVizScreen(
                 ) {
                     dimensions.forEachIndexedDirect { index, label ->
                         FilterChip(
+                            colors = appFilterChipColors(),
                             selected = dimension == index,
                             onClick = {
                                 dimension = index

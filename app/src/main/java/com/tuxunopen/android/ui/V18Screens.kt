@@ -292,6 +292,7 @@ fun MonthlyReportScreen(
                     ) {
                         for (item in reports) {
                             FilterChip(
+                                colors = appFilterChipColors(),
                                 selected =
                                     item.monthKey == report.monthKey,
                                 onClick = {
@@ -787,6 +788,7 @@ fun MonthlyReportScreen(
             if (entries.size > 15) {
                 item(key = "month-detail-expand") {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = {
                             showAllEntries = !showAllEntries
                             Haptics.tick()
@@ -826,6 +828,7 @@ fun MonthlyReportScreen(
                             PageSpacedBy10,
                     ) {
                         Button(
+                            colors = appButtonColors(),
                             onClick = {
                                 context.safeStartActivity(
                                     Intent.createChooser(
@@ -858,6 +861,7 @@ fun MonthlyReportScreen(
                             Text("分享")
                         }
                         OutlinedButton(
+                            colors = appOutlinedButtonColors(),
                             onClick = {
                                 note = if (tryCopyText(
                                         clipboard, exportText,
@@ -888,6 +892,7 @@ fun MonthlyReportScreen(
                             PageSpacedBy10,
                     ) {
                         OutlinedButton(
+                            colors = appOutlinedButtonColors(),
                             onClick = {
                                 pendingSave = exportText
                                 saveLauncher.launch(
@@ -906,6 +911,7 @@ fun MonthlyReportScreen(
                             Text("存文本")
                         }
                         OutlinedButton(
+                            colors = appOutlinedButtonColors(),
                             onClick = {
                                 pendingSave =
                                     MonthlyUsageReports
@@ -1142,6 +1148,7 @@ fun WidgetScreen(
                         PageSpacedBy10,
                 ) {
                     Button(
+                        colors = appButtonColors(),
                         onClick = {
                             if (refreshing) {
                                 return@Button
@@ -1188,6 +1195,7 @@ fun WidgetScreen(
                         )
                     }
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             val ok = try {
                                 android.appwidget

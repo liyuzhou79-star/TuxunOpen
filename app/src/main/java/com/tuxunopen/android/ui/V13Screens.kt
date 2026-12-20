@@ -148,6 +148,7 @@ fun CatalogSourceCard(state: StoreState) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(
+                    colors = appRadioButtonColors(),
                     selected = source == selected,
                     onClick = { state.updateCatalogSource(source) },
                 )
@@ -234,6 +235,7 @@ fun StoragePolicyRows(state: StoreState) {
         ) {
             for (days in offlineRetentionDayPresets) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = state.settings.offlineRetentionDays == days,
                     onClick = { state.updateOfflineRetentionDays(days) },
                     label = { Text(formatRetentionDays(days)) },
@@ -395,6 +397,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     )
                     Spacer(SharedHeight12)
                     Button(
+                        colors = appButtonColors(),
                         onClick = { confirm = "all" },
                         enabled = usage.cleanableBytes > 0,
                         shapes = appButtonShapes(),
@@ -477,6 +480,7 @@ exit = SharedFadeExit,
                                     Arrangement.End,
                             ) {
                                 TextButton(
+                                    colors = appTextButtonColors(),
                                     onClick = {
                                         when (row.key) {
                                             "icons" -> report(
@@ -604,6 +608,7 @@ exit = SharedFadeExit,
             },
             confirmButton = {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         when (confirmKind) {
                             "all" -> report(
@@ -642,7 +647,7 @@ exit = SharedFadeExit,
                 ) { Text(action) }
             },
             dismissButton = {
-                TextButton(onClick = { confirm = null }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirm = null }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -735,6 +740,7 @@ fun ChangelogScreen(
                             )
                             if (active.isNotEmptyDirect()) {
                                 Button(
+                                    colors = appButtonColors(),
                                     onClick = {
                                         active.forEachDirect {
                                             state.download(it)
@@ -748,7 +754,7 @@ fun ChangelogScreen(
                             horizontalArrangement =
                                 SpacedBy8,
                         ) {
-                            TextButton(onClick = {
+                            TextButton(colors = appTextButtonColors(), onClick = {
                                 // Perf (v6.66.0): map +
                                 // toSet copied twice;
                                 // fill the set directly.
@@ -762,7 +768,7 @@ fun ChangelogScreen(
                                 }
                                 Haptics.tick()
                             }, shapes = appButtonShapes()) { Text("全部展开") }
-                            TextButton(onClick = {
+                            TextButton(colors = appTextButtonColors(), onClick = {
                                 expanded = emptySetDirect()
                                 Haptics.tick()
                             }, shapes = appButtonShapes()) { Text("全部收起") }
@@ -811,7 +817,7 @@ fun ChangelogScreen(
                                     .onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
                             )
-                            TextButton(onClick = {
+                            TextButton(colors = appTextButtonColors(), onClick = {
                                 expanded = if (isExpanded) {
                                     expanded - app.id
                                 } else {
@@ -870,11 +876,12 @@ exit = SharedFadeExit,
                                             SpacedBy8,
                                     ) {
                                         OutlinedButton(
+                                            colors = appOutlinedButtonColors(),
                                             onClick = { onApp(app) },
                                             shapes = ButtonDefaults
                                                 .shapes(),
                                         ) { Text("看详情") }
-                                        TextButton(onClick = {
+                                        TextButton(colors = appTextButtonColors(), onClick = {
                                             state.toggleIgnored(app)
                                         }, shapes = appButtonShapes()) {
                                             Text(
@@ -894,6 +901,7 @@ exit = SharedFadeExit,
                 if (updates.size > 15) {
                     item(key = "changelog-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllChangelog = !showAllChangelog
                                 Haptics.tick()

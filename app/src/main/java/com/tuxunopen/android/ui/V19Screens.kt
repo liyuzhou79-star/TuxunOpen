@@ -563,6 +563,7 @@ fun SubscriptionManageScreen(
                 if (subs.size > 15) {
                     item(key = "subs-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllSubs = !showAllSubs
                                 Haptics.tick()
@@ -582,6 +583,7 @@ fun SubscriptionManageScreen(
                 }
                 item(key = "sub-clear") {
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = { confirmClear = true },
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth,
@@ -658,6 +660,7 @@ fun SubscriptionManageScreen(
                 if (recentHits.size > 10) {
                     item(key = "hits-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllHits = !showAllHits
                                 Haptics.tick()
@@ -731,6 +734,7 @@ fun SubscriptionManageScreen(
             item(key = "sub-author-search") {
                 Column {
                     OutlinedTextField(
+                        colors = appOutlinedTextFieldColors(),
                         value = authorQuery,
                         // Query cap (v9.8.0): 100 chars,
                         // same as the main search field.
@@ -832,6 +836,7 @@ fun SubscriptionManageScreen(
             if (authorQuery.isBlankDirect() && authors.size > 12) {
                 item(key = "sub-authors-toggle") {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = {
                             authorsExpanded = !authorsExpanded
                             Haptics.tick()
@@ -906,6 +911,7 @@ fun SubscriptionManageScreen(
                                 )
                             }
                             Switch(
+                                colors = appSwitchColors(),
                                 checked = true,
                                 onCheckedChange = {
                                     state.toggleSubscription(app)
@@ -961,6 +967,7 @@ fun SubscriptionManageScreen(
             },
             confirmButton = {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         state.clearCatalogSubscriptions()
                         expandedKey = null
@@ -971,7 +978,7 @@ fun SubscriptionManageScreen(
                 ) { Text("清空") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirmClear = false }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -1083,6 +1090,7 @@ exit = SharedFadeExit,
                         }
                         Spacer(SharedWidth12)
                         Switch(
+                            colors = appSwitchColors(),
                             checked = sub.notifyUpdates,
                             onCheckedChange = { value ->
                                 state.setCatalogSubscriptionNotifyUpdates(
@@ -1157,6 +1165,7 @@ exit = SharedFadeExit,
                     }
                     if (matching.size > 12) {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllMatching = !showAllMatching
                                 Haptics.tick()
@@ -1181,6 +1190,7 @@ exit = SharedFadeExit,
                         }
                     }
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             state.toggleCatalogSubscription(
                                 sub.kind, sub.value,
@@ -1440,7 +1450,7 @@ fun PerformanceScreen(
                                 .onPrimaryContainer,
                             modifier = Modifier.weight(1f),
                         )
-                        IconButton(onClick = {
+                        IconButton(colors = appIconButtonColors(), onClick = {
                             tick++
                             note = "已重新读取内存、缓存和耗时记录。"
                             Haptics.tick()
@@ -1519,6 +1529,7 @@ fun PerformanceScreen(
                     verticalArrangement = SpacedBy8,
                 ) {
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             note = if (tryCopyText(
                                     clipboard,
@@ -1542,6 +1553,7 @@ fun PerformanceScreen(
                         Text("复制审计报告")
                     }
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             try {
                                 context.safeStartActivity(
@@ -1572,6 +1584,7 @@ fun PerformanceScreen(
                     }
                     if (!report.isEmpty) {
                         OutlinedButton(
+                            colors = appOutlinedButtonColors(),
                             onClick = { confirmClearPerf = true },
                             shapes = appButtonShapes(),
                         ) {
@@ -1660,6 +1673,7 @@ fun PerformanceScreen(
                     }
                     Spacer(SharedHeight12)
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = { confirmCleanIcons = true },
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth,
@@ -1703,6 +1717,7 @@ fun PerformanceScreen(
                         verticalArrangement = SpacedBy8,
                     ) {
                         Button(
+                            colors = appButtonColors(),
                             onClick = {
                                 state.updateImagePreloadPolicy(
                                     ImagePreloadPolicy.ALWAYS,
@@ -1722,6 +1737,7 @@ fun PerformanceScreen(
                             Text("流畅优先")
                         }
                         OutlinedButton(
+                            colors = appOutlinedButtonColors(),
                             onClick = {
                                 state.updateImagePreloadPolicy(
                                     ImagePreloadPolicy.OFF,
@@ -1779,6 +1795,7 @@ fun PerformanceScreen(
                         ) {
                             for (policy in ImagePreloadPolicy.entries) {
                                 FilterChip(
+                                    colors = appFilterChipColors(),
                                     selected =
                                         settings.imagePreloadPolicyOption ==
                                         policy,
@@ -1807,6 +1824,7 @@ fun PerformanceScreen(
                         ) {
                             for (count in imagePreloadCountPresets) {
                                 FilterChip(
+                                    colors = appFilterChipColors(),
                                     selected =
                                         settings.imagePreloadCount ==
                                         count,
@@ -1851,6 +1869,7 @@ fun PerformanceScreen(
                         modifier = SharedPaddingH18V12,
                     ) {
                         Button(
+                            colors = appButtonColors(),
                             onClick = { state.runPreloadNow() },
                             enabled = !state.preloadRunning,
                             shapes = appButtonShapes(),
@@ -1913,6 +1932,7 @@ fun PerformanceScreen(
                         ) {
                             for (count in 1..3) {
                                 FilterChip(
+                                    colors = appFilterChipColors(),
                                     selected =
                                         settings.downloadConcurrency ==
                                         count,
@@ -1992,6 +2012,7 @@ fun PerformanceScreen(
             },
             confirmButton = {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         PerfAuditStore.clear(context)
                         confirmClearPerf = false
@@ -2003,7 +2024,7 @@ fun PerformanceScreen(
                 ) { Text("清空") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClearPerf = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirmClearPerf = false }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -2022,6 +2043,7 @@ fun PerformanceScreen(
             },
             confirmButton = {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         val freed = StorageCleaner.cleanIcons(context)
                         confirmCleanIcons = false
@@ -2034,7 +2056,7 @@ fun PerformanceScreen(
                 ) { Text("清理") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmCleanIcons = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirmCleanIcons = false }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -2594,6 +2616,7 @@ fun ShareCardDialog(
                         }
                         Spacer(SharedWidth12)
                         Switch(
+                            colors = appSwitchColors(),
                             checked = includePersonal,
                             onCheckedChange = {
                                 includePersonal = it
@@ -2618,6 +2641,7 @@ fun ShareCardDialog(
                     )
                 }
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         val ready = bitmap ?: return@Button
                         scope.launch {
@@ -2688,6 +2712,7 @@ fun ShareCardDialog(
                     verticalArrangement = SpacedBy8,
                 ) {
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             val ready = bitmap
                                 ?: return@OutlinedButton
@@ -2716,6 +2741,7 @@ fun ShareCardDialog(
                         Text("保存到相册")
                     }
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             note = if (tryCopyText(
                                     clipboard,
@@ -2738,6 +2764,7 @@ fun ShareCardDialog(
                         Text("复制文字")
                     }
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             try {
                                 context.safeStartActivity(
@@ -2774,6 +2801,7 @@ fun ShareCardDialog(
                     }
                 }
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = onDismiss,
                     modifier = SharedFillMaxWidth,
                     shapes = appButtonShapes(),

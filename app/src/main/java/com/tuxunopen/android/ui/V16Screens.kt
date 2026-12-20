@@ -306,6 +306,7 @@ fun AppHealthScreen(
                         Spacer(SharedHeight12)
                         Row(horizontalArrangement = PageSpacedBy10) {
                             Button(
+                                colors = appButtonColors(),
                                 onClick = {
                                     state.refreshInstalled()
                                     recheckTick++
@@ -321,6 +322,7 @@ fun AppHealthScreen(
                                 Text("重新检查")
                             }
                             OutlinedButton(
+                                colors = appOutlinedButtonColors(),
                                 onClick = {
                                     shareText(
                                         context,
@@ -355,6 +357,7 @@ fun AppHealthScreen(
                     )
                     labels.forEachIndexedDirect { index, label ->
                         FilterChip(
+                            colors = appFilterChipColors(),
                             selected = filter == index,
                             onClick = {
                                 filter = index
@@ -394,6 +397,7 @@ fun AppHealthScreen(
             if (shown.size > 15) {
                 item(key = "health-expand") {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = {
                             showAllHealth = !showAllHealth
                             Haptics.tick()
@@ -527,6 +531,7 @@ private fun HealthEntryCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedButton(
+                    colors = appOutlinedButtonColors(),
                     onClick = { onApp(entry.app) },
                     shapes = appButtonShapes(),
                 ) { Text("看详情") }
@@ -747,6 +752,7 @@ fun SmartRecommendSection(
                 SectionTitle("为你推荐")
             }
             TextButton(
+                colors = appTextButtonColors(),
                 onClick = {
                     Haptics.tick()
                     onOpenAll()
@@ -827,6 +833,7 @@ fun SmartRecommendScreen(
             if (shown.size > 15) {
                 item(key = "rec-expand") {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = {
                             showAllRec = !showAllRec
                             Haptics.tick()
@@ -900,6 +907,7 @@ fun TrafficStatsScreen(
             },
             confirmButton = {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         DownloadTrafficStore.clear(context)
                         confirmClear = false
@@ -912,6 +920,7 @@ fun TrafficStatsScreen(
             },
             dismissButton = {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = { confirmClear = false },
                     shapes = appButtonShapes(),
                 ) { Text("取消") }
@@ -1048,6 +1057,7 @@ fun TrafficStatsScreen(
                                     .onSurfaceVariant,
                             )
                             OutlinedButton(
+                                colors = appOutlinedButtonColors(),
                                 onClick = { confirmClear = true },
                                 shapes = appButtonShapes(),
                             ) {
@@ -1157,6 +1167,7 @@ fun TrafficStatsScreen(
             if (stats.byApp.size > 15) {
                 item(key = "traffic-expand") {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = {
                             showAllTraffic = !showAllTraffic
                             Haptics.tick()
@@ -1203,6 +1214,7 @@ fun TrafficStatsScreen(
                             verticalArrangement = SpacedBy8,
                         ) {
                             Button(
+                                colors = appButtonColors(),
                                 onClick = {
                                     shareText(
                                         context,
@@ -1222,6 +1234,7 @@ fun TrafficStatsScreen(
                                 Text("分享文本")
                             }
                             OutlinedButton(
+                                colors = appOutlinedButtonColors(),
                                 onClick = {
                                     note = if (tryCopyText(
                                             clipboard,
@@ -1246,6 +1259,7 @@ fun TrafficStatsScreen(
                                 Text("复制 JSON")
                             }
                             OutlinedButton(
+                                colors = appOutlinedButtonColors(),
                                 onClick = {
                                     note = if (tryCopyText(
                                             clipboard,
@@ -1404,6 +1418,7 @@ fun CategoryDepthScreen(
         ) {
             for (cat in present) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = selected == cat,
                     onClick = {
                         selected = cat

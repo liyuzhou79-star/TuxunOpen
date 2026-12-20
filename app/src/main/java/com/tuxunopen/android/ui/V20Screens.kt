@@ -285,6 +285,7 @@ private fun V20SearchField(
     placeholder: String,
 ) {
     OutlinedTextField(
+        colors = appOutlinedTextFieldColors(),
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
@@ -308,6 +309,7 @@ private fun V20ChipRow(
         verticalArrangement = SpacedBy8,
     ) {
         FilterChip(
+            colors = appFilterChipColors(),
             selected = selected == null,
             onClick = {
                 Haptics.tick()
@@ -317,6 +319,7 @@ private fun V20ChipRow(
         )
         for (label in labels) {
             FilterChip(
+                colors = appFilterChipColors(),
                 selected = selected == label,
                 onClick = {
                     Haptics.tick()
@@ -2590,6 +2593,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "链式尺寸边距和卡片颜色这版动了什么？",
     "样子都没动。链式重复的尺寸边距修饰 99 处（26 种常量）原先每次刷新都现建修饰元素，这一版每种常量只建一份共享值再接上链，每个尺寸数值不变。剩余 13 处卡片颜色改走按主题配色缓存的共用入口，没传的颜色仍走官方默认值，卡片底色和字色逐条不变，滚动少做重复活。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "按钮芯片这些颜色这版动了什么？",
+    "样子都没动。全 App 369 处按钮、芯片、开关、勾选框、单选钮、输入框和顶栏原先每次刷新都按当前主题现建一份默认颜色，这一版每种组件按主题只建一份缓存颜色，用的还是官方默认那套颜色，选中、禁用时的颜色也逐条不变，换主题会自动重建。滚动少做重复活。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2679,6 +2687,7 @@ fun HelpCenterScreen(
                     verticalArrangement = PageSpacedBy10,
                 ) {
                     Button(
+                        colors = appButtonColors(),
                         onClick = {
                             runV20Action(
                             V20Action.REOPEN_ONBOARDING, state,
@@ -2697,6 +2706,7 @@ fun HelpCenterScreen(
                         Text("再看新手引导")
                     }
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             runV20Action(
                             V20Action.REFRESH_CATALOG, state,
@@ -2912,6 +2922,7 @@ exit = SharedFadeExit,
                                     ) {
                                         Spacer(SharedHeight10)
                                         OutlinedButton(
+                                            colors = appOutlinedButtonColors(),
                                             onClick = {
                                                 runV20Action(
                                                 action, state, onPage,
@@ -2939,6 +2950,7 @@ exit = SharedFadeExit,
             if (browsingAll) {
                 item(key = "help-toggle-all") {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = {
                             Haptics.tick()
                             showAllFaq = !showAllFaq
@@ -3208,6 +3220,7 @@ fun CatalogCoverageScreen(
                                     PageSpacedBy10,
                             ) {
                                 OutlinedButton(
+                                    colors = appOutlinedButtonColors(),
                                     onClick = { state.refresh() },
                                     enabled = !state.refreshing,
                                     shapes = appButtonShapes(),
@@ -3229,6 +3242,7 @@ fun CatalogCoverageScreen(
                                     }
                                 }
                                 OutlinedButton(
+                                    colors = appOutlinedButtonColors(),
                                     onClick = {
                                         sharePlainText(
                                             context, "分享目录覆盖报告",
@@ -3252,6 +3266,7 @@ fun CatalogCoverageScreen(
                                     SpacedBy4,
                             ) {
                                 TextButton(
+                                    colors = appTextButtonColors(),
                                     onClick = {
                                         feedback = if (tryCopyText(
                                                 clipboard, shareText,
@@ -3274,6 +3289,7 @@ fun CatalogCoverageScreen(
                                     Text("复制文本")
                                 }
                                 TextButton(
+                                    colors = appTextButtonColors(),
                                     onClick = {
                                         feedback = if (tryCopyText(
                                                 clipboard,
@@ -3659,6 +3675,7 @@ fun CatalogCoverageScreen(
                     if (gapMetric.missingApps.size > 20) {
                         item(key = "coverage-gap-more") {
                             TextButton(
+                                colors = appTextButtonColors(),
                                 onClick = {
                                     showAllGaps = !showAllGaps
                                     Haptics.tick()
@@ -3932,6 +3949,7 @@ fun FeatureListScreen(
                     verticalArrangement = PageSpacedBy10,
                 ) {
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             sharePlainText(
                                 context, "分享全功能清单",
@@ -3949,6 +3967,7 @@ fun FeatureListScreen(
                         Text("分享清单")
                     }
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             feedback = if (tryCopyText(
                                     clipboard,
@@ -3974,6 +3993,7 @@ fun FeatureListScreen(
                     }
                 }
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = {
                         feedback = if (tryCopyText(
                                 clipboard,
@@ -4152,6 +4172,7 @@ fun FeatureListScreen(
             if (browsingAll) {
                 item(key = "features-toggle-all") {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = {
                             Haptics.tick()
                             showAllFeatures = !showAllFeatures
@@ -4188,6 +4209,7 @@ fun FeatureListScreen(
                 )
                 Spacer(SharedHeight10)
                 OutlinedButton(
+                    colors = appOutlinedButtonColors(),
                     onClick = {
                         runV20Action(
                             V20Action.COVERAGE, state, onPage,

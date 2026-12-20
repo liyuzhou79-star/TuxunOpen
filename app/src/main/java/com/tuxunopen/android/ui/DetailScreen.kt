@@ -194,6 +194,7 @@ fun DetailScreen(
         // Small top bar (v3.4.0): the medium collapsing bar
         // squashed the intro text under the title on device.
         TopAppBar(
+            colors = appTopAppBarColors(),
             // 大换新 (v6.98.0): long names ellipsize in
             // the top bar instead of squeezing controls.
             title = {
@@ -206,7 +207,7 @@ fun DetailScreen(
                 )
             },
             navigationIcon = {
-                IconButton(onClick = onBack) {
+                IconButton(colors = appIconButtonColors(), onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
                 }
             },
@@ -304,6 +305,7 @@ fun DetailScreen(
                                         Alignment.CenterVertically,
                                 ) {
                                     IconButton(
+                                        colors = appIconButtonColors(),
                                         onClick = {
                                             state.toggleFavorite(app)
                                         },
@@ -401,7 +403,7 @@ fun DetailScreen(
                         Spacer(SharedWidth4)
                         val shareContext =
                             androidx.compose.ui.platform.LocalContext.current
-                        IconButton(onClick = {
+                        IconButton(colors = appIconButtonColors(), onClick = {
                             Haptics.tick()
                             shareContext.safeStartActivity(
                                 android.content.Intent.createChooser(
@@ -428,7 +430,7 @@ fun DetailScreen(
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
-                        IconButton(onClick = { state.toggleFavorite(app) }) {
+                        IconButton(colors = appIconButtonColors(), onClick = { state.toggleFavorite(app) }) {
                             AnimatedContent(
                                 targetState = app.id in state.favorites,
                                 label = "favorite",
@@ -546,6 +548,7 @@ fun DetailScreen(
                 verticalArrangement = SpacedBy8,
             ) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = app.id in state.compareIds,
                     onClick = {
                         if (app.id in state.compareIds &&
@@ -571,6 +574,7 @@ fun DetailScreen(
                     },
                 )
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = app.id in state.subscriptions,
                     onClick = {
                         state.toggleSubscription(app)
@@ -579,6 +583,7 @@ fun DetailScreen(
                     label = { Text("更新提醒") },
                 )
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = state.isCatalogSubscribed(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     ),
@@ -591,6 +596,7 @@ fun DetailScreen(
                     label = { Text("关注作者") },
                 )
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = false,
                     onClick = {
                         showShareCard = true
@@ -717,6 +723,7 @@ fun DetailScreen(
                             ?.letDirect { "https://github.com/$it" }
                         if (repoUrl != null) {
                             AssistChip(
+                                colors = appAssistChipColors(),
                                 onClick = {
                                     linkContext.safeOpenUrl(repoUrl)
                                 },
@@ -725,6 +732,7 @@ fun DetailScreen(
                         }
                         if (app.sourceUrl != null) {
                             AssistChip(
+                                colors = appAssistChipColors(),
                                 onClick = {
                                     linkContext.safeOpenUrl(app.sourceUrl)
                                 },
@@ -733,6 +741,7 @@ fun DetailScreen(
                         }
                         if (!app.isExternal && app.downloadUrl.isNotBlankDirect()) {
                             AssistChip(
+                                colors = appAssistChipColors(),
                                 onClick = {
                                     linkContext.safeCopyText(
                                         linkClipboard,
@@ -744,7 +753,7 @@ fun DetailScreen(
                             )
                         }
                     }
-                    TextButton(onClick = { techExpanded = !techExpanded }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { techExpanded = !techExpanded }, shapes = appButtonShapes()) {
                         Text(if (techExpanded) "收起技术细节" else "看技术细节")
                         Icon(
                             if (techExpanded) Icons.Filled.ExpandLess
@@ -865,6 +874,7 @@ exit = SharedFadeExit,
                         )
                         if (notes.length > 600) {
                             TextButton(
+                                colors = appTextButtonColors(),
                                 onClick = {
                                     notesExpanded = !notesExpanded
                                     Haptics.tick()
@@ -995,6 +1005,7 @@ exit = SharedFadeExit,
                         }
                         if (olderHistory.size > 3) {
                             TextButton(
+                                colors = appTextButtonColors(),
                                 onClick = {
                                     historyExpanded =
                                         !historyExpanded
@@ -1027,6 +1038,7 @@ exit = SharedFadeExit,
                         if (releasesUrl != null) {
                             Spacer(SharedHeight6)
                             TextButton(
+                                colors = appTextButtonColors(),
                                 onClick = {
                                     historyContext
                                         .safeOpenUrl(releasesUrl)
@@ -1336,7 +1348,7 @@ private fun ScreenshotGallery(
                         .TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = onDismiss) {
+                IconButton(colors = appIconButtonColors(), onClick = onDismiss) {
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = "关闭截图",
@@ -1401,6 +1413,7 @@ private fun ScreenshotGallery(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         IconButton(
+                            colors = appIconButtonColors(),
                             onClick = {
                                 galleryScope.launch {
                                     pagerState.animateScrollToPage(
@@ -1425,6 +1438,7 @@ private fun ScreenshotGallery(
                                 .onSurfaceVariant,
                         )
                         IconButton(
+                            colors = appIconButtonColors(),
                             onClick = {
                                 galleryScope.launch {
                                     pagerState.animateScrollToPage(
@@ -1489,6 +1503,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             )
             if (group.items.size > 6) {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = {
                         itemsExpanded = !itemsExpanded
                         Haptics.tick()
@@ -1505,7 +1520,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 }
             }
         }
-        IconButton(onClick = { show = true }) {
+        IconButton(colors = appIconButtonColors(), onClick = { show = true }) {
             Icon(
                 Icons.Filled.HelpOutline,
                 contentDescription = group.title + "权限是什么？",
@@ -1528,7 +1543,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { show = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { show = false }, shapes = appButtonShapes()) {
                     Text("知道了")
                 }
             },
@@ -1575,7 +1590,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { show = true }) {
+            IconButton(colors = appIconButtonColors(), onClick = { show = true }) {
                 Icon(
                     Icons.Filled.HelpOutline,
                     contentDescription = label + "是什么？",
@@ -1600,7 +1615,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 ) { Text(helpBody, style = MaterialTheme.typography.bodyMedium) }
             },
             confirmButton = {
-                TextButton(onClick = { show = false }, shapes = appButtonShapes()) { Text("知道了") }
+                TextButton(colors = appTextButtonColors(), onClick = { show = false }, shapes = appButtonShapes()) { Text("知道了") }
             },
         )
     }

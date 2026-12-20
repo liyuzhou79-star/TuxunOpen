@@ -356,7 +356,7 @@ private fun MyRoot(
     onApp: (CatalogApp) -> Unit = {},
 ) {
     Column(modifier = SharedFillMaxSize) {
-        TopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
+        TopAppBar(colors = appTopAppBarColors(), title = { Text("我的", fontWeight = FontWeight.Bold) })
         Column(
             modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
@@ -913,9 +913,10 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
 @Composable
 fun SubTopBar(title: String, onBack: () -> Unit) {
     TopAppBar(
+        colors = appTopAppBarColors(),
         title = { Text(title, fontWeight = FontWeight.Bold) },
         navigationIcon = {
-            IconButton(onClick = onBack) {
+            IconButton(colors = appIconButtonColors(), onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
             }
         },
@@ -1022,6 +1023,7 @@ private fun OfflineScreen(
                             }
                             Spacer(SharedHeight10)
                             OutlinedButton(
+                                colors = appOutlinedButtonColors(),
                                 onClick = { confirmClean = true },
                                 shapes = appButtonShapes(),
                             ) {
@@ -1115,6 +1117,7 @@ private fun OfflineScreen(
                             ) {
                                 if (!pkg.partial) {
                                     Button(
+                                        colors = appButtonColors(),
                                         onClick = {
                                             if (!com.tuxunopen.android
                                                     .data.Downloader
@@ -1178,11 +1181,13 @@ private fun OfflineScreen(
                                 }
                                 if (pkg.app != null) {
                                     OutlinedButton(
+                                        colors = appOutlinedButtonColors(),
                                         onClick = { onApp(pkg.app) },
                                         shapes = appButtonShapes(),
                                     ) { Text("看详情") }
                                 }
                                 OutlinedButton(
+                                    colors = appOutlinedButtonColors(),
                                     onClick = {
                                         pkg.file.delete()
                                         note = "已删除 " +
@@ -1208,6 +1213,7 @@ private fun OfflineScreen(
                 if (packages.size > 15) {
                     item(key = "offline-toggle") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 offlineExpanded = !offlineExpanded
                                 Haptics.tick()
@@ -1249,7 +1255,7 @@ private fun OfflineScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(colors = appTextButtonColors(), onClick = {
                     var freed = 0L
                     var kept = 0
                     for (pkg in packages) {
@@ -1273,7 +1279,7 @@ private fun OfflineScreen(
                 }, shapes = appButtonShapes()) { Text("清理") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClean = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirmClean = false }, shapes = appButtonShapes()) {
                     Text("先不")
                 }
             },
@@ -1385,6 +1391,7 @@ private fun NewlyScreen(
                 if (state.newlyAddedLog.size > 15) {
                     item(key = "newly-toggle") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 newlyExpanded = !newlyExpanded
                                 Haptics.tick()
@@ -1619,6 +1626,7 @@ private fun DownloadQueueScreen(
                                 ) {
                                     if (pausable > 0 && !pausedAll) {
                                         Button(
+                                            colors = appButtonColors(),
                                             onClick = {
                                                 state.pauseAllDownloads()
                                             },
@@ -1635,6 +1643,7 @@ private fun DownloadQueueScreen(
                                     }
                                     if (pausedAll && pausable > 0) {
                                         Button(
+                                            colors = appButtonColors(),
                                             onClick = {
                                                 state
                                                     .resumePausedDownloads()
@@ -1656,6 +1665,7 @@ private fun DownloadQueueScreen(
                                     }
                                     if (active.isNotEmptyDirect()) {
                                         OutlinedButton(
+                                            colors = appOutlinedButtonColors(),
                                             onClick = {
                                                 active.forEachDirect {
                                                     state.cancelDownload(
@@ -1676,6 +1686,7 @@ private fun DownloadQueueScreen(
                                     }
                                     if (finished.isNotEmptyDirect()) {
                                         OutlinedButton(
+                                            colors = appOutlinedButtonColors(),
                                             onClick = {
                                                 finished.forEachDirect {
                                                     state.dismissDownload(
@@ -1811,6 +1822,7 @@ private fun DownloadQueueScreen(
                                     is DownloadState.Downloading,
                                     DownloadState.Queued -> {
                                         OutlinedButton(
+                                            colors = appOutlinedButtonColors(),
                                             onClick = {
                                                 state.cancelDownload(app)
                                             },
@@ -1822,6 +1834,7 @@ private fun DownloadQueueScreen(
                                     }
                                     DownloadState.Verifying -> {
                                         OutlinedButton(
+                                            colors = appOutlinedButtonColors(),
                                             onClick = {},
                                             enabled = false,
                                             shapes = ButtonDefaults
@@ -1832,6 +1845,7 @@ private fun DownloadQueueScreen(
                                     }
                                     is DownloadState.ReadyToInstall -> {
                                         Button(
+                                            colors = appButtonColors(),
                                             onClick = {
                                                 state.install(app)
                                             },
@@ -1841,6 +1855,7 @@ private fun DownloadQueueScreen(
                                             Text("安装")
                                         }
                                         OutlinedButton(
+                                            colors = appOutlinedButtonColors(),
                                             onClick = {
                                                 state.dismissDownload(app)
                                             },
@@ -1852,6 +1867,7 @@ private fun DownloadQueueScreen(
                                     }
                                     is DownloadState.Failed -> {
                                         Button(
+                                            colors = appButtonColors(),
                                             onClick = {
                                                 state.download(app)
                                             },
@@ -1866,6 +1882,7 @@ private fun DownloadQueueScreen(
                                             Text("重试")
                                         }
                                         OutlinedButton(
+                                            colors = appOutlinedButtonColors(),
                                             onClick = {
                                                 state.dismissDownload(app)
                                             },
@@ -1884,6 +1901,7 @@ private fun DownloadQueueScreen(
                 if (entries.size > 15) {
                     item(key = "queue-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllQueue = !showAllQueue
                                 Haptics.tick()
@@ -1993,7 +2011,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                     style = sharedTextStyle(0, FontWeight.SemiBold),
                                     modifier = Modifier.weight(1f),
                                 )
-                                IconButton(onClick = {
+                                IconButton(colors = appIconButtonColors(), onClick = {
                                     if (DownloadRecords.delete(context, record)) {
                                         recordsTick++
                                         Haptics.tick()
@@ -2028,6 +2046,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 if (records.size > 15) {
                     item(key = "records-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 recordsExpanded = !recordsExpanded
                                 Haptics.tick()
@@ -2220,6 +2239,7 @@ private fun InstalledScreen(
                             ) {
                                 if (!selecting) {
                                     OutlinedButton(
+                                        colors = appOutlinedButtonColors(),
                                         onClick = {
                                             selecting = true
                                             selectedIds = emptySetDirect()
@@ -2237,6 +2257,7 @@ private fun InstalledScreen(
                                     }
                                 } else {
                                     Button(
+                                        colors = appButtonColors(),
                                         onClick = {
                                             if (selectedIds
                                                     .isNotEmptyDirect()
@@ -2255,6 +2276,7 @@ private fun InstalledScreen(
                                         )
                                     }
                                     OutlinedButton(
+                                        colors = appOutlinedButtonColors(),
                                         onClick = {
                                             selectedIds =
                                                 if (selectedIds.size ==
@@ -2294,6 +2316,7 @@ private fun InstalledScreen(
                                         )
                                     }
                                     OutlinedButton(
+                                        colors = appOutlinedButtonColors(),
                                         onClick = {
                                             selecting = false
                                             selectedIds = emptySetDirect()
@@ -2376,6 +2399,7 @@ private fun InstalledScreen(
                             ) {
                                 if (selecting) {
                                     Checkbox(
+                                        colors = appCheckboxColors(),
                                         checked =
                                             app.id in selectedIds,
                                         onCheckedChange = { checked ->
@@ -2464,6 +2488,7 @@ private fun InstalledScreen(
                                     modifier = SharedFillMaxWidth,
                                 )
                                 OutlinedButton(
+                                    colors = appOutlinedButtonColors(),
                                     modifier = SharedFillMaxWidth,
                                     onClick = {
                                         uninstallTarget = app
@@ -2486,6 +2511,7 @@ private fun InstalledScreen(
                 if (installed.size > 15) {
                     item(key = "installed-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllInstalled = !showAllInstalled
                                 Haptics.tick()
@@ -2552,6 +2578,7 @@ private fun InstalledScreen(
             },
             confirmButton = {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         showBatchConfirm = false
                         selecting = false
@@ -2578,6 +2605,7 @@ private fun InstalledScreen(
             },
             dismissButton = {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = { showBatchConfirm = false },
                     shapes = appButtonShapes(),
                 ) { Text("取消") }
@@ -2597,6 +2625,7 @@ private fun InstalledScreen(
             },
             confirmButton = {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         uninstallTarget = null
                         val intent = uninstallIntentOrNull(
@@ -2622,7 +2651,7 @@ private fun InstalledScreen(
                 ) { Text("去卸载") }
             },
             dismissButton = {
-                TextButton(onClick = { uninstallTarget = null }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { uninstallTarget = null }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -2678,6 +2707,7 @@ fun SwitchRow(
             )
         }
         Switch(
+            colors = appSwitchColors(),
             checked = checked,
             onCheckedChange = null,
             modifier = Modifier.semantics {
@@ -2760,6 +2790,7 @@ private fun SettingsScreen(
                     Row(horizontalArrangement = SpacedBy8) {
                         for (n in 1..3) {
                             FilterChip(
+                                colors = appFilterChipColors(),
                                 selected = s.downloadConcurrency == n,
                                 onClick = {
                                     state.updateSettings(
@@ -2820,6 +2851,7 @@ private fun SettingsScreen(
                         for (kbps in com.tuxunopen.android.data
                             .downloadSpeedLimitPresetsKbps) {
                             FilterChip(
+                                colors = appFilterChipColors(),
                                 selected =
                                     state.speedLimitKbps == kbps,
                                 onClick = {
@@ -2989,6 +3021,7 @@ private fun SettingsScreen(
                     }
                     if (!notifGranted) {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 Haptics.tick()
                                 try {
@@ -3059,6 +3092,7 @@ private fun SettingsScreen(
                     Row(horizontalArrangement = SpacedBy8) {
                         for ((mode, label) in THEME_MODES) {
                             FilterChip(
+                                colors = appFilterChipColors(),
                                 selected = state.settings.themeMode == mode,
                                 onClick = {
                                     state.updateSettings(
@@ -3272,6 +3306,7 @@ exit = SharedFadeExit,
             text = { Text(body) },
             confirmButton = {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         when (confirmKind) {
                             "records" -> {
@@ -3308,7 +3343,7 @@ exit = SharedFadeExit,
                 ) { Text(actionLabel) }
             },
             dismissButton = {
-                TextButton(onClick = { confirm = null }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirm = null }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -3523,6 +3558,7 @@ appCardColors(MaterialTheme.colorScheme
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.57.0 · 3121" to "按钮芯片开关等组件默认颜色按主题缓存，数百处不再现建。",
                         "v10.56.0 · 3121" to "链式重复尺寸边距改接共享值，剩余卡片颜色按主题缓存。",
                         "v10.55.0 · 3121" to "文字样式与粗细预先合并只建一份，裁剪与背景修饰按主题缓存。",
                         "v10.54.0 · 3096" to "列表项动画弹簧规格只建一份，剩余尺寸链共享，状态工厂补齐。",
@@ -4345,6 +4381,7 @@ appCardColors(MaterialTheme.colorScheme
                     }
                     if (history.size > 5) {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 historyExpanded = !historyExpanded
                                 Haptics.tick()
@@ -4765,6 +4802,7 @@ private fun FavoritesScreen(
             verticalArrangement = SpacedBy8,
         ) {
             Button(
+                colors = appButtonColors(),
                 onClick = {
                     val text = "我的 TuxunOpen 收藏（${state.favorites.size} 个）。" +
                         "在 TuxunOpen「我的收藏」里点「导入收藏」，粘贴下面这段就能恢复：\n" +
@@ -4787,6 +4825,7 @@ private fun FavoritesScreen(
                 Text("导出收藏")
             }
             OutlinedButton(
+                colors = appOutlinedButtonColors(),
                 onClick = {
                     favFeedback = if (tryCopyText(
                             favClipboard,
@@ -4803,6 +4842,7 @@ private fun FavoritesScreen(
                 shapes = appButtonShapes(),
             ) { Text("复制导出文本") }
             OutlinedButton(
+                colors = appOutlinedButtonColors(),
                 onClick = {
                     importError = null
                     showImport = true
@@ -4841,6 +4881,7 @@ exit = SharedFadeExit,
                         )
                         Spacer(SharedHeight10)
                         OutlinedTextField(
+                            colors = appOutlinedTextFieldColors(),
                             value = importText,
                             onValueChange = {
                                 // Paste cap (v9.8.0): a
@@ -4858,7 +4899,7 @@ exit = SharedFadeExit,
                             shape = MaterialTheme.shapes.large,
                             modifier = SharedFillMaxWidth,
                         )
-                        TextButton(onClick = {
+                        TextButton(colors = appTextButtonColors(), onClick = {
                             val clip = favClipboard.getText()?.text
                             if (clip.isNullOrBlankDirect()) {
                                 importError = "剪贴板里没有文字，先复制导出的文本再来。"
@@ -4884,6 +4925,7 @@ exit = SharedFadeExit,
                 },
                 confirmButton = {
                     Button(
+                        colors = appButtonColors(),
                         onClick = {
                             val result = parseFavoritesImport(
                                 importText,
@@ -4965,7 +5007,7 @@ exit = SharedFadeExit,
                     ) { Text("导入") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showImport = false }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { showImport = false }, shapes = appButtonShapes()) {
                         Text("取消")
                     }
                 },
@@ -5008,6 +5050,7 @@ exit = SharedFadeExit,
                     modifier = Modifier.weight(1f),
                 )
                 Button(
+                    colors = appButtonColors(),
                     onClick = { notInstalled.forEachDirect { state.download(it) } },
                     shapes = appButtonShapes(),
                 ) {
@@ -5031,11 +5074,13 @@ exit = SharedFadeExit,
         ) {
             Text("分组", style = MaterialTheme.typography.labelLarge)
             FilterChip(
+                colors = appFilterChipColors(),
                 selected = groupFilter == null,
                 onClick = { groupFilter = null; Haptics.tick() },
                 label = { Text("全部 ${favoritesRaw.size}") },
             )
             FilterChip(
+                colors = appFilterChipColors(),
                 selected = groupFilter == "",
                 onClick = { groupFilter = ""; Haptics.tick() },
                 label = {
@@ -5044,6 +5089,7 @@ exit = SharedFadeExit,
             )
             for (group in state.favoriteGroups) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = groupFilter == group.id,
                     onClick = {
                         groupFilter = if (groupFilter == group.id) {
@@ -5069,6 +5115,7 @@ exit = SharedFadeExit,
                 )
             }
             FilterChip(
+                colors = appFilterChipColors(),
                 selected = false,
                 onClick = {
                     groupNameText = ""
@@ -5097,12 +5144,12 @@ exit = SharedFadeExit,
                         "${groupCounts[selectedGroup.id] ?: 0} 个",
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = {
+                TextButton(colors = appTextButtonColors(), onClick = {
                     groupNameText = selectedGroup.name
                     groupError = null
                     renameGroupTarget = selectedGroup
                 }, shapes = appButtonShapes()) { Text("重命名") }
-                TextButton(onClick = {
+                TextButton(colors = appTextButtonColors(), onClick = {
                     deleteGroupTarget = selectedGroup
                 }, shapes = appButtonShapes()) { Text("删除分组") }
             }
@@ -5139,6 +5186,7 @@ exit = SharedFadeExit,
                         )
                         Spacer(SharedHeight10)
                         OutlinedTextField(
+                            colors = appOutlinedTextFieldColors(),
                             value = groupNameText,
                             onValueChange = {
                                 // Cap (v10.6.0): the
@@ -5171,6 +5219,7 @@ exit = SharedFadeExit,
                 },
                 confirmButton = {
                     Button(
+                        colors = appButtonColors(),
                         onClick = {
                             try {
                                 if (renaming != null) {
@@ -5200,7 +5249,7 @@ exit = SharedFadeExit,
                     ) { Text(if (renaming != null) "保存" else "建组") }
                 },
                 dismissButton = {
-                    TextButton(onClick = {
+                    TextButton(colors = appTextButtonColors(), onClick = {
                         showCreateGroup = false
                         renameGroupTarget = null
                     }, shapes = appButtonShapes()) { Text("取消") }
@@ -5220,6 +5269,7 @@ exit = SharedFadeExit,
                 },
                 confirmButton = {
                     Button(
+                        colors = appButtonColors(),
                         onClick = {
                             state.deleteFavoriteGroup(target.id)
                             if (groupFilter == target.id) {
@@ -5234,7 +5284,7 @@ exit = SharedFadeExit,
                     ) { Text("删除分组") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { deleteGroupTarget = null }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { deleteGroupTarget = null }, shapes = appButtonShapes()) {
                         Text("取消")
                     }
                 },
@@ -5275,6 +5325,7 @@ exit = SharedFadeExit,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(
+                                colors = appRadioButtonColors(),
                                 selected = currentGroup == null,
                                 onClick = {
                                     state.moveFavoriteToGroup(
@@ -5303,6 +5354,7 @@ exit = SharedFadeExit,
                                     Alignment.CenterVertically,
                             ) {
                                 RadioButton(
+                                    colors = appRadioButtonColors(),
                                     selected =
                                         currentGroup?.id == group.id,
                                     onClick = {
@@ -5340,7 +5392,7 @@ exit = SharedFadeExit,
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = {
+                    TextButton(colors = appTextButtonColors(), onClick = {
                         moveGroupApp = null
                         groupNameText = ""
                         groupError = null
@@ -5348,7 +5400,7 @@ exit = SharedFadeExit,
                     }, shapes = appButtonShapes()) { Text("新建分组") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { moveGroupApp = null }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { moveGroupApp = null }, shapes = appButtonShapes()) {
                         Text("取消")
                     }
                 },
@@ -5363,11 +5415,13 @@ exit = SharedFadeExit,
             ) {
                 Text("标签", style = MaterialTheme.typography.labelLarge)
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = tagFilter == null,
                     onClick = { tagFilter = null; Haptics.tick() },
                     label = { Text("全部 ${favoritesRaw.size}") },
                 )
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = tagFilter == "",
                     onClick = { tagFilter = ""; Haptics.tick() },
                     label = {
@@ -5376,6 +5430,7 @@ exit = SharedFadeExit,
                 )
                 for (tag in shownTags) {
                     FilterChip(
+                        colors = appFilterChipColors(),
                         selected = tagFilter == tag,
                         onClick = {
                             tagFilter =
@@ -5391,6 +5446,7 @@ exit = SharedFadeExit,
                 }
                 if (allTags.size > 12) {
                     FilterChip(
+                        colors = appFilterChipColors(),
                         selected = false,
                         onClick = {
                             tagsExpanded = !tagsExpanded
@@ -5425,6 +5481,7 @@ exit = SharedFadeExit,
                         )
                         Spacer(SharedHeight10)
                         OutlinedTextField(
+                            colors = appOutlinedTextFieldColors(),
                             value = tagEditText,
                             // Cap (v10.6.0): at most
                             // 6 tags of 12 chars are
@@ -5454,6 +5511,7 @@ exit = SharedFadeExit,
                             }
                             for (preset in TAG_PRESETS) {
                                 FilterChip(
+                                    colors = appFilterChipColors(),
                                     selected = preset in tagParts,
                                     onClick = {
                                         // Perf (v6.66.0):
@@ -5508,6 +5566,7 @@ exit = SharedFadeExit,
                 },
                 confirmButton = {
                     Button(
+                        colors = appButtonColors(),
                         onClick = {
                             state.setFavoriteTags(
                                 editApp,
@@ -5519,7 +5578,7 @@ exit = SharedFadeExit,
                     ) { Text("保存") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { tagEditApp = null }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { tagEditApp = null }, shapes = appButtonShapes()) {
                         Text("取消")
                     }
                 },
@@ -5582,6 +5641,7 @@ exit = SharedFadeExit,
                         ) {
                             for (tag in state.tagsOf(app)) {
                                 FilterChip(
+                                    colors = appFilterChipColors(),
                                     selected = tagFilter == tag,
                                     onClick = {
                                         tagFilter =
@@ -5594,7 +5654,7 @@ exit = SharedFadeExit,
                                     label = { Text(tag) },
                                 )
                             }
-                            TextButton(onClick = {
+                            TextButton(colors = appTextButtonColors(), onClick = {
                                 tagEditText =
                                     state.tagsOf(app).joinDirect("，")
                                 tagEditApp = app
@@ -5610,6 +5670,7 @@ exit = SharedFadeExit,
                             val appGroup = state.groupOf(app)
                             if (appGroup != null) {
                                 FilterChip(
+                                    colors = appFilterChipColors(),
                                     selected = groupFilter == appGroup.id,
                                     onClick = {
                                         groupFilter =
@@ -5633,7 +5694,7 @@ exit = SharedFadeExit,
                                     },
                                 )
                             }
-                            TextButton(onClick = {
+                            TextButton(colors = appTextButtonColors(), onClick = {
                                 moveGroupApp = app
                             }, shapes = appButtonShapes()) { Text("移动分组") }
                         }
@@ -5642,6 +5703,7 @@ exit = SharedFadeExit,
                 if (favorites.size > 20) {
                     item(key = "favorites-toggle") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 favoritesExpanded = !favoritesExpanded
                                 Haptics.tick()
@@ -6615,6 +6677,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                     if (licenseGroups.size > 5) {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 licensesExpanded = !licensesExpanded
                                 Haptics.tick()
@@ -6755,6 +6818,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                     if (authorGroups.size > 5) {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 authorsExpanded = !authorsExpanded
                                 Haptics.tick()
@@ -7008,6 +7072,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
             }
             if (others.isNotEmptyDirect()) {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = {
                         showOthers = !showOthers
                         Haptics.tick()
@@ -7272,6 +7337,7 @@ private fun HealthGapSection(
     }
     if (gap.size > 8) {
         OutlinedButton(
+            colors = appOutlinedButtonColors(),
             onClick = {
                 expanded = !expanded
                 Haptics.tick()
@@ -7325,6 +7391,7 @@ private fun SettingsBackupCard(state: StoreState) {
                 verticalArrangement = SpacedBy8,
             ) {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         val text = "TuxunOpen 设置备份。" +
                             "在 TuxunOpen「设置」里点「导入备份」，" +
@@ -7347,6 +7414,7 @@ private fun SettingsBackupCard(state: StoreState) {
                     Text("导出备份")
                 }
                 OutlinedButton(
+                    colors = appOutlinedButtonColors(),
                     onClick = {
                         feedback = if (tryCopyText(
                                 clipboard,
@@ -7362,6 +7430,7 @@ private fun SettingsBackupCard(state: StoreState) {
                     shapes = appButtonShapes(),
                 ) { Text("复制备份") }
                 OutlinedButton(
+                    colors = appOutlinedButtonColors(),
                     onClick = {
                         importError = null
                         showImport = true
@@ -7398,6 +7467,7 @@ exit = SharedFadeExit,
                     )
                     Spacer(SharedHeight10)
                     OutlinedTextField(
+                        colors = appOutlinedTextFieldColors(),
                         value = importText,
                         onValueChange = {
                             // Paste cap (v9.8.0): same
@@ -7411,7 +7481,7 @@ exit = SharedFadeExit,
                         shape = MaterialTheme.shapes.large,
                         modifier = SharedFillMaxWidth,
                     )
-                    TextButton(onClick = {
+                    TextButton(colors = appTextButtonColors(), onClick = {
                         val clip = clipboard.getText()?.text
                         if (clip.isNullOrBlankDirect()) {
                             importError =
@@ -7439,6 +7509,7 @@ exit = SharedFadeExit,
             },
             confirmButton = {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         val result = applySettingsBackup(state, context, importText)
                         if (result == null) {
@@ -7457,7 +7528,7 @@ exit = SharedFadeExit,
                 ) { Text("导入") }
             },
             dismissButton = {
-                TextButton(onClick = { showImport = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { showImport = false }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },

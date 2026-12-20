@@ -322,6 +322,7 @@ fun GitHubScreen(
                             )
                             Spacer(SharedHeight16)
                             Button(
+                                colors = appButtonColors(),
                                 onClick = {
                                     Haptics.tick()
                                     context.safeOpenUrl(
@@ -335,6 +336,7 @@ fun GitHubScreen(
                             }
                             Spacer(SharedHeight8)
                             OutlinedButton(
+                                colors = appOutlinedButtonColors(),
                                 onClick = {
                                     context.safeCopyText(
                                         clipboard,
@@ -365,7 +367,7 @@ fun GitHubScreen(
                                 )
                             }
                             Spacer(SharedHeight8)
-                            TextButton(onClick = {
+                            TextButton(colors = appTextButtonColors(), onClick = {
                                 stopPolling()
                                 message = "已取消登录"
                             }) {
@@ -417,6 +419,7 @@ fun GitHubScreen(
                             Text("正在拉你的星标名单…")
                         }
                         shelf == null -> OutlinedButton(
+                            colors = appOutlinedButtonColors(),
                             onClick = { loadStarred() },
                             shapes = appButtonShapes(),
                         ) {
@@ -489,6 +492,7 @@ fun GitHubScreen(
                         }
                     }
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = { loadStarred() },
                         enabled = !busy,
                         shapes = appButtonShapes(),
@@ -497,6 +501,7 @@ fun GitHubScreen(
                         Text("刷新星标名单")
                     }
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = {
                             GitHubAuth.clear(context)
                             signedIn = false
@@ -540,6 +545,7 @@ fun GitHubScreen(
                             )
                             Spacer(SharedHeight18)
                             Button(
+                                colors = appButtonColors(),
                                 onClick = {
                                     Haptics.tick()
                                     startLogin()
@@ -643,6 +649,7 @@ fun GitHubStarButton(app: CatalogApp) {
 
     Column {
         OutlinedButton(
+            colors = appOutlinedButtonColors(),
             onClick = {
                 Haptics.tick()
                 val token = GitHubAuth.token(context)
@@ -729,6 +736,7 @@ fun GitHubStarButton(app: CatalogApp) {
             },
             confirmButton = {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = { showLoginPrompt = false },
                 ) {
                     Text("知道了")

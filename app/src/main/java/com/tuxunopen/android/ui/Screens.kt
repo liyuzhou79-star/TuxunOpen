@@ -538,7 +538,7 @@ fun CatalogFreshness(state: StoreState) {
             if (state.refreshing) {
                 LoadingIndicator(modifier = SharedSize24)
             } else {
-                IconButton(onClick = { state.refresh() }) {
+                IconButton(colors = appIconButtonColors(), onClick = { state.refresh() }) {
                     Icon(Icons.Filled.Refresh, contentDescription = "刷新目录")
                 }
             }
@@ -570,7 +570,7 @@ exit = SharedFadeExit,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { state.dismissRefreshNote() }) {
+                IconButton(colors = appIconButtonColors(), onClick = { state.dismissRefreshNote() }) {
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = "关掉目录更新提示",
@@ -637,23 +637,24 @@ fun HomeScreen(
     }
     Column(modifier = SharedFillMaxSize) {
         TopAppBar(
+            colors = appTopAppBarColors(),
             title = {
                 Text("TuxunOpen", fontWeight = FontWeight.Bold)
             },
             actions = {
-                IconButton(onClick = onCustomizeHome) {
+                IconButton(colors = appIconButtonColors(), onClick = onCustomizeHome) {
                     Icon(
                         Icons.Filled.Tune,
                         contentDescription = "排首页区块",
                     )
                 }
-                IconButton(onClick = pickRandomHome) {
+                IconButton(colors = appIconButtonColors(), onClick = pickRandomHome) {
                     Icon(
                         Icons.Filled.Shuffle,
                         contentDescription = "随机 App",
                     )
                 }
-                IconButton(onClick = onSearch) {
+                IconButton(colors = appIconButtonColors(), onClick = onSearch) {
                     Icon(Icons.Filled.Search, contentDescription = "搜索")
                 }
             },
@@ -1338,6 +1339,7 @@ fun HomeScreen(
                                     )
                                 }
                                 Button(
+                                    colors = appButtonColors(),
                                     onClick = onSearch,
                                     shapes = appButtonShapes(),
                                     modifier = SharedFillMaxWidth,
@@ -1399,6 +1401,7 @@ fun HomeScreen(
                                     }
                                     Spacer(SharedHeight10)
                                     Button(
+                                        colors = appButtonColors(),
                                         onClick = {
                                             onQuick(QuickEntry.SETTINGS)
                                         },
@@ -2456,6 +2459,7 @@ fun HomeScreen(
                         if (group.size > 5) {
                             item(key = "cat-expand-$category") {
                                 TextButton(
+                                    colors = appTextButtonColors(),
                                     onClick = {
                                         expandedHomeCats =
                                             if (category in
@@ -2579,6 +2583,7 @@ fun CategoryScreen(
     }
     Column(modifier = SharedFillMaxSize) {
         TopAppBar(
+            colors = appTopAppBarColors(),
             title = { Text("分类", fontWeight = FontWeight.Bold) },
         )
         // FlowRow (v2.3.0): all categories visible, wrapping
@@ -2596,6 +2601,7 @@ fun CategoryScreen(
         ) {
             for (category in orderedCategories) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = selected == category,
                     onClick = {
                         selected = category
@@ -2691,6 +2697,7 @@ fun CategoryScreen(
                     if (group.size > 20) {
                         item(key = "category-expand-" + category) {
                             TextButton(
+                                colors = appTextButtonColors(),
                                 onClick = {
                                     showAllCat = !showAllCat
                                     Haptics.tick()
@@ -2863,6 +2870,7 @@ private fun CategoryHeaderStats(
                     SpacedBy4,
             ) {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = {
                         Haptics.tick()
                         onOpenDepth(category)
@@ -2870,6 +2878,7 @@ private fun CategoryHeaderStats(
                     shapes = appButtonShapes(),
                 ) { Text("趋势 / 活跃榜 / 质量榜") }
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = {
                         Haptics.tick()
                         val picked = group
@@ -2998,9 +3007,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     }
     Column(modifier = SharedFillMaxSize) {
         TopAppBar(
+            colors = appTopAppBarColors(),
             title = { Text("搜索", fontWeight = FontWeight.Bold) },
         )
         OutlinedTextField(
+            colors = appOutlinedTextFieldColors(),
             value = query,
             // Hardening (v6.95.0): a pasted mega-text
             // query re-scored the whole 2000+ catalog
@@ -3018,7 +3029,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = if (query.isNotEmptyDirect()) {
                 {
-                    IconButton(onClick = { query = "" }) {
+                    IconButton(colors = appIconButtonColors(), onClick = { query = "" }) {
                         Icon(Icons.Filled.Close, contentDescription = "清空搜索")
                     }
                 }
@@ -3041,11 +3052,13 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 )
                 for (h in history) {
                     InputChip(
+                        colors = appInputChipColors(),
                         selected = false,
                         onClick = { query = h },
                         label = { Text(h) },
                         trailingIcon = {
                             IconButton(
+                                colors = appIconButtonColors(),
                                 onClick = {
                                     history = com.tuxunopen.android.data
                                         .SearchHistoryStore.remove(context, h)
@@ -3062,6 +3075,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     )
                 }
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = false,
                     onClick = {
                         com.tuxunopen.android.data.SearchHistoryStore.clear(context)
@@ -3084,6 +3098,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 )
                 for (kw in HOT_KEYWORDS) {
                     FilterChip(
+                        colors = appFilterChipColors(),
                         selected = false,
                         onClick = { query = kw },
                         label = { Text(kw) },
@@ -3143,6 +3158,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 )
             for (saved in state.savedSearches) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = false,
                     onClick = { applySavedSearch(saved) },
                     label = { Text(saved.name) },
@@ -3160,6 +3176,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 )
             }
             FilterChip(
+                colors = appFilterChipColors(),
                 selected = false,
                 onClick = {
                     saveSearchName = ""
@@ -3179,6 +3196,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             )
             if (state.savedSearches.isNotEmptyDirect()) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = false,
                     onClick = { showSavedManager = true },
                     label = { Text("管理") },
@@ -3213,6 +3231,7 @@ exit = SharedFadeExit,
                         )
                         Spacer(SharedHeight10)
                         OutlinedTextField(
+                            colors = appOutlinedTextFieldColors(),
                             value = saveSearchName,
                             onValueChange = {
                                 // Cap (v10.6.0): stored
@@ -3234,6 +3253,7 @@ exit = SharedFadeExit,
                             modifier = SharedPaddingTop8,
                         ) {
                             Checkbox(
+                                colors = appCheckboxColors(),
                                 checked = saveSearchPinned,
                                 onCheckedChange = {
                                     saveSearchPinned = it
@@ -3262,6 +3282,7 @@ exit = SharedFadeExit,
                 },
                 confirmButton = {
                     Button(
+                        colors = appButtonColors(),
                         onClick = {
                             try {
                                 val saved = state.saveSearchCondition(
@@ -3289,7 +3310,7 @@ exit = SharedFadeExit,
                     ) { Text("保存") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showSaveSearch = false }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { showSaveSearch = false }, shapes = appButtonShapes()) {
                         Text("取消")
                     }
                 },
@@ -3356,11 +3377,11 @@ exit = SharedFadeExit,
                                     verticalArrangement =
                                         SpacedBy8,
                                 ) {
-                                    TextButton(onClick = {
+                                    TextButton(colors = appTextButtonColors(), onClick = {
                                         applySavedSearch(saved)
                                         showSavedManager = false
                                     }, shapes = appButtonShapes()) { Text("套用") }
-                                    TextButton(onClick = {
+                                    TextButton(colors = appTextButtonColors(), onClick = {
                                         state.toggleSavedSearchPin(
                                             saved.id,
                                         )
@@ -3373,7 +3394,7 @@ exit = SharedFadeExit,
                                             },
                                         )
                                     }
-                                    TextButton(onClick = {
+                                    TextButton(colors = appTextButtonColors(), onClick = {
                                         state.deleteSavedSearch(
                                             saved.id,
                                         )
@@ -3387,7 +3408,7 @@ exit = SharedFadeExit,
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showSavedManager = false }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { showSavedManager = false }, shapes = appButtonShapes()) {
                         Text("完成")
                     }
                 },
@@ -3424,6 +3445,7 @@ exit = SharedFadeExit,
         ) {
             for (cat in searchCategories) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = categoryFilter == cat,
                     onClick = {
                         categoryFilter =
@@ -3533,6 +3555,7 @@ exit = SharedFadeExit,
                 )
                 for (suggestion in suggestions) {
                     FilterChip(
+                        colors = appFilterChipColors(),
                         selected = false,
                         onClick = {
                             query = suggestion.name
@@ -3592,6 +3615,7 @@ exit = SharedFadeExit,
                 ) {
                     for (kw in HOT_KEYWORDS) {
                         FilterChip(
+                            colors = appFilterChipColors(),
                             selected = false,
                             onClick = {
                                 query = kw
@@ -3658,6 +3682,7 @@ exit = SharedFadeExit,
                 if (results.size > 30) {
                     item(key = "search-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllResults = !showAllResults
                                 Haptics.tick()
@@ -3942,9 +3967,10 @@ fun UpdatesScreen(
 ) {
     Column(modifier = SharedFillMaxSize) {
         TopAppBar(
+            colors = appTopAppBarColors(),
             title = { Text("更新", fontWeight = FontWeight.Bold) },
             actions = {
-                IconButton(onClick = {
+                IconButton(colors = appIconButtonColors(), onClick = {
                     state.refreshInstalled()
                     state.refresh()
                 }) {
@@ -4001,6 +4027,7 @@ fun UpdatesScreen(
                 verticalArrangement = SpacedBy8,
             ) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = onlyUpdatable,
                     onClick = {
                         onlyUpdatable = true
@@ -4011,6 +4038,7 @@ fun UpdatesScreen(
                     },
                 )
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = !onlyUpdatable,
                     onClick = {
                         onlyUpdatable = false
@@ -4223,6 +4251,7 @@ fun UpdatesScreen(
                                         SharedHeight12,
                                     )
                                     Button(
+                                        colors = appButtonColors(),
                                         onClick = {
                                             batchUpdates
                                                 .forEachDirect {
@@ -4636,7 +4665,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             modifier = SharedFillMaxWidth,
             horizontalArrangement = Arrangement.End,
         ) {
-            TextButton(onClick = {
+            TextButton(colors = appTextButtonColors(), onClick = {
                 Haptics.tick()
                 onFinish()
             }, shapes = appButtonShapes()) { Text("跳过") }
@@ -4702,6 +4731,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             }
         }
         Button(
+            colors = appButtonColors(),
             onClick = {
                 Haptics.tick()
                 if (page >= pages.lastIndex) {

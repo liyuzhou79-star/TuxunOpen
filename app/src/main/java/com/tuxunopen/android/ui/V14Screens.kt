@@ -172,6 +172,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
             ) {
                 for (value in 1..5) {
                     IconButton(
+                        colors = appIconButtonColors(),
                         onClick = {
                             stars = if (stars == value) 0 else value
                             justSaved = false
@@ -216,6 +217,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
             }
             Spacer(SharedHeight10)
             OutlinedTextField(
+                colors = appOutlinedTextFieldColors(),
                 value = draft,
                 onValueChange = {
                     draft = it.takeDirect(MAX_NOTE_LENGTH)
@@ -247,6 +249,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 verticalArrangement = SpacedBy8,
             ) {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {
                         saveError =
                             state.saveRatingNote(app, stars, draft)
@@ -257,6 +260,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 ) { Text("保存") }
                 if (saved != null) {
                     OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = { confirmClear = true },
                         shapes = appButtonShapes(),
                     ) { Text("删掉") }
@@ -305,6 +309,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
             },
             confirmButton = {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = {
                         state.clearRatingNote(app.id)
                         stars = 0
@@ -316,7 +321,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 ) { Text("删掉") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirmClear = false }, shapes = appButtonShapes()) {
                     Text("先留着")
                 }
             },
@@ -500,6 +505,7 @@ fun RatingsScreen(
                             }
                         }
                         IconButton(
+                            colors = appIconButtonColors(),
                             onClick = { deleteTarget = entry },
                             modifier = SharedSize48,
                         ) {
@@ -518,6 +524,7 @@ fun RatingsScreen(
             if (sorted.size > 15) {
                 item(key = "ratings-toggle") {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = {
                             ratingsExpanded = !ratingsExpanded
                             Haptics.tick()
@@ -558,6 +565,7 @@ fun RatingsScreen(
             },
             confirmButton = {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = {
                         state.clearRatingNote(target.appId)
                         deleteTarget = null
@@ -566,7 +574,7 @@ fun RatingsScreen(
                 ) { Text("删掉") }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTarget = null }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { deleteTarget = null }, shapes = appButtonShapes()) {
                     Text("先留着")
                 }
             },
@@ -611,6 +619,7 @@ fun DownloadPlanCard(state: StoreState) {
                 )
             }
             Switch(
+                colors = appSwitchColors(),
                 checked = plan.enabled,
                 onCheckedChange = {
                     state.updateDownloadPlan(plan.copy(enabled = it))
@@ -642,6 +651,7 @@ fun DownloadPlanCard(state: StoreState) {
                 modifier = Modifier.weight(1f),
             )
             TextButton(
+                colors = appTextButtonColors(),
                 onClick = {
                     networkTick++
                     Haptics.tick()
@@ -663,6 +673,7 @@ fun DownloadPlanCard(state: StoreState) {
         ) {
             for (mb in DownloadPlanStore.thresholdPresetsMb) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = plan.thresholdMb == mb,
                     enabled = plan.enabled,
                     onClick = {
@@ -696,6 +707,7 @@ fun DownloadPlanCard(state: StoreState) {
                 )
             }
             Switch(
+                colors = appSwitchColors(),
                 checked = plan.windowEnabled,
                 enabled = plan.enabled,
                 onCheckedChange = {
@@ -722,6 +734,7 @@ fun DownloadPlanCard(state: StoreState) {
             ) {
                 for (hour in 0..23) {
                     FilterChip(
+                        colors = appFilterChipColors(),
                         selected = plan.startHour == hour,
                         enabled = plan.enabled,
                         onClick = {
@@ -746,6 +759,7 @@ fun DownloadPlanCard(state: StoreState) {
             ) {
                 for (hour in 0..23) {
                     FilterChip(
+                        colors = appFilterChipColors(),
                         selected = plan.endHour == hour,
                         enabled = plan.enabled,
                         onClick = {
@@ -906,6 +920,7 @@ fun CatalogChangesScreen(
                         )
                         Spacer(SharedHeight10)
                         Button(
+                            colors = appButtonColors(),
                             onClick = { state.refresh() },
                             enabled = !state.refreshing,
                             shapes = appButtonShapes(),
@@ -961,6 +976,7 @@ fun CatalogChangesScreen(
                 if (changelog.addedIds.size > 15) {
                     item(key = "chg-added-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllAdded = !showAllAdded
                                 Haptics.tick()
@@ -1009,6 +1025,7 @@ fun CatalogChangesScreen(
                 if (changelog.updatedIds.size > 15) {
                     item(key = "chg-updated-expand") {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = {
                                 showAllUpdated = !showAllUpdated
                                 Haptics.tick()
@@ -1061,6 +1078,7 @@ fun CatalogChangesScreen(
                                 }
                                 if (changelog.removedIds.size > 10) {
                                     TextButton(
+                                        colors = appTextButtonColors(),
                                         onClick = {
                                             showAllRemoved =
                                                 !showAllRemoved
@@ -1098,6 +1116,7 @@ fun CatalogChangesScreen(
                     }
                     if (state.changeHistory.isNotEmptyDirect()) {
                         TextButton(
+                            colors = appTextButtonColors(),
                             onClick = { confirmClearHistory = true },
                             shapes = appButtonShapes(),
                         ) { Text("清空历史") }
@@ -1249,6 +1268,7 @@ fun CatalogChangesScreen(
             if (state.changeHistory.size > 15) {
                 item(key = "chg-history-expand") {
                     TextButton(
+                        colors = appTextButtonColors(),
                         onClick = {
                             showAllHistory = !showAllHistory
                             Haptics.tick()
@@ -1381,6 +1401,7 @@ fun CatalogChangesScreen(
             },
             confirmButton = {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = {
                         state.clearChangeHistory()
                         confirmClearHistory = false
@@ -1390,6 +1411,7 @@ fun CatalogChangesScreen(
             },
             dismissButton = {
                 TextButton(
+                    colors = appTextButtonColors(),
                     onClick = { confirmClearHistory = false },
                     shapes = appButtonShapes(),
                 ) { Text("先留着") }
@@ -1464,6 +1486,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         Spacer(SharedHeight10)
                         OutlinedButton(
+                            colors = appOutlinedButtonColors(),
                             onClick = { state.resetHomeLayout() },
                             shapes = appButtonShapes(),
                         ) { Text("恢复默认顺序和显示") }
@@ -1523,6 +1546,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         Column {
                             IconButton(
+                                colors = appIconButtonColors(),
                                 onClick = {
                                     state.moveHomeSection(section, -1)
                                 },
@@ -1536,6 +1560,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 )
                             }
                             IconButton(
+                                colors = appIconButtonColors(),
                                 onClick = {
                                     state.moveHomeSection(section, 1)
                                 },
@@ -1550,6 +1575,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             }
                         }
                         Switch(
+                            colors = appSwitchColors(),
                             checked = !hidden,
                             onCheckedChange = {
                                 state.toggleHomeSection(section)
@@ -1609,6 +1635,7 @@ fun AccessibilityFontCard(state: StoreState) {
         ) {
             for ((level, label) in FontScaleStore.labels.withIndex()) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = state.fontScaleLevel == level,
                     onClick = { state.updateFontScaleLevel(level) },
                     label = { Text(label) },
@@ -1701,6 +1728,7 @@ fun DownloadRetryCard(state: StoreState) {
         ) {
             for (count in downloadRetryCountPresets) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected = settings.downloadRetryCount == count,
                     onClick = {
                         state.updateDownloadRetry(
@@ -1728,6 +1756,7 @@ fun DownloadRetryCard(state: StoreState) {
         ) {
             for (seconds in downloadRetryBackoffSecondPresets) {
                 FilterChip(
+                    colors = appFilterChipColors(),
                     selected =
                         settings.downloadRetryBackoffSeconds == seconds,
                     enabled = settings.downloadRetryCount > 0,

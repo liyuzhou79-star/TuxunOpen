@@ -73,6 +73,24 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.CardColors
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.SelectableChipColors
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ChipColors
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.CheckboxColors
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.RadioButtonColors
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Card
@@ -705,6 +723,208 @@ internal val RowContentPadding2 = PaddingValues(
 )
 internal val ZeroContentPadding = PaddingValues(0.dp)
 internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
+
+// Perf (v10.57.0): button/chip/switch/checkbox/
+// radio/text-field/top-bar sites passed no colors,
+// so each rebuilt its default colors object from
+// the current scheme on every recomposition. One
+// cached instance per kind per color-scheme
+// identity, built by the exact Defaults call the
+// component default used; every container/content/
+// disabled/selected color is identical, and a
+// scheme change rebuilds. Main thread only.
+private var cachedButtonColorsFor: ColorScheme? = null
+private var cachedButtonColors: ButtonColors? = null
+
+@Composable
+internal fun appButtonColors(): ButtonColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedButtonColors
+    if (cached != null && cachedButtonColorsFor === scheme) {
+        return cached
+    }
+    val fresh = ButtonDefaults.buttonColors()
+    cachedButtonColorsFor = scheme
+    cachedButtonColors = fresh
+    return fresh
+}
+
+private var cachedOutlinedButtonColorsFor: ColorScheme? = null
+private var cachedOutlinedButtonColors: ButtonColors? = null
+
+@Composable
+internal fun appOutlinedButtonColors(): ButtonColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedOutlinedButtonColors
+    if (cached != null && cachedOutlinedButtonColorsFor === scheme) {
+        return cached
+    }
+    val fresh = ButtonDefaults.outlinedButtonColors()
+    cachedOutlinedButtonColorsFor = scheme
+    cachedOutlinedButtonColors = fresh
+    return fresh
+}
+
+private var cachedTextButtonColorsFor: ColorScheme? = null
+private var cachedTextButtonColors: ButtonColors? = null
+
+@Composable
+internal fun appTextButtonColors(): ButtonColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedTextButtonColors
+    if (cached != null && cachedTextButtonColorsFor === scheme) {
+        return cached
+    }
+    val fresh = ButtonDefaults.textButtonColors()
+    cachedTextButtonColorsFor = scheme
+    cachedTextButtonColors = fresh
+    return fresh
+}
+
+private var cachedIconButtonColorsFor: ColorScheme? = null
+private var cachedIconButtonColors: IconButtonColors? = null
+
+@Composable
+internal fun appIconButtonColors(): IconButtonColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedIconButtonColors
+    if (cached != null && cachedIconButtonColorsFor === scheme) {
+        return cached
+    }
+    val fresh = IconButtonDefaults.iconButtonColors()
+    cachedIconButtonColorsFor = scheme
+    cachedIconButtonColors = fresh
+    return fresh
+}
+
+private var cachedFilterChipColorsFor: ColorScheme? = null
+private var cachedFilterChipColors: SelectableChipColors? = null
+
+@Composable
+internal fun appFilterChipColors(): SelectableChipColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedFilterChipColors
+    if (cached != null && cachedFilterChipColorsFor === scheme) {
+        return cached
+    }
+    val fresh = FilterChipDefaults.filterChipColors()
+    cachedFilterChipColorsFor = scheme
+    cachedFilterChipColors = fresh
+    return fresh
+}
+
+private var cachedAssistChipColorsFor: ColorScheme? = null
+private var cachedAssistChipColors: ChipColors? = null
+
+@Composable
+internal fun appAssistChipColors(): ChipColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedAssistChipColors
+    if (cached != null && cachedAssistChipColorsFor === scheme) {
+        return cached
+    }
+    val fresh = AssistChipDefaults.assistChipColors()
+    cachedAssistChipColorsFor = scheme
+    cachedAssistChipColors = fresh
+    return fresh
+}
+
+private var cachedInputChipColorsFor: ColorScheme? = null
+private var cachedInputChipColors: SelectableChipColors? = null
+
+@Composable
+internal fun appInputChipColors(): SelectableChipColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedInputChipColors
+    if (cached != null && cachedInputChipColorsFor === scheme) {
+        return cached
+    }
+    val fresh = InputChipDefaults.inputChipColors()
+    cachedInputChipColorsFor = scheme
+    cachedInputChipColors = fresh
+    return fresh
+}
+
+private var cachedSwitchColorsFor: ColorScheme? = null
+private var cachedSwitchColors: SwitchColors? = null
+
+@Composable
+internal fun appSwitchColors(): SwitchColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedSwitchColors
+    if (cached != null && cachedSwitchColorsFor === scheme) {
+        return cached
+    }
+    val fresh = SwitchDefaults.colors()
+    cachedSwitchColorsFor = scheme
+    cachedSwitchColors = fresh
+    return fresh
+}
+
+private var cachedCheckboxColorsFor: ColorScheme? = null
+private var cachedCheckboxColors: CheckboxColors? = null
+
+@Composable
+internal fun appCheckboxColors(): CheckboxColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedCheckboxColors
+    if (cached != null && cachedCheckboxColorsFor === scheme) {
+        return cached
+    }
+    val fresh = CheckboxDefaults.colors()
+    cachedCheckboxColorsFor = scheme
+    cachedCheckboxColors = fresh
+    return fresh
+}
+
+private var cachedRadioButtonColorsFor: ColorScheme? = null
+private var cachedRadioButtonColors: RadioButtonColors? = null
+
+@Composable
+internal fun appRadioButtonColors(): RadioButtonColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedRadioButtonColors
+    if (cached != null && cachedRadioButtonColorsFor === scheme) {
+        return cached
+    }
+    val fresh = RadioButtonDefaults.colors()
+    cachedRadioButtonColorsFor = scheme
+    cachedRadioButtonColors = fresh
+    return fresh
+}
+
+private var cachedOutlinedTextFieldColorsFor: ColorScheme? = null
+private var cachedOutlinedTextFieldColors: TextFieldColors? = null
+
+@Composable
+internal fun appOutlinedTextFieldColors(): TextFieldColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedOutlinedTextFieldColors
+    if (cached != null && cachedOutlinedTextFieldColorsFor === scheme) {
+        return cached
+    }
+    val fresh = OutlinedTextFieldDefaults.colors()
+    cachedOutlinedTextFieldColorsFor = scheme
+    cachedOutlinedTextFieldColors = fresh
+    return fresh
+}
+
+private var cachedTopAppBarColorsFor: ColorScheme? = null
+private var cachedTopAppBarColors: TopAppBarColors? = null
+
+@Composable
+internal fun appTopAppBarColors(): TopAppBarColors {
+    val scheme = MaterialTheme.colorScheme
+    val cached = cachedTopAppBarColors
+    if (cached != null && cachedTopAppBarColorsFor === scheme) {
+        return cached
+    }
+    val fresh = TopAppBarDefaults.topAppBarColors()
+    cachedTopAppBarColorsFor = scheme
+    cachedTopAppBarColors = fresh
+    return fresh
+}
+
 
 // Perf (v10.56.0): chained repeated constant
 // padding/height/size/range modifiers were
@@ -2078,6 +2298,7 @@ fun InstallButton(
             // Offline mode (v1.2.0): do not jump out to the
             // browser either; say why the button is inert.
             OutlinedButton(
+                colors = appOutlinedButtonColors(),
                 onClick = {},
                 enabled = false,
                 shapes = appButtonShapes(),
@@ -2090,6 +2311,7 @@ fun InstallButton(
             return
         }
         OutlinedButton(
+            colors = appOutlinedButtonColors(),
             onClick = {
                 context.safeOpenUrl(
                     app.sourceUrl
@@ -2123,6 +2345,7 @@ fun InstallButton(
             is DownloadState.Downloading -> {
                 Column(modifier = modifier) {
                     Button(
+                        colors = appButtonColors(),
                         onClick = onCancel,
                         shapes = appButtonShapes(),
                     ) {
@@ -2165,6 +2388,7 @@ fun InstallButton(
             }
             DownloadState.Queued -> {
                 Button(
+                    colors = appButtonColors(),
                     onClick = onCancel,
                     shapes = appButtonShapes(),
                     modifier = modifier,
@@ -2176,6 +2400,7 @@ fun InstallButton(
             }
             DownloadState.Verifying -> {
                 Button(
+                    colors = appButtonColors(),
                     onClick = {},
                     enabled = false,
                     shapes = appButtonShapes(),
@@ -2188,6 +2413,7 @@ fun InstallButton(
             }
             is DownloadState.ReadyToInstall -> {
                 Button(
+                    colors = appButtonColors(),
                     onClick = onInstall,
                     shapes = appButtonShapes(),
                     modifier = modifier,
@@ -2199,6 +2425,7 @@ fun InstallButton(
             }
             is DownloadState.Failed -> {
                 OutlinedButton(
+                    colors = appOutlinedButtonColors(),
                     onClick = onDownload,
                     shapes = appButtonShapes(),
                     modifier = modifier,
@@ -2211,6 +2438,7 @@ fun InstallButton(
             DownloadState.Idle -> {
                 when {
                     installed == null -> Button(
+                        colors = appButtonColors(),
                         onClick = onDownload,
                         shapes = appButtonShapes(),
                         modifier = modifier,
@@ -2220,6 +2448,7 @@ fun InstallButton(
                         Text("安装")
                     }
                     update -> Button(
+                        colors = appButtonColors(),
                         onClick = onDownload,
                         shapes = appButtonShapes(),
                         modifier = modifier,
@@ -2229,6 +2458,7 @@ fun InstallButton(
                         Text("更新")
                     }
                     else -> OutlinedButton(
+                        colors = appOutlinedButtonColors(),
                         onClick = onOpen,
                         shapes = appButtonShapes(),
                         modifier = modifier,
@@ -2395,7 +2625,7 @@ fun AppRow(
                 }
             }
             if (onToggleCompare != null) {
-                IconButton(onClick = onToggleCompare) {
+                IconButton(colors = appIconButtonColors(), onClick = onToggleCompare) {
                     Icon(
                         Icons.Filled.CompareArrows,
                         contentDescription = if (compareSelected) {
@@ -2481,7 +2711,7 @@ fun EmptyState(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(SharedHeight18)
-            Button(onClick = onAction, shapes = appButtonShapes()) {
+            Button(colors = appButtonColors(), onClick = onAction, shapes = appButtonShapes()) {
                 Text(actionLabel)
             }
         }
