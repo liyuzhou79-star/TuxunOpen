@@ -777,6 +777,149 @@
     "type": "fdroid",
     "package": "org.mozilla.fennec_fdroid"
    }
+  },
+  {
+   "id": "seal",
+   "name": "Seal",
+   "author": "JunkFood02",
+   "category": "影音阅读",
+   "description": "yt-dlp 图形界面，下载视频音频与字幕。",
+   "packageName": "com.junkfood.seal",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.junkfood.seal/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "com.junkfood.seal"
+   }
+  },
+  {
+   "id": "rustdesk",
+   "name": "RustDesk",
+   "author": "RustDesk",
+   "category": "工具系统",
+   "description": "开源远程桌面，可自建中继服务器。",
+   "packageName": "com.carriez.flutter_hbb",
+   "license": "AGPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "rustdesk/rustdesk",
+    "assetInclude": "aarch64-signed\\.apk$"
+   }
+  },
+  {
+   "id": "revanced-manager",
+   "name": "ReVanced Manager",
+   "author": "ReVanced",
+   "category": "工具系统",
+   "description": "给 App 打补丁的管理器，官方补丁源。",
+   "packageName": "app.revanced.manager.flutter",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "ReVanced/revanced-manager",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "lspatch",
+   "name": "LSPatch",
+   "author": "LSPosed",
+   "category": "工具系统",
+   "description": "免 Root 把 Xposed 模块嵌入 App 的管理器。",
+   "packageName": "org.lsposed.lspatch",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "LSPosed/LSPatch",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "shelter",
+   "name": "Shelter",
+   "author": "PeterCxy",
+   "category": "工具系统",
+   "description": "用工作资料隔离 App，冻结与克隆。",
+   "packageName": "net.typeblog.shelter",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/net.typeblog.shelter/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "net.typeblog.shelter"
+   }
+  },
+  {
+   "id": "threema-libre",
+   "name": "Threema Libre",
+   "author": "Threema",
+   "category": "浏览器隐私",
+   "description": "Threema 的自由版加密聊天客户端。",
+   "packageName": "ch.threema.app.libre",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/ch.threema.app.libre/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "ch.threema.app.libre"
+   }
+  },
+  {
+   "id": "sd-maid-se",
+   "name": "SD Maid SE",
+   "author": "darken",
+   "category": "工具系统",
+   "description": "清理系统垃圾、重复文件与残留数据。",
+   "packageName": "eu.darken.sdmse",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/eu.darken.sdmse/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "eu.darken.sdmse"
+   }
+  },
+  {
+   "id": "mgit",
+   "name": "MGit",
+   "author": "manichord",
+   "category": "工具系统",
+   "description": "手机上的 Git 客户端，克隆提交推送。",
+   "packageName": "com.manichord.mgit",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.manichord.mgit/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "com.manichord.mgit"
+   }
+  },
+  {
+   "id": "permission-manager-x",
+   "name": "Permission Manager X",
+   "author": "mirfatif",
+   "category": "工具系统",
+   "description": "查看与管理 App 权限和 AppOps。",
+   "packageName": "com.mirfatif.permissionmanagerx",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.mirfatif.permissionmanagerx/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "com.mirfatif.permissionmanagerx"
+   }
+  },
+  {
+   "id": "diskusage",
+   "name": "DiskUsage",
+   "author": "Ivan Volosyuk",
+   "category": "工具系统",
+   "description": "图形化查看存储空间被谁占了。",
+   "packageName": "com.google.android.diskusage",
+   "license": "GPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/com.google.android.diskusage/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "com.google.android.diskusage"
+   }
   }
  ],
  "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
