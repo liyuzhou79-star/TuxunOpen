@@ -70,7 +70,6 @@ import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.takeIfDirect
 import com.tuxunopen.android.data.forEachDirect
-import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.alsoDirect
@@ -1793,9 +1792,25 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             installedCache.clear()
             installedCacheTick = installedTick
         }
-        return installedCache.getOrPutDirect(app.packageName) {
-            InstalledApps.info(context, app.packageName)
+        // Perf (v10.5.0): getOrPutDirect treats a
+        // cached null as a miss, so every
+        // not-installed app (most of the catalog)
+        // re-ran the full PackageManager query
+        // (permissions + signing certificates,
+        // plus a NameNotFoundException) on every
+        // row recomposition. Cache the negative
+        // result too; refreshInstalled() still
+        // clears the whole table per tick, so a
+        // fresh install is picked up exactly as
+        // before.
+        if (app.packageName in installedCache) {
+            return installedCache[app.packageName]
         }
+        val info = InstalledApps.info(
+            context, app.packageName,
+        )
+        installedCache[app.packageName] = info
+        return info
     }
 
     /** Re-read installed state (after returning from the system installer). */

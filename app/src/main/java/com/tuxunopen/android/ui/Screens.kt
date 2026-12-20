@@ -789,6 +789,13 @@ fun HomeScreen(
                         HashMap<String, ArrayList<CatalogApp>>(
                             if (needCategories) 16 else 0,
                         )
+                    // Perf (v10.5.0): activity score
+                    // and fresh-this-week each read
+                    // the clock per app; one shared
+                    // now for the whole pass, same
+                    // scores and sections.
+                    val homeNow =
+                        System.currentTimeMillis()
                     for (app in apps) {
                         if (needById) byId[app.id] = app
                         if (app.isExternal) {
@@ -839,12 +846,16 @@ fun HomeScreen(
                         if (showActive
                         ) {
                             val score =
-                                catalogActivityScore(app)
+                                catalogActivityScore(
+                                    app, homeNow,
+                                )
                             if (score >= 70) {
                                 active.add(app to score)
                             }
                         }
-                        if (showFresh && isFreshThisWeek(app.publishedAt)
+                        if (showFresh && isFreshThisWeek(
+                                app.publishedAt, homeNow,
+                            )
                         ) {
                             fresh.add(app)
                         }

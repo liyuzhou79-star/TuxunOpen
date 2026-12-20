@@ -3483,6 +3483,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.5.0 · 2927" to "未装状态负缓存、久未更新徽标免重算、搜索命中免装箱、覆盖报告一趟扫完。",
                         "v10.4.0 · 2927" to "重定向逐跳守卫、自更新判定修正、登录轮询封顶。",
                         "v10.3.0 · 2927" to "id 名单与目录快照分段扫描封顶、最近浏览去重限量、冷启动入口白名单。",
                         "v10.2.0 · 2927" to "下载进度推状态节流、限速读缓存、常数名单提顶层、徽标滚动条免分配。",
@@ -5619,6 +5620,10 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
         val sizes = IntArray(5)
         val sizedSizes = mutableListOfDirect<Long>()
         var sizedSum = 0L
+        // Perf (v10.5.0): one shared now for the
+        // stale count instead of a clock read per
+        // app; same count.
+        val statsNow = System.currentTimeMillis()
         for (app in apps) {
             if (app.origin == "curated") curated++
             if (app.origin == "auto" && !app.isExternal) auto++
@@ -5633,7 +5638,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                 app.quality in 0..39 -> quality[3]++
                 else -> unscored++
             }
-            if (isStale(app)) stale++
+            if (isStale(app, statsNow)) stale++
             when {
                 app.apkSize <= 0 -> unknownSize++
                 app.apkSize < 5 * mb -> sizes[0]++

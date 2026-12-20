@@ -7231,11 +7231,17 @@ object SearchMatch {
         if (q.length < 3 || t.isEmptyDirect()) return false
         if (t.containsDirect(q)) return true
         // Subsequence: every query char in order ("txopn").
-        var i = 0
-        for (ch in t) {
-            if (i < q.length && ch == q[i]) i++
+        // Perf (v10.5.0): under 4 chars this branch
+        // can never return true, so skip the scan;
+        // the budget below is 0 there too and the
+        // contains hit above is unchanged.
+        if (q.length >= 4) {
+            var i = 0
+            for (ch in t) {
+                if (i < q.length && ch == q[i]) i++
+            }
+            if (i == q.length) return true
         }
-        if (i == q.length && q.length >= 4) return true
         val budget = fuzzyBudget(q.length)
         if (budget == 0) return false
         if (editDistance(q, t, budget) <= budget) return true
@@ -7500,10 +7506,25 @@ object SearchMatch {
         // catalog; common-word hits pass 1024 and
         // the table copied itself growing. Same
         // scores/order/limit.
-        val scored = ArrayList<Pair<CatalogApp, Int>>(2048)
+        // Perf (v10.5.0): hits and scores ride in
+        // parallel tables (scores unboxed) instead
+        // of a Pair per hit per keystroke; the
+        // index merge sort below applies the exact
+        // same keys in the same order, stable on
+        // ties, so results are identical.
+        val hits = ArrayList<CatalogApp>(2048)
+        var hitScores = IntArray(2048)
         for (app in apps) {
             val s = scoreWords(words, app)
-            if (s > 0) scored.add(app to s)
+            if (s > 0) {
+                if (hits.size == hitScores.size) {
+                    hitScores = hitScores.copyOf(
+                        hitScores.size * 2,
+                    )
+                }
+                hitScores[hits.size] = s
+                hits.add(app)
+            }
         }
         // Perf (v6.96.0): the chained comparator
         // built five comparator objects plus
@@ -7511,32 +7532,32 @@ object SearchMatch {
         // one direct comparator, same keys and
         // order (score, quality, stars, name
         // case-insensitive, id).
-        scored.sortWithDirect { a, b ->
-            var c = b.second.compareTo(a.second)
+        hits.mergeSortByIndexDirect(false) { a, b ->
+            var c = hitScores[b].compareTo(hitScores[a])
             if (c == 0) {
-                c = b.first.quality
-                    .compareTo(a.first.quality)
+                c = hits[b].quality
+                    .compareTo(hits[a].quality)
             }
             if (c == 0) {
-                c = (b.first.stars ?: -1L)
-                    .compareTo(a.first.stars ?: -1L)
+                c = (hits[b].stars ?: -1L)
+                    .compareTo(hits[a].stars ?: -1L)
             }
             if (c == 0) {
                 c = String.CASE_INSENSITIVE_ORDER
-                    .compare(a.first.name, b.first.name)
+                    .compare(hits[a].name, hits[b].name)
             }
             if (c == 0) {
-                c = a.first.id.compareTo(b.first.id)
+                c = hits[a].id.compareTo(hits[b].id)
             }
             c
         }
         // Perf (v6.48.0): take() copied the hits just
         // to map them; take the capped apps directly.
         val out = ArrayList<CatalogApp>(
-            minDirect(limit, scored.size).coerceAtLeastDirect(0),
+            minDirect(limit, hits.size).coerceAtLeastDirect(0),
         )
-        for (i in 0 until minDirect(limit, scored.size)) {
-            out.add(scored[i].first)
+        for (i in 0 until minDirect(limit, hits.size)) {
+            out.add(hits[i])
         }
         return out
     }

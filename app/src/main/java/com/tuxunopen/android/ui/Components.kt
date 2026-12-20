@@ -440,11 +440,16 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
  *  UI-side from publishedAt, through the one shared parser
  *  (CatalogDate.kt) so the badge agrees with every other
  *  freshness surface on what a valid date is. */
-fun staleDays(app: CatalogApp): Long? =
-    publishedAgeDays(app.publishedAt)
+fun staleDays(
+    app: CatalogApp,
+    nowMillis: Long = System.currentTimeMillis(),
+): Long? = publishedAgeDays(app.publishedAt, nowMillis)
 
 /** Over a year without a release: possibly unmaintained. */
-fun isStale(app: CatalogApp): Boolean = (staleDays(app) ?: 0L) > 365L
+fun isStale(
+    app: CatalogApp,
+    nowMillis: Long = System.currentTimeMillis(),
+): Boolean = (staleDays(app, nowMillis) ?: 0L) > 365L
 
 // ---------------------------------------------------------------------
 // Visible scrollbar indicators (v3.5.0)
@@ -753,15 +758,6 @@ fun Modifier.horizontalScrollWithScrollbar(
         )
 }
 
-@Composable
-fun StaleBadge(app: CatalogApp) {
-    if (!isStale(app)) return
-    Badge(
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-    ) { Text("久未更新") }
-}
-
 /**
  * Non-clickable info chip (v1.8.0 audit): source/quality/fact
  * labels used to be AssistChips with an empty onClick, so they
@@ -820,7 +816,10 @@ fun SourceBadge(app: CatalogApp) {
         "auto" -> "自动发现"
         else -> null
     }
-    val stale = isStale(app)
+    // Perf (v10.5.0): pure function of the entry;
+    // remember it instead of re-judging on every
+    // recomposition of the detail header.
+    val stale = remember(app) { isStale(app) }
     if (originLabel == null && !stale) return
     // FlowRow, not a horizontal scroll: long labels wrap to the
     // next line instead of hiding off the right edge (v1.8.0).
@@ -1489,7 +1488,19 @@ fun AppRow(
                             ) { Text("精选") }
                         }
                         if (stale) {
-                            StaleBadge(app)
+                            // Perf (v10.5.0): the row
+                            // already remembered this
+                            // verdict; the old badge
+                            // re-judged it (time-zone
+                            // read included) on every
+                            // recomposition. Same badge.
+                            Badge(
+                                containerColor = MaterialTheme
+                                    .colorScheme.errorContainer,
+                                contentColor = MaterialTheme
+                                    .colorScheme
+                                    .onErrorContainer,
+                            ) { Text("久未更新") }
                         }
                         if (favorite) {
                             Icon(

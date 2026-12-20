@@ -2330,6 +2330,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "图标链接跳到内网地址会被打开吗？",
     "不会。图标、截图和图标预下载现在都手动跟随跳转，最多跳 3 次，每一跳都查是不是安全的 https 公开主机，跳到内网地址或降成 http 就直接不加载、显示占位图；目录拉取只准在同一个主机内跳转，镜像跳去别家会在发出请求前拦下并回退官方源。正常图标和目录刷新不受影响。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "流畅",
+    "列表滑动会不会更顺？这一版改了什么？",
+    "v10.5.0 是精简性能版：以前没装的 App 每次列表行刷新都要重新问一遍系统装没装，目录里绝大多数没装，问的全是废话；现在问过一次就记住，装了新 App 回来刷新照旧能认出来。久未更新徽标不再重复判断，搜索命中不再逐个拼对象，覆盖报告三项数字一趟扫完。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2718,10 +2723,23 @@ exit = androidx.compose.animation.fadeOut(),
 // computed once per catalog in remember().
 
 /** Freshness buckets: <=30d, 31-90d, 91-365d, >365d, unknown. */
-private fun freshnessBuckets(apps: List<CatalogApp>): IntArray {
+// Perf (v10.5.0): freshness buckets and the two
+// mean scores each scanned the whole catalog;
+// one pass now computes all three with a single
+// shared now. Buckets and means are identical
+// (means still over scored apps only, null when
+// nobody is scored yet).
+private fun coverageExtras(
+    apps: List<CatalogApp>,
+): Triple<IntArray, Pair<Int, Int>?, Pair<Int, Int>?> {
     val buckets = IntArray(5)
+    var qualitySum = 0
+    var qualityCount = 0
+    var healthSum = 0
+    var healthCount = 0
+    val now = System.currentTimeMillis()
     for (app in apps) {
-        val days = staleDays(app)
+        val days = staleDays(app, now)
         when {
             days == null -> buckets[4]++
             days <= 30L -> buckets[0]++
@@ -2729,22 +2747,28 @@ private fun freshnessBuckets(apps: List<CatalogApp>): IntArray {
             days <= 365L -> buckets[2]++
             else -> buckets[3]++
         }
-    }
-    return buckets
-}
-
-/** Mean of the scored apps only; null when nobody is scored yet. */
-private fun meanScore(apps: List<CatalogApp>, score: (CatalogApp) -> Int): Pair<Int, Int>? {
-    var sum = 0
-    var count = 0
-    for (app in apps) {
-        val value = score(app)
-        if (value >= 0) {
-            sum += value
-            count++
+        if (app.quality >= 0) {
+            qualitySum += app.quality
+            qualityCount++
+        }
+        if (app.healthScore >= 0) {
+            healthSum += app.healthScore
+            healthCount++
         }
     }
-    return if (count == 0) null else (sum / count) to count
+    return Triple(
+        buckets,
+        if (qualityCount == 0) {
+            null
+        } else {
+            (qualitySum / qualityCount) to qualityCount
+        },
+        if (healthCount == 0) {
+            null
+        } else {
+            (healthSum / healthCount) to healthCount
+        },
+    )
 }
 
 @Composable
@@ -2765,9 +2789,10 @@ fun CatalogCoverageScreen(
     val report = remember(apps, cs?.catalog?.generatedAt) {
         CatalogCoverageReports.build(apps, cs?.catalog?.generatedAt ?: "")
     }
-    val freshness = remember(apps) { freshnessBuckets(apps) }
-    val qualityMean = remember(apps) { meanScore(apps) { it.quality } }
-    val healthMean = remember(apps) { meanScore(apps) { it.healthScore } }
+    val extras = remember(apps) { coverageExtras(apps) }
+    val freshness = extras.first
+    val qualityMean = extras.second
+    val healthMean = extras.third
     val shareText = remember(report, cs?.sourceLabel, cs?.fetchedAtMillis) {
         buildStringDirect {
             appendLine("商店版本 v${BuildConfig.VERSION_NAME}")
