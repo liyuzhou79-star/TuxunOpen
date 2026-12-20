@@ -200,14 +200,14 @@ private fun favoriteAppsCached(
     // was four passes; collect (lowercase name to
     // app) in one, sort in place (stable), then
     // take the apps. Same list and order.
-    val rows = arrayListDirect<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
+    val rows = arrayListEntry<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
     for (app in apps) {
         if (app.id in favorites) {
             rows.addEntry(app.name.lowercaseEntry() to app)
         }
     }
     rows.sortByDirect { it.firstDirect() }
-    val sorted = arrayListDirect<CatalogApp>(rows.sizeDirect())
+    val sorted = arrayListEntry<CatalogApp>(rows.sizeDirect())
     for (row in rows) sorted.addEntry(row.secondEntry())
     favShareApps = apps
     favShareFavorites = favorites
@@ -232,7 +232,7 @@ fun FavoritesShareScreen(
     var shareNote by rememberSaveableEmptyStringStateEntry()
     var importText by rememberEmptyStringStateEntry()
     var preview by rememberEntry {
-        mutableStateDirect<FavoriteImportPreview?>(null)
+        mutableStateEntry<FavoriteImportPreview?>(null)
     }
     var selectedIds by rememberEmptyStringSetStateEntry()
     var error by rememberNullState<String>()
@@ -433,7 +433,7 @@ fun FavoritesShareScreen(
                                         // ids directly.
                                         runDirect {
                                             val out =
-                                                arrayListDirect<String>(
+                                                arrayListEntry<String>(
                                                     favoriteApps.sizeDirect(),
                                                 )
                                             for (app in favoriteApps) {
@@ -705,7 +705,7 @@ fun FavoritesShareScreen(
                                         // twice; fill directly.
                                         runDirect {
                                             val out =
-                                                linkedHashSetDirect<String>(
+                                                linkedHashSetEntry<String>(
                                                     newItems.sizeDirect() * 2,
                                                 )
                                             for (item in newItems) {
@@ -1274,7 +1274,7 @@ private fun appsForSlice(
     } else {
         null
     }
-    val rows = arrayListDirect<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
+    val rows = arrayListEntry<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
     for (app in apps) {
         val ok = when (dimension) {
             0 -> {
@@ -1315,7 +1315,7 @@ private fun appsForSlice(
         if (ok) rows.addEntry(app.name.lowercaseEntry() to app)
     }
     rows.sortByDirect { it.firstDirect() }
-    val sorted = arrayListDirect<CatalogApp>(rows.sizeDirect())
+    val sorted = arrayListEntry<CatalogApp>(rows.sizeDirect())
     for (row in rows) sorted.addEntry(row.secondEntry())
     return sorted
 }
@@ -1398,7 +1398,7 @@ private fun localSlices(
     }
     // Perf (v6.62.0): mapNotNull copied the slices;
     // build them directly. Same slices, same order.
-    val out = arrayListDirect<DistributionSlice>(
+    val out = arrayListEntry<DistributionSlice>(
         labelsInOrder.sizeDirect(),
     )
     for (label in labelsInOrder) {

@@ -317,9 +317,9 @@ internal fun Iterable<String>.sortedJoinDirect(
     separator: String,
 ): String {
     val copy = if (this is Collection<String>) {
-        arrayListDirect<String>(size)
+        arrayListEntry<String>(size)
     } else {
-        arrayListDirect<String>()
+        arrayListEntry<String>()
     }
     for (part in this) copy.addEntry(part)
     copy.sortEntry()
@@ -329,7 +329,7 @@ internal fun Iterable<String>.sortedJoinDirect(
 internal fun <T> List<T>.takeDirect(n: Int): List<T> {
     if (n <= 0) return emptyListEntry()
     if (n >= size) return arrayListEntry(this)
-    val out = arrayListDirect<T>(n)
+    val out = arrayListEntry<T>(n)
     for (index in 0 until n) out.addEntry(this[index])
     return out
 }
@@ -371,7 +371,7 @@ internal fun <T> List<T>.takeCachedDirect(n: Int): List<T> {
 internal fun <T> List<T>.dropDirect(n: Int): List<T> {
     if (n <= 0) return arrayListEntry(this)
     if (n >= size) return emptyListEntry()
-    val out = arrayListDirect<T>(size - n)
+    val out = arrayListEntry<T>(size - n)
     for (index in n until size) out.addEntry(this[index])
     return out
 }
@@ -379,7 +379,7 @@ internal fun <T> List<T>.dropDirect(n: Int): List<T> {
 internal fun <T> Collection<T>.toSetDirect(): Set<T> {
     // Perf (v7.4.0): size alone rehashed near the
     // end (0.75 load factor); presize past it.
-    val out = linkedHashSetDirect<T>(size * 2)
+    val out = linkedHashSetEntry<T>(size * 2)
     for (item in this) out.addEntry(item)
     return out
 }
@@ -410,7 +410,7 @@ internal fun String.takeDirect(n: Int): String {
 internal fun <T> List<T>.takeLastDirect(n: Int): List<T> {
     if (n <= 0) return emptyListEntry()
     if (n >= size) return arrayListEntry(this)
-    val out = arrayListDirect<T>(n)
+    val out = arrayListEntry<T>(n)
     for (index in size - n until size) out.addEntry(this[index])
     return out
 }
@@ -433,16 +433,16 @@ internal fun String.takeLastDirect(n: Int): String {
 internal fun <T> List<T>.dropLastDirect(n: Int): List<T> {
     if (n <= 0) return arrayListEntry(this)
     if (n >= size) return emptyListEntry()
-    val out = arrayListDirect<T>(size - n)
+    val out = arrayListEntry<T>(size - n)
     for (index in 0 until size - n) out.addEntry(this[index])
     return out
 }
 
 internal fun <T : Comparable<T>> Iterable<T>.sortedDirect(): List<T> {
     val copy = if (this is Collection<T>) {
-        arrayListDirect<T>(size)
+        arrayListEntry<T>(size)
     } else {
-        arrayListDirect<T>()
+        arrayListEntry<T>()
     }
     for (item in this) copy.addEntry(item)
     copy.sortEntry()
@@ -581,7 +581,7 @@ internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyDirect(
     selector: (T) -> R,
 ) {
     if (size < 2) return
-    val keys = arrayListDirect<R>(size)
+    val keys = arrayListEntry<R>(size)
     for (item in this) keys.addEntry(selector(item))
     mergeSortByIndexDirect(descending) { a, b ->
         keys[a].compareToEntry(keys[b])
@@ -1441,7 +1441,7 @@ internal inline fun <T> Iterable<T>.firstOrNullDirect(
 internal fun String.linesDirect(): List<String> {
     // Perf (v8.0.0): presize from length (capped);
     // long multi-line text no longer doubles.
-    val out = arrayListDirect<String>(
+    val out = arrayListEntry<String>(
         minDirect(length / 8 + 2, 8192),
     )
     var start = 0
@@ -1545,7 +1545,7 @@ internal fun <T> List<T>.subListDirect(
     fromIndex: Int,
     toIndex: Int,
 ): List<T> {
-    val out = arrayListDirect<T>(toIndex - fromIndex)
+    val out = arrayListEntry<T>(toIndex - fromIndex)
     for (index in fromIndex until toIndex) {
         out.addEntry(this[index])
     }
@@ -1598,7 +1598,7 @@ internal inline fun <T> jsonArrayOfDirect(
         for (item in items) arr.putEntry(convert(item))
         return arr
     }
-    val out = arrayListDirect<Any?>(items.sizeDirect())
+    val out = arrayListEntry<Any?>(items.sizeDirect())
     for (item in items) out.addEntry(convert(item))
     return jsonArrayEntry(out)
 }
@@ -1606,7 +1606,7 @@ internal inline fun <T> jsonArrayOfDirect(
 internal fun <T> mutableListOfDirect(
     vararg elements: T,
 ): MutableList<T> {
-    val out = arrayListDirect<T>(elements.sizeDirect())
+    val out = arrayListEntry<T>(elements.sizeDirect())
     for (element in elements) out.addEntry(element)
     return out
 }
@@ -1616,7 +1616,7 @@ internal fun <T> mutableSetOfDirect(
 ): MutableSet<T> {
     // Perf (v6.87.0): presized by element count;
     // contents/order/dedup unchanged.
-    val out = linkedHashSetDirect<T>(elements.sizeDirect() * 2)
+    val out = linkedHashSetEntry<T>(elements.sizeDirect() * 2)
     for (element in elements) out.addEntry(element)
     return out
 }
@@ -1635,7 +1635,7 @@ internal fun <T> listOfDirect(vararg elements: T): List<T> =
 
 internal fun <T> setOfDirect(vararg elements: T): Set<T> {
     if (elements.isEmptyEntry()) return emptySetEntry()
-    val out = linkedHashSetDirect<T>(elements.sizeDirect() * 2)
+    val out = linkedHashSetEntry<T>(elements.sizeDirect() * 2)
     for (element in elements) out.addEntry(element)
     return out
 }
@@ -1719,7 +1719,7 @@ internal inline fun repeatDirect(
 // kept, scanned once.
 internal fun String.splitDirect(sep: String): List<String> {
     // Perf (v8.0.0): presize from length (capped).
-    val out = arrayListDirect<String>(
+    val out = arrayListEntry<String>(
         minDirect(length / 8 + 2, 8192),
     )
     var start = 0
@@ -1735,7 +1735,7 @@ internal fun String.splitDirect(sep: String): List<String> {
 
 internal fun String.splitDirect(sep: Char): List<String> {
     // Perf (v8.0.0): presize from length (capped).
-    val out = arrayListDirect<String>(
+    val out = arrayListEntry<String>(
         minDirect(length / 8 + 2, 8192),
     )
     var start = 0
@@ -1755,7 +1755,7 @@ internal fun String.splitCharsDirect(
 ): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
-    val out = arrayListDirect<String>(
+    val out = arrayListEntry<String>(
         minDirect(length / 8 + 2, 8192),
     )
     var start = 0
@@ -1788,7 +1788,7 @@ internal fun String.splitCharsDirect(
 internal fun String.splitTagDirect(): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
-    val out = arrayListDirect<String>(
+    val out = arrayListEntry<String>(
         minDirect(length / 8 + 2, 8192),
     )
     var start = 0
@@ -1825,7 +1825,7 @@ internal fun String.splitImportDirect(
 ): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
-    val out = arrayListDirect<String>(
+    val out = arrayListEntry<String>(
         minDirect(length / 8 + 2, 8192),
     )
     var start = 0
@@ -1867,7 +1867,7 @@ internal fun String.importIdsDirect(
 ): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
-    val out = arrayListDirect<String>(
+    val out = arrayListEntry<String>(
         minDirect(length / 8 + 2, 8192),
     )
     var from = 0
@@ -2544,7 +2544,7 @@ object CatalogParser {
         // clamp at 60000; the real catalog is 2919
         // and grows by at most 260 per crawl.
         val scanCount = minDirect(arr.lengthEntry(), 60000)
-        val apps = arrayListDirect<CatalogApp>(scanCount)
+        val apps = arrayListEntry<CatalogApp>(scanCount)
         // Perf (v6.84.0/v6.99.0): presized for the
         // grown catalog; distinct interned keys
         // (authors, licenses, permission names...)
@@ -2568,7 +2568,7 @@ object CatalogParser {
         // (catDict / licenseDict / licenseNameDict).
         fun dictList(name: String): List<String> =
             root.optJSONArrayEntry(name)?.letDirect { dict ->
-                val out = arrayListDirect<String>(
+                val out = arrayListEntry<String>(
                     minDirect(dict.lengthEntry(), 512),
                 )
                 for (j in 0 until minDirect(dict.lengthEntry(), 512)) {
@@ -3298,7 +3298,7 @@ object CatalogParser {
         intern: (String) -> String = { it },
     ): List<String> {
         if (arr == null || arr.lengthEntry() == 0) return emptyListEntry()
-        val out = arrayListDirect<String>(minDirect(arr.lengthEntry(), cap))
+        val out = arrayListEntry<String>(minDirect(arr.lengthEntry(), cap))
         for (i in 0 until minDirect(arr.lengthEntry(), cap)) {
             val raw = arr.optStringEntry(i)
             // Cap (v9.3.0): one list item (permission
@@ -3335,7 +3335,7 @@ object CatalogParser {
     ): List<String> {
         val capped = count.coerceInDirect(0, 12)
         if (capped == 0) return emptyListEntry()
-        val out = arrayListDirect<String>(capped)
+        val out = arrayListEntry<String>(capped)
         for (n in 1..capped) {
             val value = expandPkgUrl(
                 "~/t/" + n + ext,
@@ -3370,7 +3370,7 @@ object CatalogParser {
         val parts = packed.splitEntry('\n')
         if (parts.sizeDirect() < 2) return emptyListEntry()
         val prefix = parts[0]
-        val out = arrayListDirect<String>(
+        val out = arrayListEntry<String>(
             minDirect(parts.sizeDirect() - 1, 12),
         )
         for (i in 1..minDirect(parts.sizeDirect() - 1, 12)) {
@@ -3394,7 +3394,7 @@ object CatalogParser {
         packageName: String = "",
     ): List<String> {
         if (arr == null || arr.lengthEntry() == 0) return emptyListEntry()
-        val out = arrayListDirect<String>(minDirect(arr.lengthEntry(), 12))
+        val out = arrayListEntry<String>(minDirect(arr.lengthEntry(), 12))
         for (i in 0 until minDirect(arr.lengthEntry(), 12)) {
             val value = expandPkgUrl(
                 arr.optStringEntry(i).trimEntry(),
@@ -3427,7 +3427,7 @@ object CatalogParser {
         // Capacity capped like the scan below (v6.39.0):
         // a hostile history array must not pre-size a
         // huge list on the startup path.
-        val out = arrayListDirect<HistoryEntry>(
+        val out = arrayListEntry<HistoryEntry>(
             minDirect(arr.lengthEntry(), 50),
         )
         for (i in 0 until minDirect(arr.lengthEntry(), 50)) {
@@ -3631,7 +3631,7 @@ object CatalogParser {
         intern: (String) -> String,
     ): List<String> {
         if (arr == null || arr.lengthEntry() == 0) return emptyListEntry()
-        val out = arrayListDirect<String>(minDirect(arr.lengthEntry(), 200))
+        val out = arrayListEntry<String>(minDirect(arr.lengthEntry(), 200))
         // Perf (v6.99.0): presized like out; the
         // default table rehashed for apps with
         // more than a dozen permissions.
@@ -3899,7 +3899,7 @@ object CatalogRepository {
     /** Delete every catalog-cache file; returns bytes freed. */
     fun clearCatalogCacheFiles(context: Context): Long {
         var freed = 0L
-        val files = arrayListDirect<File>(8)
+        val files = arrayListEntry<File>(8)
         files.addEntry(cacheGzFileCatalogRepositoryEntry(context))
         files.addEntry(cacheFileCatalogRepositoryEntry(context))
         files.addEntry(cacheMetaFileCatalogRepositoryEntry(context))
@@ -5335,7 +5335,7 @@ object InstalledApps {
         // Same permissions, same order.
         val rawPerms =
             pkg.requestedPermissions ?: emptyArray()
-        val perms = arrayListDirect<String>(rawPerms.sizeDirect())
+        val perms = arrayListEntry<String>(rawPerms.sizeDirect())
         for (perm in rawPerms) {
             perms.addEntry(perm.removePrefixEntry("android.permission."))
         }
@@ -5901,7 +5901,7 @@ object FavoritesStore {
         val raw = context.cachedPrefsEntry(PREFS)
             .getStringSetEntry("ids", emptySetEntry())
             ?: return emptySetEntry()
-        val out = linkedHashSetDirect<String>(raw.sizeDirect() * 2)
+        val out = linkedHashSetEntry<String>(raw.sizeDirect() * 2)
         for (id in raw) {
             if (id.lengthEntry() in 1..200) {
                 out.addEntry(id)
@@ -5912,7 +5912,7 @@ object FavoritesStore {
     }
 
     fun save(context: Context, ids: Set<String>) {
-        val clean = linkedHashSetDirect<String>(ids.sizeDirect() * 2)
+        val clean = linkedHashSetEntry<String>(ids.sizeDirect() * 2)
         for (id in ids) {
             if (id.lengthEntry() in 1..200) {
                 clean.addEntry(id)
@@ -6068,7 +6068,7 @@ object FavoritesStore {
         if (array.lengthEntry() > MAX_IMPORT) {
             throw illegalArgumentEntry("导入的收藏太多了，最多 $MAX_IMPORT 个。")
         }
-        val ids = linkedHashSetDirect<String>(array.lengthEntry() * 2)
+        val ids = linkedHashSetEntry<String>(array.lengthEntry() * 2)
         for (i in 0 until array.lengthEntry()) {
             val entry = array.optEntry(i)
             val id = when (entry) {
@@ -6113,7 +6113,7 @@ object FavoritesStore {
         // Parse everything before applying anything.
         // Perf (v6.62.0): filter copied the parsed ids;
         // collect the valid ones directly. Same ids.
-        val parsed = arrayListDirect<String>()
+        val parsed = arrayListEntry<String>()
         for (id in parseImportIds(text)) {
             if (validIds == null || id in validIds) {
                 parsed.addEntry(id)
@@ -6134,9 +6134,9 @@ object FavoritesStore {
             if (replace) {
                 // Perf (v6.62.0): map + filter copied the
                 // groups; build them directly. Same groups.
-                val cleaned = arrayListDirect<FavoriteGroup>(groups.sizeDirect())
+                val cleaned = arrayListEntry<FavoriteGroup>(groups.sizeDirect())
                 for (group in groups) {
-                    val ids = arrayListDirect<String>(group.appIds.sizeDirect())
+                    val ids = arrayListEntry<String>(group.appIds.sizeDirect())
                     for (id in group.appIds) {
                         if (validIds == null ||
                             id in validIds
@@ -6153,7 +6153,7 @@ object FavoritesStore {
                 // favorites list itself did not repeat them.
                 // Perf (v6.62.0): flatMap + toSet copied;
                 // build the set directly. Same members.
-                val members = linkedHashSetDirect<String>(kept.sizeDirect() * 2)
+                val members = linkedHashSetEntry<String>(kept.sizeDirect() * 2)
                 for (group in kept) {
                     for (id in group.appIds) members.addEntry(id)
                 }
@@ -6218,7 +6218,7 @@ object SearchHistoryStore {
         // prefs could yield duplicate or unbounded
         // history chips; load dedups and caps at
         // the same 12 add()/replace() enforce.
-        val out = arrayListDirect<String>(12)
+        val out = arrayListEntry<String>(12)
         val raw = context
             .cachedPrefsEntry(PREFS)
             .getStringEntry("queries", "") ?: ""
@@ -6260,7 +6260,7 @@ object SearchHistoryStore {
         // Perf (v6.51.0): listOf + filter + take built
         // three lists; collect once, stop at the cap.
         // Same newest-first 12.
-        val next = arrayListDirect<String>(12)
+        val next = arrayListEntry<String>(12)
         next.addEntry(q)
         for (old in load(context)) {
             if (old != q) {
@@ -6281,7 +6281,7 @@ object SearchHistoryStore {
         // Perf (v6.47.0): one pass instead of
         // map+filter+distinct+take; stops at the cap,
         // same first-12-distinct result.
-        val next = arrayListDirect<String>(12)
+        val next = arrayListEntry<String>(12)
         val seen = hashSetDirect<String>(queries.sizeDirect() * 2)
         for (query in queries) {
             val trimmed = query.trimEntry()
@@ -6309,7 +6309,7 @@ object SearchHistoryStore {
     fun remove(context: Context, query: String): List<String> {
         // Perf (v6.62.0): filter copied the history;
         // collect directly. Same stored history.
-        val next = arrayListDirect<String>()
+        val next = arrayListEntry<String>()
         for (item in load(context)) {
             if (item != query) next.addEntry(item)
         }
@@ -6335,7 +6335,7 @@ object RecentlyViewedStore {
 
     fun list(context: Context): List<String> {
         // Perf (v6.55.0): one pass, as above.
-        val out = arrayListDirect<String>()
+        val out = arrayListEntry<String>()
         val raw = context
             .cachedPrefsEntry(PREFS)
             .getStringEntry("ids", "") ?: ""
@@ -6364,7 +6364,7 @@ object RecentlyViewedStore {
             return list(context)
         }
         // Perf (v6.51.0): one pass, cap-stopped, as above.
-        val next = arrayListDirect<String>(10)
+        val next = arrayListEntry<String>(10)
         next.addEntry(id)
         for (old in list(context)) {
             if (old != id) {
@@ -6384,7 +6384,7 @@ object RecentlyViewedStore {
     fun replace(context: Context, ids: List<String>): List<String> {
         // Perf (v6.47.0): one pass, cap-stopped; same
         // first-10-distinct result as before.
-        val next = arrayListDirect<String>(10)
+        val next = arrayListEntry<String>(10)
         val seen = hashSetDirect<String>(ids.sizeDirect() * 2)
         for (id in ids) {
             val clean = id.trimEntry()
@@ -6420,7 +6420,7 @@ object IgnoredUpdatesStore {
         // Perf (v6.55.0): split + filter + toSet was
         // three passes; fill the set directly (same
         // insertion order as toSet produced).
-        val out = linkedHashSetDirect<String>()
+        val out = linkedHashSetEntry<String>()
         val raw = context
             .cachedPrefsEntry(PREFS)
             .getStringEntry("ids", "") ?: ""
@@ -6445,7 +6445,7 @@ object IgnoredUpdatesStore {
 
     fun save(context: Context, ids: Set<String>) {
         // Fail-safe (v10.3.0): same caps as list().
-        val clean = arrayListDirect<String>(ids.sizeDirect().coerceAtMostDirect(10000))
+        val clean = arrayListEntry<String>(ids.sizeDirect().coerceAtMostDirect(10000))
         for (id in ids) {
             if (id.isNotBlankEntry() &&
                 id.lengthEntry() <= 200
@@ -6876,7 +6876,7 @@ private fun comparePerms(
 ): List<String> {
     if (!known) return emptyListEntry()
     val source = if (which == 1) right else left
-    val out = arrayListDirect<String>(source.sizeDirect())
+    val out = arrayListEntry<String>(source.sizeDirect())
     val other = if (which == 1) left else right
     for (perm in source) {
         val inOther = perm in other
@@ -6987,7 +6987,7 @@ data class CatalogChangeEntry(
 
     /** One plain-language line, e.g. "新收录 2 个，更新 5 个". */
     fun summary(): String {
-        val parts = arrayListDirect<String>(3)
+        val parts = arrayListEntry<String>(3)
         if (addedIds.isNotEmptyEntry()) parts.addEntry("新收录 ${addedIds.sizeDirect()} 个")
         if (updatedIds.isNotEmptyEntry()) parts.addEntry("更新 ${updatedIds.sizeDirect()} 个")
         if (removedIds.isNotEmptyEntry()) parts.addEntry("下架 ${removedIds.sizeDirect()} 个")
@@ -7098,7 +7098,7 @@ object CatalogSnapshotStore {
         // them; presize from the raw length instead
         // of rehashing up from the default table on
         // every refresh record.
-        val out = linkedHashSetDirect<String>(
+        val out = linkedHashSetEntry<String>(
             (raw.lengthEntry() / 8).coerceInDirect(16, 8192),
         )
         // Fail-safe (v10.3.0): segment scan capped
@@ -7131,7 +7131,7 @@ object CatalogSnapshotStore {
             return cached.ids
         }
         val seen = hashSetDirect<String>()
-        val out = arrayListDirect<String>()
+        val out = arrayListEntry<String>()
         raw.scanSegmentsEntry('\n', 10000) { id ->
             if (id.isNotBlankEntry() &&
                 id.lengthEntry() <= 200 && seen.addEntry(id)
@@ -7157,7 +7157,7 @@ object CatalogSnapshotStore {
         ) {
             return cached.points
         }
-        val out = arrayListDirect<CatalogCountSnapshot>(60)
+        val out = arrayListEntry<CatalogCountSnapshot>(60)
         // Fail-safe (v10.3.0): segment scan capped
         // at 1000 rows, future dates and oversized
         // counts dropped, only the newest 60 kept.
@@ -7265,7 +7265,7 @@ object CatalogSnapshotStore {
             val arr = obj.optJSONArrayEntry(key) ?: return emptyListEntry()
             // Perf (v6.47.0): one pass, no intermediate
             // map/filter lists; same ids, same order.
-            val out = arrayListDirect<String>()
+            val out = arrayListEntry<String>()
             val seen = hashSetDirect<String>()
             // Fail-safe (v10.3.0): scan capped.
             val scan = arr.lengthEntry().coerceAtMostDirect(10000)
@@ -7334,7 +7334,7 @@ object CatalogSnapshotStore {
             // sortedByDescending + take built three
             // lists; collect once, sort in place
             // (stable), trim. Same history.
-            val list = arrayListDirect<CatalogChangeEntry>()
+            val list = arrayListEntry<CatalogChangeEntry>()
             // Fail-safe (v10.3.0): scan capped before
             // the sort-trim to the newest 50.
             val scan = arr.lengthEntry().coerceAtMostDirect(1000)
@@ -7357,7 +7357,7 @@ object CatalogSnapshotStore {
         limit: Int,
     ): List<CatalogChangeEntry> {
         if (entries.sizeDirect() <= limit) return entries
-        val out = arrayListDirect<CatalogChangeEntry>(limit)
+        val out = arrayListEntry<CatalogChangeEntry>(limit)
         for (i in 0 until limit) out.addEntry(entries[i])
         return out
     }
@@ -7388,7 +7388,7 @@ object CatalogSnapshotStore {
         if (arr == null) return emptyListEntry()
         // Perf (v6.62.0): range + mapNotNull copied the
         // entries; collect directly. Same entries.
-        val out = arrayListDirect<CatalogChangeEntry>()
+        val out = arrayListEntry<CatalogChangeEntry>()
         val scan = arr.lengthEntry().coerceAtMostDirect(1000)
         for (i in 0 until scan) {
             val obj = arr.optJSONObjectEntry(i) ?: continue
@@ -7419,7 +7419,7 @@ object CatalogSnapshotStore {
         // collect the fresh entries directly.
         val known = hashSetDirect<String>(current.sizeDirect() * 2)
         for (entry in current) known.addEntry(key(entry))
-        val fresh = arrayListDirect<CatalogChangeEntry>(imported.sizeDirect())
+        val fresh = arrayListEntry<CatalogChangeEntry>(imported.sizeDirect())
         var scanned = 0
         for (entry in imported) {
             if (++scanned > 1000) break
@@ -7432,7 +7432,7 @@ object CatalogSnapshotStore {
         // take built three lists; collect once and sort
         // in place (stable, fresh still first on ties),
         // trim to the cap. Same merged history.
-        val merged = arrayListDirect<CatalogChangeEntry>(
+        val merged = arrayListEntry<CatalogChangeEntry>(
             fresh.sizeDirect() + current.sizeDirect(),
         )
         merged.addAllEntry(fresh)
@@ -7502,7 +7502,7 @@ object CatalogSnapshotStore {
         // Perf (v6.99.0): all three hold one entry
         // per app (~2690); presize instead of
         // growing/rehashing on every refresh.
-        val currentIds = arrayListDirect<String>(catalog.apps.sizeDirect())
+        val currentIds = arrayListEntry<String>(catalog.apps.sizeDirect())
         val current = hashSetDirect<String>(catalog.apps.sizeDirect() * 2)
         val currentReleases = linkedHashMapDirect<String, String>(
             catalog.apps.sizeDirect() * 2,
@@ -7523,8 +7523,8 @@ object CatalogSnapshotStore {
         // plus a sorted copy); one pass over the
         // current ids builds newly + updated, removed
         // collects and sorts in place. Same lists.
-        val newlyAdded = arrayListDirect<String>(currentIds.sizeDirect())
-        val updated = arrayListDirect<String>(currentIds.sizeDirect())
+        val newlyAdded = arrayListEntry<String>(currentIds.sizeDirect())
+        val updated = arrayListEntry<String>(currentIds.sizeDirect())
         if (!isFirst) {
             val checkUpdated = previousReleases.isNotEmptyEntry()
             for (id in currentIds) {
@@ -7541,7 +7541,7 @@ object CatalogSnapshotStore {
                 }
             }
         }
-        val removed = arrayListDirect<String>(previous.sizeDirect())
+        val removed = arrayListEntry<String>(previous.sizeDirect())
         if (!isFirst) {
             for (id in previous) {
                 if (id !in current) removed.addEntry(id)
@@ -7631,7 +7631,7 @@ object CatalogSnapshotStore {
         if (historyEntry != null) {
             // Perf (v6.61.0): collect capped directly
             // instead of concat + take copies.
-            val entries = arrayListDirect<CatalogChangeEntry>()
+            val entries = arrayListEntry<CatalogChangeEntry>()
             entries.addEntry(historyEntry)
             for (old in history(context)) {
                 if (entries.sizeDirect() >= MAX_HISTORY) break
@@ -7846,7 +7846,7 @@ object SettingsBackup {
     private fun idList(arr: JSONArray?, validIds: Set<String>?): List<String> {
         if (arr == null) return emptyListEntry()
         // Perf (v6.47.0): one pass; same ids, same order.
-        val out = arrayListDirect<String>()
+        val out = arrayListEntry<String>()
         val seen = hashSetDirect<String>()
 // Fail-safe (v10.43.0): scan cap; invalid
         // entries no longer make a corrupt giant
@@ -7875,7 +7875,7 @@ object SettingsBackup {
             // directly. Same strings, same order.
             // Cap (v9.6.0): search history keeps 12, so 100
             // entries of 200 chars is already generous.
-            val out = arrayListDirect<String>(
+            val out = arrayListEntry<String>(
                 it.lengthEntry().coerceAtMostDirect(100),
             )
             for (i in 0 until it.lengthEntry()) {
@@ -7969,7 +7969,7 @@ object SettingsBackup {
         val downloads = history?.optJSONArrayEntry("downloads")?.letDirect { arr ->
             // Perf (v6.65.0): range + mapNotNull copied;
             // collect directly. Same records, same order.
-            val out = arrayListDirect<DownloadRecord>()
+            val out = arrayListEntry<DownloadRecord>()
 // Fail-safe (v10.43.0): scan cap; invalid
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
@@ -8319,7 +8319,7 @@ fun List<CatalogApp>.featuredApps(): List<CatalogApp> {
     // two lists; collect once, sort in place.
     // Perf (v8.6.0): featured picks are a dozen or
     // so; presize past the default growth steps.
-    val list = arrayListDirect<CatalogApp>(16)
+    val list = arrayListEntry<CatalogApp>(16)
     for (app in this) {
         if (app.featured) list.addEntry(app)
     }
@@ -8342,7 +8342,7 @@ fun List<CatalogApp>.featuredOrTop(limit: Int = 8): List<CatalogApp> {
     val pool = if (picks.isNotEmptyEntry()) {
         arrayListEntry(picks)
     } else {
-        val list = arrayListDirect<CatalogApp>()
+        val list = arrayListEntry<CatalogApp>()
         for (app in this) {
             if (!app.stale) list.addEntry(app)
         }
@@ -8413,9 +8413,9 @@ object CatalogChangelogParser {
 
     fun parse(root: JSONObject): CatalogChangelog? {
         val node = root.optEntry("changelog")
-        val added = linkedHashSetDirect<String>()
-        val removed = linkedHashSetDirect<String>()
-        val updated = linkedHashSetDirect<String>()
+        val added = linkedHashSetEntry<String>()
+        val removed = linkedHashSetEntry<String>()
+        val updated = linkedHashSetEntry<String>()
         var generatedAt: String? = null
         var previousGeneratedAt: String? = null
         var found = false
@@ -8461,7 +8461,7 @@ object CatalogChangelogParser {
             // anyKey scan below; build each list once and
             // share it. Same keys, same order.
             fun changelogKeys(keys: List<String>): List<String> {
-                val all = arrayListDirect<String>(keys.sizeDirect() * 2)
+                val all = arrayListEntry<String>(keys.sizeDirect() * 2)
                 all.addAllEntry(keys)
                 for (key in keys) {
                     all.addEntry(
@@ -8529,7 +8529,7 @@ object CatalogChangelogParser {
     private fun idsOf(obj: JSONObject, keys: List<String>): List<String> {
         for (key in keys) {
             val arr = obj.optJSONArrayEntry(key) ?: continue
-            val ids = linkedHashSetDirect<String>()
+            val ids = linkedHashSetEntry<String>()
             // Fail-safe (v10.40.0): scan cap and
             // over-long id skip, as above.
             val scan = arr.lengthEntry()
@@ -8629,7 +8629,7 @@ fun catalogChangelogBetween(
     }
     // Perf (v6.58.0): filter + sorted was two lists;
     // collect removed ids and sort in place. Same list.
-    val removedIds = arrayListDirect<String>(before.keysEntry().sizeDirect())
+    val removedIds = arrayListEntry<String>(before.keysEntry().sizeDirect())
     for (id in before.keysEntry()) {
         if (id !in after) removedIds.addEntry(id)
     }
@@ -8690,14 +8690,14 @@ data class CatalogSearchFilter(
     private val wantedSources: Set<String> by lazy {
         // Perf (v6.56.0): mapNotNull + toSet was two
         // passes; fill the set directly.
-        val out = linkedHashSetDirect<String>(sources.sizeDirect() * 2)
+        val out = linkedHashSetEntry<String>(sources.sizeDirect() * 2)
         for (source in sources) {
             normalizeSourceCatalogSearchFilterEntry(source)?.letDirect { out.addEntry(it) }
         }
         out
     }
     private val wantedLicenses: List<String> by lazy {
-        val out = arrayListDirect<String>(licenses.sizeDirect())
+        val out = arrayListEntry<String>(licenses.sizeDirect())
         for (license in licenses) {
             val trimmed = license.trimEntry()
             if (trimmed.isNotEmptyEntry()) out.addEntry(trimmed)
@@ -9311,7 +9311,7 @@ object SearchMatch {
     ): List<PreparedWord> {
         // Perf (v6.65.0): map + all{} copied and
         // rescanned; prepare each word in one pass.
-        val out = arrayListDirect<PreparedWord>(words.sizeDirect())
+        val out = arrayListEntry<PreparedWord>(words.sizeDirect())
         for (word in words) {
             val qc = compact(word)
             var latin = qc.isNotEmptyEntry()
@@ -9462,7 +9462,7 @@ object SearchMatch {
         // Perf (v6.65.0): split + filter copied; keep
         // the non-blank words directly. Same words.
         // Perf (v6.93.0): presized; same words.
-        val out = arrayListDirect<String>(4)
+        val out = arrayListEntry<String>(4)
         for (part in normalizeSearchMatchEntry(query).splitEntry(' ')) {
             // Fix (v9.0.0): a repeated word used to
             // score once per repetition, so typing
@@ -9545,7 +9545,7 @@ object SearchMatch {
         // scores/order/limit unchanged.
         val hitCap = minDirect(apps.sizeDirect(), 2048)
             .coerceAtLeastDirect(1)
-        val hits = arrayListDirect<CatalogApp>(hitCap)
+        val hits = arrayListEntry<CatalogApp>(hitCap)
         var hitScores = intArrayEntry(hitCap)
         for (app in apps) {
             val s = scoreWordsSearchMatchEntry(words, app)
@@ -9586,7 +9586,7 @@ object SearchMatch {
         }
         // Perf (v6.48.0): take() copied the hits just
         // to map them; take the capped apps directly.
-        val out = arrayListDirect<CatalogApp>(
+        val out = arrayListEntry<CatalogApp>(
             minDirect(limit, hits.sizeDirect()).coerceAtLeastDirect(0),
         )
         for (i in 0 until minDirect(limit, hits.sizeDirect())) {
@@ -9618,7 +9618,7 @@ object SearchMatch {
         // Perf (v10.29.0): parallel tables instead
         // of a Pair per candidate; same bounded
         // insertion, same keys, same order.
-        val near = arrayListDirect<CatalogApp>(limit)
+        val near = arrayListEntry<CatalogApp>(limit)
         // Perf (v10.45.0): distances ride in a
         // fixed IntArray shifted in place, not
         // a boxed-integer list; same bounded
@@ -9670,7 +9670,7 @@ object SearchMatch {
                 }
             }
         }
-        val out = arrayListDirect<CatalogApp>(near.sizeDirect())
+        val out = arrayListEntry<CatalogApp>(near.sizeDirect())
         for (i in 0 until near.sizeDirect()) {
             out.addEntry(near[i])
         }
@@ -11796,12 +11796,20 @@ internal fun JSONArray.isNullEntry(
     this.isNullDirect(index = index)
 
 @OptIn(kotlin.contracts.ExperimentalContracts::class)
-internal fun CharSequence?.isNullOrBlankEntry(): Boolean =
-    this.isNullOrBlankDirect()
+internal fun CharSequence?.isNullOrBlankEntry(): Boolean {
+    kotlin.contracts.contract {
+        returns(false) implies (this@isNullOrBlankEntry != null)
+    }
+    return this.isNullOrBlankDirect()
+}
 
 @OptIn(kotlin.contracts.ExperimentalContracts::class)
-internal fun CharSequence?.isNullOrEmptyEntry(): Boolean =
-    this.isNullOrEmptyDirect()
+internal fun CharSequence?.isNullOrEmptyEntry(): Boolean {
+    kotlin.contracts.contract {
+        returns(false) implies (this@isNullOrEmptyEntry != null)
+    }
+    return this.isNullOrEmptyDirect()
+}
 
 internal fun isValidIdEntry(id: String): Boolean =
     isValidIdDirect(id = id)
@@ -12485,3 +12493,77 @@ internal fun java.io.Writer.writeEntry(
 
 internal fun java.io.File.writeTextEntry(text: String) =
     this.writeTextDirect(text = text)
+
+// v10.110.0 fix: entries for receivers
+// the first pass could not parse
+// (star-projected and nullable types),
+// signatures verbatim from the originals.
+
+internal fun <T> List<T>.firstEntry(): T =
+    this.firstDirect()
+
+internal fun String.firstEntry(): Char =
+    this.firstDirect()
+
+internal fun Collection<*>.isEmptyEntry(): Boolean =
+    this.isEmptyDirect()
+
+internal fun Collection<*>.isNotEmptyEntry(): Boolean =
+    this.isNotEmptyDirect()
+
+internal fun Map<*, *>.isEmptyEntry(): Boolean =
+    this.isEmptyDirect()
+
+internal fun Map<*, *>.isNotEmptyEntry(): Boolean =
+    this.isNotEmptyDirect()
+
+internal fun Array<*>.isEmptyEntry(): Boolean =
+    this.isEmptyDirect()
+
+internal fun Array<*>.isNotEmptyEntry(): Boolean =
+    this.isNotEmptyDirect()
+
+@OptIn(kotlin.contracts.ExperimentalContracts::class)
+internal fun Collection<*>?.isNullOrEmptyEntry(): Boolean {
+    kotlin.contracts.contract {
+        returns(false) implies (this@isNullOrEmptyEntry != null)
+    }
+    return this.isNullOrEmptyDirect()
+}
+
+@OptIn(kotlin.contracts.ExperimentalContracts::class)
+internal fun Map<*, *>?.isNullOrEmptyEntry(): Boolean {
+    kotlin.contracts.contract {
+        returns(false) implies (this@isNullOrEmptyEntry != null)
+    }
+    return this.isNullOrEmptyDirect()
+}
+
+@OptIn(kotlin.contracts.ExperimentalContracts::class)
+internal fun Array<*>?.isNullOrEmptyEntry(): Boolean {
+    kotlin.contracts.contract {
+        returns(false) implies (this@isNullOrEmptyEntry != null)
+    }
+    return this.isNullOrEmptyDirect()
+}
+
+internal fun Array<*>.lengthEntry(): Int =
+    this.lengthDirect()
+
+internal fun List<*>.indicesEntry(): IntRange =
+    this.indicesDirect()
+
+internal fun Array<*>.indicesEntry(): IntRange =
+    this.indicesDirect()
+
+internal fun <A, B> Pair<A, B>.firstEntry(): A =
+    this.firstDirect()
+
+internal fun <A, B, C> Triple<A, B, C>.firstEntry(): A =
+    this.firstDirect()
+
+internal fun List<*>.lastIndexEntry(): Int =
+    this.lastIndexDirect()
+
+internal fun Array<*>.lastIndexEntry(): Int =
+    this.lastIndexDirect()

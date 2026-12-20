@@ -1545,7 +1545,7 @@ data class CatalogCoverageReport(
         get() {
             // Perf (v6.50.0): collect in one pass and
             // sort in place (stable); same order.
-            val core = arrayListDirect<CoverageMetric>(metrics.sizeDirect())
+            val core = arrayListEntry<CoverageMetric>(metrics.sizeDirect())
             for (metric in metrics) {
                 if (metric.isCore &&
                     metric.applicableCount > 0
@@ -1775,7 +1775,7 @@ data class CatalogCoverageReport(
         }
         // Perf (v6.65.0): filter copied the gaps;
         // collect directly. Same metrics, same order.
-        val gaps = arrayListDirect<CoverageMetric>(metrics.sizeDirect())
+        val gaps = arrayListEntry<CoverageMetric>(metrics.sizeDirect())
         for (metric in metrics) {
             if (metric.missingApps.isNotEmptyEntry()) {
                 gaps.addEntry(metric)
@@ -1891,8 +1891,8 @@ object CatalogCoverageReports {
         // GitHub check copied every sourceType through
         // trim + lowercase. One pass splits both; the
         // source check compares in place. Same lists.
-        val inStore = arrayListDirect<CatalogApp>(apps.sizeDirect())
-        val github = arrayListDirect<CatalogApp>(apps.sizeDirect().coerceAtMostDirect(512))
+        val inStore = arrayListEntry<CatalogApp>(apps.sizeDirect())
+        val github = arrayListEntry<CatalogApp>(apps.sizeDirect().coerceAtMostDirect(512))
         for (app in apps) {
             if (!app.isExternal) inStore.addEntry(app)
             if (app.sourceType.trimEntry()
@@ -1916,7 +1916,7 @@ object CatalogCoverageReports {
             // the missing pairs in one pass and sort in
             // place (stable). Same missing list/order.
             val missingPairs =
-                arrayListDirect<Pair<String, CatalogApp>>(applicable.sizeDirect())
+                arrayListEntry<Pair<String, CatalogApp>>(applicable.sizeDirect())
             for (app in applicable) {
                 if (!covered(app)) {
                     missingPairs.addEntry(
@@ -1927,7 +1927,7 @@ object CatalogCoverageReports {
             missingPairs.sortByDirect { it.firstDirect() }
             // Perf (v6.65.0): map copied the missing
             // apps; collect directly. Same list/order.
-            val missing = arrayListDirect<CatalogApp>(
+            val missing = arrayListEntry<CatalogApp>(
                 missingPairs.sizeDirect(),
             )
             for (pair in missingPairs) {
@@ -2071,7 +2071,7 @@ object CatalogCoverageReports {
             }
             // Perf (v6.50.0): map + sorted copy; collect
             // once and sort in place (stable).
-            val groups = arrayListDirect<CatalogDuplicateGroup>(
+            val groups = arrayListEntry<CatalogDuplicateGroup>(
                 dupes.sizeDirect(),
             )
             for ((key, group) in dupes) {

@@ -154,7 +154,7 @@ fun BatchManageScreen(
         batchInstalledAppsCached(installedPairs) ?: runDirect {
         // Perf (v6.65.0): map copied the apps;
         // collect directly. Same apps, same order.
-        val out = arrayListDirect<CatalogApp>(
+        val out = arrayListEntry<CatalogApp>(
             installedPairs.sizeDirect(),
         )
         for (pair in installedPairs) out.addEntry(pair.firstDirect())
@@ -204,10 +204,10 @@ fun BatchManageScreen(
             installedApps, updatableIds, filter,
             state.batchSelection,
         ) ?: runDirect {
-        val visible = arrayListDirect<CatalogApp>(installedApps.sizeDirect())
-        val selected = arrayListDirect<CatalogApp>(installedApps.sizeDirect())
+        val visible = arrayListEntry<CatalogApp>(installedApps.sizeDirect())
+        val selected = arrayListEntry<CatalogApp>(installedApps.sizeDirect())
         val selectedUpdatable =
-            arrayListDirect<CatalogApp>(installedApps.sizeDirect())
+            arrayListEntry<CatalogApp>(installedApps.sizeDirect())
         for (app in installedApps) {
             val canUpdate = app.id in updatableIds
             val shown = when (filter) {
@@ -241,7 +241,7 @@ fun BatchManageScreen(
         // Perf (v6.65.0): map + toSet copied twice;
         // fill the id set directly.
         val installedIds =
-            linkedHashSetDirect<String>(installedApps.sizeDirect() * 2)
+            linkedHashSetEntry<String>(installedApps.sizeDirect() * 2)
         for (app in installedApps) {
             installedIds.addEntry(app.id)
         }
@@ -256,7 +256,7 @@ fun BatchManageScreen(
     // (still installed = the user cancelled that one) and
     // launches the next.
     var uninstallQueue by rememberEntry {
-        mutableStateDirect<List<CatalogApp>>(emptyListEntry())
+        mutableStateEntry<List<CatalogApp>>(emptyListEntry())
     }
     var uninstallLauncher:
         androidx.activity.result.ActivityResultLauncher<Intent>? =
@@ -348,7 +348,7 @@ fun BatchManageScreen(
                                         // ids directly.
                                         runDirect {
                                             val out =
-                                                arrayListDirect<String>(
+                                                arrayListEntry<String>(
                                                     visible.sizeDirect(),
                                                 )
                                             for (app in visible) {
@@ -368,7 +368,7 @@ fun BatchManageScreen(
                                     state.invertBatchSelectionEntry(
                                         runDirect {
                                             val out =
-                                                arrayListDirect<String>(
+                                                arrayListEntry<String>(
                                                     visible.sizeDirect(),
                                                 )
                                             for (app in visible) {
@@ -775,7 +775,7 @@ fun BatchManageScreen(
                             // Perf (v6.66.0): map copied;
                             // collect ids directly.
                             runDirect {
-                                val out = arrayListDirect<String>(
+                                val out = arrayListEntry<String>(
                                     selectedUpdatable.sizeDirect(),
                                 )
                                 for (app in selectedUpdatable) {
@@ -837,7 +837,7 @@ fun BatchManageScreen(
                         state.startBatchEntry(
                             BatchOperation.UNINSTALL,
                             runDirect {
-                                val out = arrayListDirect<String>(
+                                val out = arrayListEntry<String>(
                                     selected.sizeDirect(),
                                 )
                                 for (app in selected) {
@@ -927,7 +927,7 @@ fun BatchManageScreen(
                                 // copied; collect directly.
                                 runDirect {
                                     val out =
-                                        arrayListDirect<String>(
+                                        arrayListEntry<String>(
                                             entries.sizeDirect(),
                                         )
                                     for (entry in entries) {

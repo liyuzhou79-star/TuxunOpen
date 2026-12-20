@@ -145,7 +145,7 @@ private fun compareCandidatesCached(
             if (expanded) {
                 apps to apps.sizeDirect()
             } else {
-                val out = arrayListDirect<CatalogApp>(20)
+                val out = arrayListEntry<CatalogApp>(20)
                 for (app in apps) {
                     if (out.sizeDirect() >= 20) break
                     out.addEntry(app)
@@ -156,7 +156,7 @@ private fun compareCandidatesCached(
             // Collapsed, only the first 20 show:
             // count every match, store the shown
             // head; expanding stores them all.
-            val out = arrayListDirect<CatalogApp>(
+            val out = arrayListEntry<CatalogApp>(
                 if (expanded) 256 else 20,
             )
             var total = 0
@@ -377,7 +377,7 @@ private fun compareRows(
     // built four lists; build the rows directly in one
     // pass. Same rows, same order.
     val compared = compareAppsEntry(a, b)
-    val rows = arrayListDirect<CompareRow>(compared.rows.sizeDirect() + 2)
+    val rows = arrayListEntry<CompareRow>(compared.rows.sizeDirect() + 2)
     rows.addEntry(compareRowEntry("一句话介绍", a.intro, b.intro))
     for (row in compared.rows) {
         if (row.key == "name") continue
@@ -979,7 +979,7 @@ private fun comparePickedCached(
         return cached
     }
     val byId = state.appsByIdEntry()
-    val out = arrayListDirect<CatalogApp>(2)
+    val out = arrayListEntry<CatalogApp>(2)
     for (id in state.compareIds) {
         val app = byId[id]
         if (app != null) out.addEntry(app)

@@ -2793,7 +2793,7 @@ internal val SharedItemPlacementSpec:
 @Composable
 internal fun rememberEmptyStringSetState() =
     rememberEntry {
-        mutableStateDirect<Set<String>>(emptySetEntry())
+        mutableStateEntry<Set<String>>(emptySetEntry())
     }
 
 // Perf (v10.54.0): shared factories for the saveable
@@ -3856,15 +3856,15 @@ internal fun rememberSaveableEmptyStringState() =
 
 @Composable
 internal fun <T> rememberNullState() =
-    rememberEntry { mutableStateDirect<T?>(null) }
+    rememberEntry { mutableStateEntry<T?>(null) }
 
 @Composable
 internal fun <T> rememberNullState(key: Any?) =
-    rememberEntry(key) { mutableStateDirect<T?>(null) }
+    rememberEntry(key) { mutableStateEntry<T?>(null) }
 
 @Composable
 internal fun <T> rememberSaveableNullState() =
-    rememberSaveableEntry { mutableStateDirect<T?>(null) }
+    rememberSaveableEntry { mutableStateEntry<T?>(null) }
 
 // Perf (v10.51.0): the remaining spacedBy
 // arrangements (168 call sites, fixed dp

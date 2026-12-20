@@ -175,15 +175,15 @@ fun pinCuratedFirst(
     // publishedAt, no curated pinning; undated last,
     // ties keep catalog order (stable sort).
     if (category == "全部") {
-        val all = arrayListDirect<CatalogApp>(apps.sizeDirect())
+        val all = arrayListEntry<CatalogApp>(apps.sizeDirect())
         all.addAllEntry(apps)
         all.sortByDescendingDirect { it.publishedAt ?: "" }
         return all
     }
     // Perf (v7.4.0): curated entries number in
     // the dozens; presize instead of growing.
-    val curated = arrayListDirect<CatalogApp>(64)
-    val rest = arrayListDirect<CatalogApp>(apps.sizeDirect())
+    val curated = arrayListEntry<CatalogApp>(64)
+    val rest = arrayListEntry<CatalogApp>(apps.sizeDirect())
     for (app in apps) {
         if (category != null && category != "全部" &&
             app.category != category
@@ -439,7 +439,7 @@ fun orderedCategories(
     } else {
         // Perf (v6.62.0): filter copied the known
         // categories; collect directly. Same chips.
-        val out = arrayListDirect<String>(CATEGORIES.sizeDirect())
+        val out = arrayListEntry<String>(CATEGORIES.sizeDirect())
         for (name in CATEGORIES) {
             if ((counts[name] ?: 0) > 0) out.addEntry(name)
         }
@@ -450,7 +450,7 @@ fun orderedCategories(
     // comparison. Collect (name, count) in one pass
     // and sort in place; same order (count desc, then
     // name), same chips.
-    val unknownPairs = arrayListDirect<Pair<String, Int>>(counts.sizeDirect())
+    val unknownPairs = arrayListEntry<Pair<String, Int>>(counts.sizeDirect())
     for ((name, count) in counts) {
         if (name !in CATEGORIES && count > 0) {
             unknownPairs.addEntry(name to count)
@@ -459,7 +459,7 @@ fun orderedCategories(
     unknownPairs.sortWithEntry(
         countPairComparator,
     )
-    val out = arrayListDirect<String>(
+    val out = arrayListEntry<String>(
         known.sizeDirect() + unknownPairs.sizeDirect(),
     )
     out.addAllEntry(known)
@@ -610,13 +610,13 @@ fun HomeScreen(
     // category in full; each now defaults to first 5 like
     // the other home sections, expandable per category.
     var expandedHomeCats by rememberEntry {
-        mutableStateDirect<Set<String>>(emptySetEntry())
+        mutableStateEntry<Set<String>>(emptySetEntry())
     }
     // Random no-repeat (v7.3.0): shared by the top
     // shuffle button, the shortcut card and the
     // 随便逛逛 button; saveable across back/tab.
     var lastRandomId by rememberSaveableEntry {
-        mutableStateDirect<String?>(null)
+        mutableStateEntry<String?>(null)
     }
     val pickRandomHome: () -> Unit = {
         val picked = state.apps.randomAvoidingEntry(
@@ -779,7 +779,7 @@ fun HomeScreen(
                         list: List<CatalogApp>,
                         limit: Int,
                     ): List<CatalogApp> {
-                        val top = arrayListDirect<CatalogApp>(limit)
+                        val top = arrayListEntry<CatalogApp>(limit)
                         for (app in list) {
                             val stars = app.stars ?: 0L
                             var pos = top.sizeDirect()
@@ -807,7 +807,7 @@ fun HomeScreen(
                         limit: Int,
                         better: (T, T) -> Boolean,
                     ): List<T> {
-                        val top = arrayListDirect<T>(limit)
+                        val top = arrayListEntry<T>(limit)
                         for (item in list) {
                             var pos = top.sizeDirect()
                             while (pos > 0 &&
@@ -840,7 +840,7 @@ fun HomeScreen(
                     // the main pass instead; strict
                     // comparison keeps catalog order on
                     // ties, exactly like topByStars did.
-                    val preloadTop = arrayListDirect<CatalogApp>(12)
+                    val preloadTop = arrayListEntry<CatalogApp>(12)
                     var externalCount = 0
                     // Perf (v9.2.0): hidden sections
                     // never collect, so their buckets
@@ -848,17 +848,17 @@ fun HomeScreen(
                     // backing array each (nine of them
                     // on the default four-section home).
                     // Shown sections keep the presize.
-                    val popular = arrayListDirect<CatalogApp>(
+                    val popular = arrayListEntry<CatalogApp>(
                         if (showPopular) 256 else 0,
                     )
-                    val shotRich = arrayListDirect<CatalogApp>(
+                    val shotRich = arrayListEntry<CatalogApp>(
                         if (showShotRich) 256 else 0,
                     )
-                    val descRich = arrayListDirect<CatalogApp>(
+                    val descRich = arrayListEntry<CatalogApp>(
                         if (showDescRich) 256 else 0,
                     )
                     val profileComplete =
-                        arrayListDirect<CatalogApp>(
+                        arrayListEntry<CatalogApp>(
                             if (showProfileComplete) {
                                 256
                             } else {
@@ -866,29 +866,29 @@ fun HomeScreen(
                             },
                         )
                     val active =
-                        arrayListDirect<Pair<CatalogApp, Int>>(
+                        arrayListEntry<Pair<CatalogApp, Int>>(
                             if (showActive) 256 else 0,
                         )
-                    val fresh = arrayListDirect<CatalogApp>(
+                    val fresh = arrayListEntry<CatalogApp>(
                         if (showFresh) 256 else 0,
                     )
-                    val light = arrayListDirect<CatalogApp>(
+                    val light = arrayListEntry<CatalogApp>(
                         if (showLight) 256 else 0,
                     )
-                    val permissive = arrayListDirect<CatalogApp>(
+                    val permissive = arrayListEntry<CatalogApp>(
                         if (showPermissive) 256 else 0,
                     )
-                    val smallApps = arrayListDirect<CatalogApp>(
+                    val smallApps = arrayListEntry<CatalogApp>(
                         if (showSmallApps) 256 else 0,
                     )
-                    val curated = arrayListDirect<CatalogApp>(
+                    val curated = arrayListEntry<CatalogApp>(
                         if (showCurated) 64 else 0,
                     )
-                    val featuredApps = arrayListDirect<CatalogApp>(
+                    val featuredApps = arrayListEntry<CatalogApp>(
                         if (needPicks) 64 else 0,
                     )
-                    val external = arrayListDirect<CatalogApp>(8)
-                    val newAuto = arrayListDirect<CatalogApp>(
+                    val external = arrayListEntry<CatalogApp>(8)
+                    val newAuto = arrayListEntry<CatalogApp>(
                         if (showAutoNew) 8 else 0,
                     )
                     val byCategory =
@@ -1046,7 +1046,7 @@ fun HomeScreen(
                         // copied the preload urls;
                         // collect directly. Same urls.
                         preloadUrls = runDirect {
-                            val out = arrayListDirect<String>(
+                            val out = arrayListEntry<String>(
                                 preloadTop.sizeDirect(),
                             )
                             for (app in preloadTop) {
@@ -1071,7 +1071,7 @@ fun HomeScreen(
                                 // branch instead of keeping
                                 // the whole table around.
                                 val fresh =
-                                    arrayListDirect<CatalogApp>(
+                                    arrayListEntry<CatalogApp>(
                                         apps.sizeDirect(),
                                     )
                                 for (app in apps) {
@@ -1107,7 +1107,7 @@ fun HomeScreen(
                         // the grid categories; collect
                         // directly. Same categories.
                         gridCategories = runDirect {
-                            val out = arrayListDirect<String>(
+                            val out = arrayListEntry<String>(
                                 categoryGroups.sizeDirect(),
                             )
                             for (group in categoryGroups) {
@@ -1123,7 +1123,7 @@ fun HomeScreen(
                         // the active list; collect
                         // directly. Same list.
                         active = runDirect {
-                            val out = arrayListDirect<CatalogApp>(5)
+                            val out = arrayListEntry<CatalogApp>(5)
                             val top = topBounded(
                                 active, 5,
                             ) { a, b -> a.secondEntry() > b.secondEntry() }
@@ -1142,7 +1142,7 @@ fun HomeScreen(
                         curatedTop = if (picks.isNotEmptyEntry()) {
                             // Perf (v6.62.0): take(5)
                             // copied; collect to the cap.
-                            val out = arrayListDirect<CatalogApp>(5)
+                            val out = arrayListEntry<CatalogApp>(5)
                             for (app in picks) {
                                 if (out.sizeDirect() >= 5) break
                                 out.addEntry(app)
@@ -1200,7 +1200,7 @@ fun HomeScreen(
                     // Perf (v6.53.0): mapNotNull + take
                     // built two lists; collect once,
                     // stop at five. Same five apps.
-                    val out = arrayListDirect<CatalogApp>(5)
+                    val out = arrayListEntry<CatalogApp>(5)
                     for (id in state.recentlyViewed) {
                         val app = byId[id] ?: continue
                         out.addEntry(app)
@@ -2424,7 +2424,7 @@ fun CategoryScreen(
         // Perf (v10.28.0): re-entry cache keyed by
         // the count table identity; same chip order.
         orderedCatsCached(categoryCounts) ?: runDirect {
-        val pairs = arrayListDirect<Pair<String, Int>>()
+        val pairs = arrayListEntry<Pair<String, Int>>()
         for (category in orderedCategories(
             categoryCounts, true,
         )) {
@@ -2434,7 +2434,7 @@ fun CategoryScreen(
             )
         }
         pairs.sortByIntDescendingDirect { it.secondEntry() }
-        val out = arrayListDirect<String>(pairs.sizeDirect())
+        val out = arrayListEntry<String>(pairs.sizeDirect())
         for (pair in pairs) out.addEntry(pair.firstDirect())
         orderedCatsStore(categoryCounts, out)
         out
@@ -2568,7 +2568,7 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
     // comparator; strict-better insertion keeps ties in
     // catalog order, exactly like the stable sort did.
     val comparator = categoryFeaturedComparator
-    val top = arrayListDirect<CatalogApp>(8)
+    val top = arrayListEntry<CatalogApp>(8)
     for (app in apps) {
         var pos = top.sizeDirect()
         while (pos > 0 &&
@@ -2612,7 +2612,7 @@ private fun CategoryHeaderStats(
     // already-filtered group (全部 = whole catalog
     // in time order), no extra catalog scan.
     var lastCatRandomId by rememberSaveableEntry(category) {
-        mutableStateDirect<String?>(null)
+        mutableStateEntry<String?>(null)
     }
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
@@ -2910,17 +2910,17 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // saveable; the picked category now survives
         // tab switches and process restore too.
         var categoryFilter by rememberSaveableEntry {
-            mutableStateDirect<String?>(null)
+            mutableStateEntry<String?>(null)
         }
         var showSaveSearch by rememberFalseStateEntry()
         var saveSearchName by rememberEmptyStringStateEntry()
         var saveSearchPinned by rememberFalseStateEntry()
         var saveSearchError by rememberEntry {
-            mutableStateDirect<String?>(null)
+            mutableStateEntry<String?>(null)
         }
         var showSavedManager by rememberFalseStateEntry()
         var savedFeedback by rememberEntry {
-            mutableStateDirect<String?>(null)
+            mutableStateEntry<String?>(null)
         }
         val anyFilter = categoryFilter != null
         fun applySavedSearch(saved: SavedSearch) {
@@ -3235,7 +3235,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 // same first 30, same order.
                 shownResultsCached(results) ?: runDirect {
                 // Perf (v6.63.0): take copied; cap-stop.
-                val out = arrayListDirect<CatalogApp>(30)
+                val out = arrayListEntry<CatalogApp>(30)
                 for (app in results) {
                     if (out.sizeDirect() >= 30) break
                     out.addEntry(app)
@@ -3426,10 +3426,10 @@ fun BatchProgressCard(state: StoreState) {
     // like the old table. Cached on the queued
     // list, so progress ticks do not rescan.
     val downloading =
-        arrayListDirect<Pair<String, DownloadState.Downloading>>(
+        arrayListEntry<Pair<String, DownloadState.Downloading>>(
             state.downloads.sizeDirect(),
         )
-    val queuedIds = arrayListDirect<String>(state.downloads.sizeDirect())
+    val queuedIds = arrayListEntry<String>(state.downloads.sizeDirect())
     var verifying = 0
     var ready = 0
     var doneBytes = 0L
@@ -3607,7 +3607,7 @@ fun BatchProgressCard(state: StoreState) {
                                 val byId = state.appsByIdEntry()
                                 val index = state.appsIndexEntry()
                                 val targets =
-                                    arrayListDirect<CatalogApp>(ids.sizeDirect())
+                                    arrayListEntry<CatalogApp>(ids.sizeDirect())
                                 for (id in ids) {
                                     val app = byId[id]
                                     if (app != null) {
@@ -3737,7 +3737,7 @@ fun UpdatesScreen(
                 // Perf (v10.33.0): re-entry cache;
                 // same first 10, same order.
                 shownIgnoredCached(ignored) ?: runDirect {
-                val out = arrayListDirect<CatalogApp>(10)
+                val out = arrayListEntry<CatalogApp>(10)
                 for (app in ignored) {
                     if (out.sizeDirect() >= 10) break
                     out.addEntry(app)
@@ -3756,7 +3756,7 @@ fun UpdatesScreen(
                 // Perf (v10.33.0): re-entry cache;
                 // same first 10, same order.
                 shownUpToDateCached(upToDate) ?: runDirect {
-                val out = arrayListDirect<CatalogApp>(10)
+                val out = arrayListEntry<CatalogApp>(10)
                 for (app in upToDate) {
                     if (out.sizeDirect() >= 10) break
                     out.addEntry(app)
@@ -3778,8 +3778,8 @@ fun UpdatesScreen(
                 updatesPartitionCached(updates) ?: runDirect {
                 // Perf (v6.63.0): partition chain -> one
                 // direct split pass, same lists/order.
-                val inStore = arrayListDirect<CatalogApp>(updates.sizeDirect())
-                val external = arrayListDirect<CatalogApp>(updates.sizeDirect())
+                val inStore = arrayListEntry<CatalogApp>(updates.sizeDirect())
+                val external = arrayListEntry<CatalogApp>(updates.sizeDirect())
                 for (app in updates) {
                     if (app.isExternal) {
                         external.addEntry(app)
@@ -3816,7 +3816,7 @@ fun UpdatesScreen(
                 // Perf (v10.33.0): re-entry cache;
                 // same first 15, same order.
                 visibleUpdatesCached(shownUpdates) ?: runDirect {
-                val out = arrayListDirect<CatalogApp>(15)
+                val out = arrayListEntry<CatalogApp>(15)
                 for (app in shownUpdates) {
                     if (out.sizeDirect() >= 15) break
                     out.addEntry(app)

@@ -199,7 +199,7 @@ private fun singleAppsCached(
     }
     // Perf (v10.34.0): matches cannot exceed the
     // subscription set; presize to it, no growth.
-    val out = arrayListDirect<CatalogApp>(subscriptions.sizeDirect())
+    val out = arrayListEntry<CatalogApp>(subscriptions.sizeDirect())
     for (app in apps) {
         if (app.id in subscriptions) out.addEntry(app)
     }
@@ -229,7 +229,7 @@ private fun subIndexCached(
     // list and the author table; first-appearance
     // order kept exactly as before.
     val counts = hashMapDirect<String, Int>(16)
-    val seenCategories = linkedHashSetDirect<String>(16)
+    val seenCategories = linkedHashSetEntry<String>(16)
     val byAuthor =
         linkedHashMapDirect<String, ArrayList<CatalogApp>>(
             apps.sizeDirect(),
@@ -243,7 +243,7 @@ private fun subIndexCached(
     }
     // Perf (v10.34.0): a handful of categories;
     // presized so neither table rehashes.
-    val categoryList = arrayListDirect<String>(16)
+    val categoryList = arrayListEntry<String>(16)
     val seenCategoryList = hashSetDirect<String>(32)
     for (category in CATEGORIES) {
         if (category.isBlankEntry() || category == "全部") {
@@ -262,7 +262,7 @@ private fun subIndexCached(
         }
     }
     val authorList =
-        arrayListDirect<Triple<String, List<CatalogApp>, String>>(
+        arrayListEntry<Triple<String, List<CatalogApp>, String>>(
             byAuthor.sizeDirect(),
         )
     for ((author, authorApps) in byAuthor) {
@@ -297,7 +297,7 @@ private fun subMatchingCached(
     }
     val cached = subMatchCache[sub.key]
     if (cached != null) return cached
-    val out = arrayListDirect<CatalogApp>(16)
+    val out = arrayListEntry<CatalogApp>(16)
     for (app in apps) {
         if (sub.matches(app)) out.addEntry(app)
     }
@@ -326,9 +326,9 @@ fun SubscriptionManageScreen(
         // two lists in the same order.
         subsPartitionCached(subs) ?: runDirect {
         val byCategory =
-            arrayListDirect<CatalogSubscription>(subs.sizeDirect())
+            arrayListEntry<CatalogSubscription>(subs.sizeDirect())
         val byAuthor =
-            arrayListDirect<CatalogSubscription>(subs.sizeDirect())
+            arrayListEntry<CatalogSubscription>(subs.sizeDirect())
         for (sub in subs) {
             when (sub.kind) {
                 CatalogSubscriptionKind.CATEGORY ->
@@ -1036,7 +1036,7 @@ private fun SubscriptionRow(
                     } else {
                         // Perf (v6.63.0): take copied per
                         // recomposition; cap-stop collect.
-                        val out = arrayListDirect<CatalogApp>(12)
+                        val out = arrayListEntry<CatalogApp>(12)
                         for (app in matching) {
                             if (out.sizeDirect() >= 12) break
                             out.addEntry(app)
@@ -1280,7 +1280,7 @@ fun PerformanceScreen(
     val usage = rememberEntry(tick) { StorageManager.usageStorageManagerEntry(context) }
     val memory = rememberEntry(tick) { readMemorySnapshot(context) }
     var iconCoverage by rememberEntry {
-        mutableStateDirect<Pair<Int, Int>?>(null)
+        mutableStateEntry<Pair<Int, Int>?>(null)
     }
     launchedEffectEntry(state.apps, tick) {
         val apps = state.apps
@@ -2014,7 +2014,7 @@ private fun renderShareCardBitmap(
     val shownBadges = card.badges.takeEntry(8)
     val shownFacts = card.facts.takeEntry(12)
     var factsHeight = 0f
-    val factLayouts = arrayListDirect<StaticLayout>(shownFacts.sizeDirect())
+    val factLayouts = arrayListEntry<StaticLayout>(shownFacts.sizeDirect())
     for (fact in shownFacts) {
         val layout = wrappedLayoutEntry(
             fact.value, factValuePaint, 600, 2,
@@ -2691,7 +2691,7 @@ private fun recentHitsCached(
         return cached
     }
     val seen = hashSetDirect<String>(40)
-    val hits = arrayListDirect<Pair<CatalogApp, Long>>(20)
+    val hits = arrayListEntry<Pair<CatalogApp, Long>>(20)
     val earliestSub =
         subs.minOfDirectOrNull { it.createdAtMillis }
     if (earliestSub != null) {
@@ -2699,7 +2699,7 @@ private fun recentHitsCached(
         for (entry in state.changeHistory) {
             if (entry.timeMillis <= earliestSub) continue
             val eligible =
-                arrayListDirect<CatalogSubscription>(subs.sizeDirect())
+                arrayListEntry<CatalogSubscription>(subs.sizeDirect())
             for (sub in subs) {
                 if (entry.timeMillis > sub.createdAtMillis) {
                     eligible.addEntry(sub)

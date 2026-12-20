@@ -539,7 +539,7 @@ fun DetailScreen(
             if (app.screenshots.isNotEmptyEntry()) {
                 SectionTitleEntry("截图")
                 var viewerIndex by rememberEntry(app.id) {
-                    mutableStateDirect<Int?>(null)
+                    mutableStateEntry<Int?>(null)
                 }
                 // Slim (v5.9.0): lazy row instead of an eager
                 // Row, so opening a detail page only composes
@@ -835,7 +835,7 @@ fun DetailScreen(
                 val older =
                     ArrayList<com.tuxunopen.android.data
                         .HistoryEntry>(app.history.sizeDirect())
-                val notes = arrayListDirect<String>(app.history.sizeDirect())
+                val notes = arrayListEntry<String>(app.history.sizeDirect())
                 for (entry in app.history) {
                     if (entry.version.trimEntry().removePrefixEntry("v")
                             .removePrefixEntry("V") == current
@@ -985,7 +985,7 @@ fun DetailScreen(
                 // hit and full-sorting. Strict comparison
                 // keeps the stable-sort tie order (catalog
                 // order), as on the home sections.
-                val scored = arrayListDirect<Pair<CatalogApp, Int>>(4)
+                val scored = arrayListEntry<Pair<CatalogApp, Int>>(4)
                 // Perf (v6.89.0): license family cached per
                 // license string within this pass; the
                 // catalog has few distinct licenses.

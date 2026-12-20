@@ -215,7 +215,7 @@ fun AppHealthScreen(
             // Perf (v10.34.0): presized to the
             // report; the filtered list cannot
             // outgrow it. Same rows.
-            val out = arrayListDirect<AppHealthEntry>(
+            val out = arrayListEntry<AppHealthEntry>(
                 report.entries.sizeDirect(),
             )
             for (entry in report.entries) {
@@ -517,7 +517,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // Same ids, same recommendations.
     val installedPairs = state.installedPairsEntry()
     val installedIds =
-        linkedHashSetDirect<String>(installedPairs.sizeDirect() * 2)
+        linkedHashSetEntry<String>(installedPairs.sizeDirect() * 2)
     for ((app, _) in installedPairs) {
         installedIds.addEntry(app.id)
     }

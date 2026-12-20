@@ -673,7 +673,7 @@ fun ChangelogScreen(
                                 // fill the set directly.
                                 expanded = runDirect {
                                     val out =
-                                        linkedHashSetDirect<String>(updates.sizeDirect() * 2)
+                                        linkedHashSetEntry<String>(updates.sizeDirect() * 2)
                                     for (app in updates) {
                                         out.addEntry(app.id)
                                     }
@@ -835,7 +835,7 @@ private fun changelogActiveCached(
     ) {
         return cached
     }
-    val list = arrayListDirect<CatalogApp>(updates.sizeDirect())
+    val list = arrayListEntry<CatalogApp>(updates.sizeDirect())
     var bytes = 0L
     for (app in updates) {
         if (app.id !in ignored) {

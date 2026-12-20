@@ -532,7 +532,7 @@ object MonthlyStorageSnapshotStore {
         // take built several lists; collect once,
         // sort in place (stable, new sample first
         // on ties as before), trim. Same months.
-        val next = arrayListDirect<MonthlyStorageSnapshot>()
+        val next = arrayListEntry<MonthlyStorageSnapshot>()
         next.addEntry(snapshot)
         for (old in list(context)) {
             if (old.monthKey != snapshot.monthKey) {
@@ -1027,7 +1027,7 @@ object MonthlyUsageReports {
         // Perf (v6.65.0): values.toList() + count{}
         // walked the day buckets twice; build the list
         // and count active days in one pass.
-        val byDayList = arrayListDirect<TrafficBucket>(
+        val byDayList = arrayListEntry<TrafficBucket>(
             byDayMap.sizeDirect(),
         )
         var activeDayCount = 0
@@ -1059,7 +1059,7 @@ object MonthlyUsageReports {
             // collected, sorted in place (stable);
             // same buckets, same order.
             byNetwork = runDirect {
-                val buckets = arrayListDirect<TrafficBucket>(TrafficNetworkKind.entries.sizeDirect())
+                val buckets = arrayListEntry<TrafficBucket>(TrafficNetworkKind.entries.sizeDirect())
                 for (kind in TrafficNetworkKind.entries) {
                     val count = networkCounts[kind.ordinalDirect()]
                     if (count > 0) {
@@ -1153,7 +1153,7 @@ object MonthlyUsageReports {
         val snapshots = MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context)
         // Perf (v6.65.0): range + map copied; build
         // the month reports directly. Same months.
-        val out = arrayListDirect<MonthlyUsageReport>(count)
+        val out = arrayListEntry<MonthlyUsageReport>(count)
         for (ago in 0 until count) {
             out.addEntry(
                 report(
@@ -1616,7 +1616,7 @@ object WidgetSnapshotStore {
         if (generatedAt > nowMillisEntry() +
             172_800_000L
         ) return null
-        val updates = arrayListDirect<WidgetUpdateItem>()
+        val updates = arrayListEntry<WidgetUpdateItem>()
         val updatesArr = root.optJSONArrayEntry("updates")
         if (updatesArr != null) {
             for (i in 0 until minDirect(updatesArr.lengthEntry(), 50)) {
@@ -1645,7 +1645,7 @@ object WidgetSnapshotStore {
                 )
             }
         }
-        val recommendations = arrayListDirect<WidgetRecommendedItem>()
+        val recommendations = arrayListEntry<WidgetRecommendedItem>()
         val recArr = root.optJSONArrayEntry("recommendations")
         if (recArr != null) {
             for (i in 0 until minDirect(recArr.lengthEntry(), 50)) {
@@ -1738,7 +1738,7 @@ object WidgetDataProvider {
     ): WidgetSnapshot {
         var ignoredCount = 0
         var externalCount = 0
-        val waiting = arrayListDirect<Pair<CatalogApp, InstalledInfo>>(apps.sizeDirect().coerceAtMostDirect(512))
+        val waiting = arrayListEntry<Pair<CatalogApp, InstalledInfo>>(apps.sizeDirect().coerceAtMostDirect(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
             if (!hasUpdateEntry(app, info)) continue
@@ -1781,7 +1781,7 @@ object WidgetDataProvider {
             // Perf (v6.61.0): take + map copied the
             // widget rows; build capped rows directly.
             updates = runDirect {
-                val rows = arrayListDirect<WidgetUpdateItem>(waiting.sizeDirect())
+                val rows = arrayListEntry<WidgetUpdateItem>(waiting.sizeDirect())
                 val cap = updateLimit.coerceAtLeastDirect(0)
                 for ((app, info) in waiting) {
                     if (rows.sizeDirect() >= cap) break
@@ -1804,7 +1804,7 @@ object WidgetDataProvider {
                 rows
             },
             recommendations = runDirect {
-                val rows = arrayListDirect<WidgetRecommendedItem>(recommendations.sizeDirect())
+                val rows = arrayListEntry<WidgetRecommendedItem>(recommendations.sizeDirect())
                 val cap = recommendationLimit.coerceAtLeastDirect(0)
                 for (item in recommendations) {
                     if (rows.sizeDirect() >= cap) break

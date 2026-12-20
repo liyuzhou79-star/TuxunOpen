@@ -935,7 +935,7 @@ fun WidgetScreen(
                             // copied the preview lines;
                             // build capped lines directly.
                             val lines = runDirect {
-                                val out = arrayListDirect<String>(3)
+                                val out = arrayListEntry<String>(3)
                                 if (snapshot.updates
                                         .isNotEmptyEntry()
                                 ) {
@@ -1327,7 +1327,7 @@ private fun monthSnapshotRowsCached(
         return cached
     }
     // Positive rows + max in one pass, as before.
-    val rows = arrayListDirect<Pair<String, Long>>(5)
+    val rows = arrayListEntry<Pair<String, Long>>(5)
     var maxBytes = 0L
     for (row in arrayOfDirect(
         "缓存" to snapshot.cacheBytes,

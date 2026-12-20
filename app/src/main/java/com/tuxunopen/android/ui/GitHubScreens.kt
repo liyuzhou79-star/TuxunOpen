@@ -120,7 +120,7 @@ fun GitHubScreen(
     var device by rememberNullState<GitHubAuth.DeviceCode>()
     var busy by rememberFalseStateEntry()
     var message by rememberNullState<String>()
-    var starredApps by rememberEntry { mutableStateDirect<List<CatalogApp>?>(null) }
+    var starredApps by rememberEntry { mutableStateEntry<List<CatalogApp>?>(null) }
     var unmatchedCount by rememberZeroIntStateEntry()
     var pollJob by rememberNullState<Job>()
 
@@ -150,7 +150,7 @@ fun GitHubScreen(
                     // table, see repoIndexFor; same
                     // matching.
                     val byRepo = repoIndexFor(appsSnapshot)
-                    val matched = arrayListDirect<CatalogApp>(repos.sizeDirect())
+                    val matched = arrayListEntry<CatalogApp>(repos.sizeDirect())
                     var unmatched = 0
                     for (repo in repos) {
                         val app = byRepo[repo]
@@ -548,7 +548,7 @@ private fun GitHubAvatar(url: String?) {
     // once instead of flashing the placeholder
     // while the effect re-checks the same cache.
     var bitmap by rememberEntry(url) {
-        mutableStateDirect<androidx.compose.ui.graphics.ImageBitmap?>(
+        mutableStateEntry<androidx.compose.ui.graphics.ImageBitmap?>(
             if (url == null) null else peekImageCacheEntry(url, 256),
         )
     }

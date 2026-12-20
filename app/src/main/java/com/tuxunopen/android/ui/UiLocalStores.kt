@@ -240,7 +240,7 @@ object CatalogSnapshotStore {
             // catalog size; presized (capped, the
             // scan cap below still guards hostile
             // text) so the set never rehashes.
-            val out = linkedHashSetDirect<String>(
+            val out = linkedHashSetEntry<String>(
                 minDirect(apps.sizeDirect() * 2, 8192),
             )
             // Fail-safe (v10.0.0): scan line by line
@@ -291,7 +291,7 @@ object CatalogSnapshotStore {
         // Perf (v10.34.0): rows cap at 80 and the
         // id text runs ~24 chars per app; both
         // presized, same text and rows.
-        val rows = arrayListDirect<String>(80)
+        val rows = arrayListEntry<String>(80)
         val idsText = stringBuilderEntry(apps.sizeDirect() * 24)
         var curatedCount = 0
         var autoCount = 0
@@ -370,7 +370,7 @@ object CatalogSnapshotStore {
         // still skipped.
         // v9.1.0: same 80 cap writes enforce; negative
         // times are corrupt rows, skip them.
-        val out = arrayListDirect<NewlyAddedEntry>(80)
+        val out = arrayListEntry<NewlyAddedEntry>(80)
         // Fail-safe (v10.0.0): segment scan stops at
         // 80 entries instead of splitting the whole
         // corrupt string first; id/name clamp to the
@@ -411,7 +411,7 @@ object CatalogSnapshotStore {
         // Perf (v6.56.0): one pass, numbers straight
         // into slots (unparseable fields still dropped,
         // rows under five numbers still skipped).
-        val out = arrayListDirect<SnapshotPoint>(60)
+        val out = arrayListEntry<SnapshotPoint>(60)
         // Fail-safe (v10.0.0): segment scan, keep only
         // the newest 60 in hand instead of collecting
         // every corrupt row then trimming.
@@ -536,7 +536,7 @@ object OfflinePackages {
         // prefixIndexFor; same prefixes, same
         // first-match indices.
         val prefixIndex = prefixIndexFor(apps)
-        val out = arrayListDirect<OfflinePackage>(files.sizeDirect())
+        val out = arrayListEntry<OfflinePackage>(files.sizeDirect())
         for (file in files) {
             val name = file.name
             if (!file.isFileEntry() ||
@@ -728,10 +728,10 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     // Perf (v6.57.0): mapNotNull + map + sorted was
     // three passes; collect groups directly and sort
     // plain names in place. Same groups and order.
-    val groups = arrayListDirect<PermissionGroup>(6)
+    val groups = arrayListEntry<PermissionGroup>(6)
     for (title in PERMISSION_GROUP_ORDER) {
         val names = grouped[title] ?: continue
-        val items = arrayListDirect<String>(names.sizeDirect())
+        val items = arrayListEntry<String>(names.sizeDirect())
         for (name in names) {
             items.addEntry(PERMISSION_PLAIN[name] ?: name)
         }
@@ -846,7 +846,7 @@ object UiPrefsStore {
         }
         // Perf (v10.34.0): presized; the scan cap
         // below still guards hostile text.
-        val out = linkedHashSetDirect<String>(64)
+        val out = linkedHashSetEntry<String>(64)
         // Fail-safe (v10.0.0): line scan capped at
         // 10000 keys / 512 chars (a real key is
         // appId@version, far shorter).
@@ -1149,7 +1149,7 @@ object FavoriteTagsStore {
         // Perf (v6.54.0): map + filter + map + distinct
         // + take was five passes; collect once, dedupe
         // after truncating, stop at the cap. Same tags.
-        val out = arrayListDirect<String>(MAX_TAGS_PER_APP)
+        val out = arrayListEntry<String>(MAX_TAGS_PER_APP)
         val seen = hashSetDirect<String>(16)
         for (raw in tags) {
             val tag = raw.trimEntry().takeEntry(MAX_TAG_LENGTH)
@@ -1198,7 +1198,7 @@ object FavoriteTagsStore {
                 }
                 val arr = root.optJSONArrayEntry(id) ?: continue
                 val rawTags =
-                    arrayListDirect<String>(MAX_TAGS_PER_APP)
+                    arrayListEntry<String>(MAX_TAGS_PER_APP)
                 val scan = minDirect(arr.lengthEntry(), 100)
                 for (i in 0 until scan) {
                     rawTags.addEntry(arr.optStringEntry(i))
@@ -1266,7 +1266,7 @@ object V12Prefs {
         if (cached != null && cached.raw == raw) {
             return cached.ids
         }
-        val out = arrayListDirect<String>(2)
+        val out = arrayListEntry<String>(2)
         // Fail-safe (v10.0.0): line scan stops at two
         // picks instead of splitting a corrupt giant
         // string whole; over-long ids never match a
@@ -1292,7 +1292,7 @@ object V12Prefs {
         // Perf (v6.54.0): distinct + take + join was
         // three passes; collect the first two distinct
         // ids once. Same stored value.
-        val out = arrayListDirect<String>(2)
+        val out = arrayListEntry<String>(2)
         for (id in ids) {
             if (id in out) continue
             out.addEntry(id)

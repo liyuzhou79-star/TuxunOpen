@@ -109,7 +109,7 @@ object DownloadRecords {
         // writes enforce; corrupt prefs or a hostile
         // backup with 100k rows must not build a 100k
         // list for the UI. Negative times read as 0.
-        val out = arrayListDirect<DownloadRecord>(50)
+        val out = arrayListEntry<DownloadRecord>(50)
         for (row in raw.splitEntry(ROW)) {
             if (row.isBlankEntry()) continue
             val p = row.splitEntry(SEP)
@@ -149,7 +149,7 @@ object DownloadRecords {
     fun add(context: Context, record: DownloadRecord) {
         // Perf (v6.51.0): plus + take copied the whole
         // history twice; collect once, stop at 50.
-        val next = arrayListDirect<DownloadRecord>(50)
+        val next = arrayListEntry<DownloadRecord>(50)
         next.addEntry(record)
         for (old in listIdleEntry(context)) {
             next.addEntry(old)
@@ -534,7 +534,7 @@ object StorageManager {
         root: File,
         action: (File) -> Unit,
     ) {
-        val stack = arrayListDirect<File>(16)
+        val stack = arrayListEntry<File>(16)
         stack.addEntry(root)
         while (stack.isNotEmptyEntry()) {
             val dir = stack.removeAt(stack.sizeDirect() - 1)
@@ -557,7 +557,7 @@ object StorageManager {
     private fun deleteDirContents(dir: File): Pair<Long, Int> {
         // Perf (v6.65.0): filter + toList copied the
         // walk; collect the files directly.
-        val files = arrayListDirect<File>()
+        val files = arrayListEntry<File>()
         walkFilesDirect(dir) { file -> files.addEntry(file) }
         return deleteFilesStorageManagerEntry(files)
     }
@@ -673,7 +673,7 @@ object StorageManager {
         val iconsPrefix = iconsDir.path + SharedFileSeparator
         val downloadsPrefix =
             downloadsDir.path + SharedFileSeparator
-        val targets = arrayListDirect<File>()
+        val targets = arrayListEntry<File>()
         walkFilesDirect(context.cacheDir) { file ->
             val path = file.path
             when {
@@ -891,7 +891,7 @@ object StorageCleaner {
         root: File,
         action: (File) -> Unit,
     ) {
-        val stack = arrayListDirect<File>(16)
+        val stack = arrayListEntry<File>(16)
         stack.addEntry(root)
         while (stack.isNotEmptyEntry()) {
             val dir = stack.removeAt(stack.sizeDirect() - 1)
@@ -2206,7 +2206,7 @@ object OfflinePackages {
         for (app in catalog) {
             if (app.id.isNotBlankEntry()) knownIds.addEntry(app.id)
         }
-        val out = arrayListDirect<CachedApk>(files.sizeDirect())
+        val out = arrayListEntry<CachedApk>(files.sizeDirect())
         for (file in files) {
             if (!file.isFileEntry()) continue
             val name = file.name
@@ -2469,8 +2469,8 @@ object IconPreloader {
         if (cached != null && cached.apps === apps) {
             return cached
         }
-        val all = arrayListDirect<String>(apps.sizeDirect())
-        val nonBlank = arrayListDirect<String>(apps.sizeDirect())
+        val all = arrayListEntry<String>(apps.sizeDirect())
+        val nonBlank = arrayListEntry<String>(apps.sizeDirect())
         for (app in apps) {
             val url = app.iconUrl ?: continue
             val name = cacheName(url)
@@ -2598,7 +2598,7 @@ object IconPreloader {
     ): List<String> {
         if (limit <= 0) return emptyListEntry()
         val ordered = qualityOrder(apps)
-        val urls = arrayListDirect<String>(limit)
+        val urls = arrayListEntry<String>(limit)
         // Perf (v10.29.0): seen can grow past the
         // limit (cached/dup offers still enter it);
         // presize for a full pass, same offers.
@@ -2916,11 +2916,11 @@ fun downloadQueueSnapshot(
     var totalBytes = 0L
     var speed = 0L
     var firstFailure: String? = null
-    val queued = arrayListDirect<String>(states.sizeDirect())
-    val downloading = arrayListDirect<String>(states.sizeDirect())
-    val verifying = arrayListDirect<String>(states.sizeDirect())
-    val ready = arrayListDirect<String>(states.sizeDirect())
-    val failed = arrayListDirect<String>(states.sizeDirect())
+    val queued = arrayListEntry<String>(states.sizeDirect())
+    val downloading = arrayListEntry<String>(states.sizeDirect())
+    val verifying = arrayListEntry<String>(states.sizeDirect())
+    val ready = arrayListEntry<String>(states.sizeDirect())
+    val failed = arrayListEntry<String>(states.sizeDirect())
     for ((id, state) in states) {
         when (state) {
             DownloadState.Idle -> idle++

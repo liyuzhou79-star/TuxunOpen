@@ -343,7 +343,7 @@ private fun StoreRoot(shortcut: String? = null) {
             },
         )
     }
-    var detailApp by rememberEntry { mutableStateDirect<CatalogApp?>(null) }
+    var detailApp by rememberEntry { mutableStateEntry<CatalogApp?>(null) }
     var searching by rememberFalseStateEntry()
     var myPage by rememberEntry {
         mutableStateEntry(
@@ -355,10 +355,10 @@ private fun StoreRoot(shortcut: String? = null) {
         )
     }
     var comparing by rememberFalseStateEntry()
-    var categoryJump by rememberEntry { mutableStateDirect<String?>(null) }
+    var categoryJump by rememberEntry { mutableStateEntry<String?>(null) }
     // v1.6.0 overlays: category depth + smart recommendations.
     var depthOpen by rememberFalseStateEntry()
-    var depthInitial by rememberEntry { mutableStateDirect<String?>(null) }
+    var depthInitial by rememberEntry { mutableStateEntry<String?>(null) }
     var recommendOpen by rememberEntry {
         mutableStateEntry(shortcut == "recommend")
     }
@@ -458,7 +458,7 @@ private fun StoreRoot(shortcut: String? = null) {
         // first composition; read it on IO and let the
         // dialog appear a beat later, same content.
         var crashNotice by rememberEntry {
-            mutableStateDirect<String?>(null)
+            mutableStateEntry<String?>(null)
         }
         launchedEffectEntry(Unit) {
             crashNotice = withIoDirect {

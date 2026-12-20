@@ -2601,7 +2601,7 @@ fun HelpCenterScreen(
         // question/answer/group per FAQ per
         // keystroke. Same hits, same group order.
         val q = query.trimEntry().lowercaseEntry()
-        val shownList = arrayListDirect<FaqItem>(HELP_FAQS.sizeDirect().coerceAtMostDirect(512))
+        val shownList = arrayListEntry<FaqItem>(HELP_FAQS.sizeDirect().coerceAtMostDirect(512))
         val grouped =
             linkedHashMapDirect<String, ArrayList<FaqItem>>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(128))
         for (faq in HELP_FAQS) {
@@ -3724,7 +3724,7 @@ fun FeatureListScreen(
     val groups = rememberEntry {
         // Perf (v6.65.0): map copied the labels;
         // collect directly. Same labels, same order.
-        val out = arrayListDirect<String>(
+        val out = arrayListEntry<String>(
             FeatureGroup.entries.sizeDirect(),
         )
         for (group in FeatureGroup.entries) {
@@ -4151,7 +4151,7 @@ private var helpGroupsCache: List<String>? = null
 
 private fun helpGroupsCached(): List<String> {
     helpGroupsCache?.letDirect { return it }
-    val seen = linkedHashSetDirect<String>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(512))
+    val seen = linkedHashSetEntry<String>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(512))
     for (faq in HELP_FAQS) seen.addEntry(faq.group)
     val built = arrayListEntry(seen)
     helpGroupsCache = built
@@ -4202,7 +4202,7 @@ private fun coverageLabelsCached(
     ) {
         return cached
     }
-    val out = arrayListDirect<String>(metrics.sizeDirect())
+    val out = arrayListEntry<String>(metrics.sizeDirect())
     for (metric in metrics) {
         out.addEntry(metric.label)
     }

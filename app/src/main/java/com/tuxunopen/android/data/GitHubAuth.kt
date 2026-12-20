@@ -524,7 +524,7 @@ object GitHubAuth {
      * Capped at 1000 so a huge star list cannot hang the page.
      */
     fun starredRepos(token: String): List<String> {
-        val out = arrayListDirect<String>()
+        val out = arrayListEntry<String>()
         val seen = hashSetDirect<String>()
         var page = 1
         while (page <= 10) {

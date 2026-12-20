@@ -1333,7 +1333,7 @@ private fun MyRoot(
                     onPage(SharedMyPageGithub)
                 }
                 var lastMyRandomId by rememberSaveableEntry {
-                    mutableStateDirect<String?>(null)
+                    mutableStateEntry<String?>(null)
                 }
                 MenuRowEntry(
                     IconAutoAwesome,
@@ -2767,7 +2767,7 @@ private fun InstalledScreen(
     // batch uninstall still cover everything.
     var showAllInstalled by rememberSaveableFalseStateEntry()
     var uninstallQueue by rememberEntry {
-        mutableStateDirect<List<CatalogApp>>(emptyListEntry())
+        mutableStateEntry<List<CatalogApp>>(emptyListEntry())
     }
     var uninstallLauncher:
         androidx.activity.result.ActivityResultLauncher<Intent>? = null
@@ -2821,7 +2821,7 @@ private fun InstalledScreen(
         rows.sortWithEntry(
             installedSizeComparator(catalogIndex),
         )
-        val installedApps = arrayListDirect<CatalogApp>(rows.sizeDirect())
+        val installedApps = arrayListEntry<CatalogApp>(rows.sizeDirect())
         var totalBytes = 0L
         var updates = 0
         for ((app, info) in rows) {
@@ -2913,7 +2913,7 @@ private fun InstalledScreen(
                                                     // fill directly.
                                                     runDirect {
                                                         val out =
-                                                            linkedHashSetDirect<String>(installed.sizeDirect() * 2)
+                                                            linkedHashSetEntry<String>(installed.sizeDirect() * 2)
                                                         for (app in installed) {
                                                             out.addEntry(
                                                                 app.id,
@@ -3115,7 +3115,7 @@ private fun InstalledScreen(
             batchTargetsCached(installed, selectedIds)
                 ?: runDirect {
             // Perf (v6.63.0): filter copied; collect direct.
-            val out = arrayListDirect<CatalogApp>(selectedIds.sizeDirect())
+            val out = arrayListEntry<CatalogApp>(selectedIds.sizeDirect())
             for (app in installed) {
                 if (app.id in selectedIds) out.addEntry(app)
             }
@@ -3467,7 +3467,7 @@ private fun SettingsScreen(
                             val byId = state.appsByIdEntry()
                             val index = state.appsIndexEntry()
                             val hits =
-                                arrayListDirect<CatalogApp>(state.subscriptions.sizeDirect())
+                                arrayListEntry<CatalogApp>(state.subscriptions.sizeDirect())
                             for (id in state.subscriptions) {
                                 val app = byId[id]
                                 if (app != null) {
@@ -3477,7 +3477,7 @@ private fun SettingsScreen(
                             hits.sortWithEntry(
                                 catalogIndexComparator(index),
                             )
-                            val names = arrayListDirect<String>(5)
+                            val names = arrayListEntry<String>(5)
                             for (app in hits) {
                                 if (names.sizeDirect() >= 5) break
                                 names.addEntry(app.name)
@@ -4292,7 +4292,7 @@ private fun favoritesRawCached(
     ) {
         return cached
     }
-    val out = arrayListDirect<CatalogApp>(favorites.sizeDirect())
+    val out = arrayListEntry<CatalogApp>(favorites.sizeDirect())
     for (app in apps) {
         if (app.id in favorites) out.addEntry(app)
     }
@@ -4317,10 +4317,10 @@ private fun FavoritesScreen(
     var groupNameText by rememberSaveableEmptyStringStateEntry()
     var groupError by rememberNullState<String>()
     var renameGroupTarget by rememberEntry {
-        mutableStateDirect<com.tuxunopen.android.data.FavoriteGroup?>(null)
+        mutableStateEntry<com.tuxunopen.android.data.FavoriteGroup?>(null)
     }
     var deleteGroupTarget by rememberEntry {
-        mutableStateDirect<com.tuxunopen.android.data.FavoriteGroup?>(null)
+        mutableStateEntry<com.tuxunopen.android.data.FavoriteGroup?>(null)
     }
     var moveGroupApp by rememberNullState<CatalogApp>()
     var tagEditApp by rememberNullState<CatalogApp>()
@@ -4438,7 +4438,7 @@ private fun FavoritesScreen(
         if (tagFilter == null && groupFilter == null) {
             favoritesSorted
         } else {
-            val out = arrayListDirect<CatalogApp>(favoritesSorted.sizeDirect())
+            val out = arrayListEntry<CatalogApp>(favoritesSorted.sizeDirect())
             for (app in favoritesSorted) {
                 val tagOk = when (val filter = tagFilter) {
                     null -> true
@@ -4670,7 +4670,7 @@ private fun FavoritesScreen(
         ) {
             // Perf (v6.62.0): filter copied the list;
             // collect directly. Same list.
-            val out = arrayListDirect<CatalogApp>(favorites.sizeDirect())
+            val out = arrayListEntry<CatalogApp>(favorites.sizeDirect())
             for (app in favorites) {
                 if (state.installedEntry(app) == null &&
                     !app.isExternal
@@ -5368,7 +5368,7 @@ private fun parseFavoritesImport(
     // exactly like the old build); entries collect
     // once and dedupe inline. Found, unknown and
     // total counts are unchanged.
-    val jsonIds = arrayListDirect<String>()
+    val jsonIds = arrayListEntry<String>()
     for (captured in raw.importIdsDirect(maxParts = 10_000)) {
         val id = captured.trimEntry()
         if (id.isNotEmptyEntry()) jsonIds.addEntry(id)
@@ -5376,7 +5376,7 @@ private fun parseFavoritesImport(
     val entries: List<String> = if (jsonIds.isNotEmptyEntry()) {
         jsonIds
     } else {
-        val out = arrayListDirect<String>()
+        val out = arrayListEntry<String>()
         for (part in raw.splitImportDirect(maxParts = 10_000)) {
             val entry = part.trimEntry()
                 .trimCharsEntry('-', '·', '•', '"', '\'')
@@ -5385,7 +5385,7 @@ private fun parseFavoritesImport(
         out
     }
     val seen = hashSetDirect<String>(entries.sizeDirect() * 2)
-    val found = linkedHashSetDirect<String>(entries.sizeDirect() * 2)
+    val found = linkedHashSetEntry<String>(entries.sizeDirect() * 2)
     var unknown = 0
     var distinctCount = 0
     for (entry in entries) {
@@ -5784,7 +5784,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             // 14 day rows directly.
                             runDirect {
                                 val out =
-                                    arrayListDirect<Pair<Long, Int>>(14)
+                                    arrayListEntry<Pair<Long, Int>>(14)
                                 for (back in 13 downTo 0) {
                                     val start =
                                         todayStart - back * dayMs
@@ -6090,7 +6090,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // representatives are unchanged.
                     val licenseGroups = rememberEntry(apps) {
                         statsPieceEntry(apps, "licenses") {
-                        val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
+                        val order = arrayListEntry<String>(apps.sizeDirect().coerceAtMostDirect(512))
                         val counts = hashMapDirect<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val reps =
                             hashMapDirect<String, ArrayList<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
@@ -6108,7 +6108,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // sortedByDescending copied the
                         // ranking; build once, sort in
                         // place (stable). Same ranking.
-                        val groups = arrayListDirect<GroupSummary>(
+                        val groups = arrayListEntry<GroupSummary>(
                             order.sizeDirect(),
                         )
                         for (key in order) {
@@ -6203,7 +6203,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // stable ranking sort.
                     val authorGroups = rememberEntry(apps) {
                         statsPieceEntry(apps, "authors") {
-                        val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
+                        val order = arrayListEntry<String>(apps.sizeDirect().coerceAtMostDirect(512))
                         val counts = hashMapDirect<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val starSums = hashMapDirect<String, Long>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val reps =
@@ -6224,7 +6224,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // Perf (v6.61.0): map + sortedWith
                         // copied the ranking; build once,
                         // sort in place (stable).
-                        val groups = arrayListDirect<GroupSummary>(
+                        val groups = arrayListEntry<GroupSummary>(
                             order.sizeDirect(),
                         )
                         for (key in order) {
@@ -6482,7 +6482,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     }
     val others = rememberEntry(present) {
         val presentSet = hashSetDirect(present)
-        val rest = arrayListDirect<String>(KNOWN_SPDX.sizeDirect())
+        val rest = arrayListEntry<String>(KNOWN_SPDX.sizeDirect())
         for (spdx in KNOWN_SPDX) {
             if (spdx !in presentSet) rest.addEntry(spdx)
         }
@@ -6491,7 +6491,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     var showOthers by rememberFalseStateEntry()
     val shown = rememberEntry(present, others, showOthers) {
         if (showOthers) {
-            val all = arrayListDirect<String>(
+            val all = arrayListEntry<String>(
                 present.sizeDirect() + others.sizeDirect(),
             )
             all.addAllEntry(present)
@@ -7219,7 +7219,7 @@ private fun applySettingsBackup(
         val known = knownIds
         // Perf (v6.58.0): map + filter + toSet was
         // three passes; fill the set directly. Same ids.
-        val ids = linkedHashSetDirect<String>()
+        val ids = linkedHashSetEntry<String>()
         // Fail-safe (v10.40.0): scan cap aligned
         // with the favorites ceiling; the data
         // layer importer already capped its ids.
@@ -7253,7 +7253,7 @@ private fun applySettingsBackup(
             // Perf (v6.59.0): direct list fill, same tags.
             val tagScan = arr.lengthEntry()
                 .coerceInDirect(0, 100)
-            val tagList = arrayListDirect<String>(tagScan)
+            val tagList = arrayListEntry<String>(tagScan)
             for (i in 0 until tagScan) {
                 tagList.addEntry(arr.optStringEntry(i))
             }
@@ -7267,7 +7267,7 @@ private fun applySettingsBackup(
     val ignored = root.optJSONArrayEntry("ignoredUpdates")
     if (ignored != null) {
         // Perf (v6.58.0): direct set fill, same ids.
-        val ids = linkedHashSetDirect<String>()
+        val ids = linkedHashSetEntry<String>()
         // Fail-safe (v10.40.0): scan cap, as above.
         val ignoredScan = ignored.lengthEntry()
             .coerceInDirect(0, 10_000)
@@ -7283,7 +7283,7 @@ private fun applySettingsBackup(
     val subscriptions = root.optJSONArrayEntry("subscriptions")
     if (subscriptions != null) {
         // Perf (v6.58.0): direct list fill, same ids.
-        val ids = arrayListDirect<String>()
+        val ids = arrayListEntry<String>()
         // Fail-safe (v10.40.0): scan cap, as above.
         val subScan = subscriptions.lengthEntry()
             .coerceInDirect(0, 10_000)
@@ -7380,7 +7380,7 @@ private fun applySettingsBackup(
     val batchSelection = root.optJSONArrayEntry("batchSelection")
     if (batchSelection != null) {
         // Perf (v6.58.0): direct set fill, same ids.
-        val ids = linkedHashSetDirect<String>()
+        val ids = linkedHashSetEntry<String>()
         // Fail-safe (v10.40.0): scan cap, as above.
         val batchScan = batchSelection.lengthEntry()
             .coerceInDirect(0, 10_000)

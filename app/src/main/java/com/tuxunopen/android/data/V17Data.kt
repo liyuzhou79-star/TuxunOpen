@@ -294,7 +294,7 @@ object AutoUpdatePolicy {
         if (!settings.autoUpdateEnabled) {
             return "没开，有新版时你自己点更新。"
         }
-        val parts = arrayListDirect<String>()
+        val parts = arrayListEntry<String>()
         parts.addEntry(windowLabel(settings))
         if (settings.autoUpdateChargingOnly) parts.addEntry("仅充电")
         if (settings.autoUpdateWifiOnly) parts.addEntry("仅 Wi-Fi")
@@ -337,7 +337,7 @@ object AutoUpdatePolicy {
         conditions: AutoUpdateConditions,
         nowMillis: Long = nowMillisEntry(),
     ): AutoUpdateDecision {
-        val reasons = arrayListDirect<AutoUpdateBlockReason>()
+        val reasons = arrayListEntry<AutoUpdateBlockReason>()
         if (!settings.autoUpdateEnabled) {
             reasons.addEntry(AutoUpdateBlockReason.DISABLED)
         }
@@ -557,7 +557,7 @@ val newIds: List<String>
 get() {
 // Perf (v6.64.0): filter + map copied twice;
 // collect directly. Same ids, same order.
-val out = arrayListDirect<String>(items.sizeDirect())
+val out = arrayListEntry<String>(items.sizeDirect())
 for (item in items) {
 if (item.status == SharedFavoriteImportItemStatusNew) {
 out.addEntry(item.appId)
@@ -570,7 +570,7 @@ return out
 val summary: String
 get() {
 if (isEmpty) return "这份收藏是空的。"
-val parts = arrayListDirect<String>()
+val parts = arrayListEntry<String>()
 parts.addEntry("共 $totalCount 个")
 if (newCount > 0) parts.addEntry("将新增 $newCount 个")
 if (alreadyCount > 0) {
@@ -602,7 +602,7 @@ val replace: Boolean,
 /** One plain line for the done toast/dialog. */
 val summary: String
 get() {
-val parts = arrayListDirect<String>()
+val parts = arrayListEntry<String>()
 parts.addEntry(
 if (replace) {
 "已用这份收藏替换，新增 $addedCount 个"
@@ -699,8 +699,8 @@ exportedAtMillis: Long = nowMillisEntry(),
 // Perf (v6.61.0): map + filter + distinct + toSet
 // built several lists; one pass trims, checks and
 // dedupes into the list and its set together.
-val cleanIds = arrayListDirect<String>(ids.sizeDirect())
-val idSet = linkedHashSetDirect<String>(ids.sizeDirect() * 2)
+val cleanIds = arrayListEntry<String>(ids.sizeDirect())
+val idSet = linkedHashSetEntry<String>(ids.sizeDirect() * 2)
 for (raw in ids) {
 val id = raw.trimEntry()
 if (id.lengthEntry() in 1..128 && isValidIdEntry(id) &&
@@ -731,7 +731,7 @@ val groupsArray = jsonArrayOfDirect(groups) { group ->
 // Perf (v6.64.0): filter copied the members;
 // collect directly. Same members.
 val members = runDirect {
-val out = arrayListDirect<String>(group.appIds.sizeDirect())
+val out = arrayListEntry<String>(group.appIds.sizeDirect())
 for (id in group.appIds) if (id in idSet) out.addEntry(id)
 out
 }
@@ -785,8 +785,8 @@ exportedAtMillis: Long = nowMillisEntry(),
 // Perf (v6.61.0): map + filter + distinct + toSet
 // built several lists; one pass trims, checks and
 // dedupes into the list and its set together.
-val cleanIds = arrayListDirect<String>(ids.sizeDirect())
-val idSet = linkedHashSetDirect<String>(ids.sizeDirect() * 2)
+val cleanIds = arrayListEntry<String>(ids.sizeDirect())
+val idSet = linkedHashSetEntry<String>(ids.sizeDirect() * 2)
 for (raw in ids) {
 val id = raw.trimEntry()
 if (id.lengthEntry() in 1..128 && isValidIdEntry(id) &&
@@ -822,7 +822,7 @@ for (group in groups) {
 // Perf (v6.64.0): filter copied the members;
 // collect directly. Same members.
 val members = runDirect {
-val out = arrayListDirect<String>(group.appIds.sizeDirect())
+val out = arrayListEntry<String>(group.appIds.sizeDirect())
 for (id in group.appIds) if (id in idSet) out.addEntry(id)
 out
 }
@@ -836,7 +836,7 @@ for (id in members) sb.appendLineDirect(line(id))
 // list and any{} rescanned every group; grouped
 // already holds exactly the grouped members.
 val ungrouped = runDirect {
-val out = arrayListDirect<String>(cleanIds.sizeDirect())
+val out = arrayListEntry<String>(cleanIds.sizeDirect())
 for (id in cleanIds) if (id !in grouped) out.addEntry(id)
 out
 }
@@ -900,7 +900,7 @@ val group = FavoriteGroups.getFavoriteGroupsEntry(context, groupId)
 val memberIds = FavoriteGroups.appIdsInGroupFavoriteGroupsEntry(context, groupId)
 // Perf (v6.64.0): filter copied the member ids;
 // collect directly. Same ids, same order.
-val memberList = arrayListDirect<String>(group.appIds.sizeDirect())
+val memberList = arrayListEntry<String>(group.appIds.sizeDirect())
 for (id in group.appIds) if (id in memberIds) memberList.addEntry(id)
 return shareTextFavoritesShareEntry(
 ids = memberList,
@@ -955,7 +955,7 @@ val tail = text.substringEntry(compactAt + COMPACT_PREFIX.lengthEntry())
 // stop at the cap. Same ids in the same order.
 val ids = runDirect {
 val seen = hashSetDirect<String>()
-val out = arrayListDirect<String>()
+val out = arrayListEntry<String>()
 for (part in tail.splitCharsDirect(',', ' ', '\n', '\t', ';', maxParts = 10_000)) {
 val id = part.trimEntry()
 if (id.lengthEntry() in 1..128 && isValidIdEntry(id) &&
@@ -977,7 +977,7 @@ sourceType = "favorites",
 entries = runDirect {
 // Perf (v6.64.0): map copied the entries;
 // build directly. Same entries.
-val out = arrayListDirect<Pair<String, String?>>(ids.sizeDirect())
+val out = arrayListEntry<Pair<String, String?>>(ids.sizeDirect())
 for (id in ids) out.addEntry(id to null)
 out
 },
@@ -1102,7 +1102,7 @@ if (id!in seen) seen[id] = name
 }
 // Perf (v6.64.0): map copied the entries;
 // build directly. Same entries, same order.
-val out = arrayListDirect<Pair<String, String?>>(seen.entriesEntry().sizeDirect())
+val out = arrayListEntry<Pair<String, String?>>(seen.entriesEntry().sizeDirect())
 for (entry in seen.entriesEntry()) out.addEntry(entry.key to entry.value)
 return out
 }
@@ -1163,7 +1163,7 @@ throw illegalArgumentEntry(
 // and associateBy/map/filter/mapNotNull copied
 // the index, names and members; build all of
 // them directly in the same passes.
-val items = arrayListDirect<FavoriteImportPreviewItem>(entries.sizeDirect())
+val items = arrayListEntry<FavoriteImportPreviewItem>(entries.sizeDirect())
 val itemById = hashMapDirect<String, FavoriteImportPreviewItem>((entries.sizeDirect() * 2).coerceAtMostDirect(512))
 for ((id, exportedName) in entries) {
 val inCatalog = if (catalog.isEmptyEntry()) {
@@ -1191,9 +1191,9 @@ itemById[id] = item
 }
 val localNames = hashSetDirect<String>(currentGroupNames.sizeDirect() * 2)
 for (name in currentGroupNames) localNames.addEntry(name.lowercaseEntry())
-val groupPreviews = arrayListDirect<FavoriteImportGroupPreview>(parsed.groups.sizeDirect())
+val groupPreviews = arrayListEntry<FavoriteImportGroupPreview>(parsed.groups.sizeDirect())
 for (group in parsed.groups) {
-val members = arrayListDirect<FavoriteImportPreviewItem>(group.appIds.sizeDirect())
+val members = arrayListEntry<FavoriteImportPreviewItem>(group.appIds.sizeDirect())
 for (id in group.appIds) {
 if (groupOf[id] == group.name) {
 itemById[id]?.letDirect { members.addEntry(it) }
@@ -1315,9 +1315,9 @@ out
 // user imported everything.
 // Perf (v6.64.0): mapNotNull + filter copied
 // the groups and members; collect directly.
-val groups = arrayListDirect<FavoriteGroup>(parsed.groups.sizeDirect())
+val groups = arrayListEntry<FavoriteGroup>(parsed.groups.sizeDirect())
 for (group in parsed.groups) {
-val members = arrayListDirect<String>(group.appIds.sizeDirect())
+val members = arrayListEntry<String>(group.appIds.sizeDirect())
 for (id in group.appIds) {
 if (id in importableIds) members.addEntry(id)
 }
@@ -1456,7 +1456,7 @@ fun List<DistributionSlice>.foldOtherSlices(
     // Perf (v6.64.0): take/drop copied both halves
     // and three sumOf passes walked the tail; one
     // pass collects the head and sums the tail.
-    val head = arrayListDirect<DistributionSlice>()
+    val head = arrayListEntry<DistributionSlice>()
     var tailCount = 0
     var tailBytes = 0L
     var tailPercent = 0.0
@@ -1648,7 +1648,7 @@ private fun distributionSlices(
     // re-scan per group. First-appearance order, counts,
     // bytes and the sort below are unchanged; labelOf
     // only ever read the group's first app.
-    val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
+    val order = arrayListEntry<String>(apps.sizeDirect().coerceAtMostDirect(512))
     val counts = hashMapDirect<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
     val byteSums = hashMapDirect<String, Long>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
     val firsts = hashMapDirect<String, CatalogApp>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
@@ -1664,7 +1664,7 @@ private fun distributionSlices(
     }
     // Perf (v6.61.0): map + sortedWith copied the
     // slices; build once, sort in place. Same slices.
-    val slices = arrayListDirect<DistributionSlice>(order.sizeDirect())
+    val slices = arrayListEntry<DistributionSlice>(order.sizeDirect())
     for (key in order) {
         val count = counts.getValueEntry(key)
         val bytes = byteSums.getValueEntry(key)
@@ -1706,7 +1706,7 @@ fun catalogDistributionStats(
     // Perf (v6.61.0): filter + map + sorted + sum
     // walked the catalog four times; collect sizes
     // and the total in one pass, sort in place.
-    val knownSizes = arrayListDirect<Long>(apps.sizeDirect().coerceAtMostDirect(512))
+    val knownSizes = arrayListEntry<Long>(apps.sizeDirect().coerceAtMostDirect(512))
     var totalKnownBytes = 0L
     // Smallest/largest ride along in the same pass
     // (first one wins ties, as minBy/maxBy did).
@@ -1816,7 +1816,7 @@ fun catalogDistributionStats(
             }
         }
     }
-    val bySizeBucket = arrayListDirect<DistributionSlice>(catalogSizeBuckets.sizeDirect())
+    val bySizeBucket = arrayListEntry<DistributionSlice>(catalogSizeBuckets.sizeDirect())
     for (index in catalogSizeBuckets.indicesEntry()) {
         val bucket = catalogSizeBuckets[index]
         val count = bucketCounts[index]
