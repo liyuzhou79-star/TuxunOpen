@@ -2523,6 +2523,11 @@ null, null, ),
     "这一版为什么说颜色、形状和数字格式更轻一点？",
     "全 App 一千一百多处重复写的颜色、形状、边框、配色、文字样式、修饰、状态保存和大小日期星标格式写法收进共享入口，每处不再重复写同一份；名单内容、顺序、数字和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说建数据和页面小件更轻一点？",
+    "全 App 四百八十多处重复写的建数据、各页小组件和数据处理写法收进共享入口，每处不再重复写同一份；名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2590,7 +2595,7 @@ fun HelpCenterScreen(
         SubTopBarDirect("帮助中心", onBack)
         AppPageList {
             itemDirect(key = "help-hero", contentType = "help-hero") {
-                V20Hero(
+                V20HeroDirect(
                     icon = IconSupportAgent,
                     title = "有问题，先在这里找",
                     body = "共 ${HELP_FAQS.sizeDirect()} 个常见问题，分 " +
@@ -2674,7 +2679,7 @@ fun HelpCenterScreen(
                 )
             }
             itemDirect(key = "help-groups", contentType = "help-groups") {
-                V20ChipRow(groups, group) { group = it }
+                V20ChipRowDirect(groups, group) { group = it }
             }
             itemDirect(key = "help-quick-title", contentType = "help-quick-title") {
                 SectionTitleDirect("常用入口")
@@ -3051,7 +3056,7 @@ fun CatalogCoverageScreen(
             val gapMetric = gapMetricId?.letDirect { report.metric(it) }
             AppPageList {
                 itemDirect(key = "coverage-hero", contentType = "coverage-hero") {
-                    V20Hero(
+                    V20HeroDirect(
                         icon = IconDataset,
                         title = "目录里共 $total 个 App",
                         body = report.summaryLine() +
@@ -3062,7 +3067,7 @@ fun CatalogCoverageScreen(
                 itemDirect(key = "coverage-meta", contentType = "coverage-meta") {
                     GroupCard {
                         AppColumnPadding18 {
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "目录生成时间",
                                 if (cs == null) {
                                     "未知"
@@ -3070,11 +3075,11 @@ fun CatalogCoverageScreen(
                                     formatDateEntry(cs.catalog.generatedAt)
                                 },
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "目录来源",
                                 cs?.sourceLabel ?: "未知",
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "本机拉取时间",
                                 if (cs == null) {
                                     "未知"
@@ -3083,7 +3088,7 @@ fun CatalogCoverageScreen(
                                 },
                             )
                             if (cs?.sourceFellBack == true) {
-                                V20FactRow(
+                                V20FactRowDirect(
                                     "镜像回退",
                                     "你选的镜像拉取失败，" +
                                         "这份目录来自官方源",
@@ -3091,9 +3096,9 @@ fun CatalogCoverageScreen(
                             }
                             val refreshError = cs?.refreshError
                             if (!refreshError.isNullOrBlankDirect()) {
-                                V20FactRow("最近刷新", refreshError)
+                                V20FactRowDirect("最近刷新", refreshError)
                             }
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "商店版本",
                                 "v${SharedAppVersionName}",
                             )
@@ -3194,40 +3199,40 @@ fun CatalogCoverageScreen(
                 itemDirect(key = "coverage-scale", contentType = "coverage-scale") {
                     GroupCard {
                         AppColumnPadding18 {
-                            V20FactRow("App 总数", "$total 个")
-                            V20FactRow(
+                            V20FactRowDirect("App 总数", "$total 个")
+                            V20FactRowDirect(
                                 "分类",
                                 "${report.categoryCount} 个",
                             )
-                            V20FactRow("作者", "${report.authorCount} 位")
-                            V20FactRow(
+                            V20FactRowDirect("作者", "${report.authorCount} 位")
+                            V20FactRowDirect(
                                 "许可证种类",
                                 "${report.licenseCount} 种",
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "人工精选 / 自动发现",
                                 "${report.curatedCount} 个 / " +
                                     "${report.autoCount} 个",
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "店内直下 / 官方外链",
                                 "${report.inStoreCount} 个 / " +
                                     "${report.externalCount} 个",
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "精选推荐",
                                 "${report.featuredCount} 个",
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "标注久未更新",
                                 "${report.staleCount} 个",
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "官方截图 / 版本历史",
                                 "${report.screenshotTotal} 张 / " +
                                     "${report.historyEntryTotal} 条",
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "核心资料齐全度",
                                 if (report.completenessScore >= 0) {
                                     "${report.completenessScore} 分" +
@@ -3236,7 +3241,7 @@ fun CatalogCoverageScreen(
                                     "还算不出来"
                                 },
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "安装包总体积",
                                 if (distribution.knownSizeCount == 0) {
                                     "目录里没有体积数据"
@@ -3246,7 +3251,7 @@ fun CatalogCoverageScreen(
                                         "有体积数据）"
                                 },
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "单个包中位体积",
                                 if (distribution.medianSizeBytes <= 0L) {
                                     "未知"
@@ -3254,7 +3259,7 @@ fun CatalogCoverageScreen(
                                     formatSizeEntry(distribution.medianSizeBytes)
                                 },
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "平均质量分",
                                 if (qualityMean == null) {
                                     "还没打分"
@@ -3263,7 +3268,7 @@ fun CatalogCoverageScreen(
                                         "（${qualityMean.secondDirect()} 个已打分）"
                                 },
                             )
-                            V20FactRow(
+                            V20FactRowDirect(
                                 "平均健康分",
                                 if (healthMean == null) {
                                     "还没打分"
@@ -3330,7 +3335,7 @@ fun CatalogCoverageScreen(
                             )
                             SpacerH8Entry()
                             for (metric in report.metrics) {
-                                V20Bar(
+                                V20BarDirect(
                                     label = metric.label +
                                         if (metric.isCore) "（核心）" else "",
                                     count = metric.coveredCount,
@@ -3349,7 +3354,7 @@ fun CatalogCoverageScreen(
                     GroupCard {
                         AppColumnPadding18 {
                             for (slice in distribution.byCategory) {
-                                V20Bar(
+                                V20BarDirect(
                                     slice.label, slice.count, total,
                                     valueLabel = slice.countLabel,
                                 )
@@ -3367,7 +3372,7 @@ fun CatalogCoverageScreen(
                                 "来源",
                             )
                             for (slice in distribution.bySource) {
-                                V20Bar(
+                                V20BarDirect(
                                     slice.label, slice.count, total,
                                     valueLabel = slice.countLabel,
                                 )
@@ -3378,7 +3383,7 @@ fun CatalogCoverageScreen(
                             )
                             for (slice in distribution.byLicense
                                 .foldOtherSlices(8)) {
-                                V20Bar(
+                                V20BarDirect(
                                     slice.label.ifBlankDirect { "未标注" },
                                     slice.count, total,
                                     note = slice.subLabel.ifBlankOrNullDirect(),
@@ -3394,15 +3399,15 @@ fun CatalogCoverageScreen(
                 itemDirect(key = "coverage-fresh", contentType = "coverage-fresh") {
                     GroupCard {
                         AppColumnPadding18 {
-                            V20Bar("近 30 天有新版", freshness[0], total)
-                            V20Bar("31–90 天前更新", freshness[1], total)
-                            V20Bar("91–365 天前更新", freshness[2], total)
-                            V20Bar(
+                            V20BarDirect("近 30 天有新版", freshness[0], total)
+                            V20BarDirect("31–90 天前更新", freshness[1], total)
+                            V20BarDirect("91–365 天前更新", freshness[2], total)
+                            V20BarDirect(
                                 "超过一年没更新", freshness[3], total,
                                 "不代表不能用，只是作者最近没发新版；" +
                                     "详情页会标注久未更新。",
                             )
-                            V20Bar("发布时间未知", freshness[4], total)
+                            V20BarDirect("发布时间未知", freshness[4], total)
                         }
                     }
                 }
@@ -3417,7 +3422,7 @@ fun CatalogCoverageScreen(
                             color = appOnSurfaceVariantColorEntry(),
                         )
                         SpacerH10Entry()
-                        V20ChipRow(
+                        V20ChipRowDirect(
                             // Perf (v10.35.0): labels
                             // cached by metrics identity;
                             // same labels, same order.
@@ -3740,7 +3745,7 @@ fun FeatureListScreen(
         SubTopBarDirect("全功能清单", onBack)
         AppPageList {
             itemDirect(key = "features-hero", contentType = "features-hero") {
-                V20Hero(
+                V20HeroDirect(
                     icon = IconChecklist,
                     title = "共 ${FeatureChecklist.totalCount} 项功能",
                     // Slim (v4.5.0): title already says the
@@ -3850,7 +3855,7 @@ fun FeatureListScreen(
                 )
             }
             itemDirect(key = "features-groups", contentType = "features-groups") {
-                V20ChipRow(groups, group) { group = it }
+                V20ChipRowDirect(groups, group) { group = it }
             }
             if (shown.isEmptyDirect()) {
                 itemDirect(key = "features-empty", contentType = "features-empty") {
@@ -4191,3 +4196,44 @@ private fun faqItemDirect(
     actionLabel = actionLabel,
     action = action,
 )
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+@Composable
+private fun V20HeroDirect(
+    icon: ImageVector,
+    title: String,
+    body: String,
+) {
+    V20Hero(icon = icon, title = title, body = body)
+}
+
+@Composable
+private fun V20ChipRowDirect(
+    labels: List<String>,
+    selected: String?,
+    onSelect: (String?) -> Unit,
+) {
+    V20ChipRow(labels = labels, selected = selected, onSelect = onSelect)
+}
+
+@Composable
+private fun V20BarDirect(
+    label: String,
+    count: Int,
+    total: Int,
+    note: String? = null,
+    valueLabel: String? = null,
+) {
+    V20Bar(label = label, count = count, total = total, note = note, valueLabel = valueLabel)
+}
+
+@Composable
+private fun V20FactRowDirect(label: String, value: String) {
+    V20FactRow(label = label, value = value)
+}

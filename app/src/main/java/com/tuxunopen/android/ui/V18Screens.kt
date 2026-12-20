@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.monthKeyOfDirect
+
 import com.tuxunopen.android.data.formatTrafficSizeEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
@@ -154,7 +156,7 @@ private fun monthEntriesCached(
     val out = ArrayList<
         com.tuxunopen.android.data.DownloadTrafficEntry>()
     for (entry in traffic) {
-        if (monthKeyOf(entry.timeMillis) == monthKey) {
+        if (monthKeyOfDirect(entry.timeMillis) == monthKey) {
             out.addDirect(entry)
         }
     }
@@ -363,7 +365,7 @@ fun MonthlyReportScreen(
                                 }
                                 .thenDirect(SharedPaddingV4),
                         ) {
-                            ReportBar(
+                            ReportBarDirect(
                                 item.label +
                                     if (item.monthKey ==
                                         report.monthKey
@@ -399,7 +401,7 @@ fun MonthlyReportScreen(
                         val maxBytes = report.byNetwork
                             .maxOfDirectOrNull { it.bytes } ?: 0L
                         for (bucket in report.byNetwork) {
-                            ReportBar(
+                            ReportBarDirect(
                                 bucket.label +
                                     "（${bucket.count} 次）",
                                 bucket.bytes,
@@ -435,7 +437,7 @@ fun MonthlyReportScreen(
                             val maxBytes = report.byApp
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
                             for (bucket in report.byApp.takeCachedDirect(5)) {
-                                ReportBar(
+                                ReportBarDirect(
                                     bucket.label +
                                         "（${bucket.count} 次）",
                                     bucket.bytes,
@@ -456,7 +458,7 @@ fun MonthlyReportScreen(
                             val maxBytes = activeDays
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
                             for (bucket in activeDays) {
-                                ReportBar(
+                                ReportBarDirect(
                                     bucket.label +
                                         "（${bucket.count} 次）",
                                     bucket.bytes,
@@ -522,7 +524,7 @@ fun MonthlyReportScreen(
                                 )
                             } else {
                                 for (slice in slices) {
-                                    ReportBar(
+                                    ReportBarDirect(
                                         slice.label + " · " +
                                             slice.percentLabel,
                                         slice.bytes,
@@ -559,7 +561,7 @@ fun MonthlyReportScreen(
                                     snapshot,
                                 )
                             for ((label, bytes) in rows) {
-                                ReportBar(label, bytes, maxBytes)
+                                ReportBarDirect(label, bytes, maxBytes)
                                 SpacerH10Entry()
                             }
                             AppSmallTextEntry(
@@ -1338,4 +1340,16 @@ private fun monthSnapshotRowsCached(
     monthSnapshotSource = snapshot
     monthSnapshotCache = built
     return built
+}
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+@Composable
+private fun ReportBarDirect(label: String, bytes: Long, maxBytes: Long) {
+    ReportBar(label = label, bytes = bytes, maxBytes = maxBytes)
 }

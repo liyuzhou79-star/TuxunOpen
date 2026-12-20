@@ -93,7 +93,7 @@ if (installed == null) return "没装"
 val version = installed.versionName?.takeIfDirect {
 it.isNotBlankDirect()
 }?: "版本未知"
-return if (hasUpdate(app, installed)) {
+return if (hasUpdateDirect(app, installed)) {
 "已装 $version，有新版 ${app.versionName}"
 } else {
 "已装 $version，是最新"
@@ -125,7 +125,7 @@ installedRight: InstalledInfo? = null,
 includeInstalled: Boolean = false,
 exportedAtMillis: Long = nowMillisDirect(),
 ): String {
-val comparison = compareApps(left, right)
+val comparison = compareAppsDirect(left, right)
 val sb = stringBuilderDirect()
 sb.appendLineDirect("${left.name} vs ${right.name}")
 sb.appendLineDirect("导出时间：${formatDateTimeEntry(exportedAtMillis)}")
@@ -197,7 +197,7 @@ installedRight: InstalledInfo? = null,
 includeInstalled: Boolean = false,
 exportedAtMillis: Long = nowMillisDirect(),
 ): String {
-val comparison = compareApps(left, right)
+val comparison = compareAppsDirect(left, right)
 fun cell(value: String): String =
 value.replaceDirect("|", "\\|").replaceDirect("\n", " ")
 val sb = stringBuilderDirect()
@@ -275,7 +275,7 @@ jsonObjectDirect()
 .putDirect("intro", app.intro)
 .putDirect("packageName", app.packageName)
 .putDirect("license", app.license)
-.putDirect("licenseName", licenseFullName(app.license))
+.putDirect("licenseName", licenseFullNameDirect(app.license))
 .putDirect("sourceType", app.sourceType)
 .putDirect("sourceLabel", app.sourceLabel)
 .putDirect("sourceRepo", app.sourceRepo?: SharedJsonNull)
@@ -301,7 +301,7 @@ installedRight: InstalledInfo? = null,
 includeInstalled: Boolean = false,
 exportedAtMillis: Long = nowMillisDirect(),
 ): String {
-val comparison = compareApps(left, right)
+val comparison = compareAppsDirect(left, right)
 val (leftWins, rightWins) = winCounts(comparison)
 val rows = jsonArrayOfDirect(comparison.rows) { row ->
 jsonObjectDirect()
@@ -426,8 +426,8 @@ data class MonthlyStorageSnapshot(
         fun fromUsage(
             usage: StorageUsage,
             nowMillis: Long = nowMillisDirect(),
-        ): MonthlyStorageSnapshot = MonthlyStorageSnapshot(
-            monthKey = monthKeyOf(nowMillis),
+        ): MonthlyStorageSnapshot = monthlyStorageSnapshotDirect(
+            monthKey = monthKeyOfDirect(nowMillis),
             recordedAtMillis = nowMillis,
             totalBytes = usage.totalBytes,
             cacheBytes = usage.cacheBytes,
@@ -597,7 +597,7 @@ object MonthlyStorageSnapshotStore {
             ) {
                 continue
             }
-            val snapshot = MonthlyStorageSnapshot(
+            val snapshot = monthlyStorageSnapshotDirect(
                 monthKey = monthKey,
                 recordedAtMillis = recordedAt,
                 totalBytes = bytes(obj, "totalBytes"),
@@ -883,11 +883,11 @@ object MonthlyUsageReports {
         monthsAgo: Int,
         nowMillis: Long = nowMillisDirect(),
     ): String {
-        val cal = sharedCalendar()
+        val cal = sharedCalendarDirect()
         cal.timeInMillis = nowMillis
         cal.set(SharedCalendarDayOfMonth, 1)
         cal.addDirect(SharedCalendarMonth, -monthsAgo.coerceAtLeastDirect(0))
-        return monthKeyOf(cal.timeInMillis)
+        return monthKeyOfDirect(cal.timeInMillis)
     }
 
     /**
@@ -908,7 +908,7 @@ object MonthlyUsageReports {
             ?: throw illegalArgumentDirect(
                 "月份不对：" + monthKey.takeDirect(40),
             )
-        val cal = sharedCalendar()
+        val cal = sharedCalendarDirect()
         cal.timeInMillis = start
         val daysInMonth = cal.getActualMaximum(SharedCalendarDayOfMonth)
         cal.addDirect(SharedCalendarMonth, 1)
@@ -916,12 +916,12 @@ object MonthlyUsageReports {
         cal.timeInMillis = start
         cal.addDirect(SharedCalendarMonth, -1)
         val prevStart = cal.timeInMillis
-        val prevKey = monthKeyOf(prevStart)
+        val prevKey = monthKeyOfDirect(prevStart)
 
         val byDayMap = linkedHashMapDirect<String, TrafficBucket>()
         for (day in 1..daysInMonth) {
             val label = monthKey + "-" + formatPad2(day)
-            byDayMap[label] = TrafficBucket(label, 0L, 0)
+            byDayMap[label] = trafficBucketDirect(label, 0L, 0)
         }
         // Perf (v6.42.0): traffic used to be filtered twice
         // (this month + last month) and this month's entries
@@ -967,7 +967,7 @@ object MonthlyUsageReports {
             networkCounts[entry.networkKind.ordinalDirect()]++
             val appName = entry.appName.ifBlankDirect { entry.appId }
             val appBucket = appBuckets[appName]
-            appBuckets[appName] = TrafficBucket(
+            appBuckets[appName] = trafficBucketDirect(
                 appName,
                 (appBucket?.bytes ?: 0L) + entry.bytes,
                 (appBucket?.count ?: 0) + 1,
@@ -977,7 +977,7 @@ object MonthlyUsageReports {
             ) {
                 largestDownload = entry
             }
-            val label = formatCatalogDay(entry.timeMillis)
+            val label = formatCatalogDayDirect(entry.timeMillis)
             val bucket = byDayMap[label] ?: continue
             byDayMap[label] = bucket.copy(
                 bytes = bucket.bytes + entry.bytes,
@@ -996,7 +996,7 @@ object MonthlyUsageReports {
             .firstDirect { it.monthKey == monthKey }
         val prevSnapshot = snapshots
             .firstDirect { it.monthKey == prevKey }
-        val isCurrent = monthKey == monthKeyOf(nowMillis)
+        val isCurrent = monthKey == monthKeyOfDirect(nowMillis)
         // Perf (v6.65.0): values.toList() + count{}
         // walked the day buckets twice; build the list
         // and count active days in one pass.
@@ -1037,7 +1037,7 @@ object MonthlyUsageReports {
                     val count = networkCounts[kind.ordinalDirect()]
                     if (count > 0) {
                         buckets.addDirect(
-                            TrafficBucket(
+                            trafficBucketDirect(
                                 label = kind.label,
                                 bytes = networkBytes[
                                     kind.ordinalDirect()
@@ -1461,7 +1461,7 @@ data class WidgetSnapshot(
         /** Empty snapshot for "never built yet" rendering. */
         fun empty(
             nowMillis: Long = nowMillisDirect(),
-        ): WidgetSnapshot = WidgetSnapshot(
+        ): WidgetSnapshot = widgetSnapshotDirect(
             generatedAtMillis = nowMillis,
             catalogCount = 0,
         )
@@ -1586,7 +1586,7 @@ object WidgetSnapshotStore {
                 val appId = obj.optStringDirect("appId").trimDirect()
                 if (appId.isBlankDirect()) continue
                 updates.addDirect(
-                    WidgetUpdateItem(
+                    widgetUpdateItemDirect(
                         appId = appId.takeDirect(128),
                         name = obj.optStringDirect("name").takeDirect(200),
                         packageName = obj.optStringDirect("packageName")
@@ -1615,7 +1615,7 @@ object WidgetSnapshotStore {
                 val appId = obj.optStringDirect("appId").trimDirect()
                 if (appId.isBlankDirect()) continue
                 recommendations.addDirect(
-                    WidgetRecommendedItem(
+                    widgetRecommendedItemDirect(
                         appId = appId.takeDirect(128),
                         name = obj.optStringDirect("name").takeDirect(200),
                         intro = obj.optStringDirect("intro").takeDirect(300),
@@ -1635,7 +1635,7 @@ object WidgetSnapshotStore {
                 )
             }
         }
-        return WidgetSnapshot(
+        return widgetSnapshotDirect(
             generatedAtMillis = generatedAt,
             catalogCount = root.optIntDirect("catalogCount")
                 .coerceInDirect(0, 1_000_000),
@@ -1700,7 +1700,7 @@ object WidgetDataProvider {
         val waiting = arrayListDirect<Pair<CatalogApp, InstalledInfo>>(apps.sizeDirect().coerceAtMostDirect(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
-            if (!hasUpdate(app, info)) continue
+            if (!hasUpdateDirect(app, info)) continue
             when {
                 app.isExternal -> externalCount++
                 app.id in ignoredIds -> ignoredCount++
@@ -1718,7 +1718,7 @@ object WidgetDataProvider {
                 it.firstDirect().name
             }.thenBy { it.firstDirect().id },
         )
-        return WidgetSnapshot(
+        return widgetSnapshotDirect(
             generatedAtMillis = nowMillis,
             catalogCount = apps.sizeDirect(),
             catalogFetchedAtMillis = catalogFetchedAtMillis,
@@ -1745,7 +1745,7 @@ object WidgetDataProvider {
                 for ((app, info) in waiting) {
                     if (rows.sizeDirect() >= cap) break
                     rows.addDirect(
-                        WidgetUpdateItem(
+                        widgetUpdateItemDirect(
                         appId = app.id,
                         name = app.name,
                         packageName = app.packageName,
@@ -1768,7 +1768,7 @@ object WidgetDataProvider {
                 for (item in recommendations) {
                     if (rows.sizeDirect() >= cap) break
                     rows.addDirect(
-                        WidgetRecommendedItem(
+                        widgetRecommendedItemDirect(
                         appId = item.app.id,
                         name = item.app.name,
                         intro = item.app.intro,
@@ -1926,3 +1926,66 @@ object WidgetDataProvider {
 private val trafficBucketComparator: Comparator<TrafficBucket> =
     compareByDescending<TrafficBucket> { it.bytes }
         .thenBy { it.label }
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+internal fun monthlyStorageSnapshotDirect(
+    monthKey: String,
+    recordedAtMillis: Long,
+    totalBytes: Long,
+    cacheBytes: Long,
+    offlineBytes: Long,
+    catalogCacheBytes: Long,
+    logBytes: Long,
+    recordsBytes: Long,
+    cleanableBytes: Long,
+    iconCacheCount: Int = 0,
+    offlinePackageCount: Int = 0,
+    partialCount: Int = 0,
+    downloadRecordCount: Int = 0,
+): MonthlyStorageSnapshot = MonthlyStorageSnapshot(monthKey = monthKey, recordedAtMillis = recordedAtMillis, totalBytes = totalBytes, cacheBytes = cacheBytes, offlineBytes = offlineBytes, catalogCacheBytes = catalogCacheBytes, logBytes = logBytes, recordsBytes = recordsBytes, cleanableBytes = cleanableBytes, iconCacheCount = iconCacheCount, offlinePackageCount = offlinePackageCount, partialCount = partialCount, downloadRecordCount = downloadRecordCount)
+
+internal fun widgetUpdateItemDirect(
+    appId: String,
+    name: String,
+    packageName: String,
+    installedVersion: String,
+    catalogVersion: String,
+    apkSize: Long,
+    iconUrl: String?,
+    subscribed: Boolean = false,
+): WidgetUpdateItem = WidgetUpdateItem(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, catalogVersion = catalogVersion, apkSize = apkSize, iconUrl = iconUrl, subscribed = subscribed)
+
+internal fun widgetRecommendedItemDirect(
+    appId: String,
+    name: String,
+    intro: String,
+    category: String,
+    versionName: String,
+    apkSize: Long,
+    iconUrl: String?,
+    reason: String,
+    score: Int = 0,
+): WidgetRecommendedItem = WidgetRecommendedItem(appId = appId, name = name, intro = intro, category = category, versionName = versionName, apkSize = apkSize, iconUrl = iconUrl, reason = reason, score = score)
+
+internal fun widgetSnapshotDirect(
+    generatedAtMillis: Long,
+    catalogCount: Int,
+    catalogFetchedAtMillis: Long = 0L,
+    catalogOriginLabel: String = "",
+    installedCount: Int = 0,
+    updateCount: Int = 0,
+    ignoredUpdateCount: Int = 0,
+    externalUpdateCount: Int = 0,
+    updateTotalBytes: Long = 0L,
+    updates: List<WidgetUpdateItem> = emptyListDirect(),
+    recommendations: List<WidgetRecommendedItem> = emptyListDirect(),
+): WidgetSnapshot = WidgetSnapshot(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
+
+internal fun monthKeyOfDirect(millis: Long): String =
+    monthKeyOf(millis = millis)

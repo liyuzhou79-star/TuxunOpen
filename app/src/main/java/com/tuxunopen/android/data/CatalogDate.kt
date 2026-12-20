@@ -99,7 +99,7 @@ private val localMidnightCache =
 private var localMidnightZone: String? = null
 
 fun parseCatalogDateMillis(raw: String?): Long? {
-    val epochDay = catalogEpochDay(raw) ?: return null
+    val epochDay = catalogEpochDayDirect(raw) ?: return null
     val zoneId = timeZoneDefaultDirect().id
     if (localMidnightZone != zoneId) {
         synchronizedDirect(localMidnightCache) {
@@ -332,3 +332,19 @@ private fun parseCatalogEpochDay(raw: String): Long? {
     val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
     return era * 146_097L + doe - 719_468L
 }
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+internal fun catalogEpochDayDirect(raw: String?): Long? =
+    catalogEpochDay(raw = raw)
+
+internal fun sharedCalendarDirect(): Calendar =
+    sharedCalendar()
+
+internal fun formatCatalogDayDirect(millis: Long): String =
+    formatCatalogDay(millis = millis)

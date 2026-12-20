@@ -1,5 +1,8 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hasUpdateDirect
+import com.tuxunopen.android.data.sharedCalendarDirect
+
 import com.tuxunopen.android.data.messageDirect
 import com.tuxunopen.android.data.delayDirect
 import com.tuxunopen.android.data.mutexDirect
@@ -794,7 +797,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 app.id !in ignored &&
                 InstalledApps.versionInfo(
                     context, app.packageName,
-                )?.letDirect { hasUpdate(app, it) } == true
+                )?.letDirect { hasUpdateDirect(app, it) } == true
             ) {
                 out.addDirect(app)
             }
@@ -1777,7 +1780,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val list = arrayListDirect<CatalogApp>(64)
         for (app in current) {
             val info = installedVersion(app)
-            if (info != null && hasUpdate(app, info)) {
+            if (info != null && hasUpdateDirect(app, info)) {
                 list.addDirect(app)
             }
         }
@@ -1828,7 +1831,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         for (app in current) {
             val info = installedVersion(app) ?: continue
             installedApps.addDirect(app)
-            if (hasUpdate(app, info)) {
+            if (hasUpdateDirect(app, info)) {
                 if (app.id in ignoredSet) {
                     ignored.addDirect(app)
                 } else {
@@ -2339,7 +2342,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val info = InstalledApps.versionInfo(
                 context, app.packageName,
             ) ?: continue
-            if (hasUpdate(app, info)) updates.addDirect(app to info)
+            if (hasUpdateDirect(app, info)) updates.addDirect(app to info)
         }
         // Perf (v6.57.0): keys map + toSet, then fresh
         // filter rebuilt every key again. One pass
@@ -2409,7 +2412,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         var count = 0
         for (app in current) {
             val info = installedVersion(app)
-            if (info != null && hasUpdate(app, info) &&
+            if (info != null && hasUpdateDirect(app, info) &&
                 app.id !in ignored
             ) {
                 count++
@@ -2621,7 +2624,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val planReason = downloadPlan.blockReason(
             apkSizeBytes = app.apkSize,
             isWifi = NetworkCheck.isWifi(context),
-            hourOfDay = sharedCalendar().applyDirect {
+            hourOfDay = sharedCalendarDirect().applyDirect {
                 timeInMillis = nowMillisDirect()
             }.get(SharedCalendarHourOfDay),
         )

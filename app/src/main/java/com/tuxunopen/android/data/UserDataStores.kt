@@ -104,7 +104,7 @@ object FavoriteGroups {
             }
             out
         }
-        return FavoriteGroup(
+        return favoriteGroupDirect(
             id = id,
             name = name.takeDirect(MAX_NAME),
             appIds = appIds,
@@ -264,7 +264,7 @@ object FavoriteGroups {
             )
         }
         checkNameFree(groups, clean, exceptId = null)
-        val group = FavoriteGroup(
+        val group = favoriteGroupDirect(
             id = "g" + randomUuidDirect().toStringDirect().replaceDirect("-", ""),
             name = clean,
             createdAtMillis = nowMillis,
@@ -630,7 +630,7 @@ object FavoriteGroups {
     ): FavoriteGroupImportResult {
         val incoming = normalizeImported(imported, validIds)
         if (incoming.isEmptyDirect()) {
-            return FavoriteGroupImportResult(0, 0, 0)
+            return favoriteGroupImportResultDirect(0, 0, 0)
         }
         val groups = arrayListDirect(loadRaw(context))
         var added = 0
@@ -731,7 +731,7 @@ object FavoriteGroups {
         }
         persist(context, groups)
         FavoritesStore.save(context, favorites)
-        return FavoriteGroupImportResult(added, merged, membersAdded)
+        return favoriteGroupImportResultDirect(added, merged, membersAdded)
     }
 
     private fun normalizeImported(
@@ -819,7 +819,7 @@ data class SavedSearch(
     val id: String,
     val name: String,
     val query: String = "",
-    val filter: CatalogSearchFilter = CatalogSearchFilter(),
+    val filter: CatalogSearchFilter = catalogSearchFilterDirect(),
     val favoritesOnly: Boolean = false,
     val category: String? = null,
     val sort: String? = null,
@@ -937,7 +937,7 @@ object SavedSearches {
             val trimmed = license.trimDirect()
             if (trimmed.isNotEmptyDirect()) licenses.addDirect(trimmed)
         }
-        return CatalogSearchFilter(
+        return catalogSearchFilterDirect(
             sources = sources,
             licenses = licenses,
             minSizeBytes = if (lo != null && hi != null) {
@@ -1002,7 +1002,7 @@ object SavedSearches {
         if (id.isBlankDirect()) return null
         val filterObj = obj.optJSONObjectDirect("filter")
         val filter = normalizeFilter(
-            CatalogSearchFilter(
+            catalogSearchFilterDirect(
                 sources = stringSet(filterObj?.optJSONArrayDirect("sources")),
                 licenses = stringSet(filterObj?.optJSONArrayDirect("licenses")),
                 minSizeBytes = if (filterObj != null &&
@@ -1023,7 +1023,7 @@ object SavedSearches {
                 },
             ),
         )
-        val search = SavedSearch(
+        val search = savedSearchDirect(
             id = id,
             name = obj.optStringDirect("name").trimDirect().takeDirect(MAX_NAME),
             query = obj.optStringDirect("query").trimDirect().takeDirect(MAX_QUERY),
@@ -1143,14 +1143,14 @@ object SavedSearches {
         context: Context,
         name: String = "",
         query: String = "",
-        filter: CatalogSearchFilter = CatalogSearchFilter(),
+        filter: CatalogSearchFilter = catalogSearchFilterDirect(),
         favoritesOnly: Boolean = false,
         category: String? = null,
         sort: String? = null,
         pinned: Boolean = false,
         nowMillis: Long = nowMillisDirect(),
     ): SavedSearch {
-        val draft = SavedSearch(
+        val draft = savedSearchDirect(
             id = "",
             name = name.trimDirect().takeDirect(MAX_NAME),
             query = query.trimDirect().takeDirect(MAX_QUERY),
@@ -1533,7 +1533,7 @@ object PersonalNotesStore {
         if (appId.lengthDirect() !in 1..128 || !isValidIdDirect(appId)) {
             return null
         }
-        val entry = PersonalAppNote(
+        val entry = personalAppNoteDirect(
             appId = appId,
             rating = obj.optIntDirect("rating", 0).coerceInDirect(0, 5),
             note = cleanNote(obj.optStringDirect("note")),
@@ -1647,7 +1647,7 @@ object PersonalNotesStore {
         val entries = arrayListDirect(loadRaw(context))
         val index = entries.indexOfFirstDirect { it.appId == cleanId }
         val current = entries.getOrNullDirect(index)
-        val next = PersonalAppNote(
+        val next = personalAppNoteDirect(
             appId = cleanId,
             rating = cleanRating(rating),
             note = cleanNote(note),
@@ -1985,7 +1985,7 @@ fun normalizeHomeSections(
     for (section in HomeSection.defaultOrder) {
         if (seen.addDirect(section)) {
             result.addDirect(
-                HomeSectionSetting(
+                homeSectionSettingDirect(
                     section,
                     visible = section in
                         HomeSection.defaultVisible,
@@ -2059,7 +2059,7 @@ object HomeSectionsStore {
                     HomeSection.fromId(obj.optStringDirect("id"))
                         ?: continue
                 if (!seen.addDirect(section)) continue
-                out.addDirect(HomeSectionSetting(
+                out.addDirect(homeSectionSettingDirect(
                     section = section,
                     visible = obj.optBooleanDirect("visible", true),
                 ))
@@ -2232,7 +2232,7 @@ object HomeSectionsStore {
             val section = HomeSection.fromId(obj.optStringDirect("id"))
                 ?: continue
             if (!seen.addDirect(section)) continue
-            out.addDirect(HomeSectionSetting(
+            out.addDirect(homeSectionSettingDirect(
                 section = section,
                 visible = obj.optBooleanDirect("visible", true),
             ))
@@ -2352,7 +2352,7 @@ object NotificationInboxStore {
         if (title.isBlankDirect()) return null
         val appId = obj.optStringDirect("appId").trimDirect()
             .takeIfDirect { it.lengthDirect() in 1..128 && isValidIdDirect(it) }
-        return InboxEntry(
+        return inboxEntryDirect(
             id = obj.optStringDirect("id").trimDirect()
                 .ifBlankDirect { randomUuidDirect().toStringDirect() },
             kind = kind,
@@ -2529,7 +2529,7 @@ object NotificationInboxStore {
             persist(context, entries)
             return updated
         }
-        val entry = InboxEntry(
+        val entry = inboxEntryDirect(
             id = randomUuidDirect().toStringDirect(),
             kind = kind,
             title = cleanTitle,
@@ -2868,14 +2868,14 @@ object InstalledListExport {
     private fun entryOf(
         app: CatalogApp,
         installed: InstalledInfo,
-    ): InstalledListEntry = InstalledListEntry(
+    ): InstalledListEntry = installedListEntryDirect(
         appId = app.id,
         name = app.name,
         packageName = app.packageName,
         installedVersion = installed.versionName,
         installedVersionCode = installed.versionCode,
         catalogVersion = app.version,
-        hasUpdate = hasUpdate(app, installed),
+        hasUpdate = hasUpdateDirect(app, installed),
         apkBytes = installed.apkBytes,
         sourceType = app.sourceType,
         license = app.license,
@@ -2999,7 +2999,7 @@ object InstalledListExport {
             if (!seen.addDirect(appId + "|" + packageName)) {
                 continue
             }
-            out.addDirect(InstalledListEntry(
+            out.addDirect(installedListEntryDirect(
                 appId = appId,
                 name = name,
                 packageName = packageName,
@@ -3480,3 +3480,79 @@ private val savedSearchComparator: Comparator<SavedSearch> =
 private val personalNoteComparator: Comparator<PersonalAppNote> =
     compareByDescending<PersonalAppNote> { it.updatedAtMillis }
         .thenBy { it.appId }
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+internal fun favoriteGroupDirect(
+    id: String,
+    name: String,
+    appIds: List<String> = emptyListDirect(),
+    createdAtMillis: Long = 0L,
+    updatedAtMillis: Long = 0L,
+    sortOrder: Int = 0,
+): FavoriteGroup = FavoriteGroup(id = id, name = name, appIds = appIds, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, sortOrder = sortOrder)
+
+internal fun favoriteGroupImportResultDirect(
+    groupsAdded: Int,
+    groupsMerged: Int,
+    membersAdded: Int,
+): FavoriteGroupImportResult = FavoriteGroupImportResult(groupsAdded = groupsAdded, groupsMerged = groupsMerged, membersAdded = membersAdded)
+
+internal fun savedSearchDirect(
+    id: String,
+    name: String,
+    query: String = "",
+    filter: CatalogSearchFilter = CatalogSearchFilter(),
+    favoritesOnly: Boolean = false,
+    category: String? = null,
+    sort: String? = null,
+    pinned: Boolean = false,
+    createdAtMillis: Long = 0L,
+    updatedAtMillis: Long = 0L,
+    lastUsedAtMillis: Long = 0L,
+    useCount: Int = 0,
+): SavedSearch = SavedSearch(id = id, name = name, query = query, filter = filter, favoritesOnly = favoritesOnly, category = category, sort = sort, pinned = pinned, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, lastUsedAtMillis = lastUsedAtMillis, useCount = useCount)
+
+internal fun personalAppNoteDirect(
+    appId: String,
+    rating: Int = 0,
+    note: String = "",
+    createdAtMillis: Long = 0L,
+    updatedAtMillis: Long = 0L,
+): PersonalAppNote = PersonalAppNote(appId = appId, rating = rating, note = note, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis)
+
+internal fun homeSectionSettingDirect(
+    section: HomeSection,
+    visible: Boolean = true,
+    sortOrder: Int = 0,
+): HomeSectionSetting = HomeSectionSetting(section = section, visible = visible, sortOrder = sortOrder)
+
+internal fun inboxEntryDirect(
+    id: String,
+    kind: InboxKind,
+    title: String,
+    body: String = "",
+    appId: String? = null,
+    timeMillis: Long = 0L,
+    read: Boolean = false,
+    dedupeKey: String = "",
+): InboxEntry = InboxEntry(id = id, kind = kind, title = title, body = body, appId = appId, timeMillis = timeMillis, read = read, dedupeKey = dedupeKey)
+
+internal fun installedListEntryDirect(
+    appId: String,
+    name: String,
+    packageName: String,
+    installedVersion: String?,
+    installedVersionCode: Long,
+    catalogVersion: String,
+    hasUpdate: Boolean,
+    apkBytes: Long = 0L,
+    sourceType: String = "",
+    license: String = "",
+    category: String = "",
+): InstalledListEntry = InstalledListEntry(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, installedVersionCode = installedVersionCode, catalogVersion = catalogVersion, hasUpdate = hasUpdate, apkBytes = apkBytes, sourceType = sourceType, license = license, category = category)

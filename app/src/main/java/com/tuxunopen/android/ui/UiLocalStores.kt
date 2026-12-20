@@ -327,7 +327,7 @@ object CatalogSnapshotStore {
             editor.putStringDirect(KEY_LOG, rows.joinDirect(ROW))
         }
         editor.putStringDirect(KEY_IDS, idsText.toStringDirect())
-        val point = SnapshotPoint(
+        val point = snapshotPointDirect(
             timeMillis = now,
             total = apps.sizeDirect(),
             curated = curatedCount,
@@ -445,7 +445,7 @@ object CatalogSnapshotStore {
                 .coerceInDirect(0L, SharedIntMaxValue.toLongDirect())
                 .toIntDirect()
             out.addDirect(
-                SnapshotPoint(
+                snapshotPointDirect(
                     n[0], countAt(1), countAt(2),
                     countAt(3), countAt(4),
                 ),
@@ -1426,3 +1426,18 @@ object DownloadPlanStore {
 
 
 
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+internal fun snapshotPointDirect(
+    timeMillis: Long,
+    total: Int,
+    curated: Int,
+    auto: Int,
+    external: Int,
+): SnapshotPoint = SnapshotPoint(timeMillis = timeMillis, total = total, curated = curated, auto = auto, external = external)

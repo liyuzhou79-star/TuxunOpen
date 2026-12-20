@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hasUpdateDirect
+
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetDirect
@@ -177,7 +179,7 @@ fun BatchManageScreen(
         batchUpdatableCached(installedById) ?: runDirect {
         val ids = hashSetDirect<String>(installedById.sizeDirect() * 2)
         for ((app, info) in installedById) {
-            if (!app.isExternal && hasUpdate(app, info)) {
+            if (!app.isExternal && hasUpdateDirect(app, info)) {
                 ids.addDirect(app.id)
             }
         }

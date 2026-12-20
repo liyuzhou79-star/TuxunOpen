@@ -176,22 +176,22 @@ data class AutoUpdateWindowPreset(
  * then simply shows no preset selected.
  */
 val autoUpdateWindowPresets: List<AutoUpdateWindowPreset> = listOfDirect(
-    AutoUpdateWindowPreset(
+    autoUpdateWindowPresetDirect(
         "all-day", "全天", 0, 0, "任何时间都行，只看充电和 Wi-Fi 条件",
     ),
-    AutoUpdateWindowPreset(
+    autoUpdateWindowPresetDirect(
         "night", "凌晨 2–6 点", 2, 6, "夜里没人用手机时悄悄更新",
     ),
-    AutoUpdateWindowPreset(
+    autoUpdateWindowPresetDirect(
         "early", "清晨 5–8 点", 5, 8, "起床前更新好",
     ),
-    AutoUpdateWindowPreset(
+    autoUpdateWindowPresetDirect(
         "lunch", "午间 12–14 点", 12, 14, "午休时更新",
     ),
-    AutoUpdateWindowPreset(
+    autoUpdateWindowPresetDirect(
         "evening", "晚间 20–23 点", 20, 23, "晚上在家时更新",
     ),
-    AutoUpdateWindowPreset(
+    autoUpdateWindowPresetDirect(
         "late", "深夜 23–2 点", 23, 2, "跨过半夜的一段",
     ),
 )
@@ -309,7 +309,7 @@ object AutoUpdatePolicy {
         settings: StoreSettings,
         nowMillis: Long = nowMillisDirect(),
     ): Long? {
-        val cal = sharedCalendar()
+        val cal = sharedCalendarDirect()
         cal.timeInMillis = nowMillis
         val minuteOfDay =
             cal.get(SharedCalendarHourOfDay) * 60 + cal.get(SharedCalendarMinute)
@@ -383,7 +383,7 @@ object AutoUpdatePolicy {
         // calendar; minuteOfDay is read up front
         // so nothing is held across the battery /
         // network calls below.
-        val cal = sharedCalendar()
+        val cal = sharedCalendarDirect()
         cal.timeInMillis = nowMillis
         val minuteOfDay = cal.get(SharedCalendarHourOfDay) * 60 +
             cal.get(SharedCalendarMinute)
@@ -1440,7 +1440,7 @@ fun List<DistributionSlice>.foldOtherSlices(
             tailPercent += slice.percent
         }
     }
-    head.addDirect(DistributionSlice(
+    head.addDirect(distributionSliceDirect(
         key = "other",
         label = otherLabel,
         subLabel = "$tailSize 类合并",
@@ -1474,13 +1474,13 @@ private const val MIB: Long = 1024L * 1024L
  * so the chart never pretends those apps are tiny.
  */
 val catalogSizeBuckets: List<SizeBucketDefinition> = listOfDirect(
-    SizeBucketDefinition("unknown", "大小未知", 0L, 0L),
-    SizeBucketDefinition("lt5", "5 MB 以内", 1L, 5 * MIB),
-    SizeBucketDefinition("5to15", "5–15 MB", 5 * MIB, 15 * MIB),
-    SizeBucketDefinition("15to30", "15–30 MB", 15 * MIB, 30 * MIB),
-    SizeBucketDefinition("30to60", "30–60 MB", 30 * MIB, 60 * MIB),
-    SizeBucketDefinition("60to120", "60–120 MB", 60 * MIB, 120 * MIB),
-    SizeBucketDefinition("gte120", "120 MB 以上", 120 * MIB, null),
+    sizeBucketDefinitionDirect("unknown", "大小未知", 0L, 0L),
+    sizeBucketDefinitionDirect("lt5", "5 MB 以内", 1L, 5 * MIB),
+    sizeBucketDefinitionDirect("5to15", "5–15 MB", 5 * MIB, 15 * MIB),
+    sizeBucketDefinitionDirect("15to30", "15–30 MB", 15 * MIB, 30 * MIB),
+    sizeBucketDefinitionDirect("30to60", "30–60 MB", 30 * MIB, 60 * MIB),
+    sizeBucketDefinitionDirect("60to120", "60–120 MB", 60 * MIB, 120 * MIB),
+    sizeBucketDefinitionDirect("gte120", "120 MB 以上", 120 * MIB, null),
 )
 
 /**
@@ -1638,7 +1638,7 @@ private fun distributionSlices(
         val bytes = byteSums.getValueDirect(key)
         val (label, subLabel) = labelOf(key, firsts.getValueDirect(key))
         slices.addDirect(
-            DistributionSlice(
+            distributionSliceDirect(
                 key = key,
                 label = label,
                 subLabel = subLabel,
@@ -1704,7 +1704,7 @@ fun catalogDistributionStats(
             if (key == "unknown") {
                 "未标注许可证" to "目录里没写清，装之前可去官方页看"
             } else {
-                key to licenseFullName(key)
+                key to licenseFullNameDirect(key)
             }
         },
     )
@@ -1789,7 +1789,7 @@ fun catalogDistributionStats(
         val bucket = catalogSizeBuckets[index]
         val count = bucketCounts[index]
         val bytes = bucketBytes[index]
-        bySizeBucket.addDirect(DistributionSlice(
+        bySizeBucket.addDirect(distributionSliceDirect(
             key = bucket.key,
             label = bucket.label,
             count = count,
@@ -1816,10 +1816,10 @@ fun catalogDistributionStats(
         } else {
             totalKnownBytes / knownSizes.sizeDirect()
         },
-        medianSizeBytes = percentileOf(knownSizes, 50),
-        p25SizeBytes = percentileOf(knownSizes, 25),
-        p75SizeBytes = percentileOf(knownSizes, 75),
-        p90SizeBytes = percentileOf(knownSizes, 90),
+        medianSizeBytes = percentileOfDirect(knownSizes, 50),
+        p25SizeBytes = percentileOfDirect(knownSizes, 25),
+        p75SizeBytes = percentileOfDirect(knownSizes, 75),
+        p90SizeBytes = percentileOfDirect(knownSizes, 90),
         smallestApp = smallestApp,
         largestApp = largestApp,
         byLicense = byLicense,
@@ -1841,3 +1841,38 @@ private val distributionSliceComparator:
     compareByDescending<DistributionSlice> { it.count }
         .thenByDescending { it.totalBytes }
         .thenBy { it.label }
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+internal fun autoUpdateWindowPresetDirect(
+    id: String,
+    label: String,
+    startHour: Int,
+    endHour: Int,
+    description: String,
+): AutoUpdateWindowPreset = AutoUpdateWindowPreset(id = id, label = label, startHour = startHour, endHour = endHour, description = description)
+
+internal fun distributionSliceDirect(
+    key: String,
+    label: String,
+    subLabel: String = "",
+    count: Int,
+    percent: Double,
+    totalBytes: Long,
+    averageBytes: Long,
+): DistributionSlice = DistributionSlice(key = key, label = label, subLabel = subLabel, count = count, percent = percent, totalBytes = totalBytes, averageBytes = averageBytes)
+
+internal fun sizeBucketDefinitionDirect(
+    key: String,
+    label: String,
+    minBytes: Long,
+    maxBytesExclusive: Long?,
+): SizeBucketDefinition = SizeBucketDefinition(key = key, label = label, minBytes = minBytes, maxBytesExclusive = maxBytesExclusive)
+
+private fun percentileOfDirect(sorted: List<Long>, percent: Int): Long =
+    percentileOf(sorted = sorted, percent = percent)

@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.formatFixedDirect
+
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
@@ -358,7 +360,7 @@ fun RatingsScreen(
                                     "就会出现在这里。"
                             } else {
                                 "平均 " +
-                                    formatFixed(
+                                    formatFixedDirect(
                                         ratingSummary.third
                                             .toDoubleDirect() / ratedCount,
                                         1,
@@ -839,7 +841,7 @@ fun CatalogChangesScreen(
                     ) { _, id ->
                         val app = appOf(id)
                         if (app != null) {
-                            ChangeAppRow(app, "新增", onApp)
+                            ChangeAppRowDirect(app, "新增", onApp)
                         } else {
                             AppBodyTextEntry(
                                 "$id（新增，但当前目录里找不到它）",
@@ -884,7 +886,7 @@ fun CatalogChangesScreen(
                     ) { _, id ->
                         val app = appOf(id)
                         if (app != null) {
-                            ChangeAppRow(app, "已更新", onApp)
+                            ChangeAppRowDirect(app, "已更新", onApp)
                         } else {
                             AppBodyTextEntry(
                                 "$id（已更新，但当前目录里找不到它）",
@@ -1134,7 +1136,7 @@ fun CatalogChangesScreen(
                 ) { _, id ->
                     val app = appOf(id)
                     if (app != null) {
-                        ChangeAppRow(app, "新收录", onApp)
+                        ChangeAppRowDirect(app, "新收录", onApp)
                     } else {
                         AppBodyTextEntry(
                             "$id（已不在目录里）",
@@ -1669,3 +1671,19 @@ private fun layoutVisibleStore(layout: Any, built: Int) {
 private val ratingNoteComparator: Comparator<PersonalAppNote> =
     compareByDescending<PersonalAppNote> { it.rating }
         .thenByDescending { it.updatedAtMillis }
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+@Composable
+private fun ChangeAppRowDirect(
+    app: CatalogApp,
+    badge: String,
+    onApp: (CatalogApp) -> Unit,
+) {
+    ChangeAppRow(app = app, badge = badge, onApp = onApp)
+}

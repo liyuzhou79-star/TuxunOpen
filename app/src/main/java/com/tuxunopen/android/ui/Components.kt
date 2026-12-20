@@ -6,6 +6,11 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hasUpdateDirect
+import com.tuxunopen.android.data.formatAgeDirect
+import com.tuxunopen.android.data.isSafeHttpsAuthorityDirect
+import com.tuxunopen.android.data.publishedAgeDaysDirect
+
 import com.tuxunopen.android.data.formatStarsEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.writeDirect
@@ -657,7 +662,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     // image host, and private/reserved hosts
     // never reach the loader; catalog icon/shot
     // URLs are <= 2048 and plain public domains.
-    if (!isSafeHttpsAuthority(url)) {
+    if (!isSafeHttpsAuthorityDirect(url)) {
         markImageFailed(url)
         return@withIoDirect null
     }
@@ -695,7 +700,7 @@ private suspend fun loadImageFromDiskOrNetwork(
             }
             parsed = urlDirect(parsed, location)
             current = parsed.toStringDirect()
-            if (!isSafeHttpsAuthority(current)) {
+            if (!isSafeHttpsAuthorityDirect(current)) {
                 markImageFailed(url)
                 return@withIoDirect null
             }
@@ -883,7 +888,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
 fun staleDays(
     app: CatalogApp,
     nowMillis: Long = nowMillisDirect(),
-): Long? = publishedAgeDays(app.publishedAt, nowMillis)
+): Long? = publishedAgeDaysDirect(app.publishedAt, nowMillis)
 
 /** Over a year without a release: possibly unmaintained. */
 fun isStale(
@@ -5108,7 +5113,7 @@ fun InstallButton(
         }
         return
     }
-    val update = installed != null && hasUpdate(app, installed)
+    val update = installed != null && hasUpdateDirect(app, installed)
     // Animate only on state KIND changes. Keying AnimatedContent on the
     // whole DownloadState restarted the size animation on every percent
     // tick and stretched the progress bar vertically (device report
@@ -5263,14 +5268,14 @@ fun AppRow(
             // size to show (was a meaningless 0 B). Say
             // where the download lives.
             "${app.versionName} · " +
-                formatAge(app.publishedAt) +
+                formatAgeDirect(app.publishedAt) +
                 (app.stars?.letDirect {
                     " · ★ ${formatStarsEntry(it)}"
                 } ?: "")
         } else {
             "${app.versionName} · " +
                 "${formatSizeEntry(app.apkSize)} · " +
-                formatAge(app.publishedAt) +
+                formatAgeDirect(app.publishedAt) +
                 (app.stars?.letDirect {
                     " · ★ ${formatStarsEntry(it)}"
                 } ?: "")

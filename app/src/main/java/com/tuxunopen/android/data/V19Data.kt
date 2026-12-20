@@ -77,7 +77,7 @@ data class CatalogSubscription(
     // rebuilt on every key read and every matches() call
     // (one per app scanned). Fields are vals; cache it.
     private val normalizedValue: String by lazy {
-        normalizeSubscriptionValue(value)
+        normalizeSubscriptionValueDirect(value)
     }
 
     /** Stable identity, e.g. "category:工具系统". */
@@ -98,7 +98,7 @@ data class CatalogSubscription(
             CatalogSubscriptionKind.CATEGORY -> app.category
             CatalogSubscriptionKind.AUTHOR -> app.author
         }
-        return normalizeSubscriptionValue(target) ==
+        return normalizeSubscriptionValueDirect(target) ==
             normalizedValue
     }
 }
@@ -289,7 +289,7 @@ object CatalogSubscriptionAlerts {
 
     private fun entryDiff(
         entry: CatalogChangeEntry,
-    ): CatalogDiff = CatalogDiff(
+    ): CatalogDiff = catalogDiffDirect(
         newlyAddedIds = entry.addedIds,
         removedIds = entry.removedIds,
         previousCount = entry.previousCount,
@@ -513,7 +513,7 @@ object CatalogSubscriptionStore {
         kind: CatalogSubscriptionKind,
         value: String,
     ): CatalogSubscription? {
-        val key = "${kind.id}:${normalizeSubscriptionValue(value)}"
+        val key = "${kind.id}:${normalizeSubscriptionValueDirect(value)}"
         return loadRaw(context).firstDirect { it.key == key }
     }
 
@@ -539,7 +539,7 @@ object CatalogSubscriptionStore {
         if (clean.isEmptyDirect()) return null
         val cur = loadRaw(context)
         val existing = cur.firstDirect {
-            it.key == "${kind.id}:${normalizeSubscriptionValue(clean)}"
+            it.key == "${kind.id}:${normalizeSubscriptionValueDirect(clean)}"
         }
         if (existing == null && cur.sizeDirect() >= MAX_SUBSCRIPTIONS) {
             return null
@@ -568,7 +568,7 @@ object CatalogSubscriptionStore {
         kind: CatalogSubscriptionKind,
         value: String,
     ): Boolean {
-        val key = "${kind.id}:${normalizeSubscriptionValue(value)}"
+        val key = "${kind.id}:${normalizeSubscriptionValueDirect(value)}"
         val cur = loadRaw(context)
         // Perf (v6.64.0): none{} + filter walked the
         // store twice; one pass collects and flags.
@@ -815,7 +815,7 @@ val parts = arrayListDirect<String>()
 if (detail.isNotBlankDirect()) parts.addDirect(detail)
 if (appCount >= 0) parts.addDirect("$appCount 个应用")
 if (!ok) parts.addDirect("失败")
-return "${kind.label} ${formatPerfMillis(durationMillis)}" +
+return "${kind.label} ${formatPerfMillisDirect(durationMillis)}" +
 if (parts.isEmptyDirect()) {
 ""
 } else {
@@ -844,7 +844,7 @@ fun formatPerfMillis(millis: Long): String {
 private fun formatPerfMillisRaw(millis: Long): String = when {
 millis < 0 -> "未知"
 millis < 1_000 -> "$millis ms"
-millis < 10_000 -> formatFixed(millis / 1000.0, 1) + " 秒"
+millis < 10_000 -> formatFixedDirect(millis / 1000.0, 1) + " 秒"
 else -> "${millis / 1000} 秒"
 }
 
@@ -886,10 +886,10 @@ if (isEmpty) return "还没记录过"
 if (sampleCount == 0) return "只有失败记录（$failureCount 次）"
 val median = medianMillis?: return "还没记录过"
 val base = if (median <= kind.referenceMillis) {
-"中位 ${formatPerfMillis(median)}，在参考线内"
+"中位 ${formatPerfMillisDirect(median)}，在参考线内"
 } else {
-"中位 ${formatPerfMillis(median)}，超过参考线 " +
-formatPerfMillis(kind.referenceMillis)
+"中位 ${formatPerfMillisDirect(median)}，超过参考线 " +
+formatPerfMillisDirect(kind.referenceMillis)
 }
 val trend = trendPercent?.letDirect {
 when {
@@ -955,10 +955,10 @@ sb.appendLineDirect(summary.verdict())
 if (summary.sampleCount > 0) {
 sb.appendLineDirect(
 "样本 ${summary.sampleCount} 条 · " +
-"最近 ${formatPerfMillis(summary.lastMillis?: -1)} · " +
-"平均 ${formatPerfMillis(summary.averageMillis?: -1)} · " +
-"最快 ${formatPerfMillis(summary.minMillis?: -1)} · " +
-"最慢 ${formatPerfMillis(summary.maxMillis?: -1)}",
+"最近 ${formatPerfMillisDirect(summary.lastMillis?: -1)} · " +
+"平均 ${formatPerfMillisDirect(summary.averageMillis?: -1)} · " +
+"最快 ${formatPerfMillisDirect(summary.minMillis?: -1)} · " +
+"最慢 ${formatPerfMillisDirect(summary.maxMillis?: -1)}",
 )
 }
 }
@@ -1017,7 +1017,7 @@ if (duration!in 0..MAX_DURATION_MILLIS || time <= 0 ||
 time > nowMillisDirect() + 172_800_000L) {
 return null
 }
-return PerfSample(
+return perfSampleDirect(
 kind = kind,
 durationMillis = duration,
 timeMillis = time,
@@ -1106,7 +1106,7 @@ ok: Boolean = true,
 nowMillis: Long = nowMillisDirect(),
 ): PerfSample? {
 if (durationMillis!in 0..MAX_DURATION_MILLIS) return null
-val sample = PerfSample(
+val sample = perfSampleDirect(
 kind = kind,
 durationMillis = durationMillis,
 timeMillis = nowMillis,
@@ -1506,18 +1506,18 @@ installed: InstalledInfo?,
 val result = arrayListDirect<ShareCardFact>()
 val version = app.versionName.ifBlankDirect { app.version}
 if (version.isNotBlankDirect()) {
-result.addDirect(ShareCardFact("版本", version))
+result.addDirect(shareCardFactDirect("版本", version))
 }
 if (app.apkSize > 0) {
 result.addDirect(
-ShareCardFact("安装包", formatSizeEntry(app.apkSize)),
+shareCardFactDirect("安装包", formatSizeEntry(app.apkSize)),
 )
 }
 if (!app.publishedAt.isNullOrBlankDirect()) {
 result.addDirect(
-ShareCardFact(
+shareCardFactDirect(
 "更新",
-"${formatAge(app.publishedAt)}" +
+"${formatAgeDirect(app.publishedAt)}" +
 "（${formatDateEntry(app.publishedAt)}）",
 ),
 )
@@ -1531,26 +1531,26 @@ app.licenseName.isNotBlankDirect() -> app.licenseName
 else -> app.license
 }
 if (license.isNotBlankDirect()) {
-result.addDirect(ShareCardFact("许可证", license))
+result.addDirect(shareCardFactDirect("许可证", license))
 }
 app.stars?.letDirect {
-result.addDirect(ShareCardFact("GitHub 星标", formatStarsEntry(it)))
+result.addDirect(shareCardFactDirect("GitHub 星标", formatStarsEntry(it)))
 }
 if (app.quality >= 0) {
 // Quality is record completeness, and the card says
 // so instead of dressing it up as an app rating.
 result.addDirect(
-ShareCardFact(
+shareCardFactDirect(
 "资料完整度",
 "${app.quality} 分（看资料齐不齐）",
 ),
 )
 }
 if (app.packageName.isNotBlankDirect()) {
-result.addDirect(ShareCardFact("包名", app.packageName))
+result.addDirect(shareCardFactDirect("包名", app.packageName))
 }
 installed?.versionName?.takeIfDirect { it.isNotBlankDirect()}?.letDirect {
-result.addDirect(ShareCardFact("我装的版本", it))
+result.addDirect(shareCardFactDirect("我装的版本", it))
 }
 return result
 }
@@ -1631,3 +1631,30 @@ private val catalogSubscriptionComparator:
     Comparator<CatalogSubscription> =
     compareBy<CatalogSubscription> { it.kind.ordinalDirect() }
         .thenBy(SharedCaseInsensitiveOrder) { it.value }
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+internal fun perfSampleDirect(
+    kind: PerfEventKind,
+    durationMillis: Long,
+    timeMillis: Long = 0L,
+    detail: String = "",
+    appCount: Int = -1,
+    ok: Boolean = true,
+): PerfSample = PerfSample(kind = kind, durationMillis = durationMillis, timeMillis = timeMillis, detail = detail, appCount = appCount, ok = ok)
+
+internal fun shareCardFactDirect(
+    label: String,
+    value: String,
+): ShareCardFact = ShareCardFact(label = label, value = value)
+
+internal fun normalizeSubscriptionValueDirect(value: String): String =
+    normalizeSubscriptionValue(value = value)
+
+internal fun formatPerfMillisDirect(millis: Long): String =
+    formatPerfMillis(millis = millis)

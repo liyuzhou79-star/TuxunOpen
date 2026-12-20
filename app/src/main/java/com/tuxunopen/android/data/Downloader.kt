@@ -114,7 +114,7 @@ object DownloadRecords {
             val p = row.splitDirect(SEP)
             if (p.sizeDirect() < 6) continue
             out.addDirect(
-                DownloadRecord(
+                downloadRecordDirect(
                     appId = p[0],
                     appName = p[1],
                     version = p[2],
@@ -334,7 +334,7 @@ data class StorageCleanResult(
         get() = freedBytes == 0L && downloadRecordsCleared == 0
 
     operator fun plus(other: StorageCleanResult): StorageCleanResult =
-        StorageCleanResult(
+        storageCleanResultDirect(
             iconBytesFreed = iconBytesFreed + other.iconBytesFreed,
             offlineBytesFreed =
                 offlineBytesFreed + other.offlineBytesFreed,
@@ -553,7 +553,7 @@ object StorageManager {
     /** Delete the icon cache; icons re-download on demand. */
     fun cleanIcons(context: Context): StorageCleanResult {
         val (freed, _) = deleteDirContents(fileDirect(context.cacheDir, "icons"))
-        return StorageCleanResult(iconBytesFreed = freed)
+        return storageCleanResultDirect(iconBytesFreed = freed)
     }
 
     /** Delete complete offline packages, optionally keeping [keep]. */
@@ -592,7 +592,7 @@ object StorageManager {
                 deleted++
             }
         }
-        return StorageCleanResult(
+        return storageCleanResultDirect(
             offlineBytesFreed = freed,
             offlinePackagesDeleted = deleted,
         )
@@ -619,7 +619,7 @@ object StorageManager {
                 deleted++
             }
         }
-        return StorageCleanResult(
+        return storageCleanResultDirect(
             partialBytesFreed = freed,
             partialsDeleted = deleted,
         )
@@ -631,7 +631,7 @@ object StorageManager {
      * reload its catalog state after calling this.
      */
     fun cleanCatalogCache(context: Context): StorageCleanResult =
-        StorageCleanResult(
+        storageCleanResultDirect(
             catalogBytesFreed =
                 CatalogRepository.clearCatalogCacheFiles(context),
         )
@@ -639,7 +639,7 @@ object StorageManager {
     fun cleanLog(context: Context): StorageCleanResult {
         val file = fileDirect(context.filesDir, "tuxunopen.log")
         val size = fileBytes(file)
-        return StorageCleanResult(
+        return storageCleanResultDirect(
             logBytesFreed = if (size > 0 && file.deleteDirect()) size else 0L,
         )
     }
@@ -678,7 +678,7 @@ object StorageManager {
             }
         }
         val (freed, _) = deleteFiles(targets)
-        return StorageCleanResult(otherCacheBytesFreed = freed)
+        return storageCleanResultDirect(otherCacheBytesFreed = freed)
     }
 
     /**
@@ -691,7 +691,7 @@ object StorageManager {
         DownloadRecords.clear(context)
         SearchHistoryStore.clear(context)
         RecentlyViewedStore.clear(context)
-        return StorageCleanResult(downloadRecordsCleared = count)
+        return storageCleanResultDirect(downloadRecordsCleared = count)
     }
 
     /**
@@ -754,7 +754,7 @@ object StorageManager {
         listed: List<CachedApk>?,
     ): StorageCleanResult {
         val days = SettingsStore.offlineRetentionDays(context)
-        if (days <= 0) return StorageCleanResult()
+        if (days <= 0) return storageCleanResultDirect()
         val cutoff = nowMillis - days.toLongDirect() * 24 * 3600 * 1000
         val keepPath = keep?.canonicalPathDirect()
         var offlineFreed = 0L
@@ -777,7 +777,7 @@ object StorageManager {
                 offlineDeleted++
             }
         }
-        return StorageCleanResult(
+        return storageCleanResultDirect(
             offlineBytesFreed = offlineFreed,
             offlinePackagesDeleted = offlineDeleted,
             partialBytesFreed = partialFreed,
@@ -802,9 +802,9 @@ object StorageManager {
         nowMillis: Long = nowMillisDirect(),
     ): StorageCleanResult {
         if (!force && !SettingsStore.autoCleanAfterDownload(context)) {
-            return StorageCleanResult()
+            return storageCleanResultDirect()
         }
-        var result = StorageCleanResult()
+        var result = storageCleanResultDirect()
         // Perf (v6.47.0): one listing, shared with the
         // retention sweep below (see the private
         // overload); null when this sweep does not run,
@@ -829,7 +829,7 @@ object StorageManager {
                     deleted++
                 }
             }
-            result += StorageCleanResult(
+            result += storageCleanResultDirect(
                 offlineBytesFreed = freed,
                 offlinePackagesDeleted = deleted,
             )
@@ -1505,7 +1505,7 @@ object Downloader {
             )
             DownloadRecords.add(
                 context,
-                DownloadRecord(
+                downloadRecordDirect(
                     app.id, app.name, app.version,
                     nowMillisDirect(), true, "已校验，待安装",
                 ),
@@ -1524,7 +1524,7 @@ object Downloader {
             AppLog.log(context, "已取消下载：${app.name}")
             DownloadRecords.add(
                 context,
-                DownloadRecord(
+                downloadRecordDirect(
                     app.id, app.name, app.version,
                     nowMillisDirect(), false, "你取消了下载",
                 ),
@@ -1568,7 +1568,7 @@ object Downloader {
         )
         DownloadRecords.add(
             context,
-            DownloadRecord(
+            downloadRecordDirect(
                 app.id, app.name, app.version,
                 nowMillisDirect(), false, reason,
             ),
@@ -1667,7 +1667,7 @@ object Downloader {
             // disguised hosts are all checked by the
             // shared guard, on every hop like the
             // https test above.
-            if (!isSafeHttpsAuthority(current)) {
+            if (!isSafeHttpsAuthorityDirect(current)) {
                 throw illegalStateDirect(
                     "下载地址的主机不是官方来源，" +
                         "已拦下不下。去详情页的官方页面" +
@@ -1776,7 +1776,7 @@ object Downloader {
                 progress(done, total, sessionBytes)
                 conn.inputStreamDirect().use { input ->
                     FileOutputStream(tmp, append).use { output ->
-                        val buffer = ioBuffer()
+                        val buffer = ioBufferDirect()
                         // Perf (v10.2.0): the live cap was
                         // re-read from settings on every
                         // 64KB chunk. Reuse it for 250ms;
@@ -1988,7 +1988,7 @@ object Downloader {
         // hundred MB package read the raw stream;
         // same bytes, same hash.
         file.inputStream().bufferedDirect(64 * 1024).use { input ->
-            val buffer = ioBuffer()
+            val buffer = ioBufferDirect()
             while (true) {
                 val read = input.read(buffer)
                 if (read < 0) break
@@ -2612,7 +2612,7 @@ object IconPreloader {
         // pre-check https is gone (v10.41.0).
         // check at all; a catalog icon pointing at
         // the LAN must never be fetched.
-        if (!isSafeHttpsAuthority(url)) return false
+        if (!isSafeHttpsAuthorityDirect(url)) return false
         var conn: HttpURLConnection? = null
         try {
             // Redirect guard (v10.4.0): same manual
@@ -2649,7 +2649,7 @@ object IconPreloader {
                 }
                 parsed = urlDirect(parsed, location)
                 current = parsed.toStringDirect()
-                if (!isSafeHttpsAuthority(current)) {
+                if (!isSafeHttpsAuthorityDirect(current)) {
                     return false
                 }
             }
@@ -2662,7 +2662,7 @@ object IconPreloader {
                     .coerceInDirect(16L * 1024, MAX_ICON_BYTES)
                     .toIntDirect()
                 val out = java.io.ByteArrayOutputStream(hint)
-                val buffer = ioBuffer()
+                val buffer = ioBufferDirect()
                 while (true) {
                     // Same 16KB bites as before.
                     val read = input.read(buffer, 0, 16 * 1024)
@@ -2931,3 +2931,34 @@ fun downloadQueueSnapshot(
     },
     pausedAll,
 )
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+internal fun downloadRecordDirect(
+    appId: String,
+    appName: String,
+    version: String,
+    timeMillis: Long,
+    ok: Boolean,
+    note: String,
+): DownloadRecord = DownloadRecord(appId = appId, appName = appName, version = version, timeMillis = timeMillis, ok = ok, note = note)
+
+internal fun storageCleanResultDirect(
+    iconBytesFreed: Long = 0L,
+    offlineBytesFreed: Long = 0L,
+    offlinePackagesDeleted: Int = 0,
+    partialBytesFreed: Long = 0L,
+    partialsDeleted: Int = 0,
+    catalogBytesFreed: Long = 0L,
+    logBytesFreed: Long = 0L,
+    otherCacheBytesFreed: Long = 0L,
+    downloadRecordsCleared: Int = 0,
+): StorageCleanResult = StorageCleanResult(iconBytesFreed = iconBytesFreed, offlineBytesFreed = offlineBytesFreed, offlinePackagesDeleted = offlinePackagesDeleted, partialBytesFreed = partialBytesFreed, partialsDeleted = partialsDeleted, catalogBytesFreed = catalogBytesFreed, logBytesFreed = logBytesFreed, otherCacheBytesFreed = otherCacheBytesFreed, downloadRecordsCleared = downloadRecordsCleared)
+
+internal fun isSafeHttpsAuthorityDirect(url: String): Boolean =
+    isSafeHttpsAuthority(url = url)

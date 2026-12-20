@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.formatPerfMillisDirect
+
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageDirect
@@ -508,7 +510,7 @@ fun SubscriptionManageScreen(
 
             if (subs.isNotEmptyDirect()) {
                 itemDirect(key = "sub-mine-title", contentType = "sub-mine-title") {
-                    V19SectionTitle("我的分类与作者订阅")
+                    V19SectionTitleDirect("我的分类与作者订阅")
                 }
                 val shownSubs = if (showAllSubs) {
                     subs
@@ -567,7 +569,7 @@ fun SubscriptionManageScreen(
 
             if (recentHits.isNotEmptyDirect()) {
                 itemDirect(key = "sub-hits-title", contentType = "sub-hits-title") {
-                    V19SectionTitle("最近命中的新应用")
+                    V19SectionTitleDirect("最近命中的新应用")
                 }
                 val shownHits = if (showAllHits) {
                     recentHits
@@ -633,7 +635,7 @@ fun SubscriptionManageScreen(
                     }
                 }
             itemDirect(key = "sub-categories-title", contentType = "sub-categories-title") {
-                V19SectionTitle("订阅分类")
+                V19SectionTitleDirect("订阅分类")
             }
             itemDirect(key = "sub-categories", contentType = "sub-categories") {
                 GroupCard {
@@ -681,7 +683,7 @@ fun SubscriptionManageScreen(
             }
 
             itemDirect(key = "sub-authors-title", contentType = "sub-authors-title") {
-                V19SectionTitle("订阅作者")
+                V19SectionTitleDirect("订阅作者")
             }
             itemDirect(key = "sub-author-search", contentType = "sub-author-search") {
                 Column {
@@ -810,7 +812,7 @@ fun SubscriptionManageScreen(
             }
 
             itemDirect(key = "sub-single-title", contentType = "sub-single-title") {
-                V19SectionTitle("单应用更新订阅")
+                V19SectionTitleDirect("单应用更新订阅")
             }
             itemDirect(key = "sub-single", contentType = "sub-single") {
                 GroupCard {
@@ -1217,10 +1219,10 @@ private fun PerfKindCard(summary: PerfKindSummary) {
         } else {
             val median = summary.medianMillis
             if (median != null) {
-                PerfBar(
+                PerfBarDirect(
                     label = "中位耗时（参考线 " +
-                        formatPerfMillis(kind.referenceMillis) + "）",
-                    valueText = formatPerfMillis(median),
+                        formatPerfMillisDirect(kind.referenceMillis) + "）",
+                    valueText = formatPerfMillisDirect(median),
                     fraction = median.toFloatDirect() /
                         (kind.referenceMillis * 2f),
                     over = median > kind.referenceMillis,
@@ -1234,15 +1236,15 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                 SpacerH4Entry()
                 AppBodyTextEntry(
                     "样本 ${summary.sampleCount} 条 · 最近 " +
-                        formatPerfMillis(summary.lastMillis ?: -1) +
+                        formatPerfMillisDirect(summary.lastMillis ?: -1) +
                         " · 平均 " +
-                        formatPerfMillis(summary.averageMillis ?: -1) +
+                        formatPerfMillisDirect(summary.averageMillis ?: -1) +
                         " · p95 " +
-                        formatPerfMillis(summary.p95Millis ?: -1) +
+                        formatPerfMillisDirect(summary.p95Millis ?: -1) +
                         " · 最快 " +
-                        formatPerfMillis(summary.minMillis ?: -1) +
+                        formatPerfMillisDirect(summary.minMillis ?: -1) +
                         " · 最慢 " +
-                        formatPerfMillis(summary.maxMillis ?: -1) +
+                        formatPerfMillisDirect(summary.maxMillis ?: -1) +
                         if (summary.lastAtMillis > 0) {
                             " · 上次 " +
                                 formatDateTimeEntry(summary.lastAtMillis)
@@ -1354,7 +1356,7 @@ fun PerformanceScreen(
             }
 
             itemDirect(key = "perf-kinds-title", contentType = "perf-kinds-title") {
-                V19SectionTitle("启动与目录耗时")
+                V19SectionTitleDirect("启动与目录耗时")
             }
             itemsDirect(
                 report.summaries,
@@ -1450,11 +1452,11 @@ fun PerformanceScreen(
             }
 
             itemDirect(key = "perf-memory-title", contentType = "perf-memory-title") {
-                V19SectionTitle("内存与图片缓存")
+                V19SectionTitleDirect("内存与图片缓存")
             }
             itemDirect(key = "perf-memory", contentType = "perf-memory") {
                 V19Card {
-                    PerfBar(
+                    PerfBarDirect(
                         label = "商店进程堆内存",
                         valueText = formatSizeEntry(memory.heapUsedBytes) +
                             " / 上限 " +
@@ -1470,7 +1472,7 @@ fun PerformanceScreen(
                             memory.heapMaxBytes * 3 / 4,
                     )
                     SpacerH12Entry()
-                    PerfBar(
+                    PerfBarDirect(
                         label = "手机可用内存",
                         valueText = formatSizeEntry(
                             memory.deviceAvailBytes,
@@ -1499,7 +1501,7 @@ fun PerformanceScreen(
                     val coverage = iconCoverage
                     if (coverage != null && coverage.secondDirect() > 0) {
                         SpacerH12Entry()
-                        PerfBar(
+                        PerfBarDirect(
                             label = "目录图标已缓存",
                             valueText = "${coverage.firstDirect()} / " +
                                 "${coverage.secondDirect()} 个",
@@ -1535,7 +1537,7 @@ fun PerformanceScreen(
             }
 
             itemDirect(key = "perf-presets-title", contentType = "perf-presets-title") {
-                V19SectionTitle("流畅与省流量")
+                V19SectionTitleDirect("流畅与省流量")
             }
             itemDirect(key = "perf-presets", contentType = "perf-presets") {
                 V19Card {
@@ -2763,3 +2765,25 @@ private val authorTripleComparator:
         > {
         it.secondDirect().sizeDirect()
     }.thenBy { it.third }
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+@Composable
+private fun V19SectionTitleDirect(text: String) {
+    V19SectionTitle(text = text)
+}
+
+@Composable
+private fun PerfBarDirect(
+    label: String,
+    valueText: String,
+    fraction: Float,
+    over: Boolean = false,
+) {
+    PerfBar(label = label, valueText = valueText, fraction = fraction, over = over)
+}

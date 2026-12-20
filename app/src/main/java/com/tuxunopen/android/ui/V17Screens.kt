@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.distributionSliceDirect
+import com.tuxunopen.android.data.publishedAgeDaysDirect
+
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
@@ -527,7 +530,7 @@ fun FavoritesShareScreen(
                 }
                 itemsDirect(shownFavApps, key = { "fav-" + it.listKey }, contentType = { "app" }) { app ->
                     V17Card {
-                        CompactAppRow(
+                        CompactAppRowDirect(
                             app,
                             trailing = app.versionName + " · " +
                                 formatSizeEntry(app.apkSize),
@@ -747,7 +750,7 @@ fun FavoritesShareScreen(
                                 )
                                 AppColumnEntry(modifier = sharedWeight(1f)) {
                                     if (app != null) {
-                                        CompactAppRow(
+                                        CompactAppRowDirect(
                                             app,
                                             trailing = listOfNotNull(
                                                 item.groupName,
@@ -1355,7 +1358,7 @@ private fun qualityBucketLabel(quality: Int): String = when {
 }
 
 private fun ageBucketLabel(app: CatalogApp): String {
-    val days = publishedAgeDays(app.publishedAt) ?: return "时间未知"
+    val days = publishedAgeDaysDirect(app.publishedAt) ?: return "时间未知"
     return when {
         days <= 30 -> "近 30 天更新"
         days <= 180 -> "近半年更新"
@@ -1398,7 +1401,7 @@ private fun localSlices(
         val count = counts[label] ?: continue
         val bytes = byteSums[label] ?: 0L
         out.addDirect(
-            DistributionSlice(
+            distributionSliceDirect(
                 key = label,
                 label = label,
                 count = count,
@@ -1497,7 +1500,7 @@ private fun VizSliceCard(
                     apps.takeCachedDirect(12)
                 }
                 shownApps.forEachDirect { app ->
-                    CompactAppRow(
+                    CompactAppRowDirect(
                         app,
                         trailing = formatSizeEntry(app.apkSize),
                         onApp = onApp,
@@ -1961,4 +1964,20 @@ private fun favShareShownCached(
     favShareShownSource = favoriteApps
     favShareShownCache = built
     return built
+}
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+@Composable
+private fun CompactAppRowDirect(
+    app: CatalogApp,
+    trailing: String,
+    onApp: (CatalogApp) -> Unit,
+) {
+    CompactAppRow(app = app, trailing = trailing, onApp = onApp)
 }

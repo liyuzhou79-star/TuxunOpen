@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.formatAgeDirect
+
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatTrafficSizeEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
@@ -601,7 +603,7 @@ private fun RecommendCard(
                     AppSmallTextEntry(
                         rec.app.category + " · " + rec.app.versionName +
                             " · " + formatSizeEntry(rec.app.apkSize) +
-                            " · " + formatAge(rec.app.publishedAt),
+                            " · " + formatAgeDirect(rec.app.publishedAt),
                         color = appOnSurfaceVariantColorEntry(),
                         maxLines = 2,
                         overflow = SharedOverflowEllipsis,
@@ -945,7 +947,7 @@ fun TrafficStatsScreen(
                                 1L,
                             )
                             for (bucket in stats.byNetwork) {
-                                StatBar(
+                                StatBarDirect(
                                     bucket.label,
                                     formatTrafficSizeEntry(bucket.bytes) +
                                         " · ${bucket.count} 次",
@@ -991,7 +993,7 @@ fun TrafficStatsScreen(
                                 1L,
                             )
                             for (bucket in stats.byDay) {
-                                StatBar(
+                                StatBarDirect(
                                     bucket.label.substringDirect(5),
                                     formatTrafficSizeEntry(bucket.bytes),
                                     bucket.bytes.toFloatDirect() / peak,
@@ -1385,7 +1387,7 @@ fun CategoryDepthScreen(
                                     } +
                                     if (board.newestPublishedAt != null) {
                                         "\n最近一次更新 " +
-                                            formatAge(
+                                            formatAgeDirect(
                                                 board.newestPublishedAt,
                                             )
                                     } else {
@@ -1436,7 +1438,7 @@ fun CategoryDepthScreen(
                                 1,
                             )
                             for (bucket in board.trend.releasesPerMonth) {
-                                StatBar(
+                                StatBarDirect(
                                     bucket.label,
                                     bucket.count.toStringDirect() + " 次发版",
                                     bucket.count.toFloatDirect() / peak,
@@ -1447,10 +1449,10 @@ fun CategoryDepthScreen(
                 }
                 itemDirect(key = "depth-boards-$cat", contentType = "depth-boards-$cat") {
                     AppColumnSpaced6 {
-                        RankingRows(
+                        RankingRowsDirect(
                             state, "活跃榜", board.activityBoard, onApp,
                         )
-                        RankingRows(
+                        RankingRowsDirect(
                             state, "质量榜", board.qualityBoard, onApp,
                         )
                         if (board.qualityBoard.isEmptyDirect()) {
@@ -1460,10 +1462,10 @@ fun CategoryDepthScreen(
                                     "目录刷新后会补上，不拿假分凑榜。",
                             )
                         }
-                        RankingRows(
+                        RankingRowsDirect(
                             state, "人气榜 · 星标", board.starsBoard, onApp,
                         )
-                        RankingRows(
+                        RankingRowsDirect(
                             state, "轻量榜 · 包最小",
                             board.smallestBoard, onApp,
                         )
@@ -1586,4 +1588,26 @@ private fun recommendShownCached(
     recommendShownSource = shown
     recommendShownCache = built
     return built
+}
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+@Composable
+private fun StatBarDirect(label: String, valueText: String, fraction: Float) {
+    StatBar(label = label, valueText = valueText, fraction = fraction)
+}
+
+@Composable
+private fun RankingRowsDirect(
+    state: StoreState,
+    title: String,
+    rows: List<CategoryRankingEntry>,
+    onApp: (CatalogApp) -> Unit,
+) {
+    RankingRows(state = state, title = title, rows = rows, onApp = onApp)
 }

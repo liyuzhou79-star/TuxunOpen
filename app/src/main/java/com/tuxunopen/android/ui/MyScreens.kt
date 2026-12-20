@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hasUpdateDirect
+import com.tuxunopen.android.data.compareVersionsDirect
+
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.messageDirect
@@ -180,6 +183,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.105.0 · 3356" to "精简性能：四百八十多处建数据、页面小组件与数据处理写法收进共享入口；目录与样子不变。",
     "v10.104.0 · 3356" to "超大打包精简性能：一千一百多处颜色、形状、配色、样式、状态与格式写法收进共享入口；目录与样子不变。",
     "v10.103.0 · 3356" to "超大打包精简性能：两千三百多处自家文字、图标、按钮、卡片与间隔等写法收进共享入口；目录与样子不变。",
     "v10.102.0 · 3356" to "精简性能：近六百处列表条目、文字与下载状态等写法收进共享入口；目录与样子不变。",
@@ -2807,7 +2811,7 @@ private fun InstalledScreen(
         for ((app, info) in rows) {
             installedApps.addDirect(app)
             totalBytes += info.apkBytes
-            if (hasUpdate(app, info) &&
+            if (hasUpdateDirect(app, info) &&
                 app.id !in state.ignoredUpdates
             ) {
                 updates++
@@ -3989,7 +3993,7 @@ private fun AboutScreen(
                                 .removePrefixDirect("v")
                                 .trimDirect().takeDirect(32)
                             if (tag.isNotBlankDirect() &&
-                                compareVersions(
+                                compareVersionsDirect(
                                     tag,
                                     SharedAppVersionName,
                                 ) > 0
@@ -6093,7 +6097,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         for (key in order) {
                             groups.addDirect(
-                                GroupSummary(
+                                groupSummaryDirect(
                                     label = key,
                                     count = counts.getValueDirect(key),
                                     stars = 0L,
@@ -6209,7 +6213,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         for (key in order) {
                             groups.addDirect(
-                                GroupSummary(
+                                groupSummaryDirect(
                                     label = key,
                                     count = counts.getValueDirect(key),
                                     stars = starSums[key] ?: 0L,
@@ -6670,19 +6674,19 @@ private fun CatalogHealthScreen(
                     StatRowDirect("有版本历史", withHistory, total)
                 }
             }
-            HealthGapSection(
+            HealthGapSectionDirect(
                 title = "缺图标",
                 gap = iconGap,
                 note = "这些 App 在列表里只能显示字母图块。",
                 onApp = onApp,
             )
-            HealthGapSection(
+            HealthGapSectionDirect(
                 title = "缺截图",
                 gap = shotsGap,
                 note = "详情页看不到长什么样，装之前只能看介绍。",
                 onApp = onApp,
             )
-            HealthGapSection(
+            HealthGapSectionDirect(
                 title = "缺权限清单",
                 gap = permsGap,
                 note = "目录里没记录它要哪些权限（可能真不要，" +
@@ -7701,4 +7705,28 @@ private fun StatRowDirect(
     total: Int,
 ) {
     StatRow(label, count, total)
+}
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+private fun groupSummaryDirect(
+    label: String,
+    count: Int,
+    stars: Long,
+    representatives: String,
+): GroupSummary = GroupSummary(label = label, count = count, stars = stars, representatives = representatives)
+
+@Composable
+private fun HealthGapSectionDirect(
+    title: String,
+    gap: List<CatalogApp>,
+    note: String,
+    onApp: (CatalogApp) -> Unit,
+) {
+    HealthGapSection(title = title, gap = gap, note = note, onApp = onApp)
 }

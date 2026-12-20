@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.catalogSearchFilterDirect
+import com.tuxunopen.android.data.hasUpdateDirect
+import com.tuxunopen.android.data.catalogActivityScoreDirect
+
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatStarsEntry
 import com.tuxunopen.android.data.formatDateEntry
@@ -945,7 +949,7 @@ fun HomeScreen(
                         if (showActive
                         ) {
                             val score =
-                                catalogActivityScore(
+                                catalogActivityScoreDirect(
                                     app, homeNow,
                                 )
                             if (score >= 70) {
@@ -1294,14 +1298,14 @@ fun HomeScreen(
                                     "GitHub 与 F-Droid 精选，直连官方渠道。",
                                 )
                                 AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
-                                    HomeStat(
+                                    HomeStatDirect(
                                         "${apps.sizeDirect() - externalCount}",
                                         "店内直装",
                                     )
-                                    HomeStat(
+                                    HomeStatDirect(
                                         "$externalCount", "官方外链",
                                     )
-                                    HomeStat(
+                                    HomeStatDirect(
                                         "${CATEGORIES.sizeDirect() - 1}",
                                         "分类",
                                     )
@@ -2629,7 +2633,7 @@ private fun CategoryHeaderStats(
             if (!app.isExternal) inStore++
             val info = state.installed(app) ?: continue
             installed++
-            if (hasUpdate(app, info) &&
+            if (hasUpdateDirect(app, info) &&
                 app.id !in state.ignoredUpdates
             ) {
                 updates++
@@ -2673,13 +2677,13 @@ private fun CategoryHeaderStats(
             }
             SpacerH14Entry()
             AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
-                CategoryStat(
+                CategoryStatDirect(
                     "" + inStoreCount, "店内直装",
                 )
-                CategoryStat(
+                CategoryStatDirect(
                     "" + installedCount, "你已装",
                 )
-                CategoryStat(
+                CategoryStatDirect(
                     "" + updateCount, "有新版",
                 )
             }
@@ -3041,7 +3045,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 val saved = state.saveSearchCondition(
                                     name = saveSearchName,
                                     query = query,
-                                    filter = CatalogSearchFilter(),
+                                    filter = catalogSearchFilterDirect(),
                                     favoritesOnly = false,
                                     category = categoryFilter,
                                     sort = "DEFAULT",
@@ -4666,3 +4670,20 @@ private val categoryFeaturedComparator: Comparator<CatalogApp> =
         .thenByDescending { it.origin == "curated" }
         .thenByDescending { it.stars ?: -1L }
         .thenByDescending { it.publishedAt ?: "" }
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+@Composable
+private fun HomeStatDirect(value: String, label: String) {
+    HomeStat(value = value, label = label)
+}
+
+@Composable
+private fun CategoryStatDirect(value: String, label: String) {
+    CategoryStat(value = value, label = label)
+}

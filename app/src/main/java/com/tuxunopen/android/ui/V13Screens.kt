@@ -269,38 +269,38 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     val rows = rememberDirect(usage) {
         storageRowsCached(usage) ?: runDirect {
     listOfDirect(
-        StorageRowSpec(
+        storageRowSpecDirect(
             "icons", IconRefresh, "图标与截图缓存",
             "${usage.iconCacheCount} 个文件，删了下次打开重新加载",
             usage.iconCacheBytes, "清理",
         ),
-        StorageRowSpec(
+        storageRowSpecDirect(
             "offline", IconDownload, "离线安装包",
             "${usage.offlinePackageCount} 个下好的安装包，" +
                 "删了需要时重新下载，已装的 App 不受影响",
             usage.offlinePackageBytes, "清理",
         ),
-        StorageRowSpec(
+        storageRowSpecDirect(
             "partials", IconDownload, "没下完的半成品",
             "${usage.partialCount} 个，删了就不能断点续传，下次从头下",
             usage.partialBytes, "清理",
         ),
-        StorageRowSpec(
+        storageRowSpecDirect(
             "other", IconStorage, "其他缓存",
             "不属于上面几类的缓存文件",
             usage.otherCacheBytes, "清理",
         ),
-        StorageRowSpec(
+        storageRowSpecDirect(
             "catalog", IconDescription, "目录缓存",
             "上次拉到的目录。删了先用包内自带目录，刷新后恢复最新",
             usage.catalogCacheBytes, "清理",
         ),
-        StorageRowSpec(
+        storageRowSpecDirect(
             "log", IconDescription, "调试日志",
             "关于页能导出的那份日志",
             usage.logBytes, "清理",
         ),
-        StorageRowSpec(
+        storageRowSpecDirect(
             "records", IconHistory, "本地记录",
             "设置、收藏、分组、保存的搜索等本地文件共 " +
                 formatSizeEntry(usage.recordsBytes) +
@@ -871,3 +871,19 @@ private fun storageRowsStore(
     storageUsageSource = usage
     storageRowsCache = rows
 }
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+private fun storageRowSpecDirect(
+    key: String,
+    icon: ImageVector,
+    title: String,
+    detail: String,
+    bytes: Long,
+    cleanLabel: String?,
+): StorageRowSpec = StorageRowSpec(key = key, icon = icon, title = title, detail = detail, bytes = bytes, cleanLabel = cleanLabel)

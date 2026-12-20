@@ -973,7 +973,7 @@ internal fun String.startsWithDirect(
 ): Boolean {
     if (prefix.lengthDirect() > length) return false
     if (ignoreCase &&
-        (hasNonAscii(this) || hasNonAscii(prefix))
+        (hasNonAsciiDirect(this) || hasNonAsciiDirect(prefix))
     ) {
         return startsWith(prefix, ignoreCase = true)
     }
@@ -981,7 +981,7 @@ internal fun String.startsWithDirect(
         val a = this[index]
         val b = prefix[index]
         val same = if (ignoreCase) {
-            foldAscii(a) == foldAscii(b)
+            foldAsciiDirect(a) == foldAsciiDirect(b)
         } else {
             a == b
         }
@@ -996,7 +996,7 @@ internal fun String.endsWithDirect(
 ): Boolean {
     if (suffix.lengthDirect() > length) return false
     if (ignoreCase &&
-        (hasNonAscii(this) || hasNonAscii(suffix))
+        (hasNonAsciiDirect(this) || hasNonAsciiDirect(suffix))
     ) {
         return endsWith(suffix, ignoreCase = true)
     }
@@ -1005,7 +1005,7 @@ internal fun String.endsWithDirect(
         val a = this[offset + index]
         val b = suffix[index]
         val same = if (ignoreCase) {
-            foldAscii(a) == foldAscii(b)
+            foldAsciiDirect(a) == foldAsciiDirect(b)
         } else {
             a == b
         }
@@ -1034,12 +1034,12 @@ internal fun String.equalsIgnoreCaseDirect(
 ): Boolean {
     if (!ignoreCase) return this == other
     if (length != other.lengthDirect()) return false
-    if (hasNonAscii(this) || hasNonAscii(other)) {
+    if (hasNonAsciiDirect(this) || hasNonAsciiDirect(other)) {
         return equals(other, ignoreCase = true)
     }
     for (index in indices) {
-        if (foldAscii(this[index]) !=
-            foldAscii(other[index])
+        if (foldAsciiDirect(this[index]) !=
+            foldAsciiDirect(other[index])
         ) {
             return false
         }
@@ -1054,7 +1054,7 @@ internal fun String.containsDirect(
     if (other.isEmptyDirect()) return true
     if (other.lengthDirect() > length) return false
     if (ignoreCase &&
-        (hasNonAscii(this) || hasNonAscii(other))
+        (hasNonAsciiDirect(this) || hasNonAsciiDirect(other))
     ) {
         return contains(other, ignoreCase = true)
     }
@@ -1065,7 +1065,7 @@ internal fun String.containsDirect(
             val a = this[start + index]
             val b = other[index]
             val eq = if (ignoreCase) {
-                foldAscii(a) == foldAscii(b)
+                foldAsciiDirect(a) == foldAsciiDirect(b)
             } else {
                 a == b
             }
@@ -1244,7 +1244,7 @@ internal fun String.substringAfterLastDirect(
 // keep the original parser.
 internal fun String.toLongOrNullDirect(): Long? {
     if (isEmpty()) return null
-    if (hasNonAscii(this)) return toLongOrNull()
+    if (hasNonAsciiDirect(this)) return toLongOrNull()
     var index = 0
     var negative = false
     when (this[0]) {
@@ -1274,7 +1274,7 @@ internal fun String.toLongOrNullDirect(): Long? {
 }
 
 internal fun String.toIntOrNullDirect(): Int? {
-    if (hasNonAscii(this)) return toIntOrNull()
+    if (hasNonAsciiDirect(this)) return toIntOrNull()
     val value = toLongOrNullDirect() ?: return null
     if (value < SharedIntMinValue || value > SharedIntMaxValue) {
         return null
@@ -3176,7 +3176,7 @@ object CatalogParser {
         // entries) instead of keeping them for
         // the catalog's whole life.
         apps.trimToSize()
-        return Catalog(
+        return catalogDirect(
             generatedAt = capText(
                 root.optStringDirect("generatedAt")
                     .trimDirect(),
@@ -3860,7 +3860,7 @@ object CatalogRepository {
         val out = java.io.ByteArrayOutputStream(
             expectedBytes.coerceInDirect(64 * 1024, MAX_CATALOG_BYTES),
         )
-        val buf = ioBuffer()
+        val buf = ioBufferDirect()
         input.use { stream ->
             while (true) {
                 val n = stream.read(buf)
@@ -4025,7 +4025,7 @@ object CatalogRepository {
             CatalogParser.parse(text)
         } catch (e: Exception) {
             AppLog.log(context, "包内目录读取失败：${e.messageDirect()}")
-            Catalog(generatedAt = "", apps = emptyListDirect())
+            catalogDirect(generatedAt = "", apps = emptyListDirect())
         }
         synchronizedDirect(memoLock) { bundledMemo = catalog }
         return catalog
@@ -4075,7 +4075,7 @@ object CatalogRepository {
                     nowMillisDirect() +
                         172_800_000L,
                 )
-            CatalogState(
+            catalogStateDirect(
                 catalog, SharedCatalogOriginCache,
                 fetchedAt,
                 source = lastSuccessfulSource(context),
@@ -4092,7 +4092,7 @@ object CatalogRepository {
                         val parsed = CatalogParser.parse(
                             readCacheText(plain),
                         )
-                        return CatalogState(
+                        return catalogStateDirect(
                             parsed, SharedCatalogOriginCache, 0L,
                             source = lastSuccessfulSource(context),
                             sourceFellBack = lastFetchFellBack(context),
@@ -4223,7 +4223,7 @@ object CatalogRepository {
                     // Perf (v6.17.0): change-history snapshot
                     // is recorded by the caller after publish,
                     // not on this blocking path.
-                    return CatalogState(
+                    return catalogStateDirect(
                         cached.catalog, SharedCatalogOriginNetwork, now,
                         source = source, sourceFellBack = fellBack,
                     )
@@ -4298,8 +4298,8 @@ object CatalogRepository {
             // blocks a sane fresh catalog.
             val todayDay =
                 todayEpochDayEntry()
-            val freshDay = catalogEpochDay(freshGen)
-            val oldDay = catalogEpochDay(oldGen)
+            val freshDay = catalogEpochDayDirect(freshGen)
+            val oldDay = catalogEpochDayDirect(oldGen)
             if (freshGen.isNotBlankDirect() &&
                 (freshDay == null || freshDay > todayDay + 2)
             ) {
@@ -4341,7 +4341,7 @@ object CatalogRepository {
             // recorded by the caller after publish; writing
             // it here delayed the fresh catalog reaching the
             // screen (and clearing the loading indicator).
-            return CatalogState(
+            return catalogStateDirect(
                 catalog, SharedCatalogOriginNetwork, now,
                 source = source, sourceFellBack = fellBack,
             )
@@ -5187,7 +5187,7 @@ object InstalledApps {
             perms.addDirect(perm.removePrefixDirect("android.permission."))
         }
         perms.sortDirect()
-        return InstalledInfo(pkg.versionName, code, cert, apkBytes, perms)
+        return installedInfoDirect(pkg.versionName, code, cert, apkBytes, perms)
     }
 
     /**
@@ -5213,7 +5213,7 @@ object InstalledApps {
             @Suppress("DEPRECATION")
             pkg.versionCode.toLongDirect()
         }
-        return InstalledInfo(pkg.versionName, code, null)
+        return installedInfoDirect(pkg.versionName, code, null)
     }
 
     fun signingCertSha256(pkg: android.content.pm.PackageInfo): String? {
@@ -5299,7 +5299,7 @@ fun hasUpdate(app: CatalogApp, installed: InstalledInfo): Boolean {
     if (catalogCode != null && catalogCode > 0) {
         return catalogCode > installed.versionCode
     }
-    return compareVersions(app.version, installed.versionName ?: "") > 0
+    return compareVersionsDirect(app.version, installed.versionName ?: "") > 0
 }
 
 // Perf (v10.48.0): the parse cache held a
@@ -5507,7 +5507,7 @@ fun formatPercentLabel(percent: Double): String {
     val scaled =
         kotlin.math.floor(percent * 10.0 + 0.5).toLongDirect()
     percentLabelCache[scaled]?.letDirect { return it }
-    val label = formatFixed(percent, 1) + "%"
+    val label = formatFixedDirect(percent, 1) + "%"
     if (percentLabelCache.sizeDirect() > 2048) {
         percentLabelCache.clearDirect()
     }
@@ -5530,10 +5530,10 @@ fun formatSize(bytes: Long): String {
     formatSizeCache[bytes]?.letDirect { return it }
     val mb = bytes / (1024.0 * 1024.0)
     val label = if (mb >= 1024) {
-        "${formatFixed(mb / 1024.0, 1)} GB"
-    } else if (mb >= 100) "${formatFixed(mb, 0)} MB"
-    else if (mb >= 1) "${formatFixed(mb, 1)} MB"
-    else "${formatFixed(bytes / 1024.0, 0)} KB"
+        "${formatFixedDirect(mb / 1024.0, 1)} GB"
+    } else if (mb >= 100) "${formatFixedDirect(mb, 0)} MB"
+    else if (mb >= 1) "${formatFixedDirect(mb, 1)} MB"
+    else "${formatFixedDirect(bytes / 1024.0, 0)} KB"
     if (formatSizeCache.sizeDirect() > 4096) {
         formatSizeCache.clearDirect()
     }
@@ -5561,7 +5561,7 @@ fun formatSpeedLimit(kbps: Int): String = when (kbps) {
         kbps <= 0 -> "不限速"
         kbps < 1024 -> "$kbps KB/s"
         kbps % 1024 == 0 -> "${kbps / 1024} MB/s"
-        else -> "${formatFixed(kbps / 1024.0, 1)} MB/s"
+        else -> "${formatFixedDirect(kbps / 1024.0, 1)} MB/s"
     }
 }
 
@@ -5616,7 +5616,7 @@ private val ageYearLabels = Array(30) { "${it + 1} 年前更新" }
 /** Plain age: 今天 / 3 天前 / 2 个月前 / 1 年前. */
 fun formatAge(iso: String?): String {
     if (iso.isNullOrBlankDirect()) return "时间未知"
-    val days = publishedAgeDays(iso) ?: return formatDateEntry(iso)
+    val days = publishedAgeDaysDirect(iso) ?: return formatDateEntry(iso)
     return when {
         days <= 0L -> "今天更新"
         days == 1L -> "昨天更新"
@@ -5633,7 +5633,7 @@ fun isFreshThisWeek(
     iso: String?,
     nowMillis: Long = nowMillisDirect(),
 ): Boolean {
-    val days = publishedAgeDays(iso, nowMillis) ?: return false
+    val days = publishedAgeDaysDirect(iso, nowMillis) ?: return false
     return days in 0..7
 }
 
@@ -5719,7 +5719,7 @@ fun formatStars(stars: Long): String {
     val label = if (stars < 10_000) {
         stars.toStringDirect()
     } else {
-        "${formatFixed(stars / 10_000.0, 1)}万"
+        "${formatFixedDirect(stars / 10_000.0, 1)}万"
     }
     if (formatStarsCache.sizeDirect() > 4096) {
         formatStarsCache.clearDirect()
@@ -6561,7 +6561,7 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
     fun higherWins(l: Long?, r: Long?): Int =
         if (l == null || r == null || l == r) 0 else if (l > r) 1 else -1
     fun known(v: String) = v.ifBlankDirect { "未知" }
-    val versionCmp = compareVersions(left.version, right.version)
+    val versionCmp = compareVersionsDirect(left.version, right.version)
     val sizeBetter = when {
         left.apkSize <= 0 || right.apkSize <= 0 ||
             left.apkSize == right.apkSize -> 0
@@ -6575,8 +6575,8 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
     // Day-granular winner via the shared parser: an invalid
     // date is unknown (no winner), never string-compared.
     val dateBetter = higherWins(
-        catalogEpochDay(left.publishedAt),
-        catalogEpochDay(right.publishedAt),
+        catalogEpochDayDirect(left.publishedAt),
+        catalogEpochDayDirect(right.publishedAt),
     )
     val permsKnown = left.permissions.isNotEmptyDirect() &&
         right.permissions.isNotEmptyDirect()
@@ -6633,8 +6633,8 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
             formatDateEntry(right.publishedAt), better = dateBetter,
         ),
         row(
-            "license", "许可证", licenseFullName(left.license),
-            licenseFullName(right.license),
+            "license", "许可证", licenseFullNameDirect(left.license),
+            licenseFullNameDirect(right.license),
         ),
         row("source", "来源", left.sourceLabel, right.sourceLabel),
         row(
@@ -7018,7 +7018,7 @@ object CatalogSnapshotStore {
                         count in 0..1_000_000
                     ) {
                         out.addDirect(
-                            CatalogCountSnapshot(
+                            catalogCountSnapshotDirect(
                                 date, count,
                             ),
                         )
@@ -7128,7 +7128,7 @@ object CatalogSnapshotStore {
         ) {
             return null
         }
-        val entry = CatalogChangeEntry(
+        val entry = catalogChangeEntryDirect(
             timeMillis = time,
             addedIds = ids("addedIds"),
             removedIds = ids("removedIds"),
@@ -7389,16 +7389,16 @@ object CatalogSnapshotStore {
             }
             removed.sortDirect()
         }
-        val today = formatCatalogDay(nowMillis)
+        val today = formatCatalogDayDirect(nowMillis)
         val snapshots = arrayListDirect(countSnapshots(context))
         val last = snapshots.lastDirectOrNull()
         if (last != null &&
-            formatCatalogDay(last.dateMillis) == today
+            formatCatalogDayDirect(last.dateMillis) == today
         ) {
             snapshots[snapshots.lastIndexDirect()] =
-                CatalogCountSnapshot(nowMillis, catalog.apps.sizeDirect())
+                catalogCountSnapshotDirect(nowMillis, catalog.apps.sizeDirect())
         } else {
-            snapshots.addDirect(CatalogCountSnapshot(nowMillis, catalog.apps.sizeDirect()))
+            snapshots.addDirect(catalogCountSnapshotDirect(nowMillis, catalog.apps.sizeDirect()))
         }
         val releasesJson = jsonObjectDirect()
         for ((id, signature) in currentReleases) {
@@ -7414,7 +7414,7 @@ object CatalogSnapshotStore {
         ) {
             null
         } else {
-            val candidate = CatalogChangeEntry(
+            val candidate = catalogChangeEntryDirect(
                 timeMillis = nowMillis,
                 addedIds = newlyAdded,
                 removedIds = removed,
@@ -7482,7 +7482,7 @@ object CatalogSnapshotStore {
             editor.putStringDirect("changeHistory", arr.toStringDirect())
         }
         editor.applyDirect()
-        return CatalogDiff(
+        return catalogDiffDirect(
             newlyAddedIds = newlyAdded,
             removedIds = removed,
             previousCount = previous.sizeDirect(),
@@ -7824,7 +7824,7 @@ object SettingsBackup {
                     .takeDirect(128)
                 if (appId.isBlankDirect()) continue
                 out.addDirect(
-                    DownloadRecord(
+                    downloadRecordDirect(
                         appId = appId,
                         appName = o.optStringDirect("appName")
                             .takeDirect(200),
@@ -8351,7 +8351,7 @@ object CatalogChangelogParser {
         removed -= added
         updated -= added
         updated -= removed
-        return CatalogChangelog(
+        return catalogChangelogDirect(
             addedIds = arrayListDirect(added),
             removedIds = arrayListDirect(removed),
             updatedIds = arrayListDirect(updated),
@@ -8424,7 +8424,7 @@ fun catalogChangelogBetween(
         if (oldCode != null && newCode != null && oldCode != newCode) {
             return true
         }
-        if (compareVersions(new.version, old.version) != 0) return true
+        if (compareVersionsDirect(new.version, old.version) != 0) return true
         // Unnumbered version strings ("beta" -> "stable") compare
         // equal numerically; a literal change still counts.
         fun plain(v: String) =
@@ -8469,7 +8469,7 @@ fun catalogChangelogBetween(
         if (id !in after) removedIds.addDirect(id)
     }
     removedIds.sortDirect()
-    return CatalogChangelog(
+    return catalogChangelogDirect(
         addedIds = addedIds,
         removedIds = removedIds,
         updatedIds = updatedIds,
@@ -9521,7 +9521,7 @@ fun catalogActivityScore(
     nowMillis: Long = nowMillisDirect(),
 ): Int {
     var score = 0
-    val ageDays = publishedAgeDays(app.publishedAt, nowMillis)
+    val ageDays = publishedAgeDaysDirect(app.publishedAt, nowMillis)
     if (ageDays != null) {
         score += when {
             ageDays <= 30 -> 40
@@ -10729,3 +10729,107 @@ internal fun todayEpochDayEntry() =
 
 internal fun formatTrafficSizeEntry(bytes: Long) =
     formatTrafficSize(bytes = bytes)
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+internal fun catalogDirect(
+    generatedAt: String,
+    apps: List<CatalogApp>,
+    changelog: CatalogChangelog? = null,
+): Catalog = Catalog(generatedAt = generatedAt, apps = apps, changelog = changelog)
+
+internal fun catalogStateDirect(
+    catalog: Catalog,
+    origin: CatalogOrigin,
+    fetchedAtMillis: Long,
+    refreshError: String? = null,
+    source: CatalogSource? = null,
+    sourceFellBack: Boolean = false,
+): CatalogState = CatalogState(catalog = catalog, origin = origin, fetchedAtMillis = fetchedAtMillis, refreshError = refreshError, source = source, sourceFellBack = sourceFellBack)
+
+internal fun installedInfoDirect(
+    versionName: String?,
+    versionCode: Long,
+    certSha256: String?,
+    apkBytes: Long = 0L,
+    permissions: List<String> = emptyListDirect(),
+): InstalledInfo = InstalledInfo(versionName = versionName, versionCode = versionCode, certSha256 = certSha256, apkBytes = apkBytes, permissions = permissions)
+
+internal fun catalogCountSnapshotDirect(
+    dateMillis: Long,
+    count: Int,
+): CatalogCountSnapshot = CatalogCountSnapshot(dateMillis = dateMillis, count = count)
+
+internal fun catalogDiffDirect(
+    newlyAddedIds: List<String>,
+    removedIds: List<String>,
+    previousCount: Int,
+    currentCount: Int,
+    isFirstSnapshot: Boolean,
+    updatedIds: List<String> = emptyListDirect(),
+    historyEntry: CatalogChangeEntry? = null,
+): CatalogDiff = CatalogDiff(newlyAddedIds = newlyAddedIds, removedIds = removedIds, previousCount = previousCount, currentCount = currentCount, isFirstSnapshot = isFirstSnapshot, updatedIds = updatedIds, historyEntry = historyEntry)
+
+internal fun catalogChangeEntryDirect(
+    timeMillis: Long,
+    addedIds: List<String> = emptyListDirect(),
+    removedIds: List<String> = emptyListDirect(),
+    updatedIds: List<String> = emptyListDirect(),
+    previousCount: Int = 0,
+    currentCount: Int = 0,
+    generatedAt: String? = null,
+    previousGeneratedAt: String? = null,
+): CatalogChangeEntry = CatalogChangeEntry(timeMillis = timeMillis, addedIds = addedIds, removedIds = removedIds, updatedIds = updatedIds, previousCount = previousCount, currentCount = currentCount, generatedAt = generatedAt, previousGeneratedAt = previousGeneratedAt)
+
+internal fun catalogChangelogDirect(
+    addedIds: List<String> = emptyListDirect(),
+    removedIds: List<String> = emptyListDirect(),
+    updatedIds: List<String> = emptyListDirect(),
+    generatedAt: String? = null,
+    previousGeneratedAt: String? = null,
+): CatalogChangelog = CatalogChangelog(addedIds = addedIds, removedIds = removedIds, updatedIds = updatedIds, generatedAt = generatedAt, previousGeneratedAt = previousGeneratedAt)
+
+internal fun catalogSearchFilterDirect(
+    sources: Set<String> = emptySetDirect(),
+    licenses: Set<String> = emptySetDirect(),
+    minSizeBytes: Long? = null,
+    maxSizeBytes: Long? = null,
+): CatalogSearchFilter = CatalogSearchFilter(sources = sources, licenses = licenses, minSizeBytes = minSizeBytes, maxSizeBytes = maxSizeBytes)
+
+internal fun ioBufferDirect(): ByteArray =
+    ioBuffer()
+
+private fun foldAsciiDirect(ch: Char): Char =
+    foldAscii(ch = ch)
+
+private fun hasNonAsciiDirect(text: CharSequence): Boolean =
+    hasNonAscii(text = text)
+
+internal fun hasUpdateDirect(app: CatalogApp, installed: InstalledInfo): Boolean =
+    hasUpdate(app = app, installed = installed)
+
+internal fun compareVersionsDirect(a: String, b: String): Int =
+    compareVersions(a = a, b = b)
+
+internal fun formatFixedDirect(value: Double, decimals: Int): String =
+    formatFixed(value = value, decimals = decimals)
+
+internal fun formatAgeDirect(iso: String?): String =
+    formatAge(iso = iso)
+
+internal fun compareAppsDirect(left: CatalogApp, right: CatalogApp): AppComparison =
+    compareApps(left = left, right = right)
+
+internal fun licenseFullNameDirect(spdx: String): String =
+    licenseFullName(spdx = spdx)
+
+internal fun catalogActivityScoreDirect(
+    app: CatalogApp,
+    nowMillis: Long = nowMillisDirect(),
+): Int =
+    catalogActivityScore(app = app, nowMillis = nowMillis)

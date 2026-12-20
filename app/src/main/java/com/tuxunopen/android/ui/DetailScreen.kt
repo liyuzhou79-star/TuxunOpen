@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.formatAgeDirect
+
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatStarsEntry
 import com.tuxunopen.android.data.formatDateEntry
@@ -607,7 +609,7 @@ fun DetailScreen(
                         )
                     }
                     SpacerH4Entry()
-                    HelpRow(
+                    HelpRowDirect(
                         label = "开源许可证",
                         value = app.licenseName +
                             if (app.license.isNotBlankDirect()) "（${app.license}）" else "",
@@ -615,7 +617,7 @@ fun DetailScreen(
                         helpBody = licenseExplanation(app.license),
                     )
                     if (app.stars != null) {
-                        HelpRow(
+                        HelpRowDirect(
                             label = "星标",
                             value = "★ ${formatStarsEntry(app.stars)}" +
                                 (app.forks?.letDirect { " · 被复制 ${formatStarsEntry(it)} 次" } ?: ""),
@@ -625,7 +627,7 @@ fun DetailScreen(
                                 "但星多不等于绝对安全，所以商店还会核对来源、许可证和安装包。",
                         )
                     }
-                    HelpRow(
+                    HelpRowDirect(
                         label = "官方来源",
                         value = app.sourceLabel,
                         helpTitle = "什么是官方来源？",
@@ -680,7 +682,7 @@ fun DetailScreen(
                     }
                     AppFadeVisibilityEntry(techExpanded) {
                         Column {
-                            InfoRow("包名", app.packageName)
+                            InfoRowDirect("包名", app.packageName)
                             val clipboard = androidx.compose.ui.platform
                                 .LocalClipboardManager.current
                             androidx.compose.material3.TextButton(
@@ -701,15 +703,15 @@ fun DetailScreen(
                             if (!app.isExternal &&
                                 app.apkName.isNotBlankDirect()
                             ) {
-                                InfoRow("下载文件", app.apkName)
-                                InfoRow(
+                                InfoRowDirect("下载文件", app.apkName)
+                                InfoRowDirect(
                                     "校验值",
                                     app.digest
                                         ?: "官方没提供，安装前核对包名与签名",
                                 )
                             }
                             if (installed?.certSha256 != null) {
-                                InfoRow("已装版签名指纹", installed.certSha256)
+                                InfoRowDirect("已装版签名指纹", installed.certSha256)
                             }
                         }
                     }
@@ -1512,7 +1514,7 @@ fun shareText(app: CatalogApp): String {
                 },
         )
         appendLineDirect(
-            "更新：" + formatAge(app.publishedAt) +
+            "更新：" + formatAgeDirect(app.publishedAt) +
                 "（" + formatDateEntry(app.publishedAt) + "）",
         )
         appendLineDirect(
@@ -1768,4 +1770,21 @@ private fun detailShownHistoryCached(
     shownHistorySource = olderHistory
     shownHistoryCache = out
     return out
+}
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+@Composable
+private fun InfoRowDirect(label: String, value: String) {
+    InfoRow(label = label, value = value)
+}
+
+@Composable
+private fun HelpRowDirect(label: String, value: String, helpTitle: String, helpBody: String) {
+    HelpRow(label = label, value = value, helpTitle = helpTitle, helpBody = helpBody)
 }

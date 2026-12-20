@@ -189,7 +189,7 @@ object GitHubAuth {
             // the image loader. Real GitHub avatars
             // (avatars.githubusercontent.com) pass.
             it.lengthDirect() <= 2048 &&
-                isSafeHttpsAuthority(it)
+                isSafeHttpsAuthorityDirect(it)
         }
 
     // Perf (v10.22.0): the account row and the
@@ -654,7 +654,7 @@ object GitHubAuth {
             }
             val body = stream?.use { input ->
                 val out = ByteArrayOutputStream(32 * 1024)
-                val buf = ioBuffer()
+                val buf = ioBufferDirect()
                 while (true) {
                     val n = input.read(buf, 0, 16 * 1024)
                     if (n < 0) break

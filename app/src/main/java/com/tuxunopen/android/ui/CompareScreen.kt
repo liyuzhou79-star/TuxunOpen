@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hasUpdateDirect
+import com.tuxunopen.android.data.compareAppsDirect
+
 import com.tuxunopen.android.data.formatStarsEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.writeDirect
@@ -364,7 +367,7 @@ private fun compareRows(
 ): List<CompareRow> {
     fun installedText(app: CatalogApp): String {
         val info = state.installed(app) ?: return "没装"
-        return if (hasUpdate(app, info)) {
+        return if (hasUpdateDirect(app, info)) {
             "已装 ${info.versionName ?: ""}，有新版"
         } else {
             "已装 ${info.versionName ?: ""}，是最新"
@@ -373,13 +376,13 @@ private fun compareRows(
     // Perf (v6.58.0): filter + map + two concatenations
     // built four lists; build the rows directly in one
     // pass. Same rows, same order.
-    val compared = compareApps(a, b)
+    val compared = compareAppsDirect(a, b)
     val rows = arrayListDirect<CompareRow>(compared.rows.sizeDirect() + 2)
-    rows.addDirect(CompareRow("一句话介绍", a.intro, b.intro))
+    rows.addDirect(compareRowDirect("一句话介绍", a.intro, b.intro))
     for (row in compared.rows) {
         if (row.key == "name") continue
         rows.addDirect(
-            CompareRow(
+            compareRowDirect(
                 label = row.label,
                 left = row.left,
                 right = row.right,
@@ -388,7 +391,7 @@ private fun compareRows(
         )
     }
     rows.addDirect(
-        CompareRow("你手机里", installedText(a), installedText(b)),
+        compareRowDirect("你手机里", installedText(a), installedText(b)),
     )
     return rows
 }
@@ -1000,7 +1003,7 @@ private fun compareDiffCached(
     if (cached != null && diffA === a && diffB === b) {
         return cached
     }
-    val built = compareApps(a, b)
+    val built = compareAppsDirect(a, b)
     diffA = a
     diffB = b
     diffCache = built
@@ -1033,3 +1036,17 @@ private fun comparePlainNamesCached(
     plainCache = built
     return built
 }
+
+// v10.105.0 shared entries: constructors,
+// screen components and data helpers written
+// once. Signatures extracted verbatim from
+// the originals; each forwards named
+// arguments to the exact original. Same
+// values, same look and behaviour.
+
+private fun compareRowDirect(
+    label: String,
+    left: String,
+    right: String,
+    winner: Int = 0,
+): CompareRow = CompareRow(label = label, left = left, right = right, winner = winner)
