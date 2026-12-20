@@ -95,9 +95,15 @@ object FavoriteGroups {
             id = id,
             name = name.takeDirect(MAX_NAME),
             appIds = appIds,
-            createdAtMillis = obj.optLong("createdAt"),
-            updatedAtMillis = obj.optLong("updatedAt"),
-            sortOrder = obj.optInt("sortOrder"),
+            // Fail-safe (v10.1.0): future times skew
+            // group ordering; an extreme sortOrder
+            // + 1 overflows and flips the order.
+            createdAtMillis = obj.optLong("createdAt")
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
+            updatedAtMillis = obj.optLong("updatedAt")
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
+            sortOrder = obj.optInt("sortOrder")
+                .coerceInDirect(-100_000, 100_000),
         )
     }
 
@@ -923,8 +929,11 @@ object SavedSearches {
         // passes; fill the set directly.
         if (arr == null) return emptySetDirect()
         val out = LinkedHashSet<String>()
-        for (i in 0 until arr.length()) {
+        // Fail-safe (v10.1.0): source/license sets
+        // are tiny; bound the scan and each value.
+        for (i in 0 until minDirect(arr.length(), 200)) {
             val value = arr.optString(i).trimDirect()
+                .takeDirect(100)
             if (value.isNotEmptyDirect()) out.add(value)
         }
         return out
@@ -967,10 +976,14 @@ object SavedSearches {
             sort = obj.optString("sort").trimDirect()
                 .takeIfDirect { it.isNotEmptyDirect() && it != "null" },
             pinned = obj.optBoolean("pinned"),
-            createdAtMillis = obj.optLong("createdAt"),
-            updatedAtMillis = obj.optLong("updatedAt"),
-            lastUsedAtMillis = obj.optLong("lastUsedAt"),
-            useCount = obj.optInt("useCount").coerceAtLeastDirect(0),
+            createdAtMillis = obj.optLong("createdAt")
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
+            updatedAtMillis = obj.optLong("updatedAt")
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
+            lastUsedAtMillis = obj.optLong("lastUsedAt")
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
+            useCount = obj.optInt("useCount")
+                .coerceInDirect(0, 1_000_000),
         )
         return if (search.isMeaningful) {
             search.copy(
@@ -1438,9 +1451,9 @@ object PersonalNotesStore {
             rating = obj.optInt("rating", 0).coerceInDirect(0, 5),
             note = cleanNote(obj.optString("note")),
             createdAtMillis = obj.optLong("createdAtMillis")
-                .coerceAtLeastDirect(0L),
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
             updatedAtMillis = obj.optLong("updatedAtMillis")
-                .coerceAtLeastDirect(0L),
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
         )
         return if (entry.isEmpty) null else entry
     }
@@ -2782,6 +2795,12 @@ object InstalledListExport {
      * "没读到清单" in its own words.
      */
     fun parseJson(text: String): List<InstalledListEntry> {
+        // Fail-safe (v10.1.0): same paste cap as the
+        // other imports; a multi-MB paste must not
+        // hang the page. No silent truncation.
+        if (text.length > 1_000_000) {
+            return emptyListDirect()
+        }
         val start = text.indexOfDirect('{')
         val end = text.lastIndexOfDirect('}')
         if (start < 0 || end <= start) return emptyListDirect()
@@ -2796,26 +2815,47 @@ object InstalledListExport {
         // Perf (v6.66.0): range + mapNotNull
         // copied; collect directly. Same entries.
         val out = ArrayList<InstalledListEntry>()
-        for (i in 0 until arr.length()) {
+        // Fail-safe (v10.1.0): bound the scan, cap
+        // every field, clamp numbers, and dedupe on
+        // id+package (first wins) so a corrupt or
+        // doubled paste cannot inflate the list.
+        val seen = HashSet<String>()
+        for (i in 0 until minDirect(arr.length(), 10_000)) {
             val obj = arr.optJSONObject(i) ?: continue
             val appId = obj.optString("appId").trimDirect()
+                .takeDirect(128)
             val name = obj.optString("name").trimDirect()
+                .takeDirect(200)
             if (appId.isBlankDirect() && name.isBlankDirect()) {
+                continue
+            }
+            val packageName =
+                obj.optString("packageName").trimDirect()
+                    .takeDirect(200)
+            if (!seen.add(appId + "|" + packageName)) {
                 continue
             }
             out.add(InstalledListEntry(
                 appId = appId,
                 name = name,
-                packageName = obj.optString("packageName").trimDirect(),
+                packageName = packageName,
                 installedVersion = obj.optString("installedVersion")
-                    .trimDirect().ifBlankOrNullDirect(),
-                installedVersionCode = obj.optLong("installedVersionCode"),
-                catalogVersion = obj.optString("catalogVersion").trimDirect(),
+                    .trimDirect().takeDirect(64)
+                    .ifBlankOrNullDirect(),
+                installedVersionCode =
+                    obj.optLong("installedVersionCode")
+                        .coerceInDirect(0L, 2_100_000_000L),
+                catalogVersion = obj.optString("catalogVersion")
+                    .trimDirect().takeDirect(64),
                 hasUpdate = obj.optBoolean("hasUpdate"),
-                apkBytes = obj.optLong("apkBytes").coerceAtLeastDirect(0L),
-                sourceType = obj.optString("sourceType").trimDirect(),
-                license = obj.optString("license").trimDirect(),
-                category = obj.optString("category").trimDirect(),
+                apkBytes = obj.optLong("apkBytes")
+                    .coerceInDirect(0L, 8L * 1024 * 1024 * 1024),
+                sourceType = obj.optString("sourceType")
+                    .trimDirect().takeDirect(64),
+                license = obj.optString("license").trimDirect()
+                    .takeDirect(200),
+                category = obj.optString("category").trimDirect()
+                    .takeDirect(64),
             ))
         }
         return out
@@ -3090,9 +3130,9 @@ object BatchOperationStore {
             appIds = appIds,
             statuses = statuses,
             startedAtMillis = obj.optLong("startedAt")
-                .coerceAtLeastDirect(0L),
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
             updatedAtMillis = obj.optLong("updatedAt")
-                .coerceAtLeastDirect(0L),
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
             note = obj.optString("note").trimDirect().takeDirect(200),
         )
     }

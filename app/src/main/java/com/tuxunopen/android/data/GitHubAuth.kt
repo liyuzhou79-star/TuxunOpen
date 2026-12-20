@@ -83,10 +83,21 @@ object GitHubAuth {
                 Cipher.DECRYPT_MODE, secretKey(),
                 GCMParameterSpec(128, raw.copyOfRange(0, 12)),
             )
-            String(
+            val plain = String(
                 cipher.doFinal(raw.copyOfRange(12, raw.size)),
                 Charsets.UTF_8,
-            ).ifBlank { null }
+            )
+            // Fail-safe (v10.1.0): match the save-side
+            // cap; a blank/oversized decrypted value
+            // is damage, clear it as signed out.
+            if (plain.isBlankDirect() ||
+                plain.length > 512
+            ) {
+                clear(context)
+                null
+            } else {
+                plain
+            }
         } catch (_: Exception) {
             // Key gone or data damaged: treat as signed out
             // rather than crashing or looping on bad data.
@@ -129,7 +140,13 @@ object GitHubAuth {
     // loader. Real GitHub avatars are https.
     private fun httpsOrNull(url: String?): String? =
         url?.trimDirect()?.takeIfDirect {
-            it.startsWithDirect("https://")
+            // Fail-safe (v10.1.0): same https host
+            // guard as downloads/images; a private-
+            // host or oversized avatar never reaches
+            // the image loader. Real GitHub avatars
+            // (avatars.githubusercontent.com) pass.
+            it.length <= 2048 &&
+                isSafeHttpsAuthority(it)
         }
 
     fun cachedUser(context: Context): User? {
@@ -138,7 +155,7 @@ object GitHubAuth {
             ?.trimDirect()?.ifBlank { null }
             ?: return null
         return User(
-            login,
+            login.takeDirect(100),
             httpsOrNull(prefs.getString(KEY_AVATAR, null)),
         )
     }
@@ -204,7 +221,9 @@ object GitHubAuth {
         val deviceCode = json.optString("device_code")
             .trimDirect()
         if (userCode.isBlankDirect() ||
-            deviceCode.isBlankDirect()
+            deviceCode.isBlankDirect() ||
+            userCode.length > 64 ||
+            deviceCode.length > 512
         ) {
             throw HttpError(code)
         }
@@ -214,6 +233,7 @@ object GitHubAuth {
             userCode = userCode,
             deviceCode = deviceCode,
             verificationUri = if (
+                uri.length <= 512 &&
                 uri.startsWithDirect(
                     "https://github.com/",
                 )

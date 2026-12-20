@@ -1518,12 +1518,19 @@ object DownloadTrafficStore {
     fun parseJsonArray(arr: JSONArray?): List<DownloadTrafficEntry> {
         if (arr == null) return emptyListDirect()
         val result = ArrayList<DownloadTrafficEntry>()
+        // Fail-safe (v10.1.0): a far-future time
+        // would pin the row atop the newest-first
+        // list forever; drop it like the catalog
+        // generated-at guard (today + 2 days).
+        val maxTime = System.currentTimeMillis() + 172_800_000L
         for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
             val obj = arr.optJSONObject(i) ?: continue
             val appId = obj.optString("appId").trimDirect()
             val bytes = obj.optLong("bytes")
             val time = obj.optLong("timeMillis")
-            if (appId.isBlankDirect() || bytes <= 0 || time <= 0) continue
+            if (appId.isBlankDirect() || bytes <= 0 ||
+                time <= 0 || time > maxTime
+            ) continue
             result.add(
                 DownloadTrafficEntry(
                     appId = appId.takeDirect(128),

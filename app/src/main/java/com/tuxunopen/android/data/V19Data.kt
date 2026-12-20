@@ -321,11 +321,14 @@ object CatalogSubscriptionStore {
         return CatalogSubscription(
             kind = kind,
             value = value,
+            // Fail-safe (v10.1.0): a far-future
+            // lastAlert would silence update alerts
+            // for good; clamp both times to today+2d.
             createdAtMillis = obj.optLong("createdAtMillis")
-                .coerceAtLeastDirect(0L),
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
             notifyUpdates = obj.optBoolean("notifyUpdates"),
             lastAlertAtMillis = obj.optLong("lastAlertAtMillis")
-                .coerceAtLeastDirect(0L),
+                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
         )
     }
 
@@ -916,7 +919,10 @@ val kind = PerfEventKind.fromId(obj.optString("kind"))
 ?: return null
 val duration = obj.optLong("durationMillis", -1L)
 val time = obj.optLong("timeMillis")
-if (duration!in 0..MAX_DURATION_MILLIS || time <= 0) {
+// Fail-safe (v10.1.0): far-future samples would
+// pin atop the newest-first list forever.
+if (duration!in 0..MAX_DURATION_MILLIS || time <= 0 ||
+time > System.currentTimeMillis() + 172_800_000L) {
 return null
 }
 return PerfSample(

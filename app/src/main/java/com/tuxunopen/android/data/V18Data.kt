@@ -542,11 +542,17 @@ object MonthlyStorageSnapshotStore {
         fun bytes(obj: JSONObject, key: String): Long =
             obj.optLong(key).coerceInDirect(0L, cap)
         val byMonth = LinkedHashMap<String, MonthlyStorageSnapshot>()
+        // Fail-safe (v10.1.0): newest sample wins per
+        // month, so a far-future recordedAt would
+        // block every real sample forever; drop it.
+        val maxTime = System.currentTimeMillis() + 172_800_000L
         for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
             val obj = arr.optJSONObject(i) ?: continue
             val monthKey = obj.optString("monthKey").trimDirect()
             val recordedAt = obj.optLong("recordedAtMillis")
-            if (!isMonthKeyDirect(monthKey) || recordedAt <= 0) {
+            if (!isMonthKeyDirect(monthKey) ||
+                recordedAt <= 0 || recordedAt > maxTime
+            ) {
                 continue
             }
             val snapshot = MonthlyStorageSnapshot(

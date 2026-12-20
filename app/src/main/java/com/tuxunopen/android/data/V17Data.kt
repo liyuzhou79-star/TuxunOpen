@@ -978,7 +978,8 @@ throw IllegalArgumentException(
 )
 }
 val maxVersion = if (type == "settings-backup") 2 else 1
-if (root.optInt("version", 1) > maxVersion) {
+val shareVersion = root.optInt("version", 1)
+if (shareVersion < 1 || shareVersion > maxVersion) {
 throw IllegalArgumentException(
 "这份收藏是更新版本导出的，当前版本读不了。",
 )
@@ -1005,7 +1006,9 @@ val title = collection?.optString("title")?.trimDirect()
 val note = collection?.optString("note")?.trimDirect()
 ?: root.optString("note").trimDirect()
 val exportedAt = root.optLong("exportedAt")
-.takeIfDirect { it > 0}
+// Fail-safe (v10.1.0): a far-future export time
+// is not shown as if it were real.
+.takeIfDirect { it > 0 && it <= System.currentTimeMillis() + 172_800_000L}
 return ParsedShare(
 title = title.takeDirect(60),
 note = note.takeDirect(300),
@@ -1037,6 +1040,7 @@ name = null
 is JSONObject -> {
 id = entry.optString("id").trimDirect()
 name = entry.optString("name").trimDirect()
+.takeDirect(200)
 .takeIfDirect { it.isNotEmptyDirect()}
 }
 else -> throw IllegalArgumentException(
