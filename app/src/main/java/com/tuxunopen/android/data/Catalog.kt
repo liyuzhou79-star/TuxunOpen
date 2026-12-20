@@ -1418,7 +1418,8 @@ internal inline fun <T> jsonArrayOfDirect(
     convert: (T) -> Any?,
 ): JSONArray {
     if (items.size <= 10) {
-        val arr = jsonArrayOfDirect(items) { convert(it) }
+        val arr = JSONArray()
+        for (item in items) arr.put(convert(item))
         return arr
     }
     val out = ArrayList<Any?>(items.size)
