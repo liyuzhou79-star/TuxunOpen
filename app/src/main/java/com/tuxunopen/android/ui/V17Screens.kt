@@ -70,7 +70,7 @@ import com.tuxunopen.android.data.publishedAgeDays
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.joinEntry
-import com.tuxunopen.android.data.maxOfEntryOrNull
+import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.lowercaseEntry

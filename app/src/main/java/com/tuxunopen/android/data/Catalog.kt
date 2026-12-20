@@ -13047,10 +13047,6 @@ internal suspend fun <T> withNonCancellableEntry(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun <T : Comparable<T>> T.compareToEntry(
-    other: T,
-): Int =
-    this.compareToDirect(other = other)
 
 internal fun downloadReadyEntry(
     file: java.io.File,
@@ -13107,10 +13103,6 @@ internal fun isMonthKeyEntry(key: String): Boolean =
 internal fun String.linesEntry(): List<String> =
     this.linesDirect()
 
-internal inline fun <T, R : Comparable<R>> Iterable<T>.maxOfEntry(
-    selector: (T) -> R,
-): R =
-    this.maxOfDirect(selector = selector)
 
 internal fun java.io.File.mkdirsEntry(): Boolean =
     this.mkdirsDirect()
@@ -13139,32 +13131,15 @@ internal fun SharedPreferences.Editor.putStringSetEntry(
 internal fun String.replaceCompareUnsafeEntry(): String =
     this.replaceCompareUnsafeDirect()
 
-internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDescendingEntry(
-    selector: (T) -> R,
-) =
-    this.sortByDescendingDirect(selector = selector)
 
-internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByEntry(
-    selector: (T) -> R,
-) =
-    this.sortByDirect(selector = selector)
 
 internal inline fun <T> MutableList<T>.sortByDoubleEntry(
     selector: (T) -> Double,
 ) =
     this.sortByDoubleDirect(selector = selector)
 
-internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyEntry(
-    descending: Boolean,
-    selector: (T) -> R,
-) =
-    this.sortByKeyDirect(descending = descending, selector = selector)
 
-internal fun <T : Comparable<T>> MutableList<T>.sortEntry() =
-    this.sortDirect()
 
-internal fun <T : Comparable<T>> Iterable<T>.sortedEntry(): List<T> =
-    this.sortedDirect()
 
 internal fun Iterable<String>.sortedJoinEntry(
     separator: String,

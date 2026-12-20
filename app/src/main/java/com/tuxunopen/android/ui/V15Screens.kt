@@ -70,7 +70,7 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.imagePreloadCountPresets
 import com.tuxunopen.android.data.takeCachedEntry
-import com.tuxunopen.android.data.firstEntryOrNull
+import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry

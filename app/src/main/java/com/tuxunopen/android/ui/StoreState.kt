@@ -171,7 +171,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 import com.tuxunopen.android.data.joinEntry
-import com.tuxunopen.android.data.firstEntryOrNull
+import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry

@@ -77,9 +77,9 @@ import com.tuxunopen.android.data.formatTrafficSize
 import kotlin.math.max
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
-import com.tuxunopen.android.data.maxOfEntryOrNull
+import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.firstEntry
-import com.tuxunopen.android.data.firstEntryOrNull
+import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry

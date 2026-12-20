@@ -142,7 +142,7 @@ import com.tuxunopen.android.data.formatMonthDay
 import com.tuxunopen.android.data.compareVersions
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.maxOfEntry
-import com.tuxunopen.android.data.firstEntryOrNull
+import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.sortByIntDescendingEntry
 import com.tuxunopen.android.data.lastEntry
 import com.tuxunopen.android.data.trimEntry

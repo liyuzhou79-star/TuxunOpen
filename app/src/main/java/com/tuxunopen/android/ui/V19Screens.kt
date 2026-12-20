@@ -113,7 +113,7 @@ import kotlinx.coroutines.coroutineScope
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.minOfDirectOrNull
-import com.tuxunopen.android.data.firstEntryOrNull
+import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.isBlankEntry
