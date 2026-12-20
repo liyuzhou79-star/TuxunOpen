@@ -1,5 +1,7 @@
 package com.tuxunopen.android.data
 
+import com.tuxunopen.android.ui.licenseFamilyEntry
+
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
@@ -418,7 +420,7 @@ object AutoUpdatePolicy {
         // Perf (v10.10.0): one network snapshot for
         // both conditions; same verdicts.
         val (onlineNow, wifiNow) =
-            NetworkCheck.snapshot(context)
+            NetworkCheck.snapshotNetworkCheckEntry(context)
         return AutoUpdateConditions(
             minuteOfDay = minuteOfDay,
             isCharging = plugged != 0 ||
@@ -428,14 +430,14 @@ object AutoUpdatePolicy {
             pluggedLabel = pluggedLabel,
             isWifi = wifiNow,
             isOnline = onlineNow,
-            offlineMode = SettingsStore.offlineModeEnabled(context),
+            offlineMode = SettingsStore.offlineModeEnabledSettingsStoreEntry(context),
         )
     }
 
     /** Sample the device and judge in one call. */
     fun evaluateNow(
         context: Context,
-        settings: StoreSettings = SettingsStore.load(context),
+        settings: StoreSettings = SettingsStore.loadSettingsStoreEntry(context),
         nowMillis: Long = nowMillisDirect(),
     ): AutoUpdateDecision = evaluate(
         settings = settings,
@@ -759,8 +761,8 @@ title: String = "我的收藏",
 note: String = "",
 exportedAtMillis: Long = nowMillisDirect(),
 ): String = exportCollectionJson(
-ids = FavoritesStore.load(context).sortedDirect(),
-groups = FavoriteGroups.list(context),
+ids = FavoritesStore.loadFavoritesStoreEntry(context).sortedDirect(),
+groups = FavoriteGroups.listFavoriteGroupsEntry(context),
 catalog = catalog,
 title = title,
 note = note,
@@ -871,8 +873,8 @@ catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "我的收藏",
 note: String = "",
 ): String = shareText(
-ids = FavoritesStore.load(context).sortedDirect(),
-groups = FavoriteGroups.list(context),
+ids = FavoritesStore.loadFavoritesStoreEntry(context).sortedDirect(),
+groups = FavoriteGroups.listFavoriteGroupsEntry(context),
 catalog = catalog,
 title = title,
 note = note,
@@ -888,15 +890,15 @@ note: String = "",
 ): String {
 if (groupId == null) {
 return shareText(
-ids = FavoriteGroups.ungroupedIds(context).sortedDirect(),
+ids = FavoriteGroups.ungroupedIdsFavoriteGroupsEntry(context).sortedDirect(),
 catalog = catalog,
 title = title.ifBlankDirect { "未分组收藏"},
 note = note,
 )
 }
-val group = FavoriteGroups.get(context, groupId)
+val group = FavoriteGroups.getFavoriteGroupsEntry(context, groupId)
 ?: throw illegalArgumentDirect("这个分组已经不存在了。")
-val memberIds = FavoriteGroups.appIdsInGroup(context, groupId)
+val memberIds = FavoriteGroups.appIdsInGroupFavoriteGroupsEntry(context, groupId)
 // Perf (v6.64.0): filter copied the member ids;
 // collect directly. Same ids, same order.
 val memberList = arrayListDirect<String>(group.appIds.sizeDirect())
@@ -1032,7 +1034,7 @@ val array = root.optJSONArrayDirect("favorites")
 ?: throw illegalArgumentDirect(
 "导入内容里找不到收藏列表。",
 )
-val groups = FavoriteGroups.parseJsonArray(
+val groups = FavoriteGroups.parseJsonArrayFavoriteGroupsEntry(
 root.optJSONArrayDirect("groups")
 ?: root.optJSONArrayDirect("favoriteGroups"),
 )
@@ -1240,12 +1242,12 @@ catalog: List<CatalogApp> = emptyListDirect(),
 ): FavoriteImportPreview = parsePreview(
 text = text,
 catalog = catalog,
-currentFavoriteIds = FavoritesStore.load(context),
+currentFavoriteIds = FavoritesStore.loadFavoritesStoreEntry(context),
 currentGroupNames = runDirect {
 // Perf (v6.64.0): map + toSet copied twice;
 // collect directly. Same names.
 val out = hashSetDirect<String>()
-for (group in FavoriteGroups.list(context)) {
+for (group in FavoriteGroups.listFavoriteGroupsEntry(context)) {
 out.addDirect(group.name)
 }
 out
@@ -1324,13 +1326,13 @@ if (members.isNotEmptyDirect() || selectedIds == null) {
 groups.addDirect(group.copy(appIds = members))
 }
 }
-val before = FavoritesStore.load(context)
+val before = FavoritesStore.loadFavoritesStoreEntry(context)
 var groupsAdded = 0
 var groupsMerged = 0
 var groupMembersAdded = 0
 if (replace) {
-FavoritesStore.save(context, importableIds)
-val kept = FavoriteGroups.replaceAll(context, groups)
+FavoritesStore.saveFavoritesStoreEntry(context, importableIds)
+val kept = FavoriteGroups.replaceAllFavoriteGroupsEntry(context, groups)
 groupsAdded = kept.sizeDirect()
 // Perf (v6.64.0): sumOf + flatMap + toSet
 // walked the kept groups three times; one
@@ -1343,21 +1345,21 @@ members.addAllDirect(group.appIds)
 }
 groupMembersAdded = keptMembers
 if (members.isNotEmptyDirect()) {
-FavoritesStore.save(
+FavoritesStore.saveFavoritesStoreEntry(
 context,
-FavoritesStore.load(context) + members,
+FavoritesStore.loadFavoritesStoreEntry(context) + members,
 )
 }
 } else {
-FavoritesStore.save(context, before + importableIds)
-val result = FavoriteGroups.mergeImported(
+FavoritesStore.saveFavoritesStoreEntry(context, before + importableIds)
+val result = FavoriteGroups.mergeImportedFavoriteGroupsEntry(
 context, groups, validIds,
 )
 groupsAdded = result.groupsAdded
 groupsMerged = result.groupsMerged
 groupMembersAdded = result.membersAdded
 }
-val after = FavoritesStore.load(context)
+val after = FavoritesStore.loadFavoritesStoreEntry(context)
 // Slim (v6.9.0): two count passes over the importable
 // ids; one pass now, numbers unchanged.
 var added = 0
@@ -1710,8 +1712,8 @@ fun catalogDistributionStats(
     )
     val byLicenseFamily = distributionSlices(
         apps,
-        keyOf = { licenseFamily(it).firstDirect() },
-        labelOf = { _, first -> licenseFamily(first).secondDirect() to "" },
+        keyOf = { licenseFamilyEntry(it).firstDirect() },
+        labelOf = { _, first -> licenseFamilyEntry(first).secondDirect() to "" },
     )
     val bySource = distributionSlices(
         apps,
@@ -1876,3 +1878,26 @@ internal fun sizeBucketDefinitionDirect(
 
 private fun percentileOfDirect(sorted: List<Long>, percent: Int): Long =
     percentileOf(sorted = sorted, percent = percent)
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun AutoUpdatePolicy.matchingPresetAutoUpdatePolicyEntry(
+        settings: StoreSettings,
+    ): AutoUpdateWindowPreset? =
+    matchingPreset(settings = settings)
+
+internal fun AutoUpdatePolicy.summaryAutoUpdatePolicyEntry(settings: StoreSettings): String =
+    summary(settings = settings)
+
+internal fun AutoUpdatePolicy.evaluateNowAutoUpdatePolicyEntry(
+        context: Context,
+        settings: StoreSettings = SettingsStore.load(context),
+        nowMillis: Long = nowMillisDirect(),
+    ): AutoUpdateDecision =
+    evaluateNow(context = context, settings = settings, nowMillis = nowMillis)

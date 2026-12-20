@@ -1,5 +1,7 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.cachedPrefsEntry
+
 import com.tuxunopen.android.data.getValueDirect
 
 import com.tuxunopen.android.data.hashMapDirect
@@ -131,7 +133,7 @@ object FontScaleStore {
     /** First run migrates the old large-font switch to level 1. */
     fun load(context: Context, legacyLargeFont: Boolean): Int {
         cachedLevel?.letDirect { return it }
-        val p = context.cachedPrefs(PREFS)
+        val p = context.cachedPrefsEntry(PREFS)
         if (!p.contains(KEY)) return if (legacyLargeFont) 1 else 0
         val level = p.getIntDirect(KEY, 0).coerceInDirect(0, 4)
         cachedLevel = level
@@ -141,7 +143,7 @@ object FontScaleStore {
     fun save(context: Context, level: Int) {
         val clamped = level.coerceInDirect(0, 4)
         cachedLevel = clamped
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putIntDirect(KEY, clamped)
             .applyDirect()
     }
@@ -222,7 +224,7 @@ object CatalogSnapshotStore {
         apps: List<CatalogApp>,
     ): Pair<List<NewlyAddedEntry>, List<SnapshotPoint>> {
         if (apps.isEmptyDirect()) return log(context) to points(context)
-        val p = context.cachedPrefs(PREFS)
+        val p = context.cachedPrefsEntry(PREFS)
         val knownRaw = p.getStringDirect(KEY_IDS, null)
         // Perf (v6.55.0): split + filter + toSet was
         // three passes; fill the set directly.
@@ -356,7 +358,7 @@ object CatalogSnapshotStore {
     }
 
     fun log(context: Context): List<NewlyAddedEntry> {
-        val raw = context.cachedPrefs(PREFS)
+        val raw = context.cachedPrefsEntry(PREFS)
             .getStringDirect(KEY_LOG, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         val cached = logCache
@@ -399,7 +401,7 @@ object CatalogSnapshotStore {
     }
 
     fun points(context: Context): List<SnapshotPoint> {
-        val raw = context.cachedPrefs(PREFS)
+        val raw = context.cachedPrefsEntry(PREFS)
             .getStringDirect(KEY_POINTS, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         val cached = pointsCache
@@ -761,11 +763,11 @@ object UiPrefsStore {
     private const val KEY_ONBOARDING_DONE = "onboardingDone"
 
     fun autoInstall(context: Context): Boolean =
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect(KEY_AUTO_INSTALL, false)
 
     fun saveAutoInstall(context: Context, value: Boolean) {
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putBooleanDirect(KEY_AUTO_INSTALL, value)
             .applyDirect()
     }
@@ -789,7 +791,7 @@ object UiPrefsStore {
 
     fun amoledDark(context: Context): Boolean {
         cachedAmoledDark?.letDirect { return it }
-        val value = context.cachedPrefs(PREFS)
+        val value = context.cachedPrefsEntry(PREFS)
             .getBooleanDirect(KEY_AMOLED, false)
         cachedAmoledDark = value
         return value
@@ -797,7 +799,7 @@ object UiPrefsStore {
 
     fun saveAmoledDark(context: Context, value: Boolean) {
         cachedAmoledDark = value
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putBooleanDirect(KEY_AMOLED, value)
             .applyDirect()
     }
@@ -807,7 +809,7 @@ object UiPrefsStore {
      *  last-notified set below keeps it from repeating. */
     fun updateNotify(context: Context): Boolean {
         cachedUpdateNotify?.letDirect { return it }
-        val value = context.cachedPrefs(PREFS)
+        val value = context.cachedPrefsEntry(PREFS)
             .getBooleanDirect(KEY_UPDATE_NOTIFY, true)
         cachedUpdateNotify = value
         return value
@@ -815,7 +817,7 @@ object UiPrefsStore {
 
     fun saveUpdateNotify(context: Context, value: Boolean) {
         cachedUpdateNotify = value
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putBooleanDirect(KEY_UPDATE_NOTIFY, value)
             .applyDirect()
     }
@@ -836,7 +838,7 @@ object UiPrefsStore {
     fun notifiedUpdates(context: Context): Set<String> {
         // Perf (v6.55.0): one pass, as above.
         val raw = context
-            .cachedPrefs(PREFS)
+            .cachedPrefsEntry(PREFS)
             .getStringDirect(KEY_NOTIFIED_UPDATES, "") ?: return emptySetDirect()
         val cached = notifiedCache
         if (cached != null && cached.raw == raw) {
@@ -868,7 +870,7 @@ object UiPrefsStore {
      *  an upgrade never replays the intro at them. */
     fun onboardingDone(context: Context): Boolean {
         cachedOnboardingDone?.letDirect { return it }
-        val prefs = context.cachedPrefs(PREFS)
+        val prefs = context.cachedPrefsEntry(PREFS)
         val value = prefs.getBooleanDirect(KEY_ONBOARDING_DONE, false) ||
             prefs.getBooleanDirect("welcomeSeen", false)
         cachedOnboardingDone = value
@@ -883,7 +885,7 @@ object UiPrefsStore {
         // the next read recomputes exactly as
         // before.
         cachedOnboardingDone = if (value) true else null
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .editDirect().putBooleanDirect(KEY_ONBOARDING_DONE, value).applyDirect()
     }
 
@@ -912,7 +914,7 @@ object UiPrefsStore {
                 written++
             }
         }
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putStringDirect(KEY_NOTIFIED_UPDATES, text)
             .applyDirect()
     }
@@ -1170,7 +1172,7 @@ object FavoriteTagsStore {
     private var tagsCache: TagsCache? = null
 
     fun load(context: Context): Map<String, List<String>> {
-        val raw = context.cachedPrefs(PREFS)
+        val raw = context.cachedPrefsEntry(PREFS)
             .getStringDirect(KEY, null) ?: return emptyMapDirect()
         val cached = tagsCache
         if (cached != null && cached.raw == raw) {
@@ -1225,7 +1227,7 @@ object FavoriteTagsStore {
             root.putDirect(id, jsonArrayDirect(cleaned))
             written++
         }
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putStringDirect(KEY, root.toStringDirect())
             .applyDirect()
     }
@@ -1258,7 +1260,7 @@ object V12Prefs {
         // take was four passes; collect once, stop at
         // two. Same ids in the same order.
         val raw = context
-            .cachedPrefs(PREFS)
+            .cachedPrefsEntry(PREFS)
             .getStringDirect(KEY_COMPARE_IDS, "") ?: return emptyListDirect()
         val cached = compareCache
         if (cached != null && cached.raw == raw) {
@@ -1296,7 +1298,7 @@ object V12Prefs {
             out.addDirect(id)
             if (out.sizeDirect() >= 2) break
         }
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putStringDirect(KEY_COMPARE_IDS, out.joinDirect("\n"))
             .applyDirect()
     }
@@ -1393,7 +1395,7 @@ object DownloadPlanStore {
 
     fun load(context: Context): DownloadPlan {
         cachedPlan?.letDirect { return it }
-        val p = context.cachedPrefs(PREFS)
+        val p = context.cachedPrefsEntry(PREFS)
         val plan = DownloadPlan(
             enabled = p.getBooleanDirect(KEY_ENABLED, false),
             thresholdMb = p.getIntDirect(KEY_THRESHOLD, 50)
@@ -1414,7 +1416,7 @@ object DownloadPlanStore {
             endHour = plan.endHour.coerceInDirect(0, 23),
         )
         cachedPlan = clamped
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putBooleanDirect(KEY_ENABLED, clamped.enabled)
             .putIntDirect(KEY_THRESHOLD, clamped.thresholdMb)
             .putBooleanDirect(KEY_WINDOW, clamped.windowEnabled)
@@ -1441,3 +1443,81 @@ internal fun snapshotPointDirect(
     auto: Int,
     external: Int,
 ): SnapshotPoint = SnapshotPoint(timeMillis = timeMillis, total = total, curated = curated, auto = auto, external = external)
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun FontScaleStore.factorFontScaleStoreEntry(level: Int): Float =
+    factor(level = level)
+
+internal fun FontScaleStore.loadFontScaleStoreEntry(context: Context, legacyLargeFont: Boolean): Int =
+    load(context = context, legacyLargeFont = legacyLargeFont)
+
+internal fun FontScaleStore.saveFontScaleStoreEntry(context: Context, level: Int) =
+    save(context = context, level = level)
+
+internal fun UiPrefsStore.autoInstallUiPrefsStoreEntry(context: Context): Boolean =
+    autoInstall(context = context)
+
+internal fun UiPrefsStore.saveAutoInstallUiPrefsStoreEntry(context: Context, value: Boolean) =
+    saveAutoInstall(context = context, value = value)
+
+internal fun UiPrefsStore.amoledDarkUiPrefsStoreEntry(context: Context): Boolean =
+    amoledDark(context = context)
+
+internal fun UiPrefsStore.saveAmoledDarkUiPrefsStoreEntry(context: Context, value: Boolean) =
+    saveAmoledDark(context = context, value = value)
+
+internal fun UiPrefsStore.updateNotifyUiPrefsStoreEntry(context: Context): Boolean =
+    updateNotify(context = context)
+
+internal fun UiPrefsStore.saveUpdateNotifyUiPrefsStoreEntry(context: Context, value: Boolean) =
+    saveUpdateNotify(context = context, value = value)
+
+internal fun UiPrefsStore.notifiedUpdatesUiPrefsStoreEntry(context: Context): Set<String> =
+    notifiedUpdates(context = context)
+
+internal fun UiPrefsStore.onboardingDoneUiPrefsStoreEntry(context: Context): Boolean =
+    onboardingDone(context = context)
+
+internal fun UiPrefsStore.saveOnboardingDoneUiPrefsStoreEntry(context: Context, value: Boolean) =
+    saveOnboardingDone(context = context, value = value)
+
+internal fun UiPrefsStore.saveNotifiedUpdatesUiPrefsStoreEntry(context: Context, keys: Set<String>) =
+    saveNotifiedUpdates(context = context, keys = keys)
+
+internal fun UpdateNotifier.notifyUpdatesUpdateNotifierEntry(context: Context, apps: List<CatalogApp>) =
+    notifyUpdates(context = context, apps = apps)
+
+internal fun SubscriptionNotifier.notifyAlertsSubscriptionNotifierEntry(
+        context: Context,
+        alerts: List<com.tuxunopen.android.data
+            .CatalogSubscriptionAlert>,
+    ) =
+    notifyAlerts(context = context, alerts = alerts)
+
+internal fun FavoriteTagsStore.cleanFavoriteTagsStoreEntry(tags: Collection<String>): List<String> =
+    clean(tags = tags)
+
+internal fun FavoriteTagsStore.loadFavoriteTagsStoreEntry(context: Context): Map<String, List<String>> =
+    load(context = context)
+
+internal fun V12Prefs.compareIdsV12PrefsEntry(context: Context): List<String> =
+    compareIds(context = context)
+
+internal fun V12Prefs.saveCompareIdsV12PrefsEntry(context: Context, ids: List<String>) =
+    saveCompareIds(context = context, ids = ids)
+
+internal fun DownloadPlanStore.loadDownloadPlanStoreEntry(context: Context): DownloadPlan =
+    load(context = context)
+
+internal fun DownloadPlanStore.saveDownloadPlanStoreEntry(context: Context, plan: DownloadPlan) =
+    save(context = context, plan = plan)
+
+internal fun groupPermissionsEntry(raw: List<String>): List<PermissionGroup> =
+    groupPermissions(raw = raw)

@@ -5,6 +5,20 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.cachedUserGitHubAuthEntry
+import com.tuxunopen.android.data.clearGitHubAuthEntry
+import com.tuxunopen.android.data.fetchUserGitHubAuthEntry
+import com.tuxunopen.android.data.isStarredGitHubAuthEntry
+import com.tuxunopen.android.data.plainFailureGitHubAuthEntry
+import com.tuxunopen.android.data.pollTokenGitHubAuthEntry
+import com.tuxunopen.android.data.repoOfGitHubAuthEntry
+import com.tuxunopen.android.data.requestDeviceCodeGitHubAuthEntry
+import com.tuxunopen.android.data.saveTokenGitHubAuthEntry
+import com.tuxunopen.android.data.saveUserGitHubAuthEntry
+import com.tuxunopen.android.data.setStarredGitHubAuthEntry
+import com.tuxunopen.android.data.starredReposGitHubAuthEntry
+import com.tuxunopen.android.data.tokenGitHubAuthEntry
+
 import com.tuxunopen.android.data.delayDirect
 
 import com.tuxunopen.android.data.hashMapDirect
@@ -74,7 +88,7 @@ private fun repoIndexFor(
     // app; presized instead of rehash-growing.
     val byRepo = hashMapDirect<String, CatalogApp>(apps.sizeDirect())
     for (app in apps) {
-        val repo = GitHubAuth.repoOf(app)
+        val repo = GitHubAuth.repoOfGitHubAuthEntry(app)
             ?.lowercaseDirect()
         if (repo != null && repo !in byRepo) {
             byRepo[repo] = app
@@ -99,9 +113,9 @@ fun GitHubScreen(
     val context = appContextEntry()
     val clipboard = appClipboardManagerEntry()
     val scope = appCoroutineScopeEntry()
-    var user by rememberDirect { mutableStateDirect(GitHubAuth.cachedUser(context)) }
+    var user by rememberDirect { mutableStateDirect(GitHubAuth.cachedUserGitHubAuthEntry(context)) }
     var signedIn by rememberDirect {
-        mutableStateDirect(GitHubAuth.token(context) != null)
+        mutableStateDirect(GitHubAuth.tokenGitHubAuthEntry(context) != null)
     }
     var device by rememberNullState<GitHubAuth.DeviceCode>()
     var busy by rememberFalseStateEntry()
@@ -118,7 +132,7 @@ fun GitHubScreen(
     }
 
     fun loadStarred() {
-        val token = GitHubAuth.token(context) ?: return
+        val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return
         busy = true
         scope.launchDirect {
             try {
@@ -131,7 +145,7 @@ fun GitHubScreen(
                 // same shelf, same unmatched count.
                 val appsSnapshot = state.apps
                 val matchPair = withIoDirect {
-                    val repos = GitHubAuth.starredRepos(token)
+                    val repos = GitHubAuth.starredReposGitHubAuthEntry(token)
                     // Perf (v10.18.0): cached repo
                     // table, see repoIndexFor; same
                     // matching.
@@ -153,7 +167,7 @@ fun GitHubScreen(
                 message = null
             } catch (e: GitHubAuth.HttpError) {
                 if (e.code == 401) {
-                    GitHubAuth.clear(context)
+                    GitHubAuth.clearGitHubAuthEntry(context)
                     signedIn = false
                     user = null
                     starredApps = null
@@ -162,7 +176,7 @@ fun GitHubScreen(
                     message = "星标名单没拉下来（${e.code}），点重试"
                 }
             } catch (e: Exception) {
-                message = GitHubAuth.plainFailure(
+                message = GitHubAuth.plainFailureGitHubAuthEntry(
                     "星标名单没拉下来", e,
                 ) + "，点重试"
             } finally {
@@ -172,19 +186,19 @@ fun GitHubScreen(
     }
 
     fun refreshUser() {
-        val token = GitHubAuth.token(context) ?: return
+        val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return
         scope.launchDirect {
             try {
                 val fresh = withIoDirect {
-                    GitHubAuth.fetchUser(token)
+                    GitHubAuth.fetchUserGitHubAuthEntry(token)
                 }
                 if (fresh.login.isNotBlankDirect()) {
                     user = fresh
-                    GitHubAuth.saveUser(context, fresh)
+                    GitHubAuth.saveUserGitHubAuthEntry(context, fresh)
                 }
             } catch (e: GitHubAuth.HttpError) {
                 if (e.code == 401) {
-                    GitHubAuth.clear(context)
+                    GitHubAuth.clearGitHubAuthEntry(context)
                     signedIn = false
                     user = null
                     starredApps = null
@@ -203,11 +217,11 @@ fun GitHubScreen(
         pollJob = scope.launchDirect {
             val code = try {
                 withIoDirect {
-                    GitHubAuth.requestDeviceCode()
+                    GitHubAuth.requestDeviceCodeGitHubAuthEntry()
                 }
             } catch (e: Exception) {
                 busy = false
-                message = GitHubAuth.plainFailure(
+                message = GitHubAuth.plainFailureGitHubAuthEntry(
                     "没拿到验证码", e,
                 )
                 return@launchDirect
@@ -230,17 +244,17 @@ fun GitHubScreen(
             ) {
                 delayDirect(interval * 1000L)
                 when (val result = withIoDirect {
-                    GitHubAuth.pollToken(code.deviceCode)
+                    GitHubAuth.pollTokenGitHubAuthEntry(code.deviceCode)
                 }) {
                     is GitHubAuth.PollResult.Granted -> {
                         // v10.90.0: a token that cannot
                         // be sealed/stored is not a
                         // sign-in; say so plainly.
                         val stored = try {
-                            GitHubAuth.saveToken(
+                            GitHubAuth.saveTokenGitHubAuthEntry(
                                 context, result.token,
                             )
-                            GitHubAuth.token(context) != null
+                            GitHubAuth.tokenGitHubAuthEntry(context) != null
                         } catch (_: Exception) {
                             false
                         }
@@ -467,7 +481,7 @@ fun GitHubScreen(
                     }
                     AppOutlinedButtonEntry(
                         onClick = {
-                            GitHubAuth.clear(context)
+                            GitHubAuth.clearGitHubAuthEntry(context)
                             signedIn = false
                             user = null
                             starredApps = null
@@ -587,12 +601,12 @@ fun GitHubStarButton(app: CatalogApp) {
     var showLoginPrompt by rememberFalseStateEntry(app.id)
 
     launchedEffectDirect(app.id) {
-        val token = GitHubAuth.token(context) ?: return@launchedEffectDirect
+        val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return@launchedEffectDirect
         val owner = repoParts.secondDirect()
         val name = repoParts.third
         try {
             starred = withIoDirect {
-                GitHubAuth.isStarred(token, owner, name)
+                GitHubAuth.isStarredGitHubAuthEntry(token, owner, name)
             }
         } catch (_: Exception) {
             note = "星标状态没查到，点按钮再试"
@@ -603,7 +617,7 @@ fun GitHubStarButton(app: CatalogApp) {
         AppOutlinedButtonEntry(
             onClick = {
                 hapticsTickDirect()
-                val token = GitHubAuth.token(context)
+                val token = GitHubAuth.tokenGitHubAuthEntry(context)
                 if (token == null) {
                     showLoginPrompt = true
                     return@AppOutlinedButtonEntry
@@ -617,7 +631,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 scope.launchDirect {
                     try {
                         withIoDirect {
-                            GitHubAuth.setStarred(
+                            GitHubAuth.setStarredGitHubAuthEntry(
                                 token, owner, name, target,
                             )
                         }
@@ -629,14 +643,14 @@ fun GitHubStarButton(app: CatalogApp) {
                         }
                     } catch (e: GitHubAuth.HttpError) {
                         note = if (e.code == 401) {
-                            GitHubAuth.clear(context)
+                            GitHubAuth.clearGitHubAuthEntry(context)
                             "登录过期了，去「我的 → GitHub 账号」" +
                                 "重新登录"
                         } else {
                             "没成功（${e.code}），再试一次"
                         }
                     } catch (e: Exception) {
-                        note = GitHubAuth.plainFailure(
+                        note = GitHubAuth.plainFailureGitHubAuthEntry(
                             "没成功", e,
                         )
                     } finally {
@@ -712,7 +726,7 @@ private fun starRepoPartsCached(
     if (starPartsKnown && starApp === app) {
         return starPartsCache
     }
-    val repo = GitHubAuth.repoOf(app)
+    val repo = GitHubAuth.repoOfGitHubAuthEntry(app)
     val built = repo?.letDirect { fullName ->
         val slash = fullName.indexOfDirect('/')
         tripleDirect(

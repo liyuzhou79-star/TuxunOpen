@@ -90,7 +90,7 @@ fun CompareScreen(
     val picked = rememberDirect(state.apps, state.compareIds) {
         // Perf (v10.32.0): screen and tray share one
         // re-entry cache; same picks, same order.
-        comparePickedCached(state)
+        comparePickedCachedEntry(state)
     }
     AppColumnFillMaxSize {
         AppTopAppBarEntry(
@@ -223,7 +223,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     AppRowSpaced8 {
                         for (app in picked) {
                             AppAssistChipEntry(
-                                onClick = { state.toggleCompare(app) },
+                                onClick = { state.toggleCompareEntry(app) },
                                 label = {
                                     AppTextDirect(
                                         app.name,
@@ -276,7 +276,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         ) { app ->
             val selected = app.id in state.compareIds
             AppCardEntry(
-                onClick = { state.toggleCompare(app) },
+                onClick = { state.toggleCompareEntry(app) },
                 modifier = sharedFillAnimateItem(),
                 shape = appLargeShapeEntry(),
                 containerColor = if (selected) { appPrimaryContainerColorEntry() } else { appSurfaceContainerLowColorEntry() },
@@ -313,7 +313,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     }
                     AppCheckboxEntry(
                         checked = selected,
-                        onCheckedChange = { state.toggleCompare(app) },
+                        onCheckedChange = { state.toggleCompareEntry(app) },
                     )
                 }
             }
@@ -366,7 +366,7 @@ private fun compareRows(
     b: CatalogApp,
 ): List<CompareRow> {
     fun installedText(app: CatalogApp): String {
-        val info = state.installed(app) ?: return "没装"
+        val info = state.installedEntry(app) ?: return "没装"
         return if (hasUpdateDirect(app, info)) {
             "已装 ${info.versionName ?: ""}，有新版"
         } else {
@@ -527,14 +527,14 @@ private fun CompareTable(
         itemDirect(key = "compare-actions", contentType = "compare-actions") {
             AppFillRowSpaced10 {
                 AppOutlinedButtonEntry(
-                    onClick = { state.clearCompare() },
+                    onClick = { state.clearCompareEntry() },
                     modifier = sharedWeightEntry(1f),
                 ) { AppPlainTextEntry("清空重选") }
                 AppTextButtonEntry(
                     onClick = {
                         // Swap sides: re-pick in reverse order.
-                        state.toggleCompare(a)
-                        state.toggleCompare(a)
+                        state.toggleCompareEntry(a)
+                        state.toggleCompareEntry(a)
                     },
                     modifier = sharedWeightEntry(1f),
                 ) { AppPlainTextEntry("左右互换") }
@@ -590,8 +590,8 @@ private fun CompareExportCard(
     fun shareText(): String =
         com.tuxunopen.android.data.AppCompareExport.shareText(
             a, b,
-            installedLeft = state.installed(a),
-            installedRight = state.installed(b),
+            installedLeft = state.installedEntry(a),
+            installedRight = state.installedEntry(b),
             includeInstalled = includeInstalled,
         )
     fun fileName(ext: String): String {
@@ -704,9 +704,9 @@ private fun CompareExportCard(
                                 .AppCompareExport.markdown(
                                     a, b,
                                     installedLeft =
-                                        state.installed(a),
+                                        state.installedEntry(a),
                                     installedRight =
-                                        state.installed(b),
+                                        state.installedEntry(b),
                                     includeInstalled =
                                         includeInstalled,
                                 )
@@ -728,9 +728,9 @@ private fun CompareExportCard(
                                 .AppCompareExport.json(
                                     a, b,
                                     installedLeft =
-                                        state.installed(a),
+                                        state.installedEntry(a),
                                     installedRight =
-                                        state.installed(b),
+                                        state.installedEntry(b),
                                     includeInstalled =
                                         includeInstalled,
                                 )
@@ -790,16 +790,16 @@ private fun CompareHeadCard(
             SpacerH12Entry()
             InstallButtonEntry(
                 app = app,
-                installed = state.installed(app),
+                installed = state.installedEntry(app),
                 download = state.downloads[app.id]
                     ?: SharedDownloadIdle,
-                onDownload = { state.download(app) },
-                onInstall = { state.install(app) },
-                onOpen = { state.open(app) },
-                onCancel = { state.cancelDownload(app) },
+                onDownload = { state.downloadEntry(app) },
+                onInstall = { state.installEntry(app) },
+                onOpen = { state.openEntry(app) },
+                onCancel = { state.cancelDownloadEntry(app) },
                 modifier = SharedFillMaxWidth,
             )
-            AppTextButtonEntry( onClick = { state.toggleCompare(app) }) {
+            AppTextButtonEntry( onClick = { state.toggleCompareEntry(app) }) {
                 AppPlainTextEntry("换掉这个")
             }
         }
@@ -881,7 +881,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     val picked = rememberDirect(state.apps, state.compareIds) {
         // Perf (v10.32.0): screen and tray share one
         // re-entry cache; same picks, same order.
-        comparePickedCached(state)
+        comparePickedCachedEntry(state)
     }
     if (picked.isEmptyDirect()) return
     CardDirect(
@@ -915,7 +915,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                     },
                 )
             }
-            AppTextButtonEntry( onClick = { state.clearCompare() }) {
+            AppTextButtonEntry( onClick = { state.clearCompareEntry() }) {
                 AppPlainTextEntry("清空")
             }
             AppButtonEntry(
@@ -978,7 +978,7 @@ private fun comparePickedCached(
     ) {
         return cached
     }
-    val byId = state.appsById()
+    val byId = state.appsByIdEntry()
     val out = arrayListDirect<CatalogApp>(2)
     for (id in state.compareIds) {
         val app = byId[id]
@@ -1023,7 +1023,7 @@ private fun comparePlainNamesCached(
     // Perf (v6.65.0): flatMap + joinToString
     // copied the names; join directly.
     val sb = stringBuilderDirect(raw.sizeDirect() * 8 + 16)
-    for (group in groupPermissions(raw)) {
+    for (group in groupPermissionsEntry(raw)) {
         for (name in group.items) {
             if (sb.isNotEmptyDirect()) {
                 sb.appendDirect("、")
@@ -1050,3 +1050,16 @@ private fun compareRowDirect(
     right: String,
     winner: Int = 0,
 ): CompareRow = CompareRow(label = label, left = left, right = right, winner = winner)
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+private fun comparePickedCachedEntry(
+    state: StoreState,
+): List<CatalogApp> =
+    comparePickedCached(state = state)

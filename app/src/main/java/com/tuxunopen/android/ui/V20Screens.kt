@@ -6,6 +6,11 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.buildCatalogCoverageReportsEntry
+import com.tuxunopen.android.data.searchFeatureChecklistEntry
+import com.tuxunopen.android.data.toMarkdownFeatureChecklistEntry
+import com.tuxunopen.android.data.toShareTextFeatureChecklistEntry
+
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatDateEntry
@@ -149,8 +154,8 @@ private fun runV20Action(
         V20Action.FEATURES -> onPage(SharedMyPageFeatures)
         V20Action.COMPARE -> onCompare()
         V20Action.CATEGORY_DEPTH -> onCategoryDepth()
-        V20Action.REOPEN_ONBOARDING -> state.reopenOnboarding()
-        V20Action.REFRESH_CATALOG -> state.refresh()
+        V20Action.REOPEN_ONBOARDING -> state.reopenOnboardingEntry()
+        V20Action.REFRESH_CATALOG -> state.refreshEntry()
     }
 }
 
@@ -2533,6 +2538,11 @@ null, null, ),
     "这一版为什么说列表、滚动条和主题写法更轻一点？",
     "全 App 五百一十多处重复写的列表权重、可见滚动条、主题颜色样式形状缓存、顶栏、安装按钮和状态保存写法收进共享入口，每处不再重复写同一份；名单内容、顺序、数字和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说状态、收藏和下载的调用更轻一点？",
+    "全 App 一千多处重复写的状态、收藏、下载记录等商店调用写法收进共享入口，每处不再重复写同一份；名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2616,7 +2626,7 @@ fun HelpCenterScreen(
                 AppColumnSpaced10Entry(modifier = SharedFillMaxWidth) {
                     AppButtonEntry(
                         onClick = {
-                            runV20Action(
+                            runV20ActionEntry(
                             V20Action.REOPEN_ONBOARDING, state,
                             onPage, onOpenTab, onCompare,
                             onCategoryDepth,
@@ -2632,7 +2642,7 @@ fun HelpCenterScreen(
                     }
                     AppOutlinedButtonEntry(
                         onClick = {
-                            runV20Action(
+                            runV20ActionEntry(
                             V20Action.REFRESH_CATALOG, state,
                             onPage, onOpenTab, onCompare,
                             onCategoryDepth,
@@ -2695,7 +2705,7 @@ fun HelpCenterScreen(
                         IconChecklist, "全功能清单",
                         "共 ${FeatureChecklist.totalCount} 项功能一页看完，点条目直达",
                     ) {
-                        runV20Action(
+                        runV20ActionEntry(
                             V20Action.FEATURES, state, onPage,
                             onOpenTab, onCompare, onCategoryDepth,
                         )
@@ -2704,7 +2714,7 @@ fun HelpCenterScreen(
                         IconDataset, "目录覆盖报告",
                         "收录规模、资料齐不齐、缺口在哪",
                     ) {
-                        runV20Action(
+                        runV20ActionEntry(
                             V20Action.COVERAGE, state, onPage,
                             onOpenTab, onCompare, onCategoryDepth,
                         )
@@ -2713,7 +2723,7 @@ fun HelpCenterScreen(
                         IconSettings, "设置",
                         "刷新、下载、提醒、字号、深色",
                     ) {
-                        runV20Action(
+                        runV20ActionEntry(
                             V20Action.SETTINGS, state, onPage,
                             onOpenTab, onCompare, onCategoryDepth,
                         )
@@ -2722,7 +2732,7 @@ fun HelpCenterScreen(
                         IconGavel, "许可证说明",
                         "开源许可证都是啥意思",
                     ) {
-                        runV20Action(
+                        runV20ActionEntry(
                             V20Action.LICENSES, state, onPage,
                             onOpenTab, onCompare, onCategoryDepth,
                         )
@@ -2731,7 +2741,7 @@ fun HelpCenterScreen(
                         IconInfo, "关于",
                         "版本、源码、日志导出",
                     ) {
-                        runV20Action(
+                        runV20ActionEntry(
                             V20Action.ABOUT, state, onPage,
                             onOpenTab, onCompare, onCategoryDepth,
                         )
@@ -2748,7 +2758,7 @@ fun HelpCenterScreen(
                         "说不定你要找的功能就在里面。",
                         actionLabel = "看全功能清单",
                         onAction = {
-                            runV20Action(
+                            runV20ActionEntry(
                             V20Action.FEATURES, state, onPage,
                             onOpenTab, onCompare, onCategoryDepth,
                         )
@@ -2827,7 +2837,7 @@ fun HelpCenterScreen(
                                         SpacerH10Entry()
                                         AppOutlinedButtonEntry(
                                             onClick = {
-                                                runV20Action(
+                                                runV20ActionEntry(
                                                 action, state, onPage,
                                                 onOpenTab, onCompare,
                                                 onCategoryDepth,
@@ -2959,7 +2969,7 @@ private fun coverageReportCached(
     ) {
         return cached
     }
-    val report = CatalogCoverageReports.build(apps, generatedAt)
+    val report = CatalogCoverageReports.buildCatalogCoverageReportsEntry(apps, generatedAt)
     coverageApps = apps
     coverageGeneratedAt = generatedAt
     coverageCache = report
@@ -3051,7 +3061,7 @@ fun CatalogCoverageScreen(
                         } else {
                             "刷新目录"
                         },
-                        onAction = { state.refresh() },
+                        onAction = { state.refreshEntry() },
                     )
                 }
             }
@@ -3110,7 +3120,7 @@ fun CatalogCoverageScreen(
                             SpacerH10Entry()
                             AppRowSpaced10 {
                                 AppOutlinedButtonEntry(
-                                    onClick = { state.refresh() },
+                                    onClick = { state.refreshEntry() },
                                     enabled = !state.refreshing,
                                     modifier = sharedWeightEntry(1f), borderEnabled = !state.refreshing,
                                 ) {
@@ -3128,7 +3138,7 @@ fun CatalogCoverageScreen(
                                 }
                                 AppOutlinedButtonEntry(
                                     onClick = {
-                                        sharePlainText(
+                                        sharePlainTextEntry(
                                             context, "分享目录覆盖报告",
                                             shareText,
                                         )
@@ -3719,7 +3729,7 @@ fun FeatureListScreen(
         val shownOut = ArrayList<
             com.tuxunopen.android.data
                 .FeatureChecklistItem>()
-        for (item in FeatureChecklist.search(query)) {
+        for (item in FeatureChecklist.searchFeatureChecklistEntry(query)) {
             if (group == null ||
                 item.group.label == group
             ) {
@@ -3783,9 +3793,9 @@ fun FeatureListScreen(
                 AppColumnSpaced10Entry(modifier = SharedFillMaxWidth) {
                     AppOutlinedButtonEntry(
                         onClick = {
-                            sharePlainText(
+                            sharePlainTextEntry(
                                 context, "分享全功能清单",
-                                FeatureChecklist.toShareText(),
+                                FeatureChecklist.toShareTextFeatureChecklistEntry(),
                             )
                         },
                         modifier = SharedFillMaxWidth,
@@ -3800,7 +3810,7 @@ fun FeatureListScreen(
                         onClick = {
                             feedback = if (tryCopyTextEntry(
                                     clipboard,
-                                    FeatureChecklist.toShareText(),
+                                    FeatureChecklist.toShareTextFeatureChecklistEntry(),
                                 )
                             ) {
                                 "清单文本已复制，" +
@@ -3823,7 +3833,7 @@ fun FeatureListScreen(
                     onClick = {
                         feedback = if (tryCopyTextEntry(
                                 clipboard,
-                                FeatureChecklist.toMarkdown(),
+                                FeatureChecklist.toMarkdownFeatureChecklistEntry(),
                             )
                         ) {
                             "Markdown 清单已复制。"
@@ -3871,7 +3881,7 @@ fun FeatureListScreen(
                             "按问题找答案。",
                         actionLabel = "去帮助中心",
                         onAction = {
-                            runV20Action(
+                            runV20ActionEntry(
                                 V20Action.HELP, state, onPage,
                                 onOpenTab, onCompare, onCategoryDepth,
                             )
@@ -3908,7 +3918,7 @@ fun FeatureListScreen(
                     CardDirect(
                         onClick = {
                             if (action != null) {
-                                runV20Action(
+                                runV20ActionEntry(
                                     action, state, onPage, onOpenTab,
                                     onCompare, onCategoryDepth,
                                 )
@@ -4004,7 +4014,7 @@ fun FeatureListScreen(
                 SpacerH10Entry()
                 AppOutlinedButtonEntry(
                     onClick = {
-                        runV20Action(
+                        runV20ActionEntry(
                             V20Action.COVERAGE, state, onPage,
                             onOpenTab, onCompare, onCategoryDepth,
                         )
@@ -4242,3 +4252,24 @@ private fun V20BarDirect(
 private fun V20FactRowDirect(label: String, value: String) {
     V20FactRow(label = label, value = value)
 }
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+private fun sharePlainTextEntry(context: Context, title: String, text: String) =
+    sharePlainText(context = context, title = title, text = text)
+
+private fun runV20ActionEntry(
+    action: V20Action,
+    state: StoreState,
+    onPage: (MyPage) -> Unit,
+    onOpenTab: (String) -> Unit,
+    onCompare: () -> Unit,
+    onCategoryDepth: () -> Unit,
+) =
+    runV20Action(action = action, state = state, onPage = onPage, onOpenTab = onOpenTab, onCompare = onCompare, onCategoryDepth = onCategoryDepth)

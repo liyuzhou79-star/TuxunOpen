@@ -1,5 +1,9 @@
 package com.tuxunopen.android
 
+import com.tuxunopen.android.data.currentWidgetDataProviderEntry
+import com.tuxunopen.android.data.loadWidgetSnapshotStoreEntry
+import com.tuxunopen.android.data.refreshAndStoreWidgetDataProviderEntry
+
 
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.intentDirect
@@ -53,7 +57,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         // the stale stamp stays visible until
         // the fresh snapshot lands.
         val stored = try {
-            WidgetSnapshotStore.load(context)
+            WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context)
         } catch (e: Exception) {
             null
         }
@@ -226,7 +230,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
                     ComponentName(context, StoreWidgetProvider::class.java),
                 )
                 if (ids.isEmptyDirect()) return
-                val snapshot = WidgetDataProvider.current(context)
+                val snapshot = WidgetDataProvider.currentWidgetDataProviderEntry(context)
                 val provider = StoreWidgetProvider()
                 val views = provider.buildViews(context, snapshot)
                 ids.forEachDirect { id ->
@@ -245,7 +249,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         /** Rebuild the snapshot (local catalog only) + re-render. */
         fun rebuildAndRefresh(context: Context) {
             try {
-                WidgetDataProvider.refreshAndStore(context)
+                WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(context)
             } catch (e: Exception) {
                 // Old snapshot stays; timestamp shows its age.
             }

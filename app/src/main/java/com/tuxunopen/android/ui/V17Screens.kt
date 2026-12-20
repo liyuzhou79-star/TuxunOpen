@@ -5,6 +5,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.evaluateNowAutoUpdatePolicyEntry
+import com.tuxunopen.android.data.matchingPresetAutoUpdatePolicyEntry
+import com.tuxunopen.android.data.summaryAutoUpdatePolicyEntry
+
 import com.tuxunopen.android.data.distributionSliceDirect
 import com.tuxunopen.android.data.publishedAgeDaysDirect
 
@@ -272,7 +276,7 @@ fun FavoritesShareScreen(
     }
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
-    val appById = state.appsById()
+    val appById = state.appsByIdEntry()
     // Perf (v10.34.0): first-twenty cached by
     // the favorites list identity; it used to
     // re-copy on every recomposition. Same rows.
@@ -306,7 +310,7 @@ fun FavoritesShareScreen(
                 replace = replace,
                 selectedIds = if (replace) null else selectedIds,
             )
-            state.refreshFavorites()
+            state.refreshFavoritesEntry()
             note = result.summary
             preview = null
             importText = ""
@@ -371,7 +375,7 @@ fun FavoritesShareScreen(
                     AppRowSpaced10 {
                         AppButtonEntry(
                             onClick = {
-                                sharePlainText(
+                                sharePlainTextEntry(
                                     context,
                                     "分享我的收藏夹",
                                     FavoritesShare.shareTextForAll(
@@ -484,7 +488,7 @@ fun FavoritesShareScreen(
                                 AppTextButtonEntry(
                                     onClick = {
                                         try {
-                                            sharePlainText(
+                                            sharePlainTextEntry(
                                                 context,
                                                 "分享分组「${group.name}」",
                                                 FavoritesShare
@@ -929,10 +933,10 @@ fun UpdatePolicyScreen(
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     val decision = rememberDirect(settings, checkTick) {
-        AutoUpdatePolicy.evaluateNow(context, settings)
+        AutoUpdatePolicy.evaluateNowAutoUpdatePolicyEntry(context, settings)
     }
     val pending = rememberDirect(state.apps, state.installedTick, checkTick) {
-        state.pendingUpdateApps()
+        state.pendingUpdateAppsEntry()
     }
     // Perf (v6.51.0): re-summed on every recomposition;
     // pending is already remembered, cache on it.
@@ -977,7 +981,7 @@ fun UpdatePolicyScreen(
                     }
                     SpacerH8Entry()
                     AppBodyTextEntry(
-                        AutoUpdatePolicy.summary(settings),
+                        AutoUpdatePolicy.summaryAutoUpdatePolicyEntry(settings),
                         color = appOnSurfaceVariantColorEntry(),
                     )
                     SpacerH12Entry()
@@ -993,7 +997,7 @@ fun UpdatePolicyScreen(
                     AppRowSpaced10 {
                         AppButtonEntry(
                             onClick = {
-                                state.queuePendingUpdates()
+                                state.queuePendingUpdatesEntry()
                                 checkTick++
                             },
                             enabled = pending.isNotEmptyDirect(),
@@ -1097,18 +1101,18 @@ fun UpdatePolicyScreen(
                         "刷新目录发现新版、条件都满足时自己下载，" +
                             "安装仍由你点",
                         settings.autoUpdateEnabled,
-                    ) { state.setAutoUpdateEnabled(it) }
+                    ) { state.setAutoUpdateEnabledEntry(it) }
                     SwitchRowDirect(
                         IconWifi, "自动更新仅 Wi-Fi",
                         "没连 Wi-Fi 时不自动下，省流量；手动更新不受影响",
                         settings.autoUpdateWifiOnly,
-                    ) { state.setAutoUpdateWifiOnly(it) }
+                    ) { state.setAutoUpdateWifiOnlyEntry(it) }
                     SwitchRowDirect(
                         IconBatteryChargingFull,
                         "自动更新仅充电时",
                         "没插充电器时不自动下，省电；手动更新不受影响",
                         settings.autoUpdateChargingOnly,
-                    ) { state.setAutoUpdateChargingOnly(it) }
+                    ) { state.setAutoUpdateChargingOnlyEntry(it) }
                 }
             }
             itemDirect(key = "policy-window", contentType = "policy-window") {
@@ -1137,7 +1141,7 @@ fun UpdatePolicyScreen(
                             AppFilterChipEntry(
                                 selected = matchingPreset?.id == preset.id,
                                 onClick = {
-                                    state.setAutoUpdateWindow(
+                                    state.setAutoUpdateWindowEntry(
                                         preset.startHour, preset.endHour,
                                     )
                                 },
@@ -1161,7 +1165,7 @@ fun UpdatePolicyScreen(
                                 selected =
                                     settings.autoUpdateWindowStart == hour,
                                 onClick = {
-                                    state.setAutoUpdateWindow(
+                                    state.setAutoUpdateWindowEntry(
                                         hour,
                                         settings.autoUpdateWindowEnd,
                                     )
@@ -1179,7 +1183,7 @@ fun UpdatePolicyScreen(
                                 selected =
                                     settings.autoUpdateWindowEnd == hour,
                                 onClick = {
-                                    state.setAutoUpdateWindow(
+                                    state.setAutoUpdateWindowEntry(
                                         settings.autoUpdateWindowStart,
                                         hour,
                                     )
@@ -1212,15 +1216,15 @@ fun UpdatePolicyScreen(
                 itemsDirect(shownPending, key = { "pending-" + it.listKey }, contentType = { "app" }) { app ->
                     AppRowDirect(
                         app = app,
-                        installed = state.installed(app),
+                        installed = state.installedEntry(app),
                         download = state.downloads[app.id]
                             ?: SharedDownloadIdle,
                         favorite = app.id in state.favorites,
                         onClick = { onApp(app) },
-                        onDownload = { state.download(app) },
-                        onInstall = { state.install(app) },
-                        onOpen = { state.open(app) },
-                        onCancel = { state.cancelDownload(app) },
+                        onDownload = { state.downloadEntry(app) },
+                        onInstall = { state.installEntry(app) },
+                        onOpen = { state.openEntry(app) },
+                        onCancel = { state.cancelDownloadEntry(app) },
                     )
                 }
                 if (pending.sizeDirect() > 15) {
@@ -1304,9 +1308,9 @@ private fun appsForSlice(
                             app.apkSize <
                             bucket.maxBytesExclusive)
                 }
-            7 -> qualityBucketLabel(app.quality) ==
+            7 -> qualityBucketLabelEntry(app.quality) ==
                 slice.key
-            else -> ageBucketLabel(app) == slice.key
+            else -> ageBucketLabelEntry(app) == slice.key
         }
         if (ok) rows.addDirect(app.name.lowercaseDirect() to app)
     }
@@ -1599,16 +1603,16 @@ private fun vizStatsCached(
 private fun vizQualitySlicesCached(
     apps: List<CatalogApp>,
 ): List<DistributionSlice> {
-    vizStatsCached(apps)
+    vizStatsCachedEntry(apps)
     val cached = vizQualitySlices
     if (cached != null) return cached
-    val slices = localSlices(
+    val slices = localSlicesEntry(
         apps,
         listOfDirect(
             "90 分以上", "75–89 分", "60–74 分",
             "40–59 分", "40 分以下", "还没打分",
         ),
-    ) { qualityBucketLabel(it.quality) }
+    ) { qualityBucketLabelEntry(it.quality) }
     vizQualitySlices = slices
     return slices
 }
@@ -1616,17 +1620,17 @@ private fun vizQualitySlicesCached(
 private fun vizAgeSlicesCached(
     apps: List<CatalogApp>,
 ): List<DistributionSlice> {
-    vizStatsCached(apps)
+    vizStatsCachedEntry(apps)
     val day = todayEpochDayEntry()
     val cached = vizAgeSlices
     if (cached != null && vizAgeDay == day) return cached
-    val slices = localSlices(
+    val slices = localSlicesEntry(
         apps,
         listOfDirect(
             "近 30 天更新", "近半年更新", "近一年更新",
             "一到两年没更新", "两年以上没更新", "时间未知",
         ),
-    ) { ageBucketLabel(it) }
+    ) { ageBucketLabelEntry(it) }
     vizAgeSlices = slices
     vizAgeDay = day
     return slices
@@ -1649,7 +1653,7 @@ fun CatalogVizScreen(
             "下载方式", "分类", "体积", "质量分", "活跃度",
         )
     }
-    val stats = rememberDirect(apps) { vizStatsCached(apps) }
+    val stats = rememberDirect(apps) { vizStatsCachedEntry(apps) }
     // Perf (v10.34.0): slices + max are cached by
     // stats identity + dimension (+ day, so the
     // age dimension still rolls at midnight);
@@ -1741,7 +1745,7 @@ fun CatalogVizScreen(
                                         "全部直连作者官方渠道。",
                                 )
                             }
-                            sharePlainText(context, "分享目录分布", text)
+                            sharePlainTextEntry(context, "分享目录分布", text)
                             hapticsTickDirect()
                         },
                     ) {
@@ -1888,7 +1892,7 @@ private fun matchingPresetCached(
     ) {
         return presetCache
     }
-    val built = AutoUpdatePolicy.matchingPreset(settings)
+    val built = AutoUpdatePolicy.matchingPresetAutoUpdatePolicyEntry(settings)
     presetSettingsSource = settings
     presetCache = built
     presetCacheValid = true
@@ -1981,3 +1985,36 @@ private fun CompactAppRowDirect(
 ) {
     CompactAppRow(app = app, trailing = trailing, onApp = onApp)
 }
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+private fun sharePlainTextEntry(
+    context: android.content.Context,
+    title: String,
+    text: String,
+) =
+    sharePlainText(context = context, title = title, text = text)
+
+private fun qualityBucketLabelEntry(quality: Int): String =
+    qualityBucketLabel(quality = quality)
+
+private fun ageBucketLabelEntry(app: CatalogApp): String =
+    ageBucketLabel(app = app)
+
+private fun localSlicesEntry(
+    apps: List<CatalogApp>,
+    labelsInOrder: List<String>,
+    labelOf: (CatalogApp) -> String,
+): List<DistributionSlice> =
+    localSlices(apps = apps, labelsInOrder = labelsInOrder, labelOf = labelOf)
+
+private fun vizStatsCachedEntry(
+    apps: List<CatalogApp>,
+): CatalogDistributionStats =
+    vizStatsCached(apps = apps)

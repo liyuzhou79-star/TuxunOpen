@@ -353,7 +353,7 @@ object CatalogSubscriptionStore {
     private const val MAX_IMPORT = 400
 
     private fun prefs(context: Context) =
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
 
     private fun cleanValue(value: String): String =
         value.trimDirect().takeDirect(MAX_VALUE)
@@ -657,7 +657,7 @@ object CatalogSubscriptionStore {
             for (app in alert.newApps) ids.addDirect(app.id)
             for (app in alert.updatedApps) ids.addDirect(app.id)
             ids.sortDirect()
-            val entry = NotificationInboxStore.add(
+            val entry = NotificationInboxStore.addNotificationInboxStoreEntry(
                 context = context,
                 kind = SharedInboxKindCatalogChange,
                 title = alert.summary(),
@@ -995,7 +995,7 @@ private const val MAX_DETAIL = 60
 private const val MAX_DURATION_MILLIS = 3_600_000L
 
 private fun prefs(context: Context) =
-context.cachedPrefs(PREFS)
+context.cachedPrefsEntry(PREFS)
 
 private fun sampleToJson(sample: PerfSample): JSONObject =
 jsonObjectDirect()
@@ -1572,7 +1572,7 @@ private fun personalLine(
 context: Context,
 app: CatalogApp,
 ): String? {
-val note = PersonalNotesStore.get(context, app.id)
+val note = PersonalNotesStore.getPersonalNotesStoreEntry(context, app.id)
 ?: return null
 if (note.isEmpty) return null
 val parts = arrayListDirect<String>()
@@ -1658,3 +1658,74 @@ internal fun normalizeSubscriptionValueDirect(value: String): String =
 
 internal fun formatPerfMillisDirect(millis: Long): String =
     formatPerfMillis(millis = millis)
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
+        subscriptions: List<CatalogSubscription>,
+        apps: List<CatalogApp>,
+        diff: CatalogDiff,
+    ): List<CatalogSubscriptionAlert> =
+    detect(subscriptions = subscriptions, apps = apps, diff = diff)
+
+internal fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
+        subscriptions: List<CatalogSubscription>,
+        apps: List<CatalogApp>,
+        entry: CatalogChangeEntry,
+    ): List<CatalogSubscriptionAlert> =
+    detect(subscriptions = subscriptions, apps = apps, entry = entry)
+
+internal fun CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context: Context): List<CatalogSubscription> =
+    list(context = context)
+
+internal fun CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+    ): List<CatalogSubscription> =
+    list(context = context, kind = kind)
+
+internal fun CatalogSubscriptionStore.toggleCatalogSubscriptionStoreEntry(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+        value: String,
+        notifyUpdates: Boolean = false,
+    ): Boolean =
+    toggle(context = context, kind = kind, value = value, notifyUpdates = notifyUpdates)
+
+internal fun CatalogSubscriptionStore.setNotifyUpdatesCatalogSubscriptionStoreEntry(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+        value: String,
+        notifyUpdates: Boolean,
+    ): CatalogSubscription? =
+    setNotifyUpdates(context = context, kind = kind, value = value, notifyUpdates = notifyUpdates)
+
+internal fun CatalogSubscriptionStore.clearCatalogSubscriptionStoreEntry(context: Context) =
+    clear(context = context)
+
+internal fun CatalogSubscriptionStore.recordAlertsCatalogSubscriptionStoreEntry(
+        context: Context,
+        alerts: List<CatalogSubscriptionAlert>,
+        nowMillis: Long = nowMillisDirect(),
+    ): Int =
+    recordAlerts(context = context, alerts = alerts, nowMillis = nowMillis)
+
+internal fun CatalogSubscriptionStore.exportJsonArrayCatalogSubscriptionStoreEntry(context: Context): JSONArray =
+    exportJsonArray(context = context)
+
+internal fun CatalogSubscriptionStore.parseJsonArrayCatalogSubscriptionStoreEntry(
+        arr: JSONArray?,
+    ): List<CatalogSubscription> =
+    parseJsonArray(arr = arr)
+
+internal fun CatalogSubscriptionStore.mergeImportedCatalogSubscriptionStoreEntry(
+        context: Context,
+        imported: List<CatalogSubscription>,
+    ): Int =
+    mergeImported(context = context, imported = imported)

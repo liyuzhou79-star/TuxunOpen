@@ -5,6 +5,13 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.clearDownloadTrafficStoreEntry
+import com.tuxunopen.android.data.currentNetworkKindDownloadTrafficStoreEntry
+import com.tuxunopen.android.data.isOnlineNetworkCheckEntry
+import com.tuxunopen.android.data.listDownloadRecordsEntry
+import com.tuxunopen.android.data.recommendLocalRecommendationEngineEntry
+import com.tuxunopen.android.data.statsDownloadTrafficStoreEntry
+
 import com.tuxunopen.android.data.formatAgeDirect
 
 import com.tuxunopen.android.data.todayEpochDayEntry
@@ -195,7 +202,7 @@ fun AppHealthScreen(
         // order never showed. Same report.
         val installed = LinkedHashMap<String,
             com.tuxunopen.android.data.InstalledInfo>()
-        for ((app, info) in state.installedPairs()) {
+        for ((app, info) in state.installedPairsEntry()) {
             installed[app.id] = info
         }
         AppHealthCheck.check(state.apps, installed)
@@ -274,7 +281,7 @@ fun AppHealthScreen(
                         AppRowSpaced10 {
                             AppButtonEntry(
                                 onClick = {
-                                    state.refreshInstalled()
+                                    state.refreshInstalledEntry()
                                     recheckTick++
                                     hapticsTickDirect()
                                 },
@@ -481,10 +488,10 @@ private fun HealthEntryCard(
                     installed = entry.installed,
                     download = state.downloads[entry.app.id]
                         ?: SharedDownloadIdle,
-                    onDownload = { state.download(entry.app) },
-                    onInstall = { state.install(entry.app) },
-                    onOpen = { state.open(entry.app) },
-                    onCancel = { state.cancelDownload(entry.app) },
+                    onDownload = { state.downloadEntry(entry.app) },
+                    onInstall = { state.installEntry(entry.app) },
+                    onOpen = { state.openEntry(entry.app) },
+                    onCancel = { state.cancelDownloadEntry(entry.app) },
                 )
             }
         }
@@ -508,7 +515,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // the signals only count installed ids per
     // category/author, so set order never showed.
     // Same ids, same recommendations.
-    val installedPairs = state.installedPairs()
+    val installedPairs = state.installedPairsEntry()
     val installedIds =
         linkedHashSetDirect<String>(installedPairs.sizeDirect() * 2)
     for ((app, _) in installedPairs) {
@@ -562,7 +569,7 @@ private fun recommendCached(
     ) {
         return cached.result
     }
-    val built = LocalRecommendationEngine.recommend(
+    val built = LocalRecommendationEngine.recommendLocalRecommendationEngineEntry(
         state.apps, recommendationSignals(state),
         limit = limit,
     )
@@ -647,13 +654,13 @@ private fun RecommendCard(
             SpacerH8Entry()
             InstallButtonEntry(
                 app = rec.app,
-                installed = state.installed(rec.app),
+                installed = state.installedEntry(rec.app),
                 download = state.downloads[rec.app.id]
                     ?: SharedDownloadIdle,
-                onDownload = { state.download(rec.app) },
-                onInstall = { state.install(rec.app) },
-                onOpen = { state.open(rec.app) },
-                onCancel = { state.cancelDownload(rec.app) },
+                onDownload = { state.downloadEntry(rec.app) },
+                onInstall = { state.installEntry(rec.app) },
+                onOpen = { state.openEntry(rec.app) },
+                onCancel = { state.cancelDownloadEntry(rec.app) },
             )
         }
     }
@@ -675,7 +682,7 @@ fun SmartRecommendSection(
         // Perf (v10.17.0): shared re-entry cache;
         // returning home re-ran the whole
         // recommendation. Same items, same order.
-        recommendCached(state, limit = 8)
+        recommendCachedEntry(state, limit = 8)
     }
     if (result.items.isEmptyDirect()) return
     Column {
@@ -726,7 +733,7 @@ fun SmartRecommendScreen(
     ) {
         // Perf (v10.17.0): shared re-entry cache,
         // same as the home strip. Same items.
-        recommendCached(state, limit = 30)
+        recommendCachedEntry(state, limit = 30)
     }
     val shown = result.items
     AppColumnFillMaxSize {
@@ -738,7 +745,7 @@ fun SmartRecommendScreen(
                 subtitle = "目录里没装、没收藏的 App 都推完了，" +
                     "或者目录还没加载出来。刷新目录后再来看看。",
                 actionLabel = "刷新目录",
-                onAction = { state.refresh() },
+                onAction = { state.refreshEntry() },
             )
             return@AppColumnFillMaxSize
         }
@@ -800,24 +807,24 @@ fun TrafficStatsScreen(
     var showAllTraffic by rememberFalseStateEntry(tick)
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val stats = rememberDirect(tick) { DownloadTrafficStore.stats(context) }
-    val records = rememberDirect(tick) { DownloadRecords.list(context) }
+    val stats = rememberDirect(tick) { DownloadTrafficStore.statsDownloadTrafficStoreEntry(context) }
+    val records = rememberDirect(tick) { DownloadRecords.listDownloadRecordsEntry(context) }
     // Perf (v10.12.0): central name index; the
     // traffic page rebuilt it on every entry.
     // Same lookups.
-    val byName = state.appsByName()
+    val byName = state.appsByNameEntry()
     val shownByApp = if (showAllTraffic) {
         stats.byApp
     } else {
         stats.byApp.takeCachedDirect(15)
     }
     val currentKind = rememberDirect(tick) {
-        DownloadTrafficStore.currentNetworkKind(context)
+        DownloadTrafficStore.currentNetworkKindDownloadTrafficStoreEntry(context)
     }
     // Perf (v10.10.0): remembered until the page
     // refreshes (tick), not re-asked per recomposition.
     val online = rememberDirect(tick) {
-        NetworkCheck.isOnline(context)
+        NetworkCheck.isOnlineNetworkCheckEntry(context)
     }
 
     if (confirmClear) {
@@ -834,7 +841,7 @@ fun TrafficStatsScreen(
             confirmButton = {
                 AppButtonEntry(
                     onClick = {
-                        DownloadTrafficStore.clear(context)
+                        DownloadTrafficStore.clearDownloadTrafficStoreEntry(context)
                         confirmClear = false
                         tick++
                         note = "流量记录已清掉，之后的新下载会重新开始记。"
@@ -1180,15 +1187,15 @@ private fun RankingRows(
                     pinned = row.app.origin == "curated",
                     favorite = row.app.id in state.favorites,
                     compareSelected = row.app.id in state.compareIds,
-                    onToggleCompare = { state.toggleCompare(row.app) },
-                    installed = state.installed(row.app),
+                    onToggleCompare = { state.toggleCompareEntry(row.app) },
+                    installed = state.installedEntry(row.app),
                     download = state.downloads[row.app.id]
                         ?: SharedDownloadIdle,
                     onClick = { onApp(row.app) },
-                    onDownload = { state.download(row.app) },
-                    onInstall = { state.install(row.app) },
-                    onOpen = { state.open(row.app) },
-                    onCancel = { state.cancelDownload(row.app) },
+                    onDownload = { state.downloadEntry(row.app) },
+                    onInstall = { state.installEntry(row.app) },
+                    onOpen = { state.openEntry(row.app) },
+                    onCancel = { state.cancelDownloadEntry(row.app) },
                 )
                 AppTextDirect(
                     "第 ${row.rank} 名 · " + row.metricLabel,
@@ -1251,7 +1258,7 @@ fun CategoryDepthScreen(
     val categoryCounts = rememberDirect(state.apps) {
         // Perf (v10.11.0): central cache shared
         // with the category + search pages.
-        state.categoryCounts()
+        state.categoryCountsEntry()
     }
     // Slim (v6.11.0): remembered on the count table.
     val present = rememberDirect(categoryCounts) {
@@ -1273,7 +1280,7 @@ fun CategoryDepthScreen(
                 title = "目录还没加载出来",
                 subtitle = "分类深度要读目录数据，刷新目录后再来。",
                 actionLabel = "刷新目录",
-                onAction = { state.refresh() },
+                onAction = { state.refreshEntry() },
             )
             return@AppColumnFillMaxSize
         }
@@ -1304,7 +1311,7 @@ fun CategoryDepthScreen(
                     title = "这个分类暂时是空的",
                     subtitle = "目录刷新后如果有新 App，会出现在这里。",
                     actionLabel = "刷新目录",
-                    onAction = { state.refresh() },
+                    onAction = { state.refreshEntry() },
                 )
                 return@AnimatedContentDirect
             }
@@ -1327,8 +1334,8 @@ fun CategoryDepthScreen(
                 // Same two numbers.
                 var installed = 0
                 var favourites = 0
-                for (app in state.categoryGroup(cat)) {
-                    if (state.installed(app) != null) {
+                for (app in state.categoryGroupEntry(cat)) {
+                    if (state.installedEntry(app) != null) {
                         installed++
                     }
                     if (app.id in state.favorites) {
@@ -1352,7 +1359,7 @@ fun CategoryDepthScreen(
                         AppColumnPadding18 {
                             AppCenterRowEntry() {
                                 AppIconEntry(
-                                    categoryIcon(cat),
+                                    categoryIconEntry(cat),
                                     tint = appOnPrimaryContainerColorEntry(),
                                     modifier = SharedSize28,
                                 )
@@ -1611,3 +1618,17 @@ private fun RankingRowsDirect(
 ) {
     RankingRows(state = state, title = title, rows = rows, onApp = onApp)
 }
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+private fun recommendCachedEntry(
+    state: StoreState,
+    limit: Int,
+): com.tuxunopen.android.data.RecommendationResult =
+    recommendCached(state = state, limit = limit)

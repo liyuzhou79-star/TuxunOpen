@@ -5,6 +5,17 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.applyAuthHeaderGitHubAuthEntry
+import com.tuxunopen.android.data.cachedUserGitHubAuthEntry
+import com.tuxunopen.android.data.clearAppLogEntry
+import com.tuxunopen.android.data.clearDownloadRecordsEntry
+import com.tuxunopen.android.data.clearLastCrashAppLogEntry
+import com.tuxunopen.android.data.countDownloadRecordsEntry
+import com.tuxunopen.android.data.deleteDownloadRecordsEntry
+import com.tuxunopen.android.data.lastCrashAppLogEntry
+import com.tuxunopen.android.data.listDownloadRecordsEntry
+import com.tuxunopen.android.data.tokenGitHubAuthEntry
+
 import com.tuxunopen.android.data.hasUpdateDirect
 import com.tuxunopen.android.data.compareVersionsDirect
 
@@ -183,6 +194,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.107.0 · 3356" to "超大打包精简性能：一千多处状态、对象商店与屏幕辅助写法收进共享入口；目录与样子不变。",
     "v10.106.0 · 3356" to "超大打包精简性能：五百一十多处列表权重、滚动条、主题缓存、顶栏与状态写法收进共享入口；目录与样子不变。",
     "v10.105.0 · 3356" to "精简性能：四百八十多处建数据、页面小组件与数据处理写法收进共享入口；目录与样子不变。",
     "v10.104.0 · 3356" to "超大打包精简性能：一千一百多处颜色、形状、配色、样式、状态与格式写法收进共享入口；目录与样子不变。",
@@ -1248,7 +1260,7 @@ private fun MyRoot(
                 // count on the row, cheap count() scan.
                 val recordsContext = appContextEntry()
                 val recordsCount = rememberDirect {
-                    DownloadRecords.count(recordsContext)
+                    DownloadRecords.countDownloadRecordsEntry(recordsContext)
                 }
                 MenuRowDirect(
                     IconHistory,
@@ -1300,10 +1312,10 @@ private fun MyRoot(
                 }
                 val ghContext = appContextEntry()
                 val ghUser = rememberDirect {
-                    GitHubAuth.cachedUser(ghContext)
+                    GitHubAuth.cachedUserGitHubAuthEntry(ghContext)
                 }
                 val ghSignedIn = rememberDirect {
-                    GitHubAuth.token(ghContext) != null
+                    GitHubAuth.tokenGitHubAuthEntry(ghContext) != null
                 }
                 MenuRowDirect(
                     IconStar,
@@ -1510,8 +1522,8 @@ private fun MyRoot(
                     // central pairs, both sorted back
                     // into catalog order; the shared
                     // text is byte-for-byte the same.
-                    val shareById = state.appsById()
-                    val shareIndex = state.appsIndex()
+                    val shareById = state.appsByIdEntry()
+                    val shareIndex = state.appsIndexEntry()
                     val favs = mutableListOfDirect<CatalogApp>()
                     for (id in state.favorites) {
                         val app = shareById[id]
@@ -1521,7 +1533,7 @@ private fun MyRoot(
                         catalogIndexComparator(shareIndex),
                     )
                     val installed = mutableListOfDirect<CatalogApp>()
-                    for (pair in state.installedPairs()) {
+                    for (pair in state.installedPairsEntry()) {
                         installed += pair.firstDirect()
                     }
                     installed.sortWithDirect(
@@ -2063,7 +2075,7 @@ private fun NewlyScreen(
     var newlyExpanded by rememberSaveableFalseStateEntry()
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
-    val appById = state.appsById()
+    val appById = state.appsByIdEntry()
     val shownNewly = if (newlyExpanded) {
         state.newlyAddedLog
     } else {
@@ -2098,16 +2110,16 @@ private fun NewlyScreen(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                                installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                                installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
-                                onDownload = { state.download(app) },
-                                onInstall = { state.install(app) },
-                                onOpen = { state.open(app) },
+                                onDownload = { state.downloadEntry(app) },
+                                onInstall = { state.installEntry(app) },
+                                onOpen = { state.openEntry(app) },
                                 onCancel = {
-                                    state.cancelDownload(app)
+                                    state.cancelDownloadEntry(app)
                                 },
                             )
                             AppSmallTextEntry(
@@ -2242,8 +2254,8 @@ private fun DownloadQueueScreen(
         // queue rank then catalog position -- exactly
         // the old catalog-order-then-stable-rank
         // result. Catalog ids are deduped at parse.
-        val byId = state.appsById()
-        val index = state.appsIndex()
+        val byId = state.appsByIdEntry()
+        val index = state.appsIndexEntry()
         val rows = ArrayList<
             Pair<CatalogApp, DownloadState>,
         >()
@@ -2346,7 +2358,7 @@ private fun DownloadQueueScreen(
                                     if (pausable > 0 && !pausedAll) {
                                         AppButtonFullEntry(
                                             onClick = {
-                                                state.pauseAllDownloads()
+                                                state.pauseAllDownloadsEntry()
                                             },
                                         ) {
                                             AppIconEntry(
@@ -2378,7 +2390,7 @@ private fun DownloadQueueScreen(
                                         AppOutlinedButtonFullEntry(
                                             onClick = {
                                                 active.forEachDirect {
-                                                    state.cancelDownload(
+                                                    state.cancelDownloadEntry(
                                                         it.firstDirect(),
                                                     )
                                                 }
@@ -2395,7 +2407,7 @@ private fun DownloadQueueScreen(
                                         AppOutlinedButtonFullEntry(
                                             onClick = {
                                                 finished.forEachDirect {
-                                                    state.dismissDownload(
+                                                    state.dismissDownloadEntry(
                                                         it.firstDirect(),
                                                     )
                                                 }
@@ -2461,9 +2473,9 @@ private fun DownloadQueueScreen(
                                         SharedDownloadQueued)
                                 ) {
                                     "已暂停 · " +
-                                        queueStatusText(download)
+                                        queueStatusTextEntry(download)
                                 } else {
-                                    queueStatusText(download)
+                                    queueStatusTextEntry(download)
                                 },
                                 color = if (download is
                                     DownloadState.Failed
@@ -2503,7 +2515,7 @@ private fun DownloadQueueScreen(
                                     DownloadState.Queued -> {
                                         AppOutlinedButtonFullEntry(
                                             onClick = {
-                                                state.cancelDownload(app)
+                                                state.cancelDownloadEntry(app)
                                             },
                                         ) {
                                             AppPlainTextEntry("取消下载")
@@ -2524,14 +2536,14 @@ private fun DownloadQueueScreen(
                                     is DownloadState.ReadyToInstall -> {
                                         AppButtonFullEntry(
                                             onClick = {
-                                                state.install(app)
+                                                state.installEntry(app)
                                             },
                                         ) {
                                             AppPlainTextEntry("安装")
                                         }
                                         AppOutlinedButtonFullEntry(
                                             onClick = {
-                                                state.dismissDownload(app)
+                                                state.dismissDownloadEntry(app)
                                             },
                                         ) {
                                             AppPlainTextEntry("先放着")
@@ -2540,7 +2552,7 @@ private fun DownloadQueueScreen(
                                     is DownloadState.Failed -> {
                                         AppButtonFullEntry(
                                             onClick = {
-                                                state.download(app)
+                                                state.downloadEntry(app)
                                             },
                                         ) {
                                             AppIconEntry(
@@ -2551,7 +2563,7 @@ private fun DownloadQueueScreen(
                                         }
                                         AppOutlinedButtonFullEntry(
                                             onClick = {
-                                                state.dismissDownload(app)
+                                                state.dismissDownloadEntry(app)
                                             },
                                         ) {
                                             AppPlainTextEntry("清除")
@@ -2591,7 +2603,7 @@ private fun DownloadQueueScreen(
 private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack: () -> Unit) {
     val context = appContextEntry()
     var recordsTick by rememberZeroIntStateEntry()
-    val records = rememberDirect(recordsTick) { DownloadRecords.list(context) }
+    val records = rememberDirect(recordsTick) { DownloadRecords.listDownloadRecordsEntry(context) }
     // Slim (v4.7.0): up to 50 record cards fully expanded made
     // recent downloads hard to reach; show the newest 15 first.
     var recordsExpanded by rememberSaveableFalseStateEntry()
@@ -2613,7 +2625,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // used to scan the whole catalog to find its app.
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
-    val appById = state.appsById()
+    val appById = state.appsByIdEntry()
     AppColumnFillMaxSize {
         SubTopBarDirect("下载记录", onBack)
         val recordsContext = appContextEntry()
@@ -2665,7 +2677,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                     modifier = sharedWeightEntry(1f),
                                 )
                                 AppIconButtonEntry( onClick = {
-                                    if (DownloadRecords.delete(context, record)) {
+                                    if (DownloadRecords.deleteDownloadRecordsEntry(context, record)) {
                                         recordsTick++
                                         hapticsTickDirect()
                                     }
@@ -2761,7 +2773,7 @@ private fun InstalledScreen(
     ) {
         val rest = uninstallQueue.dropDirect(1)
         uninstallQueue = rest
-        state.refreshInstalled()
+        state.refreshInstalledEntry()
         val next = rest.firstDirectOrNull()
         if (next != null) {
             val intent = uninstallIntentOrNullEntry(next.packageName)
@@ -2801,8 +2813,8 @@ private fun InstalledScreen(
         // entry. Size descending with catalog position
         // breaking ties reproduces the old stable sort
         // over catalog order exactly.
-        val rows = arrayListDirect(state.installedPairs())
-        val catalogIndex = state.appsIndex()
+        val rows = arrayListDirect(state.installedPairsEntry())
+        val catalogIndex = state.appsIndexEntry()
         rows.sortWithDirect(
             installedSizeComparator(catalogIndex),
         )
@@ -2951,7 +2963,7 @@ private fun InstalledScreen(
                     key = { _, app -> app.listKey },
                     contentType = { _, _ -> "installed" },
                 ) { index, app ->
-                    val info = state.installed(app)
+                    val info = state.installedEntry(app)
                     val bytes = info?.apkBytes ?: 0L
                     val share = if (total > 0) {
                         bytes.toFloatDirect() / total
@@ -3044,11 +3056,11 @@ private fun InstalledScreen(
                                     installed = info,
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
                                     onCancel = {
-                                        state.cancelDownload(app)
+                                        state.cancelDownloadEntry(app)
                                     },
                                     modifier = SharedFillMaxWidth,
                                 )
@@ -3283,13 +3295,13 @@ private fun SettingsScreen(
                     IconRefresh, "目录自动刷新",
                     "打开商店时自动拉最新目录",
                     s.autoRefresh,
-                ) { state.updateSettings(s.copy(autoRefresh = it)) }
+                ) { state.updateSettingsEntry(s.copy(autoRefresh = it)) }
                 CatalogSourceCard(state)
                 SwitchRowDirect(
                     IconWifi, "仅 Wi-Fi 下载",
                     "没连 Wi-Fi 时不下载，省流量",
                     s.wifiOnly,
-                ) { state.updateSettings(s.copy(wifiOnly = it)) }
+                ) { state.updateSettingsEntry(s.copy(wifiOnly = it)) }
                 DownloadPlanCard(state)
                 MenuRowDirect(
                     IconSystemUpdate,
@@ -3304,7 +3316,7 @@ private fun SettingsScreen(
                     IconSystemUpdate, "下载完成自动安装",
                     "下完校验通过就直接打开系统安装界面，不用再点待安装",
                     state.autoInstall,
-                ) { state.updateAutoInstall(it) }
+                ) { state.updateAutoInstallEntry(it) }
                 AppColumnPaddingH18V10 {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -3329,7 +3341,7 @@ private fun SettingsScreen(
                             AppFilterChipEntry(
                                 selected = s.downloadConcurrency == n,
                                 onClick = {
-                                    state.updateSettings(
+                                    state.updateSettingsEntry(
                                         s.copy(downloadConcurrency = n),
                                     )
                                 },
@@ -3344,7 +3356,7 @@ private fun SettingsScreen(
                         "没缓存的图标不拉；正在下的不会被掐断，" +
                         "已下载的安装包照样能装",
                     state.offlineMode,
-                ) { state.updateOfflineMode(it) }
+                ) { state.updateOfflineModeEntry(it) }
                 AppColumnPaddingH18V10 {
                     AppCenterRowEntry() {
                         AppIconEntry(
@@ -3377,7 +3389,7 @@ private fun SettingsScreen(
                                 selected =
                                     state.speedLimitKbps == kbps,
                                 onClick = {
-                                    state.updateSpeedLimitKbps(kbps)
+                                    state.updateSpeedLimitKbpsEntry(kbps)
                                 },
                                 label = {
                                     AppPlainTextEntry(
@@ -3396,18 +3408,18 @@ private fun SettingsScreen(
                     IconNotifications, "下载完成提醒",
                     "下完发一条通知，点它安装",
                     s.notifyDone,
-                ) { state.updateSettings(s.copy(notifyDone = it)) }
+                ) { state.updateSettingsEntry(s.copy(notifyDone = it)) }
                 SwitchRowDirect(
                     IconSystemUpdate, "更新提醒",
                     "目录刷新发现已装 App 有新版时发一条通知",
                     state.updateNotify,
-                ) { state.updateUpdateNotify(it) }
+                ) { state.updateUpdateNotifyEntry(it) }
                 SwitchRowDirect(
                     IconNewReleases, "目录变更提醒",
                     "目录新增、更新、下架 App 时记进通知中心",
                     s.notifyCatalogChanges,
                 ) {
-                    state.updateSettings(
+                    state.updateSettingsEntry(
                         s.copy(notifyCatalogChanges = it),
                     )
                 }
@@ -3449,8 +3461,8 @@ private fun SettingsScreen(
                             // index, sorted back into
                             // catalog order; same
                             // count and first five.
-                            val byId = state.appsById()
-                            val index = state.appsIndex()
+                            val byId = state.appsByIdEntry()
+                            val index = state.appsIndexEntry()
                             val hits =
                                 arrayListDirect<CatalogApp>(state.subscriptions.sizeDirect())
                             for (id in state.subscriptions) {
@@ -3568,17 +3580,17 @@ private fun SettingsScreen(
                     IconPalette, "动态颜色",
                     "跟着壁纸变色（Android 12 以上）",
                     s.dynamicColor,
-                ) { state.updateSettings(s.copy(dynamicColor = it)) }
+                ) { state.updateSettingsEntry(s.copy(dynamicColor = it)) }
                 SwitchRowDirect(
                     IconDarkMode, "AMOLED 纯黑深色",
                     "深色模式下背景变纯黑，OLED 屏更省电；浅色时不生效",
                     state.amoledDark,
-                ) { state.updateAmoledDark(it) }
+                ) { state.updateAmoledDarkEntry(it) }
                 SwitchRowDirect(
                     IconVibration, "震动反馈",
                     "点按和切换时轻轻震一下",
                     s.haptics,
-                ) { state.updateSettings(s.copy(haptics = it)) }
+                ) { state.updateSettingsEntry(s.copy(haptics = it)) }
                 AccessibilityFontCard(state)
                 AppColumnPaddingH18V10 {
                     AppCenterRowEntry() {
@@ -3598,7 +3610,7 @@ private fun SettingsScreen(
                             AppFilterChipEntry(
                                 selected = state.settings.themeMode == mode,
                                 onClick = {
-                                    state.updateSettings(
+                                    state.updateSettingsEntry(
                                         state.settings.copy(themeMode = mode),
                                     )
                                 },
@@ -3661,7 +3673,7 @@ private fun DataManagementCard(state: StoreState) {
     val recordCount = rememberDirect(tick) {
         // Perf (v10.10.0): count() answers without
         // building every record; same number.
-        DownloadRecords.count(context)
+        DownloadRecords.countDownloadRecordsEntry(context)
     }
     val searchCount = rememberDirect(tick) {
         com.tuxunopen.android.data.SearchHistoryStore.load(context).sizeDirect()
@@ -3726,7 +3738,7 @@ private fun DataManagementCard(state: StoreState) {
             },
         ) {
             if (state.ignoredUpdates.isNotEmptyDirect()) {
-                state.setIgnored(emptySetDirect())
+                state.setIgnoredEntry(emptySetDirect())
                 feedback = "被忽略的更新已恢复，去更新页看看。"
                 tick++
                 hapticsTickDirect()
@@ -3750,7 +3762,7 @@ private fun DataManagementCard(state: StoreState) {
                 com.tuxunopen.android.data.formatDate(
                     state.catalogState?.catalog?.generatedAt,
                 ) + "，点一下刷新",
-        ) { state.refresh() }
+        ) { state.refreshEntry() }
         MenuRowDirect(
             IconRefresh,
             "恢复默认设置",
@@ -3799,28 +3811,28 @@ private fun DataManagementCard(state: StoreState) {
                     onClick = {
                         when (confirmKind) {
                             "records" -> {
-                                DownloadRecords.clear(context)
+                                DownloadRecords.clearDownloadRecordsEntry(context)
                                 feedback = "下载记录已清空。"
                             }
                             "history" -> {
                                 com.tuxunopen.android.data
                                     .SearchHistoryStore.clear(context)
-                                state.clearRecentlyViewed()
+                                state.clearRecentlyViewedEntry()
                                 feedback = "搜索与浏览记录已清空。"
                             }
                             "favorites" -> {
-                                state.clearFavorites()
+                                state.clearFavoritesEntry()
                                 feedback = "收藏、标签与分组已清空。"
                             }
                             else -> {
-                                state.updateSettings(
+                                state.updateSettingsEntry(
                                     com.tuxunopen.android.data
                                         .StoreSettings(),
                                 )
-                                state.updateFontScaleLevel(0)
-                                state.updateAutoInstall(false)
-                                state.updateAmoledDark(false)
-                                state.updateUpdateNotify(true)
+                                state.updateFontScaleLevelEntry(0)
+                                state.updateAutoInstallEntry(false)
+                                state.updateAmoledDarkEntry(false)
+                                state.updateUpdateNotifyEntry(true)
                                 feedback = "设置已恢复默认。"
                             }
                         }
@@ -3894,10 +3906,10 @@ private fun AboutScreen(
             )
             GroupCard {
                 MenuRowDirect(IconCode, "查看原始码", "商店和爬虫的全部源码") {
-                    openUrl(context, "https://github.com/liyuzhou79-star/TuxunOpen")
+                    openUrlEntry(context, "https://github.com/liyuzhou79-star/TuxunOpen")
                 }
                 MenuRowDirect(IconDescription, "开源许可证", "GPL-3.0") {
-                    openUrl(
+                    openUrlEntry(
                         context,
                         "https://github.com/liyuzhou79-star/TuxunOpen/blob/main/LICENSE",
                     )
@@ -3930,7 +3942,7 @@ private fun AboutScreen(
                                 // v6.85.0: signed-in requests
                                 // carry the token (api.github.com
                                 // only) for a higher rate limit.
-                                GitHubAuth.applyAuthHeader(
+                                GitHubAuth.applyAuthHeaderGitHubAuthEntry(
                                     context, this,
                                 )
                             }
@@ -4012,7 +4024,7 @@ private fun AboutScreen(
                         }
                         withMainDirect { updateText = result }
                     }
-                    openUrl(
+                    openUrlEntry(
                         context,
                         "https://github.com/liyuzhou79-star/TuxunOpen/releases",
                     )
@@ -4083,7 +4095,7 @@ private fun AboutScreen(
                 MenuRowDirect(
                     IconRefresh, "再看一次新手引导",
                     "四页介绍，随时可跳过",
-                ) { state.reopenOnboarding() }
+                ) { state.reopenOnboardingEntry() }
                 MenuRowDirect(
                     IconInfo, "帮助中心",
                     "常见问题分组搜索，答案下直达对应页面",
@@ -4106,12 +4118,12 @@ private fun AboutScreen(
                     IconBugReport, "保存日志",
                     "记下刷新和下载的情况，出问题时能查",
                     s.saveLog,
-                ) { state.updateSettings(s.copy(saveLog = it)) }
+                ) { state.updateSettingsEntry(s.copy(saveLog = it)) }
                 MenuRowDirect(IconDescription, "导出日志", "把日志文件发出去") {
                     // FileProvider can throw on odd paths
                     // (v2.8.0 audit): never exit the store.
                     try {
-                        val file = state.exportLogFile()
+                        val file = state.exportLogFileEntry()
                         val uri = FileProvider.getUriForFile(
                             context,
                             "${context.packageName}.fileprovider",
@@ -4139,7 +4151,7 @@ private fun AboutScreen(
                     }
                 }
                 MenuRowDirect(IconRefresh, "清空日志", "删掉已保存的日志") {
-                    AppLog.clear(context)
+                    AppLog.clearAppLogEntry(context)
                     hapticsTickDirect()
                 }
                 // Crash record viewer (v2.8.1): the uncaught-
@@ -4148,7 +4160,7 @@ private fun AboutScreen(
                 @Suppress("UNUSED_EXPRESSION")
                 crashTick
                 val crashText = rememberDirect(crashTick) {
-                    AppLog.lastCrash(context)
+                    AppLog.lastCrashAppLogEntry(context)
                 }
                 MenuRowDirect(
                     IconBugReport, "上次崩溃记录",
@@ -4233,7 +4245,7 @@ private fun AboutScreen(
                         dismissButton = {
                             androidx.compose.material3.TextButton(
                                 onClick = {
-                                    AppLog.clearLastCrash(context)
+                                    AppLog.clearLastCrashAppLogEntry(context)
                                     crashTick += 1
                                     showCrash = false
                                 },
@@ -4339,7 +4351,7 @@ private fun FavoritesScreen(
         val counts = hashMapDirect<String, Int>(favoritesRaw.sizeDirect() * 2)
         var untagged = 0
         for (app in favoritesRaw) {
-            val tags = state.tagsOf(app)
+            val tags = state.tagsOfEntry(app)
             if (tags.isEmptyDirect()) untagged++
             for (tag in tags) {
                 counts[tag] = (counts[tag] ?: 0) + 1
@@ -4427,14 +4439,14 @@ private fun FavoritesScreen(
             for (app in favoritesSorted) {
                 val tagOk = when (val filter = tagFilter) {
                     null -> true
-                    "" -> state.tagsOf(app).isEmptyDirect()
-                    else -> filter in state.tagsOf(app)
+                    "" -> state.tagsOfEntry(app).isEmptyDirect()
+                    else -> filter in state.tagsOfEntry(app)
                 }
                 if (!tagOk) continue
                 val groupOk = when (val filter = groupFilter) {
                     null -> true
-                    "" -> state.groupOf(app) == null
-                    else -> state.groupOf(app)?.id == filter
+                    "" -> state.groupOfEntry(app) == null
+                    else -> state.groupOfEntry(app)?.id == filter
                 }
                 if (groupOk) out.addDirect(app)
             }
@@ -4459,7 +4471,7 @@ private fun FavoritesScreen(
                 onClick = {
                     val text = "我的 TuxunOpen 收藏（${state.favorites.sizeDirect()} 个）。" +
                         "在 TuxunOpen「我的收藏」里点「导入收藏」，粘贴下面这段就能恢复：\n" +
-                        favoritesExportText(state, favContext)
+                        favoritesExportTextEntry(state, favContext)
                     favContext.safeStartActivityEntry(
                         createChooserDirect(
                             sendIntentDirect().applyDirect {
@@ -4480,7 +4492,7 @@ private fun FavoritesScreen(
                 onClick = {
                     favFeedback = if (tryCopyTextEntry(
                             favClipboard,
-                            favoritesExportText(state, favContext),
+                            favoritesExportTextEntry(state, favContext),
                         )
                     ) {
                         "导出文本已复制，粘贴到别处保存或发给自己。"
@@ -4564,8 +4576,8 @@ private fun FavoritesScreen(
                         onClick = {
                             val result = parseFavoritesImport(
                                 importText,
-                                state.appsById(),
-                                state.appsByPackage(),
+                                state.appsByIdEntry(),
+                                state.appsByPackageEntry(),
                             )
                             if (result.entries == 0) {
                                 importError =
@@ -4602,12 +4614,12 @@ private fun FavoritesScreen(
                                                 // import only
                                                 // membership-
                                                 // tests them.
-                                                state.appsById().keysDirect(),
+                                                state.appsByIdEntry().keysDirect(),
                                             )
-                                        state.refreshFavoriteGroups()
+                                        state.refreshFavoriteGroupsEntry()
                                         n
                                     } else {
-                                        state.importFavorites(result.ids)
+                                        state.importFavoritesEntry(result.ids)
                                     }
                                     val already =
                                         (result.ids.sizeDirect() - added)
@@ -4657,7 +4669,7 @@ private fun FavoritesScreen(
             // collect directly. Same list.
             val out = arrayListDirect<CatalogApp>(favorites.sizeDirect())
             for (app in favorites) {
-                if (state.installed(app) == null &&
+                if (state.installedEntry(app) == null &&
                     !app.isExternal
                 ) {
                     out.addDirect(app)
@@ -4681,7 +4693,7 @@ private fun FavoritesScreen(
                     modifier = sharedWeightEntry(1f),
                 )
                 AppButtonEntry(
-                    onClick = { notInstalled.forEachDirect { state.download(it) } },
+                    onClick = { notInstalled.forEachDirect { state.downloadEntry(it) } },
                 ) {
                     AppPlainTextEntry(
                         if (selectedGroup != null) {
@@ -4826,14 +4838,14 @@ private fun FavoritesScreen(
                         onClick = {
                             try {
                                 if (renaming != null) {
-                                    state.renameFavoriteGroup(
+                                    state.renameFavoriteGroupEntry(
                                         renaming.id, groupNameText,
                                     )
                                     favFeedback =
                                         "分组已改名为「${groupNameText.trimDirect()}」。"
                                 } else {
                                     val created =
-                                        state.createFavoriteGroup(
+                                        state.createFavoriteGroupEntry(
                                             groupNameText,
                                         )
                                     groupFilter = created.id
@@ -4872,7 +4884,7 @@ private fun FavoritesScreen(
                 confirmButton = {
                     AppButtonEntry(
                         onClick = {
-                            state.deleteFavoriteGroup(target.id)
+                            state.deleteFavoriteGroupEntry(target.id)
                             if (groupFilter == target.id) {
                                 groupFilter = null
                             }
@@ -4891,7 +4903,7 @@ private fun FavoritesScreen(
             )
         }
         moveGroupApp?.letDirect { moveApp ->
-            val currentGroup = state.groupOf(moveApp)
+            val currentGroup = state.groupOfEntry(moveApp)
             AppAlertDialogEntry(
                 onDismissRequest = { moveGroupApp = null },
                 title = { AppPlainTextEntry("把「${moveApp.name}」放到哪个组？") },
@@ -4913,7 +4925,7 @@ private fun FavoritesScreen(
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
                                 .clickableDirect(role = SharedRoleRadioButton) {
-                                    state.moveFavoriteToGroup(
+                                    state.moveFavoriteToGroupEntry(
                                         moveApp, null,
                                     )
                                     favFeedback =
@@ -4925,7 +4937,7 @@ private fun FavoritesScreen(
                             AppRadioButton(
                                 selected = currentGroup == null,
                                 onClick = {
-                                    state.moveFavoriteToGroup(
+                                    state.moveFavoriteToGroupEntry(
                                         moveApp, null,
                                     )
                                     moveGroupApp = null
@@ -4938,7 +4950,7 @@ private fun FavoritesScreen(
                             AppCenterRowEntry(
                                 modifier = SharedFillMaxWidth
                                     .clickableDirect(role = SharedRoleRadioButton) {
-                                        state.moveFavoriteToGroup(
+                                        state.moveFavoriteToGroupEntry(
                                             moveApp, group.id,
                                         )
                                         favFeedback =
@@ -4952,7 +4964,7 @@ private fun FavoritesScreen(
                                     selected =
                                         currentGroup?.id == group.id,
                                     onClick = {
-                                        state.moveFavoriteToGroup(
+                                        state.moveFavoriteToGroupEntry(
                                             moveApp, group.id,
                                         )
                                         moveGroupApp = null
@@ -5139,7 +5151,7 @@ private fun FavoritesScreen(
                 confirmButton = {
                     AppButtonEntry(
                         onClick = {
-                            state.setFavoriteTags(
+                            state.setFavoriteTagsEntry(
                                 editApp,
                                 tagEditText.splitTagDirect(),
                             )
@@ -5188,15 +5200,15 @@ private fun FavoritesScreen(
                             app = app,
                             favorite = app.id in state.favorites,
                             compareSelected = app.id in state.compareIds,
-                            onToggleCompare = { state.toggleCompare(app) },
-                            installed = state.installed(app),
+                            onToggleCompare = { state.toggleCompareEntry(app) },
+                            installed = state.installedEntry(app),
                             download = state.downloads[app.id]
                                 ?: SharedDownloadIdle,
                             onClick = { onApp(app) },
-                            onDownload = { state.download(app) },
-                            onInstall = { state.install(app) },
-                            onOpen = { state.open(app) },
-                            onCancel = { state.cancelDownload(app) },
+                            onDownload = { state.downloadEntry(app) },
+                            onInstall = { state.installEntry(app) },
+                            onOpen = { state.openEntry(app) },
+                            onCancel = { state.cancelDownloadEntry(app) },
                         )
                         AppFlowRowDirect(
                             modifier = SharedFillMaxWidthPaddingStart8Top4,
@@ -5204,7 +5216,7 @@ private fun FavoritesScreen(
                                 SpacedBy6,
                             verticalArrangement = SpacedBy8,
                         ) {
-                            for (tag in state.tagsOf(app)) {
+                            for (tag in state.tagsOfEntry(app)) {
                                 AppFilterChipEntry(
                                     selected = tagFilter == tag,
                                     onClick = {
@@ -5220,18 +5232,18 @@ private fun FavoritesScreen(
                             }
                             AppTextButtonEntry( onClick = {
                                 tagEditText =
-                                    state.tagsOf(app).joinDirect("，")
+                                    state.tagsOfEntry(app).joinDirect("，")
                                 tagEditApp = app
                             }) {
                                 AppPlainTextEntry(
-                                    if (state.tagsOf(app).isEmptyDirect()) {
+                                    if (state.tagsOfEntry(app).isEmptyDirect()) {
                                         "打标签"
                                     } else {
                                         "改标签"
                                     },
                                 )
                             }
-                            val appGroup = state.groupOf(app)
+                            val appGroup = state.groupOfEntry(app)
                             if (appGroup != null) {
                                 AppFilterChipEntry(
                                     selected = groupFilter == appGroup.id,
@@ -5593,7 +5605,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                 AppColumnPadding18 {
                     val recordsContext = appContextEntry()
                     val records = rememberDirect(apps) {
-                        DownloadRecords.list(recordsContext)
+                        DownloadRecords.listDownloadRecordsEntry(recordsContext)
                     }
                     if (records.isEmptyDirect()) {
                         AppBodyTextEntry(
@@ -5667,7 +5679,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 // directly (later duplicate
                                 // id wins, as the table
                                 // did). Same estimate.
-                                val byId = state.appsById()
+                                val byId = state.appsByIdEntry()
                                 var bytes = 0L
                                 for (record in records) {
                                     if (record.ok) {
@@ -6048,7 +6060,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         val counts = hashMapDirect<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             val family =
-                                licenseFamily(app.license)
+                                licenseFamilyEntry(app.license)
                             counts[family] =
                                 (counts[family] ?: 0) + 1
                         }
@@ -6457,7 +6469,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     // Perf (v10.12.0): central license counts; the
     // licenses page recounted the whole catalog on
     // every entry. Same counts.
-    val counts = state.licenseCounts()
+    val counts = state.licenseCountsEntry()
     val present = rememberDirect(counts) {
         val keys = arrayListDirect(counts.keysDirect())
         keys.sortWithDirect(
@@ -6510,7 +6522,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         SpacerH6Entry()
                         AppBodyTextEntry(
-                            licenseExplanation(spdx),
+                            licenseExplanationEntry(spdx),
                         )
                     }
                 }
@@ -6814,7 +6826,7 @@ private fun SettingsBackupCard(state: StoreState) {
                         val text = "TuxunOpen 设置备份。" +
                             "在 TuxunOpen「设置」里点「导入备份」，" +
                             "粘贴下面这段就能恢复：\n" +
-                            settingsBackupText(state, context)
+                            settingsBackupTextEntry(state, context)
                         context.safeStartActivityEntry(
                             createChooserDirect(
                                 sendIntentDirect().applyDirect {
@@ -6834,7 +6846,7 @@ private fun SettingsBackupCard(state: StoreState) {
                     onClick = {
                         feedback = if (tryCopyTextEntry(
                                 clipboard,
-                                settingsBackupText(state, context),
+                                settingsBackupTextEntry(state, context),
                             )
                         ) {
                             "备份文本已复制，粘贴到别处保存。"
@@ -7067,7 +7079,7 @@ private fun applySettingsBackup(
         fun bool(key: String, fallback: Boolean): Boolean =
             if (settings.hasDirect(key)) settings.optBooleanDirect(key, fallback)
             else fallback
-        state.updateSettings(
+        state.updateSettingsEntry(
             cur.copy(
                 autoRefresh = bool("autoRefresh", cur.autoRefresh),
                 wifiOnly = bool("wifiOnly", cur.wifiOnly),
@@ -7168,22 +7180,22 @@ private fun applySettingsBackup(
             ),
         )
         if (settings.hasDirect("fontScaleLevel")) {
-            state.updateFontScaleLevel(
+            state.updateFontScaleLevelEntry(
                 settings.optIntDirect("fontScaleLevel", 0).coerceInDirect(0, 4),
             )
         }
         if (settings.hasDirect("autoInstall")) {
-            state.updateAutoInstall(
+            state.updateAutoInstallEntry(
                 settings.optBooleanDirect("autoInstall", false),
             )
         }
         if (settings.hasDirect("amoledDark")) {
-            state.updateAmoledDark(
+            state.updateAmoledDarkEntry(
                 settings.optBooleanDirect("amoledDark", false),
             )
         }
         if (settings.hasDirect("updateNotify")) {
-            state.updateUpdateNotify(
+            state.updateUpdateNotifyEntry(
                 settings.optBooleanDirect("updateNotify", true),
             )
         }
@@ -7196,7 +7208,7 @@ private fun applySettingsBackup(
     // reader only checks membership. Same ids,
     // hits and import counts unchanged.
     val knownIds: Set<String> by lazy {
-        state.appsById().keysDirect()
+        state.appsByIdEntry().keysDirect()
     }
     var addedFavorites = 0
     val favorites = root.optJSONArrayDirect("favorites")
@@ -7215,7 +7227,7 @@ private fun applySettingsBackup(
             if (id in known) ids.addDirect(id)
         }
         if (ids.isNotEmptyDirect()) {
-            addedFavorites = state.importFavorites(ids)
+            addedFavorites = state.importFavoritesEntry(ids)
             applied++
         }
     }
@@ -7261,7 +7273,7 @@ private fun applySettingsBackup(
             if (id.isNotBlankDirect()) ids.addDirect(id)
         }
         if (ids.isNotEmptyDirect()) {
-            state.setIgnored(state.ignoredUpdates + ids)
+            state.setIgnoredEntry(state.ignoredUpdates + ids)
             applied++
         }
     }
@@ -7277,7 +7289,7 @@ private fun applySettingsBackup(
             if (id.isNotBlankDirect()) ids.addDirect(id)
         }
         if (ids.isNotEmptyDirect() &&
-            state.mergeSubscriptions(ids) > 0
+            state.mergeSubscriptionsEntry(ids) > 0
         ) {
             applied++
         }
@@ -7291,7 +7303,7 @@ private fun applySettingsBackup(
                 context, groups, knownIds,
             )
         addedGroups = result.groupsAdded + result.groupsMerged
-        state.refreshFavoriteGroups()
+        state.refreshFavoriteGroupsEntry()
         applied++
     }
     val catalogSubs = com.tuxunopen.android.data
@@ -7302,7 +7314,7 @@ private fun applySettingsBackup(
         addedCatalogSubs = com.tuxunopen.android.data
             .CatalogSubscriptionStore
             .mergeImported(context, catalogSubs)
-        state.refreshCatalogSubscriptions()
+        state.refreshCatalogSubscriptionsEntry()
         applied++
     }
     val searches = com.tuxunopen.android.data.SavedSearches
@@ -7311,7 +7323,7 @@ private fun applySettingsBackup(
     if (searches.isNotEmptyDirect()) {
         addedSearches = com.tuxunopen.android.data.SavedSearches
             .mergeImported(context, searches)
-        state.refreshSavedSearches()
+        state.refreshSavedSearchesEntry()
         applied++
     }
     val personalNotes = com.tuxunopen.android.data.PersonalNotesStore
@@ -7326,7 +7338,7 @@ private fun applySettingsBackup(
                 knownIds.takeIfDirect { it.isNotEmptyDirect() },
             )
         addedNotes = result.added + result.updated
-        state.refreshRatingNotes()
+        state.refreshRatingNotesEntry()
         applied++
     }
     val homeSections = com.tuxunopen.android.data.HomeSectionsStore
@@ -7335,7 +7347,7 @@ private fun applySettingsBackup(
         com.tuxunopen.android.data.HomeSectionsStore
             .replaceAll(context, homeSections)
     ) {
-        state.refreshHomeLayout()
+        state.refreshHomeLayoutEntry()
         applied++
     }
     val changeHistory = com.tuxunopen.android.data
@@ -7346,7 +7358,7 @@ private fun applySettingsBackup(
     if (changeHistory.isNotEmptyDirect()) {
         com.tuxunopen.android.data.CatalogSnapshotStore
             .mergeImportedHistory(context, changeHistory)
-        state.refreshChangeHistory()
+        state.refreshChangeHistoryEntry()
         applied++
     }
     val inboxEntries = com.tuxunopen.android.data
@@ -7358,7 +7370,7 @@ private fun applySettingsBackup(
         addedInbox = com.tuxunopen.android.data
             .NotificationInboxStore
             .mergeImported(context, inboxEntries)
-        state.refreshInbox()
+        state.refreshInboxEntry()
         applied++
     }
     var addedBatchSelection = 0
@@ -7375,7 +7387,7 @@ private fun applySettingsBackup(
         }
         if (ids.isNotEmptyDirect()) {
             val before = state.batchSelection.sizeDirect()
-            state.selectBatchAll(ids)
+            state.selectBatchAllEntry(ids)
             addedBatchSelection =
                 (state.batchSelection.sizeDirect() - before)
                     .coerceAtLeastDirect(0)
@@ -7392,7 +7404,7 @@ private fun applySettingsBackup(
             .BatchOperationStore
             .mergeImported(context, batchOperation)
         if (batchOperationApplied) {
-            state.refreshBatch()
+            state.refreshBatchEntry()
             applied++
         }
     }
@@ -7482,7 +7494,7 @@ private fun installedTripleCached(
 ): Triple<List<CatalogApp>, Long, Int>? {
     val cached = installedTripleCache
     return if (cached != null &&
-        installedPairsSource === state.installedPairs() &&
+        installedPairsSource === state.installedPairsEntry() &&
         installedIgnoredSource === state.ignoredUpdates
     ) {
         cached
@@ -7495,7 +7507,7 @@ private fun installedTripleStore(
     state: StoreState,
     built: Triple<List<CatalogApp>, Long, Int>,
 ) {
-    installedPairsSource = state.installedPairs()
+    installedPairsSource = state.installedPairsEntry()
     installedIgnoredSource = state.ignoredUpdates
     installedTripleCache = built
 }
@@ -7731,3 +7743,35 @@ private fun HealthGapSectionDirect(
 ) {
     HealthGapSection(title = title, gap = gap, note = note, onApp = onApp)
 }
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun queueRankEntry(download: DownloadState): Int =
+    queueRank(download = download)
+
+private fun queueStatusTextEntry(download: DownloadState): String =
+    queueStatusText(download = download)
+
+private fun openUrlEntry(context: android.content.Context, url: String) =
+    openUrl(context = context, url = url)
+
+private fun favoritesExportTextEntry(
+    state: StoreState,
+    context: android.content.Context,
+): String =
+    favoritesExportText(state = state, context = context)
+
+internal fun licenseFamilyEntry(spdx: String): String =
+    licenseFamily(spdx = spdx)
+
+private fun settingsBackupTextEntry(
+    state: StoreState,
+    context: android.content.Context,
+): String =
+    settingsBackupText(state = state, context = context)

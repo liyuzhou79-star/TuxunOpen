@@ -525,7 +525,7 @@ object AppHealthCheck {
     ): Map<String, InstalledInfo> {
         val result = linkedHashMapDirect<String, InstalledInfo>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
         for (app in apps) {
-            val info = InstalledApps.info(context, app.packageName)
+            val info = InstalledApps.infoInstalledAppsEntry(context, app.packageName)
             if (info != null) result[app.id] = info
         }
         return result
@@ -1441,7 +1441,7 @@ object DownloadTrafficStore {
             "协议开销也不算在内，和运营商账单可能对不上。"
 
     private fun prefs(context: Context) =
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
 
     // Perf (v10.13.0): every read re-parsed the whole
     // stored JSON (monthly report month switches,
@@ -1533,7 +1533,7 @@ object DownloadTrafficStore {
 
     /** Network kind right now; UNKNOWN when offline/unreadable. */
     fun currentNetworkKind(context: Context): TrafficNetworkKind {
-        val cm = NetworkCheck.manager(context)
+        val cm = NetworkCheck.managerNetworkCheckEntry(context)
             ?: return SharedTrafficNetworkKindUnknown
         val network = cm.activeNetwork ?: return SharedTrafficNetworkKindUnknown
         val caps = cm.getNetworkCapabilities(network)
@@ -1663,7 +1663,7 @@ object DownloadHistoryExport {
         context: Context,
         exportedAtMillis: Long = nowMillisDirect(),
     ): String {
-        val records = jsonArrayOfDirect(DownloadRecords.list(context)) { r ->
+        val records = jsonArrayOfDirect(DownloadRecords.listDownloadRecordsEntry(context)) { r ->
                 jsonObjectDirect()
                     .putDirect("appId", r.appId)
                     .putDirect("appName", r.appName)
@@ -1672,7 +1672,7 @@ object DownloadHistoryExport {
                     .putDirect("ok", r.ok)
                     .putDirect("note", r.note)
         }
-        val stats = DownloadTrafficStore.stats(context, exportedAtMillis)
+        val stats = DownloadTrafficStore.statsDownloadTrafficStoreEntry(context, exportedAtMillis)
         return jsonObjectDirect()
             .putDirect("app", "TuxunOpen")
             .putDirect("type", "download-history")
@@ -1680,7 +1680,7 @@ object DownloadHistoryExport {
             .putDirect("exportedAt", exportedAtMillis)
             .putDirect("estimateNotice", DownloadTrafficStore.ESTIMATE_NOTICE)
             .putDirect("records", records)
-            .putDirect("traffic", DownloadTrafficStore.exportJsonArray(context))
+            .putDirect("traffic", DownloadTrafficStore.exportJsonArrayDownloadTrafficStoreEntry(context))
             .putDirect(
                 "trafficSummary",
                 jsonObjectDirect()
@@ -1701,7 +1701,7 @@ object DownloadHistoryExport {
         sb.appendLineDirect(
             "time,appId,appName,version,bytes,size,network,ok",
         )
-        for (e in DownloadTrafficStore.list(context)) {
+        for (e in DownloadTrafficStore.listDownloadTrafficStoreEntry(context)) {
             sb.appendLineDirect(
                 listOfDirect(
                     cell(formatDateTimeEntry(e.timeMillis)),
@@ -1723,8 +1723,8 @@ object DownloadHistoryExport {
         context: Context,
         nowMillis: Long = nowMillisDirect(),
     ): String {
-        val records = DownloadRecords.list(context)
-        val stats = DownloadTrafficStore.stats(context, nowMillis)
+        val records = DownloadRecords.listDownloadRecordsEntry(context)
+        val stats = DownloadTrafficStore.statsDownloadTrafficStoreEntry(context, nowMillis)
         val sb = stringBuilderDirect()
         sb.appendLineDirect("TuxunOpen 下载历史")
         sb.appendLineDirect("导出时间：${formatDateTimeEntry(nowMillis)}")
@@ -2209,3 +2209,61 @@ private fun rankingEntriesDirect(
     labelOf: (CatalogApp) -> String,
 ): List<CategoryRankingEntry> =
     rankingEntries(apps = apps, scoreOf = scoreOf, labelOf = labelOf)
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun AppHealthCheck.installedByIdAppHealthCheckEntry(
+        context: Context,
+        apps: List<CatalogApp>,
+    ): Map<String, InstalledInfo> =
+    installedById(context = context, apps = apps)
+
+internal fun LocalRecommendationEngine.recommendLocalRecommendationEngineEntry(
+        apps: List<CatalogApp>,
+        signals: RecommendationSignals,
+        limit: Int = 10,
+        nowMillis: Long = nowMillisDirect(),
+    ): RecommendationResult =
+    recommend(apps = apps, signals = signals, limit = limit, nowMillis = nowMillis)
+
+internal fun DownloadTrafficStore.listDownloadTrafficStoreEntry(context: Context): List<DownloadTrafficEntry> =
+    list(context = context)
+
+internal fun DownloadTrafficStore.recordDownloadTrafficStoreEntry(
+        context: Context,
+        app: CatalogApp,
+        bytes: Long,
+        ok: Boolean,
+        nowMillis: Long = nowMillisDirect(),
+    ) =
+    record(context = context, app = app, bytes = bytes, ok = ok, nowMillis = nowMillis)
+
+internal fun DownloadTrafficStore.clearDownloadTrafficStoreEntry(context: Context) =
+    clear(context = context)
+
+internal fun DownloadTrafficStore.statsDownloadTrafficStoreEntry(
+        context: Context,
+        nowMillis: Long = nowMillisDirect(),
+    ): DownloadTrafficStats =
+    stats(context = context, nowMillis = nowMillis)
+
+internal fun DownloadTrafficStore.currentNetworkKindDownloadTrafficStoreEntry(context: Context): TrafficNetworkKind =
+    currentNetworkKind(context = context)
+
+internal fun DownloadTrafficStore.exportJsonArrayDownloadTrafficStoreEntry(context: Context): JSONArray =
+    exportJsonArray(context = context)
+
+internal fun DownloadTrafficStore.parseJsonArrayDownloadTrafficStoreEntry(arr: JSONArray?): List<DownloadTrafficEntry> =
+    parseJsonArray(arr = arr)
+
+internal fun DownloadTrafficStore.mergeImportedDownloadTrafficStoreEntry(
+        context: Context,
+        imported: List<DownloadTrafficEntry>,
+    ): Int =
+    mergeImported(context = context, imported = imported)

@@ -96,7 +96,7 @@ object DownloadRecords {
     private var recordsCache: RecordsCache? = null
 
     fun list(context: Context): List<DownloadRecord> {
-        val raw = context.cachedPrefs(PREFS)
+        val raw = context.cachedPrefsEntry(PREFS)
             .getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         val cached = recordsCache
@@ -132,7 +132,7 @@ object DownloadRecords {
     }
 
     fun clear(context: Context) {
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .editDirect().removeDirect(KEY).applyDirect()
     }
 
@@ -201,7 +201,7 @@ object DownloadRecords {
                 clean(it.note, 500),
             ).joinDirect(SEP)
         }
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .editDirect().putStringDirect(KEY, raw).applyDirect()
     }
 }
@@ -493,10 +493,10 @@ object StorageManager {
             offlinePackageCount = completeCount,
             partialBytes = partialBytes,
             partialCount = partialCount,
-            catalogCacheBytes = CatalogRepository.catalogCacheBytes(context),
+            catalogCacheBytes = CatalogRepository.catalogCacheBytesCatalogRepositoryEntry(context),
             logBytes = fileBytes(fileDirect(context.filesDir, "tuxunopen.log")),
             recordsBytes = recordsBytes(context),
-            downloadRecordCount = DownloadRecords.count(context),
+            downloadRecordCount = DownloadRecords.countDownloadRecordsEntry(context),
             otherCacheBytes = otherCache,
         )
     }
@@ -634,7 +634,7 @@ object StorageManager {
     fun cleanCatalogCache(context: Context): StorageCleanResult =
         storageCleanResultDirect(
             catalogBytesFreed =
-                CatalogRepository.clearCatalogCacheFiles(context),
+                CatalogRepository.clearCatalogCacheFilesCatalogRepositoryEntry(context),
         )
 
     fun cleanLog(context: Context): StorageCleanResult {
@@ -688,10 +688,10 @@ object StorageManager {
      * settings are not records and are never touched here.
      */
     fun clearRecords(context: Context): StorageCleanResult {
-        val count = DownloadRecords.count(context)
-        DownloadRecords.clear(context)
-        SearchHistoryStore.clear(context)
-        RecentlyViewedStore.clear(context)
+        val count = DownloadRecords.countDownloadRecordsEntry(context)
+        DownloadRecords.clearDownloadRecordsEntry(context)
+        SearchHistoryStore.clearSearchHistoryStoreEntry(context)
+        RecentlyViewedStore.clearRecentlyViewedStoreEntry(context)
         return storageCleanResultDirect(downloadRecordsCleared = count)
     }
 
@@ -719,7 +719,7 @@ object StorageManager {
         if (includeCatalogCache) result += cleanCatalogCache(context)
         if (includeRecords) result += clearRecords(context)
         if (!result.isEmpty) {
-            AppLog.log(
+            AppLog.logAppLogEntry(
                 context,
                 "存储清理：释放 ${formatSizeEntry(result.freedBytes)}",
             )
@@ -754,7 +754,7 @@ object StorageManager {
         nowMillis: Long,
         listed: List<CachedApk>?,
     ): StorageCleanResult {
-        val days = SettingsStore.offlineRetentionDays(context)
+        val days = SettingsStore.offlineRetentionDaysSettingsStoreEntry(context)
         if (days <= 0) return storageCleanResultDirect()
         val cutoff = nowMillis - days.toLongDirect() * 24 * 3600 * 1000
         val keepPath = keep?.canonicalPathDirect()
@@ -802,7 +802,7 @@ object StorageManager {
         force: Boolean = false,
         nowMillis: Long = nowMillisDirect(),
     ): StorageCleanResult {
-        if (!force && !SettingsStore.autoCleanAfterDownload(context)) {
+        if (!force && !SettingsStore.autoCleanAfterDownloadSettingsStoreEntry(context)) {
             return storageCleanResultDirect()
         }
         var result = storageCleanResultDirect()
@@ -839,7 +839,7 @@ object StorageManager {
             context, keep, nowMillis, listed,
         )
         if (!result.isEmpty) {
-            AppLog.log(
+            AppLog.logAppLogEntry(
                 context,
                 "下载后自动清理：释放 ${formatSizeEntry(result.freedBytes)}",
             )
@@ -911,14 +911,14 @@ object StorageCleaner {
     }
 
     fun cleanIcons(context: Context): Long =
-        StorageManager.cleanIcons(context).iconBytesFreed
+        StorageManager.cleanIconsStorageManagerEntry(context).iconBytesFreed
 
     /**
      * Drop downloaded APKs past the retention policy (7 days by
      * default, matching the old hardcoded week; 0 = keep forever).
      */
     fun cleanOldDownloads(context: Context) {
-        StorageManager.applyRetentionPolicy(context)
+        StorageManager.applyRetentionPolicyStorageManagerEntry(context)
     }
 }
 
@@ -1226,7 +1226,7 @@ object Downloader {
         app: CatalogApp,
         onState: (DownloadState) -> Unit,
     ): DownloadState {
-        val settings = SettingsStore.load(context)
+        val settings = SettingsStore.loadSettingsStoreEntry(context)
         if (settings.offlineMode) {
             return fail(
                 context, app,
@@ -1238,7 +1238,7 @@ object Downloader {
         // Perf (v10.10.0): one network snapshot for
         // both gates; same failures, same order.
         val (onlineNow, wifiNow) =
-            NetworkCheck.snapshot(context)
+            NetworkCheck.snapshotNetworkCheckEntry(context)
         if (!onlineNow) {
             return fail(context, app, "现在没网，连上网再下载。", onState)
         }
@@ -1293,7 +1293,7 @@ object Downloader {
             // Range request instead of starting over. Only an
             // explicit cancel deletes it.
             fun maxAttempts(): Int =
-                1 + SettingsStore.downloadRetryCount(context)
+                1 + SettingsStore.downloadRetryCountSettingsStoreEntry(context)
             var attempt = 1
             while (true) {
                 // Paused before this attempt even starts (pause-all,
@@ -1325,14 +1325,14 @@ object Downloader {
                 // "仅 Wi-Fi 下载" must still mean it then. The
                 // .part file is kept, so reconnecting and tapping
                 // retry resumes instead of starting over.
-                if (SettingsStore.offlineModeEnabled(context)) {
+                if (SettingsStore.offlineModeEnabledSettingsStoreEntry(context)) {
                     throw illegalStateDirect(
                         "离线模式已开启，不能下载。关掉离线模式后再下，" +
                             "已下载的安装包在离线包里还能装。",
                     )
                 }
-                if (SettingsStore.wifiOnlyEnabled(context) &&
-                    !NetworkCheck.isWifi(context)
+                if (SettingsStore.wifiOnlyEnabledSettingsStoreEntry(context) &&
+                    !NetworkCheck.isWifiNetworkCheckEntry(context)
                 ) {
                     throw illegalStateDirect(
                         "你开了「仅 Wi-Fi 下载」，现在不是 Wi-Fi。" +
@@ -1381,7 +1381,7 @@ object Downloader {
                         // Read live per chunk: changing the cap in
                         // settings applies to in-flight downloads too.
                         speedLimitBytesPerSecond = {
-                            SettingsStore.downloadSpeedLimitKbps(context) *
+                            SettingsStore.downloadSpeedLimitKbpsSettingsStoreEntry(context) *
                                 1024L
                         },
                         isCancelled = { isCancelled(app.id) },
@@ -1455,7 +1455,7 @@ object Downloader {
                     if (attempt >= maxAttempts() || !isTransient(e)) {
                         throw e
                     }
-                    AppLog.log(
+                    AppLog.logAppLogEntry(
                         context,
                         "下载第 $attempt 次失败，准备重试 ${app.name}：${e.messageDirect()}",
                     )
@@ -1497,21 +1497,21 @@ object Downloader {
                     transferredBytes = transferredBytes,
                 )
             }
-            AppLog.log(context, "下载并校验通过：${app.name} ${app.version}")
+            AppLog.logAppLogEntry(context, "下载并校验通过：${app.name} ${app.version}")
             // Auto-clean switch: older packages of this app and
             // expired offline packages go now; the verified file
             // itself is kept for installing. No-op when off.
-            StorageManager.autoCleanAfterDownload(
+            StorageManager.autoCleanAfterDownloadStorageManagerEntry(
                 context, appId = app.id, keep = target,
             )
-            DownloadRecords.add(
+            DownloadRecords.addDownloadRecordsEntry(
                 context,
                 downloadRecordDirect(
                     app.id, app.name, app.version,
                     nowMillisDirect(), true, "已校验，待安装",
                 ),
             )
-            DownloadTrafficStore.record(
+            DownloadTrafficStore.recordDownloadTrafficStoreEntry(
                 context, app, transferredBytes, ok = true,
             )
             if (settings.notifyDone) notifyDone(context, app, target)
@@ -1522,15 +1522,15 @@ object Downloader {
             // Explicit cancel: the partial file goes away with it.
             part.deleteDirect()
             target.deleteDirect()
-            AppLog.log(context, "已取消下载：${app.name}")
-            DownloadRecords.add(
+            AppLog.logAppLogEntry(context, "已取消下载：${app.name}")
+            DownloadRecords.addDownloadRecordsEntry(
                 context,
                 downloadRecordDirect(
                     app.id, app.name, app.version,
                     nowMillisDirect(), false, "你取消了下载",
                 ),
             )
-            DownloadTrafficStore.record(
+            DownloadTrafficStore.recordDownloadTrafficStoreEntry(
                 context, app, transferredBytes, ok = false,
             )
             onState(SharedDownloadIdle)
@@ -1538,7 +1538,7 @@ object Downloader {
         } catch (e: Exception) {
             // Network failure keeps the .part file on purpose: the next
             // manual retry resumes from it instead of starting over.
-            AppLog.log(context, "下载失败 ${app.name}：${e.messageDirect()}")
+            AppLog.logAppLogEntry(context, "下载失败 ${app.name}：${e.messageDirect()}")
             val kept = part.lengthDirect()
             val reason = if (kept > 0) {
                 "下载失败：${e.messageDirect() ?: "网络出错"}。" +
@@ -1564,10 +1564,10 @@ object Downloader {
     ): DownloadState {
         // Bytes that really crossed the network before failing;
         // zero for blocks that never connected (offline, Wi-Fi only).
-        DownloadTrafficStore.record(
+        DownloadTrafficStore.recordDownloadTrafficStoreEntry(
             context, app, transferredBytes, ok = false,
         )
-        DownloadRecords.add(
+        DownloadRecords.addDownloadRecordsEntry(
             context,
             downloadRecordDirect(
                 app.id, app.name, app.version,
@@ -1943,7 +1943,7 @@ object Downloader {
         // If this app is already installed, the new APK must carry the
         // same signing certificate or Android will refuse the overwrite;
         // say so plainly instead of letting the system fail silently.
-        val installed = InstalledApps.info(context, app.packageName)
+        val installed = InstalledApps.infoInstalledAppsEntry(context, app.packageName)
         // Downgrade (v9.3.0): Android refuses to
         // install an older versionCode over a newer
         // one and fails silently in the installer;
@@ -1966,7 +1966,7 @@ object Downloader {
                 "真要装旧版得先卸载现在的版本" +
                 "（数据会清掉）。"
         }
-        val newCert = InstalledApps.signingCertSha256(archive)
+        val newCert = InstalledApps.signingCertSha256InstalledAppsEntry(archive)
         if (installed?.certSha256 != null && newCert != null &&
             installed.certSha256 != newCert
         ) {
@@ -1996,7 +1996,7 @@ object Downloader {
                 digest.update(buffer, 0, read)
             }
         }
-        return digest.digestDirect().hexString()
+        return digest.digestDirect().hexStringEntry()
     }
 
     fun installIntent(context: Context, file: File): Intent {
@@ -2070,7 +2070,7 @@ object Downloader {
             // one notice per app, none replaces another.
             manager.notify(app.id, 9103, notification)
         } catch (e: Exception) {
-            AppLog.log(context, "下载完成提醒发送失败：${e.messageDirect()}")
+            AppLog.logAppLogEntry(context, "下载完成提醒发送失败：${e.messageDirect()}")
         }
     }
 }
@@ -2367,7 +2367,7 @@ object IconPreloader {
             nameMemo.getOrPutDirect(url) {
                 SHA256.get()
                     .digestDirect(url.toByteArrayDirect(SharedUtf8))
-                    .hexString()
+                    .hexStringEntry()
             }
         }
 
@@ -2475,23 +2475,23 @@ object IconPreloader {
      * online. A zero per-pass count also blocks.
      */
     fun shouldPreload(context: Context): Boolean {
-        if (SettingsStore.offlineModeEnabled(context)) return false
-        if (SettingsStore.imagePreloadCount(context) <= 0) {
+        if (SettingsStore.offlineModeEnabledSettingsStoreEntry(context)) return false
+        if (SettingsStore.imagePreloadCountSettingsStoreEntry(context) <= 0) {
             return false
         }
-        return when (SettingsStore.imagePreloadPolicy(context)) {
+        return when (SettingsStore.imagePreloadPolicySettingsStoreEntry(context)) {
             ImagePreloadPolicy.OFF -> false
-            ImagePreloadPolicy.WIFI_ONLY -> NetworkCheck.isWifi(context)
-            ImagePreloadPolicy.ALWAYS -> NetworkCheck.isOnline(context)
+            ImagePreloadPolicy.WIFI_ONLY -> NetworkCheck.isWifiNetworkCheckEntry(context)
+            ImagePreloadPolicy.ALWAYS -> NetworkCheck.isOnlineNetworkCheckEntry(context)
         }
     }
 
     /** One plain-language line for the settings page. */
     fun policySummary(context: Context): String =
         policySummary(
-            SettingsStore.imagePreloadPolicy(context),
-            SettingsStore.imagePreloadCount(context),
-            SettingsStore.preloadScreenshots(context),
+            SettingsStore.imagePreloadPolicySettingsStoreEntry(context),
+            SettingsStore.imagePreloadCountSettingsStoreEntry(context),
+            SettingsStore.preloadScreenshotsSettingsStoreEntry(context),
         )
 
     /**
@@ -2551,8 +2551,8 @@ object IconPreloader {
         context: Context,
         apps: List<CatalogApp>,
         includeScreenshots: Boolean =
-            SettingsStore.preloadScreenshots(context),
-        limit: Int = SettingsStore.imagePreloadCount(context),
+            SettingsStore.preloadScreenshotsSettingsStoreEntry(context),
+        limit: Int = SettingsStore.imagePreloadCountSettingsStoreEntry(context),
     ): List<String> {
         if (limit <= 0) return emptyListDirect()
         val ordered = qualityOrder(apps)
@@ -2723,7 +2723,7 @@ object IconPreloader {
         // Automatic passes obey the user's preload policy;
         // force is for an explicit user tap, and even that
         // never overrides offline mode.
-        if (SettingsStore.offlineModeEnabled(context)) {
+        if (SettingsStore.offlineModeEnabledSettingsStoreEntry(context)) {
             return@withLock 0
         }
         if (!force && !shouldPreload(context)) {
@@ -2768,7 +2768,7 @@ object IconPreloader {
         return preload(
             context,
             urls,
-            maxCount = SettingsStore.imagePreloadCount(context),
+            maxCount = SettingsStore.imagePreloadCountSettingsStoreEntry(context),
         )
     }
 }
@@ -2963,3 +2963,147 @@ internal fun storageCleanResultDirect(
 
 internal fun isSafeHttpsAuthorityDirect(url: String): Boolean =
     isSafeHttpsAuthority(url = url)
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun DownloadRecords.countDownloadRecordsEntry(context: Context): Int =
+    count(context = context)
+
+internal fun DownloadRecords.listDownloadRecordsEntry(context: Context): List<DownloadRecord> =
+    list(context = context)
+
+internal fun DownloadRecords.clearDownloadRecordsEntry(context: Context) =
+    clear(context = context)
+
+internal fun DownloadRecords.replaceAllDownloadRecordsEntry(
+        context: Context,
+        records: List<DownloadRecord>,
+    ): List<DownloadRecord> =
+    replaceAll(context = context, records = records)
+
+internal fun DownloadRecords.addDownloadRecordsEntry(context: Context, record: DownloadRecord) =
+    add(context = context, record = record)
+
+internal fun DownloadRecords.deleteDownloadRecordsEntry(context: Context, record: DownloadRecord): Boolean =
+    delete(context = context, record = record)
+
+internal fun NetworkCheck.managerNetworkCheckEntry(
+        context: Context,
+    ): ConnectivityManager? =
+    manager(context = context)
+
+internal fun NetworkCheck.isOnlineNetworkCheckEntry(context: Context): Boolean =
+    isOnline(context = context)
+
+internal fun NetworkCheck.isWifiNetworkCheckEntry(context: Context): Boolean =
+    isWifi(context = context)
+
+internal fun NetworkCheck.snapshotNetworkCheckEntry(context: Context): Pair<Boolean, Boolean> =
+    snapshot(context = context)
+
+internal fun StorageManager.iconCacheBytesStorageManagerEntry(context: Context): Long =
+    iconCacheBytes(context = context)
+
+internal fun StorageManager.usageStorageManagerEntry(context: Context): StorageUsage =
+    usage(context = context)
+
+internal fun StorageManager.cleanIconsStorageManagerEntry(context: Context): StorageCleanResult =
+    cleanIcons(context = context)
+
+internal fun StorageManager.cleanPartialsStorageManagerEntry(context: Context): StorageCleanResult =
+    cleanPartials(context = context)
+
+internal fun StorageManager.cleanAllStorageManagerEntry(
+        context: Context,
+        includeCatalogCache: Boolean = false,
+        includeRecords: Boolean = false,
+        keepPackage: File? = null,
+    ): StorageCleanResult =
+    cleanAll(context = context, includeCatalogCache = includeCatalogCache, includeRecords = includeRecords, keepPackage = keepPackage)
+
+internal fun StorageManager.applyRetentionPolicyStorageManagerEntry(
+        context: Context,
+        keep: File? = null,
+        nowMillis: Long = nowMillisDirect(),
+    ): StorageCleanResult =
+    applyRetentionPolicy(context = context, keep = keep, nowMillis = nowMillis)
+
+internal fun StorageManager.autoCleanAfterDownloadStorageManagerEntry(
+        context: Context,
+        appId: String?,
+        keep: File?,
+        force: Boolean = false,
+        nowMillis: Long = nowMillisDirect(),
+    ): StorageCleanResult =
+    autoCleanAfterDownload(context = context, appId = appId, keep = keep, force = force, nowMillis = nowMillis)
+
+internal fun StorageCleaner.cleanIconsStorageCleanerEntry(context: Context): Long =
+    cleanIcons(context = context)
+
+internal fun Downloader.pauseAllDownloaderEntry() =
+    pauseAll()
+
+internal fun Downloader.resumeAllDownloaderEntry() =
+    resumeAll()
+
+internal fun Downloader.cancelDownloaderEntry(appId: String) =
+    cancel(appId = appId)
+
+internal suspend fun Downloader.downloadAndVerifyDownloaderEntry(
+        context: Context,
+        app: CatalogApp,
+        onState: (DownloadState) -> Unit,
+    ): DownloadState =
+    downloadAndVerify(context = context, app = app, onState = onState)
+
+internal fun Downloader.installIntentDownloaderEntry(context: Context, file: File): Intent =
+    installIntent(context = context, file = file)
+
+internal fun Downloader.canInstallDownloaderEntry(context: Context): Boolean =
+    canInstall(context = context)
+
+internal fun IconPreloader.countCachedIconsIconPreloaderEntry(
+        context: Context,
+        apps: List<CatalogApp>,
+        countBlankUrls: Boolean,
+    ): Int =
+    countCachedIcons(context = context, apps = apps, countBlankUrls = countBlankUrls)
+
+internal fun IconPreloader.policySummaryIconPreloaderEntry(context: Context): String =
+    policySummary(context = context)
+
+internal fun IconPreloader.policySummaryIconPreloaderEntry(
+        policy: ImagePreloadPolicy,
+        count: Int,
+        shots: Boolean,
+    ): String =
+    policySummary(policy = policy, count = count, shots = shots)
+
+internal fun IconPreloader.preloadUrlsIconPreloaderEntry(
+        context: Context,
+        apps: List<CatalogApp>,
+        includeScreenshots: Boolean =
+            SettingsStore.preloadScreenshots(context),
+        limit: Int = SettingsStore.imagePreloadCount(context),
+    ): List<String> =
+    preloadUrls(context = context, apps = apps, includeScreenshots = includeScreenshots, limit = limit)
+
+internal suspend fun IconPreloader.preloadIconPreloaderEntry(
+        context: Context,
+        urls: List<String>,
+        maxCount: Int = 60,
+        force: Boolean = false,
+    ): Int =
+    preload(context = context, urls = urls, maxCount = maxCount, force = force)
+
+internal suspend fun IconPreloader.preloadCatalogImagesIconPreloaderEntry(
+        context: Context,
+        apps: List<CatalogApp>,
+    ): Int =
+    preloadCatalogImages(context = context, apps = apps)

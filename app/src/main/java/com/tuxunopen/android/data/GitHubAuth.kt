@@ -104,7 +104,7 @@ object GitHubAuth {
     // ---- token storage (Keystore AES-GCM) ----
 
     fun token(context: Context): String? {
-        val stored = context.cachedPrefs(PREFS)
+        val stored = context.cachedPrefsEntry(PREFS)
             .getStringDirect(KEY_TOKEN, null) ?: return null
         // Fail-safe (v9.4.0): a real sealed token
         // is a few hundred chars; an oversized
@@ -156,7 +156,7 @@ object GitHubAuth {
         val sealed = cipher.iv + cipher.doFinal(
             clean.toByteArrayDirect(SharedUtf8),
         )
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putStringDirect(
                 KEY_TOKEN,
                 Base64.encodeToString(sealed, Base64.NO_WRAP),
@@ -170,7 +170,7 @@ object GitHubAuth {
         // key object; the next sign-in re-fetches.
         cachedSecretKey = null
         cachedUserCache = null
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .removeDirect(KEY_TOKEN)
             .removeDirect(KEY_LOGIN)
             .removeDirect(KEY_AVATAR)
@@ -208,7 +208,7 @@ object GitHubAuth {
     private var cachedUserCache: CachedUserCache? = null
 
     fun cachedUser(context: Context): User? {
-        val prefs = context.cachedPrefs(PREFS)
+        val prefs = context.cachedPrefsEntry(PREFS)
         val loginRaw = prefs.getStringDirect(KEY_LOGIN, null)
         val avatarRaw = prefs.getStringDirect(KEY_AVATAR, null)
         val cached = cachedUserCache
@@ -236,7 +236,7 @@ object GitHubAuth {
     fun saveUser(context: Context, user: User) {
         val login = user.login.trimDirect()
         if (login.isBlankDirect()) return
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putStringDirect(KEY_LOGIN, login.takeDirect(100))
             .putStringDirect(KEY_AVATAR, httpsOrNull(user.avatarUrl))
             .applyDirect()
@@ -673,3 +673,55 @@ object GitHubAuth {
         }
     }
 }
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun GitHubAuth.plainFailureGitHubAuthEntry(prefix: String, e: Exception): String =
+    plainFailure(prefix = prefix, e = e)
+
+internal fun GitHubAuth.tokenGitHubAuthEntry(context: Context): String? =
+    token(context = context)
+
+internal fun GitHubAuth.saveTokenGitHubAuthEntry(context: Context, token: String) =
+    saveToken(context = context, token = token)
+
+internal fun GitHubAuth.clearGitHubAuthEntry(context: Context) =
+    clear(context = context)
+
+internal fun GitHubAuth.cachedUserGitHubAuthEntry(context: Context): User? =
+    cachedUser(context = context)
+
+internal fun GitHubAuth.saveUserGitHubAuthEntry(context: Context, user: User) =
+    saveUser(context = context, user = user)
+
+internal fun GitHubAuth.requestDeviceCodeGitHubAuthEntry(): DeviceCode =
+    requestDeviceCode()
+
+internal fun GitHubAuth.pollTokenGitHubAuthEntry(deviceCode: String): PollResult =
+    pollToken(deviceCode = deviceCode)
+
+internal fun GitHubAuth.fetchUserGitHubAuthEntry(token: String): User =
+    fetchUser(token = token)
+
+internal fun GitHubAuth.isStarredGitHubAuthEntry(token: String, owner: String, repo: String): Boolean =
+    isStarred(token = token, owner = owner, repo = repo)
+
+internal fun GitHubAuth.setStarredGitHubAuthEntry(
+        token: String, owner: String, repo: String, starred: Boolean,
+    ) =
+    setStarred(token = token, owner = owner, repo = repo, starred = starred)
+
+internal fun GitHubAuth.starredReposGitHubAuthEntry(token: String): List<String> =
+    starredRepos(token = token)
+
+internal fun GitHubAuth.applyAuthHeaderGitHubAuthEntry(context: Context, conn: HttpURLConnection) =
+    applyAuthHeader(context = context, conn = conn)
+
+internal fun GitHubAuth.repoOfGitHubAuthEntry(app: CatalogApp): String? =
+    repoOf(app = app)

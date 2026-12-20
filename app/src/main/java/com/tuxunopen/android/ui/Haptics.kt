@@ -143,3 +143,23 @@ object Haptics {
         vibrate(effect)
     }
 }
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun Haptics.initHapticsEntry(context: Context) =
+    init(context = context)
+
+internal fun Haptics.clickHapticsEntry() =
+    click()
+
+internal fun Haptics.doubleClickHapticsEntry() =
+    doubleClick()
+
+internal fun Haptics.tickHapticsEntry() =
+    tick()

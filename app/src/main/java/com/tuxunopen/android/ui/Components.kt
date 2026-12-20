@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hexStringEntry
+
 import com.tuxunopen.android.data.hasUpdateDirect
 import com.tuxunopen.android.data.formatAgeDirect
 import com.tuxunopen.android.data.isSafeHttpsAuthorityDirect
@@ -481,7 +483,7 @@ private fun imageDiskKey(url: String): String {
     // Perf (v6.78.0): per-thread digest reuse; explicit
     // UTF-8 (Android's default) keeps cache keys identical.
     val key = SHA256.get()
-        .digestDirect(url.toByteArrayDirect(SharedUtf8)).hexString()
+        .digestDirect(url.toByteArrayDirect(SharedUtf8)).hexStringEntry()
     if (imageDiskKeyCache.sizeDirect() > 8192) {
         imageDiskKeyCache.clearDirect()
     }
@@ -2657,8 +2659,8 @@ internal fun queueEntryComparator(
             val fresh =
                 Comparator<Pair<CatalogApp, DownloadState>> {
                     a, b ->
-                    val rankA = queueRank(a.secondDirect())
-                    val rankB = queueRank(b.secondDirect())
+                    val rankA = queueRankEntry(a.secondDirect())
+                    val rankB = queueRankEntry(b.secondDirect())
                     if (rankA != rankB) {
                         rankA.compareToDirect(rankB)
                     } else {
@@ -5808,11 +5810,11 @@ internal fun AppSpacer(modifier: Modifier) {
 // and haptic ticks written once; exact same values
 // and calls as the sites they replaced.
 internal fun hapticsTickDirect() {
-    Haptics.tick()
+    Haptics.tickHapticsEntry()
 }
 
 internal fun hapticsDoubleClickDirect() {
-    Haptics.doubleClick()
+    Haptics.doubleClickHapticsEntry()
 }
 
 internal val SharedMyPageAbout: MyPage = MyPage.ABOUT

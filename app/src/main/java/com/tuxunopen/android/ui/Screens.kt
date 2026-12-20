@@ -6,6 +6,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.searchSearchMatchEntry
+import com.tuxunopen.android.data.suggestionsSearchMatchEntry
+
 import com.tuxunopen.android.data.catalogSearchFilterDirect
 import com.tuxunopen.android.data.hasUpdateDirect
 import com.tuxunopen.android.data.catalogActivityScoreDirect
@@ -368,14 +371,14 @@ private fun searchResultsCached(
     ) {
         apps
     } else {
-        state.categorySlice(categoryFilter)
+        state.categorySliceEntry(categoryFilter)
     }
     // Keyword = relevance order; no keyword =
     // catalog order, exactly as the page built it.
     val built = if (
         query.trimDirect().isNotEmptyDirect()
     ) {
-        SearchMatch.search(inCategory, query)
+        SearchMatch.searchSearchMatchEntry(inCategory, query)
     } else {
         inCategory
     }
@@ -402,7 +405,7 @@ private fun searchSuggestionsCached(
     ) {
         return cached
     }
-    val built = SearchMatch.suggestions(apps, query)
+    val built = SearchMatch.suggestionsSearchMatchEntry(apps, query)
     suggestCacheApps = apps
     suggestCacheQuery = query
     suggestCacheResults = built
@@ -540,7 +543,7 @@ fun CatalogFreshness(state: StoreState) {
             if (state.refreshing) {
                 AppLoading24()
             } else {
-                AppIconButtonEntry( onClick = { state.refresh() }) {
+                AppIconButtonEntry( onClick = { state.refreshEntry() }) {
                     AppDescribedIconEntry(IconRefresh, contentDescription = "刷新目录")
                 }
             }
@@ -562,7 +565,7 @@ fun CatalogFreshness(state: StoreState) {
                     color = appPrimaryColorEntry(),
                     modifier = sharedWeightEntry(1f),
                 )
-                AppIconButtonEntry( onClick = { state.dismissRefreshNote() }) {
+                AppIconButtonEntry( onClick = { state.dismissRefreshNoteEntry() }) {
                     AppDescribedIconEntry(
                         IconClose,
                         contentDescription = "关掉目录更新提示",
@@ -651,7 +654,7 @@ fun HomeScreen(
         )
         PullToRefreshBox(
             isRefreshing = state.refreshing,
-            onRefresh = { state.refresh() },
+            onRefresh = { state.refreshEntry() },
             modifier = SharedFillMaxSize,
         ) {
             val apps = state.apps
@@ -665,7 +668,7 @@ fun HomeScreen(
                     title = "目录还没加载出来",
                     subtitle = "联网后点刷新，商店会把最新目录拉下来。",
                     actionLabel = "刷新目录",
-                    onAction = { state.refresh() },
+                    onAction = { state.refreshEntry() },
                 )
             } else {
                 // Warm the icon cache for the cards below so the
@@ -1253,7 +1256,7 @@ fun HomeScreen(
                     // StoreState; tab/detail returns no
                     // longer rescan the catalog. Same
                     // five apps, hidden shelf unscanned.
-                    state.healthyPicks(visibleSections)
+                    state.healthyPicksEntry(visibleSections)
                 }
                 val homeActive = homeLists.active
                 val homeFresh = homeLists.fresh
@@ -1388,7 +1391,7 @@ fun HomeScreen(
                             // cache shared with the
                             // bottom-nav badge; same
                             // number, one scan total.
-                            state.updateCount()
+                            state.updateCountEntry()
                         }
                         // Slim (v6.10.0): counted on every
                         // recomposition; remembered on the
@@ -1619,7 +1622,7 @@ fun HomeScreen(
                                                                 appSecondaryContainerColorEntry())),
                                                     ) {
                                                         AppIconEntry(
-                                                            categoryIcon(cat),
+                                                            categoryIconEntry(cat),
                                                             tint = appOnSecondaryContainerColorEntry(),
                                                         )
                                                     }
@@ -1742,16 +1745,16 @@ fun HomeScreen(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
                                     onCancel = {
-                                        state.cancelDownload(app)
+                                        state.cancelDownloadEntry(app)
                                     },
                                 )
                                 AppSmallTextEntry(
@@ -1832,7 +1835,7 @@ fun HomeScreen(
                                     SectionTitleDirect("最近看过")
                                 }
                                 androidx.compose.material3.TextButton(
-                                    onClick = { state.clearRecentlyViewed() },
+                                    onClick = { state.clearRecentlyViewedEntry() },
                                     shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
                                     colors = appTextButtonColorsEntry(),
@@ -1845,15 +1848,15 @@ fun HomeScreen(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                                installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                                installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
-                                onDownload = { state.download(app) },
-                                onInstall = { state.install(app) },
-                                onOpen = { state.open(app) },
-                                onCancel = { state.cancelDownload(app) },
+                                onDownload = { state.downloadEntry(app) },
+                                onInstall = { state.installEntry(app) },
+                                onOpen = { state.openEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) },
                             )
                         }
                     }
@@ -1870,15 +1873,15 @@ fun HomeScreen(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                                installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                                installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
-                                onDownload = { state.download(app) },
-                                onInstall = { state.install(app) },
-                                onOpen = { state.open(app) },
-                                onCancel = { state.cancelDownload(app) },
+                                onDownload = { state.downloadEntry(app) },
+                                onInstall = { state.installEntry(app) },
+                                onOpen = { state.openEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) },
                             )
                         }
                     }
@@ -1895,15 +1898,15 @@ fun HomeScreen(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                                installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                                installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
-                                onDownload = { state.download(app) },
-                                onInstall = { state.install(app) },
-                                onOpen = { state.open(app) },
-                                onCancel = { state.cancelDownload(app) },
+                                onDownload = { state.downloadEntry(app) },
+                                onInstall = { state.installEntry(app) },
+                                onOpen = { state.openEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) },
                             )
                         }
                     }
@@ -1935,15 +1938,15 @@ fun HomeScreen(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                                installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                                installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
-                                onDownload = { state.download(app) },
-                                onInstall = { state.install(app) },
-                                onOpen = { state.open(app) },
-                                onCancel = { state.cancelDownload(app) },
+                                onDownload = { state.downloadEntry(app) },
+                                onInstall = { state.installEntry(app) },
+                                onOpen = { state.openEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) },
                             )
                         }
                     }
@@ -1968,15 +1971,15 @@ fun HomeScreen(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
-                                    onCancel = { state.cancelDownload(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) },
                                 )
                             }
                         }
@@ -2001,15 +2004,15 @@ fun HomeScreen(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
-                                    onCancel = { state.cancelDownload(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) },
                                 )
                             }
                         }
@@ -2034,15 +2037,15 @@ fun HomeScreen(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
-                                    onCancel = { state.cancelDownload(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) },
                                 )
                             }
                         }
@@ -2066,15 +2069,15 @@ fun HomeScreen(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
-                                    onCancel = { state.cancelDownload(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) },
                                 )
                             }
                         }
@@ -2099,15 +2102,15 @@ fun HomeScreen(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
-                                    onCancel = { state.cancelDownload(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) },
                                 )
                             }
                         }
@@ -2131,15 +2134,15 @@ fun HomeScreen(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
-                                    onCancel = { state.cancelDownload(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) },
                                 )
                             }
                         }
@@ -2163,15 +2166,15 @@ fun HomeScreen(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
-                                    onCancel = { state.cancelDownload(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) },
                                 )
                             }
                         }
@@ -2195,15 +2198,15 @@ fun HomeScreen(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
-                                    onCancel = { state.cancelDownload(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) },
                                 )
                             }
                         }
@@ -2227,15 +2230,15 @@ fun HomeScreen(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
-                                    onCancel = { state.cancelDownload(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) },
                                 )
                             }
                         }
@@ -2250,15 +2253,15 @@ fun HomeScreen(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                                installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                                installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
-                                onDownload = { state.download(app) },
-                                onInstall = { state.install(app) },
-                                onOpen = { state.open(app) },
-                                onCancel = { state.cancelDownload(app) },
+                                onDownload = { state.downloadEntry(app) },
+                                onInstall = { state.installEntry(app) },
+                                onOpen = { state.openEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) },
                             )
                         }
                     }
@@ -2276,15 +2279,15 @@ fun HomeScreen(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                                installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                                installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
-                                onDownload = { state.download(app) },
-                                onInstall = { state.install(app) },
-                                onOpen = { state.open(app) },
-                                onCancel = { state.cancelDownload(app) },
+                                onDownload = { state.downloadEntry(app) },
+                                onInstall = { state.installEntry(app) },
+                                onOpen = { state.openEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) },
                             )
                         }
                     }
@@ -2304,14 +2307,14 @@ fun HomeScreen(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                                installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                                installed = state.installedEntry(app),
                                 download = state.downloads[app.id] ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
-                                onDownload = { state.download(app) },
-                                onInstall = { state.install(app) },
-                                onOpen = { state.open(app) },
-                                onCancel = { state.cancelDownload(app) },
+                                onDownload = { state.downloadEntry(app) },
+                                onInstall = { state.installEntry(app) },
+                                onOpen = { state.openEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) },
                             )
                         }
                         if (group.sizeDirect() > 5) {
@@ -2404,7 +2407,7 @@ fun CategoryScreen(
     // Fix (v6.94.0): saveable per-category scroll;
     // detail back / tab switch no longer jumps top.
     val catListState = rememberSaveableLazyListStateEntry("cat-scroll-" + selected)
-    val catTopVisible = rememberTopBarVisible(catListState)
+    val catTopVisible = rememberTopBarVisibleEntry(catListState)
     // Perf (v9.5.0): the chip counts used to be
     // remembered inside the auto-hiding
     // AnimatedVisibility below; hiding the bar
@@ -2415,7 +2418,7 @@ fun CategoryScreen(
     val categoryCounts = rememberDirect(state.apps) {
         // Perf (v10.11.0): central cache shared
         // with search + category overview.
-        state.categoryCounts()
+        state.categoryCountsEntry()
     }
     val orderedCategories = rememberDirect(categoryCounts) {
         // Perf (v10.28.0): re-entry cache keyed by
@@ -2479,7 +2482,7 @@ fun CategoryScreen(
             // cache; switching chips away and back
             // used to rebuild (and for 全部 re-sort)
             // the whole list. Same apps, same order.
-            val group = state.categoryGroup(category)
+            val group = state.categoryGroupEntry(category)
             // Perf (v6.37.0): take(20) copied on every
             // recomposition (download ticks included).
             val shownGroup = rememberDirect(group, showAllCat) {
@@ -2489,7 +2492,7 @@ fun CategoryScreen(
             // group instead of re-sorting on every
             // recomposition (download ticks included).
             val featured =
-                state.categoryFeaturedApps(category)
+                state.categoryFeaturedAppsEntry(category)
             if (group.isEmptyDirect()) {
                 EmptyStateDirect(
                     icon = IconSearchOff,
@@ -2497,7 +2500,7 @@ fun CategoryScreen(
                     subtitle = "目录刷新后如果有新 App，" +
                         "会出现在这里。",
                     actionLabel = "刷新目录",
-                    onAction = { state.refresh() },
+                    onAction = { state.refreshEntry() },
                 )
             } else {
                 AppPageList(state = catListState) {
@@ -2523,14 +2526,14 @@ fun CategoryScreen(
                             pinned = app.origin == "curated",
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                            installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                            installed = state.installedEntry(app),
                             download = state.downloads[app.id] ?: SharedDownloadIdle,
                             onClick = { onApp(app) },
-                            onDownload = { state.download(app) },
-                            onInstall = { state.install(app) },
-                            onOpen = { state.open(app) },
-                            onCancel = { state.cancelDownload(app) },
+                            onDownload = { state.downloadEntry(app) },
+                            onInstall = { state.installEntry(app) },
+                            onOpen = { state.openEntry(app) },
+                            onCancel = { state.cancelDownloadEntry(app) },
                         )
                     }
                     if (group.sizeDirect() > 20) {
@@ -2631,7 +2634,7 @@ private fun CategoryHeaderStats(
         var inStore = 0
         for (app in group) {
             if (!app.isExternal) inStore++
-            val info = state.installed(app) ?: continue
+            val info = state.installedEntry(app) ?: continue
             installed++
             if (hasUpdateDirect(app, info) &&
                 app.id !in state.ignoredUpdates
@@ -2661,7 +2664,7 @@ private fun CategoryHeaderStats(
                             appSurfaceContainerLowestColor())),
                 ) {
                     AppIconEntry(
-                        categoryIcon(category),
+                        categoryIconEntry(category),
                         tint = appOnPrimaryContainerColorEntry(),
                         modifier = SharedSize28,
                     )
@@ -2784,13 +2787,13 @@ private fun CategoryFeaturedRow(
                         SpacerH12Entry()
                         InstallButtonEntry(
                             app = app,
-                            installed = state.installed(app),
+                            installed = state.installedEntry(app),
                             download = state.downloads[app.id]
                                 ?: SharedDownloadIdle,
-                            onDownload = { state.download(app) },
-                            onInstall = { state.install(app) },
-                            onOpen = { state.open(app) },
-                            onCancel = { state.cancelDownload(app) },
+                            onDownload = { state.downloadEntry(app) },
+                            onInstall = { state.installEntry(app) },
+                            onOpen = { state.openEntry(app) },
+                            onCancel = { state.cancelDownloadEntry(app) },
                             modifier = SharedFillMaxWidth,
                         )
                     }
@@ -2898,7 +2901,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         }
         val searchListState = rememberSaveableLazyListStateEntry("search-scroll")
         val searchTopVisible =
-            rememberTopBarVisible(searchListState)
+            rememberTopBarVisibleEntry(searchListState)
         // Slim (v6.22.0): the toggle/bucket/license/
         // source/author filters deleted in v6.19.0 left
         // dead state and dead logic behind; keyword +
@@ -2923,7 +2926,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         fun applySavedSearch(saved: SavedSearch) {
             query = saved.query
             categoryFilter = saved.category
-            state.markSavedSearchUsed(saved.id)
+            state.markSavedSearchUsedEntry(saved.id)
             savedFeedback = "已套用保存的搜索「${saved.name}」：" +
                 saved.summary() + "。"
             hapticsTickDirect()
@@ -3042,7 +3045,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     AppButtonEntry(
                         onClick = {
                             try {
-                                val saved = state.saveSearchCondition(
+                                val saved = state.saveSearchConditionEntry(
                                     name = saveSearchName,
                                     query = query,
                                     filter = catalogSearchFilterDirect(),
@@ -3115,7 +3118,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         showSavedManager = false
                                     }) { AppPlainTextEntry("套用") }
                                     AppTextButtonEntry( onClick = {
-                                        state.toggleSavedSearchPin(
+                                        state.toggleSavedSearchPinEntry(
                                             saved.id,
                                         )
                                     }) {
@@ -3128,7 +3131,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         )
                                     }
                                     AppTextButtonEntry( onClick = {
-                                        state.deleteSavedSearch(
+                                        state.deleteSavedSearchEntry(
                                             saved.id,
                                         )
                                         savedFeedback =
@@ -3159,7 +3162,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         val searchCatCounts = rememberDirect(state.apps) {
             // Perf (v10.11.0): central cache, same
             // counts and chip order.
-            state.categoryCounts()
+            state.categoryCountsEntry()
         }
         val searchCategories =
             rememberDirect(searchCatCounts) {
@@ -3336,21 +3339,21 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 // cache; the search page rescanned the
                 // whole catalog on every entry. Same
                 // five, same order.
-                val popular = state.popularApps()
+                val popular = state.popularAppsEntry()
                 for (app in popular) {
                     AppRowDirect(
                         app = app,
                         favorite = app.id in state.favorites,
                         compareSelected = app.id in state.compareIds,
-                        onToggleCompare = { state.toggleCompare(app) },
-                        installed = state.installed(app),
+                        onToggleCompare = { state.toggleCompareEntry(app) },
+                        installed = state.installedEntry(app),
                         download = state.downloads[app.id]
                             ?: SharedDownloadIdle,
                         onClick = { onApp(app) },
-                        onDownload = { state.download(app) },
-                        onInstall = { state.install(app) },
-                        onOpen = { state.open(app) },
-                        onCancel = { state.cancelDownload(app) },
+                        onDownload = { state.downloadEntry(app) },
+                        onInstall = { state.installEntry(app) },
+                        onOpen = { state.openEntry(app) },
+                        onCancel = { state.cancelDownloadEntry(app) },
                     )
                 }
                 SpacerH24Entry()
@@ -3363,18 +3366,18 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                        installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                        installed = state.installedEntry(app),
                         download = state.downloads[app.id] ?: SharedDownloadIdle,
                         onClick = {
                             history = com.tuxunopen.android.data
                                 .SearchHistoryStore.add(context, query)
                             onApp(app)
                         },
-                        onDownload = { state.download(app) },
-                        onInstall = { state.install(app) },
-                        onOpen = { state.open(app) },
-                        onCancel = { state.cancelDownload(app) },
+                        onDownload = { state.downloadEntry(app) },
+                        onInstall = { state.installEntry(app) },
+                        onOpen = { state.openEntry(app) },
+                        onCancel = { state.cancelDownloadEntry(app) },
                     )
                 }
                 if (results.sizeDirect() > 30) {
@@ -3457,7 +3460,7 @@ fun BatchProgressCard(state: StoreState) {
             // the queued few; catalog ids are
             // deduped at parse and a missing id
             // still counts 0. Same total.
-            val byId = state.appsById()
+            val byId = state.appsByIdEntry()
             val seen = hashSetDirect<String>(queuedIds.sizeDirect() * 2)
             var total = 0L
             for (id in queuedIds) {
@@ -3559,9 +3562,9 @@ fun BatchProgressCard(state: StoreState) {
                         androidx.compose.material3.TextButton(
                             onClick = {
                                 if (state.pausedAll) {
-                                    state.resumePausedDownloads()
+                                    state.resumePausedDownloadsEntry()
                                 } else {
-                                    state.pauseAllDownloads()
+                                    state.pauseAllDownloadsEntry()
                                 }
                             },
                             shapes = appButtonShapesEntry(),
@@ -3601,8 +3604,8 @@ fun BatchProgressCard(state: StoreState) {
                                     ids.addDirect(item.firstDirect())
                                 }
                                 ids.addAllDirect(queuedIds)
-                                val byId = state.appsById()
-                                val index = state.appsIndex()
+                                val byId = state.appsByIdEntry()
+                                val index = state.appsIndexEntry()
                                 val targets =
                                     arrayListDirect<CatalogApp>(ids.sizeDirect())
                                 for (id in ids) {
@@ -3615,7 +3618,7 @@ fun BatchProgressCard(state: StoreState) {
                                     catalogIndexComparator(index),
                                 )
                                 for (app in targets) {
-                                    state.cancelDownload(app)
+                                    state.cancelDownloadEntry(app)
                                 }
                             },
                             shapes = appButtonShapesEntry(),
@@ -3653,8 +3656,8 @@ fun UpdatesScreen(
             title = { AppBoldTextEntry("更新") },
             actions = {
                 AppIconButtonEntry( onClick = {
-                    state.refreshInstalled()
-                    state.refresh()
+                    state.refreshInstalledEntry()
+                    state.refreshEntry()
                 }) {
                     AppDescribedIconEntry(IconRefresh, contentDescription = "重新检测")
                 }
@@ -3668,7 +3671,7 @@ fun UpdatesScreen(
         // entering the updates tab re-swept
         // installed() over the whole catalog every
         // time. Same four lists, catalog order.
-        val updateLists = state.updatesPartition()
+        val updateLists = state.updatesPartitionEntry()
         val installedApps = updateLists[0]
         val updates = updateLists[1]
         val ignored = updateLists[2]
@@ -3676,7 +3679,7 @@ fun UpdatesScreen(
         var onlyUpdatable by rememberSaveableTrueState()
         val updatesListState = rememberSaveableLazyListStateEntry("updates-scroll")
         val updatesTopVisible =
-            rememberTopBarVisible(updatesListState)
+            rememberTopBarVisibleEntry(updatesListState)
         var ignoredExpanded by rememberSaveableFalseStateEntry()
         var upToDateExpanded by rememberSaveableFalseStateEntry()
         // Slim (v5.8.0): the main updatable list itself was
@@ -3840,8 +3843,8 @@ fun UpdatesScreen(
                     },
                     actionLabel = "重新检测",
                     onAction = {
-                        state.refreshInstalled()
-                        state.refresh()
+                        state.refreshInstalledEntry()
+                        state.refreshEntry()
                     },
                 )
             }
@@ -3928,7 +3931,7 @@ fun UpdatesScreen(
                                         androidx.compose
                                             .material3.TextButton(
                                             onClick = {
-                                                state.setIgnored(
+                                                state.setIgnoredEntry(
                                                     state
                                                         .ignoredUpdates +
                                                         runDirect {
@@ -3979,20 +3982,20 @@ fun UpdatesScreen(
                         }
                     }
                     itemsDirect(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
-                        val info = state.installed(app)
+                        val info = state.installedEntry(app)
                         AppColumnEntry(modifier = sharedAnimateItem()) {
                             AppRowDirect(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
+                                onToggleCompare = { state.toggleCompareEntry(app) },
                                 installed = info,
                                 download = state.downloads[app.id] ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
-                                onDownload = { state.download(app) },
-                                onInstall = { state.install(app) },
-                                onOpen = { state.open(app) },
-                                onCancel = { state.cancelDownload(app) },
+                                onDownload = { state.downloadEntry(app) },
+                                onInstall = { state.installEntry(app) },
+                                onOpen = { state.openEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) },
                             )
                             if (info != null) {
                                 AppSmallTextEntry(
@@ -4002,7 +4005,7 @@ fun UpdatesScreen(
                                 )
                             }
                             androidx.compose.material3.TextButton(
-                                onClick = { state.toggleIgnored(app) },
+                                onClick = { state.toggleIgnoredEntry(app) },
                                 shapes = appButtonShapesEntry(),
                                 contentPadding = SharedButtonContentPadding,
                                 colors = appTextButtonColorsEntry(),
@@ -4036,7 +4039,7 @@ fun UpdatesScreen(
                             Column {
                                 SectionTitleDirect("已忽略的更新")
                                 androidx.compose.material3.TextButton(
-                                    onClick = { state.setIgnored(emptySetDirect()) },
+                                    onClick = { state.setIgnoredEntry(emptySetDirect()) },
                                     shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
                                     colors = appTextButtonColorsEntry(),
@@ -4049,18 +4052,18 @@ fun UpdatesScreen(
                                     app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                onToggleCompare = { state.toggleCompareEntry(app) },
+                                    installed = state.installedEntry(app),
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
-                                    onCancel = { state.cancelDownload(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) },
                                 )
                                 androidx.compose.material3.TextButton(
-                                    onClick = { state.toggleIgnored(app) },
+                                    onClick = { state.toggleIgnoredEntry(app) },
                                     shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
                                     colors = appTextButtonColorsEntry(),
@@ -4104,22 +4107,22 @@ fun UpdatesScreen(
                             // Perf (v9.9.0): one installed
                             // lookup shared by the row and
                             // the caption below it.
-                            val info = state.installed(app)
+                            val info = state.installedEntry(app)
                             AppColumnEntry(modifier = sharedAnimateItem()) {
                                 AppRowDirect(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
-                                    onToggleCompare = { state.toggleCompare(app) },
+                                    onToggleCompare = { state.toggleCompareEntry(app) },
                                     installed = info,
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
-                                    onDownload = { state.download(app) },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
+                                    onDownload = { state.downloadEntry(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
                                     onCancel = {
-                                        state.cancelDownload(app)
+                                        state.cancelDownloadEntry(app)
                                     },
                                 )
                                 AppSmallTextEntry(
@@ -4687,3 +4690,18 @@ private fun HomeStatDirect(value: String, label: String) {
 private fun CategoryStatDirect(value: String, label: String) {
     CategoryStat(value = value, label = label)
 }
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+@Composable
+internal fun rememberTopBarVisibleEntry(listState: LazyListState): Boolean =
+    rememberTopBarVisible(listState = listState)
+
+internal fun categoryIconEntry(category: String) =
+    categoryIcon(category = category)

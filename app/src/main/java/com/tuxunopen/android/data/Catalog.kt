@@ -2303,7 +2303,7 @@ object CatalogParser {
         ) {
             return value
         }
-        return "sha256:" + bytes.hexString()
+        return "sha256:" + bytes.hexStringEntry()
     }
 
     private fun expandUrl(value: String): String = when {
@@ -3183,7 +3183,7 @@ object CatalogParser {
                 64,
             ),
             apps = apps,
-            changelog = CatalogChangelogParser.parse(root),
+            changelog = CatalogChangelogParser.parseCatalogChangelogParserEntry(root),
         )
     }
 
@@ -3957,11 +3957,11 @@ object CatalogRepository {
     }
 
     private fun catalogPrefs(context: Context) =
-        context.cachedPrefs("tuxunopen-catalog")
+        context.cachedPrefsEntry("tuxunopen-catalog")
 
     /** The source the user picked in settings (official by default). */
     fun selectedSource(context: Context): CatalogSource =
-        SettingsStore.catalogSource(context)
+        SettingsStore.catalogSourceSettingsStoreEntry(context)
 
     /**
      * The source that served the most recent successful fetch, or
@@ -4022,9 +4022,9 @@ object CatalogRepository {
                 context.assets.open("catalog-fallback.json"),
                 24 * 1024 * 1024,
             )
-            CatalogParser.parse(text)
+            CatalogParser.parseCatalogParserEntry(text)
         } catch (e: Exception) {
-            AppLog.log(context, "包内目录读取失败：${e.messageDirect()}")
+            AppLog.logAppLogEntry(context, "包内目录读取失败：${e.messageDirect()}")
             catalogDirect(generatedAt = "", apps = emptyListDirect())
         }
         synchronizedDirect(memoLock) { bundledMemo = catalog }
@@ -4039,7 +4039,7 @@ object CatalogRepository {
                 cacheMemo?.takeIfDirect { cacheMemoStamp == stamp }
             } ?: runDirect {
                 val text = readCacheText(f)
-                val parsed = CatalogParser.parse(text)
+                val parsed = CatalogParser.parseCatalogParserEntry(text)
                 // One-time migration: a legacy plain cache that
                 // parsed fine is rewritten gzipped (~76% smaller)
                 // and the plain file removed. Failure here must
@@ -4082,14 +4082,14 @@ object CatalogRepository {
                 sourceFellBack = lastFetchFellBack(context),
             )
         } catch (e: Exception) {
-            AppLog.log(context, "缓存目录读取失败：${e.messageDirect()}")
+            AppLog.logAppLogEntry(context, "缓存目录读取失败：${e.messageDirect()}")
             // Corrupt .gz must not shadow a good legacy plain
             // cache forever (v2.7.0): try the plain file once.
             if (f.name.endsWithDirect(".gz")) {
                 val plain = cacheFile(context)
                 if (plain.lengthDirect() > 0) {
                     try {
-                        val parsed = CatalogParser.parse(
+                        val parsed = CatalogParser.parseCatalogParserEntry(
                             readCacheText(plain),
                         )
                         return catalogStateDirect(
@@ -4219,7 +4219,7 @@ object CatalogRepository {
                         .putStringDirect("lastSource", source.id)
                         .putBooleanDirect("lastFellBack", fellBack)
                         .applyDirect()
-                    AppLog.log(context, "目录没变，沿用缓存（${source.label}）")
+                    AppLog.logAppLogEntry(context, "目录没变，沿用缓存（${source.label}）")
                     // Perf (v6.17.0): change-history snapshot
                     // is recorded by the caller after publish,
                     // not on this blocking path.
@@ -4259,7 +4259,7 @@ object CatalogRepository {
             )
             // A mirror answering 200 with an error page fails here,
             // exactly like a network failure: caller falls back.
-            val catalog = CatalogParser.parse(text)
+            val catalog = CatalogParser.parseCatalogParserEntry(text)
             if (catalog.apps.isEmptyDirect()) {
                 throw illegalStateDirect("${source.label}给的目录是空的")
             }
@@ -4333,7 +4333,7 @@ object CatalogRepository {
                 putString("lastSource", source.id)
                 putBoolean("lastFellBack", fellBack)
             }.applyDirect()
-            AppLog.log(
+            AppLog.logAppLogEntry(
                 context,
                 "目录刷新成功：${catalog.apps.sizeDirect()} 个 App（${source.label}）",
             )
@@ -4400,7 +4400,7 @@ object CatalogRepository {
     private fun fetchRemoteLocked(
         context: Context,
     ): CatalogState {
-        if (SettingsStore.offlineModeEnabled(context)) {
+        if (SettingsStore.offlineModeEnabledSettingsStoreEntry(context)) {
             throw illegalStateDirect(
                 "离线模式已开启，不联网刷新目录。关掉离线模式后再刷新。",
             )
@@ -4418,7 +4418,7 @@ object CatalogRepository {
         return try {
             fetchFrom(context, selected, false)
         } catch (e: Exception) {
-            AppLog.log(
+            AppLog.logAppLogEntry(
                 context,
                 "${selected.label}拉目录失败（${e.messageDirect()}），自动切回官方源",
             )
@@ -4656,7 +4656,7 @@ object SettingsStore {
 
     fun load(context: Context): StoreSettings {
         cachedSettings?.letDirect { return it }
-        val p = context.cachedPrefs(PREFS)
+        val p = context.cachedPrefsEntry(PREFS)
         // Backward compatible: installs from before the three-step
         // font size only have the largeFont switch; true means step 1.
         val fontScale = if (p.contains("fontScale")) {
@@ -4688,7 +4688,7 @@ object SettingsStore {
             autoInstall = if (p.contains("autoInstall")) {
                 p.getBooleanDirect("autoInstall", false)
             } else {
-                context.cachedPrefs("tuxunopen-ui")
+                context.cachedPrefsEntry("tuxunopen-ui")
                     .getBooleanDirect("autoInstall", false)
             },
             notifyUpdates = p.getBooleanDirect("notifyUpdates", true),
@@ -4735,7 +4735,7 @@ object SettingsStore {
     /** Live speed cap (KB/s, 0 = unlimited) without loading all settings. */
     fun downloadSpeedLimitKbps(context: Context): Int =
         cachedSettings?.downloadSpeedLimitKbps ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getIntDirect("downloadSpeedLimitKbps", 0)
             .coerceInDirect(0, 1_000_000)
         )
@@ -4743,21 +4743,21 @@ object SettingsStore {
     /** Live save-log switch without loading all settings. */
     fun saveLogEnabled(context: Context): Boolean =
         cachedSettings?.saveLog ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect("saveLog", true)
         )
 
     /** Live update-notify switch without loading all settings. */
     fun notifyUpdatesEnabled(context: Context): Boolean =
         cachedSettings?.notifyUpdates ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect("notifyUpdates", true)
         )
 
     /** Live offline-mode flag without loading all settings. */
     fun offlineModeEnabled(context: Context): Boolean =
         cachedSettings?.offlineMode ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect("offlineMode", false)
         )
 
@@ -4765,42 +4765,42 @@ object SettingsStore {
     fun catalogSource(context: Context): CatalogSource =
         cachedSettings?.catalogSourceOption
             ?: CatalogSource.fromId(
-                context.cachedPrefs(PREFS)
+                context.cachedPrefsEntry(PREFS)
                     .getStringDirect("catalogSource", null),
             )
 
     /** Live auto-clean switch without loading all settings. */
     fun autoCleanAfterDownload(context: Context): Boolean =
         cachedSettings?.autoCleanAfterDownload ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect("autoCleanAfterDownload", false)
         )
 
     /** Live Wi-Fi-only flag without loading all settings. */
     fun wifiOnlyEnabled(context: Context): Boolean =
         cachedSettings?.wifiOnly ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect("wifiOnly", false)
         )
 
     /** Live auto-retry count (0 = manual only) without loading all. */
     fun downloadRetryCount(context: Context): Int =
         cachedSettings?.downloadRetryCount ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getIntDirect("downloadRetryCount", 2).coerceInDirect(0, 5)
         )
 
     /** Live first-retry wait in seconds without loading all. */
     fun downloadRetryBackoffSeconds(context: Context): Int =
         cachedSettings?.downloadRetryBackoffSeconds ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getIntDirect("downloadRetryBackoffSeconds", 1).coerceInDirect(1, 30)
         )
 
     /** Live retention days (0 = keep forever) without loading all. */
     fun offlineRetentionDays(context: Context): Int =
         cachedSettings?.offlineRetentionDays ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getIntDirect("offlineRetentionDays", 7)
             .coerceInDirect(0, 3650)
         )
@@ -4809,49 +4809,49 @@ object SettingsStore {
     fun imagePreloadPolicy(context: Context): ImagePreloadPolicy =
         cachedSettings?.imagePreloadPolicyOption
             ?: ImagePreloadPolicy.fromId(
-                context.cachedPrefs(PREFS)
+                context.cachedPrefsEntry(PREFS)
                     .getStringDirect("imagePreloadPolicy", null),
             )
 
     /** Live images-per-pass cap (0 = none) without loading all. */
     fun imagePreloadCount(context: Context): Int =
         cachedSettings?.imagePreloadCount ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getIntDirect("imagePreloadCount", 60).coerceInDirect(0, 1000)
         )
 
     /** Live screenshot-preload switch without loading all settings. */
     fun preloadScreenshots(context: Context): Boolean =
         cachedSettings?.preloadScreenshots ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect("preloadScreenshots", false)
         )
 
     /** Live catalog-change inbox switch without loading all. */
     fun notifyCatalogChanges(context: Context): Boolean =
         cachedSettings?.notifyCatalogChanges ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect("notifyCatalogChanges", true)
         )
 
     /** Live auto-update switch without loading all settings. */
     fun autoUpdateEnabled(context: Context): Boolean =
         cachedSettings?.autoUpdateEnabled ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect("autoUpdateEnabled", false)
         )
 
     /** Live auto-update charging-only flag without loading all. */
     fun autoUpdateChargingOnly(context: Context): Boolean =
         cachedSettings?.autoUpdateChargingOnly ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect("autoUpdateChargingOnly", false)
         )
 
     /** Live auto-update Wi-Fi-only flag without loading all. */
     fun autoUpdateWifiOnly(context: Context): Boolean =
         cachedSettings?.autoUpdateWifiOnly ?: (
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .getBooleanDirect("autoUpdateWifiOnly", true)
         )
 
@@ -4864,7 +4864,7 @@ object SettingsStore {
             s.largeFont -> 1
             else -> 0
         }
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putBooleanDirect("autoRefresh", s.autoRefresh)
             .putBooleanDirect("wifiOnly", s.wifiOnly)
             .putBooleanDirect("notifyDone", s.notifyDone)
@@ -4922,7 +4922,7 @@ object SettingsStore {
             .applyDirect()
         // Mirror autoInstall to the v0.8 UI prefs file so any reader
         // still on UiPrefsStore sees the same value.
-        context.cachedPrefs("tuxunopen-ui")
+        context.cachedPrefsEntry("tuxunopen-ui")
             .editDirect().putBooleanDirect("autoInstall", s.autoInstall).applyDirect()
         // Perf (v10.23.0): refresh the cache with
         // exactly what load() would read back
@@ -4981,7 +4981,7 @@ object AppLog {
     fun log(context: Context, message: String) {
         synchronizedDirect(logLock) {
         try {
-            if (!SettingsStore.saveLogEnabled(context)) return
+            if (!SettingsStore.saveLogEnabledSettingsStoreEntry(context)) return
             val stamp = LOG_STAMP_FORMAT.get().format(dateDirect())
             // Perf (v6.78.0): one File for append + bound
             // check instead of building it twice per line.
@@ -5227,7 +5227,7 @@ object InstalledApps {
         // Perf (v6.78.0): reuse one digest per thread
         // (digest() resets it); fingerprint unchanged.
         val digest = SHA256.get().digestDirect(bytes)
-        return digest.hexString(upper = true, separator = ":")
+        return digest.hexStringEntry(upper = true, separator = ":")
     }
 
     fun launchIntent(context: Context, packageName: String) =
@@ -5745,7 +5745,7 @@ object FavoritesStore {
     // returned set is a copy, never the live prefs
     // set callers must not mutate.
     fun load(context: Context): Set<String> {
-        val raw = context.cachedPrefs(PREFS)
+        val raw = context.cachedPrefsEntry(PREFS)
             .getStringSetDirect("ids", emptySetDirect())
             ?: return emptySetDirect()
         val out = linkedHashSetDirect<String>(raw.sizeDirect() * 2)
@@ -5766,7 +5766,7 @@ object FavoritesStore {
                 if (clean.sizeDirect() >= MAX_FAVORITES) break
             }
         }
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putStringSetDirect("ids", clean).applyDirect()
     }
 
@@ -5821,7 +5821,7 @@ object FavoritesStore {
         catalog: List<CatalogApp> = emptyListDirect(),
     ): String {
         val root = jsonObjectDirect(exportJson(load(context), catalog))
-        root.putDirect("groups", FavoriteGroups.exportJsonArray(context))
+        root.putDirect("groups", FavoriteGroups.exportJsonArrayFavoriteGroupsEntry(context))
         return root.toString(2)
     }
 
@@ -5852,7 +5852,7 @@ object FavoritesStore {
                 "导入内容读不懂，请粘贴导出的完整文本。",
             )
         }
-        return FavoriteGroups.parseJsonArray(root.optJSONArrayDirect("groups"))
+        return FavoriteGroups.parseJsonArrayFavoriteGroupsEntry(root.optJSONArrayDirect("groups"))
     }
 
     /**
@@ -5993,7 +5993,7 @@ object FavoritesStore {
                     }
                     cleaned.addDirect(group.copy(appIds = ids))
                 }
-                val kept = FavoriteGroups.replaceAll(
+                val kept = FavoriteGroups.replaceAllFavoriteGroupsEntry(
                     context, cleaned,
                 )
                 // Group members are favorites, even when the
@@ -6008,7 +6008,7 @@ object FavoritesStore {
                     save(context, load(context) + members)
                 }
             } else {
-                FavoriteGroups.mergeImported(context, groups, validIds)
+                FavoriteGroups.mergeImportedFavoriteGroupsEntry(context, groups, validIds)
             }
         }
         return result
@@ -6067,7 +6067,7 @@ object SearchHistoryStore {
         // the same 12 add()/replace() enforce.
         val out = arrayListDirect<String>(12)
         val raw = context
-            .cachedPrefs(PREFS)
+            .cachedPrefsEntry(PREFS)
             .getStringDirect("queries", "") ?: ""
         if (raw.isEmptyDirect()) return out
         val cached = loadCache
@@ -6115,12 +6115,12 @@ object SearchHistoryStore {
                 if (next.sizeDirect() >= 12) break
             }
         }
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putStringDirect("queries", next.joinDirect("\n")).applyDirect()
         return next
     }
     fun clear(context: Context) {
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .removeDirect("queries").applyDirect()
     }
     /** Replace the whole history (backup import); newest first, capped. */
@@ -6149,7 +6149,7 @@ object SearchHistoryStore {
                 if (next.sizeDirect() >= 12) break
             }
         }
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putStringDirect("queries", next.joinDirect("\n")).applyDirect()
         return next
     }
@@ -6160,7 +6160,7 @@ object SearchHistoryStore {
         for (item in load(context)) {
             if (item != query) next.addDirect(item)
         }
-        context.cachedPrefs(PREFS).editDirect()
+        context.cachedPrefsEntry(PREFS).editDirect()
             .putStringDirect("queries", next.joinDirect("\n")).applyDirect()
         return next
     }
@@ -6184,7 +6184,7 @@ object RecentlyViewedStore {
         // Perf (v6.55.0): one pass, as above.
         val out = arrayListDirect<String>()
         val raw = context
-            .cachedPrefs(PREFS)
+            .cachedPrefsEntry(PREFS)
             .getStringDirect("ids", "") ?: ""
         if (raw.isEmptyDirect()) return out
         val cached = listCache
@@ -6219,12 +6219,12 @@ object RecentlyViewedStore {
                 if (next.sizeDirect() >= 10) break
             }
         }
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .editDirect().putStringDirect("ids", next.joinDirect(",")).applyDirect()
         return next
     }
     fun clear(context: Context) {
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .editDirect().removeDirect("ids").applyDirect()
     }
     /** Replace the whole list (backup import); newest first, capped. */
@@ -6242,7 +6242,7 @@ object RecentlyViewedStore {
                 if (next.sizeDirect() >= 10) break
             }
         }
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .editDirect().putStringDirect("ids", next.joinDirect(",")).applyDirect()
         return next
     }
@@ -6269,7 +6269,7 @@ object IgnoredUpdatesStore {
         // insertion order as toSet produced).
         val out = linkedHashSetDirect<String>()
         val raw = context
-            .cachedPrefs(PREFS)
+            .cachedPrefsEntry(PREFS)
             .getStringDirect("ids", "") ?: ""
         if (raw.isEmptyDirect()) return out
         val cached = listCache
@@ -6301,7 +6301,7 @@ object IgnoredUpdatesStore {
                 if (clean.sizeDirect() >= 10000) break
             }
         }
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .editDirect().putStringDirect("ids", clean.joinDirect(","))
             .applyDirect()
     }
@@ -6311,7 +6311,7 @@ object IgnoredUpdatesStore {
         }
         val cur = linkedHashSetDirect(list(context))
         if (!cur.addDirect(id)) cur.removeDirect(id)
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
             .editDirect().putStringDirect("ids", cur.joinDirect(",")).applyDirect()
         return cur
     }
@@ -6327,7 +6327,7 @@ object UpdateSubscriptionStore {
     private const val PREFS = "tuxunopen-update-subscriptions"
 
     private fun prefs(context: Context) =
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
 
     // Perf (v10.20.0): raw+day parse cache, same
     // shape as SearchHistoryStore plus the day key
@@ -6506,9 +6506,9 @@ object UpdateSubscriptionStore {
      * notifyUpdates switch is off; otherwise the global switch decides.
      */
     fun shouldNotifyUpdate(context: Context, appId: String): Boolean {
-        if (appId in IgnoredUpdatesStore.list(context)) return false
+        if (appId in IgnoredUpdatesStore.listIgnoredUpdatesStoreEntry(context)) return false
         if (isSubscribed(context, appId)) return true
-        return SettingsStore.notifyUpdatesEnabled(context)
+        return SettingsStore.notifyUpdatesEnabledSettingsStoreEntry(context)
     }
 
 }
@@ -6924,7 +6924,7 @@ object CatalogSnapshotStore {
     private var historyCache: HistoryCache? = null
 
     private fun prefs(context: Context) =
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
 
     /** App ids from the last recorded catalog; empty before the first. */
     fun lastSeenIds(context: Context): Set<String> {
@@ -7561,7 +7561,7 @@ object SettingsBackup {
         context: Context,
         exportedAtMillis: Long = nowMillisDirect(),
     ): String {
-        val s = SettingsStore.load(context)
+        val s = SettingsStore.loadSettingsStoreEntry(context)
         val settings = jsonObjectDirect()
             .putDirect("autoRefresh", s.autoRefresh)
             .putDirect("wifiOnly", s.wifiOnly)
@@ -7596,7 +7596,7 @@ object SettingsBackup {
             .putDirect("autoUpdateWindowEndHour", s.autoUpdateWindowEnd)
             .putDirect("autoUpdateChargingOnly", s.autoUpdateChargingOnly)
             .putDirect("autoUpdateWifiOnly", s.autoUpdateWifiOnly)
-        val downloads = jsonArrayOfDirect(DownloadRecords.list(context)) { r ->
+        val downloads = jsonArrayOfDirect(DownloadRecords.listDownloadRecordsEntry(context)) { r ->
                 jsonObjectDirect()
                     .putDirect("appId", r.appId).putDirect("appName", r.appName)
                     .putDirect("version", r.version)
@@ -7604,8 +7604,8 @@ object SettingsBackup {
                     .putDirect("ok", r.ok).putDirect("note", r.note)
         }
         val history = jsonObjectDirect()
-            .putDirect("search", jsonArrayDirect(SearchHistoryStore.load(context)))
-            .putDirect("recentlyViewed", jsonArrayDirect(RecentlyViewedStore.list(context)))
+            .putDirect("search", jsonArrayDirect(SearchHistoryStore.loadSearchHistoryStoreEntry(context)))
+            .putDirect("recentlyViewed", jsonArrayDirect(RecentlyViewedStore.listRecentlyViewedStoreEntry(context)))
             .putDirect("downloads", downloads)
         return jsonObjectDirect()
             .putDirect("app", "TuxunOpen")
@@ -7619,14 +7619,14 @@ object SettingsBackup {
             .putDirect(
                 "favorites",
                 jsonArrayDirect(
-                    arrayListDirect(FavoritesStore.load(context))
+                    arrayListDirect(FavoritesStore.loadFavoritesStoreEntry(context))
                         .applyDirect { sort() },
                 ),
             )
             .putDirect(
                 "ignoredUpdates",
                 jsonArrayDirect(
-                    arrayListDirect(IgnoredUpdatesStore.list(context))
+                    arrayListDirect(IgnoredUpdatesStore.listIgnoredUpdatesStoreEntry(context))
                         .applyDirect { sort() },
                 ),
             )
@@ -7634,51 +7634,51 @@ object SettingsBackup {
                 "updateSubscriptions",
                 jsonArrayDirect(
                     arrayListDirect(
-                        UpdateSubscriptionStore.list(context),
+                        UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context),
                     ).applyDirect { sort() },
                 ),
             )
             .putDirect(
                 "favoriteGroups",
-                FavoriteGroups.exportJsonArray(context),
+                FavoriteGroups.exportJsonArrayFavoriteGroupsEntry(context),
             )
-            .putDirect("savedSearches", SavedSearches.exportJsonArray(context))
+            .putDirect("savedSearches", SavedSearches.exportJsonArraySavedSearchesEntry(context))
             .putDirect(
                 "personalNotes",
-                PersonalNotesStore.exportJsonArray(context),
+                PersonalNotesStore.exportJsonArrayPersonalNotesStoreEntry(context),
             )
-            .putDirect("homeSections", HomeSectionsStore.exportJsonArray(context))
+            .putDirect("homeSections", HomeSectionsStore.exportJsonArrayHomeSectionsStoreEntry(context))
             .putDirect(
                 "catalogChangeHistory",
                 CatalogSnapshotStore.exportHistoryJsonArray(context),
             )
             .putDirect(
                 "notificationInbox",
-                NotificationInboxStore.exportJsonArray(context),
+                NotificationInboxStore.exportJsonArrayNotificationInboxStoreEntry(context),
             )
             .putDirect(
                 "batchSelection",
                 jsonArrayDirect(
-                    arrayListDirect(BatchSelectionStore.load(context))
+                    arrayListDirect(BatchSelectionStore.loadBatchSelectionStoreEntry(context))
                         .applyDirect { sort() },
                 ),
             )
             .putDirect(
                 "batchOperation",
-                BatchOperationStore.exportJsonObject(context)
+                BatchOperationStore.exportJsonObjectBatchOperationStoreEntry(context)
                     ?: SharedJsonNull,
             )
             .putDirect(
                 "downloadTraffic",
-                DownloadTrafficStore.exportJsonArray(context),
+                DownloadTrafficStore.exportJsonArrayDownloadTrafficStoreEntry(context),
             )
             .putDirect(
                 "monthlyStorageSnapshots",
-                MonthlyStorageSnapshotStore.exportJsonArray(context),
+                MonthlyStorageSnapshotStore.exportJsonArrayMonthlyStorageSnapshotStoreEntry(context),
             )
             .putDirect(
                 "catalogSubscriptions",
-                CatalogSubscriptionStore.exportJsonArray(context),
+                CatalogSubscriptionStore.exportJsonArrayCatalogSubscriptionStoreEntry(context),
             )
             .putDirect("history", history)
             .toString(2)
@@ -7768,39 +7768,39 @@ object SettingsBackup {
         val ignored = idList(root.optJSONArrayDirect("ignoredUpdates"), validIds)
         val subscriptions =
             idList(root.optJSONArrayDirect("updateSubscriptions"), validIds)
-        val favoriteGroups = FavoriteGroups.parseJsonArray(
+        val favoriteGroups = FavoriteGroups.parseJsonArrayFavoriteGroupsEntry(
             root.optJSONArrayDirect("favoriteGroups"),
         )
-        val savedSearches = SavedSearches.parseJsonArray(
+        val savedSearches = SavedSearches.parseJsonArraySavedSearchesEntry(
             root.optJSONArrayDirect("savedSearches"),
         )
-        val personalNotes = PersonalNotesStore.parseJsonArray(
+        val personalNotes = PersonalNotesStore.parseJsonArrayPersonalNotesStoreEntry(
             root.optJSONArrayDirect("personalNotes"),
         )
-        val homeSections = HomeSectionsStore.parseJsonArray(
+        val homeSections = HomeSectionsStore.parseJsonArrayHomeSectionsStoreEntry(
             root.optJSONArrayDirect("homeSections"),
         )
         val catalogChanges =
             CatalogSnapshotStore.parseHistoryJsonArray(
                 root.optJSONArrayDirect("catalogChangeHistory"),
             )
-        val inboxEntries = NotificationInboxStore.parseJsonArray(
+        val inboxEntries = NotificationInboxStore.parseJsonArrayNotificationInboxStoreEntry(
             root.optJSONArrayDirect("notificationInbox"),
         )
         val batchSelection =
             idList(root.optJSONArrayDirect("batchSelection"), validIds)
-        val batchOperation = BatchOperationStore.parseJsonObject(
+        val batchOperation = BatchOperationStore.parseJsonObjectBatchOperationStoreEntry(
             root.optJSONObjectDirect("batchOperation"),
         )
-        val downloadTraffic = DownloadTrafficStore.parseJsonArray(
+        val downloadTraffic = DownloadTrafficStore.parseJsonArrayDownloadTrafficStoreEntry(
             root.optJSONArrayDirect("downloadTraffic"),
         )
         val monthlyStorageSnapshots =
-            MonthlyStorageSnapshotStore.parseJsonArray(
+            MonthlyStorageSnapshotStore.parseJsonArrayMonthlyStorageSnapshotStoreEntry(
                 root.optJSONArrayDirect("monthlyStorageSnapshots"),
             )
         val catalogSubscriptions =
-            CatalogSubscriptionStore.parseJsonArray(
+            CatalogSubscriptionStore.parseJsonArrayCatalogSubscriptionStoreEntry(
                 root.optJSONArrayDirect("catalogSubscriptions"),
             )
         val history = root.optJSONObjectDirect("history")
@@ -7854,7 +7854,7 @@ object SettingsBackup {
         }
         var settingsApplied = false
         if (settingsObj != null) {
-            val cur = SettingsStore.load(context)
+            val cur = SettingsStore.loadSettingsStoreEntry(context)
             fun bool(key: String, fallback: Boolean): Boolean =
                 if (settingsObj.hasDirect(key)) {
                     settingsObj.optBooleanDirect(key, fallback)
@@ -7870,7 +7870,7 @@ object SettingsBackup {
                     if (settingsObj.optBooleanDirect("largeFont")) 1 else 0
                 else -> cur.fontScale
             }.coerceInDirect(0, 2)
-            SettingsStore.save(
+            SettingsStore.saveSettingsStoreEntry(
                 context,
                 cur.copy(
                     autoRefresh = bool("autoRefresh", cur.autoRefresh),
@@ -8053,67 +8053,67 @@ object SettingsBackup {
             )
             settingsApplied = true
         }
-        val curFavorites = FavoritesStore.load(context)
+        val curFavorites = FavoritesStore.loadFavoritesStoreEntry(context)
         if (favorites.isNotEmptyDirect()) {
-            FavoritesStore.save(context, curFavorites + favorites)
+            FavoritesStore.saveFavoritesStoreEntry(context, curFavorites + favorites)
         }
-        val curIgnored = IgnoredUpdatesStore.list(context)
+        val curIgnored = IgnoredUpdatesStore.listIgnoredUpdatesStoreEntry(context)
         if (ignored.isNotEmptyDirect()) {
-            IgnoredUpdatesStore.save(context, curIgnored + ignored)
+            IgnoredUpdatesStore.saveIgnoredUpdatesStoreEntry(context, curIgnored + ignored)
         }
         // Groups merge after plain favorites; their members are
         // favorited by the merge, so count favorites at the end.
-        val groupResult = FavoriteGroups.mergeImported(
+        val groupResult = FavoriteGroups.mergeImportedFavoriteGroupsEntry(
             context, favoriteGroups, validIds,
         )
-        val savedAdded = SavedSearches.mergeImported(
+        val savedAdded = SavedSearches.mergeImportedSavedSearchesEntry(
             context, savedSearches,
         )
-        val notesResult = PersonalNotesStore.mergeImported(
+        val notesResult = PersonalNotesStore.mergeImportedPersonalNotesStoreEntry(
             context, personalNotes, validIds,
         )
-        val homeApplied = HomeSectionsStore.replaceAll(
+        val homeApplied = HomeSectionsStore.replaceAllHomeSectionsStoreEntry(
             context, homeSections,
         )
         val changesAdded = CatalogSnapshotStore.mergeImportedHistory(
             context, catalogChanges,
         )
-        val inboxAdded = NotificationInboxStore.mergeImported(
+        val inboxAdded = NotificationInboxStore.mergeImportedNotificationInboxStoreEntry(
             context, inboxEntries,
         )
-        val selectionBefore = BatchSelectionStore.load(context)
+        val selectionBefore = BatchSelectionStore.loadBatchSelectionStoreEntry(context)
         if (batchSelection.isNotEmptyDirect()) {
-            BatchSelectionStore.save(
+            BatchSelectionStore.saveBatchSelectionStoreEntry(
                 context, selectionBefore + batchSelection,
             )
         }
         val batchApplied = batchOperation?.letDirect {
-            BatchOperationStore.mergeImported(context, it)
+            BatchOperationStore.mergeImportedBatchOperationStoreEntry(context, it)
         } ?: false
-        val trafficAdded = DownloadTrafficStore.mergeImported(
+        val trafficAdded = DownloadTrafficStore.mergeImportedDownloadTrafficStoreEntry(
             context, downloadTraffic,
         )
         val monthlySnapshotsAdded =
-            MonthlyStorageSnapshotStore.mergeImported(
+            MonthlyStorageSnapshotStore.mergeImportedMonthlyStorageSnapshotStoreEntry(
                 context, monthlyStorageSnapshots,
             )
         val catalogSubscriptionsAdded =
-            CatalogSubscriptionStore.mergeImported(
+            CatalogSubscriptionStore.mergeImportedCatalogSubscriptionStoreEntry(
                 context, catalogSubscriptions,
             )
         return BackupImportResult(
             settingsApplied = settingsApplied,
             favoritesAdded =
-                FavoritesStore.load(context).sizeDirect() - curFavorites.sizeDirect(),
+                FavoritesStore.loadFavoritesStoreEntry(context).sizeDirect() - curFavorites.sizeDirect(),
             ignoredAdded = (curIgnored + ignored).sizeDirect() - curIgnored.sizeDirect(),
             searchHistoryCount = search
-                ?.letDirect { SearchHistoryStore.replace(context, it).sizeDirect() } ?: 0,
+                ?.letDirect { SearchHistoryStore.replaceSearchHistoryStoreEntry(context, it).sizeDirect() } ?: 0,
             recentlyViewedCount = recent
-                ?.letDirect { RecentlyViewedStore.replace(context, it).sizeDirect() } ?: 0,
+                ?.letDirect { RecentlyViewedStore.replaceRecentlyViewedStoreEntry(context, it).sizeDirect() } ?: 0,
             downloadHistoryCount = downloads
-                ?.letDirect { DownloadRecords.replaceAll(context, it).sizeDirect() } ?: 0,
+                ?.letDirect { DownloadRecords.replaceAllDownloadRecordsEntry(context, it).sizeDirect() } ?: 0,
             subscriptionsAdded =
-                UpdateSubscriptionStore.merge(context, subscriptions),
+                UpdateSubscriptionStore.mergeUpdateSubscriptionStoreEntry(context, subscriptions),
             favoriteGroupsAdded = groupResult.groupsAdded,
             favoriteGroupsMerged = groupResult.groupsMerged,
             savedSearchesAdded = savedAdded,
@@ -8123,7 +8123,7 @@ object SettingsBackup {
             catalogChangesAdded = changesAdded,
             inboxAdded = inboxAdded,
             batchSelectionAdded =
-                BatchSelectionStore.load(context).sizeDirect() -
+                BatchSelectionStore.loadBatchSelectionStoreEntry(context).sizeDirect() -
                     selectionBefore.sizeDirect(),
             batchOperationApplied = batchApplied,
             downloadTrafficAdded = trafficAdded,
@@ -10833,3 +10833,166 @@ internal fun catalogActivityScoreDirect(
     nowMillis: Long = nowMillisDirect(),
 ): Int =
     catalogActivityScore(app = app, nowMillis = nowMillis)
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun CatalogParser.parseCatalogParserEntry(text: String): Catalog =
+    parse(text = text)
+
+internal fun CatalogRepository.catalogCacheBytesCatalogRepositoryEntry(context: Context): Long =
+    catalogCacheBytes(context = context)
+
+internal fun CatalogRepository.clearCatalogCacheFilesCatalogRepositoryEntry(context: Context): Long =
+    clearCatalogCacheFiles(context = context)
+
+internal fun CatalogRepository.loadLocalCatalogRepositoryEntry(context: Context): CatalogState =
+    loadLocal(context = context)
+
+internal fun CatalogRepository.fetchRemoteCatalogRepositoryEntry(context: Context): CatalogState =
+    fetchRemote(context = context)
+
+internal fun SettingsStore.loadSettingsStoreEntry(context: Context): StoreSettings =
+    load(context = context)
+
+internal fun SettingsStore.downloadSpeedLimitKbpsSettingsStoreEntry(context: Context): Int =
+    downloadSpeedLimitKbps(context = context)
+
+internal fun SettingsStore.saveLogEnabledSettingsStoreEntry(context: Context): Boolean =
+    saveLogEnabled(context = context)
+
+internal fun SettingsStore.notifyUpdatesEnabledSettingsStoreEntry(context: Context): Boolean =
+    notifyUpdatesEnabled(context = context)
+
+internal fun SettingsStore.offlineModeEnabledSettingsStoreEntry(context: Context): Boolean =
+    offlineModeEnabled(context = context)
+
+internal fun SettingsStore.catalogSourceSettingsStoreEntry(context: Context): CatalogSource =
+    catalogSource(context = context)
+
+internal fun SettingsStore.autoCleanAfterDownloadSettingsStoreEntry(context: Context): Boolean =
+    autoCleanAfterDownload(context = context)
+
+internal fun SettingsStore.wifiOnlyEnabledSettingsStoreEntry(context: Context): Boolean =
+    wifiOnlyEnabled(context = context)
+
+internal fun SettingsStore.downloadRetryCountSettingsStoreEntry(context: Context): Int =
+    downloadRetryCount(context = context)
+
+internal fun SettingsStore.offlineRetentionDaysSettingsStoreEntry(context: Context): Int =
+    offlineRetentionDays(context = context)
+
+internal fun SettingsStore.imagePreloadPolicySettingsStoreEntry(context: Context): ImagePreloadPolicy =
+    imagePreloadPolicy(context = context)
+
+internal fun SettingsStore.imagePreloadCountSettingsStoreEntry(context: Context): Int =
+    imagePreloadCount(context = context)
+
+internal fun SettingsStore.preloadScreenshotsSettingsStoreEntry(context: Context): Boolean =
+    preloadScreenshots(context = context)
+
+internal fun SettingsStore.saveSettingsStoreEntry(context: Context, s: StoreSettings) =
+    save(context = context, s = s)
+
+internal fun AppLog.logAppLogEntry(context: Context, message: String) =
+    log(context = context, message = message)
+
+internal fun AppLog.readAppLogEntry(context: Context): String =
+    read(context = context)
+
+internal fun AppLog.clearAppLogEntry(context: Context) =
+    clear(context = context)
+
+internal fun AppLog.lastCrashAppLogEntry(context: Context): String? =
+    lastCrash(context = context)
+
+internal fun AppLog.clearLastCrashAppLogEntry(context: Context) =
+    clearLastCrash(context = context)
+
+internal fun InstalledApps.infoInstalledAppsEntry(context: Context, packageName: String): InstalledInfo? =
+    info(context = context, packageName = packageName)
+
+internal fun InstalledApps.versionInfoInstalledAppsEntry(
+        context: Context,
+        packageName: String,
+    ): InstalledInfo? =
+    versionInfo(context = context, packageName = packageName)
+
+internal fun InstalledApps.signingCertSha256InstalledAppsEntry(pkg: android.content.pm.PackageInfo): String? =
+    signingCertSha256(pkg = pkg)
+
+internal fun InstalledApps.launchIntentInstalledAppsEntry(context: Context, packageName: String) =
+    launchIntent(context = context, packageName = packageName)
+
+internal fun FavoritesStore.loadFavoritesStoreEntry(context: Context): Set<String> =
+    load(context = context)
+
+internal fun FavoritesStore.saveFavoritesStoreEntry(context: Context, ids: Set<String>) =
+    save(context = context, ids = ids)
+
+internal fun SearchHistoryStore.loadSearchHistoryStoreEntry(context: Context): List<String> =
+    load(context = context)
+
+internal fun SearchHistoryStore.clearSearchHistoryStoreEntry(context: Context) =
+    clear(context = context)
+
+internal fun SearchHistoryStore.replaceSearchHistoryStoreEntry(context: Context, queries: List<String>): List<String> =
+    replace(context = context, queries = queries)
+
+internal fun RecentlyViewedStore.listRecentlyViewedStoreEntry(context: Context): List<String> =
+    list(context = context)
+
+internal fun RecentlyViewedStore.clearRecentlyViewedStoreEntry(context: Context) =
+    clear(context = context)
+
+internal fun RecentlyViewedStore.replaceRecentlyViewedStoreEntry(context: Context, ids: List<String>): List<String> =
+    replace(context = context, ids = ids)
+
+internal fun IgnoredUpdatesStore.listIgnoredUpdatesStoreEntry(context: Context): Set<String> =
+    list(context = context)
+
+internal fun IgnoredUpdatesStore.saveIgnoredUpdatesStoreEntry(context: Context, ids: Set<String>) =
+    save(context = context, ids = ids)
+
+internal fun UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context: Context): Set<String> =
+    list(context = context)
+
+internal fun UpdateSubscriptionStore.toggleUpdateSubscriptionStoreEntry(context: Context, id: String): Boolean =
+    toggle(context = context, id = id)
+
+internal fun UpdateSubscriptionStore.mergeUpdateSubscriptionStoreEntry(context: Context, ids: Collection<String>): Int =
+    merge(context = context, ids = ids)
+
+internal fun CatalogChangelogParser.parseCatalogChangelogParserEntry(text: String): CatalogChangelog? =
+    parse(text = text)
+
+internal fun CatalogChangelogParser.parseCatalogChangelogParserEntry(root: JSONObject): CatalogChangelog? =
+    parse(root = root)
+
+internal fun SearchMatch.searchSearchMatchEntry(
+        apps: List<CatalogApp>,
+        query: String,
+        limit: Int = SharedIntMaxValue,
+    ): List<CatalogApp> =
+    search(apps = apps, query = query, limit = limit)
+
+internal fun SearchMatch.suggestionsSearchMatchEntry(
+        apps: List<CatalogApp>,
+        query: String,
+        limit: Int = 3,
+    ): List<CatalogApp> =
+    suggestions(apps = apps, query = query, limit = limit)
+
+internal fun Context.cachedPrefsEntry(name: String): SharedPreferences =
+    cachedPrefs(name = name)
+
+internal fun ByteArray.hexStringEntry(
+    upper: Boolean = false,
+    separator: String = "",
+): String =
+    hexString(upper = upper, separator = separator)

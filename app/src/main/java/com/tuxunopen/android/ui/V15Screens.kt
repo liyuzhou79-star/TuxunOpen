@@ -5,6 +5,13 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.cleanIconsStorageManagerEntry
+import com.tuxunopen.android.data.countCachedIconsIconPreloaderEntry
+import com.tuxunopen.android.data.iconCacheBytesStorageManagerEntry
+import com.tuxunopen.android.data.policySummaryIconPreloaderEntry
+import com.tuxunopen.android.data.pruneBatchSelectionStoreEntry
+import com.tuxunopen.android.data.summarizeInstalledListExportEntry
+
 import com.tuxunopen.android.data.hasUpdateDirect
 
 import com.tuxunopen.android.data.formatDateTimeEntry
@@ -120,7 +127,7 @@ fun BatchManageScreen(
     // whole catalog per id on every progress tick.
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
-    val appsById = state.appsById()
+    val appsById = state.appsByIdEntry()
 
     // Slim (v5.5.0): filter+sort re-ran over the whole
     // catalog on every recomposition; cache it. The list
@@ -139,7 +146,7 @@ fun BatchManageScreen(
     // batch page re-swept installed() over the
     // whole catalog every time. Same pairs, same
     // order.
-    val installedPairs = state.installedPairs()
+    val installedPairs = state.installedPairsEntry()
     val installedApps = rememberDirect(installedPairs) {
         // Perf (v10.25.0): re-entry caches keyed
         // by the installed-pairs identity (and
@@ -238,10 +245,10 @@ fun BatchManageScreen(
         for (app in installedApps) {
             installedIds.addDirect(app.id)
         }
-        val pruned = BatchSelectionStore.prune(
+        val pruned = BatchSelectionStore.pruneBatchSelectionStoreEntry(
             context, installedIds,
         )
-        if (pruned > 0) state.refreshBatch()
+        if (pruned > 0) state.refreshBatchEntry()
     }
 
     // Batch uninstall queue: Android confirms one app at a
@@ -260,10 +267,10 @@ fun BatchManageScreen(
         val finished = uninstallQueue.firstDirectOrNull()
         val rest = uninstallQueue.dropDirect(1)
         uninstallQueue = rest
-        state.refreshInstalled()
+        state.refreshInstalledEntry()
         if (finished != null) {
-            val stillThere = state.installed(finished) != null
-            state.markBatchStatus(
+            val stillThere = state.installedEntry(finished) != null
+            state.markBatchStatusEntry(
                 finished.id,
                 if (stillThere) {
                     SharedBatchItemStatusSkipped
@@ -274,7 +281,7 @@ fun BatchManageScreen(
         }
         val next = rest.firstDirectOrNull()
         if (next != null) {
-            state.markBatchStatus(
+            state.markBatchStatusEntry(
                 next.id, SharedBatchItemStatusRunning,
             )
             try {
@@ -282,7 +289,7 @@ fun BatchManageScreen(
                     ?: throw illegalStateDirect("bad package")
                 uninstallLauncher?.launch(intent)
             } catch (_: Exception) {
-                state.markBatchStatus(
+                state.markBatchStatusEntry(
                     next.id, SharedBatchItemStatusFailed,
                 )
                 uninstallQueue = emptyListDirect()
@@ -335,7 +342,7 @@ fun BatchManageScreen(
                             AppFilterChipEntry(
                                 selected = false,
                                 onClick = {
-                                    state.selectBatchAll(
+                                    state.selectBatchAllEntry(
                                         // Perf (v6.66.0):
                                         // map copied; collect
                                         // ids directly.
@@ -358,7 +365,7 @@ fun BatchManageScreen(
                             AppFilterChipEntry(
                                 selected = false,
                                 onClick = {
-                                    state.invertBatchSelection(
+                                    state.invertBatchSelectionEntry(
                                         runDirect {
                                             val out =
                                                 arrayListDirect<String>(
@@ -378,7 +385,7 @@ fun BatchManageScreen(
                                 AppFilterChipEntry(
                                     selected = false,
                                     onClick = {
-                                        state.clearBatchSelection()
+                                        state.clearBatchSelectionEntry()
                                         feedback = "勾选已清空。"
                                     },
                                     label = { AppPlainTextEntry("清空勾选") }, border = appFilterChipBorderEntry(true, false),
@@ -554,7 +561,7 @@ fun BatchManageScreen(
                                             state
                                                 .retryBatchUnfinished()
                                             for (app in remaining) {
-                                                state.download(app)
+                                                state.downloadEntry(app)
                                             }
                                             feedback = if (
                                                 remaining.isEmptyDirect()
@@ -579,7 +586,7 @@ fun BatchManageScreen(
                                 }
                                 AppOutlinedButtonEntry(
                                     onClick = {
-                                        state.clearBatchOperation()
+                                        state.clearBatchOperationEntry()
                                         feedback =
                                             "操作记录已清除。"
                                     },
@@ -613,7 +620,7 @@ fun BatchManageScreen(
                 val canUpdate = updatable(app)
                 val checked = app.id in state.batchSelection
                 AppCardEntry(
-                    onClick = { state.toggleBatchSelection(app) },
+                    onClick = { state.toggleBatchSelectionEntry(app) },
                     modifier = sharedAnimateItem().thenDirect(SharedFillMaxWidth),
                     shape = appLargeShapeEntry(),
                     containerColor = if (checked) { appSecondaryContainerColorEntry() } else { appSurfaceContainerLowColorEntry() },
@@ -624,7 +631,7 @@ fun BatchManageScreen(
                         AppCheckboxEntry(
                             checked = checked,
                             onCheckedChange = {
-                                state.toggleBatchSelection(app)
+                                state.toggleBatchSelectionEntry(app)
                             },
                         )
                         AppIconEntry(app, size = 44)
@@ -763,7 +770,7 @@ fun BatchManageScreen(
                 AppButtonEntry(
                     onClick = {
                         showUpdateConfirm = false
-                        state.startBatch(
+                        state.startBatchEntry(
                             BatchOperation.UPDATE,
                             // Perf (v6.66.0): map copied;
                             // collect ids directly.
@@ -778,7 +785,7 @@ fun BatchManageScreen(
                             },
                         )
                         for (app in selectedUpdatable) {
-                            state.download(app)
+                            state.downloadEntry(app)
                         }
                         feedback = "已排队更新 " +
                             selectedUpdatable.sizeDirect() +
@@ -827,7 +834,7 @@ fun BatchManageScreen(
                 AppButtonEntry(
                     onClick = {
                         showUninstallConfirm = false
-                        state.startBatch(
+                        state.startBatchEntry(
                             BatchOperation.UNINSTALL,
                             runDirect {
                                 val out = arrayListDirect<String>(
@@ -842,7 +849,7 @@ fun BatchManageScreen(
                         uninstallQueue = selected
                         val first = selected.firstDirectOrNull()
                         if (first != null) {
-                            state.markBatchStatus(
+                            state.markBatchStatusEntry(
                                 first.id,
                                 BatchItemStatus.RUNNING,
                             )
@@ -854,7 +861,7 @@ fun BatchManageScreen(
                                 )
                                 uninstallLauncher?.launch(intent)
                             } catch (_: Exception) {
-                                state.markBatchStatus(
+                                state.markBatchStatusEntry(
                                     first.id,
                                     BatchItemStatus.FAILED,
                                 )
@@ -887,14 +894,14 @@ fun BatchManageScreen(
         val installedById = LinkedHashMap<String,
             com.tuxunopen.android.data.InstalledInfo>()
         for (app in exportApps) {
-            val info = state.installed(app) ?: continue
+            val info = state.installedEntry(app) ?: continue
             installedById[app.id] = info
         }
         val entries = InstalledListExport.build(
             exportApps,
             installedById,
         )
-        val summary = InstalledListExport.summarize(entries)
+        val summary = InstalledListExport.summarizeInstalledListExportEntry(entries)
         AppAlertDialogEntry(
             onDismissRequest = { showExport = false },
             title = { AppPlainTextEntry("导出已装清单") },
@@ -914,7 +921,7 @@ fun BatchManageScreen(
                         onClick = {
                             val text = InstalledListExport
                                 .exportText(entries)
-                            state.startBatch(
+                            state.startBatchEntry(
                                 BatchOperation.EXPORT,
                                 // Perf (v6.66.0): map
                                 // copied; collect directly.
@@ -930,7 +937,7 @@ fun BatchManageScreen(
                                 },
                             )
                             for (entry in entries) {
-                                state.markBatchStatus(
+                                state.markBatchStatusEntry(
                                     entry.appId,
                                     BatchItemStatus.DONE,
                                 )
@@ -1020,14 +1027,14 @@ fun NotificationCenterScreen(
     var feedback by rememberNullState<String>()
     var showClearConfirm by rememberFalseStateEntry()
 
-    launchedEffectDirect(Unit) { state.refreshInbox() }
+    launchedEffectDirect(Unit) { state.refreshInboxEntry() }
 
     val all = state.inbox
     // Slim (v6.14.0): each inbox row scanned the whole
     // catalog by id; one remembered index serves them.
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
-    val appsById = state.appsById()
+    val appsById = state.appsByIdEntry()
     // Slim (v5.5.0): inbox keeps up to 100 entries and all
     // were listed; default to first 15, mark-all-read and
     // clear still cover everything.
@@ -1168,7 +1175,7 @@ fun NotificationCenterScreen(
                 }
                 AppCardEntry(
                     onClick = {
-                        state.markInboxRead(entry)
+                        state.markInboxReadEntry(entry)
                         if (app != null) {
                             onApp(app)
                         } else {
@@ -1243,7 +1250,7 @@ fun NotificationCenterScreen(
                         }
                         AppIconButtonEntry(
                             onClick = {
-                                state.deleteInbox(entry)
+                                state.deleteInboxEntry(entry)
                                 feedback = "已删掉这条通知。"
                             },
                         ) {
@@ -1292,7 +1299,7 @@ fun NotificationCenterScreen(
             confirmButton = {
                 AppButtonEntry(
                     onClick = {
-                        val removed = state.clearInbox()
+                        val removed = state.clearInboxEntry()
                         feedback = "已清空 $removed 条通知。"
                         showClearConfirm = false
                     },
@@ -1325,11 +1332,11 @@ fun PreloadSettingsCard(state: StoreState) {
         // Perf (v10.14.0): central total; entering
         // settings rescanned the catalog to count
         // icon-bearing apps. Same total.
-        val total = state.iconUrlTotal()
+        val total = state.iconUrlTotalEntry()
         // Perf (v10.7.0): one directory listing
         // instead of a stat per catalog app; the
         // cached/total numbers are unchanged.
-        val cached = IconPreloader.countCachedIcons(
+        val cached = IconPreloader.countCachedIconsIconPreloaderEntry(
             context, state.apps, countBlankUrls = true,
         )
         cached to total
@@ -1339,7 +1346,7 @@ fun PreloadSettingsCard(state: StoreState) {
     val iconCacheBytes = rememberDirect(cacheTick, state.apps) {
         // Perf (v10.10.0): icons dir only, not the
         // whole storage usage walk. Same bytes.
-        StorageManager.iconCacheBytes(context)
+        StorageManager.iconCacheBytesStorageManagerEntry(context)
     }
     AppColumnPaddingH18V10 {
         AppCenterRowEntry() {
@@ -1353,7 +1360,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     "图片预加载",
                 )
                 AppBodyTextEntry(
-                    IconPreloader.policySummary(
+                    IconPreloader.policySummaryIconPreloaderEntry(
                         policy,
                         settings.imagePreloadCount,
                         settings.preloadScreenshots,
@@ -1370,7 +1377,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 AppFilterChipEntry(
                     selected = policy == option,
                     onClick = {
-                        state.updateImagePreloadPolicy(option)
+                        state.updateImagePreloadPolicyEntry(option)
                     },
                     label = { AppPlainTextEntry(option.label) }, border = appFilterChipBorderEntry(true, policy == option),
                 )
@@ -1390,7 +1397,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 AppFilterChipEntry(
                     selected = settings.imagePreloadCount == count,
                     onClick = {
-                        state.updateImagePreloadCount(count)
+                        state.updateImagePreloadCountEntry(count)
                     },
                     label = {
                         AppPlainTextEntry(
@@ -1417,7 +1424,7 @@ fun PreloadSettingsCard(state: StoreState) {
                             }
                 }
                 .clickableDirect(role = SharedRoleSwitch) {
-                    state.updatePreloadScreenshots(
+                    state.updatePreloadScreenshotsEntry(
                         !settings.preloadScreenshots,
                     )
                 }
@@ -1436,7 +1443,7 @@ fun PreloadSettingsCard(state: StoreState) {
             AppSwitchEntry(
                 checked = settings.preloadScreenshots,
                 onCheckedChange = {
-                    state.updatePreloadScreenshots(it)
+                    state.updatePreloadScreenshotsEntry(it)
                 },
             )
         }
@@ -1464,7 +1471,7 @@ fun PreloadSettingsCard(state: StoreState) {
         SpacerH10Entry()
         AppFlowRowFillSpaced8 {
             AppButtonEntry(
-                onClick = { state.runPreloadNow() },
+                onClick = { state.runPreloadNowEntry() },
                 enabled = !state.preloadRunning,
             ) {
                 if (state.preloadRunning) {
@@ -1486,10 +1493,10 @@ fun PreloadSettingsCard(state: StoreState) {
             AppOutlinedButtonEntry(
                 onClick = {
                     val result =
-                        StorageManager.cleanIcons(context)
+                        StorageManager.cleanIconsStorageManagerEntry(context)
                     cacheTick++
                     hapticsTickDirect()
-                    state.updatePreloadNote(
+                    state.updatePreloadNoteEntry(
                         "图标缓存已清掉，释放 " +
                             formatSizeEntry(result.freedBytes) +
                             "。之后滑到哪会重新拉到哪。",

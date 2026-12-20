@@ -176,7 +176,7 @@ fun DetailScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val installed = state.installed(app)
+    val installed = state.installedEntry(app)
     val download = state.downloads[app.id] ?: SharedDownloadIdle
     // State restore (v7.7.0): expanded 技术细节/版本历史
     // survive back and process restore, per app.
@@ -237,12 +237,12 @@ fun DetailScreen(
                                     installed = installed,
                                     download = download,
                                     onDownload = {
-                                        state.download(app)
+                                        state.downloadEntry(app)
                                     },
-                                    onInstall = { state.install(app) },
-                                    onOpen = { state.open(app) },
+                                    onInstall = { state.installEntry(app) },
+                                    onOpen = { state.openEntry(app) },
                                     onCancel = {
-                                        state.cancelDownload(app)
+                                        state.cancelDownloadEntry(app)
                                     },
                                     modifier = SharedFillMaxWidth,
                                 )
@@ -265,7 +265,7 @@ fun DetailScreen(
                                 ) {
                                     AppIconButtonEntry(
                                         onClick = {
-                                            state.toggleFavorite(app)
+                                            state.toggleFavoriteEntry(app)
                                         },
                                     ) {
                                         AppDescribedIconEntry(
@@ -337,10 +337,10 @@ fun DetailScreen(
                             app = app,
                             installed = installed,
                             download = download,
-                            onDownload = { state.download(app) },
-                            onInstall = { state.install(app) },
-                            onOpen = { state.open(app) },
-                            onCancel = { state.cancelDownload(app) },
+                            onDownload = { state.downloadEntry(app) },
+                            onInstall = { state.installEntry(app) },
+                            onOpen = { state.openEntry(app) },
+                            onCancel = { state.cancelDownloadEntry(app) },
                             modifier = sharedWeightEntry(1f),
                         )
                         SpacerW4Entry()
@@ -373,7 +373,7 @@ fun DetailScreen(
                                 tint = appPrimaryColorEntry(),
                             )
                         }
-                        AppIconButtonEntry( onClick = { state.toggleFavorite(app) }) {
+                        AppIconButtonEntry( onClick = { state.toggleFavoriteEntry(app) }) {
                             AnimatedContentDirect(
                                 targetState = app.id in state.favorites,
                                 label = "favorite",
@@ -485,7 +485,7 @@ fun DetailScreen(
                         ) {
                             onCompare()
                         } else {
-                            state.toggleCompare(app)
+                            state.toggleCompareEntry(app)
                         }
                         hapticsTickDirect()
                     },
@@ -505,22 +505,22 @@ fun DetailScreen(
                 AppFilterChipEntry(
                     selected = app.id in state.subscriptions,
                     onClick = {
-                        state.toggleSubscription(app)
+                        state.toggleSubscriptionEntry(app)
                         hapticsTickDirect()
                     },
                     label = { AppPlainTextEntry("更新提醒") }, border = appFilterChipBorderEntry(true, app.id in state.subscriptions),
                 )
                 AppFilterChipEntry(
-                    selected = state.isCatalogSubscribed(
+                    selected = state.isCatalogSubscribedEntry(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     ),
                     onClick = {
-                        state.toggleCatalogSubscription(
+                        state.toggleCatalogSubscriptionEntry(
                             CatalogSubscriptionKind.AUTHOR, app.author,
                         )
                         hapticsTickDirect()
                     },
-                    label = { AppPlainTextEntry("关注作者") }, border = appFilterChipBorderEntry(true, state.isCatalogSubscribed(
+                    label = { AppPlainTextEntry("关注作者") }, border = appFilterChipBorderEntry(true, state.isCatalogSubscribedEntry(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     )),
                 )
@@ -614,7 +614,7 @@ fun DetailScreen(
                         value = app.licenseName +
                             if (app.license.isNotBlankDirect()) "（${app.license}）" else "",
                         helpTitle = app.licenseName,
-                        helpBody = licenseExplanation(app.license),
+                        helpBody = licenseExplanationEntry(app.license),
                     )
                     if (app.stars != null) {
                         HelpRowDirect(
@@ -731,7 +731,7 @@ fun DetailScreen(
                         ) {
                             // Perf (v10.25.0): re-entry
                             // cache; same groups.
-                            permissionGroupsCached(
+                            permissionGroupsCachedEntry(
                                 installed.permissions,
                             )
                         }
@@ -748,7 +748,7 @@ fun DetailScreen(
                         ) {
                             // Perf (v10.25.0): re-entry
                             // cache; same groups.
-                            permissionGroupsCached(
+                            permissionGroupsCachedEntry(
                                 app.permissions,
                             )
                         }
@@ -850,7 +850,7 @@ fun DetailScreen(
                             ""
                         } else {
                             val full =
-                                cleanReleaseNotes(entry.notes)
+                                cleanReleaseNotesEntry(entry.notes)
                             if (full.lengthDirect() > 300) {
                                 full.takeDirect(300).trimEndDirect() + "…"
                             } else {
@@ -977,7 +977,7 @@ fun DetailScreen(
                     state.apps, app.id,
                 ) ?: runDirect {
                 val authorBlank = app.author.isBlankDirect()
-                val appFamily = licenseFamily(app.license)
+                val appFamily = licenseFamilyEntry(app.license)
                 val sameAuthor = mutableListOfDirect<CatalogApp>()
                 // Slim (v6.89.0): only the top 4 related
                 // rows ever show; bounded insertion keeps
@@ -1012,7 +1012,7 @@ fun DetailScreen(
                         score += 2
                     } else if (
                         familyCache.getOrPutDirect(rel.license) {
-                            licenseFamily(rel.license)
+                            licenseFamilyEntry(rel.license)
                         } == appFamily &&
                         app.license.isNotBlankDirect()
                     ) {
@@ -1074,15 +1074,15 @@ fun DetailScreen(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
                                 compareSelected = rel.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(rel) },
-                                installed = state.installed(rel),
+                                onToggleCompare = { state.toggleCompareEntry(rel) },
+                                installed = state.installedEntry(rel),
                                 download = state.downloads[rel.id]
                                     ?: SharedDownloadIdle,
                                 onClick = { onApp(rel) },
-                                onDownload = { state.download(rel) },
-                                onInstall = { state.install(rel) },
-                                onOpen = { state.open(rel) },
-                                onCancel = { state.cancelDownload(rel) },
+                                onDownload = { state.downloadEntry(rel) },
+                                onInstall = { state.installEntry(rel) },
+                                onOpen = { state.openEntry(rel) },
+                                onCancel = { state.cancelDownloadEntry(rel) },
                             )
                         }
                     }
@@ -1102,15 +1102,15 @@ fun DetailScreen(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
                                 compareSelected = rel.id in state.compareIds,
-                                onToggleCompare = { state.toggleCompare(rel) },
-                                installed = state.installed(rel),
+                                onToggleCompare = { state.toggleCompareEntry(rel) },
+                                installed = state.installedEntry(rel),
                                 download = state.downloads[rel.id]
                                     ?: SharedDownloadIdle,
                                 onClick = { onApp(rel) },
-                                onDownload = { state.download(rel) },
-                                onInstall = { state.install(rel) },
-                                onOpen = { state.open(rel) },
-                                onCancel = { state.cancelDownload(rel) },
+                                onDownload = { state.downloadEntry(rel) },
+                                onInstall = { state.installEntry(rel) },
+                                onOpen = { state.openEntry(rel) },
+                                onCancel = { state.cancelDownloadEntry(rel) },
                             )
                         }
                     }
@@ -1649,7 +1649,7 @@ private fun permissionGroupsCached(
     if (cached != null && permGroupsSource === raw) {
         return cached
     }
-    val built = groupPermissions(raw)
+    val built = groupPermissionsEntry(raw)
     permGroupsSource = raw
     permGroupsCache = built
     return built
@@ -1660,7 +1660,7 @@ private fun cleanNotesCached(raw: String): String {
     if (cached != null && cleanNotesSource === raw) {
         return cached
     }
-    val built = cleanReleaseNotes(raw)
+    val built = cleanReleaseNotesEntry(raw)
     cleanNotesSource = raw
     cleanNotesCache = built
     return built
@@ -1788,3 +1788,22 @@ private fun InfoRowDirect(label: String, value: String) {
 private fun HelpRowDirect(label: String, value: String, helpTitle: String, helpBody: String) {
     HelpRow(label = label, value = value, helpTitle = helpTitle, helpBody = helpBody)
 }
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun licenseExplanationEntry(spdx: String): String =
+    licenseExplanation(spdx = spdx)
+
+internal fun cleanReleaseNotesEntry(raw: String): String =
+    cleanReleaseNotes(raw = raw)
+
+private fun permissionGroupsCachedEntry(
+    raw: List<String>,
+): List<PermissionGroup> =
+    permissionGroupsCached(raw = raw)

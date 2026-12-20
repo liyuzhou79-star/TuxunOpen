@@ -6,6 +6,11 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.exportTextMonthlyUsageReportsEntry
+import com.tuxunopen.android.data.listDownloadTrafficStoreEntry
+import com.tuxunopen.android.data.loadWidgetSnapshotStoreEntry
+import com.tuxunopen.android.data.reportsMonthlyUsageReportsEntry
+
 import com.tuxunopen.android.data.monthKeyOfDirect
 
 import com.tuxunopen.android.data.formatTrafficSizeEntry
@@ -146,7 +151,7 @@ private fun monthEntriesCached(
     context: android.content.Context,
     monthKey: String,
 ): List<com.tuxunopen.android.data.DownloadTrafficEntry> {
-    val traffic = DownloadTrafficStore.list(context)
+    val traffic = DownloadTrafficStore.listDownloadTrafficStoreEntry(context)
     if (monthEntriesSource !== traffic) {
         monthEntriesSource = traffic
         monthEntriesCache.clearDirect()
@@ -201,7 +206,7 @@ fun MonthlyReportScreen(
     // Last 12 months, newest first; sampling the current
     // month's storage snapshot is part of the data call.
     val reports = rememberDirect(state.apps) {
-        MonthlyUsageReports.reports(context, months = 12)
+        MonthlyUsageReports.reportsMonthlyUsageReportsEntry(context, months = 12)
     }
     var selectedKey by rememberDirect {
         mutableStateDirect(reports.firstDirectOrNull()?.monthKey ?: "")
@@ -226,7 +231,7 @@ fun MonthlyReportScreen(
     // used to scan the whole catalog to find its app.
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
-    val appById = state.appsById()
+    val appById = state.appsByIdEntry()
     // Slim (v6.8.0): the export text was rebuilt whole
     // on every recomposition, and the busiest-days
     // filter+sort plus its max re-ran inside the list
@@ -859,14 +864,14 @@ fun WidgetScreen(
     @Suppress("UNUSED_EXPRESSION")
     tick
     val snapshot = rememberDirect(state.apps, tick) {
-        WidgetSnapshotStore.load(context)
+        WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context)
             ?: WidgetSnapshot.empty()
     }
     // Slim (v6.13.0): id index remembered; each list row
     // used to scan the whole catalog to find its app.
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
-    val appById = state.appsById()
+    val appById = state.appsByIdEntry()
     val placedCount = rememberDirect(tick) {
         try {
             android.appwidget.AppWidgetManager
@@ -1233,7 +1238,7 @@ private fun monthExportCached(report: Any): String {
     ) {
         return cached
     }
-    val built = MonthlyUsageReports.exportText(
+    val built = MonthlyUsageReports.exportTextMonthlyUsageReportsEntry(
         report as
             com.tuxunopen.android.data.MonthlyUsageReport,
     )

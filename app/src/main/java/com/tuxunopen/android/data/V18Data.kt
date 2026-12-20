@@ -459,7 +459,7 @@ object MonthlyStorageSnapshotStore {
     private const val MAX_IMPORT = 60
 
     private fun prefs(context: Context) =
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
 
     // Perf (v10.19.0): raw+day parse cache, same
     // shape as FavoriteGroups. Same snapshots,
@@ -513,7 +513,7 @@ object MonthlyStorageSnapshotStore {
         // and the walk happens once; the snapshot
         // and the page now read the same numbers.
         val snapshot = MonthlyStorageSnapshot.fromUsage(
-            liveUsage ?: StorageManager.usage(context),
+            liveUsage ?: StorageManager.usageStorageManagerEntry(context),
             nowMillis,
         )
         // Perf (v6.61.0): concat + filter + sort +
@@ -1093,15 +1093,15 @@ object MonthlyUsageReports {
         monthsAgo: Int = 0,
         nowMillis: Long = nowMillisDirect(),
     ): MonthlyUsageReport {
-        val live = StorageManager.usage(context)
-        MonthlyStorageSnapshotStore.recordNow(
+        val live = StorageManager.usageStorageManagerEntry(context)
+        MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
             context, nowMillis, live,
         )
         return report(
             monthKey = monthKeyMonthsAgo(monthsAgo, nowMillis),
-            traffic = DownloadTrafficStore.list(context),
-            downloadRecords = DownloadRecords.list(context),
-            snapshots = MonthlyStorageSnapshotStore.list(context),
+            traffic = DownloadTrafficStore.listDownloadTrafficStoreEntry(context),
+            downloadRecords = DownloadRecords.listDownloadRecordsEntry(context),
+            snapshots = MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context),
             liveStorage = live,
             nowMillis = nowMillis,
         )
@@ -1118,13 +1118,13 @@ object MonthlyUsageReports {
         nowMillis: Long = nowMillisDirect(),
     ): List<MonthlyUsageReport> {
         val count = months.coerceInDirect(1, 24)
-        val live = StorageManager.usage(context)
-        MonthlyStorageSnapshotStore.recordNow(
+        val live = StorageManager.usageStorageManagerEntry(context)
+        MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
             context, nowMillis, live,
         )
-        val traffic = DownloadTrafficStore.list(context)
-        val records = DownloadRecords.list(context)
-        val snapshots = MonthlyStorageSnapshotStore.list(context)
+        val traffic = DownloadTrafficStore.listDownloadTrafficStoreEntry(context)
+        val records = DownloadRecords.listDownloadRecordsEntry(context)
+        val snapshots = MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context)
         // Perf (v6.65.0): range + map copied; build
         // the month reports directly. Same months.
         val out = arrayListDirect<MonthlyUsageReport>(count)
@@ -1480,7 +1480,7 @@ object WidgetSnapshotStore {
     private const val KEY = "snapshot"
 
     private fun prefs(context: Context) =
-        context.cachedPrefs(PREFS)
+        context.cachedPrefsEntry(PREFS)
 
     // Perf (v10.20.0): every read re-parsed the
     // stored snapshot JSON (widget page, widget
@@ -1802,9 +1802,9 @@ object WidgetDataProvider {
         recommendationLimit: Int = 3,
         nowMillis: Long = nowMillisDirect(),
     ): WidgetSnapshot {
-        val installed = AppHealthCheck.installedById(context, apps)
+        val installed = AppHealthCheck.installedByIdAppHealthCheckEntry(context, apps)
         val signals = RecommendationSignals(
-            favoriteIds = FavoritesStore.load(context),
+            favoriteIds = FavoritesStore.loadFavoritesStoreEntry(context),
             ratings = runDirect {
                 // Perf (v6.65.0): filter + associate
                 // copied twice; fill the map directly
@@ -1819,9 +1819,9 @@ object WidgetDataProvider {
                 out
             },
             installedIds = installed.keysDirect(),
-            recentlyViewedIds = RecentlyViewedStore.list(context),
+            recentlyViewedIds = RecentlyViewedStore.listRecentlyViewedStoreEntry(context),
         )
-        val recommendations = LocalRecommendationEngine.recommend(
+        val recommendations = LocalRecommendationEngine.recommendLocalRecommendationEngineEntry(
             apps = apps,
             signals = signals,
             limit = recommendationLimit.coerceAtLeastDirect(0),
@@ -1830,8 +1830,8 @@ object WidgetDataProvider {
         return build(
             apps = apps,
             installed = installed,
-            ignoredIds = IgnoredUpdatesStore.list(context),
-            subscribedIds = UpdateSubscriptionStore.list(context),
+            ignoredIds = IgnoredUpdatesStore.listIgnoredUpdatesStoreEntry(context),
+            subscribedIds = UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context),
             recommendations = recommendations,
             catalogFetchedAtMillis = catalogFetchedAtMillis,
             catalogOriginLabel = catalogOriginLabel,
@@ -1854,7 +1854,7 @@ object WidgetDataProvider {
         recommendationLimit: Int = 3,
         nowMillis: Long = nowMillisDirect(),
     ): WidgetSnapshot {
-        val local = CatalogRepository.loadLocal(context)
+        val local = CatalogRepository.loadLocalCatalogRepositoryEntry(context)
         return snapshot(
             context = context,
             apps = local.catalog.apps,
@@ -1894,7 +1894,7 @@ object WidgetDataProvider {
             recommendationLimit = recommendationLimit,
             nowMillis = nowMillis,
         )
-        WidgetSnapshotStore.save(context, snapshot)
+        WidgetSnapshotStore.saveWidgetSnapshotStoreEntry(context, snapshot)
         snapshot
     }
 
@@ -1910,7 +1910,7 @@ object WidgetDataProvider {
         maxAgeMillis: Long = WidgetSnapshot.DEFAULT_MAX_AGE_MILLIS,
         nowMillis: Long = nowMillisDirect(),
     ): WidgetSnapshot {
-        val stored = WidgetSnapshotStore.load(context)
+        val stored = WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context)
         if (stored != null &&
             !stored.isStale(nowMillis, maxAgeMillis)
         ) {
@@ -1990,3 +1990,66 @@ internal fun widgetSnapshotDirect(
 
 internal fun monthKeyOfDirect(millis: Long): String =
     monthKeyOf(millis = millis)
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context: Context): List<MonthlyStorageSnapshot> =
+    list(context = context)
+
+internal fun MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
+        context: Context,
+        nowMillis: Long = nowMillisDirect(),
+        liveUsage: StorageUsage? = null,
+    ): MonthlyStorageSnapshot =
+    recordNow(context = context, nowMillis = nowMillis, liveUsage = liveUsage)
+
+internal fun MonthlyStorageSnapshotStore.exportJsonArrayMonthlyStorageSnapshotStoreEntry(context: Context): JSONArray =
+    exportJsonArray(context = context)
+
+internal fun MonthlyStorageSnapshotStore.parseJsonArrayMonthlyStorageSnapshotStoreEntry(
+        arr: JSONArray?,
+    ): List<MonthlyStorageSnapshot> =
+    parseJsonArray(arr = arr)
+
+internal fun MonthlyStorageSnapshotStore.mergeImportedMonthlyStorageSnapshotStoreEntry(
+        context: Context,
+        imported: List<MonthlyStorageSnapshot>,
+    ): Int =
+    mergeImported(context = context, imported = imported)
+
+internal fun MonthlyUsageReports.reportsMonthlyUsageReportsEntry(
+        context: Context,
+        months: Int = 6,
+        nowMillis: Long = nowMillisDirect(),
+    ): List<MonthlyUsageReport> =
+    reports(context = context, months = months, nowMillis = nowMillis)
+
+internal fun MonthlyUsageReports.exportTextMonthlyUsageReportsEntry(report: MonthlyUsageReport): String =
+    exportText(report = report)
+
+internal fun WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context: Context): WidgetSnapshot? =
+    load(context = context)
+
+internal fun WidgetSnapshotStore.saveWidgetSnapshotStoreEntry(context: Context, snapshot: WidgetSnapshot) =
+    save(context = context, snapshot = snapshot)
+
+internal fun WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(
+        context: Context,
+        updateLimit: Int = 5,
+        recommendationLimit: Int = 3,
+        nowMillis: Long = nowMillisDirect(),
+    ): WidgetSnapshot =
+    refreshAndStore(context = context, updateLimit = updateLimit, recommendationLimit = recommendationLimit, nowMillis = nowMillis)
+
+internal fun WidgetDataProvider.currentWidgetDataProviderEntry(
+        context: Context,
+        maxAgeMillis: Long = WidgetSnapshot.DEFAULT_MAX_AGE_MILLIS,
+        nowMillis: Long = nowMillisDirect(),
+    ): WidgetSnapshot =
+    current(context = context, maxAgeMillis = maxAgeMillis, nowMillis = nowMillis)

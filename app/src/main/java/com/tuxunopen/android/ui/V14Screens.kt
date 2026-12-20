@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.snapshotNetworkCheckEntry
+
 import com.tuxunopen.android.data.formatFixedDirect
 
 import com.tuxunopen.android.data.formatDateTimeEntry
@@ -107,7 +109,7 @@ fun starsText(stars: Int): String =
  */
 @Composable
 fun RatingNoteCard(state: StoreState, app: CatalogApp) {
-    val saved = state.ratingNoteOf(app)
+    val saved = state.ratingNoteOfEntry(app)
     var stars by rememberDirect(app.id, saved?.updatedAtMillis) {
         mutableIntStateOf(saved?.rating ?: 0)
     }
@@ -217,7 +219,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 AppButtonEntry(
                     onClick = {
                         saveError =
-                            state.saveRatingNote(app, stars, draft)
+                            state.saveRatingNoteEntry(app, stars, draft)
                         justSaved = saveError == null
                     },
                     enabled = dirty,
@@ -269,7 +271,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
             confirmButton = {
                 AppTextButtonEntry(
                     onClick = {
-                        state.clearRatingNote(app.id)
+                        state.clearRatingNoteEntry(app.id)
                         stars = 0
                         draft = ""
                         justSaved = false
@@ -305,7 +307,7 @@ fun RatingsScreen(
     // place, cache the shown slice. Same order.
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
-    val appById = state.appsById()
+    val appById = state.appsByIdEntry()
     val sorted = rememberDirect(state.ratingNotes) {
         // Perf (v10.22.0): re-entry cache keyed
         // by the notes list identity; leaving
@@ -498,7 +500,7 @@ fun RatingsScreen(
             confirmButton = {
                 AppTextButtonEntry(
                     onClick = {
-                        state.clearRatingNote(target.appId)
+                        state.clearRatingNoteEntry(target.appId)
                         deleteTarget = null
                     },
                 ) { AppPlainTextEntry("删掉") }
@@ -526,7 +528,7 @@ fun DownloadPlanCard(state: StoreState) {
     // remembered until 重新检测; before this every
     // recomposition asked the system twice.
     val (isOnline, isWifi) = rememberDirect(networkTick) {
-        NetworkCheck.snapshot(context)
+        NetworkCheck.snapshotNetworkCheckEntry(context)
     }
     AppColumnPaddingH18V10 {
         AppCenterRowEntry() {
@@ -548,7 +550,7 @@ fun DownloadPlanCard(state: StoreState) {
             AppSwitchEntry(
                 checked = plan.enabled,
                 onCheckedChange = {
-                    state.updateDownloadPlan(plan.copy(enabled = it))
+                    state.updateDownloadPlanEntry(plan.copy(enabled = it))
                 },
                 modifier = Modifier.semanticsDirect {
                     contentDescription = "下载计划开关"
@@ -592,7 +594,7 @@ fun DownloadPlanCard(state: StoreState) {
                     selected = plan.thresholdMb == mb,
                     enabled = plan.enabled,
                     onClick = {
-                        state.updateDownloadPlan(
+                        state.updateDownloadPlanEntry(
                             plan.copy(thresholdMb = mb),
                         )
                     },
@@ -621,7 +623,7 @@ fun DownloadPlanCard(state: StoreState) {
                 checked = plan.windowEnabled,
                 enabled = plan.enabled,
                 onCheckedChange = {
-                    state.updateDownloadPlan(
+                    state.updateDownloadPlanEntry(
                         plan.copy(windowEnabled = it),
                     )
                 },
@@ -642,7 +644,7 @@ fun DownloadPlanCard(state: StoreState) {
                         selected = plan.startHour == hour,
                         enabled = plan.enabled,
                         onClick = {
-                            state.updateDownloadPlan(
+                            state.updateDownloadPlanEntry(
                                 plan.copy(startHour = hour),
                             )
                         },
@@ -661,7 +663,7 @@ fun DownloadPlanCard(state: StoreState) {
                         selected = plan.endHour == hour,
                         enabled = plan.enabled,
                         onClick = {
-                            state.updateDownloadPlan(
+                            state.updateDownloadPlanEntry(
                                 plan.copy(endHour = hour),
                             )
                         },
@@ -758,7 +760,7 @@ fun CatalogChangesScreen(
     // by id; one remembered index serves them all.
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
-    val appsById = state.appsById()
+    val appsById = state.appsByIdEntry()
     fun appOf(id: String): CatalogApp? = appsById[id]
 
     AppColumnFillMaxSize {
@@ -803,7 +805,7 @@ fun CatalogChangesScreen(
                         )
                         SpacerH10Entry()
                         AppButtonEntry(
-                            onClick = { state.refresh() },
+                            onClick = { state.refreshEntry() },
                             enabled = !state.refreshing,
                         ) {
                             AppIconEntry(
@@ -1222,7 +1224,7 @@ fun CatalogChangesScreen(
             confirmButton = {
                 AppTextButtonEntry(
                     onClick = {
-                        state.clearChangeHistory()
+                        state.clearChangeHistoryEntry()
                         confirmClearHistory = false
                     },
                 ) { AppPlainTextEntry("清空") }
@@ -1294,7 +1296,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         SpacerH10Entry()
                         AppOutlinedButtonEntry(
-                            onClick = { state.resetHomeLayout() },
+                            onClick = { state.resetHomeLayoutEntry() },
                         ) { AppPlainTextEntry("恢复默认顺序和显示") }
                     }
                 }
@@ -1342,7 +1344,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         Column {
                             AppIconButtonEntry(
                                 onClick = {
-                                    state.moveHomeSection(section, -1)
+                                    state.moveHomeSectionEntry(section, -1)
                                 },
                                 enabled = index > 0,
                                 modifier = SharedSize48,
@@ -1355,7 +1357,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             }
                             AppIconButtonEntry(
                                 onClick = {
-                                    state.moveHomeSection(section, 1)
+                                    state.moveHomeSectionEntry(section, 1)
                                 },
                                 enabled = index < layout.lastIndexDirect(),
                                 modifier = SharedSize48,
@@ -1370,7 +1372,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         AppSwitchEntry(
                             checked = !hidden,
                             onCheckedChange = {
-                                state.toggleHomeSection(section)
+                                state.toggleHomeSectionEntry(section)
                             },
                             modifier = Modifier.semanticsDirect {
                                 contentDescription =
@@ -1392,7 +1394,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
  */
 @Composable
 fun AccessibilityFontCard(state: StoreState) {
-    val factor = FontScaleStore.factor(state.fontScaleLevel)
+    val factor = FontScaleStore.factorFontScaleStoreEntry(state.fontScaleLevel)
     val systemScale = appDensity().fontScale / factor
     AppColumnPaddingH18V10 {
         AppCenterRowEntry() {
@@ -1423,7 +1425,7 @@ fun AccessibilityFontCard(state: StoreState) {
                     FontScaleStore.labels[level]
                 AppFilterChipEntry(
                     selected = state.fontScaleLevel == level,
-                    onClick = { state.updateFontScaleLevel(level) },
+                    onClick = { state.updateFontScaleLevelEntry(level) },
                     label = { AppPlainTextEntry(label) },
                     modifier = Modifier.semanticsDirect {
                         contentDescription = "字体大小 $label"
@@ -1501,7 +1503,7 @@ fun DownloadRetryCard(state: StoreState) {
                 AppFilterChipEntry(
                     selected = settings.downloadRetryCount == count,
                     onClick = {
-                        state.updateDownloadRetry(
+                        state.updateDownloadRetryEntry(
                             count,
                             settings.downloadRetryBackoffSeconds,
                         )
@@ -1525,7 +1527,7 @@ fun DownloadRetryCard(state: StoreState) {
                         settings.downloadRetryBackoffSeconds == seconds,
                     enabled = settings.downloadRetryCount > 0,
                     onClick = {
-                        state.updateDownloadRetry(
+                        state.updateDownloadRetryEntry(
                             settings.downloadRetryCount,
                             seconds,
                         )

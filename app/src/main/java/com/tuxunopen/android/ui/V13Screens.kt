@@ -5,6 +5,11 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.applyRetentionPolicyStorageManagerEntry
+import com.tuxunopen.android.data.cleanAllStorageManagerEntry
+import com.tuxunopen.android.data.cleanPartialsStorageManagerEntry
+import com.tuxunopen.android.data.usageStorageManagerEntry
+
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
@@ -115,13 +120,13 @@ fun CatalogSourceCard(state: StoreState) {
             AppCenterRowEntry(
                 modifier = SharedFillMaxWidth
                     .clickableDirect(role = SharedRoleRadioButton) {
-                        state.updateCatalogSource(source)
+                        state.updateCatalogSourceEntry(source)
                     }
                     .thenDirect(SharedPaddingVertical6),
             ) {
                 AppRadioButton(
                     selected = source == selected,
-                    onClick = { state.updateCatalogSource(source) },
+                    onClick = { state.updateCatalogSourceEntry(source) },
                 )
                 SpacerW8Entry()
                 AppColumnEntry(modifier = sharedWeightEntry(1f)) {
@@ -166,7 +171,7 @@ fun StoragePolicyRows(state: StoreState) {
         "下完一个 App 后，删掉它旧版本的缓存包和过期的离线包；" +
             "刚下好的那个保留，等你安装",
         state.settings.autoCleanAfterDownload,
-    ) { state.updateAutoCleanAfterDownload(it) }
+    ) { state.updateAutoCleanAfterDownloadEntry(it) }
     AppColumnPaddingH18V10 {
         AppCenterRowEntry() {
             AppIconEntry(
@@ -197,7 +202,7 @@ fun StoragePolicyRows(state: StoreState) {
             for (days in offlineRetentionDayPresets) {
                 AppFilterChipEntry(
                     selected = state.settings.offlineRetentionDays == days,
-                    onClick = { state.updateOfflineRetentionDays(days) },
+                    onClick = { state.updateOfflineRetentionDaysEntry(days) },
                     label = { AppPlainTextEntry(formatRetentionDays(days)) }, border = appFilterChipBorderEntry(true, state.settings.offlineRetentionDays == days),
                 )
             }
@@ -230,7 +235,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     var confirm by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val usage = rememberDirect(tick) { StorageManager.usage(context) }
+    val usage = rememberDirect(tick) { StorageManager.usageStorageManagerEntry(context) }
 
     fun report(result: StorageCleanResult, what: String) {
         feedback = if (result.isEmpty) {
@@ -463,7 +468,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         "」的离线包和半成品",
                 ) {
                     report(
-                        StorageManager.applyRetentionPolicy(context),
+                        StorageManager.applyRetentionPolicyStorageManagerEntry(context),
                         "按保留策略清理",
                     )
                 }
@@ -533,7 +538,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     onClick = {
                         when (confirmKind) {
                             "all" -> report(
-                                StorageManager.cleanAll(context),
+                                StorageManager.cleanAllStorageManagerEntry(context),
                                 "一键清理",
                             )
                             "offline" -> report(
@@ -542,7 +547,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                 "离线包清理",
                             )
                             "partials" -> report(
-                                StorageManager.cleanPartials(context),
+                                StorageManager.cleanPartialsStorageManagerEntry(context),
                                 "半成品清理",
                             )
                             "catalog" -> {
@@ -551,7 +556,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                         .cleanCatalogCache(context),
                                     "目录缓存清理",
                                 )
-                                state.reloadLocalCatalog()
+                                state.reloadLocalCatalogEntry()
                             }
                             else -> {
                                 report(
@@ -559,7 +564,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                         .clearRecords(context),
                                     "历史记录清理",
                                 )
-                                state.clearRecentlyViewed()
+                                state.clearRecentlyViewedEntry()
                             }
                         }
                         confirm = null
@@ -594,7 +599,7 @@ fun ChangelogScreen(
     // updates page re-swept installed() over the
     // whole catalog every time. Same updates, same
     // order.
-    val updates = state.updatesList()
+    val updates = state.updatesListEntry()
     // Perf (v6.61.0): the active list and its byte
     // total were two passes; one pass builds both.
     val activePair = rememberDirect(updates, state.ignoredUpdates) {
@@ -622,8 +627,8 @@ fun ChangelogScreen(
                     "有新版时，它们的更新说明会在这里一页看完。",
                 actionLabel = "重新检测",
                 onAction = {
-                    state.refreshInstalled()
-                    state.refresh()
+                    state.refreshInstalledEntry()
+                    state.refreshEntry()
                 },
             )
         } else {
@@ -653,7 +658,7 @@ fun ChangelogScreen(
                                 AppButtonEntry(
                                     onClick = {
                                         active.forEachDirect {
-                                            state.download(it)
+                                            state.downloadEntry(it)
                                         }
                                     },
                                 ) { AppPlainTextEntry("全部更新") }
@@ -687,7 +692,7 @@ fun ChangelogScreen(
                     updates.takeCachedDirect(15)
                 }
                 itemsDirect(shownUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
-                    val info = state.installed(app)
+                    val info = state.installedEntry(app)
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded
                     AppColumnEntry(modifier = sharedAnimateItem()) {
@@ -696,16 +701,16 @@ fun ChangelogScreen(
                             favorite = app.id in state.favorites,
                             compareSelected = app.id in state.compareIds,
                             onToggleCompare = {
-                                state.toggleCompare(app)
+                                state.toggleCompareEntry(app)
                             },
                             installed = info,
                             download = state.downloads[app.id]
                                 ?: SharedDownloadIdle,
                             onClick = { onApp(app) },
-                            onDownload = { state.download(app) },
-                            onInstall = { state.install(app) },
-                            onOpen = { state.open(app) },
-                            onCancel = { state.cancelDownload(app) },
+                            onDownload = { state.downloadEntry(app) },
+                            onInstall = { state.installEntry(app) },
+                            onOpen = { state.openEntry(app) },
+                            onCancel = { state.cancelDownloadEntry(app) },
                         )
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidthPaddingStart8Top4,
@@ -756,7 +761,7 @@ fun ChangelogScreen(
                                                 "点上面的卡片进详情，" +
                                                 "能看版本历史和官方发布页。"
                                         } else {
-                                            cleanReleaseNotes(
+                                            cleanReleaseNotesEntry(
                                                 app.releaseNotes,
                                             )
                                         },
@@ -767,7 +772,7 @@ fun ChangelogScreen(
                                             onClick = { onApp(app) },
                                         ) { AppPlainTextEntry("看详情") }
                                         AppTextButtonEntry( onClick = {
-                                            state.toggleIgnored(app)
+                                            state.toggleIgnoredEntry(app)
                                         }) {
                                             AppPlainTextEntry(
                                                 if (ignored) {

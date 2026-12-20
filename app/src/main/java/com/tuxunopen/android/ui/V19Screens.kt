@@ -6,6 +6,11 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.cleanIconsStorageCleanerEntry
+import com.tuxunopen.android.data.countCachedIconsIconPreloaderEntry
+import com.tuxunopen.android.data.detectCatalogSubscriptionAlertsEntry
+import com.tuxunopen.android.data.usageStorageManagerEntry
+
 import com.tuxunopen.android.data.formatPerfMillisDirect
 
 import com.tuxunopen.android.data.formatDateTimeEntry
@@ -485,7 +490,7 @@ fun SubscriptionManageScreen(
                         },
                         state.settings.notifyCatalogChanges,
                     ) { value ->
-                        state.updateSettings(
+                        state.updateSettingsEntry(
                             state.settings.copy(
                                 notifyCatalogChanges = value,
                             ),
@@ -652,7 +657,7 @@ fun SubscriptionManageScreen(
                         val checked =
                             category.lowercaseDirect() in checkedCategories
                         SwitchRowDirect(
-                            categoryIcon(category),
+                            categoryIconEntry(category),
                             category,
                             (CATEGORY_INTROS[category] ?: "") +
                                 if (count > 0) {
@@ -668,7 +673,7 @@ fun SubscriptionManageScreen(
                             checked,
                         ) {
                             val nowOn =
-                                state.toggleCatalogSubscription(
+                                state.toggleCatalogSubscriptionEntry(
                                     CatalogSubscriptionKind.CATEGORY,
                                     category,
                                 )
@@ -771,7 +776,7 @@ fun SubscriptionManageScreen(
                             },
                         checked,
                     ) {
-                        val nowOn = state.toggleCatalogSubscription(
+                        val nowOn = state.toggleCatalogSubscriptionEntry(
                             CatalogSubscriptionKind.AUTHOR, author,
                         )
                         note = if (nowOn) {
@@ -852,7 +857,7 @@ fun SubscriptionManageScreen(
                             AppSwitchEntry(
                                 checked = true,
                                 onCheckedChange = {
-                                    state.toggleSubscription(app)
+                                    state.toggleSubscriptionEntry(app)
                                     note = "已取消「${app.name}」的更新订阅。"
                                 },
                             )
@@ -902,7 +907,7 @@ fun SubscriptionManageScreen(
             confirmButton = {
                 AppButtonEntry(
                     onClick = {
-                        state.clearCatalogSubscriptions()
+                        state.clearCatalogSubscriptionsEntry()
                         expandedKey = null
                         confirmClear = false
                         note = "分类与作者订阅已清空。"
@@ -942,7 +947,7 @@ private fun SubscriptionRow(
             ) {
                 AppIconEntry(
                     if (sub.kind == SharedCatalogSubscriptionKindCategory) {
-                        categoryIcon(sub.value)
+                        categoryIconEntry(sub.value)
                     } else {
                         IconPerson
                     },
@@ -1003,7 +1008,7 @@ private fun SubscriptionRow(
                         AppSwitchEntry(
                             checked = sub.notifyUpdates,
                             onCheckedChange = { value ->
-                                state.setCatalogSubscriptionNotifyUpdates(
+                                state.setCatalogSubscriptionNotifyUpdatesEntry(
                                     sub, value,
                                 )
                                 onNote(
@@ -1090,7 +1095,7 @@ private fun SubscriptionRow(
                     }
                     AppOutlinedButtonEntry(
                         onClick = {
-                            state.toggleCatalogSubscription(
+                            state.toggleCatalogSubscriptionEntry(
                                 sub.kind, sub.value,
                             )
                             onNote("已取消订阅${sub.displayLabel}。")
@@ -1272,7 +1277,7 @@ fun PerformanceScreen(
     @Suppress("UNUSED_EXPRESSION")
     tick
     val report = rememberDirect(tick) { PerfAuditStore.report(context) }
-    val usage = rememberDirect(tick) { StorageManager.usage(context) }
+    val usage = rememberDirect(tick) { StorageManager.usageStorageManagerEntry(context) }
     val memory = rememberDirect(tick) { readMemorySnapshot(context) }
     var iconCoverage by rememberDirect {
         mutableStateDirect<Pair<Int, Int>?>(null)
@@ -1290,7 +1295,7 @@ fun PerformanceScreen(
                     total++
                 }
             }
-            val cached = IconPreloader.countCachedIcons(
+            val cached = IconPreloader.countCachedIconsIconPreloaderEntry(
                 context, apps, countBlankUrls = false,
             )
             cached to total
@@ -1556,10 +1561,10 @@ fun PerformanceScreen(
                     AppFlowRowSpaced8 {
                         AppButtonEntry(
                             onClick = {
-                                state.updateImagePreloadPolicy(
+                                state.updateImagePreloadPolicyEntry(
                                     ImagePreloadPolicy.ALWAYS,
                                 )
-                                state.updateImagePreloadCount(120)
+                                state.updateImagePreloadCountEntry(120)
                                 note = "已切到流畅优先：总是预加载，" +
                                     "每次最多 120 张。"
                                 hapticsDoubleClickDirect()
@@ -1573,10 +1578,10 @@ fun PerformanceScreen(
                         }
                         AppOutlinedButtonEntry(
                             onClick = {
-                                state.updateImagePreloadPolicy(
+                                state.updateImagePreloadPolicyEntry(
                                     ImagePreloadPolicy.OFF,
                                 )
-                                state.updatePreloadScreenshots(false)
+                                state.updatePreloadScreenshotsEntry(false)
                                 note = "已切到省流量：不预加载图片，" +
                                     "滑到哪加载到哪。"
                                 hapticsDoubleClickDirect()
@@ -1621,7 +1626,7 @@ fun PerformanceScreen(
                                         settings.imagePreloadPolicyOption ==
                                         policy,
                                     onClick = {
-                                        state.updateImagePreloadPolicy(
+                                        state.updateImagePreloadPolicyEntry(
                                             policy,
                                         )
                                         note = "图片预加载已改成「" +
@@ -1642,7 +1647,7 @@ fun PerformanceScreen(
                                         settings.imagePreloadCount ==
                                         count,
                                     onClick = {
-                                        state.updateImagePreloadCount(
+                                        state.updateImagePreloadCountEntry(
                                             count,
                                         )
                                         note = if (count == 0) {
@@ -1672,7 +1677,7 @@ fun PerformanceScreen(
                         "连详情页截图一起提前拉好，占流量和缓存更多",
                         settings.preloadScreenshots,
                     ) { value ->
-                        state.updatePreloadScreenshots(value)
+                        state.updatePreloadScreenshotsEntry(value)
                         note = if (value) {
                             "已打开截图预加载。"
                         } else {
@@ -1681,7 +1686,7 @@ fun PerformanceScreen(
                     }
                     AppColumnPaddingH18V12 {
                         AppButtonEntry(
-                            onClick = { state.runPreloadNow() },
+                            onClick = { state.runPreloadNowEntry() },
                             enabled = !state.preloadRunning,
                             modifier = SharedFillMaxWidth,
                         ) {
@@ -1730,7 +1735,7 @@ fun PerformanceScreen(
                                         settings.downloadConcurrency ==
                                         count,
                                     onClick = {
-                                        state.updateSettings(
+                                        state.updateSettingsEntry(
                                             settings.copy(
                                                 downloadConcurrency =
                                                 count,
@@ -1751,7 +1756,7 @@ fun PerformanceScreen(
                         "关掉后启动更快、更省流量，目录要手动刷新",
                         settings.autoRefresh,
                     ) { value ->
-                        state.updateSettings(
+                        state.updateSettingsEntry(
                             settings.copy(autoRefresh = value),
                         )
                         note = if (value) {
@@ -1832,7 +1837,7 @@ fun PerformanceScreen(
             confirmButton = {
                 AppButtonEntry(
                     onClick = {
-                        val freed = StorageCleaner.cleanIcons(context)
+                        val freed = StorageCleaner.cleanIconsStorageCleanerEntry(context)
                         confirmCleanIcons = false
                         tick++
                         note = "图标缓存已清理，腾出 " +
@@ -1958,24 +1963,24 @@ private fun renderShareCardBitmap(
     val width = 1080
     val margin = 72f
     val contentWidth = (width - margin * 2).toIntDirect()
-    val titlePaint = textPaint(64f, colors.onHeader, bold = true)
-    val authorPaint = textPaint(40f, colors.onHeader)
-    val badgePaint = textPaint(34f, colors.onBadge, bold = true)
-    val introPaint = textPaint(42f, colors.onSurface)
-    val factLabelPaint = textPaint(38f, colors.onSurfaceVariant)
-    val factValuePaint = textPaint(38f, colors.onSurface)
-    val personalPaint = textPaint(38f, colors.onPersonalBox)
-    val footerPaint = textPaint(32f, colors.onSurfaceVariant)
-    val linkPaint = textPaint(32f, colors.primary)
+    val titlePaint = textPaintEntry(64f, colors.onHeader, bold = true)
+    val authorPaint = textPaintEntry(40f, colors.onHeader)
+    val badgePaint = textPaintEntry(34f, colors.onBadge, bold = true)
+    val introPaint = textPaintEntry(42f, colors.onSurface)
+    val factLabelPaint = textPaintEntry(38f, colors.onSurfaceVariant)
+    val factValuePaint = textPaintEntry(38f, colors.onSurface)
+    val personalPaint = textPaintEntry(38f, colors.onPersonalBox)
+    val footerPaint = textPaintEntry(32f, colors.onSurfaceVariant)
+    val linkPaint = textPaintEntry(32f, colors.primary)
 
     val iconSize = 200f
     val titleWidth = (contentWidth - iconSize - 36).toIntDirect()
-    val titleLayout = wrappedLayout(
+    val titleLayout = wrappedLayoutEntry(
         card.title, titlePaint, titleWidth, 2,
     )
     val titleHeight = titleLayout.height
     val authorText = "作者：${card.author} · ${card.category}"
-    val authorLayout = wrappedLayout(
+    val authorLayout = wrappedLayoutEntry(
         authorText, authorPaint, titleWidth, 2,
     )
     val authorHeight = authorLayout.height
@@ -1985,7 +1990,7 @@ private fun renderShareCardBitmap(
     val introLayout = if (card.intro.isBlankDirect()) {
         null
     } else {
-        wrappedLayout(card.intro, introPaint, contentWidth, 4)
+        wrappedLayoutEntry(card.intro, introPaint, contentWidth, 4)
     }
     val introHeight = introLayout?.height ?: 0
     val screenshotHeight = if (screenshot != null) 420f else 0f
@@ -1993,7 +1998,7 @@ private fun renderShareCardBitmap(
         if (card.personalLine.isNullOrBlankDirect()) {
             null
         } else {
-            wrappedLayout(
+            wrappedLayoutEntry(
                 card.personalLine, personalPaint,
                 contentWidth - 64, 3,
             )
@@ -2011,7 +2016,7 @@ private fun renderShareCardBitmap(
     var factsHeight = 0f
     val factLayouts = arrayListDirect<StaticLayout>(shownFacts.sizeDirect())
     for (fact in shownFacts) {
-        val layout = wrappedLayout(
+        val layout = wrappedLayoutEntry(
             fact.value, factValuePaint, 600, 2,
         )
         factLayouts.addDirect(layout)
@@ -2021,14 +2026,14 @@ private fun renderShareCardBitmap(
         if (card.officialUrl.isNullOrBlankDirect()) {
             null
         } else {
-            wrappedLayout(
+            wrappedLayoutEntry(
                 card.officialUrl, linkPaint, contentWidth, 2,
             )
         }
     val linkHeight = linkLayout?.letDirect {
         it.height + 10
     } ?: 0
-    val footerLayout = wrappedLayout(
+    val footerLayout = wrappedLayoutEntry(
         card.footer, footerPaint, contentWidth, 2,
     )
     val footerHeight = footerLayout.height
@@ -2058,7 +2063,7 @@ private fun renderShareCardBitmap(
         margin, margin, margin + iconSize, margin + iconSize,
     )
     if (icon != null) {
-        drawRoundedBitmap(canvas, icon, iconRect, 44f)
+        drawRoundedBitmapEntry(canvas, icon, iconRect, 44f)
     } else {
         val tilePaint = paintDirect(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.primary
@@ -2066,7 +2071,7 @@ private fun renderShareCardBitmap(
         canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
         val letter = card.title.trimDirect().firstDirectOrNull()
             ?.toStringDirect() ?: "?"
-        val letterPaint = textPaint(96f, colors.surface, bold = true)
+        val letterPaint = textPaintEntry(96f, colors.surface, bold = true)
         letterPaint.textAlign = Paint.Align.CENTER
         val metrics = letterPaint.fontMetrics
         canvas.drawText(
@@ -2077,11 +2082,11 @@ private fun renderShareCardBitmap(
             letterPaint,
         )
     }
-    var y = drawLayout(
+    var y = drawLayoutEntry(
         canvas, titleLayout,
         margin + iconSize + 36f, margin,
     )
-    drawLayout(
+    drawLayoutEntry(
         canvas, authorLayout,
         margin + iconSize + 36f, y + 14f,
     )
@@ -2123,12 +2128,12 @@ private fun renderShareCardBitmap(
     y = maxDirect(y, badgeRowTop) + 60f + 36f
 
     if (introLayout != null) {
-        y = drawLayout(
+        y = drawLayoutEntry(
             canvas, introLayout, margin, y,
         ) + 36f
     }
     if (screenshot != null) {
-        drawRoundedBitmap(
+        drawRoundedBitmapEntry(
             canvas, screenshot,
             rectFDirect(
                 margin, y, width - margin, y + screenshotHeight,
@@ -2147,7 +2152,7 @@ private fun renderShareCardBitmap(
             32f, 32f, boxPaint,
         )
         if (personalLayout != null) {
-            drawLayout(
+            drawLayoutEntry(
                 canvas, personalLayout,
                 margin + 32f, y + 24f,
             )
@@ -2161,18 +2166,18 @@ private fun renderShareCardBitmap(
             fact.label, margin,
             y + 42f, factLabelPaint,
         )
-        drawLayout(
+        drawLayoutEntry(
             canvas, layout, margin + 300f, y,
         )
         y += maxDirect(58f, layout.height + 14f)
     }
     y += 36f
     if (linkLayout != null) {
-        y = drawLayout(
+        y = drawLayoutEntry(
             canvas, linkLayout, margin, y,
         ) + 10f
     }
-    drawLayout(
+    drawLayoutEntry(
         canvas, footerLayout, margin, y,
     )
     return bitmap
@@ -2248,7 +2253,7 @@ fun ShareCardDialog(
     val context = appContextEntry()
     val clipboard = appClipboardManagerEntry()
     val scope = appCoroutineScopeEntry()
-    val personal = state.ratingNoteOf(app)
+    val personal = state.ratingNoteOfEntry(app)
     val hasPersonal = personal != null && !personal.isEmpty
     var includePersonal by rememberFalseStateEntry(app.id)
     var bitmap by rememberNullState<Bitmap>(app.id)
@@ -2258,7 +2263,7 @@ fun ShareCardDialog(
         AppShareCards.build(
             app = app,
             context = context,
-            installed = state.installed(app),
+            installed = state.installedEntry(app),
             includePersonal = includePersonal && hasPersonal,
         )
     }
@@ -2432,7 +2437,7 @@ fun ShareCardDialog(
                                         )
                                         putExtra(
                                             SharedIntentExtraText,
-                                            shareCardCaption(card),
+                                            shareCardCaptionEntry(card),
                                         )
                                         addFlags(
                                             SharedIntentFlagGrantRead,
@@ -2490,7 +2495,7 @@ fun ShareCardDialog(
                         onClick = {
                             note = if (tryCopyTextEntry(
                                     clipboard,
-                                    shareCardCaption(card),
+                                    shareCardCaptionEntry(card),
                                 )
                             ) {
                                 "分享文字已复制。"
@@ -2520,7 +2525,7 @@ fun ShareCardDialog(
                                             )
                                             putExtra(
                                                 SharedIntentExtraText,
-                                                shareCardCaption(card),
+                                                shareCardCaptionEntry(card),
                                             )
                                         },
                                         "分享 " + card.title,
@@ -2690,7 +2695,7 @@ private fun recentHitsCached(
     val earliestSub =
         subs.minOfDirectOrNull { it.createdAtMillis }
     if (earliestSub != null) {
-        val byId = state.appsById()
+        val byId = state.appsByIdEntry()
         for (entry in state.changeHistory) {
             if (entry.timeMillis <= earliestSub) continue
             val eligible =
@@ -2701,7 +2706,7 @@ private fun recentHitsCached(
                 }
             }
             if (eligible.isEmptyDirect()) continue
-            val alerts = CatalogSubscriptionAlerts.detect(
+            val alerts = CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
                 eligible, byId, entry,
             )
             for (app in CatalogSubscriptionAlerts
@@ -2787,3 +2792,45 @@ private fun PerfBarDirect(
 ) {
     PerfBar(label = label, valueText = valueText, fraction = fraction, over = over)
 }
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+private fun textPaintEntry(
+    sizePx: Float,
+    color: Int,
+    bold: Boolean = false,
+): TextPaint =
+    textPaint(sizePx = sizePx, color = color, bold = bold)
+
+private fun wrappedLayoutEntry(
+    text: String,
+    paint: TextPaint,
+    widthPx: Int,
+    maxLines: Int,
+): StaticLayout =
+    wrappedLayout(text = text, paint = paint, widthPx = widthPx, maxLines = maxLines)
+
+private fun drawLayoutEntry(
+    canvas: Canvas,
+    layout: StaticLayout,
+    x: Float,
+    y: Float,
+): Float =
+    drawLayout(canvas = canvas, layout = layout, x = x, y = y)
+
+private fun drawRoundedBitmapEntry(
+    canvas: Canvas,
+    bitmap: Bitmap,
+    dest: RectF,
+    radius: Float,
+) =
+    drawRoundedBitmap(canvas = canvas, bitmap = bitmap, dest = dest, radius = radius)
+
+private fun shareCardCaptionEntry(card: AppShareCard): String =
+    shareCardCaption(card = card)

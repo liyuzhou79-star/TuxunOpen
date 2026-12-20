@@ -2215,3 +2215,39 @@ internal fun catalogFreshnessBucketsDirect(
     olderThan365: Int,
     unknownDate: Int,
 ): CatalogFreshnessBuckets = CatalogFreshnessBuckets(fresh30 = fresh30, days31To90 = days31To90, days91To365 = days91To365, olderThan365 = olderThan365, unknownDate = unknownDate)
+
+// v10.107.0 shared entries: StoreState,
+// object-store, extension and screen-helper
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun FeatureChecklist.searchFeatureChecklistEntry(query: String): List<FeatureChecklistItem> =
+    search(query = query)
+
+internal fun FeatureChecklist.searchFeatureChecklistEntry(
+        query: String,
+        group: FeatureGroup?,
+    ): List<FeatureChecklistItem> =
+    search(query = query, group = group)
+
+internal fun FeatureChecklist.toShareTextFeatureChecklistEntry(versionLabel: String = ""): String =
+    toShareText(versionLabel = versionLabel)
+
+internal fun FeatureChecklist.toMarkdownFeatureChecklistEntry(versionLabel: String = ""): String =
+    toMarkdown(versionLabel = versionLabel)
+
+internal fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
+        apps: List<CatalogApp>,
+        generatedAt: String = "",
+        nowMillis: Long = nowMillisDirect(),
+    ): CatalogCoverageReport =
+    build(apps = apps, generatedAt = generatedAt, nowMillis = nowMillis)
+
+internal fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
+        catalog: Catalog,
+        nowMillis: Long = nowMillisDirect(),
+    ): CatalogCoverageReport =
+    build(catalog = catalog, nowMillis = nowMillis)

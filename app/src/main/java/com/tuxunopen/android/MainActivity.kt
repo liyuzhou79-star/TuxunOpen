@@ -5,6 +5,15 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.ui.factorFontScaleStoreEntry
+import com.tuxunopen.android.ui.finishOnboardingEntry
+import com.tuxunopen.android.ui.initHapticsEntry
+import com.tuxunopen.android.ui.markViewedEntry
+import com.tuxunopen.android.ui.refreshIfStaleEntry
+import com.tuxunopen.android.ui.refreshInstalledEntry
+import com.tuxunopen.android.ui.startEntry
+import com.tuxunopen.android.ui.updateCountEntry
+
 import com.tuxunopen.android.ui.AppNavigationBarItemEntry
 import com.tuxunopen.android.ui.appCoroutineScopeEntry
 
@@ -128,7 +137,7 @@ class TuxunOpenApp : Application() {
         // Record uncaught crashes to the in-app log so a
         // flash-exit leaves a stack trace (v2.7.0).
         com.tuxunopen.android.data.AppLog.installCrashCapture(this)
-        Haptics.init(this)
+        Haptics.initHapticsEntry(this)
     }
 }
 
@@ -356,7 +365,7 @@ private fun StoreRoot(shortcut: String? = null) {
 
     launchedEffectDirect(Unit) {
         Haptics.enabled = state.settings.haptics
-        state.start()
+        state.startEntry()
         // First frame on screen: record the startup sample once
         // per process (the tracker itself guards repeats).
         androidx.compose.runtime.withFrameNanos { }
@@ -395,8 +404,8 @@ private fun StoreRoot(shortcut: String? = null) {
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                state.refreshInstalled()
-                state.refreshIfStale()
+                state.refreshInstalledEntry()
+                state.refreshIfStaleEntry()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -427,7 +436,7 @@ private fun StoreRoot(shortcut: String? = null) {
         // the home quick entry; the catalog used to
         // be scanned once here and once there for
         // the same number. Same badge number.
-        state.updateCount()
+        state.updateCountEntry()
     }
 
     TuxunOpenTheme(
@@ -436,7 +445,7 @@ private fun StoreRoot(shortcut: String? = null) {
         // (migrated in FontScaleStore); pass largeFont=false so the
         // factor is never applied twice.
         largeFont = false,
-        fontScale = FontScaleStore.factor(state.fontScaleLevel),
+        fontScale = FontScaleStore.factorFontScaleStoreEntry(state.fontScaleLevel),
         darkTheme = when (state.settings.themeMode) {
             1 -> false
             2 -> true
@@ -486,7 +495,7 @@ private fun StoreRoot(shortcut: String? = null) {
             )
         }
         if (!state.onboardingDone) {
-            OnboardingScreen { state.finishOnboarding() }
+            OnboardingScreen { state.finishOnboardingEntry() }
         } else {
         Scaffold(
             containerColor = appScaffoldContainerColor(),
@@ -634,7 +643,7 @@ private fun StoreRoot(shortcut: String? = null) {
                         ) { comparing = false }
                         app != null -> {
                             launchedEffectDirect(app.id) {
-                                state.markViewed(app)
+                                state.markViewedEntry(app)
                             }
                             DetailScreen(
                                 state,
