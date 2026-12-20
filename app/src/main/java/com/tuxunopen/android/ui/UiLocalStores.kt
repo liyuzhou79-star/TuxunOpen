@@ -426,6 +426,31 @@ object OfflinePackages {
         out.sortByLongDescendingDirect { it.modifiedMillis }
         return out
     }
+
+    // Perf (v10.15.0): count + bytes only, for rows
+    // that show just those two numbers. list() builds
+    // a prefix table over the whole catalog, matches
+    // every file to its owner and sorts; none of that
+    // changes the count or the byte total, which use
+    // the same file filter as list().
+    fun totals(context: Context): Pair<Int, Long> {
+        val files = dir(context).listFiles()
+            ?: return 0 to 0L
+        var count = 0
+        var bytes = 0L
+        for (file in files) {
+            val name = file.name
+            if (!file.isFile ||
+                (!name.endsWithDirect(".apk") &&
+                    !name.endsWithDirect(".apk.part"))
+            ) {
+                continue
+            }
+            count++
+            bytes += file.length()
+        }
+        return count to bytes
+    }
 }
 
 /** Plain-language permission group for the detail page. */

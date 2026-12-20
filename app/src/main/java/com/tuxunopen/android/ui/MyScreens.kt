@@ -597,29 +597,23 @@ private fun MyRoot(
                     onCompare()
                 }
                 val offlineContext = LocalContext.current
-                val offlinePackages = remember(state.apps) {
-                    OfflinePackages.list(offlineContext, state.apps)
-                }
-                // Slim (v6.11.0): total bytes re-summed on
-                // every recomposition for the subtitle.
-                val offlineBytes = remember(offlinePackages) {
-                    // Perf (v6.65.0): sumOf lambda pass;
-                    // add directly. Same total.
-                    var total = 0L
-                    for (pkg in offlinePackages) {
-                        total += pkg.sizeBytes
-                    }
-                    total
+                // Perf (v10.15.0): this row shows only
+                // the count and total size; totals()
+                // skips the whole-catalog prefix table,
+                // owner matching and sort list() does.
+                // Same two numbers.
+                val offlineTotals = remember(state.apps) {
+                    OfflinePackages.totals(offlineContext)
                 }
                 MenuRow(
                     Icons.Filled.Download,
                     "离线安装包",
-                    if (offlinePackages.isEmptyDirect()) {
+                    if (offlineTotals.first == 0) {
                         "缓存里还没有下好的安装包"
                     } else {
-                        "缓存了 ${offlinePackages.size} 个安装包，共 " +
+                        "缓存了 ${offlineTotals.first} 个安装包，共 " +
                             com.tuxunopen.android.data.formatSize(
-                                offlineBytes,
+                                offlineTotals.second,
                             )
                     },
                 ) {
@@ -1485,22 +1479,32 @@ private fun DownloadQueueScreen(
     // recomposition (progress ticks are frequent);
     // remembered on the catalog and download table.
     val entries = remember(state.apps, state.downloads) {
-        // Perf (v6.52.0): mapNotNull built one list and
-        // sortedBy copied it again on every progress
-        // tick; collect once and sort in place
-        // (stable). Same queue order.
+        // Perf (v10.15.0): progress ticks recompose
+        // this screen constantly, and each tick used
+        // to scan the whole ~3000-app catalog looking
+        // for the few non-idle downloads. Walk the
+        // downloads table instead, resolve each hit
+        // through the central id index, and sort by
+        // queue rank then catalog position -- exactly
+        // the old catalog-order-then-stable-rank
+        // result. Catalog ids are deduped at parse.
+        val byId = state.appsById()
+        val index = state.appsIndex()
         val rows = ArrayList<
             Pair<CatalogApp, DownloadState>,
         >()
-        for (app in state.apps) {
-            val download = state.downloads[app.id]
-            if (download != null &&
-                download !is DownloadState.Idle
-            ) {
-                rows.add(app to download)
-            }
+        for ((id, download) in state.downloads) {
+            if (download is DownloadState.Idle) continue
+            val app = byId[id] ?: continue
+            rows.add(app to download)
         }
-        rows.sortByIntDirect { queueRank(it.second) }
+        rows.sortWithDirect(
+            compareBy<
+                Pair<CatalogApp, DownloadState>,
+                > {
+                queueRank(it.second)
+            }.thenBy { index[it.first.id] ?: Int.MAX_VALUE },
+        )
         rows
     }
     // Slim (v5.4.0): queue defaults to first 15; pause-all
@@ -3478,6 +3482,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.15.0 · 3001" to "统计/健康页切页不重算、待更新名单缓存、下载队列查索引、离线包只数总数。",
                         "v10.14.0 · 3001" to "更新四名单中央缓存、体检/推荐复用已装名单、分类深度/订阅/收藏切页不重算。",
                         "v10.13.0 · 3001" to "对比查中央索引、分布/覆盖/收藏名单切页不重算、流量记录解析缓存。",
                         "v10.12.0 · 3001" to "首页货架/分类名单/详情推荐/已装与更新名单中央缓存，切页回来不重算。",
@@ -5622,6 +5627,44 @@ private fun parseFavoritesImport(
     return FavoritesImportResult(found, unknown, distinctCount)
 }
 
+// Perf (v10.15.0): the stats page's nine catalog
+// pieces (header counts, makeup, source/category
+// spreads, license family + ranking, author ranking,
+// quality summary) and the catalog-health counts were
+// remembered only inside their pages, so leaving and
+// coming back recomputed all of them over the whole
+// ~3000-app catalog -- the author ranking alone
+// groups and sorts near-3000 authors. One file-local
+// slot cache keyed by the catalog list's identity
+// serves re-entry; it also expires with the day so
+// the stale count keeps its meaning, and a catalog
+// refresh swaps the list and rebuilds once. Same
+// numbers, rankings and order. UI-thread callers
+// only (composition).
+private var statsPieceApps: List<CatalogApp>? = null
+private var statsPieceDay = -1L
+private val statsPieces = HashMap<String, Any?>()
+
+private fun <T> statsPiece(
+    apps: List<CatalogApp>,
+    slot: String,
+    build: () -> T,
+): T {
+    val day = System.currentTimeMillis() / 86_400_000L
+    if (statsPieceApps !== apps || statsPieceDay != day) {
+        statsPieceApps = apps
+        statsPieceDay = day
+        statsPieces.clear()
+    }
+    if (statsPieces.containsKey(slot)) {
+        @Suppress("UNCHECKED_CAST")
+        return statsPieces[slot] as T
+    }
+    val built = build()
+    statsPieces[slot] = built
+    return built
+}
+
 // Slim (v6.1.0): every stats header/distribution number in
 // one holder, computed in a single catalog pass below.
 private data class CatalogStatsCounts(
@@ -5651,6 +5694,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
     // about fifteen separate remembers, each scanning the
     // whole catalog; one pass now computes them all.
     val statsCounts = remember(apps) {
+        statsPiece(apps, "counts") {
         val mb = 1024L * 1024L
         var curated = 0
         var auto = 0
@@ -5732,6 +5776,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                 sizedSizes[sizedSizes.size / 2] to sizedSum
             },
         )
+        }
     }
     val curatedCount = statsCounts.curated
     val autoCount = statsCounts.auto
@@ -5873,23 +5918,21 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         val estimatedBytes =
                             remember(records, apps) {
-                                // Perf (v6.66.0):
-                                // associate lambda pass;
-                                // fill directly.
-                                val sizeById =
-                                    LinkedHashMap<String, Long>()
-                                for (app in apps) {
-                                    sizeById[app.id] =
-                                        app.apkSize
-                                }
-                                // Slim (v6.10.0): filter then
-                                // sum was two passes; one loop.
+                                // Perf (v10.15.0): a
+                                // whole-catalog size table
+                                // was built to price at
+                                // most 50 records; the
+                                // central id index answers
+                                // directly (later duplicate
+                                // id wins, as the table
+                                // did). Same estimate.
+                                val byId = state.appsById()
                                 var bytes = 0L
                                 for (record in records) {
                                     if (record.ok) {
                                         bytes +=
-                                            sizeById[record.appId]
-                                                ?: 0L
+                                            byId[record.appId]
+                                                ?.apkSize ?: 0L
                                     }
                                 }
                                 bytes
@@ -6075,6 +6118,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // one remembered pass computes them all
                     // (ties keep the first app, as before).
                     val makeup = remember(apps) {
+                        statsPiece(apps, "makeup") {
                         var curated = 0
                         var auto = 0
                         var external = 0
@@ -6120,6 +6164,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             smallest = smallestApp,
                             newest = newestApp,
                         )
+                        }
                     }
                     StatRow(
                         "人工精选",
@@ -6264,8 +6309,10 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val sourceSpread = remember(apps) {
-                        countDesc(apps, Int.MAX_VALUE) {
-                            it.sourceLabel
+                        statsPiece(apps, "source") {
+                            countDesc(apps, Int.MAX_VALUE) {
+                                it.sourceLabel
+                            }
                         }
                     }
                     for ((label, count) in sourceSpread) {
@@ -6277,8 +6324,10 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val categorySpread = remember(apps) {
-                        countDesc(apps, Int.MAX_VALUE) {
-                            it.category
+                        statsPiece(apps, "category") {
+                            countDesc(apps, Int.MAX_VALUE) {
+                                it.category
+                            }
                         }
                     }
                     for ((label, count) in categorySpread) {
@@ -6293,6 +6342,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // licenseFamily used to run three times
                     // per app on every recomposition.
                     val familyCounts = remember(apps) {
+                        statsPiece(apps, "family") {
                         // Perf (v6.61.0): groupingBy +
                         // eachCount built extra tables;
                         // count in one pass. Same numbers.
@@ -6304,6 +6354,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 (counts[family] ?: 0) + 1
                         }
                         counts
+                        }
                     }
                     val permissive = familyCounts["宽松"] ?: 0
                     val copyleft = familyCounts["传染性"] ?: 0
@@ -6326,6 +6377,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // stable sort, so ranking and
                     // representatives are unchanged.
                     val licenseGroups = remember(apps) {
+                        statsPiece(apps, "licenses") {
                         val order = ArrayList<String>()
                         val counts = HashMap<String, Int>()
                         val reps =
@@ -6361,6 +6413,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         groups.sortByIntDescendingDirect { it.count }
                         groups
+                        }
                     }
                     // Perf (v6.51.0): take(5) copied on
                     // every recomposition; cache it.
@@ -6441,6 +6494,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // first-appearance order into the same
                     // stable ranking sort.
                     val authorGroups = remember(apps) {
+                        statsPiece(apps, "authors") {
                         val order = ArrayList<String>()
                         val counts = HashMap<String, Int>()
                         val starSums = HashMap<String, Long>()
@@ -6483,6 +6537,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             }.thenByDescending { it.stars },
                         )
                         groups
+                        }
                     }
                     Text(
                         "共 ${authorGroups.size} 位作者/团队。" +
@@ -6579,6 +6634,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // total now, average unchanged.
                     val (scoredCount, scoredTotal) =
                         remember(apps) {
+                            statsPiece(apps, "scored") {
                             var count = 0
                             var total = 0
                             for (app in apps) {
@@ -6588,6 +6644,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 }
                             }
                             count to total
+                            }
                         }
                     if (scoredCount == 0) {
                         Text(
@@ -6869,6 +6926,7 @@ private fun CatalogHealthScreen(
     // eleven remembers each rescanning the directory; one
     // remembered pass computes them all (gap order kept).
     val health = remember(apps) {
+        statsPiece(apps, "health") {
         var icon = 0
         var shots = 0
         var perms = 0
@@ -6909,6 +6967,7 @@ private fun CatalogHealthScreen(
             inStoreTotal,
             iconGapList, shotsGapList, permsGapList,
         )
+        }
     }
     val withIcon = health.withIcon
     val withShots = health.withShots

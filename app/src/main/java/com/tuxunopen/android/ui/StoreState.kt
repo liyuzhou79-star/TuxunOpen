@@ -689,7 +689,40 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Installed apps with a catalog update waiting, ignored
      *  and external entries excluded (those never download
      *  in-store). Same rule as the updates tab badge. */
+    // Perf (v10.15.0): every call asked the system
+    // for the installed version of all ~3000 catalog
+    // packages (update-policy entry, manual update
+    // all, the auto-update pass after a refresh).
+    // One cache keyed by catalog / installed tick /
+    // ignored-set identity -- the same key the
+    // updates list and badge already use -- serves
+    // them all; install returns and ignored changes
+    // rebuild once. A single volatile holder swapped
+    // whole keeps the IO auto-update pass and UI
+    // readers from tearing the key fields. Same
+    // list, catalog order.
+    private class PendingCache(
+        val apps: List<CatalogApp>,
+        val tick: Int,
+        val ignored: Set<String>,
+        val list: List<CatalogApp>,
+    )
+
+    @Volatile
+    private var pendingCache: PendingCache? = null
+
     fun pendingUpdateApps(): List<CatalogApp> {
+        val current = apps
+        val tick = installedTick
+        val ignored = ignoredUpdates
+        val cached = pendingCache
+        if (cached != null &&
+            cached.apps === current &&
+            cached.tick == tick &&
+            cached.ignored === ignored
+        ) {
+            return cached.list
+        }
         // Slim (v6.18.0): version-only lookup; the heavy
         // installed() info (permissions/cert/size) is only
         // for detail surfaces, and filling its cache for the
@@ -697,9 +730,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // Perf (v6.62.0): filter copied the pending list;
         // collect directly, same short-circuit order.
         val out = ArrayList<CatalogApp>()
-        for (app in apps) {
+        for (app in current) {
             if (!app.isExternal &&
-                app.id !in ignoredUpdates &&
+                app.id !in ignored &&
                 InstalledApps.versionInfo(
                     context, app.packageName,
                 )?.letDirect { hasUpdate(app, it) } == true
@@ -707,6 +740,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 out.add(app)
             }
         }
+        pendingCache = PendingCache(
+            current, tick, ignored, out,
+        )
         return out
     }
 
@@ -1419,6 +1455,38 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         appsByIdSource = current
         appsByIdCache = byId
         return byId
+    }
+
+    // Perf (v10.15.0): catalog position per id, the
+    // companion of appsById. Surfaces that collect a
+    // few apps out of a small table (the download
+    // queue) used to scan the whole catalog just to
+    // keep catalog order; they can now sort the few
+    // hits by this index. Catalog ids are deduped at
+    // parse, so one position per id. UI-thread
+    // callers only (composition).
+    private var appsIndexSource: List<CatalogApp>? =
+        null
+    private var appsIndexCache: Map<String, Int>? =
+        null
+
+    fun appsIndex(): Map<String, Int> {
+        val current = apps
+        val cached = appsIndexCache
+        if (cached != null &&
+            appsIndexSource === current
+        ) {
+            return cached
+        }
+        val index = HashMap<String, Int>(
+            current.size * 2,
+        )
+        for (i in current.indices) {
+            index[current[i].id] = i
+        }
+        appsIndexSource = current
+        appsIndexCache = index
+        return index
     }
 
     // Perf (v10.12.0): the same re-entry rebuild the
