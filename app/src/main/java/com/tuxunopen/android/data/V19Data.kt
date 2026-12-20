@@ -1716,10 +1716,10 @@ internal fun shareCardFactDirect(
     value: String,
 ): ShareCardFact = ShareCardFact(label = label, value = value)
 
-internal fun normalizeSubscriptionValueDirect(value: String): String =
+internal inline fun normalizeSubscriptionValueDirect(value: String): String =
     normalizeSubscriptionValue(value = value)
 
-internal fun formatPerfMillisDirect(millis: Long): String =
+internal inline fun formatPerfMillisDirect(millis: Long): String =
     formatPerfMillis(millis = millis)
 
 // v10.107.0 shared entries: StoreState,
@@ -1730,38 +1730,38 @@ internal fun formatPerfMillisDirect(millis: Long): String =
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
+internal inline fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
         subscriptions: List<CatalogSubscription>,
         apps: List<CatalogApp>,
         diff: CatalogDiff,
     ): List<CatalogSubscriptionAlert> =
     detect(subscriptions = subscriptions, apps = apps, diff = diff)
 
-internal fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
+internal inline fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
         subscriptions: List<CatalogSubscription>,
         apps: List<CatalogApp>,
         entry: CatalogChangeEntry,
     ): List<CatalogSubscriptionAlert> =
     detect(subscriptions = subscriptions, apps = apps, entry = entry)
 
-internal fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
+internal inline fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
         subscriptions: List<CatalogSubscription>,
         byId: Map<String, CatalogApp>,
         diff: CatalogDiff,
     ): List<CatalogSubscriptionAlert> =
     detect(subscriptions = subscriptions, byId = byId, diff = diff)
 
-internal fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
+internal inline fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
         subscriptions: List<CatalogSubscription>,
         byId: Map<String, CatalogApp>,
         entry: CatalogChangeEntry,
     ): List<CatalogSubscriptionAlert> =
     detect(subscriptions = subscriptions, byId = byId, entry = entry)
 
-internal fun CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context: Context): List<CatalogSubscription> =
+internal inline fun CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context: Context): List<CatalogSubscription> =
     list(context = context)
 
-internal fun CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(
+internal inline fun CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(
         context: Context,
         kind: CatalogSubscriptionKind,
     ): List<CatalogSubscription> =
@@ -1775,7 +1775,7 @@ internal fun CatalogSubscriptionStore.toggleCatalogSubscriptionStoreEntry(
     ): Boolean =
     toggle(context = context, kind = kind, value = value, notifyUpdates = notifyUpdates)
 
-internal fun CatalogSubscriptionStore.setNotifyUpdatesCatalogSubscriptionStoreEntry(
+internal inline fun CatalogSubscriptionStore.setNotifyUpdatesCatalogSubscriptionStoreEntry(
         context: Context,
         kind: CatalogSubscriptionKind,
         value: String,
@@ -1783,7 +1783,7 @@ internal fun CatalogSubscriptionStore.setNotifyUpdatesCatalogSubscriptionStoreEn
     ): CatalogSubscription? =
     setNotifyUpdates(context = context, kind = kind, value = value, notifyUpdates = notifyUpdates)
 
-internal fun CatalogSubscriptionStore.clearCatalogSubscriptionStoreEntry(context: Context) =
+internal inline fun CatalogSubscriptionStore.clearCatalogSubscriptionStoreEntry(context: Context) =
     clear(context = context)
 
 internal fun CatalogSubscriptionStore.recordAlertsCatalogSubscriptionStoreEntry(
@@ -1793,15 +1793,15 @@ internal fun CatalogSubscriptionStore.recordAlertsCatalogSubscriptionStoreEntry(
     ): Int =
     recordAlerts(context = context, alerts = alerts, nowMillis = nowMillis)
 
-internal fun CatalogSubscriptionStore.exportJsonArrayCatalogSubscriptionStoreEntry(context: Context): JSONArray =
+internal inline fun CatalogSubscriptionStore.exportJsonArrayCatalogSubscriptionStoreEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
 
-internal fun CatalogSubscriptionStore.parseJsonArrayCatalogSubscriptionStoreEntry(
+internal inline fun CatalogSubscriptionStore.parseJsonArrayCatalogSubscriptionStoreEntry(
         arr: JSONArray?,
     ): List<CatalogSubscription> =
     parseJsonArray(arr = arr)
 
-internal fun CatalogSubscriptionStore.mergeImportedCatalogSubscriptionStoreEntry(
+internal inline fun CatalogSubscriptionStore.mergeImportedCatalogSubscriptionStoreEntry(
         context: Context,
         imported: List<CatalogSubscription>,
     ): Int =

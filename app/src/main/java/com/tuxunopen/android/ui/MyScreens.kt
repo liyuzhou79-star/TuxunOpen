@@ -187,6 +187,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.121.0 · 3457" to "精简性能：几百处内部转发写法改成直接展开、少绕一层；样子不变。",
     "v10.120.0 · 3457" to "爬虫第六波放宽门槛扩大查询、离线目录第十三轮瘦身；样子不变。",
     "v10.119.0 · 3457" to "爬虫第五波放宽门槛扩大查询、界面层内部转发改直接展开；样子不变。",
     "v10.118.0 · 3457" to "精简性能：数据层三百多处内部转发写法改成直接展开、少绕一层；样子不变。",
@@ -7757,7 +7758,7 @@ private fun HealthGapSectionDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun queueRankEntry(download: DownloadState): Int =
+internal inline fun queueRankEntry(download: DownloadState): Int =
     queueRank(download = download)
 
 private fun queueStatusTextEntry(download: DownloadState): String =

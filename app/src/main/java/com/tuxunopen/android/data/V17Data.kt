@@ -673,7 +673,7 @@ fun compactCode(ids: Collection<String>): String {
     return out.toStringEntry()
 }
 
-internal fun groupToJsonEntry(group: FavoriteGroup): JSONObject =
+internal inline fun groupToJsonEntry(group: FavoriteGroup): JSONObject =
 jsonObjectEntry()
 .putEntry("id", group.id)
 .putEntry("name", group.name)
@@ -1917,12 +1917,12 @@ private fun percentileOfDirect(sorted: List<Long>, percent: Int): Long =
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun AutoUpdatePolicy.matchingPresetAutoUpdatePolicyEntry(
+internal inline fun AutoUpdatePolicy.matchingPresetAutoUpdatePolicyEntry(
         settings: StoreSettings,
     ): AutoUpdateWindowPreset? =
     matchingPreset(settings = settings)
 
-internal fun AutoUpdatePolicy.summaryAutoUpdatePolicyEntry(settings: StoreSettings): String =
+internal inline fun AutoUpdatePolicy.summaryAutoUpdatePolicyEntry(settings: StoreSettings): String =
     summary(settings = settings)
 
 internal fun AutoUpdatePolicy.evaluateNowAutoUpdatePolicyEntry(

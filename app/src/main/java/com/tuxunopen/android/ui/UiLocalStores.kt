@@ -1452,49 +1452,49 @@ internal fun snapshotPointDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun FontScaleStore.factorFontScaleStoreEntry(level: Int): Float =
+internal inline fun FontScaleStore.factorFontScaleStoreEntry(level: Int): Float =
     factor(level = level)
 
-internal fun FontScaleStore.loadFontScaleStoreEntry(context: Context, legacyLargeFont: Boolean): Int =
+internal inline fun FontScaleStore.loadFontScaleStoreEntry(context: Context, legacyLargeFont: Boolean): Int =
     load(context = context, legacyLargeFont = legacyLargeFont)
 
-internal fun FontScaleStore.saveFontScaleStoreEntry(context: Context, level: Int) =
+internal inline fun FontScaleStore.saveFontScaleStoreEntry(context: Context, level: Int) =
     save(context = context, level = level)
 
-internal fun UiPrefsStore.autoInstallUiPrefsStoreEntry(context: Context): Boolean =
+internal inline fun UiPrefsStore.autoInstallUiPrefsStoreEntry(context: Context): Boolean =
     autoInstall(context = context)
 
-internal fun UiPrefsStore.saveAutoInstallUiPrefsStoreEntry(context: Context, value: Boolean) =
+internal inline fun UiPrefsStore.saveAutoInstallUiPrefsStoreEntry(context: Context, value: Boolean) =
     saveAutoInstall(context = context, value = value)
 
-internal fun UiPrefsStore.amoledDarkUiPrefsStoreEntry(context: Context): Boolean =
+internal inline fun UiPrefsStore.amoledDarkUiPrefsStoreEntry(context: Context): Boolean =
     amoledDark(context = context)
 
-internal fun UiPrefsStore.saveAmoledDarkUiPrefsStoreEntry(context: Context, value: Boolean) =
+internal inline fun UiPrefsStore.saveAmoledDarkUiPrefsStoreEntry(context: Context, value: Boolean) =
     saveAmoledDark(context = context, value = value)
 
-internal fun UiPrefsStore.updateNotifyUiPrefsStoreEntry(context: Context): Boolean =
+internal inline fun UiPrefsStore.updateNotifyUiPrefsStoreEntry(context: Context): Boolean =
     updateNotify(context = context)
 
-internal fun UiPrefsStore.saveUpdateNotifyUiPrefsStoreEntry(context: Context, value: Boolean) =
+internal inline fun UiPrefsStore.saveUpdateNotifyUiPrefsStoreEntry(context: Context, value: Boolean) =
     saveUpdateNotify(context = context, value = value)
 
-internal fun UiPrefsStore.notifiedUpdatesUiPrefsStoreEntry(context: Context): Set<String> =
+internal inline fun UiPrefsStore.notifiedUpdatesUiPrefsStoreEntry(context: Context): Set<String> =
     notifiedUpdates(context = context)
 
-internal fun UiPrefsStore.onboardingDoneUiPrefsStoreEntry(context: Context): Boolean =
+internal inline fun UiPrefsStore.onboardingDoneUiPrefsStoreEntry(context: Context): Boolean =
     onboardingDone(context = context)
 
-internal fun UiPrefsStore.saveOnboardingDoneUiPrefsStoreEntry(context: Context, value: Boolean) =
+internal inline fun UiPrefsStore.saveOnboardingDoneUiPrefsStoreEntry(context: Context, value: Boolean) =
     saveOnboardingDone(context = context, value = value)
 
-internal fun UiPrefsStore.saveNotifiedUpdatesUiPrefsStoreEntry(context: Context, keys: Set<String>) =
+internal inline fun UiPrefsStore.saveNotifiedUpdatesUiPrefsStoreEntry(context: Context, keys: Set<String>) =
     saveNotifiedUpdates(context = context, keys = keys)
 
-internal fun UpdateNotifier.notifyUpdatesUpdateNotifierEntry(context: Context, apps: List<CatalogApp>) =
+internal inline fun UpdateNotifier.notifyUpdatesUpdateNotifierEntry(context: Context, apps: List<CatalogApp>) =
     notifyUpdates(context = context, apps = apps)
 
-internal fun SubscriptionNotifier.notifyAlertsSubscriptionNotifierEntry(
+internal inline fun SubscriptionNotifier.notifyAlertsSubscriptionNotifierEntry(
         context: Context,
         alerts: List<com.tuxunopen.android.data
             .CatalogSubscriptionAlert>,
@@ -1504,22 +1504,22 @@ internal fun SubscriptionNotifier.notifyAlertsSubscriptionNotifierEntry(
 internal fun FavoriteTagsStore.cleanFavoriteTagsStoreEntry(tags: Collection<String>): List<String> =
     clean(tags = tags)
 
-internal fun FavoriteTagsStore.loadFavoriteTagsStoreEntry(context: Context): Map<String, List<String>> =
+internal inline fun FavoriteTagsStore.loadFavoriteTagsStoreEntry(context: Context): Map<String, List<String>> =
     load(context = context)
 
-internal fun V12Prefs.compareIdsV12PrefsEntry(context: Context): List<String> =
+internal inline fun V12Prefs.compareIdsV12PrefsEntry(context: Context): List<String> =
     compareIds(context = context)
 
-internal fun V12Prefs.saveCompareIdsV12PrefsEntry(context: Context, ids: List<String>) =
+internal inline fun V12Prefs.saveCompareIdsV12PrefsEntry(context: Context, ids: List<String>) =
     saveCompareIds(context = context, ids = ids)
 
-internal fun DownloadPlanStore.loadDownloadPlanStoreEntry(context: Context): DownloadPlan =
+internal inline fun DownloadPlanStore.loadDownloadPlanStoreEntry(context: Context): DownloadPlan =
     load(context = context)
 
-internal fun DownloadPlanStore.saveDownloadPlanStoreEntry(context: Context, plan: DownloadPlan) =
+internal inline fun DownloadPlanStore.saveDownloadPlanStoreEntry(context: Context, plan: DownloadPlan) =
     save(context = context, plan = plan)
 
-internal fun groupPermissionsEntry(raw: List<String>): List<PermissionGroup> =
+internal inline fun groupPermissionsEntry(raw: List<String>): List<PermissionGroup> =
     groupPermissions(raw = raw)
 
 // v10.109.0 shared entries: UI direct

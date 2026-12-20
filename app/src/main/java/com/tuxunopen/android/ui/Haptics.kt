@@ -161,14 +161,14 @@ amplitude()
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun Haptics.initHapticsEntry(context: Context) =
+internal inline fun Haptics.initHapticsEntry(context: Context) =
     init(context = context)
 
-internal fun Haptics.clickHapticsEntry() =
+internal inline fun Haptics.clickHapticsEntry() =
     click()
 
-internal fun Haptics.doubleClickHapticsEntry() =
+internal inline fun Haptics.doubleClickHapticsEntry() =
     doubleClick()
 
-internal fun Haptics.tickHapticsEntry() =
+internal inline fun Haptics.tickHapticsEntry() =
     tick()

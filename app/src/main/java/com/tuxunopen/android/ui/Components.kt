@@ -5661,7 +5661,7 @@ internal fun toastMakeTextDirect(
 ): android.widget.Toast =
     android.widget.Toast.makeText(context, text, duration)
 
-internal fun sendIntentDirect(): android.content.Intent =
+internal inline fun sendIntentDirect(): android.content.Intent =
     intentEntry(SharedIntentActionSend)
 
 internal fun uriParseDirect(uriString: String): android.net.Uri =
@@ -7372,16 +7372,16 @@ internal fun sharedTextStyleEntry(
 ) =
     sharedTextStyle(slot = slot, weight = weight)
 
-internal fun sharedClipModifierEntry(shape: Shape) =
+internal inline fun sharedClipModifierEntry(shape: Shape) =
     sharedClipModifier(shape = shape)
 
-internal fun sharedThenClipEntry(
+internal inline fun sharedThenClipEntry(
     base: Modifier,
     shape: Shape,
 ) =
     sharedThenClip(base = base, shape = shape)
 
-internal fun sharedBackgroundModifierEntry(
+internal inline fun sharedBackgroundModifierEntry(
     color: Color,
 ) =
     sharedBackgroundModifier(color = color)
@@ -7400,7 +7400,7 @@ internal fun rememberSaveableFalseStateEntry(
 internal fun appContextEntry() =
     appContext()
 
-internal fun tryCopyTextEntry(
+internal inline fun tryCopyTextEntry(
     clipboard: androidx.compose.ui.platform.ClipboardManager,
     text: String,
 ) =
@@ -7515,7 +7515,7 @@ internal fun AppTitleSmallBoldTextEntry(
 ) =
     AppTitleSmallBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
 
-internal fun uninstallIntentOrNullEntry(
+internal inline fun uninstallIntentOrNullEntry(
     packageName: String,
 ): android.content.Intent? =
     uninstallIntentOrNull(packageName = packageName)
@@ -7745,10 +7745,10 @@ internal fun AppTopAppBarEntry(
 ) =
     AppTopAppBar(title = title, modifier = modifier, navigationIcon = navigationIcon, actions = actions, windowInsets = windowInsets, scrollBehavior = scrollBehavior)
 
-internal fun RowScope.sharedWeightEntry(weight: Float): Modifier =
+internal inline fun RowScope.sharedWeightEntry(weight: Float): Modifier =
     sharedWeight(weight = weight)
 
-internal fun ColumnScope.sharedWeightEntry(weight: Float): Modifier =
+internal inline fun ColumnScope.sharedWeightEntry(weight: Float): Modifier =
     sharedWeight(weight = weight)
 
 @Composable
@@ -7764,7 +7764,7 @@ internal fun AppCheckboxEntry(
 ) =
     AppCheckbox(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled)
 
-internal fun android.content.Context.safeOpenUrlEntry(rawUrl: String?) =
+internal inline fun android.content.Context.safeOpenUrlEntry(rawUrl: String?) =
     safeOpenUrl(rawUrl = rawUrl)
 
 @Composable
@@ -7801,7 +7801,7 @@ internal suspend fun loadImageCachedEntry(
 ): ImageBitmap? =
 loadImageCached(context = context, url = url, maxDimensionPx = maxDimensionPx)
 
-internal fun peekImageCacheEntry(
+internal inline fun peekImageCacheEntry(
     url: String,
     maxDimensionPx: Int,
 ): ImageBitmap? =

@@ -2028,7 +2028,7 @@ internal fun widgetSnapshotDirect(
     recommendations: List<WidgetRecommendedItem> = emptyListEntry(),
 ): WidgetSnapshot = WidgetSnapshot(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
 
-internal fun monthKeyOfDirect(millis: Long): String =
+internal inline fun monthKeyOfDirect(millis: Long): String =
     monthKeyOf(millis = millis)
 
 // v10.107.0 shared entries: StoreState,
@@ -2039,7 +2039,7 @@ internal fun monthKeyOfDirect(millis: Long): String =
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context: Context): List<MonthlyStorageSnapshot> =
+internal inline fun MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context: Context): List<MonthlyStorageSnapshot> =
     list(context = context)
 
 internal fun MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
@@ -2049,15 +2049,15 @@ internal fun MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEnt
     ): MonthlyStorageSnapshot =
     recordNow(context = context, nowMillis = nowMillis, liveUsage = liveUsage)
 
-internal fun MonthlyStorageSnapshotStore.exportJsonArrayMonthlyStorageSnapshotStoreEntry(context: Context): JSONArray =
+internal inline fun MonthlyStorageSnapshotStore.exportJsonArrayMonthlyStorageSnapshotStoreEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
 
-internal fun MonthlyStorageSnapshotStore.parseJsonArrayMonthlyStorageSnapshotStoreEntry(
+internal inline fun MonthlyStorageSnapshotStore.parseJsonArrayMonthlyStorageSnapshotStoreEntry(
         arr: JSONArray?,
     ): List<MonthlyStorageSnapshot> =
     parseJsonArray(arr = arr)
 
-internal fun MonthlyStorageSnapshotStore.mergeImportedMonthlyStorageSnapshotStoreEntry(
+internal inline fun MonthlyStorageSnapshotStore.mergeImportedMonthlyStorageSnapshotStoreEntry(
         context: Context,
         imported: List<MonthlyStorageSnapshot>,
     ): Int =
@@ -2070,13 +2070,13 @@ internal fun MonthlyUsageReports.reportsMonthlyUsageReportsEntry(
     ): List<MonthlyUsageReport> =
     reports(context = context, months = months, nowMillis = nowMillis)
 
-internal fun MonthlyUsageReports.exportTextMonthlyUsageReportsEntry(report: MonthlyUsageReport): String =
+internal inline fun MonthlyUsageReports.exportTextMonthlyUsageReportsEntry(report: MonthlyUsageReport): String =
     exportText(report = report)
 
-internal fun WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context: Context): WidgetSnapshot? =
+internal inline fun WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context: Context): WidgetSnapshot? =
     load(context = context)
 
-internal fun WidgetSnapshotStore.saveWidgetSnapshotStoreEntry(context: Context, snapshot: WidgetSnapshot) =
+internal inline fun WidgetSnapshotStore.saveWidgetSnapshotStoreEntry(context: Context, snapshot: WidgetSnapshot) =
     save(context = context, snapshot = snapshot)
 
 internal fun WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(
@@ -2094,7 +2094,7 @@ internal fun WidgetDataProvider.currentWidgetDataProviderEntry(
     ): WidgetSnapshot =
     current(context = context, maxAgeMillis = maxAgeMillis, nowMillis = nowMillis)
 
-internal fun storageSlicesEntry(usage: StorageUsage): List<StorageSlice> =
+internal inline fun storageSlicesEntry(usage: StorageUsage): List<StorageSlice> =
 storageSlices(usage = usage)
 
 // v10.110.0 shared entries: data direct

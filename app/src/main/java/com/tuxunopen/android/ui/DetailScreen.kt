@@ -1790,10 +1790,10 @@ private fun HelpRowDirect(label: String, value: String, helpTitle: String, helpB
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun licenseExplanationEntry(spdx: String): String =
+internal inline fun licenseExplanationEntry(spdx: String): String =
     licenseExplanation(spdx = spdx)
 
-internal fun cleanReleaseNotesEntry(raw: String): String =
+internal inline fun cleanReleaseNotesEntry(raw: String): String =
     cleanReleaseNotes(raw = raw)
 
 private fun permissionGroupsCachedEntry(

@@ -2230,10 +2230,10 @@ internal fun catalogFreshnessBucketsDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun FeatureChecklist.searchFeatureChecklistEntry(query: String): List<FeatureChecklistItem> =
+internal inline fun FeatureChecklist.searchFeatureChecklistEntry(query: String): List<FeatureChecklistItem> =
     search(query = query)
 
-internal fun FeatureChecklist.searchFeatureChecklistEntry(
+internal inline fun FeatureChecklist.searchFeatureChecklistEntry(
         query: String,
         group: FeatureGroup?,
     ): List<FeatureChecklistItem> =

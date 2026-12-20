@@ -1552,7 +1552,7 @@ internal fun <T> List<T>.subListDirect(
     return out
 }
 
-internal fun <T> MutableList<T>.removeAtDirect(index: Int): T =
+internal inline fun <T> MutableList<T>.removeAtDirect(index: Int): T =
     removeAt(index)
 
 fun <T> Result<T>.getOrDefaultDirect(
@@ -10013,7 +10013,7 @@ fun catalogActivityScore(
 // Perf (v10.88.0): one shared entry for the current
 // time and for JSON opt-reads; same values, same
 // fallbacks, same nulls as the inline spellings.
-internal fun nowMillisDirect(): Long =
+internal inline fun nowMillisDirect(): Long =
     System.currentTimeMillis()
 
 internal fun JSONObject.optStringDirect(
@@ -10406,10 +10406,10 @@ internal fun Char.isWhitespaceDirect(): Boolean = isWhitespace()
 
 internal fun Char.isDigitDirect(): Boolean = isDigit()
 
-internal fun Char.isLetterOrDigitDirect(): Boolean =
+internal inline fun Char.isLetterOrDigitDirect(): Boolean =
     isLetterOrDigit()
 
-internal fun Char.isHighSurrogateDirect(): Boolean =
+internal inline fun Char.isHighSurrogateDirect(): Boolean =
     isHighSurrogate()
 
 internal fun Char.isISOControlDirect(): Boolean = isISOControl()
@@ -10433,7 +10433,7 @@ internal fun java.io.File.renameToDirect(
     dest: java.io.File,
 ): Boolean = renameTo(dest)
 
-internal fun java.io.File.lastModifiedDirect(): Long =
+internal inline fun java.io.File.lastModifiedDirect(): Long =
     lastModified()
 
 internal fun java.io.File.existsDirect(): Boolean = exists()
@@ -11175,22 +11175,22 @@ internal fun downloadFailedDirect(
 // todayEpochDay spellings written once,
 // forwarding to the exact definitions with the
 // same parameters/defaults; text unchanged.
-internal fun formatSizeEntry(bytes: Long) =
+internal inline fun formatSizeEntry(bytes: Long) =
     formatSize(bytes = bytes)
 
-internal fun formatDateEntry(iso: String?) =
+internal inline fun formatDateEntry(iso: String?) =
     formatDate(iso = iso)
 
-internal fun formatDateTimeEntry(millis: Long) =
+internal inline fun formatDateTimeEntry(millis: Long) =
     formatDateTime(millis = millis)
 
-internal fun formatStarsEntry(stars: Long) =
+internal inline fun formatStarsEntry(stars: Long) =
     formatStars(stars = stars)
 
-internal fun todayEpochDayEntry() =
+internal inline fun todayEpochDayEntry() =
     todayEpochDay()
 
-internal fun formatTrafficSizeEntry(bytes: Long) =
+internal inline fun formatTrafficSizeEntry(bytes: Long) =
     formatTrafficSize(bytes = bytes)
 
 // v10.105.0 shared entries: constructors,
@@ -11264,7 +11264,7 @@ internal fun catalogSearchFilterDirect(
     maxSizeBytes: Long? = null,
 ): CatalogSearchFilter = CatalogSearchFilter(sources = sources, licenses = licenses, minSizeBytes = minSizeBytes, maxSizeBytes = maxSizeBytes)
 
-internal fun ioBufferDirect(): ByteArray =
+internal inline fun ioBufferDirect(): ByteArray =
     ioBuffer()
 
 private fun foldAsciiDirect(ch: Char): Char =
@@ -11273,22 +11273,22 @@ private fun foldAsciiDirect(ch: Char): Char =
 private fun hasNonAsciiDirect(text: CharSequence): Boolean =
     hasNonAscii(text = text)
 
-internal fun hasUpdateDirect(app: CatalogApp, installed: InstalledInfo): Boolean =
+internal inline fun hasUpdateDirect(app: CatalogApp, installed: InstalledInfo): Boolean =
     hasUpdate(app = app, installed = installed)
 
-internal fun compareVersionsDirect(a: String, b: String): Int =
+internal inline fun compareVersionsDirect(a: String, b: String): Int =
     compareVersions(a = a, b = b)
 
-internal fun formatFixedDirect(value: Double, decimals: Int): String =
+internal inline fun formatFixedDirect(value: Double, decimals: Int): String =
     formatFixed(value = value, decimals = decimals)
 
-internal fun formatAgeDirect(iso: String?): String =
+internal inline fun formatAgeDirect(iso: String?): String =
     formatAge(iso = iso)
 
-internal fun compareAppsDirect(left: CatalogApp, right: CatalogApp): AppComparison =
+internal inline fun compareAppsDirect(left: CatalogApp, right: CatalogApp): AppComparison =
     compareApps(left = left, right = right)
 
-internal fun licenseFullNameDirect(spdx: String): String =
+internal inline fun licenseFullNameDirect(spdx: String): String =
     licenseFullName(spdx = spdx)
 
 internal fun catalogActivityScoreDirect(
@@ -11305,136 +11305,136 @@ internal fun catalogActivityScoreDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun CatalogParser.parseCatalogParserEntry(text: String): Catalog =
+internal inline fun CatalogParser.parseCatalogParserEntry(text: String): Catalog =
     parse(text = text)
 
-internal fun CatalogRepository.catalogCacheBytesCatalogRepositoryEntry(context: Context): Long =
+internal inline fun CatalogRepository.catalogCacheBytesCatalogRepositoryEntry(context: Context): Long =
     catalogCacheBytes(context = context)
 
-internal fun CatalogRepository.clearCatalogCacheFilesCatalogRepositoryEntry(context: Context): Long =
+internal inline fun CatalogRepository.clearCatalogCacheFilesCatalogRepositoryEntry(context: Context): Long =
     clearCatalogCacheFiles(context = context)
 
-internal fun CatalogRepository.loadLocalCatalogRepositoryEntry(context: Context): CatalogState =
+internal inline fun CatalogRepository.loadLocalCatalogRepositoryEntry(context: Context): CatalogState =
     loadLocal(context = context)
 
-internal fun CatalogRepository.fetchRemoteCatalogRepositoryEntry(context: Context): CatalogState =
+internal inline fun CatalogRepository.fetchRemoteCatalogRepositoryEntry(context: Context): CatalogState =
     fetchRemote(context = context)
 
-internal fun SettingsStore.loadSettingsStoreEntry(context: Context): StoreSettings =
+internal inline fun SettingsStore.loadSettingsStoreEntry(context: Context): StoreSettings =
     load(context = context)
 
-internal fun SettingsStore.downloadSpeedLimitKbpsSettingsStoreEntry(context: Context): Int =
+internal inline fun SettingsStore.downloadSpeedLimitKbpsSettingsStoreEntry(context: Context): Int =
     downloadSpeedLimitKbps(context = context)
 
-internal fun SettingsStore.saveLogEnabledSettingsStoreEntry(context: Context): Boolean =
+internal inline fun SettingsStore.saveLogEnabledSettingsStoreEntry(context: Context): Boolean =
     saveLogEnabled(context = context)
 
-internal fun SettingsStore.notifyUpdatesEnabledSettingsStoreEntry(context: Context): Boolean =
+internal inline fun SettingsStore.notifyUpdatesEnabledSettingsStoreEntry(context: Context): Boolean =
     notifyUpdatesEnabled(context = context)
 
-internal fun SettingsStore.offlineModeEnabledSettingsStoreEntry(context: Context): Boolean =
+internal inline fun SettingsStore.offlineModeEnabledSettingsStoreEntry(context: Context): Boolean =
     offlineModeEnabled(context = context)
 
-internal fun SettingsStore.catalogSourceSettingsStoreEntry(context: Context): CatalogSource =
+internal inline fun SettingsStore.catalogSourceSettingsStoreEntry(context: Context): CatalogSource =
     catalogSource(context = context)
 
-internal fun SettingsStore.autoCleanAfterDownloadSettingsStoreEntry(context: Context): Boolean =
+internal inline fun SettingsStore.autoCleanAfterDownloadSettingsStoreEntry(context: Context): Boolean =
     autoCleanAfterDownload(context = context)
 
-internal fun SettingsStore.wifiOnlyEnabledSettingsStoreEntry(context: Context): Boolean =
+internal inline fun SettingsStore.wifiOnlyEnabledSettingsStoreEntry(context: Context): Boolean =
     wifiOnlyEnabled(context = context)
 
-internal fun SettingsStore.downloadRetryCountSettingsStoreEntry(context: Context): Int =
+internal inline fun SettingsStore.downloadRetryCountSettingsStoreEntry(context: Context): Int =
     downloadRetryCount(context = context)
 
-internal fun SettingsStore.offlineRetentionDaysSettingsStoreEntry(context: Context): Int =
+internal inline fun SettingsStore.offlineRetentionDaysSettingsStoreEntry(context: Context): Int =
     offlineRetentionDays(context = context)
 
-internal fun SettingsStore.imagePreloadPolicySettingsStoreEntry(context: Context): ImagePreloadPolicy =
+internal inline fun SettingsStore.imagePreloadPolicySettingsStoreEntry(context: Context): ImagePreloadPolicy =
     imagePreloadPolicy(context = context)
 
-internal fun SettingsStore.imagePreloadCountSettingsStoreEntry(context: Context): Int =
+internal inline fun SettingsStore.imagePreloadCountSettingsStoreEntry(context: Context): Int =
     imagePreloadCount(context = context)
 
-internal fun SettingsStore.preloadScreenshotsSettingsStoreEntry(context: Context): Boolean =
+internal inline fun SettingsStore.preloadScreenshotsSettingsStoreEntry(context: Context): Boolean =
     preloadScreenshots(context = context)
 
-internal fun SettingsStore.saveSettingsStoreEntry(context: Context, s: StoreSettings) =
+internal inline fun SettingsStore.saveSettingsStoreEntry(context: Context, s: StoreSettings) =
     save(context = context, s = s)
 
-internal fun AppLog.logAppLogEntry(context: Context, message: String) =
+internal inline fun AppLog.logAppLogEntry(context: Context, message: String) =
     log(context = context, message = message)
 
-internal fun AppLog.readAppLogEntry(context: Context): String =
+internal inline fun AppLog.readAppLogEntry(context: Context): String =
     read(context = context)
 
-internal fun AppLog.clearAppLogEntry(context: Context) =
+internal inline fun AppLog.clearAppLogEntry(context: Context) =
     clear(context = context)
 
-internal fun AppLog.lastCrashAppLogEntry(context: Context): String? =
+internal inline fun AppLog.lastCrashAppLogEntry(context: Context): String? =
     lastCrash(context = context)
 
-internal fun AppLog.clearLastCrashAppLogEntry(context: Context) =
+internal inline fun AppLog.clearLastCrashAppLogEntry(context: Context) =
     clearLastCrash(context = context)
 
-internal fun InstalledApps.infoInstalledAppsEntry(context: Context, packageName: String): InstalledInfo? =
+internal inline fun InstalledApps.infoInstalledAppsEntry(context: Context, packageName: String): InstalledInfo? =
     info(context = context, packageName = packageName)
 
-internal fun InstalledApps.versionInfoInstalledAppsEntry(
+internal inline fun InstalledApps.versionInfoInstalledAppsEntry(
         context: Context,
         packageName: String,
     ): InstalledInfo? =
     versionInfo(context = context, packageName = packageName)
 
-internal fun InstalledApps.signingCertSha256InstalledAppsEntry(pkg: android.content.pm.PackageInfo): String? =
+internal inline fun InstalledApps.signingCertSha256InstalledAppsEntry(pkg: android.content.pm.PackageInfo): String? =
     signingCertSha256(pkg = pkg)
 
-internal fun InstalledApps.launchIntentInstalledAppsEntry(context: Context, packageName: String) =
+internal inline fun InstalledApps.launchIntentInstalledAppsEntry(context: Context, packageName: String) =
     launchIntent(context = context, packageName = packageName)
 
-internal fun FavoritesStore.loadFavoritesStoreEntry(context: Context): Set<String> =
+internal inline fun FavoritesStore.loadFavoritesStoreEntry(context: Context): Set<String> =
     load(context = context)
 
-internal fun FavoritesStore.saveFavoritesStoreEntry(context: Context, ids: Set<String>) =
+internal inline fun FavoritesStore.saveFavoritesStoreEntry(context: Context, ids: Set<String>) =
     save(context = context, ids = ids)
 
-internal fun SearchHistoryStore.loadSearchHistoryStoreEntry(context: Context): List<String> =
+internal inline fun SearchHistoryStore.loadSearchHistoryStoreEntry(context: Context): List<String> =
     load(context = context)
 
-internal fun SearchHistoryStore.clearSearchHistoryStoreEntry(context: Context) =
+internal inline fun SearchHistoryStore.clearSearchHistoryStoreEntry(context: Context) =
     clear(context = context)
 
-internal fun SearchHistoryStore.replaceSearchHistoryStoreEntry(context: Context, queries: List<String>): List<String> =
+internal inline fun SearchHistoryStore.replaceSearchHistoryStoreEntry(context: Context, queries: List<String>): List<String> =
     replace(context = context, queries = queries)
 
-internal fun RecentlyViewedStore.listRecentlyViewedStoreEntry(context: Context): List<String> =
+internal inline fun RecentlyViewedStore.listRecentlyViewedStoreEntry(context: Context): List<String> =
     list(context = context)
 
-internal fun RecentlyViewedStore.clearRecentlyViewedStoreEntry(context: Context) =
+internal inline fun RecentlyViewedStore.clearRecentlyViewedStoreEntry(context: Context) =
     clear(context = context)
 
-internal fun RecentlyViewedStore.replaceRecentlyViewedStoreEntry(context: Context, ids: List<String>): List<String> =
+internal inline fun RecentlyViewedStore.replaceRecentlyViewedStoreEntry(context: Context, ids: List<String>): List<String> =
     replace(context = context, ids = ids)
 
-internal fun IgnoredUpdatesStore.listIgnoredUpdatesStoreEntry(context: Context): Set<String> =
+internal inline fun IgnoredUpdatesStore.listIgnoredUpdatesStoreEntry(context: Context): Set<String> =
     list(context = context)
 
-internal fun IgnoredUpdatesStore.saveIgnoredUpdatesStoreEntry(context: Context, ids: Set<String>) =
+internal inline fun IgnoredUpdatesStore.saveIgnoredUpdatesStoreEntry(context: Context, ids: Set<String>) =
     save(context = context, ids = ids)
 
-internal fun UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context: Context): Set<String> =
+internal inline fun UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context: Context): Set<String> =
     list(context = context)
 
-internal fun UpdateSubscriptionStore.toggleUpdateSubscriptionStoreEntry(context: Context, id: String): Boolean =
+internal inline fun UpdateSubscriptionStore.toggleUpdateSubscriptionStoreEntry(context: Context, id: String): Boolean =
     toggle(context = context, id = id)
 
-internal fun UpdateSubscriptionStore.mergeUpdateSubscriptionStoreEntry(context: Context, ids: Collection<String>): Int =
+internal inline fun UpdateSubscriptionStore.mergeUpdateSubscriptionStoreEntry(context: Context, ids: Collection<String>): Int =
     merge(context = context, ids = ids)
 
-internal fun CatalogChangelogParser.parseCatalogChangelogParserEntry(text: String): CatalogChangelog? =
+internal inline fun CatalogChangelogParser.parseCatalogChangelogParserEntry(text: String): CatalogChangelog? =
     parse(text = text)
 
-internal fun CatalogChangelogParser.parseCatalogChangelogParserEntry(root: JSONObject): CatalogChangelog? =
+internal inline fun CatalogChangelogParser.parseCatalogChangelogParserEntry(root: JSONObject): CatalogChangelog? =
     parse(root = root)
 
 internal fun SearchMatch.searchSearchMatchEntry(
@@ -11451,7 +11451,7 @@ internal fun SearchMatch.suggestionsSearchMatchEntry(
     ): List<CatalogApp> =
     suggestions(apps = apps, query = query, limit = limit)
 
-internal fun Context.cachedPrefsEntry(name: String): SharedPreferences =
+internal inline fun Context.cachedPrefsEntry(name: String): SharedPreferences =
     cachedPrefs(name = name)
 
 internal fun ByteArray.hexStringEntry(
@@ -11475,13 +11475,13 @@ private fun comparePermsEntry(
 ): List<String> =
 comparePerms(left = left, right = right, known = known, which = which)
 
-internal fun formatRetentionDaysEntry(days: Int): String =
+internal inline fun formatRetentionDaysEntry(days: Int): String =
 formatRetentionDays(days = days)
 
-internal fun formatPercentLabelEntry(percent: Double): String =
+internal inline fun formatPercentLabelEntry(percent: Double): String =
 formatPercentLabel(percent = percent)
 
-internal fun formatPad2Entry(value: Int): String =
+internal inline fun formatPad2Entry(value: Int): String =
 formatPad2(value = value)
 
 // v10.110.0 shared entries: data direct
@@ -11521,12 +11521,12 @@ internal inline fun android.content.Intent.addFlagsEntry(
 ): android.content.Intent =
     this.addFlagsDirect(flags = flags)
 
-internal fun StringBuilder.appendEntry(
+internal inline fun StringBuilder.appendEntry(
     value: Any?,
 ): StringBuilder =
     this.appendDirect(value = value)
 
-internal fun StringBuilder.appendEntry(
+internal inline fun StringBuilder.appendEntry(
     value: CharSequence?,
     start: Int,
     end: Int,

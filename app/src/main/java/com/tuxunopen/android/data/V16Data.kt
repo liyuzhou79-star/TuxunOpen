@@ -2230,7 +2230,7 @@ private fun rankingEntriesDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun AppHealthCheck.installedByIdAppHealthCheckEntry(
+internal inline fun AppHealthCheck.installedByIdAppHealthCheckEntry(
         context: Context,
         apps: List<CatalogApp>,
     ): Map<String, InstalledInfo> =
@@ -2244,7 +2244,7 @@ internal fun LocalRecommendationEngine.recommendLocalRecommendationEngineEntry(
     ): RecommendationResult =
     recommend(apps = apps, signals = signals, limit = limit, nowMillis = nowMillis)
 
-internal fun DownloadTrafficStore.listDownloadTrafficStoreEntry(context: Context): List<DownloadTrafficEntry> =
+internal inline fun DownloadTrafficStore.listDownloadTrafficStoreEntry(context: Context): List<DownloadTrafficEntry> =
     list(context = context)
 
 internal fun DownloadTrafficStore.recordDownloadTrafficStoreEntry(
@@ -2256,7 +2256,7 @@ internal fun DownloadTrafficStore.recordDownloadTrafficStoreEntry(
     ) =
     record(context = context, app = app, bytes = bytes, ok = ok, nowMillis = nowMillis)
 
-internal fun DownloadTrafficStore.clearDownloadTrafficStoreEntry(context: Context) =
+internal inline fun DownloadTrafficStore.clearDownloadTrafficStoreEntry(context: Context) =
     clear(context = context)
 
 internal fun DownloadTrafficStore.statsDownloadTrafficStoreEntry(
@@ -2265,16 +2265,16 @@ internal fun DownloadTrafficStore.statsDownloadTrafficStoreEntry(
     ): DownloadTrafficStats =
     stats(context = context, nowMillis = nowMillis)
 
-internal fun DownloadTrafficStore.currentNetworkKindDownloadTrafficStoreEntry(context: Context): TrafficNetworkKind =
+internal inline fun DownloadTrafficStore.currentNetworkKindDownloadTrafficStoreEntry(context: Context): TrafficNetworkKind =
     currentNetworkKind(context = context)
 
-internal fun DownloadTrafficStore.exportJsonArrayDownloadTrafficStoreEntry(context: Context): JSONArray =
+internal inline fun DownloadTrafficStore.exportJsonArrayDownloadTrafficStoreEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
 
-internal fun DownloadTrafficStore.parseJsonArrayDownloadTrafficStoreEntry(arr: JSONArray?): List<DownloadTrafficEntry> =
+internal inline fun DownloadTrafficStore.parseJsonArrayDownloadTrafficStoreEntry(arr: JSONArray?): List<DownloadTrafficEntry> =
     parseJsonArray(arr = arr)
 
-internal fun DownloadTrafficStore.mergeImportedDownloadTrafficStoreEntry(
+internal inline fun DownloadTrafficStore.mergeImportedDownloadTrafficStoreEntry(
         context: Context,
         imported: List<DownloadTrafficEntry>,
     ): Int =

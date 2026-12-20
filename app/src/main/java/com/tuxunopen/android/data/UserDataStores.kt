@@ -3663,10 +3663,10 @@ internal fun installedListEntryDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun FavoriteGroups.listFavoriteGroupsEntry(context: Context): List<FavoriteGroup> =
+internal inline fun FavoriteGroups.listFavoriteGroupsEntry(context: Context): List<FavoriteGroup> =
     list(context = context)
 
-internal fun FavoriteGroups.getFavoriteGroupsEntry(context: Context, groupId: String): FavoriteGroup? =
+internal inline fun FavoriteGroups.getFavoriteGroupsEntry(context: Context, groupId: String): FavoriteGroup? =
     get(context = context, groupId = groupId)
 
 internal fun FavoriteGroups.createFavoriteGroupsEntry(
@@ -3684,10 +3684,10 @@ internal fun FavoriteGroups.renameFavoriteGroupsEntry(
     ): FavoriteGroup? =
     rename(context = context, groupId = groupId, name = name, nowMillis = nowMillis)
 
-internal fun FavoriteGroups.deleteFavoriteGroupsEntry(context: Context, groupId: String): Boolean =
+internal inline fun FavoriteGroups.deleteFavoriteGroupsEntry(context: Context, groupId: String): Boolean =
     delete(context = context, groupId = groupId)
 
-internal fun FavoriteGroups.clearFavoriteGroupsEntry(context: Context) =
+internal inline fun FavoriteGroups.clearFavoriteGroupsEntry(context: Context) =
     clear(context = context)
 
 internal fun FavoriteGroups.moveAppFavoriteGroupsEntry(
@@ -3698,13 +3698,13 @@ internal fun FavoriteGroups.moveAppFavoriteGroupsEntry(
     ): FavoriteGroup? =
     moveApp(context = context, appId = appId, groupId = groupId, nowMillis = nowMillis)
 
-internal fun FavoriteGroups.appIdsInGroupFavoriteGroupsEntry(context: Context, groupId: String?): Set<String> =
+internal inline fun FavoriteGroups.appIdsInGroupFavoriteGroupsEntry(context: Context, groupId: String?): Set<String> =
     appIdsInGroup(context = context, groupId = groupId)
 
-internal fun FavoriteGroups.ungroupedIdsFavoriteGroupsEntry(context: Context): Set<String> =
+internal inline fun FavoriteGroups.ungroupedIdsFavoriteGroupsEntry(context: Context): Set<String> =
     ungroupedIds(context = context)
 
-internal fun FavoriteGroups.replaceAllFavoriteGroupsEntry(
+internal inline fun FavoriteGroups.replaceAllFavoriteGroupsEntry(
         context: Context,
         groups: List<FavoriteGroup>,
     ): List<FavoriteGroup> =
@@ -3718,13 +3718,13 @@ internal fun FavoriteGroups.mergeImportedFavoriteGroupsEntry(
     ): FavoriteGroupImportResult =
     mergeImported(context = context, imported = imported, validIds = validIds, nowMillis = nowMillis)
 
-internal fun FavoriteGroups.exportJsonArrayFavoriteGroupsEntry(context: Context): JSONArray =
+internal inline fun FavoriteGroups.exportJsonArrayFavoriteGroupsEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
 
-internal fun FavoriteGroups.parseJsonArrayFavoriteGroupsEntry(arr: JSONArray?): List<FavoriteGroup> =
+internal inline fun FavoriteGroups.parseJsonArrayFavoriteGroupsEntry(arr: JSONArray?): List<FavoriteGroup> =
     parseJsonArray(arr = arr)
 
-internal fun SavedSearches.listSavedSearchesEntry(context: Context): List<SavedSearch> =
+internal inline fun SavedSearches.listSavedSearchesEntry(context: Context): List<SavedSearch> =
     list(context = context)
 
 internal fun SavedSearches.saveSavedSearchesEntry(
@@ -3740,7 +3740,7 @@ internal fun SavedSearches.saveSavedSearchesEntry(
     ): SavedSearch =
     save(context = context, name = name, query = query, filter = filter, favoritesOnly = favoritesOnly, category = category, sort = sort, pinned = pinned, nowMillis = nowMillis)
 
-internal fun SavedSearches.togglePinSavedSearchesEntry(context: Context, id: String): Boolean? =
+internal inline fun SavedSearches.togglePinSavedSearchesEntry(context: Context, id: String): Boolean? =
     togglePin(context = context, id = id)
 
 internal fun SavedSearches.markUsedSavedSearchesEntry(
@@ -3750,22 +3750,22 @@ internal fun SavedSearches.markUsedSavedSearchesEntry(
     ): SavedSearch? =
     markUsed(context = context, id = id, nowMillis = nowMillis)
 
-internal fun SavedSearches.deleteSavedSearchesEntry(context: Context, id: String): Boolean =
+internal inline fun SavedSearches.deleteSavedSearchesEntry(context: Context, id: String): Boolean =
     delete(context = context, id = id)
 
-internal fun SavedSearches.mergeImportedSavedSearchesEntry(
+internal inline fun SavedSearches.mergeImportedSavedSearchesEntry(
         context: Context,
         imported: List<SavedSearch>,
     ): Int =
     mergeImported(context = context, imported = imported)
 
-internal fun SavedSearches.exportJsonArraySavedSearchesEntry(context: Context): JSONArray =
+internal inline fun SavedSearches.exportJsonArraySavedSearchesEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
 
-internal fun SavedSearches.parseJsonArraySavedSearchesEntry(arr: JSONArray?): List<SavedSearch> =
+internal inline fun SavedSearches.parseJsonArraySavedSearchesEntry(arr: JSONArray?): List<SavedSearch> =
     parseJsonArray(arr = arr)
 
-internal fun PersonalNotesStore.getPersonalNotesStoreEntry(context: Context, appId: String): PersonalAppNote? =
+internal inline fun PersonalNotesStore.getPersonalNotesStoreEntry(context: Context, appId: String): PersonalAppNote? =
     get(context = context, appId = appId)
 
 internal fun PersonalNotesStore.mergeImportedPersonalNotesStoreEntry(
@@ -3775,19 +3775,19 @@ internal fun PersonalNotesStore.mergeImportedPersonalNotesStoreEntry(
     ): PersonalNoteImportResult =
     mergeImported(context = context, imported = imported, validIds = validIds)
 
-internal fun PersonalNotesStore.exportJsonArrayPersonalNotesStoreEntry(context: Context): JSONArray =
+internal inline fun PersonalNotesStore.exportJsonArrayPersonalNotesStoreEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
 
-internal fun PersonalNotesStore.parseJsonArrayPersonalNotesStoreEntry(arr: JSONArray?): List<PersonalAppNote> =
+internal inline fun PersonalNotesStore.parseJsonArrayPersonalNotesStoreEntry(arr: JSONArray?): List<PersonalAppNote> =
     parseJsonArray(arr = arr)
 
-internal fun HomeSectionsStore.exportJsonArrayHomeSectionsStoreEntry(context: Context): JSONArray =
+internal inline fun HomeSectionsStore.exportJsonArrayHomeSectionsStoreEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
 
-internal fun HomeSectionsStore.parseJsonArrayHomeSectionsStoreEntry(arr: JSONArray?): List<HomeSectionSetting> =
+internal inline fun HomeSectionsStore.parseJsonArrayHomeSectionsStoreEntry(arr: JSONArray?): List<HomeSectionSetting> =
     parseJsonArray(arr = arr)
 
-internal fun HomeSectionsStore.replaceAllHomeSectionsStoreEntry(
+internal inline fun HomeSectionsStore.replaceAllHomeSectionsStoreEntry(
         context: Context,
         imported: List<HomeSectionSetting>,
     ): Boolean =
@@ -3838,7 +3838,7 @@ internal fun NotificationInboxStore.addCatalogChangeNotificationInboxStoreEntry(
     ): InboxEntry? =
     addCatalogChange(context = context, added = added, updated = updated, removed = removed, currentCount = currentCount, generatedAt = generatedAt, nowMillis = nowMillis)
 
-internal fun NotificationInboxStore.markReadNotificationInboxStoreEntry(context: Context, id: String): Boolean =
+internal inline fun NotificationInboxStore.markReadNotificationInboxStoreEntry(context: Context, id: String): Boolean =
     markRead(context = context, id = id)
 
 internal fun NotificationInboxStore.markAllReadNotificationInboxStoreEntry(
@@ -3847,22 +3847,22 @@ internal fun NotificationInboxStore.markAllReadNotificationInboxStoreEntry(
     ): Int =
     markAllRead(context = context, kind = kind)
 
-internal fun NotificationInboxStore.deleteNotificationInboxStoreEntry(context: Context, id: String): Boolean =
+internal inline fun NotificationInboxStore.deleteNotificationInboxStoreEntry(context: Context, id: String): Boolean =
     delete(context = context, id = id)
 
-internal fun NotificationInboxStore.clearReadNotificationInboxStoreEntry(context: Context): Int =
+internal inline fun NotificationInboxStore.clearReadNotificationInboxStoreEntry(context: Context): Int =
     clearRead(context = context)
 
 internal fun NotificationInboxStore.clearNotificationInboxStoreEntry(context: Context, kind: InboxKind? = null): Int =
     clear(context = context, kind = kind)
 
-internal fun NotificationInboxStore.exportJsonArrayNotificationInboxStoreEntry(context: Context): JSONArray =
+internal inline fun NotificationInboxStore.exportJsonArrayNotificationInboxStoreEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
 
-internal fun NotificationInboxStore.parseJsonArrayNotificationInboxStoreEntry(arr: JSONArray?): List<InboxEntry> =
+internal inline fun NotificationInboxStore.parseJsonArrayNotificationInboxStoreEntry(arr: JSONArray?): List<InboxEntry> =
     parseJsonArray(arr = arr)
 
-internal fun NotificationInboxStore.mergeImportedNotificationInboxStoreEntry(
+internal inline fun NotificationInboxStore.mergeImportedNotificationInboxStoreEntry(
         context: Context,
         imported: List<InboxEntry>,
     ): Int =
@@ -3871,34 +3871,34 @@ internal fun NotificationInboxStore.mergeImportedNotificationInboxStoreEntry(
 internal fun InstalledListExport.summarizeInstalledListExportEntry(entries: List<InstalledListEntry>): InstalledListSummary =
     summarize(entries = entries)
 
-internal fun BatchSelectionStore.loadBatchSelectionStoreEntry(context: Context): Set<String> =
+internal inline fun BatchSelectionStore.loadBatchSelectionStoreEntry(context: Context): Set<String> =
     load(context = context)
 
-internal fun BatchSelectionStore.saveBatchSelectionStoreEntry(context: Context, ids: Set<String>) =
+internal inline fun BatchSelectionStore.saveBatchSelectionStoreEntry(context: Context, ids: Set<String>) =
     save(context = context, ids = ids)
 
-internal fun BatchSelectionStore.toggleBatchSelectionStoreEntry(context: Context, appId: String): Set<String> =
+internal inline fun BatchSelectionStore.toggleBatchSelectionStoreEntry(context: Context, appId: String): Set<String> =
     toggle(context = context, appId = appId)
 
-internal fun BatchSelectionStore.selectAllBatchSelectionStoreEntry(
+internal inline fun BatchSelectionStore.selectAllBatchSelectionStoreEntry(
         context: Context,
         ids: Collection<String>,
     ): Set<String> =
     selectAll(context = context, ids = ids)
 
-internal fun BatchSelectionStore.invertBatchSelectionStoreEntry(
+internal inline fun BatchSelectionStore.invertBatchSelectionStoreEntry(
         context: Context,
         ids: Collection<String>,
     ): Set<String> =
     invert(context = context, ids = ids)
 
-internal fun BatchSelectionStore.clearBatchSelectionStoreEntry(context: Context) =
+internal inline fun BatchSelectionStore.clearBatchSelectionStoreEntry(context: Context) =
     clear(context = context)
 
-internal fun BatchSelectionStore.pruneBatchSelectionStoreEntry(context: Context, validIds: Set<String>): Int =
+internal inline fun BatchSelectionStore.pruneBatchSelectionStoreEntry(context: Context, validIds: Set<String>): Int =
     prune(context = context, validIds = validIds)
 
-internal fun BatchOperationStore.loadBatchOperationStoreEntry(context: Context): BatchOperationState? =
+internal inline fun BatchOperationStore.loadBatchOperationStoreEntry(context: Context): BatchOperationState? =
     load(context = context)
 
 internal fun BatchOperationStore.startBatchOperationStoreEntry(
@@ -3924,22 +3924,22 @@ internal fun BatchOperationStore.retryUnfinishedBatchOperationStoreEntry(
     ): BatchOperationState? =
     retryUnfinished(context = context, nowMillis = nowMillis)
 
-internal fun BatchOperationStore.clearBatchOperationStoreEntry(context: Context) =
+internal inline fun BatchOperationStore.clearBatchOperationStoreEntry(context: Context) =
     clear(context = context)
 
-internal fun BatchOperationStore.exportJsonObjectBatchOperationStoreEntry(context: Context): JSONObject? =
+internal inline fun BatchOperationStore.exportJsonObjectBatchOperationStoreEntry(context: Context): JSONObject? =
     exportJsonObject(context = context)
 
-internal fun BatchOperationStore.parseJsonObjectBatchOperationStoreEntry(obj: JSONObject?): BatchOperationState? =
+internal inline fun BatchOperationStore.parseJsonObjectBatchOperationStoreEntry(obj: JSONObject?): BatchOperationState? =
     parseJsonObject(obj = obj)
 
-internal fun BatchOperationStore.mergeImportedBatchOperationStoreEntry(
+internal inline fun BatchOperationStore.mergeImportedBatchOperationStoreEntry(
         context: Context,
         imported: BatchOperationState,
     ): Boolean =
     mergeImported(context = context, imported = imported)
 
-internal fun normalizeHomeSectionsEntry(
+internal inline fun normalizeHomeSectionsEntry(
     stored: List<HomeSectionSetting>,
 ): List<HomeSectionSetting> =
 normalizeHomeSections(stored = stored)

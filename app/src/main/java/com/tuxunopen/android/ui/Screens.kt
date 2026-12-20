@@ -4693,7 +4693,7 @@ private fun CategoryStatDirect(value: String, label: String) {
 internal fun rememberTopBarVisibleEntry(listState: LazyListState): Boolean =
     rememberTopBarVisible(listState = listState)
 
-internal fun categoryIconEntry(category: String) =
+internal inline fun categoryIconEntry(category: String) =
     categoryIcon(category = category)
 
 // v10.109.0 shared entries: UI direct

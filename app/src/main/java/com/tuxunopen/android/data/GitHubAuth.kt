@@ -694,46 +694,46 @@ httpsOrNull(url = url)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun GitHubAuth.plainFailureGitHubAuthEntry(prefix: String, e: Exception): String =
+internal inline fun GitHubAuth.plainFailureGitHubAuthEntry(prefix: String, e: Exception): String =
     plainFailure(prefix = prefix, e = e)
 
-internal fun GitHubAuth.tokenGitHubAuthEntry(context: Context): String? =
+internal inline fun GitHubAuth.tokenGitHubAuthEntry(context: Context): String? =
     token(context = context)
 
-internal fun GitHubAuth.saveTokenGitHubAuthEntry(context: Context, token: String) =
+internal inline fun GitHubAuth.saveTokenGitHubAuthEntry(context: Context, token: String) =
     saveToken(context = context, token = token)
 
-internal fun GitHubAuth.clearGitHubAuthEntry(context: Context) =
+internal inline fun GitHubAuth.clearGitHubAuthEntry(context: Context) =
     clear(context = context)
 
-internal fun GitHubAuth.cachedUserGitHubAuthEntry(context: Context): GitHubAuth.User? =
+internal inline fun GitHubAuth.cachedUserGitHubAuthEntry(context: Context): GitHubAuth.User? =
     cachedUser(context = context)
 
-internal fun GitHubAuth.saveUserGitHubAuthEntry(context: Context, user: GitHubAuth.User) =
+internal inline fun GitHubAuth.saveUserGitHubAuthEntry(context: Context, user: GitHubAuth.User) =
     saveUser(context = context, user = user)
 
-internal fun GitHubAuth.requestDeviceCodeGitHubAuthEntry(): GitHubAuth.DeviceCode =
+internal inline fun GitHubAuth.requestDeviceCodeGitHubAuthEntry(): GitHubAuth.DeviceCode =
     requestDeviceCode()
 
-internal fun GitHubAuth.pollTokenGitHubAuthEntry(deviceCode: String): GitHubAuth.PollResult =
+internal inline fun GitHubAuth.pollTokenGitHubAuthEntry(deviceCode: String): GitHubAuth.PollResult =
     pollToken(deviceCode = deviceCode)
 
-internal fun GitHubAuth.fetchUserGitHubAuthEntry(token: String): GitHubAuth.User =
+internal inline fun GitHubAuth.fetchUserGitHubAuthEntry(token: String): GitHubAuth.User =
     fetchUser(token = token)
 
-internal fun GitHubAuth.isStarredGitHubAuthEntry(token: String, owner: String, repo: String): Boolean =
+internal inline fun GitHubAuth.isStarredGitHubAuthEntry(token: String, owner: String, repo: String): Boolean =
     isStarred(token = token, owner = owner, repo = repo)
 
-internal fun GitHubAuth.setStarredGitHubAuthEntry(
+internal inline fun GitHubAuth.setStarredGitHubAuthEntry(
         token: String, owner: String, repo: String, starred: Boolean,
     ) =
     setStarred(token = token, owner = owner, repo = repo, starred = starred)
 
-internal fun GitHubAuth.starredReposGitHubAuthEntry(token: String): List<String> =
+internal inline fun GitHubAuth.starredReposGitHubAuthEntry(token: String): List<String> =
     starredRepos(token = token)
 
-internal fun GitHubAuth.applyAuthHeaderGitHubAuthEntry(context: Context, conn: HttpURLConnection) =
+internal inline fun GitHubAuth.applyAuthHeaderGitHubAuthEntry(context: Context, conn: HttpURLConnection) =
     applyAuthHeader(context = context, conn = conn)
 
-internal fun GitHubAuth.repoOfGitHubAuthEntry(app: CatalogApp): String? =
+internal inline fun GitHubAuth.repoOfGitHubAuthEntry(app: CatalogApp): String? =
     repoOf(app = app)
