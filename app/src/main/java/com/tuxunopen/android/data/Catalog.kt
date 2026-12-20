@@ -2314,8 +2314,25 @@ object CatalogParser {
             // Slim (v10.70.0): a source with only a type
             // is stored as the plain type string; the
             // object shape (online, github repo) is
-            // read exactly as before.
+            // read exactly as before. Slim (v10.76.0):
+            // the fallback stores [type, repo] arrays.
+            val sourceArr = if (source == null) {
+                a.optJSONArray("source")
+            } else {
+                null
+            }
             val sourceTypeRaw = source?.optString("type")
+                ?: if (sourceArr != null) {
+                    if (sourceArr.length() > 0 &&
+                        !sourceArr.isNull(0)
+                    ) {
+                        sourceArr.optString(0)
+                    } else {
+                        ""
+                    }
+                } else {
+                    null
+                }
                 ?: (a.opt("source") as? String)
                 ?: if (a.has("source") &&
                     !a.isNull("source")
@@ -2325,6 +2342,14 @@ object CatalogParser {
                     sourceDefault
                 }
             val sourceRepoRaw = source?.optString("repo")
+                ?: if (sourceArr != null &&
+                    sourceArr.length() > 1 &&
+                    !sourceArr.isNull(1)
+                ) {
+                    sourceArr.optString(1)
+                } else {
+                    null
+                }
             // Fix (v6.88.0): three real entries shared the
             // id "auto-android" (repo name only, different
             // owners) and dedupe silently dropped two.
@@ -2362,6 +2387,40 @@ object CatalogParser {
                 }
             }
             val apk = a.optJSONObject("apk")
+            // Slim (v10.76.0): the fallback stores apk
+            // as [name, size, downloadUrl, digest?];
+            // the object shape (online) reads first,
+            // a null/missing slot means the key is
+            // missing, same caps/clamps below.
+            val apkArr = if (apk == null) {
+                a.optJSONArray("apk")
+            } else {
+                null
+            }
+            fun apkArrStr(index: Int): String? =
+                if (apkArr != null &&
+                    index < apkArr.length() &&
+                    !apkArr.isNull(index)
+                ) {
+                    apkArr.optString(index)
+                } else {
+                    null
+                }
+            val apkNameRaw = apk?.optString("name")
+                ?: apkArrStr(0) ?: ""
+            val apkSizeRaw = apk?.optLong("size")
+                ?: if (apkArr != null &&
+                    apkArr.length() > 1 &&
+                    !apkArr.isNull(1)
+                ) {
+                    apkArr.optLong(1)
+                } else {
+                    0L
+                }
+            val apkUrlRaw = apk?.optString("downloadUrl")
+                ?: apkArrStr(2) ?: ""
+            val apkDigestRaw = apk?.optString("digest")
+                ?: apkArrStr(3)
             val descriptionRaw =
                 a.optString("description")
             val description =
@@ -2490,28 +2549,26 @@ object CatalogParser {
                         .ifBlankOrNullDirect(),
                     releaseNotes = releaseNotes,
                     apkName = capText(
-                        (apk?.optString("name") ?: "")
-                            .trimDirect(), 200,
+                        apkNameRaw.trimDirect(), 200,
                     ),
                     // Clamp (v9.3.0): an absurd size
                     // (near Long.MAX) overflowed the
                     // disk pre-check into negative and
                     // disabled it. Real max is 530MB.
-                    apkSize = (apk?.optLong("size") ?: 0L)
+                    apkSize = apkSizeRaw
                         .coerceInDirect(
                             0L, 8L * 1024 * 1024 * 1024,
                         ),
                     downloadUrl = capText(
                         expandUrl(
-                            (apk?.optString("downloadUrl") ?: "")
-                                .trimDirect(),
+                            apkUrlRaw.trimDirect(),
                         ), 2048,
                     ),
                     // Normalize (v8.8.0): algorithm
                     // name and hex are case-insensitive;
                     // one lowercase form so verify()
                     // can never skip a "SHA256:" digest.
-                    digest = apk?.optString("digest")
+                    digest = apkDigestRaw
                         ?.trimDirect()?.lowercaseDirect()
                         ?.letDirect { capText(it, 200) }
                         ?.ifBlankOrNullDirect(),
@@ -2600,6 +2657,15 @@ object CatalogParser {
                             // https checks, cap 12.
                             is Number -> screenshotCountList(
                                 shots.toInt(),
+                                packageName,
+                            )
+                            // Slim (v10.76.0): a
+                            // non-sequential list is one
+                            // common-prefix string; the
+                            // rebuild passes the same
+                            // expand/https checks.
+                            is String -> screenshotPrefixList(
+                                shots,
                                 packageName,
                             )
                             else -> screenshotList(
@@ -2731,6 +2797,43 @@ object CatalogParser {
             )
             if (value.isEmptyDirect() ||
                 value.length > 2048 ||
+                !value.startsWithDirect("https://", true)
+            ) {
+                continue
+            }
+            if (value !in out) out.add(value)
+        }
+        return compactList(out)
+    }
+
+    // Slim (v10.76.0): prefix + "\n" + suffixes.
+    // Bounded like the list form: at most 12 shots,
+    // each rebuilt URL trimmed, https-only, <= 2048,
+    // first occurrence wins. A hostile string with
+    // no newline or a megabyte of suffixes reads as
+    // empty/capped, never a layout OOM.
+    private fun screenshotPrefixList(
+        packed: String,
+        packageName: String,
+    ): List<String> {
+        if (packed.isEmptyDirect() ||
+            packed.length > 12 * 2048 + 2048
+        ) {
+            return emptyListDirect()
+        }
+        val parts = packed.splitDirect('\n')
+        if (parts.size < 2) return emptyListDirect()
+        val prefix = parts[0]
+        val out = ArrayList<String>(
+            minDirect(parts.size - 1, 12),
+        )
+        for (i in 1..minDirect(parts.size - 1, 12)) {
+            val value = expandPkgUrl(
+                (prefix + parts[i]).trimDirect(),
+                packageName,
+            )
+            if (value.isEmptyDirect()) continue
+            if (value.length > 2048 ||
                 !value.startsWithDirect("https://", true)
             ) {
                 continue

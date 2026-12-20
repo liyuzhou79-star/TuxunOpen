@@ -142,6 +142,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.76.0 · 3130" to "离线目录第五次瘦身，apk 与来源数组化、截图共用路径只存一份、权限字典扩到前四百，目录内容不变。",
     "v10.75.0 · 3130" to "大包：剩余六十六个数据类全标只读，全 App 九十九个数据类齐了，页面少做无用刷新；样子与文字不变。",
     "v10.74.0 · 3130" to "精简性能：日历每线程只建一份，数字状态不装箱，备份导出数组预留位置；统计与文字不变。",
     "v10.73.0 · 3130" to "离线目录第四次瘦身：默认值只存一份、作者名单、截图计数与历史数组，内容链接不变，断网打开更快、包更小。",
