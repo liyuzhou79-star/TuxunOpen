@@ -1,5 +1,7 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.getValueDirect
+
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.linkedHashMapDirect
 import com.tuxunopen.android.data.linkedHashSetDirect
@@ -736,7 +738,7 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
             PermissionGroup(
                 title = title,
                 explanation =
-                    PERMISSION_EXPLANATIONS.getValue(title),
+                    PERMISSION_EXPLANATIONS.getValueDirect(title),
                 items = items,
             ),
         )

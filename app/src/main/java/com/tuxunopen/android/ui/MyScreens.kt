@@ -5,6 +5,13 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.messageDirect
+import com.tuxunopen.android.data.getValueDirect
+import com.tuxunopen.android.data.writeDirect
+import com.tuxunopen.android.data.SharedDownloadIdle
+import com.tuxunopen.android.data.SharedDownloadQueued
+import com.tuxunopen.android.data.SharedDownloadVerifying
+
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.linkedHashMapDirect
 import com.tuxunopen.android.data.linkedHashSetDirect
@@ -171,6 +178,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.102.0 · 3356" to "精简性能：近六百处列表条目、文字与下载状态等写法收进共享入口；目录与样子不变。",
     "v10.101.0 · 3356" to "精简性能：六百四十多处问答条目、自家行组件、内容切换与状态保存写法收进共享入口；目录与样子不变。",
     "v10.100.0 · 3356" to "精简性能：四百多处集合构造、键值与颜色尺寸写法收进共享入口；目录与样子不变。",
     "v10.99.0 · 3356" to "精简性能：六百一十处名单、集合、报错、跳转与网址等新建写法收进共享入口；目录 3356，样子不变。",
@@ -1209,7 +1217,7 @@ private fun MyRoot(
                     queueTotal++
                     if (download is DownloadState.Downloading ||
                         download is DownloadState.Verifying ||
-                        download == DownloadState.Queued
+                        download == SharedDownloadQueued
                     ) {
                         queueActive++
                     }
@@ -1741,8 +1749,8 @@ private fun OfflineScreen(
         when (download) {
             is DownloadState.ReadyToInstall -> readyCount++
             is DownloadState.Downloading,
-            DownloadState.Queued,
-            DownloadState.Verifying,
+            SharedDownloadQueued,
+            SharedDownloadVerifying,
             -> activeIdSet.addDirect(id)
             else -> Unit
         }
@@ -1767,7 +1775,7 @@ private fun OfflineScreen(
             )
         } else {
             AppPageList {
-                item(key = "offline-summary", contentType = "offline-summary") {
+                itemDirect(key = "offline-summary", contentType = "offline-summary") {
                     val packagesBytes = rememberDirect(packages) {
                         // Perf (v6.65.0): sumOf lambda
                         // pass; add directly.
@@ -1809,7 +1817,7 @@ private fun OfflineScreen(
                         }
                     }
                 }
-                items(shownPackages, key = { it.file.absolutePathDirect() }, contentType = { "app" }) { pkg ->
+                itemsDirect(shownPackages, key = { it.file.absolutePathDirect() }, contentType = { "app" }) { pkg ->
                     val isActive = pkg.app?.id in activeIds
                     AppCard(
                         modifier = sharedFillAnimateItem(),
@@ -1927,7 +1935,7 @@ private fun OfflineScreen(
                                                     )
                                                 } catch (e: Exception) {
                                                     note = "调起安装失败：" +
-                                                        (e.message ?: "")
+                                                        (e.messageDirect() ?: "")
                                                 }
                                             }
                                         },
@@ -1960,7 +1968,7 @@ private fun OfflineScreen(
                     }
                 }
                 if (packages.sizeDirect() > 15) {
-                    item(key = "offline-toggle", contentType = "offline-toggle") {
+                    itemDirect(key = "offline-toggle", contentType = "offline-toggle") {
                         AppTextButton(
                             onClick = {
                                 offlineExpanded = !offlineExpanded
@@ -2066,7 +2074,7 @@ private fun NewlyScreen(
                 // v6.27.0: same app logged twice at the same
                 // millisecond (restore/re-add) would collide;
                 // index joins the key.
-                itemsIndexed(
+                itemsIndexedDirect(
                     shownNewly,
                     key = { index, entry ->
                         entry.timeMillis.toStringDirect() + "-" +
@@ -2084,7 +2092,7 @@ private fun NewlyScreen(
                                 onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
-                                    ?: DownloadState.Idle,
+                                    ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
@@ -2120,7 +2128,7 @@ private fun NewlyScreen(
                     }
                 }
                 if (state.newlyAddedLog.sizeDirect() > 15) {
-                    item(key = "newly-toggle", contentType = "newly-toggle") {
+                    itemDirect(key = "newly-toggle", contentType = "newly-toggle") {
                         AppTextButton(
                             onClick = {
                                 newlyExpanded = !newlyExpanded
@@ -2293,7 +2301,7 @@ private fun DownloadQueueScreen(
             )
         } else {
             AppPageList16(state = queueListState) {
-                item(key = "queue-summary", contentType = "queue-summary") {
+                itemDirect(key = "queue-summary", contentType = "queue-summary") {
                     GroupCard {
                         AppColumnPadding18 {
                             AppHeadlineBoldText(
@@ -2401,7 +2409,7 @@ private fun DownloadQueueScreen(
                 } else {
                     entries.takeCachedDirect(15)
                 }
-                items(shownEntries, key = { it.firstDirect().listKey }, contentType = { "app" }) { (app, download) ->
+                itemsDirect(shownEntries, key = { it.firstDirect().listKey }, contentType = { "app" }) { (app, download) ->
                     AppCard(
                         onClick = { onApp(app) },
                         modifier = sharedAnimateItem().thenDirect(SharedFillMaxWidth),
@@ -2429,8 +2437,8 @@ private fun DownloadQueueScreen(
                                 }
                                 if (download is
                                     DownloadState.Downloading ||
-                                    download == DownloadState.Queued ||
-                                    download == DownloadState.Verifying
+                                    download == SharedDownloadQueued ||
+                                    download == SharedDownloadVerifying
                                 ) {
                                     AppLoading24()
                                 }
@@ -2441,7 +2449,7 @@ private fun DownloadQueueScreen(
                                     (download is
                                         DownloadState.Downloading ||
                                         download ==
-                                        DownloadState.Queued)
+                                        SharedDownloadQueued)
                                 ) {
                                     "已暂停 · " +
                                         queueStatusText(download)
@@ -2468,7 +2476,7 @@ private fun DownloadQueueScreen(
                                                 appExtraSmallShape())),
                                     )
                                 }
-                                DownloadState.Queued,
+                                SharedDownloadQueued,
                                 DownloadState.Verifying -> {
                                     SpacerH8()
                                     AppLinearProgress(
@@ -2493,7 +2501,7 @@ private fun DownloadQueueScreen(
                                         }
                                     }
                                     DownloadState.Verifying -> {
-                                        OutlinedButton(
+                                        AppOutlinedButtonDirect(
                                             colors = appOutlinedButtonColors(),
                                             onClick = {},
                                             enabled = false,
@@ -2547,7 +2555,7 @@ private fun DownloadQueueScreen(
                     }
                 }
                 if (entries.sizeDirect() > 15) {
-                    item(key = "queue-expand", contentType = "queue-expand") {
+                    itemDirect(key = "queue-expand", contentType = "queue-expand") {
                         AppTextButton(
                             onClick = {
                                 showAllQueue = !showAllQueue
@@ -2629,7 +2637,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
             )
         } else {
             AppPageList16 {
-                itemsIndexed(
+                itemsIndexedDirect(
                     if (recordsExpanded) records else records.takeCachedDirect(15),
                     key = { index, record -> record.appId + record.timeMillis + index },
                     contentType = { _, _ -> "record" },
@@ -2677,7 +2685,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     }
                 }
                 if (records.sizeDirect() > 15) {
-                    item(key = "records-expand", contentType = "records-expand") {
+                    itemDirect(key = "records-expand", contentType = "records-expand") {
                         AppTextButton(
                             onClick = {
                                 recordsExpanded = !recordsExpanded
@@ -2817,7 +2825,7 @@ private fun InstalledScreen(
             )
         } else {
             AppPageList16 {
-                item(key = "installed-summary", contentType = "installed-summary") {
+                itemDirect(key = "installed-summary", contentType = "installed-summary") {
                     GroupCard {
                         AppColumnPadding18 {
                             AppTitleBoldText(
@@ -2929,7 +2937,7 @@ private fun InstalledScreen(
                 } else {
                     installed.takeCachedDirect(15)
                 }
-                itemsIndexed(
+                itemsIndexedDirect(
                     shownInstalled,
                     key = { _, app -> app.listKey },
                     contentType = { _, _ -> "installed" },
@@ -3026,7 +3034,7 @@ private fun InstalledScreen(
                                     app = app,
                                     installed = info,
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
                                     onOpen = { state.open(app) },
@@ -3054,7 +3062,7 @@ private fun InstalledScreen(
                     }
                 }
                 if (installed.sizeDirect() > 15) {
-                    item(key = "installed-expand", contentType = "installed-expand") {
+                    itemDirect(key = "installed-expand", contentType = "installed-expand") {
                         AppTextButton(
                             onClick = {
                                 showAllInstalled = !showAllInstalled
@@ -3208,7 +3216,7 @@ fun SwitchRow(
     // to do nothing, only the switch itself worked.
     AppCenterRow(
         modifier = SharedFillMaxWidth
-            .toggleable(
+            .toggleableDirect(
                 value = checked,
                 role = SharedRoleSwitch,
             ) { onCheckedChange(it) }
@@ -3949,7 +3957,7 @@ private fun AboutScreen(
                                                 "response too large",
                                             )
                                         }
-                                        out.write(buf, 0, n)
+                                        out.writeDirect(buf, 0, n)
                                     }
                                     out.toString(
                                         SharedUtf8.name(),
@@ -4616,7 +4624,7 @@ private fun FavoritesScreen(
                                     importError = null
                                     showImport = false
                                 } catch (e: IllegalArgumentException) {
-                                    importError = e.message
+                                    importError = e.messageDirect()
                                         ?: "导入内容读不懂。"
                                 }
                             }
@@ -4679,7 +4687,7 @@ private fun FavoritesScreen(
         // Favorite groups (v1.3.0): filter / create / manage.
         // FlowRow (v2.5.0): long group names wrap, never squeeze.
         AppFlowRowFillH16V2Spaced8 {
-            Text("分组", style = appLabelLargeStyle())
+            AppTextDirect("分组", style = appLabelLargeStyle())
             AppFilterChip(
                 selected = groupFilter == null,
                 onClick = { groupFilter = null; hapticsTickDirect() },
@@ -4828,7 +4836,7 @@ private fun FavoritesScreen(
                                 showCreateGroup = false
                                 renameGroupTarget = null
                             } catch (e: IllegalArgumentException) {
-                                groupError = e.message
+                                groupError = e.messageDirect()
                             }
                         },
                     ) { AppPlainText(if (renaming != null) "保存" else "建组") }
@@ -4980,7 +4988,7 @@ private fun FavoritesScreen(
         }
         if (favoritesRaw.isNotEmptyDirect()) {
             AppFlowRowFillH16V2Spaced8 {
-                Text("标签", style = appLabelLargeStyle())
+                AppTextDirect("标签", style = appLabelLargeStyle())
                 AppFilterChip(
                     selected = tagFilter == null,
                     onClick = { tagFilter = null; hapticsTickDirect() },
@@ -5165,7 +5173,7 @@ private fun FavoritesScreen(
             )
         } else {
             AppPageList16 {
-                items(shownFavorites, key = { it.listKey }, contentType = { "app" }) { app ->
+                itemsDirect(shownFavorites, key = { it.listKey }, contentType = { "app" }) { app ->
                     AppColumn(modifier = sharedAnimateItem()) {
                         AppRowDirect(
                             app = app,
@@ -5174,14 +5182,14 @@ private fun FavoritesScreen(
                             onToggleCompare = { state.toggleCompare(app) },
                             installed = state.installed(app),
                             download = state.downloads[app.id]
-                                ?: DownloadState.Idle,
+                                ?: SharedDownloadIdle,
                             onClick = { onApp(app) },
                             onDownload = { state.download(app) },
                             onInstall = { state.install(app) },
                             onOpen = { state.open(app) },
                             onCancel = { state.cancelDownload(app) },
                         )
-                        FlowRow(
+                        AppFlowRowDirect(
                             modifier = SharedFillMaxWidthPaddingStart8Top4,
                             horizontalArrangement =
                                 SpacedBy6,
@@ -5246,7 +5254,7 @@ private fun FavoritesScreen(
                     }
                 }
                 if (favorites.sizeDirect() > 20) {
-                    item(key = "favorites-toggle", contentType = "favorites-toggle") {
+                    itemDirect(key = "favorites-toggle", contentType = "favorites-toggle") {
                         AppTextButton(
                             onClick = {
                                 favoritesExpanded = !favoritesExpanded
@@ -5781,7 +5789,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     },
                                 )
                                 AppColumnCentered {
-                                    Text(
+                                    AppTextDirect(
                                         count.toStringDirect(),
                                         style = sharedTextStyle(6, SharedFontWeightSemiBold),
                                     )
@@ -5801,7 +5809,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                                 })),
                                     )
                                     SpacerH4()
-                                    Text(
+                                    AppTextDirect(
                                         formatMonthDay(dayStart),
                                         style = appLabelSmallStyle(),
                                         color = appOnSurfaceVariantColor(),
@@ -5958,7 +5966,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     },
                                 )
                                 AppColumnCentered {
-                                    Text(
+                                    AppTextDirect(
                                         point.total.toStringDirect(),
                                         style = sharedTextStyle(6, SharedFontWeightSemiBold),
                                     )
@@ -5974,7 +5982,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                                 appPrimaryColor())),
                                     )
                                     SpacerH4()
-                                    Text(
+                                    AppTextDirect(
                                         formatMonthDay(
                                             point.timeMillis,
                                         ),
@@ -6069,7 +6077,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 reps[key] = arrayListDirect(3)
                             }
                             counts[key] = (counts[key] ?: 0) + 1
-                            val names = reps.getValue(key)
+                            val names = reps.getValueDirect(key)
                             if (names.sizeDirect() < 3) names.addDirect(app.name)
                         }
                         // Perf (v6.61.0): map +
@@ -6083,10 +6091,10 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             groups.addDirect(
                                 GroupSummary(
                                     label = key,
-                                    count = counts.getValue(key),
+                                    count = counts.getValueDirect(key),
                                     stars = 0L,
                                     representatives =
-                                        reps.getValue(key)
+                                        reps.getValueDirect(key)
                                             .joinDirect("、"),
                                 ),
                             )
@@ -6186,7 +6194,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             counts[key] = (counts[key] ?: 0) + 1
                             starSums[key] = (starSums[key] ?: 0L) +
                                 (app.stars ?: 0L)
-                            val names = reps.getValue(key)
+                            val names = reps.getValueDirect(key)
                             if (names.sizeDirect() < 3) names.addDirect(app.name)
                         }
                         // Perf (v6.61.0): map + sortedWith
@@ -6199,10 +6207,10 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             groups.addDirect(
                                 GroupSummary(
                                     label = key,
-                                    count = counts.getValue(key),
+                                    count = counts.getValueDirect(key),
                                     stars = starSums[key] ?: 0L,
                                     representatives =
-                                        reps.getValue(key)
+                                        reps.getValueDirect(key)
                                             .joinDirect("、"),
                                 ),
                             )

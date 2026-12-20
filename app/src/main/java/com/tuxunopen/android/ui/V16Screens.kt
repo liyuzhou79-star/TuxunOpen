@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedDownloadIdle
+
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.linkedHashMapDirect
 import com.tuxunopen.android.data.linkedHashSetDirect
@@ -230,7 +232,7 @@ fun AppHealthScreen(
             return@AppColumnFillMaxSize
         }
         AppPageList {
-            item(key = "health-score", contentType = "health-score") {
+            itemDirect(key = "health-score", contentType = "health-score") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -297,7 +299,7 @@ fun AppHealthScreen(
                     }
                 }
             }
-            item(key = "health-filter", contentType = "health-filter") {
+            itemDirect(key = "health-filter", contentType = "health-filter") {
                 AppFlowRowFillSpaced8 {
                     val labels = listOfDirect(
                         "全部 ${report.checkedCount}",
@@ -317,7 +319,7 @@ fun AppHealthScreen(
                 }
             }
             if (shown.isEmptyDirect()) {
-                item(key = "health-empty", contentType = "health-empty") {
+                itemDirect(key = "health-empty", contentType = "health-empty") {
                     EmptyStateDirect(
                         icon = IconCheckCircle,
                         title = if (filter == 1) {
@@ -339,11 +341,11 @@ fun AppHealthScreen(
             } else {
                 shown.takeCachedDirect(15)
             }
-            items(shownHealth, key = { "health-" + it.app.listKey }, contentType = { "app" }) { entry ->
+            itemsDirect(shownHealth, key = { "health-" + it.app.listKey }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
             }
             if (shown.sizeDirect() > 15) {
-                item(key = "health-expand", contentType = "health-expand") {
+                itemDirect(key = "health-expand", contentType = "health-expand") {
                     AppTextButton(
                         onClick = {
                             showAllHealth = !showAllHealth
@@ -472,7 +474,7 @@ private fun HealthEntryCard(
                     app = entry.app,
                     installed = entry.installed,
                     download = state.downloads[entry.app.id]
-                        ?: DownloadState.Idle,
+                        ?: SharedDownloadIdle,
                     onDownload = { state.download(entry.app) },
                     onInstall = { state.install(entry.app) },
                     onOpen = { state.open(entry.app) },
@@ -641,7 +643,7 @@ private fun RecommendCard(
                 app = rec.app,
                 installed = state.installed(rec.app),
                 download = state.downloads[rec.app.id]
-                    ?: DownloadState.Idle,
+                    ?: SharedDownloadIdle,
                 onDownload = { state.download(rec.app) },
                 onInstall = { state.install(rec.app) },
                 onOpen = { state.open(rec.app) },
@@ -689,7 +691,7 @@ fun SmartRecommendSection(
             contentPadding = RowContentPadding2,
             modifier = SharedFillMaxWidth,
         ) {
-            items(result.items, key = { "rec-" + it.app.listKey }, contentType = { "app" }) { rec ->
+            itemsDirect(result.items, key = { "rec-" + it.app.listKey }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,
@@ -742,7 +744,7 @@ fun SmartRecommendScreen(
             val shownRec = recommendShownCached(
                 shown, showAllRec,
             )
-            items(shownRec, key = { "recpage-" + it.app.listKey }, contentType = { "app" }) { rec ->
+            itemsDirect(shownRec, key = { "recpage-" + it.app.listKey }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,
@@ -751,7 +753,7 @@ fun SmartRecommendScreen(
                 )
             }
             if (shown.sizeDirect() > 15) {
-                item(key = "rec-expand", contentType = "rec-expand") {
+                itemDirect(key = "rec-expand", contentType = "rec-expand") {
                     AppTextButton(
                         onClick = {
                             showAllRec = !showAllRec
@@ -784,7 +786,7 @@ fun TrafficStatsScreen(
     onBack: () -> Unit,
 ) {
     val context = appContext()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = appClipboardManager()
     var tick by rememberZeroIntState()
     var note by rememberNullState<String>()
     var confirmClear by rememberFalseState()
@@ -845,7 +847,7 @@ fun TrafficStatsScreen(
     AppColumnFillMaxSize {
         SubTopBarDirect("流量统计", onBack)
         AppPageList {
-            item(key = "traffic-now", contentType = "traffic-now") {
+            itemDirect(key = "traffic-now", contentType = "traffic-now") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -915,7 +917,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            item(key = "traffic-network", contentType = "traffic-network") {
+            itemDirect(key = "traffic-network", contentType = "traffic-network") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -963,7 +965,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            item(key = "traffic-days", contentType = "traffic-days") {
+            itemDirect(key = "traffic-days", contentType = "traffic-days") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -996,13 +998,13 @@ fun TrafficStatsScreen(
                 }
             }
             if (stats.byApp.isNotEmptyDirect()) {
-                item(key = "traffic-top-title", contentType = "traffic-top-title") {
+                itemDirect(key = "traffic-top-title", contentType = "traffic-top-title") {
                     SectionTitleDirect("最费流量的 App")
                 }
                 // v6.27.0: label is an app name; two catalog
                 // apps sharing a name would collide on this key
                 // and crash. Index joins the key.
-                itemsIndexed(shownByApp, key = { index, bucket -> "traffic-top-" + bucket.label + "-" + index }, contentType = { _, _ -> "app" }) { _, bucket ->
+                itemsIndexedDirect(shownByApp, key = { index, bucket -> "traffic-top-" + bucket.label + "-" + index }, contentType = { _, _ -> "app" }) { _, bucket ->
                     val app = byName[bucket.label]
                     AppCard(
                         onClick = { app?.letDirect(onApp) },
@@ -1043,7 +1045,7 @@ fun TrafficStatsScreen(
                 }
             }
             if (stats.byApp.sizeDirect() > 15) {
-                item(key = "traffic-expand", contentType = "traffic-expand") {
+                itemDirect(key = "traffic-expand", contentType = "traffic-expand") {
                     AppTextButton(
                         onClick = {
                             showAllTraffic = !showAllTraffic
@@ -1061,7 +1063,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            item(key = "traffic-export", contentType = "traffic-export") {
+            itemDirect(key = "traffic-export", contentType = "traffic-export") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -1175,14 +1177,14 @@ private fun RankingRows(
                     onToggleCompare = { state.toggleCompare(row.app) },
                     installed = state.installed(row.app),
                     download = state.downloads[row.app.id]
-                        ?: DownloadState.Idle,
+                        ?: SharedDownloadIdle,
                     onClick = { onApp(row.app) },
                     onDownload = { state.download(row.app) },
                     onInstall = { state.install(row.app) },
                     onOpen = { state.open(row.app) },
                     onCancel = { state.cancelDownload(row.app) },
                 )
-                Text(
+                AppTextDirect(
                     "第 ${row.rank} 名 · " + row.metricLabel,
                     style = sharedTextStyle(8, SharedFontWeightSemiBold),
                     color = appPrimaryColor(),
@@ -1335,7 +1337,7 @@ fun CategoryDepthScreen(
             val installedCount = groupCounts.firstDirect()
             val favCount = groupCounts.secondDirect()
             AppPageList {
-                item(key = "depth-head-$cat", contentType = "depth-head-$cat") {
+                itemDirect(key = "depth-head-$cat", contentType = "depth-head-$cat") {
                     AppCard(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
@@ -1390,7 +1392,7 @@ fun CategoryDepthScreen(
                         }
                     }
                 }
-                item(key = "depth-trend-$cat", contentType = "depth-trend-$cat") {
+                itemDirect(key = "depth-trend-$cat", contentType = "depth-trend-$cat") {
                     AppCard(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
@@ -1439,7 +1441,7 @@ fun CategoryDepthScreen(
                         }
                     }
                 }
-                item(key = "depth-boards-$cat", contentType = "depth-boards-$cat") {
+                itemDirect(key = "depth-boards-$cat", contentType = "depth-boards-$cat") {
                     AppColumnSpaced6 {
                         RankingRows(
                             state, "活跃榜", board.activityBoard, onApp,

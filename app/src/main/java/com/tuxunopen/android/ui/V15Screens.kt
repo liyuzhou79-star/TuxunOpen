@@ -303,7 +303,7 @@ fun BatchManageScreen(
             return@AppColumnFillMaxSize
         }
         AppPageList16 {
-            item(key = "batch-summary", contentType = "batch-summary") {
+            itemDirect(key = "batch-summary", contentType = "batch-summary") {
                 GroupCard {
                     AppColumnPadding18 {
                         AppTitleBoldText(
@@ -436,7 +436,7 @@ fun BatchManageScreen(
                 }
             }
             if (operation != null) {
-                item(key = "batch-operation", contentType = "batch-operation") {
+                itemDirect(key = "batch-operation", contentType = "batch-operation") {
                     GroupCard {
                         AppColumnPadding18 {
                             AppCenterRow(
@@ -458,7 +458,7 @@ fun BatchManageScreen(
                                 )
                             }
                             SpacerH6()
-                            Text(
+                            AppTextDirect(
                                 operation.summaryText(),
                                 style = sharedTextStyle(1, SharedFontWeightMedium),
                             )
@@ -586,7 +586,7 @@ fun BatchManageScreen(
                 }
             }
             if (visible.isEmptyDirect()) {
-                item(key = "batch-empty", contentType = "batch-empty") {
+                itemDirect(key = "batch-empty", contentType = "batch-empty") {
                     EmptyStateDirect(
                         icon = IconCheckCircle,
                         title = if (filter == "有更新") {
@@ -604,7 +604,7 @@ fun BatchManageScreen(
             } else {
                 visible.takeCachedDirect(15)
             }
-            items(shownBatch, key = { it.listKey }, contentType = { "app" }) { app ->
+            itemsDirect(shownBatch, key = { it.listKey }, contentType = { "app" }) { app ->
                 val info = installedById[app]
                 val canUpdate = updatable(app)
                 val checked = app.id in state.batchSelection
@@ -690,7 +690,7 @@ fun BatchManageScreen(
                 }
             }
             if (visible.sizeDirect() > 15) {
-                item(key = "batch-expand", contentType = "batch-expand") {
+                itemDirect(key = "batch-expand", contentType = "batch-expand") {
                     AppTextButton(
                         onClick = {
                             showAllBatch = !showAllBatch
@@ -1044,7 +1044,7 @@ fun NotificationCenterScreen(
     AppColumnFillMaxSize {
         SubTopBarDirect("通知中心", onBack)
         AppPageList16 {
-            item(key = "inbox-summary", contentType = "inbox-summary") {
+            itemDirect(key = "inbox-summary", contentType = "inbox-summary") {
                 GroupCard {
                     AppColumnPadding18 {
                         AppTitleBoldText(
@@ -1140,7 +1140,7 @@ fun NotificationCenterScreen(
                 }
             }
             if (visible.isEmptyDirect()) {
-                item(key = "inbox-empty", contentType = "inbox-empty") {
+                itemDirect(key = "inbox-empty", contentType = "inbox-empty") {
                     EmptyStateDirect(
                         icon = IconNotifications,
                         title = when {
@@ -1158,7 +1158,7 @@ fun NotificationCenterScreen(
             } else {
                 visible.takeCachedDirect(15)
             }
-            itemsIndexed(shownInbox, key = { index, entry -> "inbox-" + entry.id + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
+            itemsIndexedDirect(shownInbox, key = { index, entry -> "inbox-" + entry.id + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = entry.appId?.letDirect { id ->
                     appsById[id]
                 }
@@ -1253,7 +1253,7 @@ fun NotificationCenterScreen(
                 }
             }
             if (visible.sizeDirect() > 15) {
-                item(key = "inbox-expand", contentType = "inbox-expand") {
+                itemDirect(key = "inbox-expand", contentType = "inbox-expand") {
                     AppTextButton(
                         onClick = {
                             showAllInbox = !showAllInbox

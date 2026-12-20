@@ -6,6 +6,31 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.writeDirect
+import com.tuxunopen.android.data.threadLocalDirect
+import com.tuxunopen.android.data.delayDirect
+import com.tuxunopen.android.data.mutexDirect
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+
+import androidx.compose.ui.platform.LocalDensity
+
+import androidx.compose.ui.platform.LocalClipboardManager
+
+import androidx.compose.ui.graphics.toArgb
+
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+
+import androidx.compose.foundation.toggleable
+
+import androidx.compose.foundation.layout.aspectRatio
+
+import androidx.compose.foundation.lazy.itemsIndexed
+
+import androidx.compose.foundation.lazy.items
+
+import androidx.compose.foundation.lazy.LazyItemScope
+
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.saveable.autoSaver
 import androidx.compose.runtime.saveable.Saver
@@ -380,7 +405,7 @@ private val imageMemoryCache =
 // under the map lock and removed only when the
 // last waiter leaves; loads still merge per key.
 private class ImageLoadGate {
-    val mutex = Mutex()
+    val mutex = mutexDirect()
     var refs = 0
 }
 
@@ -440,7 +465,7 @@ fun peekImageCache(
 private val imageDiskKeyCache =
     java.util.concurrent.ConcurrentHashMap<String, String>(8192)
 
-private val SHA256 = ThreadLocal.withInitial {
+private val SHA256 = threadLocalDirect {
     messageDigestDirect("SHA-256")
 }
 
@@ -697,7 +722,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                         ) {
                             return@use null
                         }
-                        out.write(buf, 0, n)
+                        out.writeDirect(buf, 0, n)
                     }
                     out.toByteArrayDirect()
                 } ?: runDirect {
@@ -801,8 +826,8 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // inputs it is built from.
         val tileColor = appSurfaceContainerHighColor()
         val iconModifier = rememberDirect(size, shape, tileColor) {
-            Modifier.sizeDirect(size.dpDirect()).clip(shape)
-                .background(tileColor)
+            Modifier.sizeDirect(size.dpDirect()).clipDirect(shape)
+                .backgroundDirect(tileColor)
         }
         Image(
             bitmap = bmp,
@@ -830,7 +855,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // No official icon source for this app: honest generic placeholder,
         // never a redrawn fake brand mark.
         val tileModifier = rememberDirect(size, shape, bg) {
-            Modifier.sizeDirect(size.dpDirect()).clip(shape).background(bg)
+            Modifier.sizeDirect(size.dpDirect()).clipDirect(shape).backgroundDirect(bg)
         }
         val glyphModifier = rememberDirect(size) {
             Modifier.sizeDirect((size * 0.52f).dpDirect())
@@ -898,18 +923,18 @@ private const val SCROLLBAR_ACTIVE_ALPHA = 0.55f
 // every recomposition at 85 call sites, though
 // every value is a fixed constant. One shared
 // instance each; same dp values everywhere.
-internal val PageContentPadding = PaddingValues(
+internal val PageContentPadding = paddingValuesDirect(
     horizontal = 16.dpDirect(), vertical = 12.dpDirect(),
 )
-internal val PageContentPadding16 = PaddingValues(16.dpDirect())
-internal val PageContentPaddingTop16 = PaddingValues(
+internal val PageContentPadding16 = paddingValuesDirect(16.dpDirect())
+internal val PageContentPaddingTop16 = paddingValuesDirect(
     start = 16.dpDirect(), end = 16.dpDirect(), top = 16.dpDirect(), bottom = 12.dpDirect(),
 )
-internal val RowContentPadding2 = PaddingValues(
+internal val RowContentPadding2 = paddingValuesDirect(
     horizontal = 2.dpDirect(),
 )
-internal val ZeroContentPadding = PaddingValues(0.dpDirect())
-internal val PageSpacedBy10 = Arrangement.spacedBy(10.dpDirect())
+internal val ZeroContentPadding = paddingValuesDirect(0.dpDirect())
+internal val PageSpacedBy10 = spacedByDirect(10.dpDirect())
 
 // Perf (v10.63.0): theme token reads
 // (colorScheme / typography / shapes) ran inline
@@ -1361,7 +1386,7 @@ internal fun AppButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Button(
+    AppButtonDirect(
         colors = appButtonColors(),
         onClick = onClick,
         modifier = modifier,
@@ -1399,7 +1424,7 @@ internal fun AppOutlinedButton(
     borderEnabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    OutlinedButton(
+    AppOutlinedButtonDirect(
         colors = appOutlinedButtonColors(),
         onClick = onClick,
         modifier = modifier,
@@ -1571,7 +1596,7 @@ internal fun AppBodyText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1593,7 +1618,7 @@ internal fun AppBodyText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1615,7 +1640,7 @@ internal fun AppSmallText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1637,7 +1662,7 @@ internal fun AppSmallText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1659,7 +1684,7 @@ internal fun AppLargeText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1681,7 +1706,7 @@ internal fun AppLargeText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1703,7 +1728,7 @@ internal fun AppTitleText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1725,7 +1750,7 @@ internal fun AppTitleText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1747,7 +1772,7 @@ internal fun AppTitleBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1769,7 +1794,7 @@ internal fun AppTitleBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1791,7 +1816,7 @@ internal fun AppTitleSemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1813,7 +1838,7 @@ internal fun AppTitleSemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1835,7 +1860,7 @@ internal fun AppBodySemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1857,7 +1882,7 @@ internal fun AppBodySemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1879,7 +1904,7 @@ internal fun AppHeadlineBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -1901,7 +1926,7 @@ internal fun AppHeadlineBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -2513,7 +2538,7 @@ private val cachedClipModifiers =
 internal fun sharedClipModifier(shape: Shape): Modifier {
     val cached = cachedClipModifiers[shape]
     if (cached != null) return cached
-    val fresh = Modifier.clip(shape)
+    val fresh = Modifier.clipDirect(shape)
     if (cachedClipModifiers.sizeDirect() >= 16) {
         cachedClipModifiers.clearDirect()
     }
@@ -2554,7 +2579,7 @@ internal fun sharedBackgroundModifier(
     val key = color.value.toLongDirect()
     val cached = cachedBackgroundModifiers[key]
     if (cached != null) return cached
-    val fresh = Modifier.background(color)
+    val fresh = Modifier.backgroundDirect(color)
     if (cachedBackgroundModifiers.sizeDirect() >= 64) {
         cachedBackgroundModifiers.clearDirect()
     }
@@ -3070,7 +3095,7 @@ internal fun AppFlowRowSpaced8(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    FlowRow(
+    AppFlowRowDirect(
         modifier = modifier,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
@@ -3081,7 +3106,7 @@ internal fun AppFlowRowSpaced8(
 internal fun AppFlowRowFillSpaced8(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    FlowRow(
+    AppFlowRowDirect(
         modifier = SharedFillMaxWidth,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
@@ -3092,7 +3117,7 @@ internal fun AppFlowRowFillSpaced8(
 internal fun AppFlowRowFillH16V4Spaced8(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    FlowRow(
+    AppFlowRowDirect(
         modifier = SharedFillMaxWidthPaddingH16V4,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
@@ -3103,7 +3128,7 @@ internal fun AppFlowRowFillH16V4Spaced8(
 internal fun AppFlowRowFillH16V2Spaced8(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    FlowRow(
+    AppFlowRowDirect(
         modifier = SharedFillMaxWidthPaddingH16V2,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
@@ -3320,7 +3345,7 @@ internal fun AppFlowRowSpaced8V4(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    FlowRow(
+    AppFlowRowDirect(
         modifier = modifier,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy4,
@@ -3332,7 +3357,7 @@ internal fun AppFlowRowSpaced10V8(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    FlowRow(
+    AppFlowRowDirect(
         modifier = modifier,
         horizontalArrangement = PageSpacedBy10,
         verticalArrangement = SpacedBy8,
@@ -3344,7 +3369,7 @@ internal fun AppFlowRowSpaced6(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    FlowRow(
+    AppFlowRowDirect(
         modifier = modifier,
         horizontalArrangement = SpacedBy6,
         verticalArrangement = SpacedBy6,
@@ -3356,7 +3381,7 @@ internal fun AppFlowRowSpaced6V4(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
-    FlowRow(
+    AppFlowRowDirect(
         modifier = modifier,
         horizontalArrangement = SpacedBy6,
         verticalArrangement = SpacedBy4,
@@ -3390,7 +3415,7 @@ internal fun AppTitleSmallSemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3409,7 +3434,7 @@ internal fun AppTitleSmallSemiBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3428,7 +3453,7 @@ internal fun AppTitleSmallBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3447,7 +3472,7 @@ internal fun AppTitleSmallBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3466,7 +3491,7 @@ internal fun AppHeadlineSmallBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3485,7 +3510,7 @@ internal fun AppHeadlineSmallBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3504,7 +3529,7 @@ internal fun AppHeadlineMediumBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3523,7 +3548,7 @@ internal fun AppHeadlineMediumBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3542,7 +3567,7 @@ internal fun AppTitleSmallText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3561,7 +3586,7 @@ internal fun AppTitleSmallText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3580,7 +3605,7 @@ internal fun AppBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3599,7 +3624,7 @@ internal fun AppBoldText(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    Text(
+    AppTextDirect(
         text = text,
         modifier = modifier,
         color = color,
@@ -3683,13 +3708,13 @@ internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.paddingD
 internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.paddingDirect(14.dpDirect())
 internal val SharedSize56CircleClip: Modifier = SharedSize56.thenDirect(sharedClipModifier(CircleShape))
 internal val SharedFillMaxWidthHeightInMin52: Modifier =
-    SharedFillMaxWidth.heightIn(min = 52.dpDirect())
+    SharedFillMaxWidth.heightInDirect(min = 52.dpDirect())
 internal val SharedFillMaxWidthHeightInMin56: Modifier =
-    SharedFillMaxWidth.heightIn(min = 56.dpDirect())
+    SharedFillMaxWidth.heightInDirect(min = 56.dpDirect())
 internal val SharedFillMaxWidthHeightIn110To220: Modifier =
-    SharedFillMaxWidth.heightIn(min = 110.dpDirect(), max = 220.dpDirect())
+    SharedFillMaxWidth.heightInDirect(min = 110.dpDirect(), max = 220.dpDirect())
 internal val SharedFillMaxWidthHeightInMax760: Modifier =
-    SharedFillMaxWidth.heightIn(max = 760.dpDirect())
+    SharedFillMaxWidth.heightInDirect(max = 760.dpDirect())
 
 // Perf (v10.62.0): last literal Modifier constants
 // (padding/size/width/height/fillMax leftovers)
@@ -3838,12 +3863,12 @@ internal fun <T> rememberSaveableNullState() =
 // One shared instance per spacing; the same
 // HorizontalOrVertical value serves rows and
 // columns, and every gap is unchanged.
-internal val SpacedBy4 = Arrangement.spacedBy(4.dpDirect())
-internal val SpacedBy6 = Arrangement.spacedBy(6.dpDirect())
-internal val SpacedBy8 = Arrangement.spacedBy(8.dpDirect())
-internal val SpacedBy12 = Arrangement.spacedBy(12.dpDirect())
-internal val SpacedBy14 = Arrangement.spacedBy(14.dpDirect())
-internal val SpacedBy16 = Arrangement.spacedBy(16.dpDirect())
+internal val SpacedBy4 = spacedByDirect(4.dpDirect())
+internal val SpacedBy6 = spacedByDirect(6.dpDirect())
+internal val SpacedBy8 = spacedByDirect(8.dpDirect())
+internal val SpacedBy12 = spacedByDirect(12.dpDirect())
+internal val SpacedBy14 = spacedByDirect(14.dpDirect())
+internal val SpacedBy16 = spacedByDirect(16.dpDirect())
 
 // Perf (v10.51.0): all 235 button sites passed
 // no arguments to ButtonDefaults.shapes(), so
@@ -4178,7 +4203,7 @@ private fun ScrollbarAlphaEffect(
                     SCROLLBAR_ACTIVE_ALPHA, ScrollbarActiveTween,
                 )
             } else {
-                delay(700)
+                delayDirect(700)
                 alpha.animateTo(
                     SCROLLBAR_IDLE_ALPHA, ScrollbarIdleTween,
                 )
@@ -4233,7 +4258,7 @@ fun Modifier.verticalScrollbar(
             fraction.coerceInDirect(0f, 1f)
         drawRoundRect(
             color = color.copy(alpha = alpha.value),
-            topLeft = Offset(size.width - inset, thumbY),
+            topLeft = offsetDirect(size.width - inset, thumbY),
             size = Size(thickness, thumbHeight),
             cornerRadius = CornerRadius(corner),
         )
@@ -4284,7 +4309,7 @@ fun Modifier.horizontalScrollbar(
             fraction.coerceInDirect(0f, 1f)
         drawRoundRect(
             color = color.copy(alpha = alpha.value),
-            topLeft = Offset(thumbX, size.height - inset),
+            topLeft = offsetDirect(thumbX, size.height - inset),
             size = Size(thumbWidth, thickness),
             cornerRadius = CornerRadius(corner),
         )
@@ -4354,7 +4379,7 @@ private fun Modifier.lazyScrollbar(
         if (vertical) {
             drawRoundRect(
                 color = color.copy(alpha = alpha.value),
-                topLeft = Offset(
+                topLeft = offsetDirect(
                     size.width - inset, thumbOffset,
                 ),
                 size = Size(thickness, thumbLength),
@@ -4363,7 +4388,7 @@ private fun Modifier.lazyScrollbar(
         } else {
             drawRoundRect(
                 color = color.copy(alpha = alpha.value),
-                topLeft = Offset(
+                topLeft = offsetDirect(
                     thumbOffset, size.height - inset,
                 ),
                 size = Size(thumbLength, thickness),
@@ -4451,7 +4476,7 @@ fun Modifier.verticalScrollWithScrollbar(
     val state = rememberSaveableScrollState()
     return this
         .verticalScrollbar(state, reverseScrolling)
-        .verticalScroll(
+        .verticalScrollDirect(
             state = state,
             enabled = enabled,
             reverseScrolling = reverseScrolling,
@@ -4471,7 +4496,7 @@ fun Modifier.horizontalScrollWithScrollbar(
     val state = rememberSaveableScrollState()
     return this
         .horizontalScrollbar(state, reverseScrolling)
-        .horizontalScroll(
+        .horizontalScrollDirect(
             state = state,
             enabled = enabled,
             reverseScrolling = reverseScrolling,
@@ -4505,7 +4530,7 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
                     tint = appPrimaryColor(),
                 )
             }
-            Text(
+            AppTextDirect(
                 label,
                 style = appLabelLargeStyle(),
                 softWrap = true,
@@ -5062,7 +5087,7 @@ fun InstallButton(
             ) {
                 AppIcon(IconOpenInNew)
                 SpacerW8()
-                Text("离线模式开着")
+                AppTextDirect("离线模式开着")
             }
             return
         }
@@ -5077,7 +5102,7 @@ fun InstallButton(
         ) {
             AppIcon(IconOpenInNew)
             SpacerW8()
-            Text("前往官方 GitHub")
+            AppTextDirect("前往官方 GitHub")
         }
         return
     }
@@ -5103,7 +5128,7 @@ fun InstallButton(
                     ) {
                         AppLoading18()
                         SpacerW8()
-                        Text(
+                        AppTextDirect(
                             "下载中 ${state.percent}% · 点按取消" +
                                 if (state.bytesPerSecond > 0) {
                                     " · " + formatSize(state.bytesPerSecond) + "/s"
@@ -5127,7 +5152,7 @@ fun InstallButton(
                     }
                     if (retryNote != null) {
                         SpacerH4()
-                        Text(
+                        AppTextDirect(
                             text = retryNote,
                             style = sharedTextStyle(8, SharedFontWeightSemiBold),
                             color = appPrimaryColor(),
@@ -5142,7 +5167,7 @@ fun InstallButton(
                 ) {
                     AppLoading18()
                     SpacerW8()
-                    Text("排队中 · 点按取消")
+                    AppTextDirect("排队中 · 点按取消")
                 }
             }
             DownloadState.Verifying -> {
@@ -5153,7 +5178,7 @@ fun InstallButton(
                 ) {
                     AppLoading18()
                     SpacerW8()
-                    Text("校验中")
+                    AppTextDirect("校验中")
                 }
             }
             is DownloadState.ReadyToInstall -> {
@@ -5163,7 +5188,7 @@ fun InstallButton(
                 ) {
                     AppIcon(IconCheckCircle)
                     SpacerW8()
-                    Text("待安装，点这里装")
+                    AppTextDirect("待安装，点这里装")
                 }
             }
             is DownloadState.Failed -> {
@@ -5173,7 +5198,7 @@ fun InstallButton(
                 ) {
                     AppIcon(IconRefresh)
                     SpacerW8()
-                    Text("重试")
+                    AppTextDirect("重试")
                 }
             }
             DownloadState.Idle -> {
@@ -5184,7 +5209,7 @@ fun InstallButton(
                     ) {
                         AppIcon(IconDownload)
                         SpacerW8()
-                        Text("安装")
+                        AppTextDirect("安装")
                     }
                     update -> AppButton(
                         onClick = onDownload,
@@ -5192,7 +5217,7 @@ fun InstallButton(
                     ) {
                         AppIcon(IconSystemUpdate)
                         SpacerW8()
-                        Text("更新")
+                        AppTextDirect("更新")
                     }
                     else -> AppOutlinedButton(
                         onClick = onOpen,
@@ -5200,7 +5225,7 @@ fun InstallButton(
                     ) {
                         AppIcon(IconOpenInNew)
                         SpacerW8()
-                        Text("打开")
+                        AppTextDirect("打开")
                     }
                 }
             }
@@ -5288,7 +5313,7 @@ fun AppRow(
                             BadgeDirect(
                                 containerColor = appPrimaryContainerColor(),
                                 contentColor = appOnPrimaryContainerColor(),
-                            ) { Text("精选") }
+                            ) { AppTextDirect("精选") }
                         }
                         if (stale) {
                             // Perf (v10.5.0): the row
@@ -5300,7 +5325,7 @@ fun AppRow(
                             BadgeDirect(
                                 containerColor = appErrorContainerColor(),
                                 contentColor = appOnErrorContainerColor(),
-                            ) { Text("久未更新") }
+                            ) { AppTextDirect("久未更新") }
                         }
                         if (favorite) {
                             AppDescribedIcon(
@@ -5321,7 +5346,7 @@ fun AppRow(
                     )
                     SpacerH4()
                 }
-                Text(
+                AppTextDirect(
                     text = metaLine,
                     style = appLabelMediumStyle(),
                     color = appOnSurfaceVariantColor(),
@@ -5360,7 +5385,7 @@ fun AppRow(
                             appOnSurfaceVariantColor()
                         },
                         modifier = SharedSize22
-                            .background(
+                            .backgroundDirect(
                                 if (compareSelected) {
                                     appPrimaryContainerColor()
                                 } else {
@@ -5410,7 +5435,7 @@ fun EmptyState(
             )
         }
         SpacerH16()
-        Text(
+        AppTextDirect(
             text = title,
             style = sharedTextStyle(2, SharedFontWeightSemiBold),
         )
@@ -5422,7 +5447,7 @@ fun EmptyState(
         if (actionLabel != null && onAction != null) {
             SpacerH18()
             AppButton( onClick = onAction) {
-                Text(actionLabel)
+                AppTextDirect(actionLabel)
             }
         }
     }
@@ -5430,7 +5455,7 @@ fun EmptyState(
 
 @Composable
 fun SectionTitle(text: String) {
-    Text(
+    AppTextDirect(
         text = text,
         // 大换新 (v6.97.0, Play section headers):
         style = sharedTextStyle(3, SharedFontWeightBold),
@@ -5669,7 +5694,7 @@ internal fun rememberLazyListStateDirect():
 // same values, same look and behaviour everywhere.
 @Composable
 internal fun AppPlainText(text: String) {
-    Text(text)
+    AppTextDirect(text)
 }
 
 @Composable
@@ -5707,7 +5732,7 @@ internal fun AppButtonFull(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Button(
+    AppButtonDirect(
         colors = appButtonColors(),
         onClick = onClick,
         modifier = modifier,
@@ -5726,7 +5751,7 @@ internal fun AppOutlinedButtonFull(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    OutlinedButton(
+    AppOutlinedButtonDirect(
         colors = appOutlinedButtonColors(),
         onClick = onClick,
         modifier = modifier,
@@ -6275,7 +6300,7 @@ internal fun TextButtonDirect(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    TextButton(
+    AppTextButtonDirect(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
@@ -6294,12 +6319,380 @@ internal fun IconDirect(
     imageVector: ImageVector,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    tint: Color = LocalContentColor.current,
+    tint: Color = appContentColor(),
 ) {
     Icon(
         imageVector = imageVector,
         contentDescription = contentDescription,
         modifier = modifier,
         tint = tint,
+    )
+}
+
+// v10.102.0 shared entries: lazy-list items,
+// plain Text, locals, remaining Modifier and
+// layout/button spellings written once. Values
+// and layout are exactly what each replaced
+// spelling produced.
+
+internal fun LazyListScope.itemDirect(
+    key: Any? = null,
+    contentType: Any? = null,
+    content: @Composable LazyItemScope.() -> Unit,
+) {
+    item(key, contentType, content)
+}
+
+internal fun <T> LazyListScope.itemsDirect(
+    items: List<T>,
+    key: ((item: T) -> Any)? = null,
+    contentType: ((item: T) -> Any?)? = null,
+    itemContent: @Composable LazyItemScope.(item: T) -> Unit,
+) {
+    items(items, key, contentType, itemContent)
+}
+
+internal fun LazyListScope.itemsDirect(
+    count: Int,
+    key: ((index: Int) -> Any)? = null,
+    contentType: ((index: Int) -> Any?)? = null,
+    itemContent: @Composable LazyItemScope.(index: Int) -> Unit,
+) {
+    items(count, key, contentType, itemContent)
+}
+
+internal fun <T> LazyListScope.itemsIndexedDirect(
+    items: List<T>,
+    key: ((index: Int, item: T) -> Any)? = null,
+    contentType: ((index: Int, item: T) -> Any?)? = null,
+    itemContent: @Composable LazyItemScope.(
+        index: Int,
+        item: T,
+    ) -> Unit,
+) {
+    itemsIndexed(items, key, contentType, itemContent)
+}
+
+@Composable
+internal fun AppTextDirect(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
+    fontWeight: FontWeight? = null,
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
+    letterSpacing: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    lineHeight: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    onTextLayout: ((
+        androidx.compose.ui.text.TextLayoutResult,
+    ) -> Unit)? = null,
+    style: TextStyle =
+        androidx.compose.material3.LocalTextStyle.current,
+) {
+    Text(
+        text = text, modifier = modifier, color = color,
+        fontSize = fontSize, fontStyle = fontStyle,
+        fontWeight = fontWeight, fontFamily = fontFamily,
+        letterSpacing = letterSpacing,
+        textDecoration = textDecoration, textAlign = textAlign,
+        lineHeight = lineHeight, overflow = overflow,
+        softWrap = softWrap, maxLines = maxLines,
+        minLines = minLines, onTextLayout = onTextLayout,
+        style = style,
+    )
+}
+
+@Composable
+internal fun AppTextDirect(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
+    fontWeight: FontWeight? = null,
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
+    letterSpacing: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    lineHeight: androidx.compose.ui.unit.TextUnit =
+        androidx.compose.ui.unit.TextUnit.Unspecified,
+    overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    onTextLayout: ((
+        androidx.compose.ui.text.TextLayoutResult,
+    ) -> Unit)? = null,
+    style: TextStyle =
+        androidx.compose.material3.LocalTextStyle.current,
+) {
+    Text(
+        text = text, modifier = modifier, color = color,
+        fontSize = fontSize, fontStyle = fontStyle,
+        fontWeight = fontWeight, fontFamily = fontFamily,
+        letterSpacing = letterSpacing,
+        textDecoration = textDecoration, textAlign = textAlign,
+        lineHeight = lineHeight, overflow = overflow,
+        softWrap = softWrap, maxLines = maxLines,
+        minLines = minLines, onTextLayout = onTextLayout,
+        style = style,
+    )
+}
+
+@Composable
+internal fun appClipboardManager(
+): androidx.compose.ui.platform.ClipboardManager =
+    LocalClipboardManager.current
+
+@Composable
+internal fun appDensity(): androidx.compose.ui.unit.Density =
+    LocalDensity.current
+
+@Composable
+internal fun appContentColor(): Color = LocalContentColor.current
+
+internal fun Modifier.backgroundDirect(
+    color: Color,
+    shape: Shape =
+        androidx.compose.foundation.shape.RectangleShape,
+): Modifier = background(color, shape)
+
+internal fun Modifier.backgroundDirect(
+    brush: androidx.compose.ui.graphics.Brush,
+    shape: Shape =
+        androidx.compose.foundation.shape.RectangleShape,
+    alpha: Float = 1f,
+): Modifier = background(brush, shape, alpha)
+
+internal fun Modifier.heightInDirect(
+    min: Dp = Dp.Unspecified,
+    max: Dp = Dp.Unspecified,
+): Modifier = heightIn(min, max)
+
+internal fun Modifier.clipDirect(shape: Shape): Modifier = clip(shape)
+
+internal fun Modifier.aspectRatioDirect(
+    ratio: Float,
+    matchHeightConstraintsFirst: Boolean = false,
+): Modifier = aspectRatio(ratio, matchHeightConstraintsFirst)
+
+internal fun Modifier.toggleableDirect(
+    value: Boolean,
+    enabled: Boolean = true,
+    role: androidx.compose.ui.semantics.Role? = null,
+    onValueChange: (Boolean) -> Unit,
+): Modifier = toggleable(
+    value = value, enabled = enabled, role = role,
+    onValueChange = onValueChange,
+)
+
+internal fun Modifier.verticalScrollDirect(
+    state: ScrollState,
+    enabled: Boolean = true,
+    flingBehavior: FlingBehavior? = null,
+    reverseScrolling: Boolean = false,
+): Modifier = verticalScroll(
+    state = state, enabled = enabled,
+    flingBehavior = flingBehavior,
+    reverseScrolling = reverseScrolling,
+)
+
+internal fun Modifier.horizontalScrollDirect(
+    state: ScrollState,
+    enabled: Boolean = true,
+    flingBehavior: FlingBehavior? = null,
+    reverseScrolling: Boolean = false,
+): Modifier = horizontalScroll(
+    state = state, enabled = enabled,
+    flingBehavior = flingBehavior,
+    reverseScrolling = reverseScrolling,
+)
+
+internal fun Modifier.nestedScrollDirect(
+    connection:
+        androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
+    dispatcher:
+        androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher =
+        androidx.compose.ui.input.nestedscroll
+            .NestedScrollDispatcher(),
+): Modifier = nestedScroll(connection, dispatcher)
+
+@Composable
+internal fun AppFlowRowDirect(
+    modifier: Modifier = Modifier,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    maxItemsInEachRow: Int = Int.MAX_VALUE,
+    content: @Composable FlowRowScope.() -> Unit,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = horizontalArrangement,
+        verticalArrangement = verticalArrangement,
+        maxItemsInEachRow = maxItemsInEachRow,
+        content = content,
+    )
+}
+
+internal fun roundedCornerShapeDirect(
+    size: Dp,
+): RoundedCornerShape = RoundedCornerShape(size)
+
+internal fun roundedCornerShapeDirect(
+    percent: Int,
+): RoundedCornerShape = RoundedCornerShape(percent)
+
+internal fun roundedCornerShapeDirect(
+    topStart: Dp,
+    topEnd: Dp,
+    bottomEnd: Dp,
+    bottomStart: Dp,
+): RoundedCornerShape = RoundedCornerShape(
+    topStart, topEnd, bottomEnd, bottomStart,
+)
+
+internal fun paddingValuesDirect(all: Dp): PaddingValues =
+    PaddingValues(all)
+
+internal fun paddingValuesDirect(
+    horizontal: Dp = 0.dpDirect(),
+    vertical: Dp = 0.dpDirect(),
+): PaddingValues = PaddingValues(horizontal, vertical)
+
+internal fun paddingValuesDirect(
+    start: Dp = 0.dpDirect(),
+    top: Dp = 0.dpDirect(),
+    end: Dp = 0.dpDirect(),
+    bottom: Dp = 0.dpDirect(),
+): PaddingValues = PaddingValues(start, top, end, bottom)
+
+internal fun offsetDirect(x: Float, y: Float): Offset = Offset(x, y)
+
+internal val SharedOffsetZero: Offset = Offset.Zero
+
+internal fun spacedByDirect(
+    space: Dp,
+): Arrangement.HorizontalOrVertical = Arrangement.spacedBy(space)
+
+internal fun Color.toArgbDirect(): Int = toArgb()
+
+internal fun paintDirect(flags: Int): android.graphics.Paint =
+    android.graphics.Paint(flags)
+
+internal fun paintDirect(): android.graphics.Paint =
+    android.graphics.Paint()
+
+internal fun rectFDirect(
+    left: Float,
+    top: Float,
+    right: Float,
+    bottom: Float,
+): android.graphics.RectF = android.graphics.RectF(
+    left, top, right, bottom,
+)
+
+internal fun rectFDirect(): android.graphics.RectF =
+    android.graphics.RectF()
+
+@Composable
+internal fun AppButtonDirect(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shapes: ButtonShapes? = null,
+    colors: ButtonColors? = null,
+    elevation: ButtonElevation? = null,
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues? = null,
+    interactionSource:
+        androidx.compose.foundation.interaction
+            .MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = shapes ?: ButtonDefaults.shapes(),
+        colors = colors ?: ButtonDefaults.buttonColors(),
+        elevation = elevation ?: ButtonDefaults.buttonElevation(),
+        border = border,
+        contentPadding = contentPadding
+            ?: ButtonDefaults.ContentPadding,
+        interactionSource = interactionSource,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppTextButtonDirect(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shapes: ButtonShapes? = null,
+    colors: ButtonColors? = null,
+    elevation: ButtonElevation? = null,
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues? = null,
+    interactionSource:
+        androidx.compose.foundation.interaction
+            .MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = shapes ?: ButtonDefaults.shapes(),
+        colors = colors ?: ButtonDefaults.textButtonColors(),
+        elevation = elevation,
+        border = border,
+        contentPadding = contentPadding
+            ?: ButtonDefaults.TextButtonContentPadding,
+        interactionSource = interactionSource,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppOutlinedButtonDirect(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shapes: ButtonShapes? = null,
+    colors: ButtonColors? = null,
+    elevation: ButtonElevation? = null,
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues? = null,
+    interactionSource:
+        androidx.compose.foundation.interaction
+            .MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = shapes ?: ButtonDefaults.shapes(),
+        colors = colors ?: ButtonDefaults.outlinedButtonColors(),
+        elevation = elevation,
+        border = border
+            ?: ButtonDefaults.outlinedButtonBorder(enabled),
+        contentPadding = contentPadding
+            ?: ButtonDefaults.ContentPadding,
+        interactionSource = interactionSource,
+        content = content,
     )
 }

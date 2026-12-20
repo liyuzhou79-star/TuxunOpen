@@ -100,14 +100,14 @@ private fun darkScheme(p: Palette): ColorScheme = darkColorScheme(
 
 /** Expressive 形状档：只用 shapes token，UI 代码里不手写圆角（Beta 样板）。 */
 val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dpDirect()),
-    small = RoundedCornerShape(8.dpDirect()),
-    medium = RoundedCornerShape(12.dpDirect()),
-    large = RoundedCornerShape(20.dpDirect()),
-    largeIncreased = RoundedCornerShape(24.dpDirect()),
-    extraLarge = RoundedCornerShape(28.dpDirect()),
-    extraLargeIncreased = RoundedCornerShape(36.dpDirect()),
-    extraExtraLarge = RoundedCornerShape(44.dpDirect()),
+    extraSmall = roundedCornerShapeDirect(4.dpDirect()),
+    small = roundedCornerShapeDirect(8.dpDirect()),
+    medium = roundedCornerShapeDirect(12.dpDirect()),
+    large = roundedCornerShapeDirect(20.dpDirect()),
+    largeIncreased = roundedCornerShapeDirect(24.dpDirect()),
+    extraLarge = roundedCornerShapeDirect(28.dpDirect()),
+    extraLargeIncreased = roundedCornerShapeDirect(36.dpDirect()),
+    extraExtraLarge = roundedCornerShapeDirect(44.dpDirect()),
 )
 
 @Composable

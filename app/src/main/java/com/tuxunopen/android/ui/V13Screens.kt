@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedDownloadIdle
+
 import com.tuxunopen.android.data.linkedHashSetDirect
 
 import com.tuxunopen.android.data.arrayListDirect
@@ -121,7 +123,7 @@ fun CatalogSourceCard(state: StoreState) {
                 )
                 SpacerW8()
                 AppColumn(modifier = sharedWeight(1f)) {
-                    Text(
+                    AppTextDirect(
                         source.label +
                             if (source == selected) "（当前选择）" else "",
                         style = appTitleSmallStyle(),
@@ -186,7 +188,7 @@ fun StoragePolicyRows(state: StoreState) {
             }
         }
         SpacerH8()
-        FlowRow(
+        AppFlowRowDirect(
             modifier = SharedFillMaxWidth,
             verticalArrangement = SpacedBy8,
         ) {
@@ -519,7 +521,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             onDismissRequest = { confirm = null },
             title = { AppPlainText(title) },
             text = {
-                Text(
+                AppTextDirect(
                     body,
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 )
@@ -624,7 +626,7 @@ fun ChangelogScreen(
             )
         } else {
             AppPageList {
-                item(key = "changelog-summary", contentType = "changelog-summary") {
+                itemDirect(key = "changelog-summary", contentType = "changelog-summary") {
                     Column {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth,
@@ -682,7 +684,7 @@ fun ChangelogScreen(
                 } else {
                     updates.takeCachedDirect(15)
                 }
-                items(shownUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
+                itemsDirect(shownUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                     val info = state.installed(app)
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded
@@ -696,7 +698,7 @@ fun ChangelogScreen(
                             },
                             installed = info,
                             download = state.downloads[app.id]
-                                ?: DownloadState.Idle,
+                                ?: SharedDownloadIdle,
                             onClick = { onApp(app) },
                             onDownload = { state.download(app) },
                             onInstall = { state.install(app) },
@@ -780,7 +782,7 @@ fun ChangelogScreen(
                     }
                 }
                 if (updates.sizeDirect() > 15) {
-                    item(key = "changelog-expand", contentType = "changelog-expand") {
+                    itemDirect(key = "changelog-expand", contentType = "changelog-expand") {
                         AppTextButton(
                             onClick = {
                                 showAllChangelog = !showAllChangelog

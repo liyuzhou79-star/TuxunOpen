@@ -1,5 +1,12 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.messageDirect
+import com.tuxunopen.android.data.delayDirect
+import com.tuxunopen.android.data.mutexDirect
+import com.tuxunopen.android.data.SharedDownloadIdle
+import com.tuxunopen.android.data.SharedDownloadQueued
+import com.tuxunopen.android.data.downloadFailedDirect
+
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.linkedHashMapDirect
 import com.tuxunopen.android.data.linkedHashSetDirect
@@ -678,7 +685,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsDoubleClickDirect()
         null
     } catch (e: Exception) {
-        e.message ?: "评分没存上，再试一次。"
+        e.messageDirect() ?: "评分没存上，再试一次。"
     }
 
     fun clearRatingNote(appId: String) {
@@ -846,7 +853,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     val current = downloads[app.id]
                     if (current !is DownloadState.Downloading &&
                         current !is DownloadState.Verifying &&
-                        current != DownloadState.Queued &&
+                        current != SharedDownloadQueued &&
                         current !is DownloadState.ReadyToInstall
                     ) {
                         download(app)
@@ -1210,7 +1217,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     .record(context, catalog)
             } catch (e: Exception) {
                 AppLog.log(
-                    context, "目录变更记录失败：${e.message}",
+                    context, "目录变更记录失败：${e.messageDirect()}",
                 )
             }
         }
@@ -1350,7 +1357,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         var count = 0
         for (d in downloads.valuesDirect()) {
             if (d is DownloadState.Downloading ||
-                d == DownloadState.Queued
+                d == SharedDownloadQueued
             ) {
                 count++
             }
@@ -1392,7 +1399,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             for ((id, d) in downloads) {
                 if (id != app.id &&
                     (d is DownloadState.Downloading ||
-                        d == DownloadState.Queued)
+                        d == SharedDownloadQueued)
                 ) {
                     othersActive = true
                     break
@@ -1406,7 +1413,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Downloader.cancel(app.id)
         downloadTokens[app.id] = ++nextDownloadToken
         downloadJobs.removeDirect(app.id)?.cancelDirect()
-        downloads[app.id] = DownloadState.Idle
+        downloads[app.id] = SharedDownloadIdle
         hapticsTickDirect()
     }
 
@@ -1440,7 +1447,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (current is DownloadState.Failed ||
             current is DownloadState.ReadyToInstall
         ) {
-            downloads[app.id] = DownloadState.Idle
+            downloads[app.id] = SharedDownloadIdle
             hapticsTickDirect()
         }
     }
@@ -1975,7 +1982,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 startInner()
             } catch (e: Exception) {
                 com.tuxunopen.android.data.AppLog.log(
-                    context, "启动加载失败：${e.message}",
+                    context, "启动加载失败：${e.messageDirect()}",
                 )
             }
         }
@@ -2028,7 +2035,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 // and catalog refresh are not competing with
                 // dozens of icon downloads on entry.
                 scope.launchIoDirect {
-                    kotlinx.coroutines.delay(2_000)
+                    delayDirect(2_000)
                     IconPreloader.preloadCatalogImages(
                         context, local.catalog.apps,
                     )
@@ -2264,7 +2271,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     }
                 }
             } catch (e: Exception) {
-                AppLog.log(context, "目录刷新失败：${e.message}")
+                AppLog.log(context, "目录刷新失败：${e.messageDirect()}")
                 withMainDirect {
                     val current = catalogState
                     if (current != null) {
@@ -2296,7 +2303,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      */
     /** Plain reason, never a raw path/exception dump. */
     private fun plainRefreshReason(e: Exception): String {
-        val msg = e.message ?: return "网络出错"
+        val msg = e.messageDirect() ?: return "网络出错"
         return if (msg.containsDirect("/") ||
             msg.containsDirect(".tmp") ||
             msg.containsDirect("catalog-cache") ||
@@ -2525,7 +2532,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // (1..3) transfers at once, the rest queue. A plain Semaphore can't
     // change its permit count when the user edits the setting, so slots
     // are handed over explicitly; raising the limit wakes queued jobs.
-    private val gateMutex = Mutex()
+    private val gateMutex = mutexDirect()
     private var activeDownloads = 0
 
     private class GateWaiter {
@@ -2601,7 +2608,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun download(app: CatalogApp) {
         if (offlineMode) {
-            downloads[app.id] = DownloadState.Failed(
+            downloads[app.id] = downloadFailedDirect(
                 "离线模式开着，没有开始下载。" +
                     "去「我的 → 设置」关掉离线模式再下。",
             )
@@ -2619,7 +2626,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             }.get(SharedCalendarHourOfDay),
         )
         if (planReason != null && !app.isExternal) {
-            downloads[app.id] = DownloadState.Failed(planReason)
+            downloads[app.id] = downloadFailedDirect(planReason)
             hapticsTickDirect()
             return
         }
@@ -2629,7 +2636,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             current is DownloadState.Queued
         ) return
         Haptics.click()
-        downloads[app.id] = DownloadState.Queued
+        downloads[app.id] = SharedDownloadQueued
         val token = ++nextDownloadToken
         downloadTokens[app.id] = token
         val job = scope.launchIoDirect {
@@ -2710,7 +2717,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                                             app.id,
                                             BatchItemStatus.FAILED,
                                         )
-                                    DownloadState.Queued,
+                                    SharedDownloadQueued,
                                     is DownloadState.Downloading,
                                     DownloadState.Verifying ->
                                         if (batch.statusOf(app.id) ==
@@ -2800,9 +2807,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 )
                 opened = true
             } catch (e: Exception) {
-                AppLog.log(context, "打开安装权限设置失败：${e.message}")
+                AppLog.log(context, "打开安装权限设置失败：${e.messageDirect()}")
             }
-            downloads[app.id] = DownloadState.Failed(
+            downloads[app.id] = downloadFailedDirect(
                 if (opened) {
                     "还没允许 TuxunOpen 安装应用。已打开系统设置，允许后回来点「待安装」。"
                 } else {
@@ -2819,8 +2826,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         try {
             context.startActivityDirect(Downloader.installIntent(context, state.file))
         } catch (e: Exception) {
-            AppLog.log(context, "调起安装失败：${e.message}")
-            downloads[app.id] = DownloadState.Failed(
+            AppLog.log(context, "调起安装失败：${e.messageDirect()}")
+            downloads[app.id] = downloadFailedDirect(
                 "调起安装失败：系统安装器没打开。" +
                     "可以再点一次「待安装」，还不行就重启手机再试。",
             )
@@ -2834,7 +2841,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             try {
                 context.startActivityDirect(intent.addFlagsDirect(SharedIntentFlagNewTask))
             } catch (e: Exception) {
-                AppLog.log(context, "打开已装应用失败：${e.message}")
+                AppLog.log(context, "打开已装应用失败：${e.messageDirect()}")
                 try {
                     toastMakeTextDirect(
                         context,

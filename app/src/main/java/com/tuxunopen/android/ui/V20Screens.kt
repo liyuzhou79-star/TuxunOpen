@@ -2504,6 +2504,11 @@ null, null, ),
     "这一版为什么说问答和行组件更轻一点？",
     "全 App 六百四十多处重复写的问答条目、分节标题、菜单行、空状态、子页顶栏、App 行、统计行、开关行、内容切换、状态保存与卡片徽标按钮图标写法收进共享入口，每处不再重复写同一份；问答内容、名单、顺序和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说列表和文字更轻一点？",
+    "全 App 近六百处重复写的列表条目、文字、下载状态和修饰写法收进共享入口，每处不再重复写同一份；名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2570,7 +2575,7 @@ fun HelpCenterScreen(
     AppColumnFillMaxSize {
         SubTopBarDirect("帮助中心", onBack)
         AppPageList {
-            item(key = "help-hero", contentType = "help-hero") {
+            itemDirect(key = "help-hero", contentType = "help-hero") {
                 V20Hero(
                     icon = IconSupportAgent,
                     title = "有问题，先在这里找",
@@ -2581,7 +2586,7 @@ fun HelpCenterScreen(
                     "每条答案下面能直达对应的页面。",
                 )
             }
-            item(key = "help-actions", contentType = "help-actions") {
+            itemDirect(key = "help-actions", contentType = "help-actions") {
                 // Stacked (v2.5.0): two half-width buttons
                 // squeezed their labels at large fonts.
                 AppColumnSpaced10(modifier = SharedFillMaxWidth) {
@@ -2642,7 +2647,7 @@ fun HelpCenterScreen(
                     )
                 }
             }
-            item(key = "help-search", contentType = "help-search") {
+            itemDirect(key = "help-search", contentType = "help-search") {
                 V20SearchField(
                     value = query,
                     // Cap (v10.6.0): query is
@@ -2654,13 +2659,13 @@ fun HelpCenterScreen(
                     placeholder = "比如：签名、离线、收藏、更新",
                 )
             }
-            item(key = "help-groups", contentType = "help-groups") {
+            itemDirect(key = "help-groups", contentType = "help-groups") {
                 V20ChipRow(groups, group) { group = it }
             }
-            item(key = "help-quick-title", contentType = "help-quick-title") {
+            itemDirect(key = "help-quick-title", contentType = "help-quick-title") {
                 SectionTitleDirect("常用入口")
             }
-            item(key = "help-quick", contentType = "help-quick") {
+            itemDirect(key = "help-quick", contentType = "help-quick") {
                 GroupCard {
                     MenuRowDirect(
                         IconChecklist, "全功能清单",
@@ -2710,7 +2715,7 @@ fun HelpCenterScreen(
                 }
             }
             if (shown.isEmptyDirect()) {
-                item(key = "help-empty", contentType = "help-empty") {
+                itemDirect(key = "help-empty", contentType = "help-empty") {
                     EmptyStateDirect(
                         icon = IconSearchOff,
                         title = "没找到这个问题",
@@ -2735,10 +2740,10 @@ fun HelpCenterScreen(
                 } else {
                     inGroupAll
                 }
-                item(key = "help-group-$groupName", contentType = "help-group-$groupName") {
+                itemDirect(key = "help-group-$groupName", contentType = "help-group-$groupName") {
                     SectionTitleDirect("$groupName（${inGroupAll.sizeDirect()}）")
                 }
-                itemsIndexed(inGroup, key = { index, faq -> "faq-" + groupName + "-" + index + "-" + faq.question }, contentType = { _, _ -> "app" }) { _, faq ->
+                itemsIndexedDirect(inGroup, key = { index, faq -> "faq-" + groupName + "-" + index + "-" + faq.question }, contentType = { _, _ -> "app" }) { _, faq ->
                     val open = faq.question in expanded
                     AppCard(
                         modifier = SharedFillMaxWidth,
@@ -2819,7 +2824,7 @@ fun HelpCenterScreen(
                 }
             }
             if (browsingAll) {
-                item(key = "help-toggle-all", contentType = "help-toggle-all") {
+                itemDirect(key = "help-toggle-all", contentType = "help-toggle-all") {
                     AppTextButton(
                         onClick = {
                             hapticsTickDirect()
@@ -2974,7 +2979,7 @@ fun CatalogCoverageScreen(
     onBack: () -> Unit,
 ) {
     val context = appContext()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = appClipboardManager()
     var gapMetricId by rememberSaveableNullState<String>()
     var showAllGaps by rememberSaveableFalseState()
     var feedback by rememberNullState<String>()
@@ -3011,7 +3016,7 @@ fun CatalogCoverageScreen(
                 modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding,
             ) {
-                item(key = "coverage-empty", contentType = "coverage-empty") {
+                itemDirect(key = "coverage-empty", contentType = "coverage-empty") {
                     EmptyStateDirect(
                         icon = IconCloudOff,
                         title = "目录还没加载出来",
@@ -3031,7 +3036,7 @@ fun CatalogCoverageScreen(
             val distribution = report.distribution
             val gapMetric = gapMetricId?.letDirect { report.metric(it) }
             AppPageList {
-                item(key = "coverage-hero", contentType = "coverage-hero") {
+                itemDirect(key = "coverage-hero", contentType = "coverage-hero") {
                     V20Hero(
                         icon = IconDataset,
                         title = "目录里共 $total 个 App",
@@ -3040,7 +3045,7 @@ fun CatalogCoverageScreen(
                             "刷新目录后这里会跟着变。",
                     )
                 }
-                item(key = "coverage-meta", contentType = "coverage-meta") {
+                itemDirect(key = "coverage-meta", contentType = "coverage-meta") {
                     GroupCard {
                         AppColumnPadding18 {
                             V20FactRow(
@@ -3169,10 +3174,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-scale-title", contentType = "coverage-scale-title") {
+                itemDirect(key = "coverage-scale-title", contentType = "coverage-scale-title") {
                     SectionTitleDirect("规模")
                 }
-                item(key = "coverage-scale", contentType = "coverage-scale") {
+                itemDirect(key = "coverage-scale", contentType = "coverage-scale") {
                     GroupCard {
                         AppColumnPadding18 {
                             V20FactRow("App 总数", "$total 个")
@@ -3257,10 +3262,10 @@ fun CatalogCoverageScreen(
                     }
                 }
                 if (report.duplicateGroups.isNotEmptyDirect()) {
-                    item(key = "coverage-dup-title", contentType = "coverage-dup-title") {
+                    itemDirect(key = "coverage-dup-title", contentType = "coverage-dup-title") {
                         SectionTitleDirect("重复条目（要修）")
                     }
-                    item(key = "coverage-dup", contentType = "coverage-dup") {
+                    itemDirect(key = "coverage-dup", contentType = "coverage-dup") {
                         GroupCard {
                             AppColumnPadding18 {
                                 AppBodyText(
@@ -3295,10 +3300,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-fields-title", contentType = "coverage-fields-title") {
+                itemDirect(key = "coverage-fields-title", contentType = "coverage-fields-title") {
                     SectionTitleDirect("资料覆盖")
                 }
-                item(key = "coverage-fields", contentType = "coverage-fields") {
+                itemDirect(key = "coverage-fields", contentType = "coverage-fields") {
                     GroupCard {
                         AppColumnPadding18 {
                             AppBodyText(
@@ -3323,10 +3328,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-category-title", contentType = "coverage-category-title") {
+                itemDirect(key = "coverage-category-title", contentType = "coverage-category-title") {
                     SectionTitleDirect("分类构成")
                 }
-                item(key = "coverage-category", contentType = "coverage-category") {
+                itemDirect(key = "coverage-category", contentType = "coverage-category") {
                     GroupCard {
                         AppColumnPadding18 {
                             for (slice in distribution.byCategory) {
@@ -3338,10 +3343,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-source-title", contentType = "coverage-source-title") {
+                itemDirect(key = "coverage-source-title", contentType = "coverage-source-title") {
                     SectionTitleDirect("来源与许可证")
                 }
-                item(key = "coverage-source", contentType = "coverage-source") {
+                itemDirect(key = "coverage-source", contentType = "coverage-source") {
                     GroupCard {
                         AppColumnPadding18 {
                             AppTitleSemiBoldText(
@@ -3369,10 +3374,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-fresh-title", contentType = "coverage-fresh-title") {
+                itemDirect(key = "coverage-fresh-title", contentType = "coverage-fresh-title") {
                     SectionTitleDirect("更新新鲜度")
                 }
-                item(key = "coverage-fresh", contentType = "coverage-fresh") {
+                itemDirect(key = "coverage-fresh", contentType = "coverage-fresh") {
                     GroupCard {
                         AppColumnPadding18 {
                             V20Bar("近 30 天有新版", freshness[0], total)
@@ -3387,10 +3392,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-gap-title", contentType = "coverage-gap-title") {
+                itemDirect(key = "coverage-gap-title", contentType = "coverage-gap-title") {
                     SectionTitleDirect("缺口清单")
                 }
-                item(key = "coverage-gap-picker", contentType = "coverage-gap-picker") {
+                itemDirect(key = "coverage-gap-picker", contentType = "coverage-gap-picker") {
                     Column {
                         AppBodyText(
                             "选一项资料，下面列出适用的 App 里还没" +
@@ -3414,7 +3419,7 @@ fun CatalogCoverageScreen(
                     }
                 }
                 if (gapMetric == null) {
-                    item(key = "coverage-gap-none", contentType = "coverage-gap-none") {
+                    itemDirect(key = "coverage-gap-none", contentType = "coverage-gap-none") {
                         EmptyStateDirect(
                             icon = IconInsights,
                             title = "还没选要看的缺口",
@@ -3423,7 +3428,7 @@ fun CatalogCoverageScreen(
                         )
                     }
                 } else if (gapMetric.applicableCount == 0) {
-                    item(key = "coverage-gap-na", contentType = "coverage-gap-na") {
+                    itemDirect(key = "coverage-gap-na", contentType = "coverage-gap-na") {
                         EmptyStateDirect(
                             icon = IconInsights,
                             title = "这一项暂时不适用",
@@ -3432,7 +3437,7 @@ fun CatalogCoverageScreen(
                         )
                     }
                 } else if (gapMetric.isComplete) {
-                    item(key = "coverage-gap-full", contentType = "coverage-gap-full") {
+                    itemDirect(key = "coverage-gap-full", contentType = "coverage-gap-full") {
                         EmptyStateDirect(
                             icon = IconCheckCircle,
                             title = "这一项全覆盖了",
@@ -3442,7 +3447,7 @@ fun CatalogCoverageScreen(
                         )
                     }
                 } else {
-                    item(key = "coverage-gap-count", contentType = "coverage-gap-count") {
+                    itemDirect(key = "coverage-gap-count", contentType = "coverage-gap-count") {
                         AppTitleSemiBoldText(
                             "「${gapMetric.label}」还缺 " +
                                 "${gapMetric.missingApps.sizeDirect()} 个" +
@@ -3454,7 +3459,7 @@ fun CatalogCoverageScreen(
                     } else {
                         gapMetric.missingApps.takeCachedDirect(20)
                     }
-                    items(
+                    itemsDirect(
                         visibleGaps,
                         key = { "gap-" + gapMetric.id + "-" + it.id },
                         contentType = { "gap" },
@@ -3493,7 +3498,7 @@ fun CatalogCoverageScreen(
                         }
                     }
                     if (gapMetric.missingApps.sizeDirect() > 20) {
-                        item(key = "coverage-gap-more", contentType = "coverage-gap-more") {
+                        itemDirect(key = "coverage-gap-more", contentType = "coverage-gap-more") {
                             AppTextButton(
                                 onClick = {
                                     showAllGaps = !showAllGaps
@@ -3660,7 +3665,7 @@ fun FeatureListScreen(
     onBack: () -> Unit,
 ) {
     val context = appContext()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = appClipboardManager()
     var query by rememberSaveableEmptyStringState()
     var group by rememberSaveableNullState<String>()
     var feedback by rememberNullState<String>()
@@ -3720,7 +3725,7 @@ fun FeatureListScreen(
     AppColumnFillMaxSize {
         SubTopBarDirect("全功能清单", onBack)
         AppPageList {
-            item(key = "features-hero", contentType = "features-hero") {
+            itemDirect(key = "features-hero", contentType = "features-hero") {
                 V20Hero(
                     icon = IconChecklist,
                     title = "共 ${FeatureChecklist.totalCount} 项功能",
@@ -3737,7 +3742,7 @@ fun FeatureListScreen(
             // show that it is actually running instead of a
             // silent tap.
             if (state.refreshing) {
-                item(key = "features-refreshing", contentType = "features-refreshing") {
+                itemDirect(key = "features-refreshing", contentType = "features-refreshing") {
                     AppCenterRow(
                         modifier = SharedFillMaxWidthPaddingHorizontal4,
                     ) {
@@ -3750,7 +3755,7 @@ fun FeatureListScreen(
                     }
                 }
             }
-            item(key = "features-actions", contentType = "features-actions") {
+            itemDirect(key = "features-actions", contentType = "features-actions") {
                 AppColumnSpaced10(modifier = SharedFillMaxWidth) {
                     AppOutlinedButton(
                         onClick = {
@@ -3819,7 +3824,7 @@ fun FeatureListScreen(
                     )
                 }
             }
-            item(key = "features-search", contentType = "features-search") {
+            itemDirect(key = "features-search", contentType = "features-search") {
                 V20SearchField(
                     value = query,
                     // Cap (v10.6.0): same
@@ -3830,11 +3835,11 @@ fun FeatureListScreen(
                     placeholder = "比如：收藏、限速、小部件、备份",
                 )
             }
-            item(key = "features-groups", contentType = "features-groups") {
+            itemDirect(key = "features-groups", contentType = "features-groups") {
                 V20ChipRow(groups, group) { group = it }
             }
             if (shown.isEmptyDirect()) {
-                item(key = "features-empty", contentType = "features-empty") {
+                itemDirect(key = "features-empty", contentType = "features-empty") {
                     EmptyStateDirect(
                         icon = IconSearchOff,
                         title = "没找到这个功能",
@@ -3858,7 +3863,7 @@ fun FeatureListScreen(
                 } else {
                     inGroupAll
                 }
-                item(key = "features-group-" + featureGroup.id, contentType = "features-group-" + featureGroup.id) {
+                itemDirect(key = "features-group-" + featureGroup.id, contentType = "features-group-" + featureGroup.id) {
                     Column {
                         SectionTitleDirect(
                             "${featureGroup.label}（${inGroupAll.sizeDirect()}）",
@@ -3870,7 +3875,7 @@ fun FeatureListScreen(
                         )
                     }
                 }
-                items(
+                itemsDirect(
                     inGroup,
                     key = { "feature-" + it.id },
                     contentType = { "feature" },
@@ -3920,7 +3925,7 @@ fun FeatureListScreen(
                                     )
                                 }
                                 SpacerH4()
-                                Text(
+                                AppTextDirect(
                                     "入口：" + item.entry +
                                         " · " + item.sinceLabel,
                                     style = sharedTextStyle(8, SharedFontWeightSemiBold),
@@ -3939,7 +3944,7 @@ fun FeatureListScreen(
                 }
             }
             if (browsingAll) {
-                item(key = "features-toggle-all", contentType = "features-toggle-all") {
+                itemDirect(key = "features-toggle-all", contentType = "features-toggle-all") {
                     AppTextButton(
                         onClick = {
                             hapticsTickDirect()
@@ -3966,7 +3971,7 @@ fun FeatureListScreen(
                     }
                 }
             }
-            item(key = "features-footer", contentType = "features-footer") {
+            itemDirect(key = "features-footer", contentType = "features-footer") {
                 SpacerH6()
                 AppBodyText(
                     "目录里现在共 ${state.apps.sizeDirect()} 个 App。",

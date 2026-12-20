@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.writeDirect
+import com.tuxunopen.android.data.SharedDownloadIdle
+
 import com.tuxunopen.android.data.lastIndexDirect
 
 import com.tuxunopen.android.data.arrayListDirect
@@ -201,7 +204,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     val candidates = candidatePair.firstDirect()
     val candidateCount = candidatePair.secondDirect()
     AppPageList {
-        item(key = "picker-head", contentType = "picker-head") {
+        itemDirect(key = "picker-head", contentType = "picker-head") {
             Column {
                 AppHeadlineBoldText(
                     if (picked.isEmptyDirect()) {
@@ -217,7 +220,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             AppAssistChip(
                                 onClick = { state.toggleCompare(app) },
                                 label = {
-                                    Text(
+                                    AppTextDirect(
                                         app.name,
                                         maxLines = 1,
                                         overflow = SharedOverflowEllipsis,
@@ -251,7 +254,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             }
         }
         if (candidates.isEmptyDirect()) {
-            item(key = "picker-empty", contentType = "picker-empty") {
+            itemDirect(key = "picker-empty", contentType = "picker-empty") {
                 EmptyStateDirect(
                     icon = IconCompareArrows,
                     title = "没搜到",
@@ -261,7 +264,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 )
             }
         }
-        items(
+        itemsDirect(
             candidates,
             key = { "pick-" + it.listKey },
             contentType = { "pick" },
@@ -292,7 +295,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                 overflow = SharedOverflowEllipsis,
                             )
                         }
-                        Text(
+                        AppTextDirect(
                             "${app.category} · ${formatSize(app.apkSize)}" +
                                 (app.stars?.letDirect {
                                     " · ★ " + formatStars(it)
@@ -311,7 +314,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             }
         }
         if (candidateCount > 20) {
-            item(key = "picker-expand", contentType = "picker-expand") {
+            itemDirect(key = "picker-expand", contentType = "picker-expand") {
                 AppTextButton(
                     onClick = {
                         pickerExpanded = !pickerExpanded
@@ -414,7 +417,7 @@ private fun CompareTable(
         else if (row.winner == 1) rightWins++
     }
     AppPageList {
-        item(key = "compare-head", contentType = "compare-head") {
+        itemDirect(key = "compare-head", contentType = "compare-head") {
             AppFillRowSpaced10 {
                 CompareHeadCard(
                     state, a, onApp,
@@ -426,7 +429,7 @@ private fun CompareTable(
                 )
             }
         }
-        item(key = "compare-verdict", contentType = "compare-verdict") {
+        itemDirect(key = "compare-verdict", contentType = "compare-verdict") {
             AppCard(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShape(),
@@ -455,7 +458,7 @@ private fun CompareTable(
                 }
             }
         }
-        item(key = "compare-table", contentType = "compare-table") {
+        itemDirect(key = "compare-table", contentType = "compare-table") {
             GroupCard {
                 AppColumnPaddingVertical6 {
                     for (index in rows.indicesDirect()) {
@@ -476,7 +479,7 @@ private fun CompareTable(
         if (comparison.onlyLeftPermissions.isNotEmptyDirect() ||
             comparison.onlyRightPermissions.isNotEmptyDirect()
         ) {
-            item(key = "compare-permissions", contentType = "compare-permissions") {
+            itemDirect(key = "compare-permissions", contentType = "compare-permissions") {
                 GroupCard {
                     AppColumnPadding18 {
                         AppTitleBoldText(
@@ -513,10 +516,10 @@ private fun CompareTable(
                 }
             }
         }
-        item(key = "compare-export", contentType = "compare-export") {
+        itemDirect(key = "compare-export", contentType = "compare-export") {
             CompareExportCard(state, a, b)
         }
-        item(key = "compare-actions", contentType = "compare-actions") {
+        itemDirect(key = "compare-actions", contentType = "compare-actions") {
             AppFillRowSpaced10 {
                 AppOutlinedButton(
                     onClick = { state.clearCompare() },
@@ -551,7 +554,7 @@ private fun CompareExportCard(
     b: CatalogApp,
 ) {
     val context = appContext()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = appClipboardManager()
     var note by rememberNullState<String>()
     var includeInstalled by rememberSaveableFalseState()
     var pendingSave by rememberEmptyStringState()
@@ -568,7 +571,7 @@ private fun CompareExportCard(
                     // Perf (v6.79.0): stream instead of copying
                     // the whole export into a byte array.
                     java.io.OutputStreamWriter(out, SharedUtf8)
-                        .use { writer -> writer.write(pendingSave) }
+                        .use { writer -> writer.writeDirect(pendingSave) }
                 } != null
         } catch (_: Exception) {
             false
@@ -615,7 +618,7 @@ private fun CompareExportCard(
             SpacerH8()
             AppCenterRow(
                 modifier = SharedFillMaxWidth
-                    .toggleable(
+                    .toggleableDirect(
                         value = includeInstalled,
                         role = SharedRoleSwitch,
                     ) { includeInstalled = it }
@@ -784,7 +787,7 @@ private fun CompareHeadCard(
                 app = app,
                 installed = state.installed(app),
                 download = state.downloads[app.id]
-                    ?: DownloadState.Idle,
+                    ?: SharedDownloadIdle,
                 onDownload = { state.download(app) },
                 onInstall = { state.install(app) },
                 onOpen = { state.open(app) },
@@ -808,7 +811,7 @@ private fun CompareRowView(row: CompareRow) {
             winner = row.winner == -1,
             modifier = sharedWeight(1f),
         )
-        Text(
+        AppTextDirect(
             row.label,
             style = sharedTextStyle(6, SharedFontWeightBold),
             textAlign = SharedTextAlignCenter,

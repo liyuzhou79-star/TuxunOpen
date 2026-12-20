@@ -134,7 +134,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 }
             }
             SpacerH10()
-            FlowRow(
+            AppFlowRowDirect(
                 modifier = SharedFillMaxWidth,
                 horizontalArrangement = SpacedBy4,
                 verticalArrangement = SpacedBy8,
@@ -332,7 +332,7 @@ fun RatingsScreen(
     AppColumnFillMaxSize {
         SubTopBarDirect("我的评分", onBack)
         AppPageList {
-            item(key = "summary", contentType = "summary") {
+            itemDirect(key = "summary", contentType = "summary") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -368,7 +368,7 @@ fun RatingsScreen(
                 }
             }
             if (sorted.isEmptyDirect()) {
-                item(key = "empty", contentType = "empty") {
+                itemDirect(key = "empty", contentType = "empty") {
                     EmptyStateDirect(
                         icon = IconStarBorder,
                         title = "这里还空着",
@@ -377,7 +377,7 @@ fun RatingsScreen(
                     )
                 }
             }
-            itemsIndexed(shownRatings, key = { index, entry -> "rating-" + entry.appId + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
+            itemsIndexedDirect(shownRatings, key = { index, entry -> "rating-" + entry.appId + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = appById[entry.appId]
                 AppCard(
                     onClick = { app?.letDirect(onApp) },
@@ -452,7 +452,7 @@ fun RatingsScreen(
                 }
             }
             if (sorted.sizeDirect() > 15) {
-                item(key = "ratings-toggle", contentType = "ratings-toggle") {
+                itemDirect(key = "ratings-toggle", contentType = "ratings-toggle") {
                     AppTextButton(
                         onClick = {
                             ratingsExpanded = !ratingsExpanded
@@ -478,7 +478,7 @@ fun RatingsScreen(
                     }
                 }
             }
-            item(key = "footer", contentType = "footer") { SpacerH24() }
+            itemDirect(key = "footer", contentType = "footer") { SpacerH24() }
         }
     }
     val target = deleteTarget
@@ -716,7 +716,7 @@ private fun ChangeAppRow(
                     color = appOnSurfaceVariantColor(),
                 )
             }
-            Text(
+            AppTextDirect(
                 badge,
                 style = sharedTextStyle(7, SharedFontWeightBold),
                 color = appPrimaryColor(),
@@ -759,7 +759,7 @@ fun CatalogChangesScreen(
     AppColumnFillMaxSize {
         SubTopBarDirect("目录变更中心", onBack)
         AppPageList {
-            item(key = "summary", contentType = "summary") {
+            itemDirect(key = "summary", contentType = "summary") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -819,7 +819,7 @@ fun CatalogChangesScreen(
             }
             if (changelog != null && !changelog.isEmpty) {
                 if (changelog.addedIds.isNotEmptyDirect()) {
-                    item(key = "title-added", contentType = "title-added") {
+                    itemDirect(key = "title-added", contentType = "title-added") {
                         SectionTitleDirect("这次新增（${changelog.addedIds.sizeDirect()}）")
                     }
                     val shownAdded = if (showAllAdded) {
@@ -829,7 +829,7 @@ fun CatalogChangesScreen(
                     }
                     // v6.28.0: restored/imported id lists can
                     // repeat an id; index joins the key.
-                    itemsIndexed(
+                    itemsIndexedDirect(
                         shownAdded,
                         key = { index, id -> "chg-add-$id-$index" },
                         contentType = { _, _ -> "chg" },
@@ -847,7 +847,7 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.addedIds.sizeDirect() > 15) {
-                    item(key = "chg-added-expand", contentType = "chg-added-expand") {
+                    itemDirect(key = "chg-added-expand", contentType = "chg-added-expand") {
                         AppTextButton(
                             onClick = {
                                 showAllAdded = !showAllAdded
@@ -866,7 +866,7 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.updatedIds.isNotEmptyDirect()) {
-                    item(key = "title-updated", contentType = "title-updated") {
+                    itemDirect(key = "title-updated", contentType = "title-updated") {
                         SectionTitleDirect("这次更新（${changelog.updatedIds.sizeDirect()}）")
                     }
                     val shownUpdated = if (showAllUpdated) {
@@ -874,7 +874,7 @@ fun CatalogChangesScreen(
                     } else {
                         changelog.updatedIds.takeCachedDirect(15)
                     }
-                    itemsIndexed(
+                    itemsIndexedDirect(
                         shownUpdated,
                         key = { index, id -> "chg-upd-$id-$index" },
                         contentType = { _, _ -> "chg" },
@@ -892,7 +892,7 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.updatedIds.sizeDirect() > 15) {
-                    item(key = "chg-updated-expand", contentType = "chg-updated-expand") {
+                    itemDirect(key = "chg-updated-expand", contentType = "chg-updated-expand") {
                         AppTextButton(
                             onClick = {
                                 showAllUpdated = !showAllUpdated
@@ -911,10 +911,10 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.removedIds.isNotEmptyDirect()) {
-                    item(key = "title-removed", contentType = "title-removed") {
+                    itemDirect(key = "title-removed", contentType = "title-removed") {
                         SectionTitleDirect("这次下架（${changelog.removedIds.sizeDirect()}）")
                     }
-                    item(key = "removed-list", contentType = "removed-list") {
+                    itemDirect(key = "removed-list", contentType = "removed-list") {
                         GroupCard {
                             AppColumnSpaced6(modifier = SharedPaddingH18V12) {
                                 AppBodyText(
@@ -959,7 +959,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            item(key = "title-history", contentType = "title-history") {
+            itemDirect(key = "title-history", contentType = "title-history") {
                 AppCenterRow(
                     modifier = SharedFillMaxWidth,
                 ) {
@@ -976,7 +976,7 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.changeHistory.isEmptyDirect()) {
-                item(key = "history-empty", contentType = "history-empty") {
+                itemDirect(key = "history-empty", contentType = "history-empty") {
                     EmptyStateDirect(
                         icon = IconHistory,
                         title = "还没有记下变更",
@@ -993,7 +993,7 @@ fun CatalogChangesScreen(
             // v6.27.0: two records can share timeMillis +
             // totalCount (restore/import); duplicate LazyColumn
             // keys crash, so the index joins the key.
-            itemsIndexed(
+            itemsIndexedDirect(
                 shownHistory,
                 key = { index, record ->
                     "hist-" + record.timeMillis + "-" +
@@ -1102,7 +1102,7 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.changeHistory.sizeDirect() > 15) {
-                item(key = "chg-history-expand", contentType = "chg-history-expand") {
+                itemDirect(key = "chg-history-expand", contentType = "chg-history-expand") {
                     AppTextButton(
                         onClick = {
                             showAllHistory = !showAllHistory
@@ -1121,10 +1121,10 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.dataNewlyAddedIds.isNotEmptyDirect()) {
-                item(key = "title-newly-log", contentType = "title-newly-log") {
+                itemDirect(key = "title-newly-log", contentType = "title-newly-log") {
                     SectionTitleDirect("这台手机见证的新收录")
                 }
-                itemsIndexed(
+                itemsIndexedDirect(
                     state.dataNewlyAddedIds.takeCachedDirect(10),
                     key = { index, id -> "newlog-$id-$index" },
                     contentType = { _, _ -> "chg" },
@@ -1142,8 +1142,8 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.catalogCountSnapshots.sizeDirect() >= 2) {
-                item(key = "title-trend", contentType = "title-trend") { SectionTitleDirect("目录规模趋势") }
-                item(key = "trend", contentType = "trend") {
+                itemDirect(key = "title-trend", contentType = "title-trend") { SectionTitleDirect("目录规模趋势") }
+                itemDirect(key = "trend", contentType = "trend") {
                     // Slim (v6.12.0): remembered.
                     val points = rememberDirect(
                         state.catalogCountSnapshots,
@@ -1178,7 +1178,7 @@ fun CatalogChangesScreen(
                                                 ) + "，目录共 " +
                                                 "${point.count} 个 App"
                                         }) {
-                                        Text(
+                                        AppTextDirect(
                                             point.count.toStringDirect(),
                                             style = sharedTextStyle(6, SharedFontWeightBold),
                                         )
@@ -1201,7 +1201,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            item(key = "footer", contentType = "footer") { SpacerH24() }
+            itemDirect(key = "footer", contentType = "footer") { SpacerH24() }
         }
     }
     if (confirmClearHistory) {
@@ -1259,7 +1259,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     AppColumnFillMaxSize {
         SubTopBarDirect("首页区块", onBack)
         AppPageList {
-            item(key = "intro", contentType = "intro") {
+            itemDirect(key = "intro", contentType = "intro") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -1280,7 +1280,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         if (visibleCount == 0) {
                             SpacerH8()
-                            Text(
+                            AppTextDirect(
                                 "注意：区块全藏起来了，首页只剩目录状态。" +
                                     "打开任意一个开关就能恢复。",
                                 style = sharedTextStyle(1, SharedFontWeightBold),
@@ -1294,7 +1294,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            items(
+            itemsDirect(
                 layout,
                 key = { "home-section-" + it.section.id },
                 // Sections are big and unlike each
@@ -1375,7 +1375,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            item(key = "footer", contentType = "footer") { SpacerH24() }
+            itemDirect(key = "footer", contentType = "footer") { SpacerH24() }
         }
     }
 }
@@ -1388,7 +1388,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
 @Composable
 fun AccessibilityFontCard(state: StoreState) {
     val factor = FontScaleStore.factor(state.fontScaleLevel)
-    val systemScale = LocalDensity.current.fontScale / factor
+    val systemScale = appDensity().fontScale / factor
     AppColumnPaddingH18V10 {
         AppCenterRow() {
             AppIcon(

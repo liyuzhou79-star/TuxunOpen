@@ -6,6 +6,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedDownloadIdle
+import com.tuxunopen.android.data.SharedDownloadQueued
+
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.keysDirect
 import com.tuxunopen.android.data.lastIndexDirect
@@ -168,7 +171,7 @@ fun DetailScreen(
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     val installed = state.installed(app)
-    val download = state.downloads[app.id] ?: DownloadState.Idle
+    val download = state.downloads[app.id] ?: SharedDownloadIdle
     // State restore (v7.7.0): expanded 技术细节/版本历史
     // survive back and process restore, per app.
     var techExpanded by rememberSaveableFalseState(app.id)
@@ -241,7 +244,7 @@ fun DetailScreen(
                                     (download is
                                         DownloadState.Downloading ||
                                         download ==
-                                        DownloadState.Queued)
+                                        SharedDownloadQueued)
                                 ) {
                                     SpacerH10()
                                     AppBodySemiBoldText(
@@ -540,7 +543,7 @@ fun DetailScreen(
                     modifier = SharedFillMaxWidth,
                     horizontalArrangement = PageSpacedBy10,
                 ) {
-                    items(
+                    itemsDirect(
                         app.screenshots.sizeDirect(),
                         key = { "shot-" + it },
                         contentType = { "shot" },
@@ -561,7 +564,7 @@ fun DetailScreen(
                                 // portrait strip; show them whole.
                                 modifier = Modifier
                                     .widthInDirect(min = 180.dpDirect(), max = 240.dpDirect())
-                                    .heightIn(min = 180.dpDirect(), max = 300.dpDirect()),
+                                    .heightInDirect(min = 180.dpDirect(), max = 300.dpDirect()),
                                 contentScale = SharedContentScaleFit,
                                 contentDescription = app.name +
                                     " 截图 ${index + 1}，点按全屏看",
@@ -884,7 +887,7 @@ fun DetailScreen(
                             if (index > 0) {
                                 SpacerH10()
                             }
-                            Text(
+                            AppTextDirect(
                                 entry.version + " · " +
                                     formatDate(entry.publishedAt) +
                                     if (entry.apkSize > 0) {
@@ -1068,7 +1071,7 @@ fun DetailScreen(
                                 onToggleCompare = { state.toggleCompare(rel) },
                                 installed = state.installed(rel),
                                 download = state.downloads[rel.id]
-                                    ?: DownloadState.Idle,
+                                    ?: SharedDownloadIdle,
                                 onClick = { onApp(rel) },
                                 onDownload = { state.download(rel) },
                                 onInstall = { state.install(rel) },
@@ -1096,7 +1099,7 @@ fun DetailScreen(
                                 onToggleCompare = { state.toggleCompare(rel) },
                                 installed = state.installed(rel),
                                 download = state.downloads[rel.id]
-                                    ?: DownloadState.Idle,
+                                    ?: SharedDownloadIdle,
                                 onClick = { onApp(rel) },
                                 onDownload = { state.download(rel) },
                                 onInstall = { state.install(rel) },
@@ -1144,15 +1147,15 @@ private fun ScreenshotGallery(
     // text in a screenshot; pan while zoomed, pager locks
     // until back at 1x, zoom resets on page change.
     var zoomScale by rememberDirect { mutableFloatStateOf(1f) }
-    var zoomOffset by rememberDirect { mutableStateDirect(Offset.Zero) }
+    var zoomOffset by rememberDirect { mutableStateDirect(SharedOffsetZero) }
     val transformState = rememberTransformableState {
         zoomChange, panChange, _ ->
         zoomScale = (zoomScale * zoomChange)
             .coerceInDirect(1f, 4f)
         zoomOffset = if (zoomScale <= 1f) {
-            Offset.Zero
+            SharedOffsetZero
         } else {
-            Offset(
+            offsetDirect(
                 (zoomOffset.x + panChange.x)
                     .coerceInDirect(-1200f, 1200f),
                 (zoomOffset.y + panChange.y)
@@ -1163,7 +1166,7 @@ private fun ScreenshotGallery(
     launchedEffectDirect(pagerState.currentPage) {
         hapticsTickDirect()
         zoomScale = 1f
-        zoomOffset = Offset.Zero
+        zoomOffset = SharedOffsetZero
     }
     val galleryScope = appCoroutineScope()
     androidx.compose.ui.window.Dialog(
@@ -1193,7 +1196,7 @@ private fun ScreenshotGallery(
                 ) {
                     zoomOffset
                 } else {
-                    Offset.Zero
+                    SharedOffsetZero
                 }
                 RemoteImage(
                     url = screenshots[page],
@@ -1210,7 +1213,7 @@ private fun ScreenshotGallery(
                                 onDoubleTap = {
                                     if (zoomScale > 1.01f) {
                                         zoomScale = 1f
-                                        zoomOffset = Offset.Zero
+                                        zoomOffset = SharedOffsetZero
                                     } else {
                                         zoomScale = 2.5f
                                     }
@@ -1269,7 +1272,7 @@ private fun ScreenshotGallery(
                                         8.dpDirect()
                                     },
                                     height = 8.dpDirect(),
-                                ).background(
+                                ).backgroundDirect(
                                     color = if (
                                         i == pagerState.currentPage
                                     ) {
@@ -1331,7 +1334,7 @@ private fun ScreenshotGallery(
                     }
                     SpacerH4()
                 }
-                Text(
+                AppTextDirect(
                     text = "${pagerState.currentPage + 1} / " +
                         "${screenshots.sizeDirect()}",
                     style = sharedTextStyle(7, SharedFontWeightSemiBold),
@@ -1416,7 +1419,7 @@ private fun InfoRow(label: String, value: String) {
     // Stacked (v2.4.0): the fixed 110dp label column squeezed
     // long values into a narrow strip at large font sizes.
     AppColumnFillMaxWidthPaddingV5 {
-        Text(
+        AppTextDirect(
             label,
             style = appLabelLargeStyle(),
             color = appOnSurfaceVariantColor(),
@@ -1439,7 +1442,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
     // explanation dialog is unchanged.
     AppColumnFillMaxWidthPaddingV4 {
         AppCenterRow() {
-            Text(
+            AppTextDirect(
                 label,
                 style = appLabelLargeStyle(),
                 color = appOnSurfaceVariantColor(),

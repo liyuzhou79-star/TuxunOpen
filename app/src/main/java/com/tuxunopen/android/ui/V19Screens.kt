@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.messageDirect
+
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.linkedHashMapDirect
 import com.tuxunopen.android.data.linkedHashSetDirect
@@ -442,7 +444,7 @@ fun SubscriptionManageScreen(
     AppColumnFillMaxSize {
         SubTopBarDirect("订阅管理", onBack)
         AppPageList {
-            item(key = "sub-summary", contentType = "sub-summary") {
+            itemDirect(key = "sub-summary", contentType = "sub-summary") {
                 V19Card(primary = true) {
                     AppCenterRow() {
                         AppIcon(
@@ -467,7 +469,7 @@ fun SubscriptionManageScreen(
                     }
                 }
             }
-            item(key = "sub-gate", contentType = "sub-gate") {
+            itemDirect(key = "sub-gate", contentType = "sub-gate") {
                 GroupCard {
                     SwitchRowDirect(
                         IconNotifications,
@@ -493,7 +495,7 @@ fun SubscriptionManageScreen(
                 }
             }
             if (note != null) {
-                item(key = "sub-note", contentType = "sub-note") {
+                itemDirect(key = "sub-note", contentType = "sub-note") {
                     AppBodySemiBoldText(
                         note ?: "",
                         color = appPrimaryColor(),
@@ -503,7 +505,7 @@ fun SubscriptionManageScreen(
             }
 
             if (subs.isNotEmptyDirect()) {
-                item(key = "sub-mine-title", contentType = "sub-mine-title") {
+                itemDirect(key = "sub-mine-title", contentType = "sub-mine-title") {
                     V19SectionTitle("我的分类与作者订阅")
                 }
                 val shownSubs = if (showAllSubs) {
@@ -511,7 +513,7 @@ fun SubscriptionManageScreen(
                 } else {
                     subs.takeCachedDirect(15)
                 }
-                items(shownSubs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
+                itemsDirect(shownSubs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
                     SubscriptionRow(
                         state = state,
                         sub = sub,
@@ -529,7 +531,7 @@ fun SubscriptionManageScreen(
                     )
                 }
                 if (subs.sizeDirect() > 15) {
-                    item(key = "subs-expand", contentType = "subs-expand") {
+                    itemDirect(key = "subs-expand", contentType = "subs-expand") {
                         AppTextButton(
                             onClick = {
                                 showAllSubs = !showAllSubs
@@ -547,7 +549,7 @@ fun SubscriptionManageScreen(
                         }
                     }
                 }
-                item(key = "sub-clear", contentType = "sub-clear") {
+                itemDirect(key = "sub-clear", contentType = "sub-clear") {
                     AppOutlinedButton(
                         onClick = { confirmClear = true },
                         modifier = SharedFillMaxWidth,
@@ -562,7 +564,7 @@ fun SubscriptionManageScreen(
             }
 
             if (recentHits.isNotEmptyDirect()) {
-                item(key = "sub-hits-title", contentType = "sub-hits-title") {
+                itemDirect(key = "sub-hits-title", contentType = "sub-hits-title") {
                     V19SectionTitle("最近命中的新应用")
                 }
                 val shownHits = if (showAllHits) {
@@ -570,7 +572,7 @@ fun SubscriptionManageScreen(
                 } else {
                     recentHits.takeCachedDirect(10)
                 }
-                items(shownHits, key = { "hit-" + it.firstDirect().listKey }, contentType = { "app" }) { hit ->
+                itemsDirect(shownHits, key = { "hit-" + it.firstDirect().listKey }, contentType = { "app" }) { hit ->
                     val app = hit.firstDirect()
                     AppCard(
                         onClick = { onApp(app) },
@@ -610,7 +612,7 @@ fun SubscriptionManageScreen(
             }
 
                 if (recentHits.sizeDirect() > 10) {
-                    item(key = "hits-expand", contentType = "hits-expand") {
+                    itemDirect(key = "hits-expand", contentType = "hits-expand") {
                         AppTextButton(
                             onClick = {
                                 showAllHits = !showAllHits
@@ -628,10 +630,10 @@ fun SubscriptionManageScreen(
                         }
                     }
                 }
-            item(key = "sub-categories-title", contentType = "sub-categories-title") {
+            itemDirect(key = "sub-categories-title", contentType = "sub-categories-title") {
                 V19SectionTitle("订阅分类")
             }
-            item(key = "sub-categories", contentType = "sub-categories") {
+            itemDirect(key = "sub-categories", contentType = "sub-categories") {
                 GroupCard {
                     if (state.apps.isEmptyDirect()) {
                         AppBodyText(
@@ -676,10 +678,10 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            item(key = "sub-authors-title", contentType = "sub-authors-title") {
+            itemDirect(key = "sub-authors-title", contentType = "sub-authors-title") {
                 V19SectionTitle("订阅作者")
             }
-            item(key = "sub-author-search", contentType = "sub-author-search") {
+            itemDirect(key = "sub-author-search", contentType = "sub-author-search") {
                 Column {
                     AppOutlinedTextField(
                         value = authorQuery,
@@ -713,7 +715,7 @@ fun SubscriptionManageScreen(
                 }
             }
             if (authors.isNotEmptyDirect() && shownAuthors.isEmptyDirect()) {
-                item(key = "sub-author-empty", contentType = "sub-author-empty") {
+                itemDirect(key = "sub-author-empty", contentType = "sub-author-empty") {
                     EmptyStateDirect(
                         icon = IconSearch,
                         title = "没找到这位作者",
@@ -726,7 +728,7 @@ fun SubscriptionManageScreen(
             // v6.28.0: authors are grouped by exact name, so
             // "Foo" and "foo" are two rows whose lowercased
             // keys collided and crashed; index joins the key.
-            itemsIndexed(
+            itemsIndexedDirect(
                 shownAuthors,
                 key = { index, entry ->
                     // Perf (v6.37.0): precomputed lowercase
@@ -778,7 +780,7 @@ fun SubscriptionManageScreen(
             }
 
             if (authorQuery.isBlankDirect() && authors.sizeDirect() > 12) {
-                item(key = "sub-authors-toggle", contentType = "sub-authors-toggle") {
+                itemDirect(key = "sub-authors-toggle", contentType = "sub-authors-toggle") {
                     AppTextButton(
                         onClick = {
                             authorsExpanded = !authorsExpanded
@@ -805,10 +807,10 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            item(key = "sub-single-title", contentType = "sub-single-title") {
+            itemDirect(key = "sub-single-title", contentType = "sub-single-title") {
                 V19SectionTitle("单应用更新订阅")
             }
-            item(key = "sub-single", contentType = "sub-single") {
+            itemDirect(key = "sub-single", contentType = "sub-single") {
                 GroupCard {
                     if (singleApps.isEmptyDirect()) {
                         AppBodyText(
@@ -854,7 +856,7 @@ fun SubscriptionManageScreen(
                     }
                 }
             }
-            item(key = "sub-how", contentType = "sub-how") {
+            itemDirect(key = "sub-how", contentType = "sub-how") {
                 V19Card {
                     AppCenterRow() {
                         AppIcon(
@@ -878,7 +880,7 @@ fun SubscriptionManageScreen(
                     )
                 }
             }
-            item(key = "sub-bottom", contentType = "sub-bottom") { SpacerH24() }
+            itemDirect(key = "sub-bottom", contentType = "sub-bottom") { SpacerH24() }
         }
     }
 
@@ -1043,7 +1045,7 @@ private fun SubscriptionRow(
                             AppIcon(app, size = 40)
                             SpacerW12()
                             AppColumn(modifier = sharedWeight(1f)) {
-                                Text(
+                                AppTextDirect(
                                     app.name,
                                     style = sharedTextStyle(9, SharedFontWeightSemiBold),
                                     maxLines = 1,
@@ -1258,7 +1260,7 @@ fun PerformanceScreen(
     onBack: () -> Unit,
 ) {
     val context = appContext()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = appClipboardManager()
     var tick by rememberZeroIntState()
     var note by rememberNullState<String>()
     var confirmClearPerf by rememberFalseState()
@@ -1295,7 +1297,7 @@ fun PerformanceScreen(
     AppColumnFillMaxSize {
         SubTopBarDirect("性能与内存", onBack)
         AppPageList {
-            item(key = "perf-summary", contentType = "perf-summary") {
+            itemDirect(key = "perf-summary", contentType = "perf-summary") {
                 V19Card(primary = true) {
                     AppCenterRow() {
                         AppIcon(
@@ -1340,7 +1342,7 @@ fun PerformanceScreen(
                 }
             }
             if (note != null) {
-                item(key = "perf-note", contentType = "perf-note") {
+                itemDirect(key = "perf-note", contentType = "perf-note") {
                     AppBodySemiBoldText(
                         note ?: "",
                         color = appPrimaryColor(),
@@ -1349,10 +1351,10 @@ fun PerformanceScreen(
                 }
             }
 
-            item(key = "perf-kinds-title", contentType = "perf-kinds-title") {
+            itemDirect(key = "perf-kinds-title", contentType = "perf-kinds-title") {
                 V19SectionTitle("启动与目录耗时")
             }
-            items(
+            itemsDirect(
                 report.summaries,
                 key = { "perf-" + it.kind.id },
                 contentType = { "perf" },
@@ -1360,7 +1362,7 @@ fun PerformanceScreen(
                 PerfKindCard(summary)
             }
             if (report.recentSamples.isNotEmptyDirect()) {
-                item(key = "perf-recent", contentType = "perf-recent") {
+                itemDirect(key = "perf-recent", contentType = "perf-recent") {
                     V19Card {
                         AppTitleBoldText(
                             "最近记录",
@@ -1381,7 +1383,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            item(key = "perf-report-actions", contentType = "perf-report-actions") {
+            itemDirect(key = "perf-report-actions", contentType = "perf-report-actions") {
                 AppFlowRowSpaced8 {
                     AppOutlinedButton(
                         onClick = {
@@ -1421,7 +1423,7 @@ fun PerformanceScreen(
                                     ),
                                 )
                             } catch (e: Exception) {
-                                note = "调起分享失败：${e.message}"
+                                note = "调起分享失败：${e.messageDirect()}"
                             }
                         },
                     ) {
@@ -1445,10 +1447,10 @@ fun PerformanceScreen(
                 }
             }
 
-            item(key = "perf-memory-title", contentType = "perf-memory-title") {
+            itemDirect(key = "perf-memory-title", contentType = "perf-memory-title") {
                 V19SectionTitle("内存与图片缓存")
             }
-            item(key = "perf-memory", contentType = "perf-memory") {
+            itemDirect(key = "perf-memory", contentType = "perf-memory") {
                 V19Card {
                     PerfBar(
                         label = "商店进程堆内存",
@@ -1530,10 +1532,10 @@ fun PerformanceScreen(
                 }
             }
 
-            item(key = "perf-presets-title", contentType = "perf-presets-title") {
+            itemDirect(key = "perf-presets-title", contentType = "perf-presets-title") {
                 V19SectionTitle("流畅与省流量")
             }
-            item(key = "perf-presets", contentType = "perf-presets") {
+            itemDirect(key = "perf-presets", contentType = "perf-presets") {
                 V19Card {
                     AppTitleBoldText(
                         "一键档位",
@@ -1585,7 +1587,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            item(key = "perf-preload", contentType = "perf-preload") {
+            itemDirect(key = "perf-preload", contentType = "perf-preload") {
                 GroupCard {
                     AppColumnPaddingH18V12 {
                         AppTitleBoldText(
@@ -1702,7 +1704,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            item(key = "perf-download", contentType = "perf-download") {
+            itemDirect(key = "perf-download", contentType = "perf-download") {
                 GroupCard {
                     AppColumnPaddingH18V12 {
                         AppTitleBoldText(
@@ -1756,7 +1758,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            item(key = "perf-how", contentType = "perf-how") {
+            itemDirect(key = "perf-how", contentType = "perf-how") {
                 V19Card {
                     AppCenterRow() {
                         AppIcon(
@@ -1779,7 +1781,7 @@ fun PerformanceScreen(
                     )
                 }
             }
-            item(key = "perf-bottom", contentType = "perf-bottom") { SpacerH24() }
+            itemDirect(key = "perf-bottom", contentType = "perf-bottom") { SpacerH24() }
         }
     }
 
@@ -1931,7 +1933,7 @@ private fun drawRoundedBitmap(
         bitmap,
         Rect(srcX, srcY, srcX + srcW, srcY + srcH),
         dest,
-        Paint(SharedPaintAntiAliasFlag or Paint.FILTER_BITMAP_FLAG),
+        paintDirect(SharedPaintAntiAliasFlag or Paint.FILTER_BITMAP_FLAG),
     )
     canvas.restore()
 }
@@ -2040,21 +2042,21 @@ private fun renderShareCardBitmap(
     val canvas = Canvas(bitmap)
     canvas.drawColor(colors.surface)
     // Header band with rounded bottom corners.
-    val headerPaint = Paint(SharedPaintAntiAliasFlag).applyDirect {
+    val headerPaint = paintDirect(SharedPaintAntiAliasFlag).applyDirect {
         color = colors.header
     }
     canvas.drawRoundRect(
-        RectF(0f, -80f, width.toFloatDirect(), headerHeight),
+        rectFDirect(0f, -80f, width.toFloatDirect(), headerHeight),
         64f, 64f, headerPaint,
     )
     // Icon, or an honest letter tile when there is none.
-    val iconRect = RectF(
+    val iconRect = rectFDirect(
         margin, margin, margin + iconSize, margin + iconSize,
     )
     if (icon != null) {
         drawRoundedBitmap(canvas, icon, iconRect, 44f)
     } else {
-        val tilePaint = Paint(SharedPaintAntiAliasFlag).applyDirect {
+        val tilePaint = paintDirect(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.primary
         }
         canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
@@ -2098,11 +2100,11 @@ private fun renderShareCardBitmap(
             badgeX = margin
             y += 76f
         }
-        val pillPaint = Paint(SharedPaintAntiAliasFlag).applyDirect {
+        val pillPaint = paintDirect(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.badge
         }
         canvas.drawRoundRect(
-            RectF(badgeX, y, badgeX + pillWidth, y + 60f),
+            rectFDirect(badgeX, y, badgeX + pillWidth, y + 60f),
             30f, 30f, pillPaint,
         )
         val metrics = badgePaint.fontMetrics
@@ -2124,7 +2126,7 @@ private fun renderShareCardBitmap(
     if (screenshot != null) {
         drawRoundedBitmap(
             canvas, screenshot,
-            RectF(
+            rectFDirect(
                 margin, y, width - margin, y + screenshotHeight,
             ),
             36f,
@@ -2133,11 +2135,11 @@ private fun renderShareCardBitmap(
     }
     if (!card.personalLine.isNullOrBlankDirect()) {
         val boxHeight = personalHeight.toFloatDirect()
-        val boxPaint = Paint(SharedPaintAntiAliasFlag).applyDirect {
+        val boxPaint = paintDirect(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.personalBox
         }
         canvas.drawRoundRect(
-            RectF(margin, y, width - margin, y + boxHeight),
+            rectFDirect(margin, y, width - margin, y + boxHeight),
             32f, 32f, boxPaint,
         )
         if (personalLayout != null) {
@@ -2240,7 +2242,7 @@ fun ShareCardDialog(
     onDismiss: () -> Unit,
 ) {
     val context = appContext()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = appClipboardManager()
     val scope = appCoroutineScope()
     val personal = state.ratingNoteOf(app)
     val hasPersonal = personal != null && !personal.isEmpty
@@ -2263,16 +2265,16 @@ fun ShareCardDialog(
     // scheme identity, same values.
     val colors = rememberDirect(scheme) {
         ShareCardColors(
-        surface = scheme.surface.toArgb(),
-        header = scheme.primaryContainer.toArgb(),
-        onHeader = scheme.onPrimaryContainer.toArgb(),
-        onSurface = scheme.onSurface.toArgb(),
-        onSurfaceVariant = scheme.onSurfaceVariant.toArgb(),
-        badge = scheme.secondaryContainer.toArgb(),
-        onBadge = scheme.onSecondaryContainer.toArgb(),
-        primary = scheme.primary.toArgb(),
-        personalBox = scheme.tertiaryContainer.toArgb(),
-        onPersonalBox = scheme.onTertiaryContainer.toArgb(),
+        surface = scheme.surface.toArgbDirect(),
+        header = scheme.primaryContainer.toArgbDirect(),
+        onHeader = scheme.onPrimaryContainer.toArgbDirect(),
+        onSurface = scheme.onSurface.toArgbDirect(),
+        onSurfaceVariant = scheme.onSurfaceVariant.toArgbDirect(),
+        badge = scheme.secondaryContainer.toArgbDirect(),
+        onBadge = scheme.onSecondaryContainer.toArgbDirect(),
+        primary = scheme.primary.toArgbDirect(),
+        personalBox = scheme.tertiaryContainer.toArgbDirect(),
+        onPersonalBox = scheme.onTertiaryContainer.toArgbDirect(),
         )
     }
     launchedEffectDirect(card) {
@@ -2301,7 +2303,7 @@ fun ShareCardDialog(
                 renderShareCardBitmap(card, icon, shot, colors)
             }
         } catch (e: Exception) {
-            note = "分享卡生成失败：${e.message ?: "未知错误"}。" +
+            note = "分享卡生成失败：${e.messageDirect() ?: "未知错误"}。" +
                 "可以先用文字分享。"
             null
         }
@@ -2328,7 +2330,7 @@ fun ShareCardDialog(
                 val bmp = bitmap
                 if (busy) {
                     AppColumnCenterBoth(modifier = SharedFillMaxWidth
-                            .aspectRatio(0.8f)) {
+                            .aspectRatioDirect(0.8f)) {
                         LoadingIndicator(
                             modifier = SharedSize48,
                         )
@@ -2441,7 +2443,7 @@ fun ShareCardDialog(
                                 hapticsTickDirect()
                             } catch (e: Exception) {
                                 note = "调起图片分享失败：" +
-                                    (e.message ?: "未知错误") +
+                                    (e.messageDirect() ?: "未知错误") +
                                     "。可以先保存到相册再发。"
                             }
                         }
@@ -2523,7 +2525,7 @@ fun ShareCardDialog(
                                 hapticsTickDirect()
                             } catch (e: Exception) {
                                 note = "调起文字分享失败：" +
-                                    (e.message ?: "未知错误")
+                                    (e.messageDirect() ?: "未知错误")
                             }
                         },
                     ) {

@@ -6,6 +6,11 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.messageDirect
+import com.tuxunopen.android.data.SharedDownloadIdle
+import com.tuxunopen.android.data.SharedDownloadQueued
+import com.tuxunopen.android.data.SharedDownloadVerifying
+
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.valuesDirect
 import com.tuxunopen.android.data.lastIndexDirect
@@ -568,7 +573,7 @@ fun CatalogFreshness(state: StoreState) {
 private fun HomeStat(value: String, label: String) {
     AppColumnCentered {
         AppHeadlineMediumBoldText(value)
-        Text(
+        AppTextDirect(
             label,
             style = appLabelMediumStyle(),
         )
@@ -1254,17 +1259,17 @@ fun HomeScreen(
                 val homeListState = rememberSaveableLazyListState("home-scroll")
                 ScrollbarLazyColumn(
                     modifier = SharedFillMaxSize
-                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                        .nestedScrollDirect(scrollBehavior.nestedScrollConnection),
                     state = homeListState,
                     contentPadding = PageContentPaddingTop16,
                     verticalArrangement = PageSpacedBy10,
                 ) {
-                    item(key = "freshness", contentType = "freshness") { CatalogFreshness(state) }
+                    itemDirect(key = "freshness", contentType = "freshness") { CatalogFreshness(state) }
                     // 大换新第三波 (v6.91.0): home hero with
                     // real catalog counts and a full-width
                     // search entry; official M3E tokens only,
                     // same look family as the My-page hero.
-                    item(key = "home-hero", contentType = "home-hero") {
+                    itemDirect(key = "home-hero", contentType = "home-hero") {
                         // Perf (v9.2.0): counted in the
                         // home bucketing pass; was a
                         // separate full-catalog scan.
@@ -1313,7 +1318,7 @@ fun HomeScreen(
                     // Offline-mode banner (v1.2.0): honest state,
                     // one tap to the switch that turns it off.
                     if (state.offlineMode) {
-                        item(key = "offline-banner", contentType = "offline-banner") {
+                        itemDirect(key = "offline-banner", contentType = "offline-banner") {
                             AppCard(
                                 modifier = SharedFillMaxWidth,
                                 shape = appExtraLargeShape(),
@@ -1365,7 +1370,7 @@ fun HomeScreen(
                     // Quick entries row (v1.2.0): widget-style
                     // shortcuts with live counts, horizontally
                     // scrollable so small screens never squeeze.
-                    item(key = "quick-entries", contentType = "quick-entries") {
+                    itemDirect(key = "quick-entries", contentType = "quick-entries") {
                         val quickContext = appContext()
                         val updateCount = rememberDirect(
                             apps, state.installedTick,
@@ -1393,9 +1398,9 @@ fun HomeScreen(
                                 if (download is
                                     DownloadState.Downloading ||
                                     download is
-                                    DownloadState.Verifying ||
+                                    SharedDownloadVerifying ||
                                     download ==
-                                    DownloadState.Queued
+                                    SharedDownloadQueued
                                 ) {
                                     count++
                                 }
@@ -1462,7 +1467,7 @@ fun HomeScreen(
                         // FlowRow (v2.7.0 audit): quick-entry
                         // cards wrap fully visible instead of
                         // hiding off the right edge.
-                        FlowRow(
+                        AppFlowRowDirect(
                             modifier = SharedFillMaxWidth,
                             horizontalArrangement =
                                 PageSpacedBy10,
@@ -1554,10 +1559,10 @@ fun HomeScreen(
                     // tap jumps to the category tab pre-selected.
                     val gridCategories = homeGridCategories
                     if (gridCategories.isNotEmptyDirect()) {
-                        item(key = "title-category-grid", contentType = "title-category-grid") {
+                        itemDirect(key = "title-category-grid", contentType = "title-category-grid") {
                             SectionTitleDirect("按分类逛")
                         }
-                        item(key = "category-grid", contentType = "category-grid") {
+                        itemDirect(key = "category-grid", contentType = "category-grid") {
                             // Perf (v9.2.0): bucket sizes
                             // from the home pass; was a
                             // separate full-catalog scan.
@@ -1638,10 +1643,10 @@ fun HomeScreen(
                     // catalogs that predate the featured flag.
                     val featuredCards = featuredPool
                     if (featuredCards.sizeDirect() >= 2) {
-                        item(key = "title-featured-cards", contentType = "title-featured-cards") {
+                        itemDirect(key = "title-featured-cards", contentType = "title-featured-cards") {
                             SectionTitleDirect("精选大卡")
                         }
-                        item(key = "featured-cards", contentType = "featured-cards") {
+                        itemDirect(key = "featured-cards", contentType = "featured-cards") {
                             val rowState = rememberLazyListStateDirect()
                             ScrollbarLazyRow(
                                 state = rowState,
@@ -1653,7 +1658,7 @@ fun HomeScreen(
                                 contentPadding = RowContentPadding2,
                                 modifier = SharedFillMaxWidth,
                             ) {
-                                items(
+                                itemsDirect(
                                     featuredCards,
                                     key = { "card-" + it.listKey },
                                     contentType = { "card" },
@@ -1687,7 +1692,7 @@ fun HomeScreen(
                                                 )
                                             }
                                             SpacerH8()
-                                            Text(
+                                            AppTextDirect(
                                                 text = listOfNotNull(
                                                     if (app.featured) {
                                                         "编辑精选"
@@ -1716,10 +1721,10 @@ fun HomeScreen(
                             SharedHomeSectionNewlyAdded to {
                     val newlyAdded = homeNewlyAdded
                     if (newlyAdded.isNotEmptyDirect()) {
-                        item(key = "title-newly", contentType = "title-newly") {
+                        itemDirect(key = "title-newly", contentType = "title-newly") {
                             SectionTitleDirect("新收录")
                         }
-                        items(
+                        itemsDirect(
                             newlyAdded,
                             key = { "new-" + it.secondDirect().listKey },
                             contentType = { "app" },
@@ -1732,7 +1737,7 @@ fun HomeScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -1762,7 +1767,7 @@ fun HomeScreen(
                             ((day % featuredPool.sizeDirect()) + featuredPool.sizeDirect()) %
                                 featuredPool.sizeDirect()
                         ]
-                        item(key = "featured", contentType = "featured") {
+                        itemDirect(key = "featured", contentType = "featured") {
                             AppCard(
                                 onClick = { onApp(featured) },
                                 shape = appExtraLargeShape(),
@@ -1775,7 +1780,7 @@ fun HomeScreen(
                                     AppIcon(featured, size = 72)
                                     SpacerW14()
                                     AppColumn(modifier = sharedWeight(1f)) {
-                                        Text(
+                                        AppTextDirect(
                                             "今日推荐",
                                             style = appLabelLargeStyle(),
                                             color = appOnPrimaryContainerColor(),
@@ -1811,7 +1816,7 @@ fun HomeScreen(
                             SharedHomeSectionRecentlyViewed to {
                     val recentViewed = homeRecentViewed
                     if (recentViewed.isNotEmptyDirect()) {
-                        item(key = "title-viewed", contentType = "title-viewed") {
+                        itemDirect(key = "title-viewed", contentType = "title-viewed") {
                             AppCenterRow(
                                 modifier = SharedFillMaxWidth,
                             ) {
@@ -1826,7 +1831,7 @@ fun HomeScreen(
                                 ) { AppPlainText("清空") }
                             }
                         }
-                        items(recentViewed, key = { "viewed-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsDirect(recentViewed, key = { "viewed-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -1835,7 +1840,7 @@ fun HomeScreen(
                                 onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
-                                    ?: DownloadState.Idle,
+                                    ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
@@ -1848,10 +1853,10 @@ fun HomeScreen(
                             SharedHomeSectionCurated to {
                     val curatedTop = homeCuratedTop
                     if (curatedTop.isNotEmptyDirect()) {
-                        item(key = "title-curated", contentType = "title-curated") {
+                        itemDirect(key = "title-curated", contentType = "title-curated") {
                             SectionTitleDirect("精选推荐")
                         }
-                        items(curatedTop, key = { "cur-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsDirect(curatedTop, key = { "cur-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -1860,7 +1865,7 @@ fun HomeScreen(
                                 onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
-                                    ?: DownloadState.Idle,
+                                    ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
@@ -1873,10 +1878,10 @@ fun HomeScreen(
                             SharedHomeSectionExternal to {
                     val externalApps = homeExternal
                     if (externalApps.isNotEmptyDirect()) {
-                        item(key = "title-external", contentType = "title-external") {
+                        itemDirect(key = "title-external", contentType = "title-external") {
                             SectionTitleDirect("官方外链专区")
                         }
-                        items(externalApps, key = { "ext-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsDirect(externalApps, key = { "ext-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -1885,7 +1890,7 @@ fun HomeScreen(
                                 onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
-                                    ?: DownloadState.Idle,
+                                    ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
@@ -1896,7 +1901,7 @@ fun HomeScreen(
                     }
                             },
                             SharedHomeSectionRandomPick to {
-                    item(key = "random-pick", contentType = "random-pick") {
+                    itemDirect(key = "random-pick", contentType = "random-pick") {
                         androidx.compose.material3.OutlinedButton(
                             onClick = pickRandomHome,
                             shapes = appButtonShapes(),
@@ -1913,10 +1918,10 @@ fun HomeScreen(
                             SharedHomeSectionAutoNew to {
                     val newAuto = homeNewAuto
                     if (newAuto.isNotEmptyDirect()) {
-                        item(key = "title-auto", contentType = "title-auto") {
+                        itemDirect(key = "title-auto", contentType = "title-auto") {
                             SectionTitleDirect("自动发现新货")
                         }
-                        items(newAuto, key = { "auto-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsDirect(newAuto, key = { "auto-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -1925,7 +1930,7 @@ fun HomeScreen(
                                 onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
-                                    ?: DownloadState.Idle,
+                                    ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
@@ -1942,10 +1947,10 @@ fun HomeScreen(
                         // updates/detail.
                         val shotRich = homeShotRich
                         if (shotRich.isNotEmptyDirect()) {
-                            item(key = "title-shot-rich", contentType = "title-shot-rich") {
+                            itemDirect(key = "title-shot-rich", contentType = "title-shot-rich") {
                                 SectionTitleDirect("截图齐全精选")
                             }
-                            items(
+                            itemsDirect(
                                 shotRich,
                                 key = { "shotrich-" + it.listKey },
                                 contentType = { "app" },
@@ -1958,7 +1963,7 @@ fun HomeScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -1975,10 +1980,10 @@ fun HomeScreen(
                         // updates/detail.
                         val descRich = homeDescRich
                         if (descRich.isNotEmptyDirect()) {
-                            item(key = "title-desc-rich", contentType = "title-desc-rich") {
+                            itemDirect(key = "title-desc-rich", contentType = "title-desc-rich") {
                                 SectionTitleDirect("介绍清楚精选")
                             }
-                            items(
+                            itemsDirect(
                                 descRich,
                                 key = { "desrich-" + it.listKey },
                                 contentType = { "app" },
@@ -1991,7 +1996,7 @@ fun HomeScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -2008,10 +2013,10 @@ fun HomeScreen(
                         // category/search/updates/detail.
                         val profileComplete = homeProfileComplete
                         if (profileComplete.isNotEmptyDirect()) {
-                            item(key = "title-profile-complete", contentType = "title-profile-complete") {
+                            itemDirect(key = "title-profile-complete", contentType = "title-profile-complete") {
                                 SectionTitleDirect("资料齐全精选")
                             }
-                            items(
+                            itemsDirect(
                                 profileComplete,
                                 key = { "profile-" + it.listKey },
                                 contentType = { "app" },
@@ -2024,7 +2029,7 @@ fun HomeScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -2040,10 +2045,10 @@ fun HomeScreen(
                         // the row is always something new to try.
                         val healthy = homeHealthy
                         if (healthy.isNotEmptyDirect()) {
-                            item(key = "title-healthy", contentType = "title-healthy") {
+                            itemDirect(key = "title-healthy", contentType = "title-healthy") {
                                 SectionTitleDirect("状态健康精选")
                             }
-                            items(
+                            itemsDirect(
                                 healthy,
                                 key = { "healthy-" + it.listKey },
                                 contentType = { "app" },
@@ -2056,7 +2061,7 @@ fun HomeScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -2073,10 +2078,10 @@ fun HomeScreen(
                         // like every other home section.
                         val active = homeActive
                         if (active.isNotEmptyDirect()) {
-                            item(key = "title-active", contentType = "title-active") {
+                            itemDirect(key = "title-active", contentType = "title-active") {
                                 SectionTitleDirect("维护活跃精选")
                             }
-                            items(
+                            itemsDirect(
                                 active,
                                 key = { "active-" + it.listKey },
                                 contentType = { "app" },
@@ -2089,7 +2094,7 @@ fun HomeScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -2105,10 +2110,10 @@ fun HomeScreen(
                         // hidden entirely when none qualify.
                         val fresh = homeFresh
                         if (fresh.isNotEmptyDirect()) {
-                            item(key = "title-fresh-week", contentType = "title-fresh-week") {
+                            itemDirect(key = "title-fresh-week", contentType = "title-fresh-week") {
                                 SectionTitleDirect("本周新版")
                             }
-                            items(
+                            itemsDirect(
                                 fresh,
                                 key = { "freshweek-" + it.listKey },
                                 contentType = { "app" },
@@ -2121,7 +2126,7 @@ fun HomeScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -2137,10 +2142,10 @@ fun HomeScreen(
                         // high-risk; unknown never qualifies.
                         val light = homeLight
                         if (light.isNotEmptyDirect()) {
-                            item(key = "title-permission-light", contentType = "title-permission-light") {
+                            itemDirect(key = "title-permission-light", contentType = "title-permission-light") {
                                 SectionTitleDirect("权限克制精选")
                             }
-                            items(
+                            itemsDirect(
                                 light,
                                 key = { "permlight-" + it.listKey },
                                 contentType = { "app" },
@@ -2153,7 +2158,7 @@ fun HomeScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -2169,10 +2174,10 @@ fun HomeScreen(
                         // licenses never qualify.
                         val permissive = homePermissive
                         if (permissive.isNotEmptyDirect()) {
-                            item(key = "title-permissive-picks", contentType = "title-permissive-picks") {
+                            itemDirect(key = "title-permissive-picks", contentType = "title-permissive-picks") {
                                 SectionTitleDirect("许可证宽松精选")
                             }
-                            items(
+                            itemsDirect(
                                 permissive,
                                 key = { "permissive-" + it.listKey },
                                 contentType = { "app" },
@@ -2185,7 +2190,7 @@ fun HomeScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -2201,10 +2206,10 @@ fun HomeScreen(
                         // size / external never qualifies.
                         val smallApps = homeSmallApps
                         if (smallApps.isNotEmptyDirect()) {
-                            item(key = "title-small", contentType = "title-small") {
+                            itemDirect(key = "title-small", contentType = "title-small") {
                                 SectionTitleDirect("轻量小应用")
                             }
-                            items(
+                            itemsDirect(
                                 smallApps,
                                 key = { "small-" + it.listKey },
                                 contentType = { "app" },
@@ -2217,7 +2222,7 @@ fun HomeScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -2230,8 +2235,8 @@ fun HomeScreen(
                             SharedHomeSectionRecentlyUpdated to {
                     val recent = homeRecent
                     if (recent.isNotEmptyDirect()) {
-                        item(key = "title-recent", contentType = "title-recent") { SectionTitleDirect("最近更新") }
-                        items(recent, key = { "recent-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemDirect(key = "title-recent", contentType = "title-recent") { SectionTitleDirect("最近更新") }
+                        itemsDirect(recent, key = { "recent-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -2240,7 +2245,7 @@ fun HomeScreen(
                                 onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
-                                    ?: DownloadState.Idle,
+                                    ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
@@ -2256,8 +2261,8 @@ fun HomeScreen(
                     // unknown stars never qualifies.
                     val popular = homePopular
                     if (popular.isNotEmptyDirect()) {
-                        item(key = "title-popular", contentType = "title-popular") { SectionTitleDirect("大家都在用") }
-                        items(popular, key = { "pop-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemDirect(key = "title-popular", contentType = "title-popular") { SectionTitleDirect("大家都在用") }
+                        itemsDirect(popular, key = { "pop-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -2266,7 +2271,7 @@ fun HomeScreen(
                                 onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
-                                    ?: DownloadState.Idle,
+                                    ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
@@ -2278,14 +2283,14 @@ fun HomeScreen(
                             },
                             SharedHomeSectionCategoryLists to {
                     for ((category, group) in homeCategoryGroups) {
-                        item(key = "title-$category", contentType = "title-$category") { SectionTitleDirect(category) }
+                        itemDirect(key = "title-$category", contentType = "title-$category") { SectionTitleDirect(category) }
                         val shownCatGroup =
                             if (category in expandedHomeCats) {
                                 group
                             } else {
                                 group.takeCachedDirect(5)
                             }
-                        items(shownCatGroup, key = { it.listKey }, contentType = { "app" }) { app ->
+                        itemsDirect(shownCatGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                             AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -2293,7 +2298,7 @@ fun HomeScreen(
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
-                                download = state.downloads[app.id] ?: DownloadState.Idle,
+                                download = state.downloads[app.id] ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
@@ -2302,7 +2307,7 @@ fun HomeScreen(
                             )
                         }
                         if (group.sizeDirect() > 5) {
-                            item(key = "cat-expand-$category", contentType = "cat-expand-$category") {
+                            itemDirect(key = "cat-expand-$category", contentType = "cat-expand-$category") {
                                 AppTextButton(
                                     onClick = {
                                         expandedHomeCats =
@@ -2341,7 +2346,7 @@ fun HomeScreen(
                         homeSections[section]?.invoke(this)
                     }
                     if (visibleSections.isEmptyDirect()) {
-                        item(key = "home-sections-empty", contentType = "home-sections-empty") {
+                        itemDirect(key = "home-sections-empty", contentType = "home-sections-empty") {
                             EmptyStateDirect(
                                 icon = IconTune,
                                 title = "首页区块全藏起来了",
@@ -2354,7 +2359,7 @@ fun HomeScreen(
                     }
                     // Smart recommendations (v1.6.0): local
                     // signals only, reasons on every card.
-                    item(key = "smart-recommend", contentType = "smart-recommend") {
+                    itemDirect(key = "smart-recommend", contentType = "smart-recommend") {
                         SmartRecommendSection(
                             state = state,
                             onApp = onApp,
@@ -2488,14 +2493,14 @@ fun CategoryScreen(
                 )
             } else {
                 AppPageList(state = catListState) {
-                    item(key = "category-header-" + category, contentType = "category-header-" + category) {
+                    itemDirect(key = "category-header-" + category, contentType = "category-header-" + category) {
                         CategoryHeaderStats(
                             state, category, group, onOpenDepth,
                             onApp,
                         )
                     }
                     if (featured.isNotEmptyDirect()) {
-                        item(key = "category-featured-" + category, contentType = "category-featured-" + category) {
+                        itemDirect(key = "category-featured-" + category, contentType = "category-featured-" + category) {
                             CategoryFeaturedRow(
                                 state = state,
                                 apps = featured,
@@ -2503,7 +2508,7 @@ fun CategoryScreen(
                             )
                         }
                     }
-                    items(shownGroup, key = { it.listKey }, contentType = { "app" }) { app ->
+                    itemsDirect(shownGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                         AppRowDirect(
                             modifier = sharedAnimateItem(),
                             app = app,
@@ -2512,7 +2517,7 @@ fun CategoryScreen(
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompare(app) },
                             installed = state.installed(app),
-                            download = state.downloads[app.id] ?: DownloadState.Idle,
+                            download = state.downloads[app.id] ?: SharedDownloadIdle,
                             onClick = { onApp(app) },
                             onDownload = { state.download(app) },
                             onInstall = { state.install(app) },
@@ -2521,7 +2526,7 @@ fun CategoryScreen(
                         )
                     }
                     if (group.sizeDirect() > 20) {
-                        item(key = "category-expand-" + category, contentType = "category-expand-" + category) {
+                        itemDirect(key = "category-expand-" + category, contentType = "category-expand-" + category) {
                             AppTextButton(
                                 onClick = {
                                     showAllCat = !showAllCat
@@ -2576,7 +2581,7 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
 private fun CategoryStat(value: String, label: String) {
     AppColumnCentered {
         AppHeadlineMediumBoldText(value, color = appOnPrimaryContainerColor())
-        Text(
+        AppTextDirect(
             label,
             style = appLabelMediumStyle(),
             color = appOnPrimaryContainerColor(),
@@ -2726,7 +2731,7 @@ private fun CategoryFeaturedRow(
             contentPadding = RowContentPadding2,
             modifier = SharedFillMaxWidth,
         ) {
-            items(apps, key = { "cat-card-" + it.listKey }, contentType = { "app" }) { app ->
+            itemsDirect(apps, key = { "cat-card-" + it.listKey }, contentType = { "app" }) { app ->
                 AppCard(
                     onClick = { onApp(app) },
                     shape = appExtraLargeShape(),
@@ -2759,7 +2764,7 @@ private fun CategoryFeaturedRow(
                             overflow = SharedOverflowEllipsis,
                         )
                         SpacerH8()
-                        Text(
+                        AppTextDirect(
                             app.versionName + " · " +
                                 formatSize(app.apkSize) +
                                 (app.stars?.letDirect {
@@ -2773,7 +2778,7 @@ private fun CategoryFeaturedRow(
                             app = app,
                             installed = state.installed(app),
                             download = state.downloads[app.id]
-                                ?: DownloadState.Idle,
+                                ?: SharedDownloadIdle,
                             onDownload = { state.download(app) },
                             onInstall = { state.install(app) },
                             onOpen = { state.open(app) },
@@ -3047,7 +3052,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                     }
                                 showSaveSearch = false
                             } catch (e: IllegalArgumentException) {
-                                saveSearchError = e.message
+                                saveSearchError = e.messageDirect()
                             }
                         },
                     ) { AppPlainText("保存") }
@@ -3241,7 +3246,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 emptyListDirect()
             }
         }
-        Text(
+        AppTextDirect(
             "找到 ${results.sizeDirect()} 个" +
                 (categoryFilter?.letDirect { "（分类：$it）" } ?: ""),
             style = appLabelLargeStyle(),
@@ -3332,7 +3337,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         onToggleCompare = { state.toggleCompare(app) },
                         installed = state.installed(app),
                         download = state.downloads[app.id]
-                            ?: DownloadState.Idle,
+                            ?: SharedDownloadIdle,
                         onClick = { onApp(app) },
                         onDownload = { state.download(app) },
                         onInstall = { state.install(app) },
@@ -3344,7 +3349,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         } else {
             AppPageList(state = searchListState) {
-                items(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
+                itemsDirect(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
                     AppRowDirect(
                         modifier = sharedAnimateItem(),
                         app = app,
@@ -3352,7 +3357,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompare(app) },
                         installed = state.installed(app),
-                        download = state.downloads[app.id] ?: DownloadState.Idle,
+                        download = state.downloads[app.id] ?: SharedDownloadIdle,
                         onClick = {
                             history = com.tuxunopen.android.data
                                 .SearchHistoryStore.add(context, query)
@@ -3365,7 +3370,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     )
                 }
                 if (results.sizeDirect() > 30) {
-                    item(key = "search-expand", contentType = "search-expand") {
+                    itemDirect(key = "search-expand", contentType = "search-expand") {
                         AppTextButton(
                             onClick = {
                                 showAllResults = !showAllResults
@@ -3618,7 +3623,7 @@ fun BatchProgressCard(state: StoreState) {
                 modifier = SharedFillMaxWidth.heightDirect(10.dpDirect())
                     .thenDirect(sharedClipModifier(appExtraSmallShape())),
             )
-            Text(
+            AppTextDirect(
                 text = "总进度 ${(fraction * 100).toIntDirect()}%",
                 style = appLabelMediumStyle(),
                 color = appOnPrimaryContainerColor(),
@@ -3834,7 +3839,7 @@ fun UpdatesScreen(
             }
             else -> {
                 AppPageList(state = updatesListState) {
-                    item(key = "summary", contentType = "summary") {
+                    itemDirect(key = "summary", contentType = "summary") {
                         // Modern (v7.1.0): summary was a
                         // plain column; now an extraLarge
                         // surfaceContainer card like the
@@ -3956,7 +3961,7 @@ fun UpdatesScreen(
                     if (updates.isNotEmptyDirect() &&
                         shownUpdates.isEmptyDirect()
                     ) {
-                        item(key = "updates-filter-empty", contentType = "updates-filter-empty") {
+                        itemDirect(key = "updates-filter-empty", contentType = "updates-filter-empty") {
                             AppBodyText(
                                 "这个筛选下没有更新，换上面" +
                                     "的筛选看看。",
@@ -3965,7 +3970,7 @@ fun UpdatesScreen(
                             )
                         }
                     }
-                    items(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
+                    itemsDirect(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                         val info = state.installed(app)
                         AppColumn(modifier = sharedAnimateItem()) {
                             AppRowDirect(
@@ -3974,7 +3979,7 @@ fun UpdatesScreen(
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompare(app) },
                                 installed = info,
-                                download = state.downloads[app.id] ?: DownloadState.Idle,
+                                download = state.downloads[app.id] ?: SharedDownloadIdle,
                                 onClick = { onApp(app) },
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
@@ -3997,7 +4002,7 @@ fun UpdatesScreen(
                         }
                     }
                     if (shownUpdates.sizeDirect() > 15) {
-                        item(key = "updates-expand", contentType = "updates-expand") {
+                        itemDirect(key = "updates-expand", contentType = "updates-expand") {
                             androidx.compose.material3.TextButton(
                                 onClick = {
                                     showAllUpdates = !showAllUpdates
@@ -4019,7 +4024,7 @@ fun UpdatesScreen(
                         }
                     }
                     if (ignored.isNotEmptyDirect()) {
-                        item(key = "ignored-title", contentType = "ignored-title") {
+                        itemDirect(key = "ignored-title", contentType = "ignored-title") {
                             Column {
                                 SectionTitleDirect("已忽略的更新")
                                 androidx.compose.material3.TextButton(
@@ -4030,7 +4035,7 @@ fun UpdatesScreen(
                                 ) { AppPlainText("全部恢复提醒") }
                             }
                         }
-                        items(shownIgnored, key = { "ig-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsDirect(shownIgnored, key = { "ig-" + it.listKey }, contentType = { "app" }) { app ->
                             AppColumn(modifier = sharedAnimateItem()) {
                                 AppRowDirect(
                                     app = app,
@@ -4039,7 +4044,7 @@ fun UpdatesScreen(
                                 onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -4055,7 +4060,7 @@ fun UpdatesScreen(
                             }
                         }
                         if (ignored.sizeDirect() > 10) {
-                            item(key = "ignored-toggle", contentType = "ignored-toggle") {
+                            itemDirect(key = "ignored-toggle", contentType = "ignored-toggle") {
                                 androidx.compose.material3.TextButton(
                                     onClick = {
                                         ignoredExpanded =
@@ -4080,10 +4085,10 @@ fun UpdatesScreen(
                         }
                     }
                     if (!onlyUpdatable && upToDate.isNotEmptyDirect()) {
-                        item(key = "uptodate-title", contentType = "uptodate-title") {
+                        itemDirect(key = "uptodate-title", contentType = "uptodate-title") {
                             SectionTitleDirect("已是最新版")
                         }
-                        items(
+                        itemsDirect(
                             shownUpToDate,
                             key = { "ok-" + it.listKey },
                             contentType = { "app" },
@@ -4100,7 +4105,7 @@ fun UpdatesScreen(
                                     onToggleCompare = { state.toggleCompare(app) },
                                     installed = info,
                                     download = state.downloads[app.id]
-                                        ?: DownloadState.Idle,
+                                        ?: SharedDownloadIdle,
                                     onClick = { onApp(app) },
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
@@ -4120,7 +4125,7 @@ fun UpdatesScreen(
                             }
                         }
                         if (upToDate.sizeDirect() > 10) {
-                            item(key = "uptodate-toggle", contentType = "uptodate-toggle") {
+                            itemDirect(key = "uptodate-toggle", contentType = "uptodate-toggle") {
                                 androidx.compose.material3.TextButton(
                                     onClick = {
                                         upToDateExpanded =

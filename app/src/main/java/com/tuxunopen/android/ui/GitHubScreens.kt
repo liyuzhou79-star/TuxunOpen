@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.delayDirect
+
 import com.tuxunopen.android.data.hashMapDirect
 
 import com.tuxunopen.android.data.arrayListDirect
@@ -95,7 +97,7 @@ fun GitHubScreen(
     onBack: () -> Unit,
 ) {
     val context = appContext()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = appClipboardManager()
     val scope = appCoroutineScope()
     var user by rememberDirect { mutableStateDirect(GitHubAuth.cachedUser(context)) }
     var signedIn by rememberDirect {
@@ -226,7 +228,7 @@ fun GitHubScreen(
                 elapsedRealtimeDirect() <
                 deadline
             ) {
-                delay(interval * 1000L)
+                delayDirect(interval * 1000L)
                 when (val result = withIoDirect {
                     GitHubAuth.pollToken(code.deviceCode)
                 }) {
@@ -316,7 +318,7 @@ fun GitHubScreen(
                                 "在 GitHub 页面输入这个验证码",
                             )
                             SpacerH16()
-                            Text(
+                            AppTextDirect(
                                 currentDevice.userCode,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 40.spDirect(),
