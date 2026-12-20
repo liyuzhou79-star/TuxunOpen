@@ -330,7 +330,7 @@ fun BatchManageScreen(
             contentPadding = PageContentPadding16,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "batch-summary") {
+            item(key = "batch-summary", contentType = "batch-summary") {
                 GroupCard {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -501,7 +501,7 @@ exit = SharedFadeExit,
                 }
             }
             if (operation != null) {
-                item(key = "batch-operation") {
+                item(key = "batch-operation", contentType = "batch-operation") {
                     GroupCard {
                         Column(modifier = SharedPadding18) {
                             Row(
@@ -698,7 +698,7 @@ exit = SharedFadeExit,
                 }
             }
             if (visible.isEmptyDirect()) {
-                item(key = "batch-empty") {
+                item(key = "batch-empty", contentType = "batch-empty") {
                     EmptyState(
                         icon = Icons.Filled.CheckCircle,
                         title = if (filter == "有更新") {
@@ -819,7 +819,7 @@ exit = SharedFadeExit,
                 }
             }
             if (visible.size > 15) {
-                item(key = "batch-expand") {
+                item(key = "batch-expand", contentType = "batch-expand") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -1231,7 +1231,7 @@ fun NotificationCenterScreen(
             contentPadding = PageContentPadding16,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "inbox-summary") {
+            item(key = "inbox-summary", contentType = "inbox-summary") {
                 GroupCard {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -1363,7 +1363,7 @@ exit = SharedFadeExit,
                 }
             }
             if (visible.isEmptyDirect()) {
-                item(key = "inbox-empty") {
+                item(key = "inbox-empty", contentType = "inbox-empty") {
                     EmptyState(
                         icon = Icons.Filled.Notifications,
                         title = when {
@@ -1500,7 +1500,7 @@ exit = SharedFadeExit,
                 }
             }
             if (visible.size > 15) {
-                item(key = "inbox-expand") {
+                item(key = "inbox-expand", contentType = "inbox-expand") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {

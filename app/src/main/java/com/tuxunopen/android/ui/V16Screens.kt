@@ -265,7 +265,7 @@ fun AppHealthScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "health-score") {
+            item(key = "health-score", contentType = "health-score") {
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -349,7 +349,7 @@ fun AppHealthScreen(
                     }
                 }
             }
-            item(key = "health-filter") {
+            item(key = "health-filter", contentType = "health-filter") {
                 FlowRow(
                     modifier = SharedFillMaxWidth,
                     horizontalArrangement = SpacedBy8,
@@ -375,7 +375,7 @@ fun AppHealthScreen(
                 }
             }
             if (shown.isEmptyDirect()) {
-                item(key = "health-empty") {
+                item(key = "health-empty", contentType = "health-empty") {
                     EmptyState(
                         icon = Icons.Filled.CheckCircle,
                         title = if (filter == 1) {
@@ -401,7 +401,7 @@ fun AppHealthScreen(
                 HealthEntryCard(state, entry, onApp)
             }
             if (shown.size > 15) {
-                item(key = "health-expand") {
+                item(key = "health-expand", contentType = "health-expand") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -840,7 +840,7 @@ fun SmartRecommendScreen(
                 )
             }
             if (shown.size > 15) {
-                item(key = "rec-expand") {
+                item(key = "rec-expand", contentType = "rec-expand") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -954,7 +954,7 @@ fun TrafficStatsScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "traffic-now") {
+            item(key = "traffic-now", contentType = "traffic-now") {
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -1032,7 +1032,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            item(key = "traffic-network") {
+            item(key = "traffic-network", contentType = "traffic-network") {
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -1092,7 +1092,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            item(key = "traffic-days") {
+            item(key = "traffic-days", contentType = "traffic-days") {
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -1131,7 +1131,7 @@ fun TrafficStatsScreen(
                 }
             }
             if (stats.byApp.isNotEmptyDirect()) {
-                item(key = "traffic-top-title") {
+                item(key = "traffic-top-title", contentType = "traffic-top-title") {
                     SectionTitle("最费流量的 App")
                 }
                 // v6.27.0: label is an app name; two catalog
@@ -1183,7 +1183,7 @@ fun TrafficStatsScreen(
                 }
             }
             if (stats.byApp.size > 15) {
-                item(key = "traffic-expand") {
+                item(key = "traffic-expand", contentType = "traffic-expand") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -1204,7 +1204,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            item(key = "traffic-export") {
+            item(key = "traffic-export", contentType = "traffic-export") {
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -1508,7 +1508,7 @@ fun CategoryDepthScreen(
                 contentPadding = PageContentPadding,
                 verticalArrangement = PageSpacedBy10,
             ) {
-                item(key = "depth-head-$cat") {
+                item(key = "depth-head-$cat", contentType = "depth-head-$cat") {
                     Card(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
@@ -1569,7 +1569,7 @@ fun CategoryDepthScreen(
                         }
                     }
                 }
-                item(key = "depth-trend-$cat") {
+                item(key = "depth-trend-$cat", contentType = "depth-trend-$cat") {
                     Card(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
@@ -1625,7 +1625,7 @@ fun CategoryDepthScreen(
                         }
                     }
                 }
-                item(key = "depth-boards-$cat") {
+                item(key = "depth-boards-$cat", contentType = "depth-boards-$cat") {
                     Column(
                         verticalArrangement = SpacedBy6,
                     ) {

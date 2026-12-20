@@ -348,7 +348,7 @@ fun FavoritesShareScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "fav-share-head") {
+            item(key = "fav-share-head", contentType = "fav-share-head") {
                 V17Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -505,7 +505,7 @@ fun FavoritesShareScreen(
                 }
             }
             if (state.favoriteGroups.isNotEmptyDirect()) {
-                item(key = "fav-share-groups") {
+                item(key = "fav-share-groups", contentType = "fav-share-groups") {
                     V17Card {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -571,7 +571,7 @@ fun FavoritesShareScreen(
                 }
             }
             if (favoriteApps.isEmptyDirect()) {
-                item(key = "fav-share-empty") {
+                item(key = "fav-share-empty", contentType = "fav-share-empty") {
                     EmptyState(
                         icon = Icons.Filled.Favorite,
                         title = "收藏夹还是空的",
@@ -581,7 +581,7 @@ fun FavoritesShareScreen(
                     )
                 }
             } else {
-                item(key = "fav-share-list-title") {
+                item(key = "fav-share-list-title", contentType = "fav-share-list-title") {
                     SectionTitle("收藏夹里有什么")
                 }
                 items(shownFavApps, key = { "fav-" + it.listKey }, contentType = { "app" }) { app ->
@@ -596,7 +596,7 @@ fun FavoritesShareScreen(
                 }
             }
             if (favoriteApps.size > 20) {
-                item(key = "fav-share-expand") {
+                item(key = "fav-share-expand", contentType = "fav-share-expand") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -617,7 +617,7 @@ fun FavoritesShareScreen(
                     }
                 }
             }
-            item(key = "fav-import") {
+            item(key = "fav-import", contentType = "fav-import") {
                 SectionTitle("导入别人的收藏夹")
                 V17Card {
                     Text(
@@ -719,7 +719,7 @@ fun FavoritesShareScreen(
             }
             val currentPreview = preview
             if (currentPreview != null) {
-                item(key = "fav-import-preview") {
+                item(key = "fav-import-preview", contentType = "fav-import-preview") {
                     V17Card {
                         Text(
                             currentPreview.title.ifBlankDirect { "导入预览" },
@@ -761,7 +761,7 @@ fun FavoritesShareScreen(
                 }
                 val newItems = importPartition.first
                 if (newItems.isNotEmptyDirect()) {
-                    item(key = "fav-import-new-title") {
+                    item(key = "fav-import-new-title", contentType = "fav-import-new-title") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 "将新增的（勾选才导入）",
@@ -862,7 +862,7 @@ fun FavoritesShareScreen(
                     }
                 }
                 if (newItems.size > 15) {
-                    item(key = "fav-import-new-expand") {
+                    item(key = "fav-import-new-expand", contentType = "fav-import-new-expand") {
                         TextButton(
                             colors = appTextButtonColors(),
                             onClick = {
@@ -885,7 +885,7 @@ fun FavoritesShareScreen(
                 }
                 val otherItems = importPartition.second
                 if (otherItems.isNotEmptyDirect()) {
-                    item(key = "fav-import-other") {
+                    item(key = "fav-import-other", contentType = "fav-import-other") {
                         V17Card {
                             Text(
                                 "不会重复导入的 ${otherItems.size} 个",
@@ -965,7 +965,7 @@ fun FavoritesShareScreen(
                         }
                     }
                 }
-                item(key = "fav-import-actions") {
+                item(key = "fav-import-actions", contentType = "fav-import-actions") {
                     V17Card {
                         Text(
                             "合并导入只加勾选的 ${selectedIds.size} 个，" +
@@ -997,7 +997,7 @@ fun FavoritesShareScreen(
                     }
                 }
             }
-            item(key = "fav-share-tail") {
+            item(key = "fav-share-tail", contentType = "fav-share-tail") {
                 Spacer(SharedHeight24)
             }
         }
@@ -1094,7 +1094,7 @@ fun UpdatePolicyScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "policy-head") {
+            item(key = "policy-head", contentType = "policy-head") {
                 V17Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -1172,7 +1172,7 @@ fun UpdatePolicyScreen(
                     }
                 }
             }
-            item(key = "policy-decision") {
+            item(key = "policy-decision", contentType = "policy-decision") {
                 SectionTitle("现在会不会自动更新")
                 V17Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1249,7 +1249,7 @@ fun UpdatePolicyScreen(
                     }
                 }
             }
-            item(key = "policy-switches") {
+            item(key = "policy-switches", contentType = "policy-switches") {
                 SectionTitle("策略开关")
                 GroupCard {
                     SwitchRow(
@@ -1271,7 +1271,7 @@ fun UpdatePolicyScreen(
                     ) { state.setAutoUpdateChargingOnly(it) }
                 }
             }
-            item(key = "policy-window") {
+            item(key = "policy-window", contentType = "policy-window") {
                 SectionTitle("自动更新时段")
                 V17Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1378,11 +1378,11 @@ fun UpdatePolicyScreen(
                     }
                 }
             }
-            item(key = "policy-pending-title") {
+            item(key = "policy-pending-title", contentType = "policy-pending-title") {
                 SectionTitle("等着更新的 App")
             }
             if (pending.isEmptyDirect()) {
-                item(key = "policy-pending-empty") {
+                item(key = "policy-pending-empty", contentType = "policy-pending-empty") {
                     EmptyState(
                         icon = Icons.Filled.CheckCircle,
                         title = "没有等着更新的 App",
@@ -1412,7 +1412,7 @@ fun UpdatePolicyScreen(
                     )
                 }
                 if (pending.size > 15) {
-                    item(key = "pending-expand") {
+                    item(key = "pending-expand", contentType = "pending-expand") {
                         TextButton(
                             colors = appTextButtonColors(),
                             onClick = {
@@ -1434,7 +1434,7 @@ fun UpdatePolicyScreen(
                     }
                 }
             }
-            item(key = "policy-tail") {
+            item(key = "policy-tail", contentType = "policy-tail") {
                 Spacer(SharedHeight24)
             }
         }
@@ -1899,7 +1899,7 @@ fun CatalogVizScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "viz-head") {
+            item(key = "viz-head", contentType = "viz-head") {
                 V17Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -1969,7 +1969,7 @@ fun CatalogVizScreen(
                     }
                 }
             }
-            item(key = "viz-dimensions") {
+            item(key = "viz-dimensions", contentType = "viz-dimensions") {
                 FlowRow(
                     modifier = SharedFillMaxWidth,
                     horizontalArrangement = SpacedBy8,
@@ -2021,7 +2021,7 @@ fun CatalogVizScreen(
                     onApp = onApp,
                 )
             }
-            item(key = "viz-tail") {
+            item(key = "viz-tail", contentType = "viz-tail") {
                 Spacer(SharedHeight24)
             }
         }

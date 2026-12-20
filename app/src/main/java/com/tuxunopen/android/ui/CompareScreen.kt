@@ -224,7 +224,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         contentPadding = PageContentPadding,
         verticalArrangement = PageSpacedBy10,
     ) {
-        item(key = "picker-head") {
+        item(key = "picker-head", contentType = "picker-head") {
             Column {
                 Text(
                     if (picked.isEmptyDirect()) {
@@ -279,7 +279,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             }
         }
         if (candidates.isEmptyDirect()) {
-            item(key = "picker-empty") {
+            item(key = "picker-empty", contentType = "picker-empty") {
                 EmptyState(
                     icon = Icons.Filled.CompareArrows,
                     title = "没搜到",
@@ -350,7 +350,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             }
         }
         if (candidateCount > 20) {
-            item(key = "picker-expand") {
+            item(key = "picker-expand", contentType = "picker-expand") {
                 TextButton(
                     colors = appTextButtonColors(),
                     onClick = {
@@ -460,7 +460,7 @@ private fun CompareTable(
         contentPadding = PageContentPadding,
         verticalArrangement = PageSpacedBy10,
     ) {
-        item(key = "compare-head") {
+        item(key = "compare-head", contentType = "compare-head") {
             Row(
                 modifier = SharedFillMaxWidth,
                 horizontalArrangement = PageSpacedBy10,
@@ -475,7 +475,7 @@ private fun CompareTable(
                 )
             }
         }
-        item(key = "compare-verdict") {
+        item(key = "compare-verdict", contentType = "compare-verdict") {
             Card(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShape(),
@@ -506,7 +506,7 @@ private fun CompareTable(
                 }
             }
         }
-        item(key = "compare-table") {
+        item(key = "compare-table", contentType = "compare-table") {
             GroupCard {
                 Column(modifier = SharedPaddingVertical6) {
                     for ((index, row) in rows.withIndex()) {
@@ -527,7 +527,7 @@ private fun CompareTable(
         if (comparison.onlyLeftPermissions.isNotEmptyDirect() ||
             comparison.onlyRightPermissions.isNotEmptyDirect()
         ) {
-            item(key = "compare-permissions") {
+            item(key = "compare-permissions", contentType = "compare-permissions") {
                 GroupCard {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -569,10 +569,10 @@ private fun CompareTable(
                 }
             }
         }
-        item(key = "compare-export") {
+        item(key = "compare-export", contentType = "compare-export") {
             CompareExportCard(state, a, b)
         }
-        item(key = "compare-actions") {
+        item(key = "compare-actions", contentType = "compare-actions") {
             Row(
                 modifier = SharedFillMaxWidth,
                 horizontalArrangement = PageSpacedBy10,

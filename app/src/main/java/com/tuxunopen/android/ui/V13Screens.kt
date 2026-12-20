@@ -721,7 +721,7 @@ fun ChangelogScreen(
                 contentPadding = PageContentPadding,
                 verticalArrangement = PageSpacedBy10,
             ) {
-                item(key = "changelog-summary") {
+                item(key = "changelog-summary", contentType = "changelog-summary") {
                     Column {
                         Row(
                             modifier = SharedFillMaxWidth,
@@ -908,7 +908,7 @@ exit = SharedFadeExit,
                     }
                 }
                 if (updates.size > 15) {
-                    item(key = "changelog-expand") {
+                    item(key = "changelog-expand", contentType = "changelog-expand") {
                         TextButton(
                             colors = appTextButtonColors(),
                             onClick = {

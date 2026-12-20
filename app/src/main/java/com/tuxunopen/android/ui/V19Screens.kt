@@ -465,7 +465,7 @@ fun SubscriptionManageScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "sub-summary") {
+            item(key = "sub-summary", contentType = "sub-summary") {
                 V19Card(primary = true) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -496,7 +496,7 @@ fun SubscriptionManageScreen(
                     }
                 }
             }
-            item(key = "sub-gate") {
+            item(key = "sub-gate", contentType = "sub-gate") {
                 GroupCard {
                     SwitchRow(
                         Icons.Filled.Notifications,
@@ -522,7 +522,7 @@ fun SubscriptionManageScreen(
                 }
             }
             if (note != null) {
-                item(key = "sub-note") {
+                item(key = "sub-note", contentType = "sub-note") {
                     Text(
                         note ?: "",
                         style = sharedTextStyle(1, FontWeight.SemiBold),
@@ -533,7 +533,7 @@ fun SubscriptionManageScreen(
             }
 
             if (subs.isNotEmptyDirect()) {
-                item(key = "sub-mine-title") {
+                item(key = "sub-mine-title", contentType = "sub-mine-title") {
                     V19SectionTitle("我的分类与作者订阅")
                 }
                 val shownSubs = if (showAllSubs) {
@@ -559,7 +559,7 @@ fun SubscriptionManageScreen(
                     )
                 }
                 if (subs.size > 15) {
-                    item(key = "subs-expand") {
+                    item(key = "subs-expand", contentType = "subs-expand") {
                         TextButton(
                             colors = appTextButtonColors(),
                             onClick = {
@@ -580,7 +580,7 @@ fun SubscriptionManageScreen(
                         }
                     }
                 }
-                item(key = "sub-clear") {
+                item(key = "sub-clear", contentType = "sub-clear") {
                     OutlinedButton(
                         colors = appOutlinedButtonColors(),
                         onClick = { confirmClear = true },
@@ -599,7 +599,7 @@ fun SubscriptionManageScreen(
             }
 
             if (recentHits.isNotEmptyDirect()) {
-                item(key = "sub-hits-title") {
+                item(key = "sub-hits-title", contentType = "sub-hits-title") {
                     V19SectionTitle("最近命中的新应用")
                 }
                 val shownHits = if (showAllHits) {
@@ -656,7 +656,7 @@ fun SubscriptionManageScreen(
             }
 
                 if (recentHits.size > 10) {
-                    item(key = "hits-expand") {
+                    item(key = "hits-expand", contentType = "hits-expand") {
                         TextButton(
                             colors = appTextButtonColors(),
                             onClick = {
@@ -677,10 +677,10 @@ fun SubscriptionManageScreen(
                         }
                     }
                 }
-            item(key = "sub-categories-title") {
+            item(key = "sub-categories-title", contentType = "sub-categories-title") {
                 V19SectionTitle("订阅分类")
             }
-            item(key = "sub-categories") {
+            item(key = "sub-categories", contentType = "sub-categories") {
                 GroupCard {
                     if (state.apps.isEmptyDirect()) {
                         Text(
@@ -727,10 +727,10 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            item(key = "sub-authors-title") {
+            item(key = "sub-authors-title", contentType = "sub-authors-title") {
                 V19SectionTitle("订阅作者")
             }
-            item(key = "sub-author-search") {
+            item(key = "sub-author-search", contentType = "sub-author-search") {
                 Column {
                     OutlinedTextField(
                         colors = appOutlinedTextFieldColors(),
@@ -768,7 +768,7 @@ fun SubscriptionManageScreen(
                 }
             }
             if (authors.isNotEmptyDirect() && shownAuthors.isEmptyDirect()) {
-                item(key = "sub-author-empty") {
+                item(key = "sub-author-empty", contentType = "sub-author-empty") {
                     EmptyState(
                         icon = Icons.Filled.Search,
                         title = "没找到这位作者",
@@ -833,7 +833,7 @@ fun SubscriptionManageScreen(
             }
 
             if (authorQuery.isBlankDirect() && authors.size > 12) {
-                item(key = "sub-authors-toggle") {
+                item(key = "sub-authors-toggle", contentType = "sub-authors-toggle") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -864,10 +864,10 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            item(key = "sub-single-title") {
+            item(key = "sub-single-title", contentType = "sub-single-title") {
                 V19SectionTitle("单应用更新订阅")
             }
-            item(key = "sub-single") {
+            item(key = "sub-single", contentType = "sub-single") {
                 GroupCard {
                     if (singleApps.isEmptyDirect()) {
                         Text(
@@ -922,7 +922,7 @@ fun SubscriptionManageScreen(
                     }
                 }
             }
-            item(key = "sub-how") {
+            item(key = "sub-how", contentType = "sub-how") {
                 V19Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -950,7 +950,7 @@ fun SubscriptionManageScreen(
                     )
                 }
             }
-            item(key = "sub-bottom") { Spacer(SharedHeight24) }
+            item(key = "sub-bottom", contentType = "sub-bottom") { Spacer(SharedHeight24) }
         }
     }
 
@@ -1433,7 +1433,7 @@ fun PerformanceScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "perf-summary") {
+            item(key = "perf-summary", contentType = "perf-summary") {
                 V19Card(primary = true) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -1484,7 +1484,7 @@ fun PerformanceScreen(
                 }
             }
             if (note != null) {
-                item(key = "perf-note") {
+                item(key = "perf-note", contentType = "perf-note") {
                     Text(
                         note ?: "",
                         style = sharedTextStyle(1, FontWeight.SemiBold),
@@ -1494,7 +1494,7 @@ fun PerformanceScreen(
                 }
             }
 
-            item(key = "perf-kinds-title") {
+            item(key = "perf-kinds-title", contentType = "perf-kinds-title") {
                 V19SectionTitle("启动与目录耗时")
             }
             items(
@@ -1505,7 +1505,7 @@ fun PerformanceScreen(
                 PerfKindCard(summary)
             }
             if (report.recentSamples.isNotEmptyDirect()) {
-                item(key = "perf-recent") {
+                item(key = "perf-recent", contentType = "perf-recent") {
                     V19Card {
                         Text(
                             "最近记录",
@@ -1530,7 +1530,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            item(key = "perf-report-actions") {
+            item(key = "perf-report-actions", contentType = "perf-report-actions") {
                 FlowRow(
                     horizontalArrangement = SpacedBy8,
                     verticalArrangement = SpacedBy8,
@@ -1609,10 +1609,10 @@ fun PerformanceScreen(
                 }
             }
 
-            item(key = "perf-memory-title") {
+            item(key = "perf-memory-title", contentType = "perf-memory-title") {
                 V19SectionTitle("内存与图片缓存")
             }
-            item(key = "perf-memory") {
+            item(key = "perf-memory", contentType = "perf-memory") {
                 V19Card {
                     PerfBar(
                         label = "商店进程堆内存",
@@ -1702,10 +1702,10 @@ fun PerformanceScreen(
                 }
             }
 
-            item(key = "perf-presets-title") {
+            item(key = "perf-presets-title", contentType = "perf-presets-title") {
                 V19SectionTitle("流畅与省流量")
             }
-            item(key = "perf-presets") {
+            item(key = "perf-presets", contentType = "perf-presets") {
                 V19Card {
                     Text(
                         "一键档位",
@@ -1772,7 +1772,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            item(key = "perf-preload") {
+            item(key = "perf-preload", contentType = "perf-preload") {
                 GroupCard {
                     Column(
                         modifier = SharedPaddingH18V12,
@@ -1922,7 +1922,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            item(key = "perf-download") {
+            item(key = "perf-download", contentType = "perf-download") {
                 GroupCard {
                     Column(
                         modifier = SharedPaddingH18V12,
@@ -1988,7 +1988,7 @@ fun PerformanceScreen(
                     }
                 }
             }
-            item(key = "perf-how") {
+            item(key = "perf-how", contentType = "perf-how") {
                 V19Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -2015,7 +2015,7 @@ fun PerformanceScreen(
                     )
                 }
             }
-            item(key = "perf-bottom") { Spacer(SharedHeight24) }
+            item(key = "perf-bottom", contentType = "perf-bottom") { Spacer(SharedHeight24) }
         }
     }
 

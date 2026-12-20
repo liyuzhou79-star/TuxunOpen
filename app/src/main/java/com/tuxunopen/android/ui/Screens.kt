@@ -1282,12 +1282,12 @@ fun HomeScreen(
                     contentPadding = PageContentPaddingTop16,
                     verticalArrangement = PageSpacedBy10,
                 ) {
-                    item(key = "freshness") { CatalogFreshness(state) }
+                    item(key = "freshness", contentType = "freshness") { CatalogFreshness(state) }
                     // 大换新第三波 (v6.91.0): home hero with
                     // real catalog counts and a full-width
                     // search entry; official M3E tokens only,
                     // same look family as the My-page hero.
-                    item(key = "home-hero") {
+                    item(key = "home-hero", contentType = "home-hero") {
                         // Perf (v9.2.0): counted in the
                         // home bucketing pass; was a
                         // separate full-catalog scan.
@@ -1355,7 +1355,7 @@ fun HomeScreen(
                     // Offline-mode banner (v1.2.0): honest state,
                     // one tap to the switch that turns it off.
                     if (state.offlineMode) {
-                        item(key = "offline-banner") {
+                        item(key = "offline-banner", contentType = "offline-banner") {
                             Card(
                                 modifier = SharedFillMaxWidth,
                                 shape = appExtraLargeShape(),
@@ -1423,7 +1423,7 @@ fun HomeScreen(
                     // Quick entries row (v1.2.0): widget-style
                     // shortcuts with live counts, horizontally
                     // scrollable so small screens never squeeze.
-                    item(key = "quick-entries") {
+                    item(key = "quick-entries", contentType = "quick-entries") {
                         val quickContext =
                             androidx.compose.ui.platform
                                 .LocalContext.current
@@ -1638,10 +1638,10 @@ fun HomeScreen(
                     // tap jumps to the category tab pre-selected.
                     val gridCategories = homeGridCategories
                     if (gridCategories.isNotEmptyDirect()) {
-                        item(key = "title-category-grid") {
+                        item(key = "title-category-grid", contentType = "title-category-grid") {
                             SectionTitle("按分类逛")
                         }
-                        item(key = "category-grid") {
+                        item(key = "category-grid", contentType = "category-grid") {
                             // Perf (v9.2.0): bucket sizes
                             // from the home pass; was a
                             // separate full-catalog scan.
@@ -1747,10 +1747,10 @@ fun HomeScreen(
                     // catalogs that predate the featured flag.
                     val featuredCards = featuredPool
                     if (featuredCards.size >= 2) {
-                        item(key = "title-featured-cards") {
+                        item(key = "title-featured-cards", contentType = "title-featured-cards") {
                             SectionTitle("精选大卡")
                         }
-                        item(key = "featured-cards") {
+                        item(key = "featured-cards", contentType = "featured-cards") {
                             val rowState = rememberLazyListState()
                             ScrollbarLazyRow(
                                 state = rowState,
@@ -1833,7 +1833,7 @@ fun HomeScreen(
                             HomeSection.NEWLY_ADDED to {
                     val newlyAdded = homeNewlyAdded
                     if (newlyAdded.isNotEmptyDirect()) {
-                        item(key = "title-newly") {
+                        item(key = "title-newly", contentType = "title-newly") {
                             SectionTitle("新收录")
                         }
                         items(
@@ -1882,7 +1882,7 @@ fun HomeScreen(
                             ((day % featuredPool.size) + featuredPool.size) %
                                 featuredPool.size
                         ]
-                        item(key = "featured") {
+                        item(key = "featured", contentType = "featured") {
                             Card(
                                 onClick = { onApp(featured) },
                                 shape = appExtraLargeShape(),
@@ -1949,7 +1949,7 @@ fun HomeScreen(
                             HomeSection.RECENTLY_VIEWED to {
                     val recentViewed = homeRecentViewed
                     if (recentViewed.isNotEmptyDirect()) {
-                        item(key = "title-viewed") {
+                        item(key = "title-viewed", contentType = "title-viewed") {
                             Row(
                                 modifier = SharedFillMaxWidth,
                                 verticalAlignment = Alignment.CenterVertically,
@@ -1987,7 +1987,7 @@ fun HomeScreen(
                             HomeSection.CURATED to {
                     val curatedTop = homeCuratedTop
                     if (curatedTop.isNotEmptyDirect()) {
-                        item(key = "title-curated") {
+                        item(key = "title-curated", contentType = "title-curated") {
                             SectionTitle("精选推荐")
                         }
                         items(curatedTop, key = { "cur-" + it.listKey }, contentType = { "app" }) { app ->
@@ -2012,7 +2012,7 @@ fun HomeScreen(
                             HomeSection.EXTERNAL to {
                     val externalApps = homeExternal
                     if (externalApps.isNotEmptyDirect()) {
-                        item(key = "title-external") {
+                        item(key = "title-external", contentType = "title-external") {
                             SectionTitle("官方外链专区")
                         }
                         items(externalApps, key = { "ext-" + it.listKey }, contentType = { "app" }) { app ->
@@ -2035,7 +2035,7 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.RANDOM_PICK to {
-                    item(key = "random-pick") {
+                    item(key = "random-pick", contentType = "random-pick") {
                         androidx.compose.material3.OutlinedButton(
                             onClick = pickRandomHome,
                             shapes = appButtonShapes(),
@@ -2052,7 +2052,7 @@ fun HomeScreen(
                             HomeSection.AUTO_NEW to {
                     val newAuto = homeNewAuto
                     if (newAuto.isNotEmptyDirect()) {
-                        item(key = "title-auto") {
+                        item(key = "title-auto", contentType = "title-auto") {
                             SectionTitle("自动发现新货")
                         }
                         items(newAuto, key = { "auto-" + it.listKey }, contentType = { "app" }) { app ->
@@ -2081,7 +2081,7 @@ fun HomeScreen(
                         // updates/detail.
                         val shotRich = homeShotRich
                         if (shotRich.isNotEmptyDirect()) {
-                            item(key = "title-shot-rich") {
+                            item(key = "title-shot-rich", contentType = "title-shot-rich") {
                                 SectionTitle("截图齐全精选")
                             }
                             items(
@@ -2114,7 +2114,7 @@ fun HomeScreen(
                         // updates/detail.
                         val descRich = homeDescRich
                         if (descRich.isNotEmptyDirect()) {
-                            item(key = "title-desc-rich") {
+                            item(key = "title-desc-rich", contentType = "title-desc-rich") {
                                 SectionTitle("介绍清楚精选")
                             }
                             items(
@@ -2147,7 +2147,7 @@ fun HomeScreen(
                         // category/search/updates/detail.
                         val profileComplete = homeProfileComplete
                         if (profileComplete.isNotEmptyDirect()) {
-                            item(key = "title-profile-complete") {
+                            item(key = "title-profile-complete", contentType = "title-profile-complete") {
                                 SectionTitle("资料齐全精选")
                             }
                             items(
@@ -2179,7 +2179,7 @@ fun HomeScreen(
                         // the row is always something new to try.
                         val healthy = homeHealthy
                         if (healthy.isNotEmptyDirect()) {
-                            item(key = "title-healthy") {
+                            item(key = "title-healthy", contentType = "title-healthy") {
                                 SectionTitle("状态健康精选")
                             }
                             items(
@@ -2212,7 +2212,7 @@ fun HomeScreen(
                         // like every other home section.
                         val active = homeActive
                         if (active.isNotEmptyDirect()) {
-                            item(key = "title-active") {
+                            item(key = "title-active", contentType = "title-active") {
                                 SectionTitle("维护活跃精选")
                             }
                             items(
@@ -2244,7 +2244,7 @@ fun HomeScreen(
                         // hidden entirely when none qualify.
                         val fresh = homeFresh
                         if (fresh.isNotEmptyDirect()) {
-                            item(key = "title-fresh-week") {
+                            item(key = "title-fresh-week", contentType = "title-fresh-week") {
                                 SectionTitle("本周新版")
                             }
                             items(
@@ -2276,7 +2276,7 @@ fun HomeScreen(
                         // high-risk; unknown never qualifies.
                         val light = homeLight
                         if (light.isNotEmptyDirect()) {
-                            item(key = "title-permission-light") {
+                            item(key = "title-permission-light", contentType = "title-permission-light") {
                                 SectionTitle("权限克制精选")
                             }
                             items(
@@ -2308,7 +2308,7 @@ fun HomeScreen(
                         // licenses never qualify.
                         val permissive = homePermissive
                         if (permissive.isNotEmptyDirect()) {
-                            item(key = "title-permissive-picks") {
+                            item(key = "title-permissive-picks", contentType = "title-permissive-picks") {
                                 SectionTitle("许可证宽松精选")
                             }
                             items(
@@ -2340,7 +2340,7 @@ fun HomeScreen(
                         // size / external never qualifies.
                         val smallApps = homeSmallApps
                         if (smallApps.isNotEmptyDirect()) {
-                            item(key = "title-small") {
+                            item(key = "title-small", contentType = "title-small") {
                                 SectionTitle("轻量小应用")
                             }
                             items(
@@ -2369,7 +2369,7 @@ fun HomeScreen(
                             HomeSection.RECENTLY_UPDATED to {
                     val recent = homeRecent
                     if (recent.isNotEmptyDirect()) {
-                        item(key = "title-recent") { SectionTitle("最近更新") }
+                        item(key = "title-recent", contentType = "title-recent") { SectionTitle("最近更新") }
                         items(recent, key = { "recent-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
@@ -2395,7 +2395,7 @@ fun HomeScreen(
                     // unknown stars never qualifies.
                     val popular = homePopular
                     if (popular.isNotEmptyDirect()) {
-                        item(key = "title-popular") { SectionTitle("大家都在用") }
+                        item(key = "title-popular", contentType = "title-popular") { SectionTitle("大家都在用") }
                         items(popular, key = { "pop-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
@@ -2417,7 +2417,7 @@ fun HomeScreen(
                             },
                             HomeSection.CATEGORY_LISTS to {
                     for ((category, group) in homeCategoryGroups) {
-                        item(key = "title-$category") { SectionTitle(category) }
+                        item(key = "title-$category", contentType = "title-$category") { SectionTitle(category) }
                         val shownCatGroup =
                             if (category in expandedHomeCats) {
                                 group
@@ -2441,7 +2441,7 @@ fun HomeScreen(
                             )
                         }
                         if (group.size > 5) {
-                            item(key = "cat-expand-$category") {
+                            item(key = "cat-expand-$category", contentType = "cat-expand-$category") {
                                 TextButton(
                                     colors = appTextButtonColors(),
                                     onClick = {
@@ -2483,7 +2483,7 @@ fun HomeScreen(
                         homeSections[section]?.invoke(this)
                     }
                     if (visibleSections.isEmptyDirect()) {
-                        item(key = "home-sections-empty") {
+                        item(key = "home-sections-empty", contentType = "home-sections-empty") {
                             EmptyState(
                                 icon = Icons.Filled.Tune,
                                 title = "首页区块全藏起来了",
@@ -2496,7 +2496,7 @@ fun HomeScreen(
                     }
                     // Smart recommendations (v1.6.0): local
                     // signals only, reasons on every card.
-                    item(key = "smart-recommend") {
+                    item(key = "smart-recommend", contentType = "smart-recommend") {
                         SmartRecommendSection(
                             state = state,
                             onApp = onApp,
@@ -2649,14 +2649,14 @@ fun CategoryScreen(
                     contentPadding = PageContentPadding,
                     verticalArrangement = PageSpacedBy10,
                 ) {
-                    item(key = "category-header-" + category) {
+                    item(key = "category-header-" + category, contentType = "category-header-" + category) {
                         CategoryHeaderStats(
                             state, category, group, onOpenDepth,
                             onApp,
                         )
                     }
                     if (featured.isNotEmptyDirect()) {
-                        item(key = "category-featured-" + category) {
+                        item(key = "category-featured-" + category, contentType = "category-featured-" + category) {
                             CategoryFeaturedRow(
                                 state = state,
                                 apps = featured,
@@ -2682,7 +2682,7 @@ fun CategoryScreen(
                         )
                     }
                     if (group.size > 20) {
-                        item(key = "category-expand-" + category) {
+                        item(key = "category-expand-" + category, contentType = "category-expand-" + category) {
                             TextButton(
                                 colors = appTextButtonColors(),
                                 onClick = {
@@ -3692,7 +3692,7 @@ exit = SharedFadeExit,
                     )
                 }
                 if (results.size > 30) {
-                    item(key = "search-expand") {
+                    item(key = "search-expand", contentType = "search-expand") {
                         TextButton(
                             colors = appTextButtonColors(),
                             onClick = {
@@ -4212,7 +4212,7 @@ fun UpdatesScreen(
                     contentPadding = PageContentPadding,
                     verticalArrangement = PageSpacedBy10,
                 ) {
-                    item(key = "summary") {
+                    item(key = "summary", contentType = "summary") {
                         // Modern (v7.1.0): summary was a
                         // plain column; now an extraLarge
                         // surfaceContainer card like the
@@ -4347,7 +4347,7 @@ fun UpdatesScreen(
                     if (updates.isNotEmptyDirect() &&
                         shownUpdates.isEmptyDirect()
                     ) {
-                        item(key = "updates-filter-empty") {
+                        item(key = "updates-filter-empty", contentType = "updates-filter-empty") {
                             Text(
                                 "这个筛选下没有更新，换上面" +
                                     "的筛选看看。",
@@ -4392,7 +4392,7 @@ fun UpdatesScreen(
                         }
                     }
                     if (shownUpdates.size > 15) {
-                        item(key = "updates-expand") {
+                        item(key = "updates-expand", contentType = "updates-expand") {
                             androidx.compose.material3.TextButton(
                                 onClick = {
                                     showAllUpdates = !showAllUpdates
@@ -4414,7 +4414,7 @@ fun UpdatesScreen(
                         }
                     }
                     if (ignored.isNotEmptyDirect()) {
-                        item(key = "ignored-title") {
+                        item(key = "ignored-title", contentType = "ignored-title") {
                             Column {
                                 SectionTitle("已忽略的更新")
                                 androidx.compose.material3.TextButton(
@@ -4450,7 +4450,7 @@ fun UpdatesScreen(
                             }
                         }
                         if (ignored.size > 10) {
-                            item(key = "ignored-toggle") {
+                            item(key = "ignored-toggle", contentType = "ignored-toggle") {
                                 androidx.compose.material3.TextButton(
                                     onClick = {
                                         ignoredExpanded =
@@ -4475,7 +4475,7 @@ fun UpdatesScreen(
                         }
                     }
                     if (!onlyUpdatable && upToDate.isNotEmptyDirect()) {
-                        item(key = "uptodate-title") {
+                        item(key = "uptodate-title", contentType = "uptodate-title") {
                             SectionTitle("已是最新版")
                         }
                         items(
@@ -4518,7 +4518,7 @@ fun UpdatesScreen(
                             }
                         }
                         if (upToDate.size > 10) {
-                            item(key = "uptodate-toggle") {
+                            item(key = "uptodate-toggle", contentType = "uptodate-toggle") {
                                 androidx.compose.material3.TextButton(
                                     onClick = {
                                         upToDateExpanded =

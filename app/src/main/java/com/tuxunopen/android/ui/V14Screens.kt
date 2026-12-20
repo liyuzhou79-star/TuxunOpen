@@ -394,7 +394,7 @@ fun RatingsScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "summary") {
+            item(key = "summary", contentType = "summary") {
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -434,7 +434,7 @@ fun RatingsScreen(
                 }
             }
             if (sorted.isEmptyDirect()) {
-                item(key = "empty") {
+                item(key = "empty", contentType = "empty") {
                     EmptyState(
                         icon = Icons.Filled.StarBorder,
                         title = "这里还空着",
@@ -531,7 +531,7 @@ fun RatingsScreen(
                 }
             }
             if (sorted.size > 15) {
-                item(key = "ratings-toggle") {
+                item(key = "ratings-toggle", contentType = "ratings-toggle") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -561,7 +561,7 @@ fun RatingsScreen(
                     }
                 }
             }
-            item(key = "footer") { Spacer(SharedHeight24) }
+            item(key = "footer", contentType = "footer") { Spacer(SharedHeight24) }
         }
     }
     val target = deleteTarget
@@ -897,7 +897,7 @@ fun CatalogChangesScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "summary") {
+            item(key = "summary", contentType = "summary") {
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -965,7 +965,7 @@ fun CatalogChangesScreen(
             }
             if (changelog != null && !changelog.isEmpty) {
                 if (changelog.addedIds.isNotEmptyDirect()) {
-                    item(key = "title-added") {
+                    item(key = "title-added", contentType = "title-added") {
                         SectionTitle("这次新增（${changelog.addedIds.size}）")
                     }
                     val shownAdded = if (showAllAdded) {
@@ -995,7 +995,7 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.addedIds.size > 15) {
-                    item(key = "chg-added-expand") {
+                    item(key = "chg-added-expand", contentType = "chg-added-expand") {
                         TextButton(
                             colors = appTextButtonColors(),
                             onClick = {
@@ -1017,7 +1017,7 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.updatedIds.isNotEmptyDirect()) {
-                    item(key = "title-updated") {
+                    item(key = "title-updated", contentType = "title-updated") {
                         SectionTitle("这次更新（${changelog.updatedIds.size}）")
                     }
                     val shownUpdated = if (showAllUpdated) {
@@ -1045,7 +1045,7 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.updatedIds.size > 15) {
-                    item(key = "chg-updated-expand") {
+                    item(key = "chg-updated-expand", contentType = "chg-updated-expand") {
                         TextButton(
                             colors = appTextButtonColors(),
                             onClick = {
@@ -1067,10 +1067,10 @@ fun CatalogChangesScreen(
                     }
                 }
                 if (changelog.removedIds.isNotEmptyDirect()) {
-                    item(key = "title-removed") {
+                    item(key = "title-removed", contentType = "title-removed") {
                         SectionTitle("这次下架（${changelog.removedIds.size}）")
                     }
-                    item(key = "removed-list") {
+                    item(key = "removed-list", contentType = "removed-list") {
                         GroupCard {
                             Column(
                                 modifier = SharedPaddingH18V12,
@@ -1128,7 +1128,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            item(key = "title-history") {
+            item(key = "title-history", contentType = "title-history") {
                 Row(
                     modifier = SharedFillMaxWidth,
                     verticalAlignment = Alignment.CenterVertically,
@@ -1149,7 +1149,7 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.changeHistory.isEmptyDirect()) {
-                item(key = "history-empty") {
+                item(key = "history-empty", contentType = "history-empty") {
                     EmptyState(
                         icon = Icons.Filled.History,
                         title = "还没有记下变更",
@@ -1289,7 +1289,7 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.changeHistory.size > 15) {
-                item(key = "chg-history-expand") {
+                item(key = "chg-history-expand", contentType = "chg-history-expand") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -1311,7 +1311,7 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.dataNewlyAddedIds.isNotEmptyDirect()) {
-                item(key = "title-newly-log") {
+                item(key = "title-newly-log", contentType = "title-newly-log") {
                     SectionTitle("这台手机见证的新收录")
                 }
                 itemsIndexed(
@@ -1334,8 +1334,8 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.catalogCountSnapshots.size >= 2) {
-                item(key = "title-trend") { SectionTitle("目录规模趋势") }
-                item(key = "trend") {
+                item(key = "title-trend", contentType = "title-trend") { SectionTitle("目录规模趋势") }
+                item(key = "trend", contentType = "trend") {
                     // Slim (v6.12.0): remembered.
                     val points = remember(
                         state.catalogCountSnapshots,
@@ -1408,7 +1408,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            item(key = "footer") { Spacer(SharedHeight24) }
+            item(key = "footer", contentType = "footer") { Spacer(SharedHeight24) }
         }
     }
     if (confirmClearHistory) {
@@ -1483,7 +1483,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "intro") {
+            item(key = "intro", contentType = "intro") {
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -1622,7 +1622,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            item(key = "footer") { Spacer(SharedHeight24) }
+            item(key = "footer", contentType = "footer") { Spacer(SharedHeight24) }
         }
     }
 }

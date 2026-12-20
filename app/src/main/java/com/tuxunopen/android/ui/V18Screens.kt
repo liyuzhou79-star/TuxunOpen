@@ -274,7 +274,7 @@ fun MonthlyReportScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "month-picker") {
+            item(key = "month-picker", contentType = "month-picker") {
                 Column {
                     Text(
                         "按月看下载流量和商店占用。" +
@@ -315,7 +315,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            item(key = "month-summary") {
+            item(key = "month-summary", contentType = "month-summary") {
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -368,7 +368,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            item(key = "month-trend") {
+            item(key = "month-trend", contentType = "month-trend") {
                 ReportCard {
                     Text(
                         "近 12 个月流量趋势",
@@ -415,7 +415,7 @@ fun MonthlyReportScreen(
                 }
             }
             if (report.trafficCount == 0) {
-                item(key = "month-empty") {
+                item(key = "month-empty", contentType = "month-empty") {
                     EmptyState(
                         icon = Icons.Filled.Download,
                         title = "这个月还没下过东西",
@@ -425,7 +425,7 @@ fun MonthlyReportScreen(
                     )
                 }
             } else {
-                item(key = "month-network") {
+                item(key = "month-network", contentType = "month-network") {
                     ReportCard {
                         Text(
                             "流量都走的什么网络",
@@ -465,7 +465,7 @@ fun MonthlyReportScreen(
                     }
                 }
                 if (report.byApp.isNotEmptyDirect()) {
-                    item(key = "month-top") {
+                    item(key = "month-top", contentType = "month-top") {
                         ReportCard {
                             Text(
                                 "这个月最费流量的 App",
@@ -487,7 +487,7 @@ fun MonthlyReportScreen(
                     }
                 }
                 if (activeDays.isNotEmptyDirect()) {
-                    item(key = "month-days") {
+                    item(key = "month-days", contentType = "month-days") {
                         ReportCard {
                             Text(
                                 "下得最多的日子",
@@ -509,7 +509,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            item(key = "storage-now") {
+            item(key = "storage-now", contentType = "storage-now") {
                 ReportCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -640,7 +640,7 @@ fun MonthlyReportScreen(
                 }
             }
             if (report.isCurrentMonth && packages.isNotEmptyDirect()) {
-                item(key = "storage-largest-title") {
+                item(key = "storage-largest-title", contentType = "storage-largest-title") {
                     SectionTitle("占地方的离线包")
                 }
                 // v6.27.0: file.name alone can repeat across
@@ -697,7 +697,7 @@ fun MonthlyReportScreen(
                 }
             }
             if (entries.isNotEmptyDirect()) {
-                item(key = "month-detail-title") {
+                item(key = "month-detail-title", contentType = "month-detail-title") {
                     SectionTitle("这个月的下载明细")
                 }
                 val shownEntries = if (showAllEntries) {
@@ -770,7 +770,7 @@ fun MonthlyReportScreen(
                 }
             }
             if (entries.size > 15) {
-                item(key = "month-detail-expand") {
+                item(key = "month-detail-expand", contentType = "month-detail-expand") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -791,7 +791,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            item(key = "month-export") {
+            item(key = "month-export", contentType = "month-export") {
                 ReportCard {
                     Text(
                         "导出这份月报",
@@ -997,7 +997,7 @@ fun WidgetScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "widget-preview") {
+            item(key = "widget-preview", contentType = "widget-preview") {
                 Column {
                     Text(
                         "把更新数和推荐放到桌面上，" +
@@ -1128,7 +1128,7 @@ fun WidgetScreen(
                     )
                 }
             }
-            item(key = "widget-actions") {
+            item(key = "widget-actions", contentType = "widget-actions") {
                 Row(
                     modifier = SharedFillMaxWidth,
                     horizontalArrangement =
@@ -1238,7 +1238,7 @@ fun WidgetScreen(
                 }
             }
             if (snapshot.updates.isNotEmptyDirect()) {
-                item(key = "widget-updates-title") {
+                item(key = "widget-updates-title", contentType = "widget-updates-title") {
                     SectionTitle("小部件里的待更新")
                 }
                 itemsIndexed(
@@ -1301,7 +1301,7 @@ fun WidgetScreen(
                 }
             }
             if (snapshot.recommendations.isNotEmptyDirect()) {
-                item(key = "widget-rec-title") {
+                item(key = "widget-rec-title", contentType = "widget-rec-title") {
                     SectionTitle("小部件里的推荐")
                 }
                 itemsIndexed(
@@ -1357,7 +1357,7 @@ fun WidgetScreen(
             if (snapshot.updates.isEmptyDirect() &&
                 snapshot.recommendations.isEmptyDirect()
             ) {
-                item(key = "widget-empty") {
+                item(key = "widget-empty", contentType = "widget-empty") {
                     EmptyState(
                         icon = Icons.Filled.Widgets,
                         title = "暂时没什么可放桌面的",
@@ -1367,7 +1367,7 @@ fun WidgetScreen(
                     )
                 }
             }
-            item(key = "widget-foot") {
+            item(key = "widget-foot", contentType = "widget-foot") {
                 Spacer(SharedHeight24)
             }
         }

@@ -2638,6 +2638,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "这一版滚动为什么更顺？",
     "全 App 119 处横竖排的占位权重原先每次刷新都现建一份对象，77 处文字的字形和字重分开传、每次刷新现合并。这一版权重按数值只建一份全 App 共用，字重折进共享字形，排版占比和字号字重逐条不变，滚动时少做很多无用功。顺手删掉没人用的旧函数和 import，功能不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "列表滑动这版动了什么？",
+    "全部列表的二百余处单项（标题、空状态、卡片）原先没标类型，和 App 行共用一个复用池，滑动时不同样子的格子互相顶替重画。这一版每处用自己的键标上类型，各归各的池，滑动更顺。关于页的版本历程表也改成只建一份。内容、顺序和样子逐条不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2708,7 +2713,7 @@ fun HelpCenterScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "help-hero") {
+            item(key = "help-hero", contentType = "help-hero") {
                 V20Hero(
                     icon = Icons.Filled.SupportAgent,
                     title = "有问题，先在这里找",
@@ -2719,7 +2724,7 @@ fun HelpCenterScreen(
                     "每条答案下面能直达对应的页面。",
                 )
             }
-            item(key = "help-actions") {
+            item(key = "help-actions", contentType = "help-actions") {
                 // Stacked (v2.5.0): two half-width buttons
                 // squeezed their labels at large fonts.
                 Column(
@@ -2795,7 +2800,7 @@ fun HelpCenterScreen(
                     )
                 }
             }
-            item(key = "help-search") {
+            item(key = "help-search", contentType = "help-search") {
                 V20SearchField(
                     value = query,
                     // Cap (v10.6.0): query is
@@ -2807,13 +2812,13 @@ fun HelpCenterScreen(
                     placeholder = "比如：签名、离线、收藏、更新",
                 )
             }
-            item(key = "help-groups") {
+            item(key = "help-groups", contentType = "help-groups") {
                 V20ChipRow(groups, group) { group = it }
             }
-            item(key = "help-quick-title") {
+            item(key = "help-quick-title", contentType = "help-quick-title") {
                 SectionTitle("常用入口")
             }
-            item(key = "help-quick") {
+            item(key = "help-quick", contentType = "help-quick") {
                 GroupCard {
                     MenuRow(
                         Icons.Filled.Checklist, "全功能清单",
@@ -2863,7 +2868,7 @@ fun HelpCenterScreen(
                 }
             }
             if (shown.isEmptyDirect()) {
-                item(key = "help-empty") {
+                item(key = "help-empty", contentType = "help-empty") {
                     EmptyState(
                         icon = Icons.Filled.SearchOff,
                         title = "没找到这个问题",
@@ -2888,7 +2893,7 @@ fun HelpCenterScreen(
                 } else {
                     inGroupAll
                 }
-                item(key = "help-group-$groupName") {
+                item(key = "help-group-$groupName", contentType = "help-group-$groupName") {
                     SectionTitle("$groupName（${inGroupAll.size}）")
                 }
                 itemsIndexed(inGroup, key = { index, faq -> "faq-" + groupName + "-" + index + "-" + faq.question }, contentType = { _, _ -> "app" }) { _, faq ->
@@ -2989,7 +2994,7 @@ exit = SharedFadeExit,
                 }
             }
             if (browsingAll) {
-                item(key = "help-toggle-all") {
+                item(key = "help-toggle-all", contentType = "help-toggle-all") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -3185,7 +3190,7 @@ fun CatalogCoverageScreen(
                 modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding,
             ) {
-                item(key = "coverage-empty") {
+                item(key = "coverage-empty", contentType = "coverage-empty") {
                     EmptyState(
                         icon = Icons.Filled.CloudOff,
                         title = "目录还没加载出来",
@@ -3209,7 +3214,7 @@ fun CatalogCoverageScreen(
                 contentPadding = PageContentPadding,
                 verticalArrangement = PageSpacedBy10,
             ) {
-                item(key = "coverage-hero") {
+                item(key = "coverage-hero", contentType = "coverage-hero") {
                     V20Hero(
                         icon = Icons.Filled.Dataset,
                         title = "目录里共 $total 个 App",
@@ -3218,7 +3223,7 @@ fun CatalogCoverageScreen(
                             "刷新目录后这里会跟着变。",
                     )
                 }
-                item(key = "coverage-meta") {
+                item(key = "coverage-meta", contentType = "coverage-meta") {
                     GroupCard {
                         Column(modifier = SharedPadding18) {
                             V20FactRow(
@@ -3369,10 +3374,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-scale-title") {
+                item(key = "coverage-scale-title", contentType = "coverage-scale-title") {
                     SectionTitle("规模")
                 }
-                item(key = "coverage-scale") {
+                item(key = "coverage-scale", contentType = "coverage-scale") {
                     GroupCard {
                         Column(modifier = SharedPadding18) {
                             V20FactRow("App 总数", "$total 个")
@@ -3457,10 +3462,10 @@ fun CatalogCoverageScreen(
                     }
                 }
                 if (report.duplicateGroups.isNotEmptyDirect()) {
-                    item(key = "coverage-dup-title") {
+                    item(key = "coverage-dup-title", contentType = "coverage-dup-title") {
                         SectionTitle("重复条目（要修）")
                     }
-                    item(key = "coverage-dup") {
+                    item(key = "coverage-dup", contentType = "coverage-dup") {
                         GroupCard {
                             Column(modifier = SharedPadding18) {
                                 Text(
@@ -3501,10 +3506,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-fields-title") {
+                item(key = "coverage-fields-title", contentType = "coverage-fields-title") {
                     SectionTitle("资料覆盖")
                 }
-                item(key = "coverage-fields") {
+                item(key = "coverage-fields", contentType = "coverage-fields") {
                     GroupCard {
                         Column(modifier = SharedPadding18) {
                             Text(
@@ -3531,10 +3536,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-category-title") {
+                item(key = "coverage-category-title", contentType = "coverage-category-title") {
                     SectionTitle("分类构成")
                 }
-                item(key = "coverage-category") {
+                item(key = "coverage-category", contentType = "coverage-category") {
                     GroupCard {
                         Column(modifier = SharedPadding18) {
                             for (slice in distribution.byCategory) {
@@ -3546,10 +3551,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-source-title") {
+                item(key = "coverage-source-title", contentType = "coverage-source-title") {
                     SectionTitle("来源与许可证")
                 }
-                item(key = "coverage-source") {
+                item(key = "coverage-source", contentType = "coverage-source") {
                     GroupCard {
                         Column(modifier = SharedPadding18) {
                             Text(
@@ -3579,10 +3584,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-fresh-title") {
+                item(key = "coverage-fresh-title", contentType = "coverage-fresh-title") {
                     SectionTitle("更新新鲜度")
                 }
-                item(key = "coverage-fresh") {
+                item(key = "coverage-fresh", contentType = "coverage-fresh") {
                     GroupCard {
                         Column(modifier = SharedPadding18) {
                             V20Bar("近 30 天有新版", freshness[0], total)
@@ -3597,10 +3602,10 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                item(key = "coverage-gap-title") {
+                item(key = "coverage-gap-title", contentType = "coverage-gap-title") {
                     SectionTitle("缺口清单")
                 }
-                item(key = "coverage-gap-picker") {
+                item(key = "coverage-gap-picker", contentType = "coverage-gap-picker") {
                     Column {
                         Text(
                             "选一项资料，下面列出适用的 App 里还没" +
@@ -3625,7 +3630,7 @@ fun CatalogCoverageScreen(
                     }
                 }
                 if (gapMetric == null) {
-                    item(key = "coverage-gap-none") {
+                    item(key = "coverage-gap-none", contentType = "coverage-gap-none") {
                         EmptyState(
                             icon = Icons.Filled.Insights,
                             title = "还没选要看的缺口",
@@ -3634,7 +3639,7 @@ fun CatalogCoverageScreen(
                         )
                     }
                 } else if (gapMetric.applicableCount == 0) {
-                    item(key = "coverage-gap-na") {
+                    item(key = "coverage-gap-na", contentType = "coverage-gap-na") {
                         EmptyState(
                             icon = Icons.Filled.Insights,
                             title = "这一项暂时不适用",
@@ -3643,7 +3648,7 @@ fun CatalogCoverageScreen(
                         )
                     }
                 } else if (gapMetric.isComplete) {
-                    item(key = "coverage-gap-full") {
+                    item(key = "coverage-gap-full", contentType = "coverage-gap-full") {
                         EmptyState(
                             icon = Icons.Filled.CheckCircle,
                             title = "这一项全覆盖了",
@@ -3653,7 +3658,7 @@ fun CatalogCoverageScreen(
                         )
                     }
                 } else {
-                    item(key = "coverage-gap-count") {
+                    item(key = "coverage-gap-count", contentType = "coverage-gap-count") {
                         Text(
                             "「${gapMetric.label}」还缺 " +
                                 "${gapMetric.missingApps.size} 个" +
@@ -3713,7 +3718,7 @@ fun CatalogCoverageScreen(
                         }
                     }
                     if (gapMetric.missingApps.size > 20) {
-                        item(key = "coverage-gap-more") {
+                        item(key = "coverage-gap-more", contentType = "coverage-gap-more") {
                             TextButton(
                                 colors = appTextButtonColors(),
                                 onClick = {
@@ -3948,7 +3953,7 @@ fun FeatureListScreen(
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
-            item(key = "features-hero") {
+            item(key = "features-hero", contentType = "features-hero") {
                 V20Hero(
                     icon = Icons.Filled.Checklist,
                     title = "共 ${FeatureChecklist.totalCount} 项功能",
@@ -3965,7 +3970,7 @@ fun FeatureListScreen(
             // show that it is actually running instead of a
             // silent tap.
             if (state.refreshing) {
-                item(key = "features-refreshing") {
+                item(key = "features-refreshing", contentType = "features-refreshing") {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = SharedFillMaxWidth
@@ -3983,7 +3988,7 @@ fun FeatureListScreen(
                     }
                 }
             }
-            item(key = "features-actions") {
+            item(key = "features-actions", contentType = "features-actions") {
                 Column(
                     modifier = SharedFillMaxWidth,
                     verticalArrangement = PageSpacedBy10,
@@ -4068,7 +4073,7 @@ fun FeatureListScreen(
                     )
                 }
             }
-            item(key = "features-search") {
+            item(key = "features-search", contentType = "features-search") {
                 V20SearchField(
                     value = query,
                     // Cap (v10.6.0): same
@@ -4079,11 +4084,11 @@ fun FeatureListScreen(
                     placeholder = "比如：收藏、限速、小部件、备份",
                 )
             }
-            item(key = "features-groups") {
+            item(key = "features-groups", contentType = "features-groups") {
                 V20ChipRow(groups, group) { group = it }
             }
             if (shown.isEmptyDirect()) {
-                item(key = "features-empty") {
+                item(key = "features-empty", contentType = "features-empty") {
                     EmptyState(
                         icon = Icons.Filled.SearchOff,
                         title = "没找到这个功能",
@@ -4107,7 +4112,7 @@ fun FeatureListScreen(
                 } else {
                     inGroupAll
                 }
-                item(key = "features-group-" + featureGroup.id) {
+                item(key = "features-group-" + featureGroup.id, contentType = "features-group-" + featureGroup.id) {
                     Column {
                         SectionTitle(
                             "${featureGroup.label}（${inGroupAll.size}）",
@@ -4208,7 +4213,7 @@ fun FeatureListScreen(
                 }
             }
             if (browsingAll) {
-                item(key = "features-toggle-all") {
+                item(key = "features-toggle-all", contentType = "features-toggle-all") {
                     TextButton(
                         colors = appTextButtonColors(),
                         onClick = {
@@ -4239,7 +4244,7 @@ fun FeatureListScreen(
                     }
                 }
             }
-            item(key = "features-footer") {
+            item(key = "features-footer", contentType = "features-footer") {
                 Spacer(SharedHeight6)
                 Text(
                     "目录里现在共 ${state.apps.size} 个 App。",
