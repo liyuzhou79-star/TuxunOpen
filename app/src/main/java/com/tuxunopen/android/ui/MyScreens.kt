@@ -7889,7 +7889,9 @@ private var queueDownloadsSource:
 private var queueEntriesCache:
     List<Pair<CatalogApp, DownloadState>>? = null
 private var installedPairsSource:
-    List<Pair<CatalogApp, InstalledInfo>>? = null
+    List<Pair<CatalogApp,
+        com.tuxunopen.android.data.InstalledInfo>>? =
+    null
 private var installedIgnoredSource: Set<String>? = null
 private var installedTripleCache:
     Triple<List<CatalogApp>, Long, Int>? = null
