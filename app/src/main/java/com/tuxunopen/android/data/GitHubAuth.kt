@@ -523,8 +523,8 @@ object GitHubAuth {
      * Capped at 1000 so a huge star list cannot hang the page.
      */
     fun starredRepos(token: String): List<String> {
-        val out = ArrayList<String>()
-        val seen = HashSet<String>()
+        val out = arrayListDirect<String>()
+        val seen = hashSetDirect<String>()
         var page = 1
         while (page <= 10) {
             val (code, body) = request(
@@ -606,7 +606,7 @@ object GitHubAuth {
         form: Map<String, String>?,
         token: String?,
     ): Pair<Int, String> {
-        val conn = URL(url).openConnectionDirect() as HttpURLConnection
+        val conn = urlDirect(url).openConnectionDirect() as HttpURLConnection
         try {
             conn.requestMethod = method
             // Fail-safe (v9.4.0): never let a 302

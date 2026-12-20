@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+
 import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.appendLineDirect
 import com.tuxunopen.android.data.sizeDirect
@@ -183,14 +185,14 @@ private fun favoriteAppsCached(
     // was four passes; collect (lowercase name to
     // app) in one, sort in place (stable), then
     // take the apps. Same list and order.
-    val rows = ArrayList<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
+    val rows = arrayListDirect<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
     for (app in apps) {
         if (app.id in favorites) {
             rows.addDirect(app.name.lowercaseDirect() to app)
         }
     }
     rows.sortByDirect { it.firstDirect() }
-    val sorted = ArrayList<CatalogApp>(rows.sizeDirect())
+    val sorted = arrayListDirect<CatalogApp>(rows.sizeDirect())
     for (row in rows) sorted.addDirect(row.secondDirect())
     favShareApps = apps
     favShareFavorites = favorites
@@ -416,7 +418,7 @@ fun FavoritesShareScreen(
                                         // ids directly.
                                         runDirect {
                                             val out =
-                                                ArrayList<String>(
+                                                arrayListDirect<String>(
                                                     favoriteApps.sizeDirect(),
                                                 )
                                             for (app in favoriteApps) {
@@ -1257,7 +1259,7 @@ private fun appsForSlice(
     } else {
         null
     }
-    val rows = ArrayList<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
+    val rows = arrayListDirect<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
     for (app in apps) {
         val ok = when (dimension) {
             0 -> {
@@ -1298,7 +1300,7 @@ private fun appsForSlice(
         if (ok) rows.addDirect(app.name.lowercaseDirect() to app)
     }
     rows.sortByDirect { it.firstDirect() }
-    val sorted = ArrayList<CatalogApp>(rows.sizeDirect())
+    val sorted = arrayListDirect<CatalogApp>(rows.sizeDirect())
     for (row in rows) sorted.addDirect(row.secondDirect())
     return sorted
 }
@@ -1381,7 +1383,7 @@ private fun localSlices(
     }
     // Perf (v6.62.0): mapNotNull copied the slices;
     // build them directly. Same slices, same order.
-    val out = ArrayList<DistributionSlice>(
+    val out = arrayListDirect<DistributionSlice>(
         labelsInOrder.sizeDirect(),
     )
     for (label in labelsInOrder) {

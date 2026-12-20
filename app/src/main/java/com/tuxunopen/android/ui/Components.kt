@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.fileDirect
+import com.tuxunopen.android.data.intentDirect
+import com.tuxunopen.android.data.urlDirect
+
 import com.tuxunopen.android.data.dpDirect
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondDirect
@@ -572,7 +576,7 @@ private fun iconsDir(
     context: android.content.Context,
 ): java.io.File {
     cachedIconsDir?.letDirect { return it }
-    val dir = java.io.File(context.cacheDir, "icons")
+    val dir = fileDirect(context.cacheDir, "icons")
     cachedIconsDir = dir
     return dir
 }
@@ -587,7 +591,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     // when bytes are actually written below, and the
     // disk key comes from the bounded cache above.
     val dir = iconsDir(context)
-    val file = java.io.File(dir, imageDiskKey(url))
+    val file = fileDirect(dir, imageDiskKey(url))
     if (file.lengthDirect() > 0) {
         decodeSampled(null, file, maxDimensionPx)
             ?.letDirect { return@withIoDirect it }
@@ -623,7 +627,7 @@ private suspend fun loadImageFromDiskOrNetwork(
         // Perf (v10.41.0): parsed URL carried
         // across hops; status code kept for the
         // read below instead of asked twice.
-        var parsed = URL(current)
+        var parsed = urlDirect(current)
         var hops = 0
         var code = -1
         var conn: HttpURLConnection
@@ -645,7 +649,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                 markImageFailed(url)
                 return@withIoDirect null
             }
-            parsed = URL(parsed, location)
+            parsed = urlDirect(parsed, location)
             current = parsed.toStringDirect()
             if (!isSafeHttpsAuthority(current)) {
                 markImageFailed(url)
@@ -710,7 +714,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                 // other's tmp and could rename a
                 // torn file into the cache. Unique
                 // tmp per write, same target file.
-                val tmpFile = java.io.File(
+                val tmpFile = fileDirect(
                     dir,
                     file.name + "." +
                         nanoTimeDirect() + ".tmp",
@@ -4834,7 +4838,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     }
     try {
         startActivity(
-            android.content.Intent(
+            intentDirect(
                 SharedIntentActionView,
                 uriParseDirect(normalized),
             ).applyDirect {
@@ -4934,7 +4938,7 @@ fun uninstallIntentOrNull(
     packageName: String,
 ): android.content.Intent? =
     if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
-        android.content.Intent(
+        intentDirect(
             android.content.Intent.ACTION_DELETE,
             uriParseDirect("package:" + packageName),
         )
@@ -5616,7 +5620,7 @@ internal fun toastMakeTextDirect(
     android.widget.Toast.makeText(context, text, duration)
 
 internal fun sendIntentDirect(): android.content.Intent =
-    android.content.Intent(SharedIntentActionSend)
+    intentDirect(SharedIntentActionSend)
 
 internal fun uriParseDirect(uriString: String): android.net.Uri =
     android.net.Uri.parse(uriString)

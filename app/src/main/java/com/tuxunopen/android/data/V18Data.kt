@@ -518,7 +518,7 @@ object MonthlyStorageSnapshotStore {
         // take built several lists; collect once,
         // sort in place (stable, new sample first
         // on ties as before), trim. Same months.
-        val next = ArrayList<MonthlyStorageSnapshot>()
+        val next = arrayListDirect<MonthlyStorageSnapshot>()
         next.addDirect(snapshot)
         for (old in list(context)) {
             if (old.monthKey != snapshot.monthKey) {
@@ -626,7 +626,7 @@ object MonthlyStorageSnapshotStore {
             }
         }
         // Perf (v6.61.0): collect, sort in place, trim.
-        val months = ArrayList(byMonth.values)
+        val months = arrayListDirect(byMonth.values)
         months.sortByDescendingDirect { it.monthKey }
         if (months.sizeDirect() > MAX_MONTHS) {
             months.clearRangeDirect(MAX_MONTHS, months.sizeDirect())
@@ -665,7 +665,7 @@ object MonthlyStorageSnapshotStore {
         }
         if (changed == 0) return 0
         // Perf (v6.61.0): collect, sort in place, trim.
-        val months = ArrayList(byMonth.values)
+        val months = arrayListDirect(byMonth.values)
         months.sortByDescendingDirect { it.monthKey }
         if (months.sizeDirect() > MAX_MONTHS) {
             months.clearRangeDirect(MAX_MONTHS, months.sizeDirect())
@@ -904,7 +904,7 @@ object MonthlyUsageReports {
         topApps: Int = 10,
     ): MonthlyUsageReport {
         val start = monthStartMillis(monthKey)
-            ?: throw IllegalArgumentException(
+            ?: throw illegalArgumentDirect(
                 "月份不对：" + monthKey.takeDirect(40),
             )
         val cal = sharedCalendar()
@@ -999,7 +999,7 @@ object MonthlyUsageReports {
         // Perf (v6.65.0): values.toList() + count{}
         // walked the day buckets twice; build the list
         // and count active days in one pass.
-        val byDayList = ArrayList<TrafficBucket>(
+        val byDayList = arrayListDirect<TrafficBucket>(
             byDayMap.sizeDirect(),
         )
         var activeDayCount = 0
@@ -1031,7 +1031,7 @@ object MonthlyUsageReports {
             // collected, sorted in place (stable);
             // same buckets, same order.
             byNetwork = runDirect {
-                val buckets = ArrayList<TrafficBucket>(TrafficNetworkKind.entries.sizeDirect())
+                val buckets = arrayListDirect<TrafficBucket>(TrafficNetworkKind.entries.sizeDirect())
                 for (kind in TrafficNetworkKind.entries) {
                     val count = networkCounts[kind.ordinalDirect()]
                     if (count > 0) {
@@ -1052,7 +1052,7 @@ object MonthlyUsageReports {
             // Perf (v6.61.0): collect, sort in place,
             // trim. Same buckets.
             byApp = runDirect {
-                val buckets = ArrayList(appBuckets.values)
+                val buckets = arrayListDirect(appBuckets.values)
                 buckets.sortWithDirect(
                     trafficBucketComparator,
                 )
@@ -1125,7 +1125,7 @@ object MonthlyUsageReports {
         val snapshots = MonthlyStorageSnapshotStore.list(context)
         // Perf (v6.65.0): range + map copied; build
         // the month reports directly. Same months.
-        val out = ArrayList<MonthlyUsageReport>(count)
+        val out = arrayListDirect<MonthlyUsageReport>(count)
         for (ago in 0 until count) {
             out.addDirect(
                 report(
@@ -1577,7 +1577,7 @@ object WidgetSnapshotStore {
         if (generatedAt > nowMillisDirect() +
             172_800_000L
         ) return null
-        val updates = ArrayList<WidgetUpdateItem>()
+        val updates = arrayListDirect<WidgetUpdateItem>()
         val updatesArr = root.optJSONArrayDirect("updates")
         if (updatesArr != null) {
             for (i in 0 until minDirect(updatesArr.lengthDirect(), 50)) {
@@ -1606,7 +1606,7 @@ object WidgetSnapshotStore {
                 )
             }
         }
-        val recommendations = ArrayList<WidgetRecommendedItem>()
+        val recommendations = arrayListDirect<WidgetRecommendedItem>()
         val recArr = root.optJSONArrayDirect("recommendations")
         if (recArr != null) {
             for (i in 0 until minDirect(recArr.lengthDirect(), 50)) {
@@ -1696,7 +1696,7 @@ object WidgetDataProvider {
     ): WidgetSnapshot {
         var ignoredCount = 0
         var externalCount = 0
-        val waiting = ArrayList<Pair<CatalogApp, InstalledInfo>>(apps.sizeDirect().coerceAtMostDirect(512))
+        val waiting = arrayListDirect<Pair<CatalogApp, InstalledInfo>>(apps.sizeDirect().coerceAtMostDirect(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
             if (!hasUpdate(app, info)) continue
@@ -1739,7 +1739,7 @@ object WidgetDataProvider {
             // Perf (v6.61.0): take + map copied the
             // widget rows; build capped rows directly.
             updates = runDirect {
-                val rows = ArrayList<WidgetUpdateItem>(waiting.sizeDirect())
+                val rows = arrayListDirect<WidgetUpdateItem>(waiting.sizeDirect())
                 val cap = updateLimit.coerceAtLeastDirect(0)
                 for ((app, info) in waiting) {
                     if (rows.sizeDirect() >= cap) break
@@ -1762,7 +1762,7 @@ object WidgetDataProvider {
                 rows
             },
             recommendations = runDirect {
-                val rows = ArrayList<WidgetRecommendedItem>(recommendations.sizeDirect())
+                val rows = arrayListDirect<WidgetRecommendedItem>(recommendations.sizeDirect())
                 val cap = recommendationLimit.coerceAtLeastDirect(0)
                 for (item in recommendations) {
                     if (rows.sizeDirect() >= cap) break

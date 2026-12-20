@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.tripleDirect
+
 import com.tuxunopen.android.data.dpDirect
 import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.appendDirect
@@ -1551,7 +1554,7 @@ private fun ratingsSortedCached(
     ) {
         return cached
     }
-    val list = ArrayList(notes)
+    val list = arrayListDirect(notes)
     list.sortWithDirect(
         ratingNoteComparator,
     )
@@ -1579,7 +1582,7 @@ private fun ratingSummaryCached(
         }
         if (note.hasNote) notedCount++
     }
-    val built = Triple(ratedCount, notedCount, ratingSum)
+    val built = tripleDirect(ratedCount, notedCount, ratingSum)
     ratingSummarySource = notes
     ratingSummaryCache = built
     return built

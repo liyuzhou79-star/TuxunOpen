@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.tripleDirect
+
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.appendDirect
@@ -472,7 +475,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     val confirmKind = confirm
     if (confirmKind != null) {
         val (title, body, action) = when (confirmKind) {
-            "all" -> Triple(
+            "all" -> tripleDirect(
                 "一键清理？",
                 "会删掉图标缓存、其他缓存、离线安装包、" +
                     "没下完的半成品和日志，约释放 " +
@@ -481,21 +484,21 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     "离线包删了需要时重新下载。",
                 "清理",
             )
-            "offline" -> Triple(
+            "offline" -> tripleDirect(
                 "清理离线安装包？",
                 "删掉 ${usage.offlinePackageCount} 个缓存安装包（" +
                     formatSize(usage.offlinePackageBytes) +
                     "）。已装的 App 不受影响，需要时重新下载。",
                 "清理",
             )
-            "partials" -> Triple(
+            "partials" -> tripleDirect(
                 "清理没下完的半成品？",
                 "删掉 ${usage.partialCount} 个半成品（" +
                     formatSize(usage.partialBytes) +
                     "），之后不能断点续传，下次从头下。",
                 "清理",
             )
-            "catalog" -> Triple(
+            "catalog" -> tripleDirect(
                 "清理目录缓存？",
                 "删掉上次拉到的目录（" +
                     formatSize(usage.catalogCacheBytes) +
@@ -503,7 +506,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     "恢复最新目录。",
                 "清理",
             )
-            else -> Triple(
+            else -> tripleDirect(
                 "清历史记录？",
                 "清掉下载记录、搜索记录和最近看过。" +
                     "收藏、分组、保存的搜索和设置不动。",
@@ -819,7 +822,7 @@ private fun changelogActiveCached(
     ) {
         return cached
     }
-    val list = ArrayList<CatalogApp>(updates.sizeDirect())
+    val list = arrayListDirect<CatalogApp>(updates.sizeDirect())
     var bytes = 0L
     for (app in updates) {
         if (app.id !in ignored) {

@@ -1,5 +1,7 @@
 package com.tuxunopen.android
 
+import com.tuxunopen.android.data.intentDirect
+
 import com.tuxunopen.android.data.SharedIntentActionView
 import com.tuxunopen.android.data.SharedIntentFlagNewTask
 import com.tuxunopen.android.data.SharedPendingFlagUpdateCurrent
@@ -114,7 +116,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         target: String,
         requestCode: Int,
     ): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java).applyDirect {
+        val intent = intentDirect(context, MainActivity::class.java).applyDirect {
             action = SharedIntentActionView
             putExtra(MainActivity.EXTRA_SHORTCUT, target)
             flags = SharedIntentFlagNewTask or
@@ -159,7 +161,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         views.setOnClickPendingIntent(
             R.id.widget_lines, openIntent(context, "recommend", 2),
         )
-        val refresh = Intent(context, StoreWidgetProvider::class.java)
+        val refresh = intentDirect(context, StoreWidgetProvider::class.java)
             .applyDirect { action = ACTION_REFRESH }
         views.setOnClickPendingIntent(
             R.id.widget_refresh,

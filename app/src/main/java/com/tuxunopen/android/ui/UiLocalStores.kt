@@ -1,5 +1,8 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.hashSetDirect
+
 import com.tuxunopen.android.data.sizeDirect
 import com.tuxunopen.android.data.indicesDirect
 
@@ -279,7 +282,7 @@ object CatalogSnapshotStore {
         // Perf (v10.34.0): rows cap at 80 and the
         // id text runs ~24 chars per app; both
         // presized, same text and rows.
-        val rows = ArrayList<String>(80)
+        val rows = arrayListDirect<String>(80)
         val idsText = stringBuilderDirect(apps.sizeDirect() * 24)
         var curatedCount = 0
         var autoCount = 0
@@ -358,7 +361,7 @@ object CatalogSnapshotStore {
         // still skipped.
         // v9.1.0: same 80 cap writes enforce; negative
         // times are corrupt rows, skip them.
-        val out = ArrayList<NewlyAddedEntry>(80)
+        val out = arrayListDirect<NewlyAddedEntry>(80)
         // Fail-safe (v10.0.0): segment scan stops at
         // 80 entries instead of splitting the whole
         // corrupt string first; id/name clamp to the
@@ -399,7 +402,7 @@ object CatalogSnapshotStore {
         // Perf (v6.56.0): one pass, numbers straight
         // into slots (unparseable fields still dropped,
         // rows under five numbers still skipped).
-        val out = ArrayList<SnapshotPoint>(60)
+        val out = arrayListDirect<SnapshotPoint>(60)
         // Fail-safe (v10.0.0): segment scan, keep only
         // the newest 60 in hand instead of collecting
         // every corrupt row then trimming.
@@ -524,7 +527,7 @@ object OfflinePackages {
         // prefixIndexFor; same prefixes, same
         // first-match indices.
         val prefixIndex = prefixIndexFor(apps)
-        val out = ArrayList<OfflinePackage>(files.sizeDirect())
+        val out = arrayListDirect<OfflinePackage>(files.sizeDirect())
         for (file in files) {
             val name = file.name
             if (!file.isFileDirect() ||
@@ -701,25 +704,25 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     // distinct() did) straight into the buckets.
     // Perf (v10.34.0): presized to the raw list
     // (capped) and the six buckets; same groups.
-    val seen = HashSet<String>(
+    val seen = hashSetDirect<String>(
         minDirect(raw.sizeDirect() * 2, 512),
     )
     val grouped =
-        HashMap<String, ArrayList<String>>(16)
+        HashMap<String, arrayListDirect<String>>(16)
     for (name in raw) {
         if (seen.addDirect(name)) {
             grouped.getOrPutDirect(permissionBucket(name)) {
-                ArrayList()
+                arrayListDirect()
             }.addDirect(name)
         }
     }
     // Perf (v6.57.0): mapNotNull + map + sorted was
     // three passes; collect groups directly and sort
     // plain names in place. Same groups and order.
-    val groups = ArrayList<PermissionGroup>(6)
+    val groups = arrayListDirect<PermissionGroup>(6)
     for (title in PERMISSION_GROUP_ORDER) {
         val names = grouped[title] ?: continue
-        val items = ArrayList<String>(names.sizeDirect())
+        val items = arrayListDirect<String>(names.sizeDirect())
         for (name in names) {
             items.addDirect(PERMISSION_PLAIN[name] ?: name)
         }
@@ -881,7 +884,7 @@ object UiPrefsStore {
         // Perf (v6.66.0): sorted() + joinToString
         // copied twice; sort the copy in place and
         // build the text directly. Same text.
-        val sorted = ArrayList(keys)
+        val sorted = arrayListDirect(keys)
         sorted.sortDirect()
         val text = buildStringDirect(
             if (sorted.sizeDirect() > 10_000) 240_000
@@ -1137,8 +1140,8 @@ object FavoriteTagsStore {
         // Perf (v6.54.0): map + filter + map + distinct
         // + take was five passes; collect once, dedupe
         // after truncating, stop at the cap. Same tags.
-        val out = ArrayList<String>(MAX_TAGS_PER_APP)
-        val seen = HashSet<String>(16)
+        val out = arrayListDirect<String>(MAX_TAGS_PER_APP)
+        val seen = hashSetDirect<String>(16)
         for (raw in tags) {
             val tag = raw.trimDirect().takeDirect(MAX_TAG_LENGTH)
             if (tag.isEmptyDirect() || !seen.addDirect(tag)) continue
@@ -1186,7 +1189,7 @@ object FavoriteTagsStore {
                 }
                 val arr = root.optJSONArrayDirect(id) ?: continue
                 val rawTags =
-                    ArrayList<String>(MAX_TAGS_PER_APP)
+                    arrayListDirect<String>(MAX_TAGS_PER_APP)
                 val scan = minDirect(arr.lengthDirect(), 100)
                 for (i in 0 until scan) {
                     rawTags.addDirect(arr.optStringDirect(i))
@@ -1254,7 +1257,7 @@ object V12Prefs {
         if (cached != null && cached.raw == raw) {
             return cached.ids
         }
-        val out = ArrayList<String>(2)
+        val out = arrayListDirect<String>(2)
         // Fail-safe (v10.0.0): line scan stops at two
         // picks instead of splitting a corrupt giant
         // string whole; over-long ids never match a
@@ -1280,7 +1283,7 @@ object V12Prefs {
         // Perf (v6.54.0): distinct + take + join was
         // three passes; collect the first two distinct
         // ids once. Same stored value.
-        val out = ArrayList<String>(2)
+        val out = arrayListDirect<String>(2)
         for (id in ids) {
             if (id in out) continue
             out.addDirect(id)

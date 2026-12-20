@@ -107,7 +107,7 @@ object DownloadRecords {
         // writes enforce; corrupt prefs or a hostile
         // backup with 100k rows must not build a 100k
         // list for the UI. Negative times read as 0.
-        val out = ArrayList<DownloadRecord>(50)
+        val out = arrayListDirect<DownloadRecord>(50)
         for (row in raw.splitDirect(ROW)) {
             if (row.isBlankDirect()) continue
             val p = row.splitDirect(SEP)
@@ -147,7 +147,7 @@ object DownloadRecords {
     fun add(context: Context, record: DownloadRecord) {
         // Perf (v6.51.0): plus + take copied the whole
         // history twice; collect once, stop at 50.
-        val next = ArrayList<DownloadRecord>(50)
+        val next = arrayListDirect<DownloadRecord>(50)
         next.addDirect(record)
         for (old in list(context)) {
             next.addDirect(old)
@@ -161,7 +161,7 @@ object DownloadRecords {
      * the other copy). Returns false when it was already gone.
      */
     fun delete(context: Context, record: DownloadRecord): Boolean {
-        val rows = ArrayList(list(context))
+        val rows = arrayListDirect(list(context))
         if (!rows.removeDirect(record)) return false
         persist(context, rows)
         return true
@@ -521,7 +521,7 @@ object StorageManager {
         root: File,
         action: (File) -> Unit,
     ) {
-        val stack = ArrayList<File>(16)
+        val stack = arrayListDirect<File>(16)
         stack.addDirect(root)
         while (stack.isNotEmptyDirect()) {
             val dir = stack.removeAt(stack.sizeDirect() - 1)
@@ -544,7 +544,7 @@ object StorageManager {
     private fun deleteDirContents(dir: File): Pair<Long, Int> {
         // Perf (v6.65.0): filter + toList copied the
         // walk; collect the files directly.
-        val files = ArrayList<File>()
+        val files = arrayListDirect<File>()
         walkFilesDirect(dir) { file -> files.addDirect(file) }
         return deleteFiles(files)
     }
@@ -660,7 +660,7 @@ object StorageManager {
         val iconsPrefix = iconsDir.path + SharedFileSeparator
         val downloadsPrefix =
             downloadsDir.path + SharedFileSeparator
-        val targets = ArrayList<File>()
+        val targets = arrayListDirect<File>()
         walkFilesDirect(context.cacheDir) { file ->
             val path = file.path
             when {
@@ -859,7 +859,7 @@ object StorageCleaner {
         root: File,
         action: (File) -> Unit,
     ) {
-        val stack = ArrayList<File>(16)
+        val stack = arrayListDirect<File>(16)
         stack.addDirect(root)
         while (stack.isNotEmptyDirect()) {
             val dir = stack.removeAt(stack.sizeDirect() - 1)
@@ -1324,7 +1324,7 @@ object Downloader {
                 // .part file is kept, so reconnecting and tapping
                 // retry resumes instead of starting over.
                 if (SettingsStore.offlineModeEnabled(context)) {
-                    throw IllegalStateException(
+                    throw illegalStateDirect(
                         "离线模式已开启，不能下载。关掉离线模式后再下，" +
                             "已下载的安装包在离线包里还能装。",
                     )
@@ -1332,7 +1332,7 @@ object Downloader {
                 if (SettingsStore.wifiOnlyEnabled(context) &&
                     !NetworkCheck.isWifi(context)
                 ) {
-                    throw IllegalStateException(
+                    throw illegalStateDirect(
                         "你开了「仅 Wi-Fi 下载」，现在不是 Wi-Fi。" +
                             "连上 Wi-Fi，或去设置里关掉这个开关。",
                     )
@@ -1654,7 +1654,7 @@ object Downloader {
                     "https://", true,
                 )
             ) {
-                throw IllegalStateException(
+                throw illegalStateDirect(
                     "下载地址不是 https 安全链接，" +
                         "已拦下不下。去详情页的官方页面" +
                         "手动下载，或等目录更新链接。",
@@ -1667,7 +1667,7 @@ object Downloader {
             // shared guard, on every hop like the
             // https test above.
             if (!isSafeHttpsAuthority(current)) {
-                throw IllegalStateException(
+                throw illegalStateDirect(
                     "下载地址的主机不是官方来源，" +
                         "已拦下不下。去详情页的官方页面" +
                         "手动下载。",
@@ -1677,7 +1677,7 @@ object Downloader {
             // pass, so a malformed link still gets
             // the plain guard verdict, not a parse
             // error (v10.41.0).
-            if (parsed == null) parsed = URL(current)
+            if (parsed == null) parsed = urlDirect(current)
             val conn = (parsed!!.openConnectionDirect() as HttpURLConnection).applyDirect {
                 connectTimeout = 20_000
                 readTimeout = 60_000
@@ -1696,13 +1696,13 @@ object Downloader {
                         ?.takeIfDirect {
                             it.isNotEmptyDirect()
                         }
-                        ?: throw IllegalStateException(
+                        ?: throw illegalStateDirect(
                             "下载地址跳转失败",
                         )
                     if (++redirects > 8) {
-                        throw IllegalStateException("下载地址跳转太多")
+                        throw illegalStateDirect("下载地址跳转太多")
                     }
-                    parsed = URL(parsed, location)
+                    parsed = urlDirect(parsed, location)
                     current = parsed!!.toStringDirect()
                     continue
                 }
@@ -1725,7 +1725,7 @@ object Downloader {
                         "text/html", true,
                     )
                 ) {
-                    throw IllegalStateException(
+                    throw illegalStateDirect(
                         "官方下载地址返回的是网页而不是安装包，" +
                             "链接可能已失效。稍后再试，或去" +
                             "详情页的官方页面手动下载。",
@@ -1822,7 +1822,7 @@ object Downloader {
                                 8L * 1024 * 1024 * 1024
                             ) {
                                 tmp.deleteDirect()
-                                throw IllegalStateException(
+                                throw illegalStateDirect(
                                     "服务器发来的数据大得" +
                                         "不像安装包，已拦下" +
                                         "不下。稍后再试，或去" +
@@ -1834,7 +1834,7 @@ object Downloader {
                                 nextDone > expectedTotal
                             ) {
                                 tmp.deleteDirect()
-                                throw IllegalStateException(
+                                throw illegalStateDirect(
                                     "服务器发来的数据比目录里" +
                                         "的安装包还大，已拦下" +
                                         "不下。稍后再试，或去" +
@@ -2001,7 +2001,7 @@ object Downloader {
         val uri = FileProvider.getUriForFile(
             context, "${context.packageName}.fileprovider", file,
         )
-        return Intent(SharedIntentActionView).applyDirect {
+        return intentDirect(SharedIntentActionView).applyDirect {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(SharedIntentFlagGrantRead)
             addFlags(SharedIntentFlagNewTask)
@@ -2158,11 +2158,11 @@ object OfflinePackages {
         // Perf (v6.81.0): id set for candidate lookup in
         // parseName instead of scanning every catalog id
         // per cache file (catalog is ~1000 apps now).
-        val knownIds = HashSet<String>(catalog.sizeDirect() * 2)
+        val knownIds = hashSetDirect<String>(catalog.sizeDirect() * 2)
         for (app in catalog) {
             if (app.id.isNotBlankDirect()) knownIds.addDirect(app.id)
         }
-        val out = ArrayList<CachedApk>(files.sizeDirect())
+        val out = arrayListDirect<CachedApk>(files.sizeDirect())
         for (file in files) {
             if (!file.isFileDirect()) continue
             val name = file.name
@@ -2316,7 +2316,7 @@ object IconPreloader {
     // Perf (v6.86.0): presized and capped below;
     // clearing only lets auto-preload retry a dead
     // URL once, cached icons unaffected.
-    private val failedUrls = HashSet<String>(256)
+    private val failedUrls = hashSetDirect<String>(256)
 
     // Perf (v10.26.0): the icons directory path
     // never moves within a process; the File was
@@ -2425,8 +2425,8 @@ object IconPreloader {
         if (cached != null && cached.apps === apps) {
             return cached
         }
-        val all = ArrayList<String>(apps.sizeDirect())
-        val nonBlank = ArrayList<String>(apps.sizeDirect())
+        val all = arrayListDirect<String>(apps.sizeDirect())
+        val nonBlank = arrayListDirect<String>(apps.sizeDirect())
         for (app in apps) {
             val url = app.iconUrl ?: continue
             val name = cacheName(url)
@@ -2449,7 +2449,7 @@ object IconPreloader {
         // to still build the whole catalog name
         // table just to count zero hits.
         if (files.isEmptyDirect()) return 0
-        val names = HashSet<String>(files.sizeDirect() * 2)
+        val names = hashSetDirect<String>(files.sizeDirect() * 2)
         for (file in files) {
             if (file.lengthDirect() > 0) names.addDirect(file.name)
         }
@@ -2554,11 +2554,11 @@ object IconPreloader {
     ): List<String> {
         if (limit <= 0) return emptyListDirect()
         val ordered = qualityOrder(apps)
-        val urls = ArrayList<String>(limit)
+        val urls = arrayListDirect<String>(limit)
         // Perf (v10.29.0): seen can grow past the
         // limit (cached/dup offers still enter it);
         // presize for a full pass, same offers.
-        val seen = HashSet<String>(limit * 2)
+        val seen = hashSetDirect<String>(limit * 2)
         // Stop as soon as the pass is full: every offer() is a
         // cache-file stat, and the old code stat'ed the whole
         // catalog (icons + every screenshot) only to take the
@@ -2622,7 +2622,7 @@ object IconPreloader {
             var current = url
             // Perf (v10.41.0): parsed URL carried
             // across hops; status code reused.
-            var parsed = URL(current)
+            var parsed = urlDirect(current)
             var hops = 0
             var code = -1
             while (true) {
@@ -2646,7 +2646,7 @@ object IconPreloader {
                 ) {
                     return false
                 }
-                parsed = URL(parsed, location)
+                parsed = urlDirect(parsed, location)
                 current = parsed.toStringDirect()
                 if (!isSafeHttpsAuthority(current)) {
                     return false
@@ -2729,7 +2729,7 @@ object IconPreloader {
         }
         withIoDirect {
             var downloaded = 0
-            val seen = HashSet<String>(urls.sizeDirect() * 2)
+            val seen = hashSetDirect<String>(urls.sizeDirect() * 2)
             for (url in urls) {
                 if (downloaded >= maxCount) break
                 val clean = url.trimDirect()
@@ -2860,11 +2860,11 @@ fun downloadQueueSnapshot(
     var totalBytes = 0L
     var speed = 0L
     var firstFailure: String? = null
-    val queued = ArrayList<String>(states.sizeDirect())
-    val downloading = ArrayList<String>(states.sizeDirect())
-    val verifying = ArrayList<String>(states.sizeDirect())
-    val ready = ArrayList<String>(states.sizeDirect())
-    val failed = ArrayList<String>(states.sizeDirect())
+    val queued = arrayListDirect<String>(states.sizeDirect())
+    val downloading = arrayListDirect<String>(states.sizeDirect())
+    val verifying = arrayListDirect<String>(states.sizeDirect())
+    val ready = arrayListDirect<String>(states.sizeDirect())
+    val failed = arrayListDirect<String>(states.sizeDirect())
     for ((id, state) in states) {
         when (state) {
             DownloadState.Idle -> idle++

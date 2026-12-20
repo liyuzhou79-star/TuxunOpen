@@ -1,5 +1,9 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.hashSetDirect
+import com.tuxunopen.android.data.intentDirect
+
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.appendDirect
@@ -407,7 +411,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // subscriptions; collect directly. Same list.
         // Perf (v10.34.0): presized to the
         // subscription list; same eligible list.
-        val eligible = ArrayList<CatalogSubscription>(
+        val eligible = arrayListDirect<CatalogSubscription>(
             subs.sizeDirect(),
         )
         for (sub in subs) {
@@ -771,7 +775,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // collect directly, same short-circuit order.
         // Perf (v10.34.0): pending updates are a
         // handful; presized, same list.
-        val out = ArrayList<CatalogApp>(16)
+        val out = arrayListDirect<CatalogApp>(16)
         for (app in current) {
             if (!app.isExternal &&
                 app.id !in ignored &&
@@ -1641,7 +1645,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // Bounded top five in one pass; no-star apps
         // stay out, ties keep catalog order, exactly
         // like the search page's own scan.
-        val top = ArrayList<CatalogApp>(5)
+        val top = arrayListDirect<CatalogApp>(5)
         for (app in current) {
             val stars = app.stars ?: continue
             var pos = top.sizeDirect()
@@ -1727,7 +1731,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         keyed.sortByDirect { it.firstDirect() }
         val pairs =
-            ArrayList<Pair<CatalogApp, InstalledInfo>>(
+            arrayListDirect<Pair<CatalogApp, InstalledInfo>>(
                 keyed.sizeDirect(),
             )
         for (entry in keyed) pairs.addDirect(entry.secondDirect())
@@ -1757,7 +1761,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // Collect once, sort in place (stable):
         // ignored last, then newest first, exactly
         // like the updates page's own build.
-        val list = ArrayList<CatalogApp>(64)
+        val list = arrayListDirect<CatalogApp>(64)
         for (app in current) {
             val info = installedVersion(app)
             if (info != null && hasUpdate(app, info)) {
@@ -1804,10 +1808,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // Perf (v10.34.0): presized partitions;
         // installed/up-to-date hold most rows,
         // updates/ignored a handful. Same lists.
-        val installedApps = ArrayList<CatalogApp>(64)
-        val updates = ArrayList<CatalogApp>(16)
-        val ignored = ArrayList<CatalogApp>(16)
-        val upToDate = ArrayList<CatalogApp>(64)
+        val installedApps = arrayListDirect<CatalogApp>(64)
+        val updates = arrayListDirect<CatalogApp>(16)
+        val ignored = arrayListDirect<CatalogApp>(16)
+        val upToDate = arrayListDirect<CatalogApp>(64)
         for (app in current) {
             val info = installedVersion(app) ?: continue
             installedApps.addDirect(app)
@@ -1879,7 +1883,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         val cached = categorySliceCache[category]
         if (cached != null) return cached
-        val out = ArrayList<CatalogApp>(256)
+        val out = arrayListDirect<CatalogApp>(256)
         for (app in current) {
             if (app.category == category) {
                 out.addDirect(app)
@@ -1925,7 +1929,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         ) {
             emptyListDirect()
         } else {
-            val picks = ArrayList<CatalogApp>(5)
+            val picks = arrayListDirect<CatalogApp>(5)
             for (app in current) {
                 if (app.healthScore < 90 ||
                     app.quality < 70 ||
@@ -2140,7 +2144,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         }
                         out
                     }
-                    val freshIds = HashSet<String>(
+                    val freshIds = hashSetDirect<String>(
                         fresh.catalog.apps.sizeDirect() * 2,
                     )
                     for (app in fresh.catalog.apps) {
@@ -2220,7 +2224,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             sourceNote.ifBlankOrNullDirect()
                         else -> buildStringDirect {
                             appendDirect("目录刚更新：")
-                            val parts = ArrayList<String>(3)
+                            val parts = arrayListDirect<String>(3)
                             if (added > 0) parts += "新增 $added 个"
                             if (updated > 0) parts += "更新 $updated 个"
                             if (removed > 0) parts += "下架 $removed 个"
@@ -2315,7 +2319,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val ignored = ignoredUpdates
         val subbed = subscriptions
         val globalNotify = settings.notifyUpdates
-        val updates = ArrayList<Pair<CatalogApp, InstalledInfo>>(apps.sizeDirect().coerceAtMostDirect(512))
+        val updates = arrayListDirect<Pair<CatalogApp, InstalledInfo>>(apps.sizeDirect().coerceAtMostDirect(512))
         for (app in apps) {
             if (app.id in ignored) continue
             if (app.id !in subbed && !globalNotify) continue
@@ -2330,7 +2334,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // picks the fresh updates. Same notifications.
         val already = UiPrefsStore.notifiedUpdates(context)
         val keys = LinkedHashSet<String>(updates.sizeDirect() * 2)
-        val fresh = ArrayList<Pair<CatalogApp, InstalledInfo>>(
+        val fresh = arrayListDirect<Pair<CatalogApp, InstalledInfo>>(
             updates.sizeDirect(),
         )
         for (update in updates) {
@@ -2343,7 +2347,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // Perf (v6.65.0): map copied the apps;
             // collect directly. Same apps, same order.
             val freshApps =
-                ArrayList<CatalogApp>(fresh.sizeDirect())
+                arrayListDirect<CatalogApp>(fresh.sizeDirect())
             for (pair in fresh) freshApps.addDirect(pair.firstDirect())
             UpdateNotifier.notifyUpdates(
                 context, freshApps,
@@ -2783,7 +2787,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             var opened = false
             try {
                 context.startActivityDirect(
-                    Intent(
+                    intentDirect(
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         uriParseDirect("package:${context.packageName}"),
                     ).addFlagsDirect(SharedIntentFlagNewTask),

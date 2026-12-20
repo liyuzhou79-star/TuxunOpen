@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+
 import com.tuxunopen.android.data.dpDirect
 import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.sizeDirect
@@ -197,7 +199,7 @@ fun AppHealthScreen(
             // Perf (v10.34.0): presized to the
             // report; the filtered list cannot
             // outgrow it. Same rows.
-            val out = ArrayList<AppHealthEntry>(
+            val out = arrayListDirect<AppHealthEntry>(
                 report.entries.sizeDirect(),
             )
             for (entry in report.entries) {

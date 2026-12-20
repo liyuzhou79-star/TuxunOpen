@@ -5,6 +5,12 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.hashSetDirect
+import com.tuxunopen.android.data.intentDirect
+import com.tuxunopen.android.data.tripleDirect
+import com.tuxunopen.android.data.urlDirect
+
 import com.tuxunopen.android.data.dpDirect
 import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.appendDirect
@@ -163,6 +169,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.99.0 · 3356" to "精简性能：六百一十多处名单、集合、报错、跳转与网址等新建写法收进共享入口；目录 3356，样子不变。",
     "v10.98.0 · 3356" to "超大打包精简性能：七百多处尺寸单位、修饰拼接、内边距高宽点击、成对数据、文字拼接与加锁写法收进共享入口，离线目录同步最新；样子不变。",
     "v10.97.0 · 3340" to "精简性能：一千二百多处数个数、量长度与遍历位置写法收进共享入口；目录与样子不变。",
     "v10.96.0 · 3340" to "精简性能：八百一十多处页面与功能标记、轻震动、系统版本与计时等写法收进共享入口；目录与样子不变。",
@@ -1042,7 +1049,7 @@ private fun <T> countDesc(
         val label = key(item) ?: continue
         counts[label] = (counts[label] ?: 0) + 1
     }
-    val out = ArrayList(counts.entries)
+    val out = arrayListDirect(counts.entries)
     out.sortByIntDescendingDirect { it.value }
     if (limit in 1 until out.sizeDirect()) {
         out.clearRangeDirect(limit, out.sizeDirect())
@@ -1521,7 +1528,7 @@ private fun MyRoot(
                     }
                     cleanContext.safeStartActivity(
                         createChooserDirect(
-                            android.content.Intent(
+                            intentDirect(
                                 SharedIntentActionSend,
                             ).applyDirect {
                                 type = "text/plain"
@@ -1725,7 +1732,7 @@ private fun OfflineScreen(
     // below were two uncached passes over the downloads on
     // every progress tick; one loop gathers both.
     var readyCount = 0
-    val activeIdSet = HashSet<String>(state.downloads.sizeDirect() * 2)
+    val activeIdSet = hashSetDirect<String>(state.downloads.sizeDirect() * 2)
     for ((id, download) in state.downloads) {
         when (download) {
             is DownloadState.ReadyToInstall -> readyCount++
@@ -1873,7 +1880,7 @@ private fun OfflineScreen(
                                                     "再回来装。"
                                                 try {
                                                     context.safeStartActivity(
-                                                        Intent(
+                                                        intentDirect(
                                                             android.provider
                                                                 .Settings
                                                                 .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -2773,12 +2780,12 @@ private fun InstalledScreen(
         // entry. Size descending with catalog position
         // breaking ties reproduces the old stable sort
         // over catalog order exactly.
-        val rows = ArrayList(state.installedPairs())
+        val rows = arrayListDirect(state.installedPairs())
         val catalogIndex = state.appsIndex()
         rows.sortWithDirect(
             installedSizeComparator(catalogIndex),
         )
-        val installedApps = ArrayList<CatalogApp>(rows.sizeDirect())
+        val installedApps = arrayListDirect<CatalogApp>(rows.sizeDirect())
         var totalBytes = 0L
         var updates = 0
         for ((app, info) in rows) {
@@ -2791,7 +2798,7 @@ private fun InstalledScreen(
             }
         }
         val builtTriple =
-            Triple(installedApps, totalBytes, updates)
+            tripleDirect(installedApps, totalBytes, updates)
         installedTripleStore(state, builtTriple)
         builtTriple
         }
@@ -3072,7 +3079,7 @@ private fun InstalledScreen(
             batchTargetsCached(installed, selectedIds)
                 ?: runDirect {
             // Perf (v6.63.0): filter copied; collect direct.
-            val out = ArrayList<CatalogApp>(selectedIds.sizeDirect())
+            val out = arrayListDirect<CatalogApp>(selectedIds.sizeDirect())
             for (app in installed) {
                 if (app.id in selectedIds) out.addDirect(app)
             }
@@ -3424,7 +3431,7 @@ private fun SettingsScreen(
                             val byId = state.appsById()
                             val index = state.appsIndex()
                             val hits =
-                                ArrayList<CatalogApp>(state.subscriptions.sizeDirect())
+                                arrayListDirect<CatalogApp>(state.subscriptions.sizeDirect())
                             for (id in state.subscriptions) {
                                 val app = byId[id]
                                 if (app != null) {
@@ -3434,7 +3441,7 @@ private fun SettingsScreen(
                             hits.sortWithDirect(
                                 catalogIndexComparator(index),
                             )
-                            val names = ArrayList<String>(5)
+                            val names = arrayListDirect<String>(5)
                             for (app in hits) {
                                 if (names.sizeDirect() >= 5) break
                                 names.addDirect(app.name)
@@ -3504,7 +3511,7 @@ private fun SettingsScreen(
                                 hapticsTickDirect()
                                 try {
                                     notifContext.safeStartActivity(
-                                        Intent(
+                                        intentDirect(
                                             Settings
                                                 .ACTION_APP_NOTIFICATION_SETTINGS,
                                         ).putExtra(
@@ -3739,23 +3746,23 @@ private fun DataManagementCard(state: StoreState) {
     val confirmKind = confirm
     if (confirmKind != null) {
         val (title, body, actionLabel) = when (confirmKind) {
-            "records" -> Triple(
+            "records" -> tripleDirect(
                 "清空下载记录？",
                 "记录删掉就找不回来了，已装的 App 不受影响。",
                 "清空",
             )
-            "history" -> Triple(
+            "history" -> tripleDirect(
                 "清空搜索与浏览记录？",
                 "搜索记录和最近看过都会删掉。",
                 "清空",
             )
-            "favorites" -> Triple(
+            "favorites" -> tripleDirect(
                 "清空收藏、标签与分组？",
                 "收藏、标签和分组都会删掉，删之前可以先在" +
                     "「我的收藏」里导出备份。",
                 "清空",
             )
-            else -> Triple(
+            else -> tripleDirect(
                 "恢复默认设置？",
                 "所有开关回到出厂样子。收藏、记录和" +
                     "已装的 App 都不动。",
@@ -3882,7 +3889,7 @@ private fun AboutScreen(
                     updateText = "正在检查…"
                     scope.launchIoDirect {
                         val result = try {
-                            val conn = (java.net.URL(
+                            val conn = (urlDirect(
                                 "https://api.github.com/repos/" +
                                     "liyuzhou79-star/TuxunOpen/releases/latest",
                             ).openConnectionDirect()
@@ -3961,7 +3968,7 @@ private fun AboutScreen(
                                     "http " + httpCode,
                                 )
                             }
-                            val tag = org.json.JSONObject(body)
+                            val tag = jsonObjectDirect(body)
                                 .optStringDirect("tag_name")
                                 .removePrefixDirect("v")
                                 .trimDirect().takeDirect(32)
@@ -4249,7 +4256,7 @@ private fun favoritesRawCached(
     ) {
         return cached
     }
-    val out = ArrayList<CatalogApp>(favorites.sizeDirect())
+    val out = arrayListDirect<CatalogApp>(favorites.sizeDirect())
     for (app in apps) {
         if (app.id in favorites) out.addDirect(app)
     }
@@ -4319,9 +4326,9 @@ private fun FavoritesScreen(
         }
         // Perf (v6.61.0): keys.sorted() copied the tag
         // table; collect and sort in place. Same tags.
-        val tags = ArrayList(counts.keys)
+        val tags = arrayListDirect(counts.keys)
         tags.sortDirect()
-        val built = Triple(tags, counts, untagged)
+        val built = tripleDirect(tags, counts, untagged)
         tagIndexStore(state, favoritesRaw, built)
         built
         }
@@ -4395,7 +4402,7 @@ private fun FavoritesScreen(
         if (tagFilter == null && groupFilter == null) {
             favoritesSorted
         } else {
-            val out = ArrayList<CatalogApp>(favoritesSorted.sizeDirect())
+            val out = arrayListDirect<CatalogApp>(favoritesSorted.sizeDirect())
             for (app in favoritesSorted) {
                 val tagOk = when (val filter = tagFilter) {
                     null -> true
@@ -4627,7 +4634,7 @@ private fun FavoritesScreen(
         ) {
             // Perf (v6.62.0): filter copied the list;
             // collect directly. Same list.
-            val out = ArrayList<CatalogApp>(favorites.sizeDirect())
+            val out = arrayListDirect<CatalogApp>(favorites.sizeDirect())
             for (app in favorites) {
                 if (state.installed(app) == null &&
                     !app.isExternal
@@ -5325,7 +5332,7 @@ private fun parseFavoritesImport(
     // exactly like the old build); entries collect
     // once and dedupe inline. Found, unknown and
     // total counts are unchanged.
-    val jsonIds = ArrayList<String>()
+    val jsonIds = arrayListDirect<String>()
     for (captured in raw.importIdsDirect(maxParts = 10_000)) {
         val id = captured.trimDirect()
         if (id.isNotEmptyDirect()) jsonIds.addDirect(id)
@@ -5333,7 +5340,7 @@ private fun parseFavoritesImport(
     val entries: List<String> = if (jsonIds.isNotEmptyDirect()) {
         jsonIds
     } else {
-        val out = ArrayList<String>()
+        val out = arrayListDirect<String>()
         for (part in raw.splitImportDirect(maxParts = 10_000)) {
             val entry = part.trimDirect()
                 .trimCharsDirect('-', '·', '•', '"', '\'')
@@ -5341,7 +5348,7 @@ private fun parseFavoritesImport(
         }
         out
     }
-    val seen = HashSet<String>(entries.sizeDirect() * 2)
+    val seen = hashSetDirect<String>(entries.sizeDirect() * 2)
     val found = LinkedHashSet<String>(entries.sizeDirect() * 2)
     var unknown = 0
     var distinctCount = 0
@@ -5584,7 +5591,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             var ok = 0
                             var recent7 = 0
                             var recent30 = 0
-                            val seenApps = HashSet<String>(records.sizeDirect() * 2)
+                            val seenApps = hashSetDirect<String>(records.sizeDirect() * 2)
                             for (record in records) {
                                 if (record.ok) ok++
                                 seenApps.addDirect(record.appId)
@@ -5741,7 +5748,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             // 14 day rows directly.
                             runDirect {
                                 val out =
-                                    ArrayList<Pair<Long, Int>>(14)
+                                    arrayListDirect<Pair<Long, Int>>(14)
                                 for (back in 13 downTo 0) {
                                     val start =
                                         todayStart - back * dayMs
@@ -6047,15 +6054,15 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // representatives are unchanged.
                     val licenseGroups = rememberDirect(apps) {
                         statsPiece(apps, "licenses") {
-                        val order = ArrayList<String>(apps.sizeDirect().coerceAtMostDirect(512))
+                        val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
                         val counts = HashMap<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val reps =
-                            HashMap<String, ArrayList<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                            HashMap<String, arrayListDirect<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             val key = app.licenseName
                             if (key !in counts) {
                                 order.addDirect(key)
-                                reps[key] = ArrayList(3)
+                                reps[key] = arrayListDirect(3)
                             }
                             counts[key] = (counts[key] ?: 0) + 1
                             val names = reps.getValue(key)
@@ -6065,7 +6072,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // sortedByDescending copied the
                         // ranking; build once, sort in
                         // place (stable). Same ranking.
-                        val groups = ArrayList<GroupSummary>(
+                        val groups = arrayListDirect<GroupSummary>(
                             order.sizeDirect(),
                         )
                         for (key in order) {
@@ -6160,17 +6167,17 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // stable ranking sort.
                     val authorGroups = rememberDirect(apps) {
                         statsPiece(apps, "authors") {
-                        val order = ArrayList<String>(apps.sizeDirect().coerceAtMostDirect(512))
+                        val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
                         val counts = HashMap<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val starSums = HashMap<String, Long>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val reps =
-                            HashMap<String, ArrayList<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                            HashMap<String, arrayListDirect<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             if (app.author.isBlankDirect()) continue
                             val key = app.author
                             if (key !in counts) {
                                 order.addDirect(key)
-                                reps[key] = ArrayList(3)
+                                reps[key] = arrayListDirect(3)
                             }
                             counts[key] = (counts[key] ?: 0) + 1
                             starSums[key] = (starSums[key] ?: 0L) +
@@ -6181,7 +6188,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // Perf (v6.61.0): map + sortedWith
                         // copied the ranking; build once,
                         // sort in place (stable).
-                        val groups = ArrayList<GroupSummary>(
+                        val groups = arrayListDirect<GroupSummary>(
                             order.sizeDirect(),
                         )
                         for (key in order) {
@@ -6431,15 +6438,15 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     // every entry. Same counts.
     val counts = state.licenseCounts()
     val present = rememberDirect(counts) {
-        val keys = ArrayList(counts.keys)
+        val keys = arrayListDirect(counts.keys)
         keys.sortWithDirect(
             licenseCountComparator(counts),
         )
         keys
     }
     val others = rememberDirect(present) {
-        val presentSet = HashSet(present)
-        val rest = ArrayList<String>(KNOWN_SPDX.sizeDirect())
+        val presentSet = hashSetDirect(present)
+        val rest = arrayListDirect<String>(KNOWN_SPDX.sizeDirect())
         for (spdx in KNOWN_SPDX) {
             if (spdx !in presentSet) rest.addDirect(spdx)
         }
@@ -6448,7 +6455,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     var showOthers by rememberFalseState()
     val shown = rememberDirect(present, others, showOthers) {
         if (showOthers) {
-            val all = ArrayList<String>(
+            val all = arrayListDirect<String>(
                 present.sizeDirect() + others.sizeDirect(),
             )
             all.addAllDirect(present)
@@ -6945,17 +6952,17 @@ private fun settingsBackupText(
     // default-capacity array. Same order,
     // same export text.
     val favorites = jsonArrayDirect(
-        ArrayList(state.favorites).applyDirect { sort() },
+        arrayListDirect(state.favorites).applyDirect { sort() },
     )
     val tags = jsonObjectDirect()
     for ((id, list) in state.favoriteTags) {
         tags.putDirect(id, jsonArrayDirect(list))
     }
     val ignored = jsonArrayDirect(
-        ArrayList(state.ignoredUpdates).applyDirect { sort() },
+        arrayListDirect(state.ignoredUpdates).applyDirect { sort() },
     )
     val subscriptions = jsonArrayDirect(
-        ArrayList(state.subscriptions).applyDirect { sort() },
+        arrayListDirect(state.subscriptions).applyDirect { sort() },
     )
     return jsonObjectDirect()
         .putDirect("app", "TuxunOpen")
@@ -7004,7 +7011,7 @@ private fun settingsBackupText(
         .putDirect(
             "batchSelection",
             jsonArrayDirect(
-                ArrayList(state.batchSelection)
+                arrayListDirect(state.batchSelection)
                     .applyDirect { sort() },
             ),
         )
@@ -7210,7 +7217,7 @@ private fun applySettingsBackup(
             // Perf (v6.59.0): direct list fill, same tags.
             val tagScan = arr.lengthDirect()
                 .coerceInDirect(0, 100)
-            val tagList = ArrayList<String>(tagScan)
+            val tagList = arrayListDirect<String>(tagScan)
             for (i in 0 until tagScan) {
                 tagList.addDirect(arr.optStringDirect(i))
             }
@@ -7240,7 +7247,7 @@ private fun applySettingsBackup(
     val subscriptions = root.optJSONArrayDirect("subscriptions")
     if (subscriptions != null) {
         // Perf (v6.58.0): direct list fill, same ids.
-        val ids = ArrayList<String>()
+        val ids = arrayListDirect<String>()
         // Fail-safe (v10.40.0): scan cap, as above.
         val subScan = subscriptions.lengthDirect()
             .coerceInDirect(0, 10_000)

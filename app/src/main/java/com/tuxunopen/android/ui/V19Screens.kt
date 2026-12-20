@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.hashSetDirect
+import com.tuxunopen.android.data.tripleDirect
+
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.appendDirect
@@ -180,7 +184,7 @@ private fun singleAppsCached(
     }
     // Perf (v10.34.0): matches cannot exceed the
     // subscription set; presize to it, no growth.
-    val out = ArrayList<CatalogApp>(subscriptions.sizeDirect())
+    val out = arrayListDirect<CatalogApp>(subscriptions.sizeDirect())
     for (app in apps) {
         if (app.id in subscriptions) out.addDirect(app)
     }
@@ -212,20 +216,20 @@ private fun subIndexCached(
     val counts = HashMap<String, Int>(16)
     val seenCategories = LinkedHashSet<String>(16)
     val byAuthor =
-        LinkedHashMap<String, ArrayList<CatalogApp>>(
+        LinkedHashMap<String, arrayListDirect<CatalogApp>>(
             apps.sizeDirect(),
         )
     for (app in apps) {
         counts[app.category] =
             (counts[app.category] ?: 0) + 1
         seenCategories.addDirect(app.category)
-        byAuthor.getOrPutDirect(app.author) { ArrayList() }
+        byAuthor.getOrPutDirect(app.author) { arrayListDirect() }
             .addDirect(app)
     }
     // Perf (v10.34.0): a handful of categories;
     // presized so neither table rehashes.
-    val categoryList = ArrayList<String>(16)
-    val seenCategoryList = HashSet<String>(32)
+    val categoryList = arrayListDirect<String>(16)
+    val seenCategoryList = hashSetDirect<String>(32)
     for (category in CATEGORIES) {
         if (category.isBlankDirect() || category == "全部") {
             continue
@@ -243,13 +247,13 @@ private fun subIndexCached(
         }
     }
     val authorList =
-        ArrayList<Triple<String, List<CatalogApp>, String>>(
+        arrayListDirect<Triple<String, List<CatalogApp>, String>>(
             byAuthor.sizeDirect(),
         )
     for ((author, authorApps) in byAuthor) {
         if (author.isBlankDirect()) continue
         authorList.addDirect(
-            Triple(
+            tripleDirect(
                 author, authorApps,
                 author.lowercaseDirect(),
             ),
@@ -258,7 +262,7 @@ private fun subIndexCached(
     authorList.sortWithDirect(
         authorTripleComparator,
     )
-    val built = Triple(counts, categoryList, authorList)
+    val built = tripleDirect(counts, categoryList, authorList)
     subIndexApps = apps
     subIndexCache = built
     return built
@@ -278,7 +282,7 @@ private fun subMatchingCached(
     }
     val cached = subMatchCache[sub.key]
     if (cached != null) return cached
-    val out = ArrayList<CatalogApp>(16)
+    val out = arrayListDirect<CatalogApp>(16)
     for (app in apps) {
         if (sub.matches(app)) out.addDirect(app)
     }
@@ -307,9 +311,9 @@ fun SubscriptionManageScreen(
         // two lists in the same order.
         subsPartitionCached(subs) ?: runDirect {
         val byCategory =
-            ArrayList<CatalogSubscription>(subs.sizeDirect())
+            arrayListDirect<CatalogSubscription>(subs.sizeDirect())
         val byAuthor =
-            ArrayList<CatalogSubscription>(subs.sizeDirect())
+            arrayListDirect<CatalogSubscription>(subs.sizeDirect())
         for (sub in subs) {
             when (sub.kind) {
                 CatalogSubscriptionKind.CATEGORY ->
@@ -333,7 +337,7 @@ fun SubscriptionManageScreen(
         checkedCatsCached(categorySubs) ?: runDirect {
         // Perf (v6.66.0): mapTo lambda pass; fill
         // the checked set directly. Same values.
-        val out = HashSet<String>(categorySubs.sizeDirect() * 2)
+        val out = hashSetDirect<String>(categorySubs.sizeDirect() * 2)
         for (sub in categorySubs) {
             out.addDirect(sub.value.lowercaseDirect())
         }
@@ -344,7 +348,7 @@ fun SubscriptionManageScreen(
     val checkedAuthors = rememberDirect(authorSubs) {
         // Perf (v10.28.0): re-entry cache; same set.
         checkedAuthorsCached(authorSubs) ?: runDirect {
-        val out = HashSet<String>(authorSubs.sizeDirect() * 2)
+        val out = hashSetDirect<String>(authorSubs.sizeDirect() * 2)
         for (sub in authorSubs) {
             out.addDirect(sub.value.lowercaseDirect())
         }
@@ -1017,7 +1021,7 @@ private fun SubscriptionRow(
                     } else {
                         // Perf (v6.63.0): take copied per
                         // recomposition; cap-stop collect.
-                        val out = ArrayList<CatalogApp>(12)
+                        val out = arrayListDirect<CatalogApp>(12)
                         for (app in matching) {
                             if (out.sizeDirect() >= 12) break
                             out.addDirect(app)
@@ -1995,7 +1999,7 @@ private fun renderShareCardBitmap(
     val shownBadges = card.badges.takeDirect(8)
     val shownFacts = card.facts.takeDirect(12)
     var factsHeight = 0f
-    val factLayouts = ArrayList<StaticLayout>(shownFacts.sizeDirect())
+    val factLayouts = arrayListDirect<StaticLayout>(shownFacts.sizeDirect())
     for (fact in shownFacts) {
         val layout = wrappedLayout(
             fact.value, factValuePaint, 600, 2,
@@ -2671,8 +2675,8 @@ private fun recentHitsCached(
     ) {
         return cached
     }
-    val seen = HashSet<String>(40)
-    val hits = ArrayList<Pair<CatalogApp, Long>>(20)
+    val seen = hashSetDirect<String>(40)
+    val hits = arrayListDirect<Pair<CatalogApp, Long>>(20)
     val earliestSub =
         subs.minOfDirectOrNull { it.createdAtMillis }
     if (earliestSub != null) {
@@ -2680,7 +2684,7 @@ private fun recentHitsCached(
         for (entry in state.changeHistory) {
             if (entry.timeMillis <= earliestSub) continue
             val eligible =
-                ArrayList<CatalogSubscription>(subs.sizeDirect())
+                arrayListDirect<CatalogSubscription>(subs.sizeDirect())
             for (sub in subs) {
                 if (entry.timeMillis > sub.createdAtMillis) {
                     eligible.addDirect(sub)

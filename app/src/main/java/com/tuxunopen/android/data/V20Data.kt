@@ -1091,7 +1091,7 @@ object FeatureChecklist {
             com.tuxunopen.android.data
                 .FeatureChecklistItem>>()
             for (item in items) {
-                out.getOrPutDirect(item.group) { ArrayList() }
+                out.getOrPutDirect(item.group) { arrayListDirect() }
                     .addDirect(item)
             }
             out
@@ -1538,7 +1538,7 @@ data class CatalogCoverageReport(
         get() {
             // Perf (v6.50.0): collect in one pass and
             // sort in place (stable); same order.
-            val core = ArrayList<CoverageMetric>(metrics.sizeDirect())
+            val core = arrayListDirect<CoverageMetric>(metrics.sizeDirect())
             for (metric in metrics) {
                 if (metric.isCore &&
                     metric.applicableCount > 0
@@ -1768,7 +1768,7 @@ data class CatalogCoverageReport(
         }
         // Perf (v6.65.0): filter copied the gaps;
         // collect directly. Same metrics, same order.
-        val gaps = ArrayList<CoverageMetric>(metrics.sizeDirect())
+        val gaps = arrayListDirect<CoverageMetric>(metrics.sizeDirect())
         for (metric in metrics) {
             if (metric.missingApps.isNotEmptyDirect()) {
                 gaps.addDirect(metric)
@@ -1884,8 +1884,8 @@ object CatalogCoverageReports {
         // GitHub check copied every sourceType through
         // trim + lowercase. One pass splits both; the
         // source check compares in place. Same lists.
-        val inStore = ArrayList<CatalogApp>(apps.sizeDirect())
-        val github = ArrayList<CatalogApp>(apps.sizeDirect().coerceAtMostDirect(512))
+        val inStore = arrayListDirect<CatalogApp>(apps.sizeDirect())
+        val github = arrayListDirect<CatalogApp>(apps.sizeDirect().coerceAtMostDirect(512))
         for (app in apps) {
             if (!app.isExternal) inStore.addDirect(app)
             if (app.sourceType.trimDirect()
@@ -1909,7 +1909,7 @@ object CatalogCoverageReports {
             // the missing pairs in one pass and sort in
             // place (stable). Same missing list/order.
             val missingPairs =
-                ArrayList<Pair<String, CatalogApp>>(applicable.sizeDirect())
+                arrayListDirect<Pair<String, CatalogApp>>(applicable.sizeDirect())
             for (app in applicable) {
                 if (!covered(app)) {
                     missingPairs.addDirect(
@@ -1920,7 +1920,7 @@ object CatalogCoverageReports {
             missingPairs.sortByDirect { it.firstDirect() }
             // Perf (v6.65.0): map copied the missing
             // apps; collect directly. Same list/order.
-            val missing = ArrayList<CatalogApp>(
+            val missing = arrayListDirect<CatalogApp>(
                 missingPairs.sizeDirect(),
             )
             for (pair in missingPairs) {
@@ -2064,7 +2064,7 @@ object CatalogCoverageReports {
             }
             // Perf (v6.50.0): map + sorted copy; collect
             // once and sort in place (stable).
-            val groups = ArrayList<CatalogDuplicateGroup>(
+            val groups = arrayListDirect<CatalogDuplicateGroup>(
                 dupes.sizeDirect(),
             )
             for ((key, group) in dupes) {
@@ -2092,9 +2092,9 @@ object CatalogCoverageReports {
         // screenshot/history totals each rescanned the
         // catalog after this pass; they now ride along in
         // it, with the same trimming/casing rules.
-        val categories = HashSet<String>()
-        val authors = HashSet<String>()
-        val licenses = HashSet<String>()
+        val categories = hashSetDirect<String>()
+        val authors = hashSetDirect<String>()
+        val licenses = hashSetDirect<String>()
         var curatedCount = 0
         var autoCount = 0
         var featuredCount = 0

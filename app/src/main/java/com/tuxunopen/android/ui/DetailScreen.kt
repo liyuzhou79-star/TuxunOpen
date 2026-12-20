@@ -6,6 +6,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.intentDirect
+
 import com.tuxunopen.android.data.dpDirect
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondDirect
@@ -336,7 +339,7 @@ fun DetailScreen(
                             hapticsTickDirect()
                             shareContext.safeStartActivity(
                                 createChooserDirect(
-                                    android.content.Intent(
+                                    intentDirect(
                                         SharedIntentActionSend,
                                     ).applyDirect {
                                         type = "text/plain"
@@ -821,7 +824,7 @@ fun DetailScreen(
                 val older =
                     ArrayList<com.tuxunopen.android.data
                         .HistoryEntry>(app.history.sizeDirect())
-                val notes = ArrayList<String>(app.history.sizeDirect())
+                val notes = arrayListDirect<String>(app.history.sizeDirect())
                 for (entry in app.history) {
                     if (entry.version.trimDirect().removePrefixDirect("v")
                             .removePrefixDirect("V") == current
@@ -971,7 +974,7 @@ fun DetailScreen(
                 // hit and full-sorting. Strict comparison
                 // keeps the stable-sort tie order (catalog
                 // order), as on the home sections.
-                val scored = ArrayList<Pair<CatalogApp, Int>>(4)
+                val scored = arrayListDirect<Pair<CatalogApp, Int>>(4)
                 // Perf (v6.89.0): license family cached per
                 // license string within this pass; the
                 // catalog has few distinct licenses.

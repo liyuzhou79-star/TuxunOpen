@@ -5,6 +5,12 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.hashSetDirect
+import com.tuxunopen.android.data.illegalStateDirect
+import com.tuxunopen.android.data.intentDirect
+import com.tuxunopen.android.data.tripleDirect
+
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.appendDirect
@@ -137,7 +143,7 @@ fun BatchManageScreen(
         batchInstalledAppsCached(installedPairs) ?: runDirect {
         // Perf (v6.65.0): map copied the apps;
         // collect directly. Same apps, same order.
-        val out = ArrayList<CatalogApp>(
+        val out = arrayListDirect<CatalogApp>(
             installedPairs.sizeDirect(),
         )
         for (pair in installedPairs) out.addDirect(pair.firstDirect())
@@ -167,7 +173,7 @@ fun BatchManageScreen(
     // now serve all of them; order and wording unchanged.
     val updatableIds = rememberDirect(installedById) {
         batchUpdatableCached(installedById) ?: runDirect {
-        val ids = HashSet<String>(installedById.sizeDirect() * 2)
+        val ids = hashSetDirect<String>(installedById.sizeDirect() * 2)
         for ((app, info) in installedById) {
             if (!app.isExternal && hasUpdate(app, info)) {
                 ids.addDirect(app.id)
@@ -187,10 +193,10 @@ fun BatchManageScreen(
             installedApps, updatableIds, filter,
             state.batchSelection,
         ) ?: runDirect {
-        val visible = ArrayList<CatalogApp>(installedApps.sizeDirect())
-        val selected = ArrayList<CatalogApp>(installedApps.sizeDirect())
+        val visible = arrayListDirect<CatalogApp>(installedApps.sizeDirect())
+        val selected = arrayListDirect<CatalogApp>(installedApps.sizeDirect())
         val selectedUpdatable =
-            ArrayList<CatalogApp>(installedApps.sizeDirect())
+            arrayListDirect<CatalogApp>(installedApps.sizeDirect())
         for (app in installedApps) {
             val canUpdate = app.id in updatableIds
             val shown = when (filter) {
@@ -205,7 +211,7 @@ fun BatchManageScreen(
             }
         }
         val builtLists =
-            Triple(visible, selected, selectedUpdatable)
+            tripleDirect(visible, selected, selectedUpdatable)
         batchListsStore(
             installedApps, updatableIds, filter,
             state.batchSelection, builtLists,
@@ -269,7 +275,7 @@ fun BatchManageScreen(
             )
             try {
                 val intent = uninstallIntentOrNull(next.packageName)
-                    ?: throw IllegalStateException("bad package")
+                    ?: throw illegalStateDirect("bad package")
                 uninstallLauncher?.launch(intent)
             } catch (_: Exception) {
                 state.markBatchStatus(
@@ -331,7 +337,7 @@ fun BatchManageScreen(
                                         // ids directly.
                                         runDirect {
                                             val out =
-                                                ArrayList<String>(
+                                                arrayListDirect<String>(
                                                     visible.sizeDirect(),
                                                 )
                                             for (app in visible) {
@@ -351,7 +357,7 @@ fun BatchManageScreen(
                                     state.invertBatchSelection(
                                         runDirect {
                                             val out =
-                                                ArrayList<String>(
+                                                arrayListDirect<String>(
                                                     visible.sizeDirect(),
                                                 )
                                             for (app in visible) {
@@ -758,7 +764,7 @@ fun BatchManageScreen(
                             // Perf (v6.66.0): map copied;
                             // collect ids directly.
                             runDirect {
-                                val out = ArrayList<String>(
+                                val out = arrayListDirect<String>(
                                     selectedUpdatable.sizeDirect(),
                                 )
                                 for (app in selectedUpdatable) {
@@ -820,7 +826,7 @@ fun BatchManageScreen(
                         state.startBatch(
                             BatchOperation.UNINSTALL,
                             runDirect {
-                                val out = ArrayList<String>(
+                                val out = arrayListDirect<String>(
                                     selected.sizeDirect(),
                                 )
                                 for (app in selected) {
@@ -839,7 +845,7 @@ fun BatchManageScreen(
                             try {
                                 val intent = uninstallIntentOrNull(
                                     first.packageName,
-                                ) ?: throw IllegalStateException(
+                                ) ?: throw illegalStateDirect(
                                     "bad package",
                                 )
                                 uninstallLauncher?.launch(intent)
@@ -910,7 +916,7 @@ fun BatchManageScreen(
                                 // copied; collect directly.
                                 runDirect {
                                     val out =
-                                        ArrayList<String>(
+                                        arrayListDirect<String>(
                                             entries.sizeDirect(),
                                         )
                                     for (entry in entries) {
@@ -928,7 +934,7 @@ fun BatchManageScreen(
                             try {
                                 context.safeStartActivity(
                                     createChooserDirect(
-                                        Intent(
+                                        intentDirect(
                                             SharedIntentActionSend,
                                         ).applyDirect {
                                             type = "text/plain"
@@ -1720,7 +1726,7 @@ private fun batchConfirmCached(
             appendDirect(app.versionName)
         }
     }
-    val built = Triple(bytes, ignored, names)
+    val built = tripleDirect(bytes, ignored, names)
     batchConfirmSource = selectedUpdatable
     batchConfirmIgnored = ignoredUpdates
     batchConfirmCache = built

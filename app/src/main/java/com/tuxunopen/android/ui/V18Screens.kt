@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+
 import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.sizeDirect
 import com.tuxunopen.android.data.indicesDirect
@@ -232,7 +234,7 @@ fun MonthlyReportScreen(
         // Perf (v6.60.0): filter + sortedByDescending +
         // take built three lists; copy once, drop empty
         // days and sort in place, trim to five. Same days.
-        val days = ArrayList(report.byDay)
+        val days = arrayListDirect(report.byDay)
         var writeIndex = 0
         for (readIndex in days.indicesDirect()) {
             val day = days[readIndex]
@@ -918,7 +920,7 @@ fun WidgetScreen(
                             // copied the preview lines;
                             // build capped lines directly.
                             val lines = runDirect {
-                                val out = ArrayList<String>(3)
+                                val out = arrayListDirect<String>(3)
                                 if (snapshot.updates
                                         .isNotEmptyDirect()
                                 ) {
@@ -1310,7 +1312,7 @@ private fun monthSnapshotRowsCached(
         return cached
     }
     // Positive rows + max in one pass, as before.
-    val rows = ArrayList<Pair<String, Long>>(5)
+    val rows = arrayListDirect<Pair<String, Long>>(5)
     var maxBytes = 0L
     for (row in arrayOfDirect(
         "缓存" to snapshot.cacheBytes,

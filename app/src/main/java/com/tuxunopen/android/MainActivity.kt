@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.data.intentDirect
+
 import com.tuxunopen.android.ui.paddingDirect
 import com.tuxunopen.android.data.sizeDirect
 
@@ -239,7 +241,7 @@ class MainActivity : ComponentActivity() {
                 label: String,
                 iconRes: Int,
             ): android.content.pm.ShortcutInfo {
-                val target = android.content.Intent(
+                val target = intentDirect(
                     this, MainActivity::class.java,
                 ).applyDirect {
                     action = SharedIntentActionView

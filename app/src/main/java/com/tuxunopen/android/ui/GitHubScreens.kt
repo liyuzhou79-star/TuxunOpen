@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.tripleDirect
+
 import com.tuxunopen.android.data.spDirect
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondDirect
@@ -130,7 +133,7 @@ fun GitHubScreen(
                     // table, see repoIndexFor; same
                     // matching.
                     val byRepo = repoIndexFor(appsSnapshot)
-                    val matched = ArrayList<CatalogApp>(repos.sizeDirect())
+                    val matched = arrayListDirect<CatalogApp>(repos.sizeDirect())
                     var unmatched = 0
                     for (repo in repos) {
                         val app = byRepo[repo]
@@ -709,7 +712,7 @@ private fun starRepoPartsCached(
     val repo = GitHubAuth.repoOf(app)
     val built = repo?.letDirect { fullName ->
         val slash = fullName.indexOfDirect('/')
-        Triple(
+        tripleDirect(
             fullName,
             if (slash < 0) {
                 fullName
