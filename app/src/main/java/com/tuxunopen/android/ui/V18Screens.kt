@@ -570,29 +570,17 @@ fun MonthlyReportScreen(
                             // Slim (v6.16.0): slices and
                             // their max rebuilt on every
                             // recomposition; remember both.
+                            // Perf (v10.34.0): slices +
+                            // max cached by the live
+                            // usage identity; month
+                            // switches back and
+                            // re-entry reuse them.
+                            // Same rows, same max.
                             val (slices, maxBytes) =
                                 remember(live) {
-                                    // Perf (v6.63.0): filter +
-                                    // maxOfOrNull two passes;
-                                    // keep + max in one pass.
-                                    val kept = ArrayList<
-                                        com.tuxunopen.android
-                                            .data.StorageSlice>()
-                                    var maxBytes = 0L
-                                    for (slice in
-                                        storageSlices(live)
-                                    ) {
-                                        if (slice.bytes > 0L) {
-                                            kept.add(slice)
-                                            if (slice.bytes >
-                                                maxBytes
-                                            ) {
-                                                maxBytes =
-                                                    slice.bytes
-                                            }
-                                        }
-                                    }
-                                    kept to maxBytes
+                                    monthLiveSlicesCached(
+                                        live,
+                                    )
                                 }
                             if (slices.isEmptyDirect()) {
                                 Text(
@@ -634,25 +622,16 @@ fun MonthlyReportScreen(
                             // the rows three times; keep
                             // the positive rows and the
                             // max in one pass.
-                            val rows =
-                                ArrayList<Pair<String, Long>>()
-                            var maxBytes = 0L
-                            for (row in arrayOfDirect(
-                                "缓存" to snapshot.cacheBytes,
-                                "离线安装包" to
-                                    snapshot.offlineBytes,
-                                "目录缓存" to
-                                    snapshot.catalogCacheBytes,
-                                "记录" to snapshot.recordsBytes,
-                                "日志" to snapshot.logBytes,
-                            )) {
-                                if (row.second > 0L) {
-                                    rows.add(row)
-                                    if (row.second > maxBytes) {
-                                        maxBytes = row.second
-                                    }
-                                }
-                            }
+                            // Perf (v10.34.0): rows +
+                            // max cached by snapshot
+                            // identity; this rebuilt
+                            // uncached on every
+                            // recomposition. Same
+                            // rows, same max.
+                            val (rows, maxBytes) =
+                                monthSnapshotRowsCached(
+                                    snapshot,
+                                )
                             for ((label, bytes) in rows) {
                                 ReportBar(label, bytes, maxBytes)
                                 Spacer(Modifier.height(10.dp))
@@ -1476,4 +1455,83 @@ private fun monthActiveDaysStore(
 ) {
     monthDaysSource = report
     monthDaysCache = built
+}
+
+// Perf (v10.34.0): re-entry caches for the
+// monthly report's live-storage slices and
+// snapshot rows, each with its max, keyed by
+// source identity. Same rows, same order, same
+// max. UI-thread callers only (composition).
+private var monthLiveSource:
+    com.tuxunopen.android.data.StorageUsage? = null
+private var monthLiveCache: Pair<
+    List<com.tuxunopen.android.data.StorageSlice>,
+    Long,
+    >? = null
+
+private fun monthLiveSlicesCached(
+    live: com.tuxunopen.android.data.StorageUsage,
+): Pair<
+    List<com.tuxunopen.android.data.StorageSlice>,
+    Long,
+    > {
+    val cached = monthLiveCache
+    if (cached != null && monthLiveSource === live) {
+        return cached
+    }
+    // Keep + max in one pass, exactly as before.
+    val kept = ArrayList<
+        com.tuxunopen.android.data.StorageSlice>(8)
+    var maxBytes = 0L
+    for (slice in storageSlices(live)) {
+        if (slice.bytes > 0L) {
+            kept.add(slice)
+            if (slice.bytes > maxBytes) {
+                maxBytes = slice.bytes
+            }
+        }
+    }
+    val built = kept to maxBytes
+    monthLiveSource = live
+    monthLiveCache = built
+    return built
+}
+
+private var monthSnapshotSource:
+    com.tuxunopen.android.data
+        .MonthlyStorageSnapshot? = null
+private var monthSnapshotCache:
+    Pair<List<Pair<String, Long>>, Long>? = null
+
+private fun monthSnapshotRowsCached(
+    snapshot: com.tuxunopen.android.data
+        .MonthlyStorageSnapshot,
+): Pair<List<Pair<String, Long>>, Long> {
+    val cached = monthSnapshotCache
+    if (cached != null &&
+        monthSnapshotSource === snapshot
+    ) {
+        return cached
+    }
+    // Positive rows + max in one pass, as before.
+    val rows = ArrayList<Pair<String, Long>>(5)
+    var maxBytes = 0L
+    for (row in arrayOfDirect(
+        "缓存" to snapshot.cacheBytes,
+        "离线安装包" to snapshot.offlineBytes,
+        "目录缓存" to snapshot.catalogCacheBytes,
+        "记录" to snapshot.recordsBytes,
+        "日志" to snapshot.logBytes,
+    )) {
+        if (row.second > 0L) {
+            rows.add(row)
+            if (row.second > maxBytes) {
+                maxBytes = row.second
+            }
+        }
+    }
+    val built = rows to maxBytes
+    monthSnapshotSource = snapshot
+    monthSnapshotCache = built
+    return built
 }

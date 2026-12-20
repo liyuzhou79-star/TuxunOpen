@@ -181,7 +181,13 @@ object CatalogSnapshotStore {
         ) {
             cachedKnown.ids
         } else {
-            val out = LinkedHashSet<String>()
+            // Perf (v10.34.0): known ids track the
+            // catalog size; presized (capped, the
+            // scan cap below still guards hostile
+            // text) so the set never rehashes.
+            val out = LinkedHashSet<String>(
+                minDirect(apps.size * 2, 8192),
+            )
             // Fail-safe (v10.0.0): scan line by line
             // instead of materializing every line, cap
             // at the catalog scan cap, and skip ids
@@ -227,8 +233,11 @@ object CatalogSnapshotStore {
         // trend numbers are byte-for-byte the same.
         val trackNew = knownRaw != null &&
             known.isNotEmptyDirect()
-        val rows = ArrayList<String>()
-        val idsText = StringBuilder()
+        // Perf (v10.34.0): rows cap at 80 and the
+        // id text runs ~24 chars per app; both
+        // presized, same text and rows.
+        val rows = ArrayList<String>(80)
+        val idsText = StringBuilder(apps.size * 24)
         var curatedCount = 0
         var autoCount = 0
         var externalCount = 0
@@ -639,9 +648,13 @@ private val PERMISSION_GROUP_ORDER = listOfDirect("网络", "存储", "相机麦
 fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     // One pass: dedupe (first occurrence wins, as
     // distinct() did) straight into the buckets.
-    val seen = HashSet<String>()
+    // Perf (v10.34.0): presized to the raw list
+    // (capped) and the six buckets; same groups.
+    val seen = HashSet<String>(
+        minDirect(raw.size * 2, 512),
+    )
     val grouped =
-        HashMap<String, ArrayList<String>>()
+        HashMap<String, ArrayList<String>>(16)
     for (name in raw) {
         if (seen.add(name)) {
             grouped.getOrPutDirect(permissionBucket(name)) {
@@ -652,7 +665,7 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     // Perf (v6.57.0): mapNotNull + map + sorted was
     // three passes; collect groups directly and sort
     // plain names in place. Same groups and order.
-    val groups = ArrayList<PermissionGroup>()
+    val groups = ArrayList<PermissionGroup>(6)
     for (title in PERMISSION_GROUP_ORDER) {
         val names = grouped[title] ?: continue
         val items = ArrayList<String>(names.size)
@@ -768,7 +781,9 @@ object UiPrefsStore {
         if (cached != null && cached.raw == raw) {
             return cached.keys
         }
-        val out = LinkedHashSet<String>()
+        // Perf (v10.34.0): presized; the scan cap
+        // below still guards hostile text.
+        val out = LinkedHashSet<String>(64)
         // Fail-safe (v10.0.0): line scan capped at
         // 10000 keys / 512 chars (a real key is
         // appId@version, far shorter).

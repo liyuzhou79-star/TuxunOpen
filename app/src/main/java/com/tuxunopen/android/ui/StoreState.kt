@@ -374,7 +374,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val entry = changeHistory.firstDirectOrNull() ?: return
         // Perf (v6.62.0): filter copied the eligible
         // subscriptions; collect directly. Same list.
-        val eligible = ArrayList<CatalogSubscription>()
+        // Perf (v10.34.0): presized to the
+        // subscription list; same eligible list.
+        val eligible = ArrayList<CatalogSubscription>(
+            subs.size,
+        )
         for (sub in subs) {
             if (entry.timeMillis > sub.createdAtMillis &&
                 entry.timeMillis > sub.lastAlertAtMillis
@@ -729,7 +733,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // whole catalog here was pure waste.
         // Perf (v6.62.0): filter copied the pending list;
         // collect directly, same short-circuit order.
-        val out = ArrayList<CatalogApp>()
+        // Perf (v10.34.0): pending updates are a
+        // handful; presized, same list.
+        val out = ArrayList<CatalogApp>(16)
         for (app in current) {
             if (!app.isExternal &&
                 app.id !in ignored &&
@@ -1574,7 +1580,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         ) {
             return cached
         }
-        val map = HashMap<String, Int>()
+        // Perf (v10.34.0): dozens of licenses;
+        // presized so the table never rehashes
+        // over the whole catalog. Same counts.
+        val map = HashMap<String, Int>(64)
         for (app in current) {
             map[app.license] =
                 (map[app.license] ?: 0) + 1
@@ -1758,10 +1767,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         ) {
             return cached
         }
-        val installedApps = ArrayList<CatalogApp>()
-        val updates = ArrayList<CatalogApp>()
-        val ignored = ArrayList<CatalogApp>()
-        val upToDate = ArrayList<CatalogApp>()
+        // Perf (v10.34.0): presized partitions;
+        // installed/up-to-date hold most rows,
+        // updates/ignored a handful. Same lists.
+        val installedApps = ArrayList<CatalogApp>(64)
+        val updates = ArrayList<CatalogApp>(16)
+        val ignored = ArrayList<CatalogApp>(16)
+        val upToDate = ArrayList<CatalogApp>(64)
         for (app in current) {
             val info = installedVersion(app) ?: continue
             installedApps.add(app)

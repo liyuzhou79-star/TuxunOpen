@@ -306,11 +306,12 @@ fun FavoritesShareScreen(
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsById()
-    val shownFavApps = if (showAllFavShare) {
-        favoriteApps
-    } else {
-        favoriteApps.takeDirect(20)
-    }
+    // Perf (v10.34.0): first-twenty cached by
+    // the favorites list identity; it used to
+    // re-copy on every recomposition. Same rows.
+    val shownFavApps = favShareShownCached(
+        favoriteApps, showAllFavShare,
+    )
 
     fun buildPreview() {
         error = null
@@ -1819,26 +1820,18 @@ fun CatalogVizScreen(
         )
     }
     val stats = remember(apps) { vizStatsCached(apps) }
-    val slices = remember(apps, dimension, stats) {
-        when (dimension) {
-            0 -> stats.byLicense.foldOtherSlices(12)
-            1 -> stats.byLicenseFamily
-            2 -> stats.bySource
-            3 -> stats.byOrigin
-            4 -> stats.byDownloadPolicy
-            5 -> stats.byCategory.foldOtherSlices(12)
-            6 -> stats.bySizeBucket
-            7 -> vizQualitySlicesCached(apps)
-            else -> vizAgeSlicesCached(apps)
-        }
+    // Perf (v10.34.0): slices + max are cached by
+    // stats identity + dimension (+ day, so the
+    // age dimension still rolls at midnight);
+    // leaving and returning no longer re-folds
+    // the license/category slices. Same slices,
+    // same max. The expanded slice's apps keep
+    // their own cache below.
+    val vizPair = remember(apps, dimension, stats) {
+        vizSlicesCached(apps, stats, dimension)
     }
-
-    // Slim (v6.12.0): max count remembered, and the
-    // expanded slice's apps were re-filtered from the
-    // whole catalog on every recomposition.
-    val maxCount = remember(slices) {
-        slices.maxOfDirectOrNull { it.count } ?: 0
-    }
+    val slices = vizPair.first
+    val maxCount = vizPair.second
     val expandedApps = remember(
         apps, dimension, expandedKey, slices,
     ) {
@@ -2082,5 +2075,76 @@ private fun matchingPresetCached(
     presetSettingsSource = settings
     presetCache = built
     presetCacheValid = true
+    return built
+}
+
+// Perf (v10.34.0): re-entry cache for the
+// distribution slices + their max count, keyed
+// by stats identity + dimension + day (the age
+// dimension is day-sensitive, the rest rebuild
+// once a day at most). Same slices, same order,
+// same max. UI-thread callers only.
+private var vizSlicesStats: CatalogDistributionStats? =
+    null
+private var vizSlicesDimension = -1
+private var vizSlicesDay = -1L
+private var vizSlicesCache:
+    Pair<List<DistributionSlice>, Int>? = null
+
+private fun vizSlicesCached(
+    apps: List<CatalogApp>,
+    stats: CatalogDistributionStats,
+    dimension: Int,
+): Pair<List<DistributionSlice>, Int> {
+    val day = System.currentTimeMillis() / 86_400_000L
+    val cached = vizSlicesCache
+    if (cached != null &&
+        vizSlicesStats === stats &&
+        vizSlicesDimension == dimension &&
+        vizSlicesDay == day
+    ) {
+        return cached
+    }
+    val slices = when (dimension) {
+        0 -> stats.byLicense.foldOtherSlices(12)
+        1 -> stats.byLicenseFamily
+        2 -> stats.bySource
+        3 -> stats.byOrigin
+        4 -> stats.byDownloadPolicy
+        5 -> stats.byCategory.foldOtherSlices(12)
+        6 -> stats.bySizeBucket
+        7 -> vizQualitySlicesCached(apps)
+        else -> vizAgeSlicesCached(apps)
+    }
+    val built = slices to
+        (slices.maxOfDirectOrNull { it.count } ?: 0)
+    vizSlicesStats = stats
+    vizSlicesDimension = dimension
+    vizSlicesDay = day
+    vizSlicesCache = built
+    return built
+}
+
+// Perf (v10.34.0): first-twenty cache for the
+// favorites-share list, keyed by list identity.
+// Expanded returns the list itself, as before.
+// UI-thread callers only (composition).
+private var favShareShownSource: List<CatalogApp>? = null
+private var favShareShownCache: List<CatalogApp>? = null
+
+private fun favShareShownCached(
+    favoriteApps: List<CatalogApp>,
+    showAll: Boolean,
+): List<CatalogApp> {
+    if (showAll) return favoriteApps
+    val cached = favShareShownCache
+    if (cached != null &&
+        favShareShownSource === favoriteApps
+    ) {
+        return cached
+    }
+    val built = favoriteApps.takeDirect(20)
+    favShareShownSource = favoriteApps
+    favShareShownCache = built
     return built
 }

@@ -216,7 +216,9 @@ private fun singleAppsCached(
     ) {
         return cached
     }
-    val out = ArrayList<CatalogApp>()
+    // Perf (v10.34.0): matches cannot exceed the
+    // subscription set; presize to it, no growth.
+    val out = ArrayList<CatalogApp>(subscriptions.size)
     for (app in apps) {
         if (app.id in subscriptions) out.add(app)
     }
@@ -258,8 +260,10 @@ private fun subIndexCached(
         byAuthor.getOrPutDirect(app.author) { ArrayList() }
             .add(app)
     }
-    val categoryList = ArrayList<String>()
-    val seenCategoryList = HashSet<String>()
+    // Perf (v10.34.0): a handful of categories;
+    // presized so neither table rehashes.
+    val categoryList = ArrayList<String>(16)
+    val seenCategoryList = HashSet<String>(32)
     for (category in CATEGORIES) {
         if (category.isBlankDirect() || category == "全部") {
             continue
@@ -316,7 +320,7 @@ private fun subMatchingCached(
     }
     val cached = subMatchCache[sub.key]
     if (cached != null) return cached
-    val out = ArrayList<CatalogApp>()
+    val out = ArrayList<CatalogApp>(16)
     for (app in apps) {
         if (sub.matches(app)) out.add(app)
     }
@@ -447,18 +451,15 @@ fun SubscriptionManageScreen(
     val shownAuthors = remember(
         matchedAuthors, authorQuery, authorsExpanded,
     ) {
-        if (authorQuery.isNotBlankDirect() || authorsExpanded) {
-            matchedAuthors
-        } else {
-            // Perf (v6.63.0): take copied; cap-stop collect.
-            val out = ArrayList<
-                Triple<String, List<CatalogApp>, String>>()
-            for (author in matchedAuthors) {
-                if (out.size >= 12) break
-                out.add(author)
-            }
-            out
-        }
+        // Perf (v10.34.0): first-twelve cached by
+        // the author table identity; re-entry no
+        // longer re-collects. Searching/expanded
+        // still shows the whole table itself.
+        shownAuthorsCached(
+            matchedAuthors,
+            authorQuery.isNotBlankDirect() ||
+                authorsExpanded,
+        )
     }
     // Recent hits: replay stored change-history entries through
     // the data detector, only entries after each subscription
@@ -3002,4 +3003,37 @@ private fun recentHitsCached(
     recentHitsAppsSource = state.apps
     recentHitsCache = hits
     return hits
+}
+
+// Perf (v10.34.0): first-twelve cache for the
+// subscription author table, keyed by table
+// identity. Same rows, same order.
+// UI-thread callers only (composition).
+private var shownAuthorsSource:
+    List<Triple<String, List<CatalogApp>, String>>? = null
+private var shownAuthorsCache:
+    List<Triple<String, List<CatalogApp>, String>>? = null
+
+private fun shownAuthorsCached(
+    matchedAuthors:
+        List<Triple<String, List<CatalogApp>, String>>,
+    showAll: Boolean,
+): List<Triple<String, List<CatalogApp>, String>> {
+    if (showAll) return matchedAuthors
+    val cached = shownAuthorsCache
+    if (cached != null &&
+        shownAuthorsSource === matchedAuthors
+    ) {
+        return cached
+    }
+    // Cap-stop collect, exactly as before.
+    val out = ArrayList<
+        Triple<String, List<CatalogApp>, String>>(12)
+    for (author in matchedAuthors) {
+        if (out.size >= 12) break
+        out.add(author)
+    }
+    shownAuthorsSource = matchedAuthors
+    shownAuthorsCache = out
+    return out
 }

@@ -238,7 +238,12 @@ fun AppHealthScreen(
         // by report identity + filter; same rows.
         healthShownCached(report, filter) ?: run {
         val built = if (filter == 1 || filter == 2) {
-            val out = ArrayList<AppHealthEntry>()
+            // Perf (v10.34.0): presized to the
+            // report; the filtered list cannot
+            // outgrow it. Same rows.
+            val out = ArrayList<AppHealthEntry>(
+                report.entries.size,
+            )
             for (entry in report.entries) {
                 if (entry.isHealthy == (filter == 2)) {
                     out.add(entry)
@@ -825,11 +830,13 @@ fun SmartRecommendScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            val shownRec = if (showAllRec) {
-                shown
-            } else {
-                shown.takeDirect(15)
-            }
+            // Perf (v10.34.0): first-fifteen cached
+            // by the result list identity; it
+            // re-copied inside the list scope on
+            // every recomposition. Same cards.
+            val shownRec = recommendShownCached(
+                shown, showAllRec,
+            )
             items(shownRec, key = { "recpage-" + it.app.listKey }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
@@ -1751,4 +1758,30 @@ private fun groupCountsStore(
     groupCountsTick = state.installedTick
     groupCountsFavoritesSource = state.favorites
     groupCountsCache = built
+}
+
+// Perf (v10.34.0): first-fifteen cache for the
+// recommendation page, keyed by result identity.
+// Expanded returns the list itself, as before.
+// UI-thread callers only (composition).
+private var recommendShownSource:
+    List<AppRecommendation>? = null
+private var recommendShownCache:
+    List<AppRecommendation>? = null
+
+private fun recommendShownCached(
+    shown: List<AppRecommendation>,
+    showAll: Boolean,
+): List<AppRecommendation> {
+    if (showAll) return shown
+    val cached = recommendShownCache
+    if (cached != null &&
+        recommendShownSource === shown
+    ) {
+        return cached
+    }
+    val built = shown.takeDirect(15)
+    recommendShownSource = shown
+    recommendShownCache = built
+    return built
 }
