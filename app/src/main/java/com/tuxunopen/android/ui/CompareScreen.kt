@@ -895,8 +895,7 @@ private fun CompareHeadCard(
 @Composable
 private fun CompareRowView(row: CompareRow) {
     Row(
-        modifier = SharedFillMaxWidth
-            .then(SharedPaddingH14V10),
+        modifier = SharedFillMaxWidthPaddingH14V10,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompareCell(
@@ -909,8 +908,7 @@ private fun CompareRowView(row: CompareRow) {
             style = sharedTextStyle(6, FontWeight.Bold),
             textAlign = TextAlign.Center,
             color = appOnSurfaceVariantColor(),
-            modifier = SharedWidthIn64To96
-                .then(SharedPaddingHorizontal4),
+            modifier = SharedWidthIn64To96PaddingHorizontal4,
         )
         CompareCell(
             text = row.right,
@@ -976,14 +974,12 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     }
     if (picked.isEmptyDirect()) return
     Card(
-        modifier = SharedFillMaxWidth
-            .then(SharedPaddingH16V10),
+        modifier = SharedFillMaxWidthPaddingH16V10,
         shape = appExtraLargeShape(),
         colors = appCardColors(appInverseSurfaceColor(), appInverseOnSurfaceColor()), elevation = appCardElevation(),
     ) {
         Row(
-            modifier = SharedFillMaxWidth
-                .then(SharedPaddingH16V10),
+            modifier = SharedFillMaxWidthPaddingH16V10,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(

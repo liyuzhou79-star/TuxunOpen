@@ -192,6 +192,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.69.0 · 3130" to "共享尺寸边距组合只建一份，裁剪组合按主题缓存。",
     "v10.68.0 · 3130" to "多行主题令牌补走共享入口，边框与分享卡颜色只记一份。",
     "v10.67.0 · 3130" to "离线目录二次瘦身约 6.4MB 降到约 4.9MB，图标无损转 WebP，安装包再小约 200KB，目录内容不变",
     "v10.66.0 · 3130" to "关于历程表只建一份，列表单项各归各的复用池。",
@@ -1672,8 +1673,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = SharedSize44
-                .then(sharedClipModifier(appLargeShape()))
+            modifier = sharedThenClip(SharedSize44, appLargeShape())
                 .then(sharedBackgroundModifier(
                     appSecondaryContainerColor())),
             contentAlignment = Alignment.Center,
@@ -2578,8 +2578,7 @@ private fun DownloadQueueScreen(
                                         progress = {
                                             download.percent / 100f
                                         },
-                                        modifier = SharedFillMaxWidth
-                                            .then(SharedHeight8)
+                                        modifier = SharedFillMaxWidthHeight8
                                             .then(sharedClipModifier(
                                                 appExtraSmallShape())),
                                                     color = appLinearProgressColor(),
@@ -2592,8 +2591,7 @@ private fun DownloadQueueScreen(
                                 DownloadState.Verifying -> {
                                     Spacer(SharedHeight8)
                                     LinearProgressIndicator(
-                                        modifier = SharedFillMaxWidth
-                                            .then(SharedHeight8)
+                                        modifier = SharedFillMaxWidthHeight8
                                             .then(sharedClipModifier(
                                                 appExtraSmallShape())),
                                                     color = appLinearProgressColor(),
@@ -2755,8 +2753,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         SubTopBar("下载记录", onBack)
         val recordsContext = LocalContext.current
         Row(
-            modifier = SharedFillMaxWidth
-                .then(SharedPaddingH16V2),
+            modifier = SharedFillMaxWidthPaddingH16V2,
             horizontalArrangement = Arrangement.End,
         ) {
             androidx.compose.material3.TextButton(onClick = {
@@ -3249,9 +3246,7 @@ private fun InstalledScreen(
                             Spacer(SharedHeight10)
                             LinearProgressIndicator(
                                 progress = { animatedShare },
-                                modifier = SharedFillMaxWidth
-                                    .then(SharedHeight8)
-                                    .then(sharedClipModifier(appExtraSmallShape())),
+                                modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
                                     color = appLinearProgressColor(),
                                     trackColor = appLinearProgressTrackColor(),
                                     strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -3487,8 +3482,7 @@ fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = SharedSize44
-                .then(sharedClipModifier(appLargeShape()))
+            modifier = sharedThenClip(SharedSize44, appLargeShape())
                 .then(sharedBackgroundModifier(
                     appSecondaryContainerColor())),
             contentAlignment = Alignment.Center,
@@ -3617,7 +3611,7 @@ private fun SettingsScreen(
                     state.offlineMode,
                 ) { state.updateOfflineMode(it) }
                 Column(
-                    modifier = Modifier.then(SharedPaddingH18V10),
+                    modifier = SharedPaddingH18V10,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -3706,8 +3700,7 @@ private fun SettingsScreen(
                     },
                 ) { onOpenInbox() }
                 Row(
-                    modifier = SharedFillMaxWidth
-                        .then(SharedPaddingH18V12),
+                    modifier = SharedFillMaxWidthPaddingH18V12,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -3796,8 +3789,7 @@ private fun SettingsScreen(
                             Manifest.permission.POST_NOTIFICATIONS,
                         ) == PackageManager.PERMISSION_GRANTED
                 Row(
-                    modifier = SharedFillMaxWidth
-                        .then(SharedPaddingH18V12),
+                    modifier = SharedFillMaxWidthPaddingH18V12,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -4075,7 +4067,7 @@ exit = SharedFadeExit,
                 feedback,
                 style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = appPrimaryColor(),
-                modifier = Modifier.then(SharedPaddingH18V10),
+                modifier = SharedPaddingH18V10,
             )
         }
     }
@@ -4191,8 +4183,7 @@ private fun AboutScreen(
 appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
             ) {
               Box(
-                modifier = SharedFillMaxWidth
-                    .then(sharedClipModifier(appExtraLargeShape())),
+                modifier = sharedThenClip(SharedFillMaxWidth, appExtraLargeShape()),
               ) {
                 Row(
                     modifier = SharedPadding20,
@@ -4201,8 +4192,7 @@ appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                     Image(
                         painter = painterResource(R.drawable.app_icon),
                         contentDescription = "TuxunOpen 图标",
-                        modifier = SharedSize80
-                            .then(sharedClipModifier(appExtraLargeShape())),
+                        modifier = sharedThenClip(SharedSize80, appExtraLargeShape()),
                     )
                     Spacer(SharedWidth16)
                     Column {
@@ -4817,8 +4807,7 @@ private fun FavoritesScreen(
     Column(modifier = SharedFillMaxSize) {
         SubTopBar("我的收藏", onBack)
         FlowRow(
-            modifier = SharedFillMaxWidth
-                .then(SharedPaddingH16V4),
+            modifier = SharedFillMaxWidthPaddingH16V4,
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
@@ -5065,8 +5054,7 @@ exit = SharedFadeExit,
         }
         if (notInstalled.isNotEmptyDirect()) {
             Row(
-                modifier = SharedFillMaxWidth
-                    .then(SharedPaddingH16V4),
+                modifier = SharedFillMaxWidthPaddingH16V4,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -5100,8 +5088,7 @@ exit = SharedFadeExit,
         // Favorite groups (v1.3.0): filter / create / manage.
         // FlowRow (v2.5.0): long group names wrap, never squeeze.
         FlowRow(
-            modifier = SharedFillMaxWidth
-                .then(SharedPaddingH16V2),
+            modifier = SharedFillMaxWidthPaddingH16V2,
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
@@ -5171,8 +5158,7 @@ exit = SharedFadeExit,
         }
         if (selectedGroup != null) {
             FlowRow(
-                modifier = SharedFillMaxWidth
-                    .then(SharedPaddingH16V2),
+                modifier = SharedFillMaxWidthPaddingH16V2,
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -5464,8 +5450,7 @@ exit = SharedFadeExit,
         }
         if (favoritesRaw.isNotEmptyDirect()) {
             FlowRow(
-                modifier = SharedFillMaxWidth
-                    .then(SharedPaddingH16V2),
+                modifier = SharedFillMaxWidthPaddingH16V2,
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -5702,8 +5687,7 @@ exit = SharedFadeExit,
                             onCancel = { state.cancelDownload(app) },
                         )
                         FlowRow(
-                            modifier = SharedFillMaxWidth
-                                .then(SharedPaddingStart8Top4),
+                            modifier = SharedFillMaxWidthPaddingStart8Top4,
                             horizontalArrangement =
                                 SpacedBy6,
                             verticalArrangement = SpacedBy8,
@@ -7011,8 +6995,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
         Spacer(SharedHeight4)
         androidx.compose.material3.LinearProgressIndicator(
             progress = { animatedFraction },
-            modifier = SharedFillMaxWidthHeight8
-                .then(sharedClipModifier(appExtraSmallShape())),
+            modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
         )
     }
 }
@@ -7302,8 +7285,7 @@ private fun HealthGapSection(
     if (gap.isEmptyDirect()) {
         GroupCard {
             Row(
-                modifier = SharedFillMaxWidth
-                    .then(SharedPaddingH18V14),
+                modifier = SharedFillMaxWidthPaddingH18V14,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -7480,7 +7462,7 @@ exit = SharedFadeExit,
                     text = feedback ?: "",
                     style = sharedTextStyle(1, FontWeight.SemiBold),
                     color = appPrimaryColor(),
-                    modifier = Modifier.then(SharedPaddingTop10),
+                    modifier = SharedPaddingTop10,
                 )
             }
         }

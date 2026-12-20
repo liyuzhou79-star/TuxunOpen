@@ -1633,6 +1633,30 @@ internal fun sharedClipModifier(shape: Shape): Modifier {
     return fresh
 }
 
+// Perf (v10.69.0): a shared base chained with a
+// theme-shape clip built a fresh combined
+// modifier per recomposition; cache the combined
+// value per (base, shape). Theme change yields a
+// new shape object, so the pair rebuilds then.
+// Order and values identical to the old chain.
+private val cachedThenClipModifiers =
+    HashMap<Pair<Modifier, Shape>, Modifier>()
+
+internal fun sharedThenClip(
+    base: Modifier,
+    shape: Shape,
+): Modifier {
+    val key = base to shape
+    val cached = cachedThenClipModifiers[key]
+    if (cached != null) return cached
+    val fresh = base.then(sharedClipModifier(shape))
+    if (cachedThenClipModifiers.size >= 32) {
+        cachedThenClipModifiers.clear()
+    }
+    cachedThenClipModifiers[key] = fresh
+    return fresh
+}
+
 private val cachedBackgroundModifiers =
     HashMap<Long, Modifier>()
 
@@ -3170,9 +3194,7 @@ fun InstallButton(
                     Spacer(SharedHeight6)
                     LinearProgressIndicator(
                         progress = { state.percent / 100f },
-                        modifier = SharedFillMaxWidth
-                            .then(SharedHeight6)
-                            .then(sharedClipModifier(appExtraSmallShape())),
+                        modifier = sharedThenClip(SharedFillMaxWidthHeight6, appExtraSmallShape()),
                             color = appLinearProgressColor(),
                             trackColor = appLinearProgressTrackColor(),
                             strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -3348,7 +3370,7 @@ fun AppRow(
         // same Row squeezed the text column into a narrow
         // vertical strip, one character per line.
         Column(
-            modifier = SharedFillMaxWidth.then(SharedPadding16),
+            modifier = SharedFillMaxWidthPadding16,
         ) {
         Row(
             modifier = SharedFillMaxWidth,
@@ -3492,13 +3514,12 @@ fun EmptyState(
     onAction: (() -> Unit)? = null,
 ) {
     Column(
-        modifier = SharedFillMaxWidth.then(SharedPaddingH32V48),
+        modifier = SharedFillMaxWidthPaddingH32V48,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            modifier = SharedSize84
-                .then(sharedClipModifier(appExtraLargeShape()))
+            modifier = sharedThenClip(SharedSize84, appExtraLargeShape())
                 .then(sharedBackgroundModifier(appSurfaceContainerHighColor())),
             contentAlignment = Alignment.Center,
         ) {
@@ -3575,3 +3596,56 @@ fun RemoteImage(
         Box(modifier = modifier.then(sharedBackgroundModifier(appSurfaceContainerHighColor())))
     }
 }
+
+// Perf (v10.69.0): shared-constant pairs that
+// call sites chained with .then(...) on every
+// recomposition, prebuilt once. Order/values
+// identical to the old chains.
+internal val SharedFillMaxSizePaddingH8V64: Modifier =
+    SharedFillMaxSize.then(SharedPaddingH8V64)
+internal val SharedFillMaxWidthHeight6: Modifier =
+    SharedFillMaxWidth.then(SharedHeight6)
+internal val SharedFillMaxWidthPadding16: Modifier =
+    SharedFillMaxWidth.then(SharedPadding16)
+internal val SharedFillMaxWidthPaddingH14V10: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH14V10)
+internal val SharedFillMaxWidthPaddingH14V12: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH14V12)
+internal val SharedFillMaxWidthPaddingH16V10: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH16V10)
+internal val SharedFillMaxWidthPaddingH16V14: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH16V14)
+internal val SharedFillMaxWidthPaddingH16V2: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH16V2)
+internal val SharedFillMaxWidthPaddingH16V4: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH16V4)
+internal val SharedFillMaxWidthPaddingH16V6: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH16V6)
+internal val SharedFillMaxWidthPaddingH16V8: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH16V8)
+internal val SharedFillMaxWidthPaddingH18V12: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH18V12)
+internal val SharedFillMaxWidthPaddingH18V14: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH18V14)
+internal val SharedFillMaxWidthPaddingH32V48: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingH32V48)
+internal val SharedFillMaxWidthPaddingHorizontal4: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingHorizontal4)
+internal val SharedFillMaxWidthPaddingStart16End4Bottom8: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingStart16End4Bottom8)
+internal val SharedFillMaxWidthPaddingStart8Top4: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingStart8Top4)
+internal val SharedFillMaxWidthPaddingTop4: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingTop4)
+internal val SharedFillMaxWidthPaddingV10: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingV10)
+internal val SharedFillMaxWidthPaddingV16: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingV16)
+internal val SharedFillMaxWidthPaddingV4: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingV4)
+internal val SharedFillMaxWidthPaddingVertical6: Modifier =
+    SharedFillMaxWidth.then(SharedPaddingVertical6)
+internal val SharedWidthIn64To96Height40: Modifier =
+    SharedWidthIn64To96.then(SharedHeight40)
+internal val SharedWidthIn64To96PaddingHorizontal4: Modifier =
+    SharedWidthIn64To96.then(SharedPaddingHorizontal4)

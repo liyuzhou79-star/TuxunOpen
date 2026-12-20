@@ -421,7 +421,7 @@ exit = SharedFadeExit,
             GroupCard {
                 for (row in rows) {
                     Column(
-                        modifier = Modifier.then(SharedPaddingH18V10),
+                        modifier = SharedPaddingH18V10,
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -457,8 +457,7 @@ exit = SharedFadeExit,
                                     0f
                                 }
                             },
-                            modifier = SharedFillMaxWidth
-                                .then(SharedHeight6),
+                            modifier = SharedFillMaxWidthHeight6,
                                 color = appLinearProgressColor(),
                                 trackColor = appLinearProgressTrackColor(),
                                 strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -801,8 +800,7 @@ fun ChangelogScreen(
                             onCancel = { state.cancelDownload(app) },
                         )
                         Row(
-                            modifier = SharedFillMaxWidth
-                                .then(SharedPaddingStart8Top4),
+                            modifier = SharedFillMaxWidthPaddingStart8Top4,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -846,8 +844,7 @@ enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
                             Card(
-                                modifier = SharedFillMaxWidth
-                                    .then(SharedPaddingTop4),
+                                modifier = SharedFillMaxWidthPaddingTop4,
                                 shape = appLargeShape(),
                                 colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                             ) {

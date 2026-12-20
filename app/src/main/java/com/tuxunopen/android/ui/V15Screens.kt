@@ -540,8 +540,7 @@ exit = SharedFadeExit,
                             )
                             LinearProgressIndicator(
                                 progress = { progress },
-                                modifier = SharedFillMaxWidth
-                                    .then(SharedHeight8)
+                                modifier = SharedFillMaxWidthHeight8
                                     .then(sharedClipModifier(
                                         appExtraSmallShape())),
                                             color = appLinearProgressColor(),
@@ -708,7 +707,7 @@ exit = SharedFadeExit,
                         }), elevation = appCardElevation(),
                 ) {
                     Row(
-                        modifier = Modifier.then(SharedPaddingH14V12),
+                        modifier = SharedPaddingH14V12,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(
@@ -1379,7 +1378,7 @@ exit = SharedFadeExit,
                         }), elevation = appCardElevation(),
                 ) {
                     Row(
-                        modifier = Modifier.then(SharedPaddingH16V14),
+                        modifier = SharedPaddingH16V14,
                         verticalAlignment = Alignment.Top,
                     ) {
                         Icon(
@@ -1560,7 +1559,7 @@ fun PreloadSettingsCard(state: StoreState) {
         StorageManager.iconCacheBytes(context)
     }
     Column(
-        modifier = Modifier.then(SharedPaddingH18V10),
+        modifier = SharedPaddingH18V10,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -1610,7 +1609,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 "不管这里选什么都不预加载。",
             style = appBodySmallStyle(),
             color = appOnSurfaceVariantColor(),
-            modifier = Modifier.then(SharedPaddingTop4),
+            modifier = SharedPaddingTop4,
         )
         Spacer(SharedHeight10)
         Text(
@@ -1702,9 +1701,7 @@ fun PreloadSettingsCard(state: StoreState) {
             )
             LinearProgressIndicator(
                 progress = { share },
-                modifier = SharedFillMaxWidth
-                    .then(SharedHeight8)
-                    .then(sharedClipModifier(appExtraSmallShape())),
+                modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
                     color = appLinearProgressColor(),
                     trackColor = appLinearProgressTrackColor(),
                     strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,

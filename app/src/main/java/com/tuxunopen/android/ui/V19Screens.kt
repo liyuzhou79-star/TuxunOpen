@@ -613,8 +613,7 @@ fun SubscriptionManageScreen(
                         colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                     ) {
                         Row(
-                            modifier = SharedFillMaxWidth
-                                .then(SharedPadding14),
+                            modifier = SharedFillMaxWidthPadding14,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             AppIcon(app)
@@ -1061,8 +1060,7 @@ exit = SharedFadeExit,
 ) {
                 Column {
                     Row(
-                        modifier = SharedFillMaxWidth
-                            .then(SharedPaddingVertical6),
+                        modifier = SharedFillMaxWidthPaddingVertical6,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = sharedWeight(1f)) {
@@ -1103,7 +1101,7 @@ exit = SharedFadeExit,
                                 "有新收录会第一时间提醒你。",
                             style = appBodyMediumStyle(),
                             color = appOnSurfaceVariantColor(),
-                            modifier = Modifier.then(SharedPaddingV8),
+                            modifier = SharedPaddingV8,
                         )
                     }
                     val shownMatching = if (showAllMatching) {
@@ -1183,8 +1181,7 @@ exit = SharedFadeExit,
                             onNote("已取消订阅${sub.displayLabel}。")
                         },
                         shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth
-                            .then(SharedPaddingV10), border = appOutlinedButtonBorder(true),
+                        modifier = SharedFillMaxWidthPaddingV10, border = appOutlinedButtonBorder(true),
                             contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
@@ -1264,9 +1261,7 @@ private fun PerfBar(
         Spacer(SharedHeight4)
         LinearProgressIndicator(
             progress = { fraction.coerceInDirect(0f, 1f) },
-            modifier = SharedFillMaxWidth
-                .then(SharedHeight6)
-                .then(sharedClipModifier(appExtraSmallShape())),
+            modifier = sharedThenClip(SharedFillMaxWidthHeight6, appExtraSmallShape()),
             color = if (over) {
                 appErrorColor()
             } else {
@@ -2574,8 +2569,7 @@ fun ShareCardDialog(
                     Image(
                         bitmap = bmp.asImageBitmap(),
                         contentDescription = app.name + " 分享卡预览",
-                        modifier = SharedFillMaxWidth
-                            .then(sharedClipModifier(appLargeShape())),
+                        modifier = sharedThenClip(SharedFillMaxWidth, appLargeShape()),
                         contentScale = ContentScale.FillWidth,
                     )
                 } else {

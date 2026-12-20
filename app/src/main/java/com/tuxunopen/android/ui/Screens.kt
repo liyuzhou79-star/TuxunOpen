@@ -490,12 +490,11 @@ fun CatalogFreshness(state: StoreState) {
     ) {
         Column {
         Row(
-            modifier = SharedFillMaxWidth.then(SharedPaddingH16V14),
+            modifier = SharedFillMaxWidthPaddingH16V14,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = SharedSize44
-                    .then(sharedClipModifier(appLargeShape()))
+                modifier = sharedThenClip(SharedSize44, appLargeShape())
                     .then(sharedBackgroundModifier(
                         if (cs.refreshError != null) {
                             appErrorContainerColor()
@@ -550,8 +549,7 @@ enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
             Row(
-                modifier = SharedFillMaxWidth
-                    .then(SharedPaddingStart16End4Bottom8),
+                modifier = SharedFillMaxWidthPaddingStart16End4Bottom8,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -1575,7 +1573,7 @@ fun HomeScreen(
                                 modifier = SharedWidthIn104To160, elevation = appCardElevation(),
                             ) {
                                 Column(
-                                    modifier = Modifier.then(SharedPadding14),
+                                    modifier = SharedPadding14,
                                 ) {
                                     Box(
                                         modifier = SharedSize44
@@ -2526,8 +2524,7 @@ fun CategoryScreen(
             exit = SharedShrinkFadeExit,
         ) {
         FlowRow(
-            modifier = SharedFillMaxWidth
-                .then(SharedPaddingH16V8),
+            modifier = SharedFillMaxWidthPaddingH16V8,
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
@@ -2757,8 +2754,7 @@ private fun CategoryHeaderStats(
         Column(modifier = SharedPadding18) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    modifier = SharedSize48
-                        .then(sharedClipModifier(appLargeShape()))
+                    modifier = sharedThenClip(SharedSize48, appLargeShape())
                         .then(sharedBackgroundModifier(
                             appSurfaceContainerLowestColor())),
                     contentAlignment = Alignment.Center,
@@ -2953,7 +2949,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 // cannot leave half a character.
                 query = it.takeDirect(100)
             },
-            modifier = SharedFillMaxWidth.then(SharedPaddingH16V8),
+            modifier = SharedFillMaxWidthPaddingH16V8,
             placeholder = { Text("名称、作者或包名") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = if (query.isNotEmptyDirect()) {
@@ -2970,8 +2966,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         )
         if (query.isEmptyDirect() && history.isNotEmptyDirect()) {
             FlowRow(
-                modifier = SharedFillMaxWidth
-                    .then(SharedPaddingH16V4),
+                modifier = SharedFillMaxWidthPaddingH16V4,
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -3019,8 +3014,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         }
         if (query.isEmptyDirect()) {
             FlowRow(
-                modifier = SharedFillMaxWidth
-                    .then(SharedPaddingH16V4),
+                modifier = SharedFillMaxWidthPaddingH16V4,
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -3080,8 +3074,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             exit = SharedShrinkFadeExit,
         ) {
         FlowRow(
-            modifier = SharedFillMaxWidth
-                .then(SharedPaddingH16V2),
+            modifier = SharedFillMaxWidthPaddingH16V2,
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
@@ -3149,7 +3142,7 @@ exit = SharedFadeExit,
                 savedFeedback ?: "",
                 style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = appPrimaryColor(),
-                modifier = Modifier.then(SharedPaddingH16V2),
+                modifier = SharedPaddingH16V2,
             )
         }
         if (showSaveSearch) {
@@ -3381,8 +3374,7 @@ exit = SharedFadeExit,
             exit = SharedShrinkFadeExit,
         ) {
         FlowRow(
-            modifier = SharedFillMaxWidth
-                .then(SharedPaddingH16V2),
+            modifier = SharedFillMaxWidthPaddingH16V2,
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
@@ -3488,8 +3480,7 @@ exit = SharedFadeExit,
         )
         if (suggestions.isNotEmptyDirect()) {
             FlowRow(
-                modifier = SharedFillMaxWidth
-                    .then(SharedPaddingH16V4),
+                modifier = SharedFillMaxWidthPaddingH16V4,
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -3751,8 +3742,7 @@ fun BatchProgressCard(state: StoreState) {
         }
     }
     Card(
-        modifier = SharedFillMaxWidth
-            .then(SharedPaddingH16V6),
+        modifier = SharedFillMaxWidthPaddingH16V6,
         shape = appExtraLargeShape(),
         colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
     ) {
@@ -3974,8 +3964,7 @@ fun UpdatesScreen(
             exit = SharedShrinkFadeExit,
         ) {
             FlowRow(
-                modifier = SharedFillMaxWidth
-                    .then(SharedPaddingH16V4),
+                modifier = SharedFillMaxWidthPaddingH16V4,
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -4528,34 +4517,29 @@ fun HomeSkeleton() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
-                        modifier = SharedSize52
-                            .then(sharedClipModifier(appLargeShape()))
+                        modifier = sharedThenClip(SharedSize52, appLargeShape())
                             .then(sharedBackgroundModifier(block)),
                     )
                     Spacer(SharedWidth14)
                     Column(modifier = sharedWeight(1f)) {
                         Box(
-                            modifier = SharedFillMaxWidth55Height18
-                                .then(sharedClipModifier(appSmallShape()))
+                            modifier = sharedThenClip(SharedFillMaxWidth55Height18, appSmallShape())
                                 .then(sharedBackgroundModifier(block)),
                         )
                         Spacer(SharedHeight8)
                         Box(
-                            modifier = SharedFillMaxWidth85Height14
-                                .then(sharedClipModifier(appSmallShape()))
+                            modifier = sharedThenClip(SharedFillMaxWidth85Height14, appSmallShape())
                                 .then(sharedBackgroundModifier(block)),
                         )
                         Spacer(SharedHeight8)
                         Box(
-                            modifier = SharedFillMaxWidth40Height12
-                                .then(sharedClipModifier(appSmallShape()))
+                            modifier = sharedThenClip(SharedFillMaxWidth40Height12, appSmallShape())
                                 .then(sharedBackgroundModifier(block)),
                         )
                     }
                     Spacer(SharedWidth10)
                     Box(
-                        modifier = SharedWidthIn64To96.then(SharedHeight40)
-                            .then(sharedClipModifier(appExtraLargeShape()))
+                        modifier = sharedThenClip(SharedWidthIn64To96Height40, appExtraLargeShape())
                             .then(sharedBackgroundModifier(block)),
                     )
                 }
@@ -4635,8 +4619,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 verticalArrangement = Arrangement.Center,
             ) {
                 Box(
-                    modifier = SharedSize120
-                        .then(sharedClipModifier(appExtraLargeShape()))
+                    modifier = sharedThenClip(SharedSize120, appExtraLargeShape())
                         .then(sharedBackgroundModifier(
                             appPrimaryContainerColor())),
                     contentAlignment = Alignment.Center,
@@ -4662,7 +4645,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             }
         }
         Row(
-            modifier = SharedFillMaxWidth.then(SharedPaddingV16),
+            modifier = SharedFillMaxWidthPaddingV16,
             horizontalArrangement = Arrangement.Center,
         ) {
             for (i in pages.indices) {

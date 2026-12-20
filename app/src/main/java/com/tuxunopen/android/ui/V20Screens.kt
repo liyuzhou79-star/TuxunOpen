@@ -365,7 +365,7 @@ private fun V20Bar(
         Spacer(SharedHeight5)
         LinearProgressIndicator(
             progress = { fraction },
-            modifier = SharedFillMaxWidth.then(SharedHeight6),
+            modifier = SharedFillMaxWidthHeight6,
             color = appLinearProgressColor(),
             trackColor = appLinearProgressTrackColor(),
             strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -2652,6 +2652,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "主题颜色字形这版又动了什么？",
     "上一轮把单行写的主题颜色、字形、圆角收成只记一份，多行写的约 391 处漏了，每次刷新仍逐处现读。这一版全部补走同一套共享入口，图标占位配色、信息标签边框和分享卡颜色也只记一份。颜色、字号、圆角和样子逐条不变，换主题照常自动切换。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "界面组合这版动了什么？",
+    "八十余处界面原先每次刷新都把两个共享尺寸或边距现拼成一个组合（比如全宽加内边距），共享尺寸接圆角裁剪的也现拼。这一版每对预先拼好只建一份，裁剪组合按主题缓存，刷新和滑动时少做重复拼装。边距、高度、圆角和样子逐处不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -3685,8 +3690,7 @@ fun CatalogCoverageScreen(
                             colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                         ) {
                             Row(
-                                modifier = SharedFillMaxWidth
-                                    .then(SharedPadding14),
+                                modifier = SharedFillMaxWidthPadding14,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 AppIcon(app, size = 44)
@@ -3972,8 +3976,7 @@ fun FeatureListScreen(
                 item(key = "features-refreshing", contentType = "features-refreshing") {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = SharedFillMaxWidth
-                            .then(SharedPaddingHorizontal4),
+                        modifier = SharedFillMaxWidthPaddingHorizontal4,
                     ) {
                         LoadingIndicator(
                             modifier = SharedSize20,
@@ -4145,8 +4148,7 @@ fun FeatureListScreen(
                         colors = appCardColors(appSurfaceContainerLowColor(), appSurfaceContainerLowColor(), appOnSurfaceColor()), elevation = appCardElevation(),
                     ) {
                         Row(
-                            modifier = SharedFillMaxWidth
-                                .then(SharedPadding16),
+                            modifier = SharedFillMaxWidthPadding16,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(

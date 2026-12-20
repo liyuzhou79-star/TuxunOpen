@@ -1294,8 +1294,7 @@ private fun ScreenshotGallery(
                 }
                 RemoteImage(
                     url = screenshots[page],
-                    modifier = SharedFillMaxSize
-                        .then(SharedPaddingH8V64)
+                    modifier = SharedFillMaxSizePaddingH8V64
                         .graphicsLayer {
                             scaleX = pageScale
                             scaleY = pageScale
@@ -1573,7 +1572,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
     // full-width "X 是什么？" button under every row; the
     // explanation dialog is unchanged.
     Column(
-        modifier = SharedFillMaxWidth.then(SharedPaddingV4),
+        modifier = SharedFillMaxWidthPaddingV4,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

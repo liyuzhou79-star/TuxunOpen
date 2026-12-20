@@ -449,8 +449,7 @@ fun RatingsScreen(
                     colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                 ) {
                     Row(
-                        modifier = SharedFillMaxWidth
-                            .then(SharedPaddingH14V12),
+                        modifier = SharedFillMaxWidthPaddingH14V12,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (app != null) {
@@ -823,8 +822,7 @@ private fun ChangeAppRow(
         colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
     ) {
         Row(
-            modifier = SharedFillMaxWidth
-                .then(SharedPaddingH14V10),
+            modifier = SharedFillMaxWidthPaddingH14V10,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppIcon(app, size = 44)
@@ -1519,8 +1517,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         }), elevation = appCardElevation(),
                 ) {
                     Row(
-                        modifier = SharedFillMaxWidth
-                            .then(SharedPaddingH14V10),
+                        modifier = SharedFillMaxWidthPaddingH14V10,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(

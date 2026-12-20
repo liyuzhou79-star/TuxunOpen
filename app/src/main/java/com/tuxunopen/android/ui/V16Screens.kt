@@ -137,8 +137,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
         Spacer(SharedHeight4)
         LinearProgressIndicator(
             progress = { fraction.coerceInDirect(0f, 1f) },
-            modifier = SharedFillMaxWidthHeight8
-                .then(sharedClipModifier(appExtraSmallShape())),
+            modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
                 color = appLinearProgressColor(),
                 trackColor = appLinearProgressTrackColor(),
                 strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -1417,8 +1416,7 @@ fun CategoryDepthScreen(
             return@Column
         }
         FlowRow(
-            modifier = SharedFillMaxWidth
-                .then(SharedPaddingH16V8),
+            modifier = SharedFillMaxWidthPaddingH16V8,
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {

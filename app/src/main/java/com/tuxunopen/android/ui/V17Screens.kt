@@ -522,8 +522,7 @@ fun FavoritesShareScreen(
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
-                                modifier = SharedFillMaxWidth
-                                    .then(SharedPaddingV4),
+                                modifier = SharedFillMaxWidthPaddingV4,
                             ) {
                                 Text(
                                     "${group.name}（${group.appIds.size} 个）",
@@ -894,8 +893,7 @@ fun FavoritesShareScreen(
                                 Row(
                                     verticalAlignment =
                                         Alignment.CenterVertically,
-                                    modifier = SharedFillMaxWidth
-                                        .then(SharedPaddingV4),
+                                    modifier = SharedFillMaxWidthPaddingV4,
                                 ) {
                                     Column(modifier = sharedWeight(1f)) {
                                         Text(
@@ -1196,8 +1194,7 @@ fun UpdatePolicyScreen(
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
-                                modifier = SharedFillMaxWidth
-                                    .then(SharedPaddingV4),
+                                modifier = SharedFillMaxWidthPaddingV4,
                             ) {
                                 Icon(
                                     Icons.Filled.ErrorOutline,
@@ -1647,8 +1644,7 @@ private fun VizSliceCard(
                         slice.count.toFloat() / maxCount.toFloat()
                     }
                 },
-                modifier = SharedFillMaxWidthHeight8
-                    .then(sharedClipModifier(appExtraSmallShape())),
+                modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
                     color = appLinearProgressColor(),
                     trackColor = appLinearProgressTrackColor(),
                     strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,

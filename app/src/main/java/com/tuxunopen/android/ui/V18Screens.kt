@@ -119,9 +119,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
                         .coerceInDirect(0f, 1f)
                 }
             },
-            modifier = SharedFillMaxWidth
-                .then(SharedHeight6)
-                .then(sharedClipModifier(appExtraSmallShape())),
+            modifier = sharedThenClip(SharedFillMaxWidthHeight6, appExtraSmallShape()),
                 color = appLinearProgressColor(),
                 trackColor = appLinearProgressTrackColor(),
                 strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
