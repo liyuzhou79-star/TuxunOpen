@@ -205,11 +205,31 @@ object DownloadRecords {
 
 object NetworkCheck {
 
+    // Perf (v10.26.0): the connectivity service is
+    // the same app-scoped object every time;
+    // re-asking the system per online/Wi-Fi check
+    // (and per traffic record) was a service
+    // lookup for nothing. The network and its
+    // capabilities are still read live on every
+    // call, so every verdict is unchanged.
+    @Volatile
+    private var cachedManager: ConnectivityManager? = null
+
+    internal fun manager(
+        context: Context,
+    ): ConnectivityManager? {
+        cachedManager?.letDirect { return it }
+        val cm = context.applicationContext
+            .getSystemService(Context.CONNECTIVITY_SERVICE)
+            as? ConnectivityManager
+        cachedManager = cm
+        return cm
+    }
+
     private fun capabilities(
         context: Context,
     ): NetworkCapabilities? {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE)
-            as ConnectivityManager
+        val cm = manager(context) ?: return null
         val network = cm.activeNetwork ?: return null
         return cm.getNetworkCapabilities(network)
     }
@@ -407,13 +427,20 @@ object StorageManager {
         // directory pass; list() also parsed names
         // and sorted, which usage never needed.
         // Numbers unchanged.
-        val pkgTotals =
-            OfflinePackages.packageTotals(context)
-        val packageBytes = pkgTotals[0]
-        val completeBytes = pkgTotals[1]
-        val completeCount = pkgTotals[2].toInt()
-        val partialBytes = pkgTotals[3]
-        val partialCount = pkgTotals[4].toInt()
+        // Perf (v10.26.0): that package pass listed
+        // and stat'ed the download directory, then
+        // the cache walk below listed and stat'ed
+        // it again. The package classification now
+        // rides the same walk, restricted to direct
+        // children of the download directory with
+        // the same .apk/.apk.part name rule
+        // packageTotals used. Every number is
+        // unchanged.
+        var packageBytes = 0L
+        var completeBytes = 0L
+        var completeCount = 0
+        var partialBytes = 0L
+        var partialCount = 0
         val iconsPrefix = iconsDir.path + File.separator
         val downloadsPrefix =
             downloadsDir.path + File.separator
@@ -431,8 +458,24 @@ object StorageManager {
                     iconBytes += size
                     iconCount++
                 }
-                file.path.startsWithDirect(downloadsPrefix) ->
+                file.path.startsWithDirect(downloadsPrefix) -> {
                     downloadDirBytes += size
+                    if (file.parent == downloadsDir.path) {
+                        val name = file.name
+                        if (name.endsWithDirect(".apk") ||
+                            name.endsWithDirect(".apk.part")
+                        ) {
+                            packageBytes += size
+                            if (name.endsWithDirect(".part")) {
+                                partialBytes += size
+                                partialCount++
+                            } else {
+                                completeBytes += size
+                                completeCount++
+                            }
+                        }
+                    }
+                }
             }
         }
         val otherCache = (cacheBytes -
@@ -1900,10 +1943,27 @@ object Downloader {
             true
         }
 
+    // Perf (v10.26.0): same app-scoped service
+    // object every download; remembered once.
+    // The channel is still created per post.
+    @Volatile
+    private var cachedNotificationManager:
+        NotificationManager? = null
+
+    private fun notificationManager(
+        context: Context,
+    ): NotificationManager {
+        cachedNotificationManager?.letDirect { return it }
+        val manager = context.applicationContext
+            .getSystemService(Context.NOTIFICATION_SERVICE)
+            as NotificationManager
+        cachedNotificationManager = manager
+        return manager
+    }
+
     private fun notifyDone(context: Context, app: CatalogApp, file: File) {
         try {
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE)
-                as NotificationManager
+            val manager = notificationManager(context)
             val channelId = "downloads"
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 manager.createNotificationChannel(
@@ -2181,8 +2241,25 @@ object IconPreloader {
     // URL once, cached icons unaffected.
     private val failedUrls = HashSet<String>(256)
 
+    // Perf (v10.26.0): the icons directory path
+    // never moves within a process; the File was
+    // rebuilt (cacheDir lookup + path join) on
+    // every icon lookup/count. Remember the File
+    // itself; existence is still checked where
+    // it was checked before, so a cleaned-away
+    // directory is recreated exactly as before.
+    @Volatile
+    private var cachedIconsDir: File? = null
+
+    private fun iconsDir(context: Context): File {
+        cachedIconsDir?.letDirect { return it }
+        val dir = File(context.cacheDir, "icons")
+        cachedIconsDir = dir
+        return dir
+    }
+
     fun cacheDir(context: Context): File =
-        File(context.cacheDir, "icons").applyDirect {
+        iconsDir(context).applyDirect {
             // mkdirs() stats every path segment; this is called
             // per icon lookup, so only pay it when missing.
             if (!exists()) mkdirs()
@@ -2218,7 +2295,7 @@ object IconPreloader {
         // candidate; do not stat-or-create the icons dir
         // (cacheFile does) just to answer a read question,
         // and length() alone covers missing-or-empty.
-        val file = File(File(context.cacheDir, "icons"), cacheName(url))
+        val file = File(iconsDir(context), cacheName(url))
         return file.length() > 0
     }
 
@@ -2283,7 +2360,7 @@ object IconPreloader {
         apps: List<CatalogApp>,
         countBlankUrls: Boolean,
     ): Int {
-        val files = File(context.cacheDir, "icons")
+        val files = iconsDir(context)
             .listFiles() ?: return 0
         val names = HashSet<String>(files.size * 2)
         for (file in files) {

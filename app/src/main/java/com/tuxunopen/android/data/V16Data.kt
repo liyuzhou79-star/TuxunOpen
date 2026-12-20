@@ -1515,8 +1515,8 @@ object DownloadTrafficStore {
 
     /** Network kind right now; UNKNOWN when offline/unreadable. */
     fun currentNetworkKind(context: Context): TrafficNetworkKind {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE)
-            as? ConnectivityManager ?: return TrafficNetworkKind.UNKNOWN
+        val cm = NetworkCheck.manager(context)
+            ?: return TrafficNetworkKind.UNKNOWN
         val network = cm.activeNetwork ?: return TrafficNetworkKind.UNKNOWN
         val caps = cm.getNetworkCapabilities(network)
             ?: return TrafficNetworkKind.UNKNOWN

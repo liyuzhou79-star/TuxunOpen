@@ -59,6 +59,15 @@ object FontScaleStore {
 
     val labels = listOfDirect("标准", "大", "特大", "超大", "巨无霸")
 
+    // Perf (v10.26.0): the stored level is read on
+    // every StoreState build; remember it once
+    // read/saved. The not-stored-yet migration
+    // path below is never cached, so the legacy
+    // large-font verdict stays live until a level
+    // is actually stored. Same level either way.
+    @Volatile
+    private var cachedLevel: Int? = null
+
     fun factor(level: Int): Float = when (level.coerceInDirect(0, 4)) {
         1 -> 1.18f
         2 -> 1.35f
@@ -69,14 +78,19 @@ object FontScaleStore {
 
     /** First run migrates the old large-font switch to level 1. */
     fun load(context: Context, legacyLargeFont: Boolean): Int {
+        cachedLevel?.letDirect { return it }
         val p = context.cachedPrefs(PREFS)
         if (!p.contains(KEY)) return if (legacyLargeFont) 1 else 0
-        return p.getInt(KEY, 0).coerceInDirect(0, 4)
+        val level = p.getInt(KEY, 0).coerceInDirect(0, 4)
+        cachedLevel = level
+        return level
     }
 
     fun save(context: Context, level: Int) {
+        val clamped = level.coerceInDirect(0, 4)
+        cachedLevel = clamped
         context.cachedPrefs(PREFS).edit()
-            .putInt(KEY, level.coerceInDirect(0, 4))
+            .putInt(KEY, clamped)
             .apply()
     }
 }
@@ -681,11 +695,33 @@ object UiPrefsStore {
             .apply()
     }
 
-    fun amoledDark(context: Context): Boolean =
-        context.cachedPrefs(PREFS)
+    // Perf (v10.26.0): these three switches are
+    // re-read on every StoreState build; remember
+    // each once read/saved. Writes only happen
+    // through the save functions below (backup
+    // restore included), so the remembered value
+    // can never go stale. autoInstall is NOT
+    // cached: SettingsStore.save mirrors it into
+    // this same prefs file behind our back.
+    @Volatile
+    private var cachedAmoledDark: Boolean? = null
+
+    @Volatile
+    private var cachedUpdateNotify: Boolean? = null
+
+    @Volatile
+    private var cachedOnboardingDone: Boolean? = null
+
+    fun amoledDark(context: Context): Boolean {
+        cachedAmoledDark?.letDirect { return it }
+        val value = context.cachedPrefs(PREFS)
             .getBoolean(KEY_AMOLED, false)
+        cachedAmoledDark = value
+        return value
+    }
 
     fun saveAmoledDark(context: Context, value: Boolean) {
+        cachedAmoledDark = value
         context.cachedPrefs(PREFS).edit()
             .putBoolean(KEY_AMOLED, value)
             .apply()
@@ -694,11 +730,16 @@ object UiPrefsStore {
     /** Update-available notification (v0.9.0, UI-local pref).
      *  Default on, like the download-finished reminder; the
      *  last-notified set below keeps it from repeating. */
-    fun updateNotify(context: Context): Boolean =
-        context.cachedPrefs(PREFS)
+    fun updateNotify(context: Context): Boolean {
+        cachedUpdateNotify?.letDirect { return it }
+        val value = context.cachedPrefs(PREFS)
             .getBoolean(KEY_UPDATE_NOTIFY, true)
+        cachedUpdateNotify = value
+        return value
+    }
 
     fun saveUpdateNotify(context: Context, value: Boolean) {
+        cachedUpdateNotify = value
         context.cachedPrefs(PREFS).edit()
             .putBoolean(KEY_UPDATE_NOTIFY, value)
             .apply()
@@ -749,12 +790,22 @@ object UiPrefsStore {
      *  already dismissed the old welcome card count as done, so
      *  an upgrade never replays the intro at them. */
     fun onboardingDone(context: Context): Boolean {
+        cachedOnboardingDone?.letDirect { return it }
         val prefs = context.cachedPrefs(PREFS)
-        return prefs.getBoolean(KEY_ONBOARDING_DONE, false) ||
+        val value = prefs.getBoolean(KEY_ONBOARDING_DONE, false) ||
             prefs.getBoolean("welcomeSeen", false)
+        cachedOnboardingDone = value
+        return value
     }
 
     fun saveOnboardingDone(context: Context, value: Boolean) {
+        // Saving false does not by itself make the
+        // verdict false (the legacy welcomeSeen key
+        // may still say done), so only a true save
+        // is remembered; false clears the memo and
+        // the next read recomputes exactly as
+        // before.
+        cachedOnboardingDone = if (value) true else null
         context.cachedPrefs(PREFS)
             .edit().putBoolean(KEY_ONBOARDING_DONE, value).apply()
     }
@@ -787,6 +838,28 @@ object UiPrefsStore {
     }
 }
 
+// Perf (v10.26.0): the notification service is
+// the same app-scoped object every time; asking
+// the system for it again per notification was
+// a service lookup for nothing. The channel is
+// still created on every post exactly as
+// before, so a user-deleted channel still
+// comes back.
+@Volatile
+private var cachedNotificationManager:
+    android.app.NotificationManager? = null
+
+private fun notificationManager(
+    context: Context,
+): android.app.NotificationManager {
+    cachedNotificationManager?.letDirect { return it }
+    val manager = context.applicationContext
+        .getSystemService(Context.NOTIFICATION_SERVICE)
+        as android.app.NotificationManager
+    cachedNotificationManager = manager
+    return manager
+}
+
 /**
  * Posts the "updates available" notification when a catalog refresh
  * finds newer versions of installed apps (v0.9.0). UI-layer because
@@ -800,9 +873,7 @@ object UpdateNotifier {
     fun notifyUpdates(context: Context, apps: List<CatalogApp>) {
         if (apps.isEmptyDirect()) return
         try {
-            val manager = context.getSystemService(
-                Context.NOTIFICATION_SERVICE,
-            ) as android.app.NotificationManager
+            val manager = notificationManager(context)
             if (android.os.Build.VERSION.SDK_INT >=
                 android.os.Build.VERSION_CODES.O
             ) {
@@ -895,9 +966,7 @@ object SubscriptionNotifier {
         }
         if (real.isEmptyDirect()) return
         try {
-            val manager = context.getSystemService(
-                Context.NOTIFICATION_SERVICE,
-            ) as android.app.NotificationManager
+            val manager = notificationManager(context)
             if (android.os.Build.VERSION.SDK_INT >=
                 android.os.Build.VERSION_CODES.O
             ) {
@@ -1222,9 +1291,19 @@ object DownloadPlanStore {
 
     val thresholdPresetsMb = listOfDirect(0, 10, 50, 100, 200)
 
+    // Perf (v10.26.0): the whole plan is re-read on
+    // every StoreState build; remember it once
+    // loaded/saved. Save refreshes the memo with
+    // exactly the clamps load() would read back,
+    // and writes only happen here, so a changed
+    // plan applies at once. Same plan either way.
+    @Volatile
+    private var cachedPlan: DownloadPlan? = null
+
     fun load(context: Context): DownloadPlan {
+        cachedPlan?.letDirect { return it }
         val p = context.cachedPrefs(PREFS)
-        return DownloadPlan(
+        val plan = DownloadPlan(
             enabled = p.getBoolean(KEY_ENABLED, false),
             thresholdMb = p.getInt(KEY_THRESHOLD, 50)
                 .coerceInDirect(0, 10_000),
@@ -1232,18 +1311,24 @@ object DownloadPlanStore {
             startHour = p.getInt(KEY_START, 0).coerceInDirect(0, 23),
             endHour = p.getInt(KEY_END, 7).coerceInDirect(0, 23),
         )
+        cachedPlan = plan
+        return plan
     }
 
     fun save(context: Context, plan: DownloadPlan) {
+        val clamped = plan.copy(
+            thresholdMb = plan.thresholdMb
+                .coerceInDirect(0, 10_000),
+            startHour = plan.startHour.coerceInDirect(0, 23),
+            endHour = plan.endHour.coerceInDirect(0, 23),
+        )
+        cachedPlan = clamped
         context.cachedPrefs(PREFS).edit()
-            .putBoolean(KEY_ENABLED, plan.enabled)
-            .putInt(
-                KEY_THRESHOLD,
-                plan.thresholdMb.coerceInDirect(0, 10_000),
-            )
-            .putBoolean(KEY_WINDOW, plan.windowEnabled)
-            .putInt(KEY_START, plan.startHour.coerceInDirect(0, 23))
-            .putInt(KEY_END, plan.endHour.coerceInDirect(0, 23))
+            .putBoolean(KEY_ENABLED, clamped.enabled)
+            .putInt(KEY_THRESHOLD, clamped.thresholdMb)
+            .putBoolean(KEY_WINDOW, clamped.windowEnabled)
+            .putInt(KEY_START, clamped.startHour)
+            .putInt(KEY_END, clamped.endHour)
             .apply()
     }
 }
