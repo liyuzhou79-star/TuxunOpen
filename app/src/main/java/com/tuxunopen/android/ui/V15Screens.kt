@@ -294,7 +294,7 @@ fun BatchManageScreen(
                 subtitle = "装了之后能在这里批量更新、" +
                     "批量卸载，或者导出一份已装清单。",
             )
-            return@Column
+            return@AppColumnFillMaxSize
         }
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,

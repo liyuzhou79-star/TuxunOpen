@@ -1713,7 +1713,7 @@ fun CatalogVizScreen(
                 actionLabel = "返回我的",
                 onAction = onBack,
             )
-            return@Column
+            return@AppColumnFillMaxSize
         }
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,

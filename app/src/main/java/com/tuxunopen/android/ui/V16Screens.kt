@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Badge
@@ -220,7 +221,7 @@ fun AppHealthScreen(
                 actionLabel = "返回我的",
                 onAction = onBack,
             )
-            return@Column
+            return@AppColumnFillMaxSize
         }
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -740,7 +741,7 @@ fun SmartRecommendScreen(
                 actionLabel = "刷新目录",
                 onAction = { state.refresh() },
             )
-            return@Column
+            return@AppColumnFillMaxSize
         }
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -1293,7 +1294,7 @@ fun CategoryDepthScreen(
                 actionLabel = "刷新目录",
                 onAction = { state.refresh() },
             )
-            return@Column
+            return@AppColumnFillMaxSize
         }
         FlowRow(
             modifier = SharedFillMaxWidthPaddingH16V8,
