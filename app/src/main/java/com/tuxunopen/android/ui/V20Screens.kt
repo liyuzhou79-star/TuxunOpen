@@ -117,6 +117,7 @@ import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.CatalogCoverageReport
 import com.tuxunopen.android.data.CatalogCoverageReports
 import com.tuxunopen.android.data.FeatureAction
 import com.tuxunopen.android.data.FeatureChecklist
@@ -2384,6 +2385,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "切页面回来为什么更快了？",
     "v10.12.0 是超大打包版：首页十几个货架、分类页每个分类的名单和精选行、详情页的同一作者和同类推荐、批量管理页的已装名单、我的更新页的可更新名单，以前切走再回来都要对三千条目录重算一遍，现在全店共用中央缓存算一次，目录刷新、装卸应用或改设置后才重算。流量页的名字索引、许可证页的计数、搜索页「大家都在用」前五也共用一份。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "流畅",
+    "对比、分布和覆盖页为什么打开更快了？",
+    "v10.13.0 是超大打包版：对比页和对比托盘以前为两个已选 App 各扫一遍三千条目录找 id，现在直接查中央索引。目录分布、目录覆盖报告和收藏分享名单以前切走再回来就对三千条重算，现在记一份、目录刷新或收藏变化才重算。下载流量记录以前每次读都把存着的记录全量重新解析，现在原文没变就直接用上次的解析结果，新下载、清空、导入都会自动重解析。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2822,6 +2828,33 @@ private fun coverageExtras(
     )
 }
 
+// Perf (v10.13.0): the coverage report was rebuilt
+// over the whole catalog on every page re-entry.
+// One file-local cache keyed by the catalog list's
+// identity plus its generated-at stamp serves
+// re-entry; a catalog refresh rebuilds once. Same
+// report, same numbers. UI-thread only.
+private var coverageApps: List<CatalogApp>? = null
+private var coverageGeneratedAt: String? = null
+private var coverageCache: CatalogCoverageReport? = null
+
+private fun coverageReportCached(
+    apps: List<CatalogApp>,
+    generatedAt: String,
+): CatalogCoverageReport {
+    val cached = coverageCache
+    if (cached != null && coverageApps === apps &&
+        coverageGeneratedAt == generatedAt
+    ) {
+        return cached
+    }
+    val report = CatalogCoverageReports.build(apps, generatedAt)
+    coverageApps = apps
+    coverageGeneratedAt = generatedAt
+    coverageCache = report
+    return report
+}
+
 @Composable
 fun CatalogCoverageScreen(
     state: StoreState,
@@ -2838,7 +2871,9 @@ fun CatalogCoverageScreen(
     // One report build per catalog snapshot, not per recomposition:
     // download-progress ticks elsewhere must not recount the catalog.
     val report = remember(apps, cs?.catalog?.generatedAt) {
-        CatalogCoverageReports.build(apps, cs?.catalog?.generatedAt ?: "")
+        coverageReportCached(
+            apps, cs?.catalog?.generatedAt ?: "",
+        )
     }
     val extras = remember(apps) { coverageExtras(apps) }
     val freshness = extras.first

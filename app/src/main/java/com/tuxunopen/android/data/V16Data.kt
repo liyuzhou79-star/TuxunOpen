@@ -1407,14 +1407,44 @@ object DownloadTrafficStore {
     private fun prefs(context: Context) =
         context.cachedPrefs(PREFS)
 
+    // Perf (v10.13.0): every read re-parsed the whole
+    // stored JSON (monthly report month switches,
+    // traffic stats, export, backup). One cache keyed
+    // by the raw string plus the day serves repeat
+    // reads; any write (record / clear / import)
+    // changes the raw and re-parses, and the day key
+    // keeps the far-future-entry drop rule exact
+    // across midnight. The holder swaps as a single
+    // volatile reference, so background recording and
+    // UI reads can never see a mismatched raw/list
+    // pair. Same entries, same order; callers only
+    // iterate the returned list.
+    private class TrafficCache(
+        val raw: String,
+        val day: Long,
+        val entries: List<DownloadTrafficEntry>,
+    )
+
+    @Volatile
+    private var trafficCache: TrafficCache? = null
+
     fun list(context: Context): List<DownloadTrafficEntry> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        return try {
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = trafficCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return cached.entries
+        }
+        val entries = try {
             parseJsonArray(JSONArray(raw))
         } catch (_: Exception) {
             emptyListDirect()
         }
+        trafficCache = TrafficCache(raw, day, entries)
+        return entries
     }
 
     fun add(context: Context, entry: DownloadTrafficEntry) {

@@ -100,22 +100,17 @@ fun CompareScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    // Slim (v6.21.0): at most two picks; a linear find per
-    // pick beats building a whole-catalog index.
+    // Perf (v10.13.0): at most two picks, but each
+    // used to linear-scan the whole 3000-app catalog
+    // for its id. The central id index (v10.10.0)
+    // answers directly; catalog ids are deduped at
+    // parse, so the hit is the same app. Same picks,
+    // same order.
     val picked = remember(state.apps, state.compareIds) {
-        // Perf (v6.62.0): mapNotNull copied the picks;
-        // collect directly. Same picks, same order.
+        val byId = state.appsById()
         val out = ArrayList<CatalogApp>(2)
         for (id in state.compareIds) {
-            // Perf (v6.66.0): firstOrNull lambda
-            // pass; scan directly to the hit.
-            var app: CatalogApp? = null
-            for (candidate in state.apps) {
-                if (candidate.id == id) {
-                    app = candidate
-                    break
-                }
-            }
+            val app = byId[id]
             if (app != null) out.add(app)
         }
         out
@@ -924,21 +919,15 @@ private fun CompareCell(
  */
 @Composable
 fun CompareTray(state: StoreState, onOpen: () -> Unit) {
-    // Slim (v6.21.0): linear find per pick, no index build.
+    // Perf (v10.13.0): same central-index lookup as
+    // the compare page; the tray recomposes over
+    // every tab, so it must not rescan the catalog
+    // per pick. Same picks, same order.
     val picked = remember(state.apps, state.compareIds) {
-        // Perf (v6.62.0): mapNotNull copied the picks;
-        // collect directly. Same picks, same order.
+        val byId = state.appsById()
         val out = ArrayList<CatalogApp>(2)
         for (id in state.compareIds) {
-            // Perf (v6.66.0): firstOrNull lambda
-            // pass; scan directly to the hit.
-            var app: CatalogApp? = null
-            for (candidate in state.apps) {
-                if (candidate.id == id) {
-                    app = candidate
-                    break
-                }
-            }
+            val app = byId[id]
             if (app != null) out.add(app)
         }
         out

@@ -80,6 +80,7 @@ import com.tuxunopen.android.data.FavoriteImportPreview
 import com.tuxunopen.android.data.FavoriteImportPreviewItem
 import com.tuxunopen.android.data.FavoritesShare
 import com.tuxunopen.android.data.autoUpdateWindowPresets
+import com.tuxunopen.android.data.CatalogDistributionStats
 import com.tuxunopen.android.data.catalogDistributionStats
 import com.tuxunopen.android.data.foldOtherSlices
 import com.tuxunopen.android.data.formatDateTime
@@ -199,6 +200,48 @@ private fun CompactAppRow(
 // 收藏夹分享 + 导入预览
 // ---------------------------------------------------------------------
 
+// Perf (v10.13.0): the favorites-share list was
+// rebuilt on every page entry (scan the whole
+// catalog for favorites, sort by lowercase name).
+// One file-local cache keyed by the catalog list's
+// and the favorites set's identity serves re-entry;
+// a catalog refresh or a favorites change swaps
+// either identity and it rebuilds once. Same list,
+// same order. UI-thread callers only (composition).
+private var favShareApps: List<CatalogApp>? = null
+private var favShareFavorites: Set<String>? = null
+private var favShareCache: List<CatalogApp>? = null
+
+private fun favoriteAppsCached(
+    apps: List<CatalogApp>,
+    favorites: Set<String>,
+): List<CatalogApp> {
+    val cached = favShareCache
+    if (cached != null && favShareApps === apps &&
+        favShareFavorites === favorites
+    ) {
+        return cached
+    }
+    // Slim (v6.12.0): lowercase precomputed once.
+    // Perf (v6.52.0): filter + map + sorted + map
+    // was four passes; collect (lowercase name to
+    // app) in one, sort in place (stable), then
+    // take the apps. Same list and order.
+    val rows = ArrayList<Pair<String, CatalogApp>>()
+    for (app in apps) {
+        if (app.id in favorites) {
+            rows.add(app.name.lowercaseDirect() to app)
+        }
+    }
+    rows.sortByDirect { it.first }
+    val sorted = ArrayList<CatalogApp>(rows.size)
+    for (row in rows) sorted.add(row.second)
+    favShareApps = apps
+    favShareFavorites = favorites
+    favShareCache = sorted
+    return sorted
+}
+
 @Composable
 fun FavoritesShareScreen(
     state: StoreState,
@@ -208,21 +251,7 @@ fun FavoritesShareScreen(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val favoriteApps = remember(state.apps, state.favorites) {
-        // Slim (v6.12.0): lowercase precomputed once.
-        // Perf (v6.52.0): filter + map + sorted + map
-        // was four passes; collect (lowercase name to
-        // app) in one, sort in place (stable), then
-        // take the apps. Same list and order.
-        val rows = ArrayList<Pair<String, CatalogApp>>()
-        for (app in state.apps) {
-            if (app.id in state.favorites) {
-                rows.add(app.name.lowercaseDirect() to app)
-            }
-        }
-        rows.sortByDirect { it.first }
-        val sorted = ArrayList<CatalogApp>(rows.size)
-        for (row in rows) sorted.add(row.second)
-        sorted
+        favoriteAppsCached(state.apps, state.favorites)
     }
     var shareTitle by rememberSaveable {
         mutableStateOf("我的收藏")
@@ -1660,6 +1689,72 @@ private fun VizSliceCard(
     }
 }
 
+// Perf (v10.13.0): the distribution stats and the
+// two local slice sets (quality / activity) were
+// rebuilt over the whole catalog on every page
+// re-entry and dimension switch back. File-local
+// caches keyed by the catalog list's identity serve
+// them; a catalog refresh swaps the list and each
+// rebuilds once. Activity buckets depend on today,
+// so that one also expires with the day. Same
+// slices, counts and order. UI-thread only.
+private var vizApps: List<CatalogApp>? = null
+private var vizStats: CatalogDistributionStats? = null
+private var vizQualitySlices: List<DistributionSlice>? =
+    null
+private var vizAgeSlices: List<DistributionSlice>? = null
+private var vizAgeDay = -1L
+
+private fun vizStatsCached(
+    apps: List<CatalogApp>,
+): CatalogDistributionStats {
+    val cached = vizStats
+    if (cached != null && vizApps === apps) return cached
+    val stats = catalogDistributionStats(apps)
+    vizApps = apps
+    vizStats = stats
+    vizQualitySlices = null
+    vizAgeSlices = null
+    vizAgeDay = -1L
+    return stats
+}
+
+private fun vizQualitySlicesCached(
+    apps: List<CatalogApp>,
+): List<DistributionSlice> {
+    vizStatsCached(apps)
+    val cached = vizQualitySlices
+    if (cached != null) return cached
+    val slices = localSlices(
+        apps,
+        listOfDirect(
+            "90 分以上", "75–89 分", "60–74 分",
+            "40–59 分", "40 分以下", "还没打分",
+        ),
+    ) { qualityBucketLabel(it.quality) }
+    vizQualitySlices = slices
+    return slices
+}
+
+private fun vizAgeSlicesCached(
+    apps: List<CatalogApp>,
+): List<DistributionSlice> {
+    vizStatsCached(apps)
+    val day = System.currentTimeMillis() / 86_400_000L
+    val cached = vizAgeSlices
+    if (cached != null && vizAgeDay == day) return cached
+    val slices = localSlices(
+        apps,
+        listOfDirect(
+            "近 30 天更新", "近半年更新", "近一年更新",
+            "一到两年没更新", "两年以上没更新", "时间未知",
+        ),
+    ) { ageBucketLabel(it) }
+    vizAgeSlices = slices
+    vizAgeDay = day
+    return slices
+}
+
 @Composable
 fun CatalogVizScreen(
     state: StoreState,
@@ -1677,7 +1772,7 @@ fun CatalogVizScreen(
             "下载方式", "分类", "体积", "质量分", "活跃度",
         )
     }
-    val stats = remember(apps) { catalogDistributionStats(apps) }
+    val stats = remember(apps) { vizStatsCached(apps) }
     val slices = remember(apps, dimension, stats) {
         when (dimension) {
             0 -> stats.byLicense.foldOtherSlices(12)
@@ -1687,20 +1782,8 @@ fun CatalogVizScreen(
             4 -> stats.byDownloadPolicy
             5 -> stats.byCategory.foldOtherSlices(12)
             6 -> stats.bySizeBucket
-            7 -> localSlices(
-                apps,
-                listOfDirect(
-                    "90 分以上", "75–89 分", "60–74 分",
-                    "40–59 分", "40 分以下", "还没打分",
-                ),
-            ) { qualityBucketLabel(it.quality) }
-            else -> localSlices(
-                apps,
-                listOfDirect(
-                    "近 30 天更新", "近半年更新", "近一年更新",
-                    "一到两年没更新", "两年以上没更新", "时间未知",
-                ),
-            ) { ageBucketLabel(it) }
+            7 -> vizQualitySlicesCached(apps)
+            else -> vizAgeSlicesCached(apps)
         }
     }
 
