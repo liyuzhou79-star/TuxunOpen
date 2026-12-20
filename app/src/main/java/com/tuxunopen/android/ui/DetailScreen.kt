@@ -46,9 +46,11 @@ import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.launchEntry
 
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.items
@@ -60,6 +62,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,11 +73,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.CatalogSubscriptionKind
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatAge
+import com.tuxunopen.android.data.formatDate
+import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.trimEndEntry
 import com.tuxunopen.android.data.stripMdLinksEntry
@@ -1773,12 +1780,12 @@ private fun detailShownHistoryCached(
 // values, same look and behaviour.
 
 @Composable
-private fun InfoRowEntry(label: String, value: String) {
+private fun InfoRowDirect(label: String, value: String) {
     InfoRow(label = label, value = value)
 }
 
 @Composable
-private fun HelpRowEntry(label: String, value: String, helpTitle: String, helpBody: String) {
+private fun HelpRowDirect(label: String, value: String, helpTitle: String, helpBody: String) {
     HelpRow(label = label, value = value, helpTitle = helpTitle, helpBody = helpBody)
 }
 
@@ -1808,3 +1815,10 @@ private fun permissionGroupsCachedEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
+@Composable
+private fun HelpRowEntry(label: String, value: String, helpTitle: String, helpBody: String) =
+    HelpRowDirect(label = label, value = value, helpTitle = helpTitle, helpBody = helpBody)
+
+@Composable
+private fun InfoRowEntry(label: String, value: String) =
+    InfoRowDirect(label = label, value = value)

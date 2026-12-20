@@ -41,11 +41,13 @@ import com.tuxunopen.android.data.withIoEntry
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.font.FontFamily
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.letEntry
@@ -56,6 +58,7 @@ import com.tuxunopen.android.data.indexOfEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotBlankEntry
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 
 // Perf (v10.18.0): every starred-shelf load
 // re-parsed every catalog entry's repo name to

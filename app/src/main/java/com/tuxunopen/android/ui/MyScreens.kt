@@ -103,11 +103,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -122,6 +126,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import com.tuxunopen.android.R
 import com.tuxunopen.android.data.AppLog
+import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.GitHubAuth
 import com.tuxunopen.android.data.USER_AGENT
 import com.tuxunopen.android.data.CatalogApp
@@ -134,6 +139,8 @@ import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatMonthDay
+import com.tuxunopen.android.data.compareVersions
+import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.maxOfEntry
 import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.sortByIntDescendingEntry
@@ -187,7 +194,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
-    "v10.116.0 · 3457" to "精简性能：五百多对双生转发写法合并去一层、全参数转发层去掉、未用导入清掉，离线目录第十二轮瘦身；样子不变。",
+    "v10.116.0 · 3457" to "精简性能：离线目录第十二轮瘦身、上一轮短写还原补齐；样子不变。",
     "v10.114.0 · 3457" to "精简性能：重复的文件遍历与分组写法各合并一份、全参数界面写法收齐，离线目录第十轮瘦身；样子不变。",
     "v10.113.0 · 3457" to "精简性能：两百多处剩余内部写法收进共享入口，离线目录同步；样子不变。",
     "v10.112.0 · 3457" to "精简性能：一千五百多处内联、尾随与泛型调用写法收进共享入口，离线目录同步；样子不变。",
@@ -7713,7 +7720,7 @@ private val groupSummaryComparator: Comparator<GroupSummary> =
 
 // v10.101.0 shared entry: stat row spelling once.
 @Composable
-private fun StatRowEntry(
+private fun StatRowDirect(
     label: String,
     count: Int,
     total: Int,
@@ -7728,7 +7735,7 @@ private fun StatRowEntry(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-private fun groupSummaryEntry(
+private fun groupSummaryDirect(
     label: String,
     count: Int,
     stars: Long,
@@ -7736,7 +7743,7 @@ private fun groupSummaryEntry(
 ): GroupSummary = GroupSummary(label = label, count = count, stars = stars, representatives = representatives)
 
 @Composable
-private fun HealthGapSectionEntry(
+private fun HealthGapSectionDirect(
     title: String,
     gap: List<CatalogApp>,
     note: String,
@@ -7798,3 +7805,27 @@ countDesc(items = items, limit = limit, key = key)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
+@Composable
+private fun HealthGapSectionEntry(
+    title: String,
+    gap: List<CatalogApp>,
+    note: String,
+    onApp: (CatalogApp) -> Unit,
+) =
+    HealthGapSectionDirect(title = title, gap = gap, note = note, onApp = onApp)
+
+@Composable
+private fun StatRowEntry(
+    label: String,
+    count: Int,
+    total: Int,
+) =
+    StatRowDirect(label = label, count = count, total = total)
+
+private fun groupSummaryEntry(
+    label: String,
+    count: Int,
+    stars: Long,
+    representatives: String,
+): GroupSummary =
+    groupSummaryDirect(label = label, count = count, stars = stars, representatives = representatives)

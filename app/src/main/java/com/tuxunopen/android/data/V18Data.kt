@@ -1975,7 +1975,7 @@ private val trafficBucketComparator: Comparator<TrafficBucket> =
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun monthlyStorageSnapshotEntry(
+internal fun monthlyStorageSnapshotDirect(
     monthKey: String,
     recordedAtMillis: Long,
     totalBytes: Long,
@@ -1991,7 +1991,7 @@ internal fun monthlyStorageSnapshotEntry(
     downloadRecordCount: Int = 0,
 ): MonthlyStorageSnapshot = MonthlyStorageSnapshot(monthKey = monthKey, recordedAtMillis = recordedAtMillis, totalBytes = totalBytes, cacheBytes = cacheBytes, offlineBytes = offlineBytes, catalogCacheBytes = catalogCacheBytes, logBytes = logBytes, recordsBytes = recordsBytes, cleanableBytes = cleanableBytes, iconCacheCount = iconCacheCount, offlinePackageCount = offlinePackageCount, partialCount = partialCount, downloadRecordCount = downloadRecordCount)
 
-internal fun widgetUpdateItemEntry(
+internal fun widgetUpdateItemDirect(
     appId: String,
     name: String,
     packageName: String,
@@ -2002,7 +2002,7 @@ internal fun widgetUpdateItemEntry(
     subscribed: Boolean = false,
 ): WidgetUpdateItem = WidgetUpdateItem(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, catalogVersion = catalogVersion, apkSize = apkSize, iconUrl = iconUrl, subscribed = subscribed)
 
-internal fun widgetRecommendedItemEntry(
+internal fun widgetRecommendedItemDirect(
     appId: String,
     name: String,
     intro: String,
@@ -2014,7 +2014,7 @@ internal fun widgetRecommendedItemEntry(
     score: Int = 0,
 ): WidgetRecommendedItem = WidgetRecommendedItem(appId = appId, name = name, intro = intro, category = category, versionName = versionName, apkSize = apkSize, iconUrl = iconUrl, reason = reason, score = score)
 
-internal fun widgetSnapshotEntry(
+internal fun widgetSnapshotDirect(
     generatedAtMillis: Long,
     catalogCount: Int,
     catalogFetchedAtMillis: Long = 0L,
@@ -2028,7 +2028,7 @@ internal fun widgetSnapshotEntry(
     recommendations: List<WidgetRecommendedItem> = emptyListEntry(),
 ): WidgetSnapshot = WidgetSnapshot(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
 
-internal fun monthKeyOfEntry(millis: Long): String =
+internal fun monthKeyOfDirect(millis: Long): String =
     monthKeyOf(millis = millis)
 
 // v10.107.0 shared entries: StoreState,
@@ -2104,3 +2104,62 @@ storageSlices(usage = usage)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
+internal fun monthKeyOfEntry(millis: Long): String =
+    monthKeyOfDirect(millis = millis)
+
+internal fun monthlyStorageSnapshotEntry(
+    monthKey: String,
+    recordedAtMillis: Long,
+    totalBytes: Long,
+    cacheBytes: Long,
+    offlineBytes: Long,
+    catalogCacheBytes: Long,
+    logBytes: Long,
+    recordsBytes: Long,
+    cleanableBytes: Long,
+    iconCacheCount: Int = 0,
+    offlinePackageCount: Int = 0,
+    partialCount: Int = 0,
+    downloadRecordCount: Int = 0,
+): MonthlyStorageSnapshot =
+    monthlyStorageSnapshotDirect(monthKey = monthKey, recordedAtMillis = recordedAtMillis, totalBytes = totalBytes, cacheBytes = cacheBytes, offlineBytes = offlineBytes, catalogCacheBytes = catalogCacheBytes, logBytes = logBytes, recordsBytes = recordsBytes, cleanableBytes = cleanableBytes, iconCacheCount = iconCacheCount, offlinePackageCount = offlinePackageCount, partialCount = partialCount, downloadRecordCount = downloadRecordCount)
+
+internal fun widgetRecommendedItemEntry(
+    appId: String,
+    name: String,
+    intro: String,
+    category: String,
+    versionName: String,
+    apkSize: Long,
+    iconUrl: String?,
+    reason: String,
+    score: Int = 0,
+): WidgetRecommendedItem =
+    widgetRecommendedItemDirect(appId = appId, name = name, intro = intro, category = category, versionName = versionName, apkSize = apkSize, iconUrl = iconUrl, reason = reason, score = score)
+
+internal fun widgetSnapshotEntry(
+    generatedAtMillis: Long,
+    catalogCount: Int,
+    catalogFetchedAtMillis: Long = 0L,
+    catalogOriginLabel: String = "",
+    installedCount: Int = 0,
+    updateCount: Int = 0,
+    ignoredUpdateCount: Int = 0,
+    externalUpdateCount: Int = 0,
+    updateTotalBytes: Long = 0L,
+    updates: List<WidgetUpdateItem> = emptyListEntry(),
+    recommendations: List<WidgetRecommendedItem> = emptyListEntry(),
+): WidgetSnapshot =
+    widgetSnapshotDirect(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
+
+internal fun widgetUpdateItemEntry(
+    appId: String,
+    name: String,
+    packageName: String,
+    installedVersion: String,
+    catalogVersion: String,
+    apkSize: Long,
+    iconUrl: String?,
+    subscribed: Boolean = false,
+): WidgetUpdateItem =
+    widgetUpdateItemDirect(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, catalogVersion = catalogVersion, apkSize = apkSize, iconUrl = iconUrl, subscribed = subscribed)

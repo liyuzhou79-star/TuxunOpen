@@ -20,6 +20,7 @@ import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
+import com.tuxunopen.android.data.SharedDownloadVerifying
 
 import com.tuxunopen.android.data.hashMapEntry
 import com.tuxunopen.android.data.valuesEntry
@@ -83,11 +84,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -96,16 +99,23 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.toSetEntry
 import com.tuxunopen.android.data.HomeSection
+import com.tuxunopen.android.data.CatalogSearchFilter
 import com.tuxunopen.android.data.SavedSearch
 import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.catalogQualityComparator
+import com.tuxunopen.android.data.formatStars
+import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.SearchMatch
+import com.tuxunopen.android.data.catalogActivityScore
 import com.tuxunopen.android.data.isFreshThisWeek
 import com.tuxunopen.android.data.isPermissionLight
 import com.tuxunopen.android.data.isPermissiveLicense
@@ -4672,12 +4682,12 @@ private val categoryFeaturedComparator: Comparator<CatalogApp> =
 // values, same look and behaviour.
 
 @Composable
-private fun HomeStatEntry(value: String, label: String) {
+private fun HomeStatDirect(value: String, label: String) {
     HomeStat(value = value, label = label)
 }
 
 @Composable
-private fun CategoryStatEntry(value: String, label: String) {
+private fun CategoryStatDirect(value: String, label: String) {
     CategoryStat(value = value, label = label)
 }
 
@@ -4703,3 +4713,10 @@ internal fun categoryIconEntry(category: String) =
 // exact original. Same values, same look
 // and behaviour everywhere.
 
+@Composable
+private fun CategoryStatEntry(value: String, label: String) =
+    CategoryStatDirect(value = value, label = label)
+
+@Composable
+private fun HomeStatEntry(value: String, label: String) =
+    HomeStatDirect(value = value, label = label)

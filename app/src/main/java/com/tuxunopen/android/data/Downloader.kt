@@ -19,9 +19,11 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** Live state of one app's download, driven by the UI layer. */
@@ -1178,7 +1180,7 @@ object Downloader {
         else -> false
     }
 
-    fun cancel(appId: String) { cancelledIds.addEntry(appId) }
+    fun cancel(appId: String) { cancelledIds.addDirect(appId) }
     fun isCancelled(appId: String): Boolean = appId in cancelledIds
 
     private fun downloadDir(context: Context): File =
@@ -1189,7 +1191,7 @@ object Downloader {
         // Sanitize id/version (v2.7.1): a tag like
         // "release/1.0" or "../" must never escape the
         // downloads dir or break FileProvider.
-        fun clean(s: String) = s.replaceFileUnsafeEntry('_')
+        fun clean(s: String) = s.replaceFileUnsafeDirect('_')
             .takeEntry(80).ifBlankDirect { "app" }
         return fileEntry(
             downloadDir(context),
@@ -2946,7 +2948,7 @@ fun downloadQueueSnapshot(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun downloadRecordEntry(
+internal fun downloadRecordDirect(
     appId: String,
     appName: String,
     version: String,
@@ -2955,7 +2957,7 @@ internal fun downloadRecordEntry(
     note: String,
 ): DownloadRecord = DownloadRecord(appId = appId, appName = appName, version = version, timeMillis = timeMillis, ok = ok, note = note)
 
-internal fun storageCleanResultEntry(
+internal fun storageCleanResultDirect(
     iconBytesFreed: Long = 0L,
     offlineBytesFreed: Long = 0L,
     offlinePackagesDeleted: Int = 0,
@@ -2967,7 +2969,7 @@ internal fun storageCleanResultEntry(
     downloadRecordsCleared: Int = 0,
 ): StorageCleanResult = StorageCleanResult(iconBytesFreed = iconBytesFreed, offlineBytesFreed = offlineBytesFreed, offlinePackagesDeleted = offlinePackagesDeleted, partialBytesFreed = partialBytesFreed, partialsDeleted = partialsDeleted, catalogBytesFreed = catalogBytesFreed, logBytesFreed = logBytesFreed, otherCacheBytesFreed = otherCacheBytesFreed, downloadRecordsCleared = downloadRecordsCleared)
 
-internal fun isSafeHttpsAuthorityEntry(url: String): Boolean =
+internal fun isSafeHttpsAuthorityDirect(url: String): Boolean =
     isSafeHttpsAuthority(url = url)
 
 // v10.107.0 shared entries: StoreState,
@@ -3120,6 +3122,32 @@ internal suspend fun IconPreloader.preloadCatalogImagesIconPreloaderEntry(
 // each forwards named arguments to the
 // exact original. Same values, same look
 // and behaviour everywhere.
+
+internal fun downloadRecordEntry(
+    appId: String,
+    appName: String,
+    version: String,
+    timeMillis: Long,
+    ok: Boolean,
+    note: String,
+): DownloadRecord =
+    downloadRecordDirect(appId = appId, appName = appName, version = version, timeMillis = timeMillis, ok = ok, note = note)
+
+internal fun isSafeHttpsAuthorityEntry(url: String): Boolean =
+    isSafeHttpsAuthorityDirect(url = url)
+
+internal fun storageCleanResultEntry(
+    iconBytesFreed: Long = 0L,
+    offlineBytesFreed: Long = 0L,
+    offlinePackagesDeleted: Int = 0,
+    partialBytesFreed: Long = 0L,
+    partialsDeleted: Int = 0,
+    catalogBytesFreed: Long = 0L,
+    logBytesFreed: Long = 0L,
+    otherCacheBytesFreed: Long = 0L,
+    downloadRecordsCleared: Int = 0,
+): StorageCleanResult =
+    storageCleanResultDirect(iconBytesFreed = iconBytesFreed, offlineBytesFreed = offlineBytesFreed, offlinePackagesDeleted = offlinePackagesDeleted, partialBytesFreed = partialBytesFreed, partialsDeleted = partialsDeleted, catalogBytesFreed = catalogBytesFreed, logBytesFreed = logBytesFreed, otherCacheBytesFreed = otherCacheBytesFreed, downloadRecordsCleared = downloadRecordsCleared)
 
 // v10.114.0: one shared explicit-stack file
 // walk (was two identical private copies in

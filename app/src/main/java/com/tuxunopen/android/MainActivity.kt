@@ -54,7 +54,14 @@ import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.withIoEntry
 
 import com.tuxunopen.android.ui.rememberEntry
+import com.tuxunopen.android.ui.AppNavigationBarItem
+import com.tuxunopen.android.ui.AppDescribedIcon
+import com.tuxunopen.android.ui.AppBox
+import com.tuxunopen.android.ui.AppColumn
+import com.tuxunopen.android.ui.AppPlainText
 import com.tuxunopen.android.ui.launchedEffectEntry
+import com.tuxunopen.android.ui.appCoroutineScope
+import com.tuxunopen.android.ui.appContext
 
 import androidx.compose.runtime.Immutable
 import android.Manifest
@@ -104,6 +111,9 @@ import com.tuxunopen.android.ui.SmartRecommendScreen
 import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
 import com.tuxunopen.android.ui.UpdatesScreen
+import com.tuxunopen.android.ui.rememberFalseState
+import com.tuxunopen.android.ui.appButtonShapes
+import com.tuxunopen.android.ui.appTextButtonColors
 import com.tuxunopen.android.ui.appNavigationBarContainerColor
 import com.tuxunopen.android.ui.appNavigationBarContentColor
 import com.tuxunopen.android.ui.appNavigationBarWindowInsets

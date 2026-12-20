@@ -1553,7 +1553,7 @@ object PersonalNotesStore {
         return rating
     }
 
-    private fun cleanNote(note: String): String = note.trimEntry().takeEntry(MAX_NOTE)
+    private fun cleanNote(note: String): String = note.trimDirect().takeDirect(MAX_NOTE)
 
     private fun noteToJson(entry: PersonalAppNote): JSONObject =
         jsonObjectEntry()
@@ -3586,7 +3586,7 @@ private val personalNoteComparator: Comparator<PersonalAppNote> =
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun favoriteGroupEntry(
+internal fun favoriteGroupDirect(
     id: String,
     name: String,
     appIds: List<String> = emptyListEntry(),
@@ -3595,13 +3595,13 @@ internal fun favoriteGroupEntry(
     sortOrder: Int = 0,
 ): FavoriteGroup = FavoriteGroup(id = id, name = name, appIds = appIds, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, sortOrder = sortOrder)
 
-internal fun favoriteGroupImportResultEntry(
+internal fun favoriteGroupImportResultDirect(
     groupsAdded: Int,
     groupsMerged: Int,
     membersAdded: Int,
 ): FavoriteGroupImportResult = FavoriteGroupImportResult(groupsAdded = groupsAdded, groupsMerged = groupsMerged, membersAdded = membersAdded)
 
-internal fun savedSearchEntry(
+internal fun savedSearchDirect(
     id: String,
     name: String,
     query: String = "",
@@ -3616,7 +3616,7 @@ internal fun savedSearchEntry(
     useCount: Int = 0,
 ): SavedSearch = SavedSearch(id = id, name = name, query = query, filter = filter, favoritesOnly = favoritesOnly, category = category, sort = sort, pinned = pinned, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, lastUsedAtMillis = lastUsedAtMillis, useCount = useCount)
 
-internal fun personalAppNoteEntry(
+internal fun personalAppNoteDirect(
     appId: String,
     rating: Int = 0,
     note: String = "",
@@ -3624,13 +3624,13 @@ internal fun personalAppNoteEntry(
     updatedAtMillis: Long = 0L,
 ): PersonalAppNote = PersonalAppNote(appId = appId, rating = rating, note = note, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis)
 
-internal fun homeSectionSettingEntry(
+internal fun homeSectionSettingDirect(
     section: HomeSection,
     visible: Boolean = true,
     sortOrder: Int = 0,
 ): HomeSectionSetting = HomeSectionSetting(section = section, visible = visible, sortOrder = sortOrder)
 
-internal fun inboxEntryEntry(
+internal fun inboxEntryDirect(
     id: String,
     kind: InboxKind,
     title: String,
@@ -3641,7 +3641,7 @@ internal fun inboxEntryEntry(
     dedupeKey: String = "",
 ): InboxEntry = InboxEntry(id = id, kind = kind, title = title, body = body, appId = appId, timeMillis = timeMillis, read = read, dedupeKey = dedupeKey)
 
-internal fun installedListEntryEntry(
+internal fun installedListEntryDirect(
     appId: String,
     name: String,
     packageName: String,
@@ -3951,3 +3951,78 @@ normalizeHomeSections(stored = stored)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
+internal fun favoriteGroupEntry(
+    id: String,
+    name: String,
+    appIds: List<String> = emptyListEntry(),
+    createdAtMillis: Long = 0L,
+    updatedAtMillis: Long = 0L,
+    sortOrder: Int = 0,
+): FavoriteGroup =
+    favoriteGroupDirect(id = id, name = name, appIds = appIds, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, sortOrder = sortOrder)
+
+internal fun favoriteGroupImportResultEntry(
+    groupsAdded: Int,
+    groupsMerged: Int,
+    membersAdded: Int,
+): FavoriteGroupImportResult =
+    favoriteGroupImportResultDirect(groupsAdded = groupsAdded, groupsMerged = groupsMerged, membersAdded = membersAdded)
+
+internal fun homeSectionSettingEntry(
+    section: HomeSection,
+    visible: Boolean = true,
+    sortOrder: Int = 0,
+): HomeSectionSetting =
+    homeSectionSettingDirect(section = section, visible = visible, sortOrder = sortOrder)
+
+internal fun inboxEntryEntry(
+    id: String,
+    kind: InboxKind,
+    title: String,
+    body: String = "",
+    appId: String? = null,
+    timeMillis: Long = 0L,
+    read: Boolean = false,
+    dedupeKey: String = "",
+): InboxEntry =
+    inboxEntryDirect(id = id, kind = kind, title = title, body = body, appId = appId, timeMillis = timeMillis, read = read, dedupeKey = dedupeKey)
+
+internal fun installedListEntryEntry(
+    appId: String,
+    name: String,
+    packageName: String,
+    installedVersion: String?,
+    installedVersionCode: Long,
+    catalogVersion: String,
+    hasUpdate: Boolean,
+    apkBytes: Long = 0L,
+    sourceType: String = "",
+    license: String = "",
+    category: String = "",
+): InstalledListEntry =
+    installedListEntryDirect(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, installedVersionCode = installedVersionCode, catalogVersion = catalogVersion, hasUpdate = hasUpdate, apkBytes = apkBytes, sourceType = sourceType, license = license, category = category)
+
+internal fun personalAppNoteEntry(
+    appId: String,
+    rating: Int = 0,
+    note: String = "",
+    createdAtMillis: Long = 0L,
+    updatedAtMillis: Long = 0L,
+): PersonalAppNote =
+    personalAppNoteDirect(appId = appId, rating = rating, note = note, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis)
+
+internal fun savedSearchEntry(
+    id: String,
+    name: String,
+    query: String = "",
+    filter: CatalogSearchFilter = CatalogSearchFilter(),
+    favoritesOnly: Boolean = false,
+    category: String? = null,
+    sort: String? = null,
+    pinned: Boolean = false,
+    createdAtMillis: Long = 0L,
+    updatedAtMillis: Long = 0L,
+    lastUsedAtMillis: Long = 0L,
+    useCount: Int = 0,
+): SavedSearch =
+    savedSearchDirect(id = id, name = name, query = query, filter = filter, favoritesOnly = favoritesOnly, category = category, sort = sort, pinned = pinned, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, lastUsedAtMillis = lastUsedAtMillis, useCount = useCount)

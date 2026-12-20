@@ -31,13 +31,18 @@ import com.tuxunopen.android.data.toStringEntry
 import com.tuxunopen.android.data.mutableStateEntry
 
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import com.tuxunopen.android.data.CatalogApp
@@ -48,6 +53,10 @@ import com.tuxunopen.android.data.downloadRetryBackoffSecondPresets
 import com.tuxunopen.android.data.downloadRetryCountPresets
 import com.tuxunopen.android.data.downloadRetrySummary
 import com.tuxunopen.android.data.personalRatingLabel
+import com.tuxunopen.android.data.formatDate
+import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.formatFixed
+import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.takeLastEntry
@@ -1673,7 +1682,7 @@ private val ratingNoteComparator: Comparator<PersonalAppNote> =
 // values, same look and behaviour.
 
 @Composable
-private fun ChangeAppRowEntry(
+private fun ChangeAppRowDirect(
     app: CatalogApp,
     badge: String,
     onApp: (CatalogApp) -> Unit,
@@ -1688,3 +1697,10 @@ private fun ChangeAppRowEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
+@Composable
+private fun ChangeAppRowEntry(
+    app: CatalogApp,
+    badge: String,
+    onApp: (CatalogApp) -> Unit,
+) =
+    ChangeAppRowDirect(app = app, badge = badge, onApp = onApp)

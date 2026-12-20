@@ -340,13 +340,13 @@ private fun parseCatalogEpochDay(raw: String): Long? {
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun catalogEpochDayEntry(raw: String?): Long? =
+internal fun catalogEpochDayDirect(raw: String?): Long? =
     catalogEpochDay(raw = raw)
 
-internal fun sharedCalendarEntry(): Calendar =
+internal fun sharedCalendarDirect(): Calendar =
     sharedCalendar()
 
-internal fun formatCatalogDayEntry(millis: Long): String =
+internal fun formatCatalogDayDirect(millis: Long): String =
     formatCatalogDay(millis = millis)
 
 private fun pad2Entry(value: Int): String =
@@ -368,3 +368,11 @@ formatCatalogMonth(millis = millis)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
+internal fun catalogEpochDayEntry(raw: String?): Long? =
+    catalogEpochDayDirect(raw = raw)
+
+internal fun formatCatalogDayEntry(millis: Long): String =
+    formatCatalogDayDirect(millis = millis)
+
+internal fun sharedCalendarEntry(): Calendar =
+    sharedCalendarDirect()
