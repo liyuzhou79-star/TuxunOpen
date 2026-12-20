@@ -1107,7 +1107,7 @@ object Downloader {
     ) {
         if (limitBytesPerSecond <= 0 || chunkBytes <= 0) return
         val slotMs = chunkBytes * 1000L / limitBytesPerSecond
-        val waitMs = synchronized(paceLock) {
+        val waitMs = synchronizedDirect(paceLock) {
             val now = nanoTimeDirect() / 1_000_000L
             val start = maxDirect(now, nextPaceSlotMs)
             nextPaceSlotMs = start + slotMs
@@ -2361,7 +2361,7 @@ object IconPreloader {
     }
 
     private fun cacheName(url: String): String =
-        synchronized(nameMemo) {
+        synchronizedDirect(nameMemo) {
             nameMemo.getOrPutDirect(url) {
                 SHA256.get()
                     .digestDirect(url.toByteArrayDirect(SharedUtf8))

@@ -6,6 +6,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.appendLineDirect
 import com.tuxunopen.android.data.sizeDirect
 
 import com.tuxunopen.android.data.SharedAppVersionName
@@ -19,7 +22,6 @@ import com.tuxunopen.android.data.nowMillisDirect
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
@@ -268,7 +270,7 @@ private fun V20Bar(
             "，约 " + (fraction * 100).toIntDirect() + "%" +
             if (note.isNullOrBlankDirect()) "" else "。" + note
         }
-        .then(SharedPaddingVertical6),
+        .thenDirect(SharedPaddingVertical6),
     ) {
         AppCenterRow() {
             AppLargeText(
@@ -2478,6 +2480,11 @@ null, null, ),
     "这一版为什么说数个数和量长度更轻一点？",
     "全 App 一千二百多处重复写的数名单个数、量文字长度和遍历位置写法收进共享入口，每处不再重复写同一份；数出来的个数、长度、顺序和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说尺寸和点击写法更轻一点？",
+    "全 App 七百多处重复写的尺寸单位、修饰拼接、内边距、高宽与点击、成对数据取前后、文字拼接和加锁写法收进共享入口，每处不再重复写同一份；尺寸、间距、点击范围、文字和样子与以前逐条一样，目录也同步到最新。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2538,8 +2545,8 @@ fun HelpCenterScreen(
         builtPair
         }
     }
-    val shown = shownPair.first
-    val groupedShown = shownPair.second
+    val shown = shownPair.firstDirect()
+    val groupedShown = shownPair.secondDirect()
     val browsingAll = query.isBlankDirect() && group == null
     AppColumnFillMaxSize {
         SubTopBar("帮助中心", onBack)
@@ -2730,7 +2737,7 @@ fun HelpCenterScreen(
                                         "。点按展开答案"
                                     }
                                 }
-                                .clickable(role = SharedRoleButton) {
+                                .clickableDirect(role = SharedRoleButton) {
                                     hapticsTickDirect()
                                     expanded = if (open) {
                                         expanded - faq.question
@@ -2967,8 +2974,8 @@ fun CatalogCoverageScreen(
     val extras = rememberDirect(apps) {
         coverageExtrasCached(apps)
     }
-    val freshness = extras.first
-    val qualityMean = extras.second
+    val freshness = extras.firstDirect()
+    val qualityMean = extras.secondDirect()
     val healthMean = extras.third
     val shareText = rememberDirect(report, cs?.sourceLabel, cs?.fetchedAtMillis) {
         // Perf (v10.28.0): re-entry cache keyed by
@@ -3214,8 +3221,8 @@ fun CatalogCoverageScreen(
                                 if (qualityMean == null) {
                                     "还没打分"
                                 } else {
-                                    "${qualityMean.first} 分" +
-                                        "（${qualityMean.second} 个已打分）"
+                                    "${qualityMean.firstDirect()} 分" +
+                                        "（${qualityMean.secondDirect()} 个已打分）"
                                 },
                             )
                             V20FactRow(
@@ -3223,8 +3230,8 @@ fun CatalogCoverageScreen(
                                 if (healthMean == null) {
                                     "还没打分"
                                 } else {
-                                    "${healthMean.first} 分" +
-                                        "（${healthMean.second} 个已打分）"
+                                    "${healthMean.firstDirect()} 分" +
+                                        "（${healthMean.secondDirect()} 个已打分）"
                                 },
                             )
                         }
@@ -3256,10 +3263,10 @@ fun CatalogCoverageScreen(
                                             var first = true
                                             for (app in group.apps) {
                                                 if (!first) {
-                                                    append("、")
+                                                    appendDirect("、")
                                                 }
                                                 first = false
-                                                append(app.name)
+                                                appendDirect(app.name)
                                             }
                                         },
                                         color = appOnSurfaceVariantColor(),
@@ -3688,8 +3695,8 @@ fun FeatureListScreen(
         built
         }
     }
-    val shown = shownPair.first
-    val groupedShown = shownPair.second
+    val shown = shownPair.firstDirect()
+    val groupedShown = shownPair.secondDirect()
     val browsingAll = query.isBlankDirect() && group == null
     AppColumnFillMaxSize {
         SubTopBar("全功能清单", onBack)
@@ -3992,17 +3999,17 @@ private fun coverageShareCached(
         return cached
     }
     val built = buildStringDirect(1024) {
-        appendLine("商店版本 v${SharedAppVersionName}")
+        appendLineDirect("商店版本 v${SharedAppVersionName}")
         if (sourceLabel != null &&
             fetchedAtMillis != null
         ) {
-            appendLine(
+            appendLineDirect(
                 "目录来源 $sourceLabel，" +
                     "本机拉取于 " +
                     formatDateTime(fetchedAtMillis),
             )
         }
-        append(report.toShareText())
+        appendDirect(report.toShareText())
     }
     coverageShareReport = report
     coverageShareLabel = sourceLabel

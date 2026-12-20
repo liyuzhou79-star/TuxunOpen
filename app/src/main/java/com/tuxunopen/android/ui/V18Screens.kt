@@ -6,6 +6,7 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.sizeDirect
 import com.tuxunopen.android.data.indicesDirect
 
@@ -24,7 +25,6 @@ import com.tuxunopen.android.data.withIoDirect
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
@@ -348,12 +348,12 @@ fun MonthlyReportScreen(
                         val item = reports[index]
                         AppColumn(
                             modifier = SharedFillMaxWidth
-                                .clickable(role = SharedRoleButton) {
+                                .clickableDirect(role = SharedRoleButton) {
                                     selectedKey = item.monthKey
                                     note = null
                                     hapticsTickDirect()
                                 }
-                                .then(SharedPaddingV4),
+                                .thenDirect(SharedPaddingV4),
                         ) {
                             ReportBar(
                                 item.label +
@@ -592,9 +592,9 @@ fun MonthlyReportScreen(
                     ReportCard {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
-                                .then(
+                                .thenDirect(
                                     if (app != null) {
-                                        Modifier.clickable(
+                                        Modifier.clickableDirect(
                                             role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
@@ -651,9 +651,9 @@ fun MonthlyReportScreen(
                     ReportCard {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
-                                .then(
+                                .thenDirect(
                                     if (app != null) {
-                                        Modifier.clickable(
+                                        Modifier.clickableDirect(
                                             role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
@@ -1100,9 +1100,9 @@ fun WidgetScreen(
                     ReportCard {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
-                                .then(
+                                .thenDirect(
                                     if (app != null) {
-                                        Modifier.clickable(
+                                        Modifier.clickableDirect(
                                             role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
@@ -1154,9 +1154,9 @@ fun WidgetScreen(
                     ReportCard {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
-                                .then(
+                                .thenDirect(
                                     if (app != null) {
-                                        Modifier.clickable(
+                                        Modifier.clickableDirect(
                                             role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
@@ -1319,10 +1319,10 @@ private fun monthSnapshotRowsCached(
         "记录" to snapshot.recordsBytes,
         "日志" to snapshot.logBytes,
     )) {
-        if (row.second > 0L) {
+        if (row.secondDirect() > 0L) {
             rows.addDirect(row)
-            if (row.second > maxBytes) {
-                maxBytes = row.second
+            if (row.secondDirect() > maxBytes) {
+                maxBytes = row.secondDirect()
             }
         }
     }

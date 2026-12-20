@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.dpDirect
+import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.appendDirect
 import com.tuxunopen.android.data.sizeDirect
 import com.tuxunopen.android.data.lengthDirect
 import com.tuxunopen.android.data.indicesDirect
@@ -17,10 +20,8 @@ import com.tuxunopen.android.data.mutableStateDirect
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -34,7 +35,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.NetworkCheck
 import com.tuxunopen.android.data.PersonalAppNote
@@ -323,8 +323,8 @@ fun RatingsScreen(
         // Same three numbers.
         ratingSummaryCached(state.ratingNotes)
     }
-    val ratedCount = ratingSummary.first
-    val noted = ratingSummary.second
+    val ratedCount = ratingSummary.firstDirect()
+    val noted = ratingSummary.secondDirect()
 
     AppColumnFillMaxSize {
         SubTopBar("我的评分", onBack)
@@ -1011,7 +1011,7 @@ fun CatalogChangesScreen(
                     AppColumnPadding16 {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
-                                .clickable(role = SharedRoleButton) {
+                                .clickableDirect(role = SharedRoleButton) {
                                     expandedHistory =
                                         if (expanded) null else recordKey
                                     hapticsTickDirect()
@@ -1071,12 +1071,12 @@ fun CatalogChangesScreen(
                                 prefix: String,
                                 ids: List<String>,
                             ): String = buildStringDirect {
-                                append(prefix)
+                                appendDirect(prefix)
                                 var first = true
                                 for (id in ids) {
-                                    if (!first) append("、")
+                                    if (!first) appendDirect("、")
                                     first = false
-                                    append(appOf(id)?.name ?: id)
+                                    appendDirect(appOf(id)?.name ?: id)
                                 }
                             }
                             if (record.addedIds.isNotEmptyDirect()) {
@@ -1182,13 +1182,13 @@ fun CatalogChangesScreen(
                                         SpacerH4()
                                         AppBox(
                                             modifier = SharedWidth22
-                                                .height(
+                                                .heightDirect(
                                                     (24 + 72 * point.count /
-                                                        maxTotal).dp,
+                                                        maxTotal).dpDirect(),
                                                 )
-                                                .then(sharedClipModifier(
+                                                .thenDirect(sharedClipModifier(
                                                     appSmallShape()))
-                                                .then(sharedBackgroundModifier(
+                                                .thenDirect(sharedBackgroundModifier(
                                                     appPrimaryColor())),
                                         )
                                     }

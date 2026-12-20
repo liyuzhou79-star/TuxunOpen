@@ -1709,8 +1709,8 @@ fun catalogDistributionStats(
     )
     val byLicenseFamily = distributionSlices(
         apps,
-        keyOf = { licenseFamily(it).first },
-        labelOf = { _, first -> licenseFamily(first).second to "" },
+        keyOf = { licenseFamily(it).firstDirect() },
+        labelOf = { _, first -> licenseFamily(first).secondDirect() to "" },
     )
     val bySource = distributionSlices(
         apps,

@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.appendLineDirect
 import com.tuxunopen.android.data.sizeDirect
 import com.tuxunopen.android.data.lengthDirect
 
@@ -18,7 +20,6 @@ import com.tuxunopen.android.data.toFloatDirect
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.mutableStateDirect
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -127,8 +128,8 @@ private fun CompactAppRow(
 ) {
     AppCenterRow(
         modifier = SharedFillMaxWidth
-            .clickable(role = SharedRoleButton) { onApp(app) }
-            .then(SharedPaddingVertical6),
+            .clickableDirect(role = SharedRoleButton) { onApp(app) }
+            .thenDirect(SharedPaddingVertical6),
     ) {
         AppIcon(app, size = 36)
         SpacerW12()
@@ -188,9 +189,9 @@ private fun favoriteAppsCached(
             rows.addDirect(app.name.lowercaseDirect() to app)
         }
     }
-    rows.sortByDirect { it.first }
+    rows.sortByDirect { it.firstDirect() }
     val sorted = ArrayList<CatalogApp>(rows.sizeDirect())
-    for (row in rows) sorted.addDirect(row.second)
+    for (row in rows) sorted.addDirect(row.secondDirect())
     favShareApps = apps
     favShareFavorites = favorites
     favShareCache = sorted
@@ -667,7 +668,7 @@ fun FavoritesShareScreen(
                         }
                     }
                 }
-                val newItems = importPartition.first
+                val newItems = importPartition.firstDirect()
                 if (newItems.isNotEmptyDirect()) {
                     item(key = "fav-import-new-title", contentType = "fav-import-new-title") {
                         AppCenterRow() {
@@ -775,7 +776,7 @@ fun FavoritesShareScreen(
                         }
                     }
                 }
-                val otherItems = importPartition.second
+                val otherItems = importPartition.secondDirect()
                 if (otherItems.isNotEmptyDirect()) {
                     item(key = "fav-import-other", contentType = "fav-import-other") {
                         V17Card {
@@ -1296,9 +1297,9 @@ private fun appsForSlice(
         }
         if (ok) rows.addDirect(app.name.lowercaseDirect() to app)
     }
-    rows.sortByDirect { it.first }
+    rows.sortByDirect { it.firstDirect() }
     val sorted = ArrayList<CatalogApp>(rows.sizeDirect())
-    for (row in rows) sorted.addDirect(row.second)
+    for (row in rows) sorted.addDirect(row.secondDirect())
     return sorted
 }
 
@@ -1412,7 +1413,7 @@ private fun VizSliceCard(
     V17Card {
         AppColumn(
             modifier = SharedFillMaxWidth
-                .clickable(role = SharedRoleButton) { onToggle() }
+                .clickableDirect(role = SharedRoleButton) { onToggle() }
                 .semantics(mergeDescendants = true) {
                     contentDescription = slice.label + "，" +
                         slice.countLabel +
@@ -1646,8 +1647,8 @@ fun CatalogVizScreen(
     val vizPair = rememberDirect(apps, dimension, stats) {
         vizSlicesCached(apps, stats, dimension)
     }
-    val slices = vizPair.first
-    val maxCount = vizPair.second
+    val slices = vizPair.firstDirect()
+    val maxCount = vizPair.secondDirect()
     val expandedApps = rememberDirect(
         apps, dimension, expandedKey, slices,
     ) {
@@ -1709,20 +1710,20 @@ fun CatalogVizScreen(
                     AppOutlinedButton(
                         onClick = {
                             val text = buildStringDirect(slices.sizeDirect() * 48 + 128) {
-                                appendLine(
+                                appendLineDirect(
                                     "TuxunOpen 目录分布 · " +
                                         dimensions[dimension],
                                 )
-                                appendLine(stats.summary)
+                                appendLineDirect(stats.summary)
                                 slices.forEachDirect { slice ->
-                                    appendLine(
+                                    appendLineDirect(
                                         "· ${slice.label}：" +
                                             slice.countLabel +
                                             "，安装包合计 " +
                                             formatSize(slice.totalBytes),
                                     )
                                 }
-                                appendLine(
+                                appendLineDirect(
                                     "商店不托管安装包，" +
                                         "全部直连作者官方渠道。",
                                 )

@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.appendDirect
 import com.tuxunopen.android.data.sizeDirect
 
 import com.tuxunopen.android.data.SharedBatchItemStatusDone
@@ -23,7 +25,6 @@ import com.tuxunopen.android.data.mutableStateDirect
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
@@ -138,7 +139,7 @@ fun BatchManageScreen(
         val out = ArrayList<CatalogApp>(
             installedPairs.sizeDirect(),
         )
-        for (pair in installedPairs) out.addDirect(pair.first)
+        for (pair in installedPairs) out.addDirect(pair.firstDirect())
         batchInstalledAppsStore(installedPairs, out)
         out
         }
@@ -150,7 +151,7 @@ fun BatchManageScreen(
         val out = LinkedHashMap<
             CatalogApp, InstalledInfo>()
         for (pair in installedPairs) {
-            out[pair.first] = pair.second
+            out[pair.firstDirect()] = pair.secondDirect()
         }
         batchInstalledByIdStore(installedPairs, out)
         out
@@ -211,8 +212,8 @@ fun BatchManageScreen(
         builtLists
         }
     }
-    val visible = batchLists.first
-    val selected = batchLists.second
+    val visible = batchLists.firstDirect()
+    val selected = batchLists.secondDirect()
     val selectedUpdatable = batchLists.third
     val operation = state.batchOperation
 
@@ -421,7 +422,7 @@ fun BatchManageScreen(
                                 feedback ?: "",
                                 color = appPrimaryColor(),
                                 modifier = Modifier
-                                    .then(SharedPaddingTop10),
+                                    .thenDirect(SharedPaddingTop10),
                             )
                         }
                     }
@@ -465,7 +466,7 @@ fun BatchManageScreen(
                             AppLinearProgress(
                                 progress = { progress },
                                 modifier = SharedFillMaxWidthHeight8
-                                    .then(sharedClipModifier(
+                                    .thenDirect(sharedClipModifier(
                                         appExtraSmallShape())),
                             )
                             for (id in operation.appIds) {
@@ -602,7 +603,7 @@ fun BatchManageScreen(
                 val checked = app.id in state.batchSelection
                 AppCard(
                     onClick = { state.toggleBatchSelection(app) },
-                    modifier = sharedAnimateItem().then(SharedFillMaxWidth),
+                    modifier = sharedAnimateItem().thenDirect(SharedFillMaxWidth),
                     shape = appLargeShape(),
                     containerColor = if (checked) { appSecondaryContainerColor() } else { appSurfaceContainerLowColor() },
                 ) {
@@ -716,8 +717,8 @@ fun BatchManageScreen(
                 selectedUpdatable, state.ignoredUpdates,
             )
         }
-        val totalBytes = batchConfirm.first
-        val ignoredCount = batchConfirm.second
+        val totalBytes = batchConfirm.firstDirect()
+        val ignoredCount = batchConfirm.secondDirect()
         AppAlertDialog(
             onDismissRequest = { showUpdateConfirm = false },
             title = {
@@ -798,9 +799,9 @@ fun BatchManageScreen(
                         buildStringDirect {
                             var first = true
                             for (app in selected) {
-                                if (!first) append("、")
+                                if (!first) appendDirect("、")
                                 first = false
-                                append(app.name)
+                                appendDirect(app.name)
                             }
                         } +
                             "。\n系统会逐个弹卸载确认，每个" +
@@ -1030,8 +1031,8 @@ fun NotificationCenterScreen(
     val inboxPair = rememberDirect(all, unreadOnly) {
         inboxCached(all, unreadOnly)
     }
-    val visible = inboxPair.first
-    val unread = inboxPair.second
+    val visible = inboxPair.firstDirect()
+    val unread = inboxPair.secondDirect()
 
     AppColumnFillMaxSize {
         SubTopBar("通知中心", onBack)
@@ -1125,7 +1126,7 @@ fun NotificationCenterScreen(
                                 feedback ?: "",
                                 color = appPrimaryColor(),
                                 modifier = Modifier
-                                    .then(SharedPaddingTop10),
+                                    .thenDirect(SharedPaddingTop10),
                             )
                         }
                     }
@@ -1171,7 +1172,7 @@ fun NotificationCenterScreen(
                         }
                         hapticsTickDirect()
                     },
-                    modifier = sharedAnimateItem().then(SharedFillMaxWidth),
+                    modifier = sharedAnimateItem().thenDirect(SharedFillMaxWidth),
                     shape = appLargeShape(),
                     containerColor = if (entry.read) { appSurfaceContainerLowColor() } else { appPrimaryContainerColor() },
                 ) {
@@ -1322,8 +1323,8 @@ fun PreloadSettingsCard(state: StoreState) {
         )
         cached to total
     }
-    val cachedIcons = iconCounts.first
-    val totalIcons = iconCounts.second
+    val cachedIcons = iconCounts.firstDirect()
+    val totalIcons = iconCounts.secondDirect()
     val iconCacheBytes = rememberDirect(cacheTick, state.apps) {
         // Perf (v10.10.0): icons dir only, not the
         // whole storage usage walk. Same bytes.
@@ -1404,12 +1405,12 @@ fun PreloadSettingsCard(state: StoreState) {
                                 "已关闭"
                             }
                 }
-                .clickable(role = SharedRoleSwitch) {
+                .clickableDirect(role = SharedRoleSwitch) {
                     state.updatePreloadScreenshots(
                         !settings.preloadScreenshots,
                     )
                 }
-                .then(SharedPaddingVertical6),
+                .thenDirect(SharedPaddingVertical6),
         ) {
             AppColumn(modifier = sharedWeight(1f)) {
                 AppLargeText(
@@ -1711,11 +1712,11 @@ private fun batchConfirmCached(
     val names = buildStringDirect {
         var first = true
         for (app in selectedUpdatable) {
-            if (!first) append("、")
+            if (!first) appendDirect("、")
             first = false
-            append(app.name)
-            append(" ")
-            append(app.versionName)
+            appendDirect(app.name)
+            appendDirect(" ")
+            appendDirect(app.versionName)
         }
     }
     val built = Triple(bytes, ignored, names)

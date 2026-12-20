@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.appendDirect
 import com.tuxunopen.android.data.sizeDirect
 import com.tuxunopen.android.data.lengthDirect
 import com.tuxunopen.android.data.indicesDirect
@@ -49,7 +51,6 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
@@ -361,14 +362,14 @@ fun SubscriptionManageScreen(
     val subIndex = rememberDirect(state.apps) {
         subIndexCached(state.apps)
     }
-    val categoryCounts = subIndex.first
+    val categoryCounts = subIndex.firstDirect()
     var authorsExpanded by rememberSaveableFalseState()
     var authorQuery by rememberSaveableEmptyStringState()
     var expandedKey by rememberSaveableNullState<String>()
     var confirmClear by rememberFalseState()
     var note by rememberNullState<String>()
 
-    val categories = subIndex.second
+    val categories = subIndex.secondDirect()
     val authors = subIndex.third
     val matchedAuthors = rememberDirect(authors, authorQuery) {
         // Perf (v10.28.0): re-entry cache keyed by
@@ -385,7 +386,7 @@ fun SubscriptionManageScreen(
             val out = ArrayList<
                 Triple<String, List<CatalogApp>, String>>()
             for (author in authors) {
-                if (author.first.containsDirect(
+                if (author.firstDirect().containsDirect(
                         needle, ignoreCase = true,
                     )
                 ) {
@@ -560,8 +561,8 @@ fun SubscriptionManageScreen(
                 } else {
                     recentHits.takeCachedDirect(10)
                 }
-                items(shownHits, key = { "hit-" + it.first.listKey }, contentType = { "app" }) { hit ->
-                    val app = hit.first
+                items(shownHits, key = { "hit-" + it.firstDirect().listKey }, contentType = { "app" }) { hit ->
+                    val app = hit.firstDirect()
                     AppCard(
                         onClick = { onApp(app) },
                         modifier = SharedFillMaxWidth,
@@ -579,7 +580,7 @@ fun SubscriptionManageScreen(
                                 )
                                 AppBodyText(
                                     "${app.author} · ${app.category} · " +
-                                        formatDateTime(hit.second) +
+                                        formatDateTime(hit.secondDirect()) +
                                         " 发现",
                                     color = appOnSurfaceVariantColor(),
                                 )
@@ -738,8 +739,8 @@ fun SubscriptionManageScreen(
                                 var shown = 0
                                 for (app in apps) {
                                     if (shown >= 3) break
-                                    if (shown > 0) append("、")
-                                    append(app.name)
+                                    if (shown > 0) appendDirect("、")
+                                    appendDirect(app.name)
                                     shown++
                                 }
                             } +
@@ -812,10 +813,10 @@ fun SubscriptionManageScreen(
                     for (app in singleApps) {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
-                                .clickable(role = SharedRoleButton) {
+                                .clickableDirect(role = SharedRoleButton) {
                                     onApp(app)
                                 }
-                                .then(SharedPaddingH18V10),
+                                .thenDirect(SharedPaddingH18V10),
                         ) {
                             AppIcon(app, size = 44)
                             SpacerW14()
@@ -921,8 +922,8 @@ private fun SubscriptionRow(
         AppColumnPaddingH18 {
             AppCenterRow(
                 modifier = SharedFillMaxWidth
-                    .clickable(role = SharedRoleButton) { onToggleExpand() }
-                    .then(SharedPaddingV12),
+                    .clickableDirect(role = SharedRoleButton) { onToggleExpand() }
+                    .thenDirect(SharedPaddingV12),
             ) {
                 AppIcon(
                     if (sub.kind == SharedCatalogSubscriptionKindCategory) {
@@ -1025,10 +1026,10 @@ private fun SubscriptionRow(
                     for (app in shownMatching) {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
-                                .clickable(role = SharedRoleButton) {
+                                .clickableDirect(role = SharedRoleButton) {
                                     onApp(app)
                                 }
-                                .then(SharedPaddingV8),
+                                .thenDirect(SharedPaddingV8),
                         ) {
                             AppIcon(app, size = 40)
                             SpacerW12()
@@ -1483,18 +1484,18 @@ fun PerformanceScreen(
                         color = appOnSurfaceVariantColor(),
                     )
                     val coverage = iconCoverage
-                    if (coverage != null && coverage.second > 0) {
+                    if (coverage != null && coverage.secondDirect() > 0) {
                         SpacerH12()
                         PerfBar(
                             label = "目录图标已缓存",
-                            valueText = "${coverage.first} / " +
-                                "${coverage.second} 个",
-                            fraction = coverage.first.toFloatDirect() /
-                                coverage.second.toFloatDirect(),
+                            valueText = "${coverage.firstDirect()} / " +
+                                "${coverage.secondDirect()} 个",
+                            fraction = coverage.firstDirect().toFloatDirect() /
+                                coverage.secondDirect().toFloatDirect(),
                         )
                         SpacerH6()
                         AppBodyText(
-                            if (coverage.first >= coverage.second) {
+                            if (coverage.firstDirect() >= coverage.secondDirect()) {
                                 "图标都缓存好了，滑列表不用等网络。"
                             } else {
                                 "还没缓存的图标滑到时才加载；" +
@@ -2306,7 +2307,7 @@ fun ShareCardDialog(
         ) {
             AppColumnSpaced12(modifier = SharedFillMaxWidth
                     .verticalScrollWithScrollbar()
-                    .then(SharedPadding20)) {
+                    .thenDirect(SharedPadding20)) {
                 AppHeadlineBoldText(
                     "分享卡片",
                 )
@@ -2747,5 +2748,5 @@ private val authorTripleComparator:
     compareByDescending<
         Triple<String, List<CatalogApp>, String>,
         > {
-        it.second.sizeDirect()
+        it.secondDirect().sizeDirect()
     }.thenBy { it.third }

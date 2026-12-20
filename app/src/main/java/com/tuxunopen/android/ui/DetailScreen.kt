@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.dpDirect
+import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.appendLineDirect
 import com.tuxunopen.android.data.sizeDirect
 import com.tuxunopen.android.data.lengthDirect
 import com.tuxunopen.android.data.indicesDirect
@@ -28,7 +32,6 @@ import com.tuxunopen.android.data.launchDirect
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
@@ -55,7 +58,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.joinDirect
@@ -188,13 +190,13 @@ fun DetailScreen(
         // pinned left, details scroll right. Portrait keeps the
         // single scroll column exactly as before.
         BoxWithConstraints(modifier = SharedFillMaxSize) {
-            val wide = maxWidth >= 720.dp
+            val wide = maxWidth >= 720.dpDirect()
             Row(modifier = SharedFillMaxSize) {
                 if (wide) {
                     AppColumnSpaced14(modifier = sharedWeight(0.38f)
-                            .then(SharedFillMaxHeight)
+                            .thenDirect(SharedFillMaxHeight)
                             .verticalScrollWithScrollbar()
-                            .then(SharedPaddingStart16End4Top12Bottom12)) {
+                            .thenDirect(SharedPaddingStart16End4Top12Bottom12)) {
                         AppCard(
                             modifier = SharedFillMaxWidth,
                             shape = appExtraLargeShape(),
@@ -286,9 +288,9 @@ fun DetailScreen(
                 }
         AppColumnSpaced14(modifier = Modifier
                 .weight(if (wide) 0.62f else 1f)
-                .then(SharedFillMaxHeight)
+                .thenDirect(SharedFillMaxHeight)
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12)) {
+                .thenDirect(SharedPaddingH16V12)) {
             if (!wide) {
             // Hero: who this app is, at a glance.
             AppCard(
@@ -553,8 +555,8 @@ fun DetailScreen(
                                 // screenshots were cropped into a
                                 // portrait strip; show them whole.
                                 modifier = Modifier
-                                    .widthIn(min = 180.dp, max = 240.dp)
-                                    .heightIn(min = 180.dp, max = 300.dp),
+                                    .widthIn(min = 180.dpDirect(), max = 240.dpDirect())
+                                    .heightIn(min = 180.dpDirect(), max = 300.dpDirect()),
                                 contentScale = SharedContentScaleFit,
                                 contentDescription = app.name +
                                     " 截图 ${index + 1}，点按全屏看",
@@ -848,9 +850,9 @@ fun DetailScreen(
                 built
                 }
             }
-            val olderHistory = historyPair.first
+            val olderHistory = historyPair.firstDirect()
             if (olderHistory.isNotEmptyDirect()) {
-                val historyNotes = historyPair.second
+                val historyNotes = historyPair.secondDirect()
                 SectionTitle("版本历史")
                 val historyContext =
                     appContext()
@@ -1019,14 +1021,14 @@ fun DetailScreen(
                         var pos = scored.sizeDirect()
                         while (pos > 0) {
                             val prev = scored[pos - 1]
-                            val better = score > prev.second ||
-                                (score == prev.second &&
+                            val better = score > prev.secondDirect() ||
+                                (score == prev.secondDirect() &&
                                     (rel.quality >
-                                        prev.first.quality ||
+                                        prev.firstDirect().quality ||
                                         (rel.quality ==
-                                            prev.first.quality &&
+                                            prev.firstDirect().quality &&
                                             (rel.stars ?: 0L) >
-                                            (prev.first.stars
+                                            (prev.firstDirect().stars
                                                 ?: 0L))))
                             if (!better) break
                             pos--
@@ -1048,7 +1050,7 @@ fun DetailScreen(
                 }
                 }
             }
-            val sameAuthor = detailRelated.first
+            val sameAuthor = detailRelated.firstDirect()
             if (sameAuthor.isNotEmptyDirect()) {
                 SectionTitle("同一作者")
                 GroupCard {
@@ -1076,7 +1078,7 @@ fun DetailScreen(
             // license and similar size (v3.4.0: no reason
             // narration under rows). Same-author apps are
             // already listed above, not repeated.
-            val related = detailRelated.second
+            val related = detailRelated.secondDirect()
             if (related.isNotEmptyDirect()) {
                 SectionTitle("同类推荐")
                 GroupCard {
@@ -1167,7 +1169,7 @@ private fun ScreenshotGallery(
     ) {
         AppBox(
             modifier = SharedFillMaxSize
-                .then(sharedBackgroundModifier(appBackgroundColor())),
+                .thenDirect(sharedBackgroundModifier(appBackgroundColor())),
         ) {
             androidx.compose.foundation.pager.HorizontalPager(
                 state = pagerState,
@@ -1219,7 +1221,7 @@ private fun ScreenshotGallery(
                 modifier = SharedFillMaxWidth
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .then(SharedPaddingH12V10),
+                    .thenDirect(SharedPaddingH12V10),
             ) {
                 AppTitleBoldText(
                     text = appName,
@@ -1237,7 +1239,7 @@ private fun ScreenshotGallery(
             }
             AppColumnCentered(modifier = Modifier.align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .then(SharedPaddingBottom22)) {
+                    .thenDirect(SharedPaddingBottom22)) {
                 if (screenshots.sizeDirect() > 1) {
                     AppCenterRow(
                         horizontalArrangement =
@@ -1246,22 +1248,22 @@ private fun ScreenshotGallery(
                         for (i in screenshots.indicesDirect()) {
                             AppBox(
                                 modifier = Modifier
-                                    .clickable {
+                                    .clickableDirect {
                                         galleryScope.launchDirect {
                                             pagerState
                                                 .animateScrollToPage(i)
                                         }
                                     }
-                                    .then(SharedPaddingH2V8)
+                                    .thenDirect(SharedPaddingH2V8)
                                     .size(
                                     width = if (
                                         i == pagerState.currentPage
                                     ) {
-                                        18.dp
+                                        18.dpDirect()
                                     } else {
-                                        8.dp
+                                        8.dpDirect()
                                     },
-                                    height = 8.dp,
+                                    height = 8.dpDirect(),
                                 ).background(
                                     color = if (
                                         i == pagerState.currentPage
@@ -1480,16 +1482,16 @@ fun shareText(app: CatalogApp): String {
     val link = app.sourceUrl
         ?: app.sourceRepo?.letDirect { "https://github.com/$it" }
     return buildStringDirect(512) {
-        appendLine("【" + app.name + "】" + app.intro)
+        appendLineDirect("【" + app.name + "】" + app.intro)
         if (app.description.isNotBlankDirect() &&
             app.description.trimDirect() != app.intro.trimDirect()
         ) {
-            appendLine(app.description.trimDirect().takeDirect(300))
+            appendLineDirect(app.description.trimDirect().takeDirect(300))
         }
-        appendLine()
-        appendLine("作者：" + app.author)
-        appendLine("分类：" + app.category)
-        appendLine(
+        appendLineDirect()
+        appendLineDirect("作者：" + app.author)
+        appendLineDirect("分类：" + app.category)
+        appendLineDirect(
             "版本：" + app.versionName +
                 if (app.apkSize > 0) {
                     " · 安装包 " + formatSize(app.apkSize)
@@ -1497,11 +1499,11 @@ fun shareText(app: CatalogApp): String {
                     ""
                 },
         )
-        appendLine(
+        appendLineDirect(
             "更新：" + formatAge(app.publishedAt) +
                 "（" + formatDate(app.publishedAt) + "）",
         )
-        appendLine(
+        appendLineDirect(
             "许可证：" + app.licenseName +
                 if (app.license.isNotBlankDirect() &&
                     app.license != app.licenseName
@@ -1511,28 +1513,28 @@ fun shareText(app: CatalogApp): String {
                     ""
                 },
         )
-        appendLine("官方来源：" + app.sourceLabel)
+        appendLineDirect("官方来源：" + app.sourceLabel)
         app.stars?.letDirect {
-            appendLine("GitHub 星标：" + formatStars(it))
+            appendLineDirect("GitHub 星标：" + formatStars(it))
         }
         if (app.packageName.isNotBlankDirect()) {
-            appendLine("包名：" + app.packageName)
+            appendLineDirect("包名：" + app.packageName)
         }
-        appendLine()
+        appendLineDirect()
         if (app.isExternal) {
-            appendLine(
+            appendLineDirect(
                 "这个项目许可证不允许商店内下载，" +
                     "去作者官方页面获取：",
             )
         } else {
-            appendLine(
+            appendLineDirect(
                 "在 TuxunOpen 图寻开源商店里可以直接下载，" +
                     "安装包直连作者官方渠道，装之前会核对包名与校验值。",
             )
-            appendLine("官方页面：")
+            appendLineDirect("官方页面：")
         }
-        if (!link.isNullOrBlankDirect()) appendLine(link)
-        append("—— 来自 TuxunOpen · GitHub 与 F-Droid 开源 App 精选")
+        if (!link.isNullOrBlankDirect()) appendLineDirect(link)
+        appendDirect("—— 来自 TuxunOpen · GitHub 与 F-Droid 开源 App 精选")
     }
 }
 

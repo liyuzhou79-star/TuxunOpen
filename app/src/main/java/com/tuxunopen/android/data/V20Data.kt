@@ -1657,7 +1657,7 @@ data class CatalogCoverageReport(
         }
         sb.appendLineDirect(
             "更新新鲜度：" + freshness.rows()
-                .joinDirect("，") { "${it.first} ${it.second} 个" } + "。",
+                .joinDirect("，") { "${it.firstDirect()} ${it.secondDirect()} 个" } + "。",
         )
         for (slice in distribution.byCategory) {
             sb.appendLineDirect("- 分类「${slice.label}」${slice.countLabel}")
@@ -1750,7 +1750,7 @@ data class CatalogCoverageReport(
         }
         sb.appendLineDirect(
             "- 更新新鲜度：" + freshness.rows()
-                .joinDirect("，") { "${it.first} ${it.second} 个" },
+                .joinDirect("，") { "${it.firstDirect()} ${it.secondDirect()} 个" },
         )
         for (slice in distribution.byCategory) {
             sb.appendLineDirect("- 分类「${slice.label}」${slice.countLabel}")
@@ -1917,14 +1917,14 @@ object CatalogCoverageReports {
                     )
                 }
             }
-            missingPairs.sortByDirect { it.first }
+            missingPairs.sortByDirect { it.firstDirect() }
             // Perf (v6.65.0): map copied the missing
             // apps; collect directly. Same list/order.
             val missing = ArrayList<CatalogApp>(
                 missingPairs.sizeDirect(),
             )
             for (pair in missingPairs) {
-                missing.addDirect(pair.second)
+                missing.addDirect(pair.secondDirect())
             }
             return CoverageMetric(
                 id = id,

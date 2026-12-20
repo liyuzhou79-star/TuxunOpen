@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.appendDirect
 import com.tuxunopen.android.data.sizeDirect
 
 import com.tuxunopen.android.data.addDirect
@@ -12,7 +15,6 @@ import com.tuxunopen.android.data.toFloatDirect
 
 import androidx.compose.runtime.Immutable
 import com.tuxunopen.android.data.alsoDirect
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
@@ -103,10 +105,10 @@ fun CatalogSourceCard(state: StoreState) {
         for (source in CatalogRepository.sourceOptions) {
             AppCenterRow(
                 modifier = SharedFillMaxWidth
-                    .clickable(role = SharedRoleRadioButton) {
+                    .clickableDirect(role = SharedRoleRadioButton) {
                         state.updateCatalogSource(source)
                     }
-                    .then(SharedPaddingVertical6),
+                    .thenDirect(SharedPaddingVertical6),
             ) {
                 AppRadioButton(
                     selected = source == selected,
@@ -226,23 +228,23 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             "$what 没有可清理的，已经是干净的。"
         } else {
             buildStringDirect {
-                append(what)
-                append("完成，释放 ")
-                append(formatSize(result.freedBytes))
+                appendDirect(what)
+                appendDirect("完成，释放 ")
+                appendDirect(formatSize(result.freedBytes))
                 if (result.offlinePackagesDeleted > 0) {
-                    append(
+                    appendDirect(
                         "，删了 ${result.offlinePackagesDeleted} 个离线包",
                     )
                 }
                 if (result.partialsDeleted > 0) {
-                    append("，删了 ${result.partialsDeleted} 个半成品")
+                    appendDirect("，删了 ${result.partialsDeleted} 个半成品")
                 }
                 if (result.downloadRecordsCleared > 0) {
-                    append(
+                    appendDirect(
                         "，清了 ${result.downloadRecordsCleared} 条下载记录",
                     )
                 }
-                append("。")
+                appendDirect("。")
             }
         }
         tick++
@@ -305,7 +307,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         SubTopBar("存储占用管理", onBack)
         AppColumnSpaced10(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12)) {
+                .thenDirect(SharedPaddingH16V12)) {
             AppCard(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShape(),
@@ -594,8 +596,8 @@ fun ChangelogScreen(
             updates, state.ignoredUpdates,
         )
     }
-    val active = activePair.first
-    val activeBytes = activePair.second
+    val active = activePair.firstDirect()
+    val activeBytes = activePair.secondDirect()
     var expanded by rememberEmptyStringSetState()
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.

@@ -1,5 +1,13 @@
 package com.tuxunopen.android.data
 
+import androidx.compose.ui.unit.sp
+
+import androidx.compose.ui.unit.dp
+
+import androidx.compose.ui.unit.TextUnit
+
+import androidx.compose.ui.unit.Dp
+
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.tuxunopen.android.BuildConfig
@@ -340,10 +348,10 @@ private val takeSliceCache =
 
 internal fun <T> List<T>.takeCachedDirect(n: Int): List<T> {
     if (n <= 0) return emptyListDirect()
-    synchronized(takeSliceLock) {
+    synchronizedDirect(takeSliceLock) {
         val hit = takeSliceCache[this]
-        if (hit != null && hit.first == n &&
-            hit.second == size
+        if (hit != null && hit.firstDirect() == n &&
+            hit.secondDirect() == size
         ) {
             @Suppress("UNCHECKED_CAST")
             return hit.third as List<T>
@@ -834,27 +842,27 @@ internal fun String.lowercaseRootDirect(): String {
 // and withDirect just run the block. Export/report
 // text stays byte-for-byte the same.
 internal inline fun StringBuilder.appendLineDirect(
-): StringBuilder = append('\n')
+): StringBuilder = appendDirect('\n')
 
 internal inline fun StringBuilder.appendLineDirect(
     value: String,
 ): StringBuilder {
-    append(value)
-    return append('\n')
+    appendDirect(value)
+    return appendDirect('\n')
 }
 
 internal inline fun StringBuilder.appendLineDirect(
     value: CharSequence,
 ): StringBuilder {
-    append(value)
-    return append('\n')
+    appendDirect(value)
+    return appendDirect('\n')
 }
 
 internal inline fun StringBuilder.appendLineDirect(
     value: Any?,
 ): StringBuilder {
-    append(value)
-    return append('\n')
+    appendDirect(value)
+    return appendDirect('\n')
 }
 
 internal inline fun <R> runDirect(block: () -> R): R =
@@ -1616,7 +1624,7 @@ internal fun <K, V> mutableMapOfDirect(
     vararg pairs: Pair<K, V>,
 ): MutableMap<K, V> {
     val out = LinkedHashMap<K, V>(pairs.sizeDirect() * 2)
-    for (pair in pairs) out[pair.first] = pair.second
+    for (pair in pairs) out[pair.firstDirect()] = pair.secondDirect()
     return out
 }
 
@@ -1636,7 +1644,7 @@ internal fun <K, V> mapOfDirect(
 ): Map<K, V> {
     if (pairs.isEmptyDirect()) return emptyMapDirect()
     val out = LinkedHashMap<K, V>(pairs.sizeDirect() * 2)
-    for (pair in pairs) out[pair.first] = pair.second
+    for (pair in pairs) out[pair.firstDirect()] = pair.secondDirect()
     return out
 }
 
@@ -2696,11 +2704,11 @@ object CatalogParser {
                         200,
                     ).lowercaseDirect()) {
                         if (ch in 'a'..'z' || ch in '0'..'9') {
-                            append(ch)
+                            appendDirect(ch)
                         } else if (isNotEmpty() &&
                             last() != '-'
                         ) {
-                            append('-')
+                            appendDirect('-')
                         }
                     }
                     while (isNotEmpty() && last() == '-') {
@@ -3824,7 +3832,7 @@ object CatalogRepository {
             val size = f.lengthDirect()
             if (f.deleteDirect()) freed += size
         }
-        synchronized(memoLock) {
+        synchronizedDirect(memoLock) {
             cacheMemo = null
             cacheMemoStamp = null
         }
@@ -3912,7 +3920,7 @@ object CatalogRepository {
     private val cacheWriteLock = Any()
 
     private fun writeCacheText(context: Context, text: String) =
-        synchronized(cacheWriteLock) {
+        synchronizedDirect(cacheWriteLock) {
             writeCacheTextLocked(context, text)
         }
 
@@ -3992,14 +4000,14 @@ object CatalogRepository {
 
     /** Remember [catalog] as the parse of the cache file as-is. */
     private fun primeCacheMemo(context: Context, catalog: Catalog) {
-        synchronized(memoLock) {
+        synchronizedDirect(memoLock) {
             cacheMemo = catalog
             cacheMemoStamp = activeCacheFile(context)?.letDirect { cacheStamp(it) }
         }
     }
 
     fun loadBundled(context: Context): Catalog {
-        synchronized(memoLock) { bundledMemo?.letDirect { return it } }
+        synchronizedDirect(memoLock) { bundledMemo?.letDirect { return it } }
         // Never crash-loop on a damaged bundled asset: empty
         // catalog renders the existing empty state (v2.7.0).
         val catalog = try {
@@ -4018,7 +4026,7 @@ object CatalogRepository {
             AppLog.log(context, "包内目录读取失败：${e.message}")
             Catalog(generatedAt = "", apps = emptyListDirect())
         }
-        synchronized(memoLock) { bundledMemo = catalog }
+        synchronizedDirect(memoLock) { bundledMemo = catalog }
         return catalog
     }
 
@@ -4026,7 +4034,7 @@ object CatalogRepository {
         val f = activeCacheFile(context) ?: return null
         return try {
             val stamp = cacheStamp(f)
-            val catalog = synchronized(memoLock) {
+            val catalog = synchronizedDirect(memoLock) {
                 cacheMemo?.takeIfDirect { cacheMemoStamp == stamp }
             } ?: runDirect {
                 val text = readCacheText(f)
@@ -4038,7 +4046,7 @@ object CatalogRepository {
                 if (!f.name.endsWithDirect(".gz")) {
                     runCatching { writeCacheText(context, text) }
                 }
-                synchronized(memoLock) {
+                synchronizedDirect(memoLock) {
                     // Memoize against whatever file is active now
                     // (the migrated .gz, or the untouched plain).
                     val active = activeCacheFile(context)
@@ -4386,7 +4394,7 @@ object CatalogRepository {
     private val fetchLock = Any()
 
     fun fetchRemote(context: Context): CatalogState =
-        synchronized(fetchLock) { fetchRemoteLocked(context) }
+        synchronizedDirect(fetchLock) { fetchRemoteLocked(context) }
 
     private fun fetchRemoteLocked(
         context: Context,
@@ -4970,7 +4978,7 @@ object AppLog {
     private val logLock = Any()
 
     fun log(context: Context, message: String) {
-        synchronized(logLock) {
+        synchronizedDirect(logLock) {
         try {
             if (!SettingsStore.saveLogEnabled(context)) return
             val stamp = LOG_STAMP_FORMAT.get().format(Date())
@@ -5026,7 +5034,7 @@ object AppLog {
         // with append/truncate/clear, so an
         // export landing during the over-budget
         // tail rewrite could read a torn log.
-        return synchronized(logLock) { try {
+        return synchronizedDirect(logLock) { try {
             val f = file(context)
             val length = f.lengthDirect()
             if (length == 0L) {
@@ -5054,7 +5062,7 @@ object AppLog {
         // v10.27.0: same lock as log(), so a clear
         // cannot land between an append and its
         // bound check and resurrect a partial log.
-        synchronized(logLock) {
+        synchronizedDirect(logLock) {
             try {
                 file(context).deleteDirect()
             } catch (_: Exception) {
@@ -5664,7 +5672,7 @@ private fun minuteLabel(
 ): String {
     val zone = timeZoneDefaultDirect().id
     if (minuteLabelZone != zone) {
-        synchronized(minuteLabelCache) {
+        synchronizedDirect(minuteLabelCache) {
             if (minuteLabelZone != zone) {
                 minuteLabelCache.clearDirect()
                 minuteLabelZone = zone
@@ -6390,11 +6398,11 @@ object UpdateSubscriptionStore {
             buildStringDirect {
                 var first = true
                 for (entry in sorted) {
-                    if (!first) append("\n")
+                    if (!first) appendDirect("\n")
                     first = false
-                    append(entry.key)
-                    append("\t")
-                    append(entry.value)
+                    appendDirect(entry.key)
+                    appendDirect("\t")
+                    appendDirect(entry.value)
                 }
             },
         ).applyDirect()
@@ -7446,11 +7454,11 @@ object CatalogSnapshotStore {
                     buildStringDirect {
                         var first = true
                         for (snapshot in snapshots) {
-                            if (!first) append("\n")
+                            if (!first) appendDirect("\n")
                             first = false
-                            append(snapshot.dateMillis)
-                            append(":")
-                            append(snapshot.count)
+                            appendDirect(snapshot.dateMillis)
+                            appendDirect(":")
+                            appendDirect(snapshot.count)
                         }
                     }
                 },
@@ -9760,13 +9768,13 @@ internal fun <K, V> MutableMap<K, V>.clearDirect() {
 
 internal fun StringBuilder.appendDirect(
     value: Any?,
-): StringBuilder = append(value)
+): StringBuilder = appendDirect(value)
 
 internal fun StringBuilder.appendDirect(
     value: CharSequence?,
     start: Int,
     end: Int,
-): StringBuilder = append(value, start, end)
+): StringBuilder = appendDirect(value, start, end)
 
 internal fun SharedPreferences.editDirect(
 ): SharedPreferences.Editor = edit()
@@ -10379,3 +10387,59 @@ internal fun DoubleArray.indicesDirect(): IntRange = indices
 internal fun BooleanArray.indicesDirect(): IntRange = indices
 
 internal fun ShortArray.indicesDirect(): IntRange = indices
+
+// v10.98.0 shared entries: dp/sp units, Pair/Triple
+// parts, StringBuilder append and synchronized
+// spellings written once. Each forwards to the exact
+// call it replaced; values, order and text unchanged.
+internal fun Int.dpDirect(): Dp = dp
+
+internal fun Float.dpDirect(): Dp = dp
+
+internal fun Double.dpDirect(): Dp = dp
+
+internal fun Int.spDirect(): TextUnit = sp
+
+internal fun Float.spDirect(): TextUnit = sp
+
+internal fun Double.spDirect(): TextUnit = sp
+
+internal fun <A, B> Pair<A, B>.firstDirect(): A = first
+
+internal fun <A, B> Pair<A, B>.secondDirect(): B = second
+
+internal fun <A, B, C> Triple<A, B, C>.firstDirect(): A = first
+
+internal fun <A, B, C> Triple<A, B, C>.secondDirect(): B = second
+
+internal fun StringBuilder.appendDirect(
+    value: String?,
+): StringBuilder = append(value)
+
+internal fun StringBuilder.appendDirect(
+    value: CharSequence?,
+): StringBuilder = append(value)
+
+internal fun StringBuilder.appendDirect(
+    value: Char,
+): StringBuilder = append(value)
+
+internal fun StringBuilder.appendDirect(
+    value: Any?,
+): StringBuilder = append(value)
+
+internal fun StringBuilder.appendLineDirect(
+): StringBuilder = appendLine()
+
+internal fun StringBuilder.appendLineDirect(
+    value: CharSequence?,
+): StringBuilder = appendLine(value)
+
+internal fun StringBuilder.appendLineDirect(
+    value: Any?,
+): StringBuilder = appendLine(value)
+
+internal inline fun <T> synchronizedDirect(
+    lock: Any,
+    block: () -> T,
+): T = synchronized(lock, block)

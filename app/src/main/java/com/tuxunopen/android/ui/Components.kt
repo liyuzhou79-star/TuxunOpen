@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.dpDirect
+import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.synchronizedDirect
 import com.tuxunopen.android.data.indicesDirect
 
 import com.tuxunopen.android.data.elapsedRealtimeDirect
@@ -522,7 +526,7 @@ suspend fun loadImageCached(
     // acquiring and releasing both happen under
     // the map lock so the count can never race
     // the removal.
-    val gate = synchronized(imageLoadMutexes) {
+    val gate = synchronizedDirect(imageLoadMutexes) {
         val existing = imageLoadMutexes[cacheKey]
         if (existing != null) {
             existing.refs++
@@ -545,7 +549,7 @@ suspend fun loadImageCached(
             loaded
         }
     } finally {
-        synchronized(imageLoadMutexes) {
+        synchronizedDirect(imageLoadMutexes) {
             gate.refs--
             if (gate.refs <= 0) {
                 imageLoadMutexes.removeDirect(cacheKey, gate)
@@ -776,7 +780,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // inputs it is built from.
         val tileColor = appSurfaceContainerHighColor()
         val iconModifier = rememberDirect(size, shape, tileColor) {
-            Modifier.size(size.dp).clip(shape)
+            Modifier.size(size.dpDirect()).clip(shape)
                 .background(tileColor)
         }
         Image(
@@ -805,10 +809,10 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // No official icon source for this app: honest generic placeholder,
         // never a redrawn fake brand mark.
         val tileModifier = rememberDirect(size, shape, bg) {
-            Modifier.size(size.dp).clip(shape).background(bg)
+            Modifier.size(size.dpDirect()).clip(shape).background(bg)
         }
         val glyphModifier = rememberDirect(size) {
-            Modifier.size((size * 0.52f).dp)
+            Modifier.size((size * 0.52f).dpDirect())
         }
         Box(
             modifier = tileModifier,
@@ -874,17 +878,17 @@ private const val SCROLLBAR_ACTIVE_ALPHA = 0.55f
 // every value is a fixed constant. One shared
 // instance each; same dp values everywhere.
 internal val PageContentPadding = PaddingValues(
-    horizontal = 16.dp, vertical = 12.dp,
+    horizontal = 16.dpDirect(), vertical = 12.dpDirect(),
 )
-internal val PageContentPadding16 = PaddingValues(16.dp)
+internal val PageContentPadding16 = PaddingValues(16.dpDirect())
 internal val PageContentPaddingTop16 = PaddingValues(
-    start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp,
+    start = 16.dpDirect(), end = 16.dpDirect(), top = 16.dpDirect(), bottom = 12.dpDirect(),
 )
 internal val RowContentPadding2 = PaddingValues(
-    horizontal = 2.dp,
+    horizontal = 2.dpDirect(),
 )
-internal val ZeroContentPadding = PaddingValues(0.dp)
-internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
+internal val ZeroContentPadding = PaddingValues(0.dpDirect())
+internal val PageSpacedBy10 = Arrangement.spacedBy(10.dpDirect())
 
 // Perf (v10.63.0): theme token reads
 // (colorScheme / typography / shapes) ran inline
@@ -2264,19 +2268,19 @@ internal fun appTopAppBarColors(): TopAppBarColors {
 // shared instance per constant serves every
 // site via then(); sizes and chain order are
 // unchanged.
-internal val SharedHeight96: Modifier = Modifier.height(96.dp)
-internal val SharedPadding14: Modifier = Modifier.padding(14.dp)
-internal val SharedPaddingH14V10: Modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-internal val SharedPaddingH14V12: Modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
-internal val SharedPaddingH16V10: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-internal val SharedPaddingH16V12: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-internal val SharedPaddingH16V14: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
-internal val SharedPaddingH16V4: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-internal val SharedPaddingH16V8: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-internal val SharedPaddingTop10: Modifier = Modifier.padding(top = 10.dp)
-internal val SharedPaddingTop4: Modifier = Modifier.padding(top = 4.dp)
-internal val SharedPaddingV4: Modifier = Modifier.padding(vertical = 4.dp)
-internal val SharedPaddingV8: Modifier = Modifier.padding(vertical = 8.dp)
+internal val SharedHeight96: Modifier = Modifier.heightDirect(96.dpDirect())
+internal val SharedPadding14: Modifier = Modifier.paddingDirect(14.dpDirect())
+internal val SharedPaddingH14V10: Modifier = Modifier.paddingDirect(horizontal = 14.dpDirect(), vertical = 10.dpDirect())
+internal val SharedPaddingH14V12: Modifier = Modifier.paddingDirect(horizontal = 14.dpDirect(), vertical = 12.dpDirect())
+internal val SharedPaddingH16V10: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 10.dpDirect())
+internal val SharedPaddingH16V12: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 12.dpDirect())
+internal val SharedPaddingH16V14: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 14.dpDirect())
+internal val SharedPaddingH16V4: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 4.dpDirect())
+internal val SharedPaddingH16V8: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 8.dpDirect())
+internal val SharedPaddingTop10: Modifier = Modifier.paddingDirect(top = 10.dpDirect())
+internal val SharedPaddingTop4: Modifier = Modifier.paddingDirect(top = 4.dpDirect())
+internal val SharedPaddingV4: Modifier = Modifier.paddingDirect(vertical = 4.dpDirect())
+internal val SharedPaddingV8: Modifier = Modifier.paddingDirect(vertical = 8.dpDirect())
 
 // Perf (v10.56.0): remaining card-color sites
 // (container+content, container+disabled pair)
@@ -2512,7 +2516,7 @@ internal fun sharedThenClip(
     val key = base to shape
     val cached = cachedThenClipModifiers[key]
     if (cached != null) return cached
-    val fresh = base.then(sharedClipModifier(shape))
+    val fresh = base.thenDirect(sharedClipModifier(shape))
     if (cachedThenClipModifiers.sizeDirect() >= 32) {
         cachedThenClipModifiers.clearDirect()
     }
@@ -2572,7 +2576,7 @@ private var cachedUpdatesComparator:
 internal fun catalogIndexComparator(
     index: Map<String, Int>,
 ): Comparator<CatalogApp> =
-    synchronized(comparatorCacheLock) {
+    synchronizedDirect(comparatorCacheLock) {
         val cached = cachedIndexComparator
         if (cached != null && cachedIndexFor === index) {
             cached
@@ -2592,7 +2596,7 @@ internal fun catalogIndexComparator(
 internal fun queueEntryComparator(
     index: Map<String, Int>,
 ): Comparator<Pair<CatalogApp, DownloadState>> =
-    synchronized(comparatorCacheLock) {
+    synchronizedDirect(comparatorCacheLock) {
         val cached = cachedQueueComparator
         if (cached != null && cachedQueueFor === index) {
             cached
@@ -2600,15 +2604,15 @@ internal fun queueEntryComparator(
             val fresh =
                 Comparator<Pair<CatalogApp, DownloadState>> {
                     a, b ->
-                    val rankA = queueRank(a.second)
-                    val rankB = queueRank(b.second)
+                    val rankA = queueRank(a.secondDirect())
+                    val rankB = queueRank(b.secondDirect())
                     if (rankA != rankB) {
                         rankA.compareToDirect(rankB)
                     } else {
-                        (index[a.first.id]
+                        (index[a.firstDirect().id]
                             ?: SharedIntMaxValue)
                             .compareToDirect(
-                                index[b.first.id]
+                                index[b.firstDirect().id]
                                     ?: SharedIntMaxValue,
                             )
                     }
@@ -2622,7 +2626,7 @@ internal fun queueEntryComparator(
 internal fun installedSizeComparator(
     index: Map<String, Int>,
 ): Comparator<Pair<CatalogApp, InstalledInfo>> =
-    synchronized(comparatorCacheLock) {
+    synchronizedDirect(comparatorCacheLock) {
         val cached = cachedInstalledSizeComparator
         if (cached != null &&
             cachedInstalledSizeFor === index
@@ -2632,21 +2636,21 @@ internal fun installedSizeComparator(
             val fresh =
                 Comparator<Pair<CatalogApp, InstalledInfo>> {
                     a, b ->
-                    if (a.second.apkBytes !=
-                        b.second.apkBytes
+                    if (a.secondDirect().apkBytes !=
+                        b.secondDirect().apkBytes
                     ) {
-                        if (a.second.apkBytes >
-                            b.second.apkBytes
+                        if (a.secondDirect().apkBytes >
+                            b.secondDirect().apkBytes
                         ) {
                             -1
                         } else {
                             1
                         }
                     } else {
-                        (index[a.first.id]
+                        (index[a.firstDirect().id]
                             ?: SharedIntMaxValue)
                             .compareToDirect(
-                                index[b.first.id]
+                                index[b.firstDirect().id]
                                     ?: SharedIntMaxValue,
                             )
                     }
@@ -2660,7 +2664,7 @@ internal fun installedSizeComparator(
 internal fun licenseCountComparator(
     counts: Map<String, Int>,
 ): Comparator<String> =
-    synchronized(comparatorCacheLock) {
+    synchronizedDirect(comparatorCacheLock) {
         val cached = cachedLicenseCountComparator
         if (cached != null &&
             cachedLicenseCountFor === counts
@@ -2685,7 +2689,7 @@ internal fun licenseCountComparator(
 internal fun updatesComparator(
     ignored: Set<String>,
 ): Comparator<CatalogApp> =
-    synchronized(comparatorCacheLock) {
+    synchronizedDirect(comparatorCacheLock) {
         val cached = cachedUpdatesComparator
         if (cached != null &&
             cachedUpdatesFor === ignored
@@ -3592,33 +3596,33 @@ internal fun AppBoldText(
 // so one shared instance per constant serves
 // every site; chained modifiers still stack on
 // top and every size value is unchanged.
-internal val SharedPaddingH18V10: Modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
+internal val SharedPaddingH18V10: Modifier = Modifier.paddingDirect(horizontal = 18.dpDirect(), vertical = 10.dpDirect())
 internal val SharedFillMaxWidth: Modifier = Modifier.fillMaxWidth()
 internal val SharedFillMaxSize: Modifier = Modifier.fillMaxSize()
-internal val SharedPadding18: Modifier = Modifier.padding(18.dp)
-internal val SharedPadding16: Modifier = Modifier.padding(16.dp)
-internal val SharedPadding20: Modifier = Modifier.padding(20.dp)
-internal val SharedHeight2: Modifier = Modifier.height(2.dp)
-internal val SharedHeight4: Modifier = Modifier.height(4.dp)
-internal val SharedHeight6: Modifier = Modifier.height(6.dp)
-internal val SharedHeight8: Modifier = Modifier.height(8.dp)
-internal val SharedHeight10: Modifier = Modifier.height(10.dp)
-internal val SharedHeight12: Modifier = Modifier.height(12.dp)
-internal val SharedHeight24: Modifier = Modifier.height(24.dp)
-internal val SharedWidth4: Modifier = Modifier.width(4.dp)
-internal val SharedWidth6: Modifier = Modifier.width(6.dp)
-internal val SharedWidth8: Modifier = Modifier.width(8.dp)
-internal val SharedWidth10: Modifier = Modifier.width(10.dp)
-internal val SharedWidth12: Modifier = Modifier.width(12.dp)
-internal val SharedWidth14: Modifier = Modifier.width(14.dp)
-internal val SharedWidth16: Modifier = Modifier.width(16.dp)
-internal val SharedSize16: Modifier = Modifier.size(16.dp)
-internal val SharedSize18: Modifier = Modifier.size(18.dp)
-internal val SharedSize20: Modifier = Modifier.size(20.dp)
-internal val SharedSize24: Modifier = Modifier.size(24.dp)
-internal val SharedSize28: Modifier = Modifier.size(28.dp)
-internal val SharedSize44: Modifier = Modifier.size(44.dp)
-internal val SharedSize48: Modifier = Modifier.size(48.dp)
+internal val SharedPadding18: Modifier = Modifier.paddingDirect(18.dpDirect())
+internal val SharedPadding16: Modifier = Modifier.paddingDirect(16.dpDirect())
+internal val SharedPadding20: Modifier = Modifier.paddingDirect(20.dpDirect())
+internal val SharedHeight2: Modifier = Modifier.heightDirect(2.dpDirect())
+internal val SharedHeight4: Modifier = Modifier.heightDirect(4.dpDirect())
+internal val SharedHeight6: Modifier = Modifier.heightDirect(6.dpDirect())
+internal val SharedHeight8: Modifier = Modifier.heightDirect(8.dpDirect())
+internal val SharedHeight10: Modifier = Modifier.heightDirect(10.dpDirect())
+internal val SharedHeight12: Modifier = Modifier.heightDirect(12.dpDirect())
+internal val SharedHeight24: Modifier = Modifier.heightDirect(24.dpDirect())
+internal val SharedWidth4: Modifier = Modifier.widthDirect(4.dpDirect())
+internal val SharedWidth6: Modifier = Modifier.widthDirect(6.dpDirect())
+internal val SharedWidth8: Modifier = Modifier.widthDirect(8.dpDirect())
+internal val SharedWidth10: Modifier = Modifier.widthDirect(10.dpDirect())
+internal val SharedWidth12: Modifier = Modifier.widthDirect(12.dpDirect())
+internal val SharedWidth14: Modifier = Modifier.widthDirect(14.dpDirect())
+internal val SharedWidth16: Modifier = Modifier.widthDirect(16.dpDirect())
+internal val SharedSize16: Modifier = Modifier.size(16.dpDirect())
+internal val SharedSize18: Modifier = Modifier.size(18.dpDirect())
+internal val SharedSize20: Modifier = Modifier.size(20.dpDirect())
+internal val SharedSize24: Modifier = Modifier.size(24.dpDirect())
+internal val SharedSize28: Modifier = Modifier.size(28.dpDirect())
+internal val SharedSize44: Modifier = Modifier.size(44.dpDirect())
+internal val SharedSize48: Modifier = Modifier.size(48.dpDirect())
 
 // Perf (v10.53.0): remaining repeated standalone
 // Modifier constants (height/width/size/padding)
@@ -3627,124 +3631,124 @@ internal val SharedSize48: Modifier = Modifier.size(48.dp)
 // shared instance per constant serves every
 // site; chained modifiers still stack on top
 // and every size value is unchanged.
-internal val SharedHeight14: Modifier = Modifier.height(14.dp)
-internal val SharedHeight16: Modifier = Modifier.height(16.dp)
-internal val SharedHeight18: Modifier = Modifier.height(18.dp)
-internal val SharedWidth28: Modifier = Modifier.width(28.dp)
-internal val SharedSize40: Modifier = Modifier.size(40.dp)
-internal val SharedSize56: Modifier = Modifier.size(56.dp)
-internal val SharedPadding22: Modifier = Modifier.padding(22.dp)
-internal val SharedPaddingVertical6: Modifier = Modifier.padding(vertical = 6.dp)
-internal val SharedPaddingTop8: Modifier = Modifier.padding(top = 8.dp)
-internal val SharedPaddingBottom6: Modifier = Modifier.padding(bottom = 6.dp)
-internal val SharedPaddingHorizontal4: Modifier = Modifier.padding(horizontal = 4.dp)
-internal val SharedPaddingH16V2: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
-internal val SharedPaddingStart4Top8: Modifier = Modifier.padding(start = 4.dp, top = 8.dp)
-internal val SharedPaddingStart8Top4: Modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-internal val SharedPaddingH18V12: Modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp)
-internal val SharedPaddingH18V14: Modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)
-internal val SharedPaddingH4V6: Modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+internal val SharedHeight14: Modifier = Modifier.heightDirect(14.dpDirect())
+internal val SharedHeight16: Modifier = Modifier.heightDirect(16.dpDirect())
+internal val SharedHeight18: Modifier = Modifier.heightDirect(18.dpDirect())
+internal val SharedWidth28: Modifier = Modifier.widthDirect(28.dpDirect())
+internal val SharedSize40: Modifier = Modifier.size(40.dpDirect())
+internal val SharedSize56: Modifier = Modifier.size(56.dpDirect())
+internal val SharedPadding22: Modifier = Modifier.paddingDirect(22.dpDirect())
+internal val SharedPaddingVertical6: Modifier = Modifier.paddingDirect(vertical = 6.dpDirect())
+internal val SharedPaddingTop8: Modifier = Modifier.paddingDirect(top = 8.dpDirect())
+internal val SharedPaddingBottom6: Modifier = Modifier.paddingDirect(bottom = 6.dpDirect())
+internal val SharedPaddingHorizontal4: Modifier = Modifier.paddingDirect(horizontal = 4.dpDirect())
+internal val SharedPaddingH16V2: Modifier = Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 2.dpDirect())
+internal val SharedPaddingStart4Top8: Modifier = Modifier.paddingDirect(start = 4.dpDirect(), top = 8.dpDirect())
+internal val SharedPaddingStart8Top4: Modifier = Modifier.paddingDirect(start = 8.dpDirect(), top = 4.dpDirect())
+internal val SharedPaddingH18V12: Modifier = Modifier.paddingDirect(horizontal = 18.dpDirect(), vertical = 12.dpDirect())
+internal val SharedPaddingH18V14: Modifier = Modifier.paddingDirect(horizontal = 18.dpDirect(), vertical = 14.dpDirect())
+internal val SharedPaddingH4V6: Modifier = Modifier.paddingDirect(horizontal = 4.dpDirect(), vertical = 6.dpDirect())
 
 // Perf (v10.54.0): remaining constant Modifier
 // chains (widthIn ranges and frequent two-step
 // chains on already-shared bases) were rebuilt on
 // every recomposition. One shared instance per
 // constant; every size value is unchanged.
-internal val SharedWidthIn64To96: Modifier = Modifier.widthIn(min = 64.dp, max = 96.dp)
-internal val SharedWidthIn220To280: Modifier = Modifier.widthIn(min = 220.dp, max = 280.dp)
-internal val SharedWidthIn104To160: Modifier = Modifier.widthIn(min = 104.dp, max = 160.dp)
-internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.height(8.dp)
-internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.padding(vertical = 5.dp)
-internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.padding(14.dp)
-internal val SharedSize56CircleClip: Modifier = SharedSize56.then(sharedClipModifier(CircleShape))
+internal val SharedWidthIn64To96: Modifier = Modifier.widthIn(min = 64.dpDirect(), max = 96.dpDirect())
+internal val SharedWidthIn220To280: Modifier = Modifier.widthIn(min = 220.dpDirect(), max = 280.dpDirect())
+internal val SharedWidthIn104To160: Modifier = Modifier.widthIn(min = 104.dpDirect(), max = 160.dpDirect())
+internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.heightDirect(8.dpDirect())
+internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.paddingDirect(vertical = 5.dpDirect())
+internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.paddingDirect(14.dpDirect())
+internal val SharedSize56CircleClip: Modifier = SharedSize56.thenDirect(sharedClipModifier(CircleShape))
 internal val SharedFillMaxWidthHeightInMin52: Modifier =
-    SharedFillMaxWidth.heightIn(min = 52.dp)
+    SharedFillMaxWidth.heightIn(min = 52.dpDirect())
 internal val SharedFillMaxWidthHeightInMin56: Modifier =
-    SharedFillMaxWidth.heightIn(min = 56.dp)
+    SharedFillMaxWidth.heightIn(min = 56.dpDirect())
 internal val SharedFillMaxWidthHeightIn110To220: Modifier =
-    SharedFillMaxWidth.heightIn(min = 110.dp, max = 220.dp)
+    SharedFillMaxWidth.heightIn(min = 110.dpDirect(), max = 220.dpDirect())
 internal val SharedFillMaxWidthHeightInMax760: Modifier =
-    SharedFillMaxWidth.heightIn(max = 760.dp)
+    SharedFillMaxWidth.heightIn(max = 760.dpDirect())
 
 // Perf (v10.62.0): last literal Modifier constants
 // (padding/size/width/height/fillMax leftovers)
 // were rebuilt on every recomposition. One shared
 // instance per constant; every dp value unchanged.
 internal val SharedPaddingH14V9: Modifier =
-    Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+    Modifier.paddingDirect(horizontal = 14.dpDirect(), vertical = 9.dpDirect())
 internal val SharedPaddingTop8Bottom6: Modifier =
-    Modifier.padding(top = 8.dp, bottom = 6.dp)
-internal val SharedSize22: Modifier = Modifier.size(22.dp)
-internal val SharedPadding2: Modifier = Modifier.padding(2.dp)
+    Modifier.paddingDirect(top = 8.dpDirect(), bottom = 6.dpDirect())
+internal val SharedSize22: Modifier = Modifier.size(22.dpDirect())
+internal val SharedPadding2: Modifier = Modifier.paddingDirect(2.dpDirect())
 internal val SharedPaddingH32V48: Modifier =
-    Modifier.padding(horizontal = 32.dp, vertical = 48.dp)
-internal val SharedSize84: Modifier = Modifier.size(84.dp)
+    Modifier.paddingDirect(horizontal = 32.dpDirect(), vertical = 48.dpDirect())
+internal val SharedSize84: Modifier = Modifier.size(84.dpDirect())
 internal val SharedPaddingStart4Top24Bottom12: Modifier =
-    Modifier.padding(start = 4.dp, top = 24.dp, bottom = 12.dp)
+    Modifier.paddingDirect(start = 4.dpDirect(), top = 24.dpDirect(), bottom = 12.dpDirect())
 internal val SharedFillMaxHeight: Modifier = Modifier.fillMaxHeight()
 internal val SharedPaddingStart16End4Top12Bottom12: Modifier =
-    Modifier.padding(
-        start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp,
+    Modifier.paddingDirect(
+        start = 16.dpDirect(), end = 4.dpDirect(), top = 12.dpDirect(), bottom = 12.dpDirect(),
     )
-internal val SharedWidth18: Modifier = Modifier.width(18.dp)
+internal val SharedWidth18: Modifier = Modifier.widthDirect(18.dpDirect())
 internal val SharedPaddingH8V64: Modifier =
-    Modifier.padding(horizontal = 8.dp, vertical = 64.dp)
+    Modifier.paddingDirect(horizontal = 8.dpDirect(), vertical = 64.dpDirect())
 internal val SharedPaddingH12V10: Modifier =
-    Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+    Modifier.paddingDirect(horizontal = 12.dpDirect(), vertical = 10.dpDirect())
 internal val SharedPaddingBottom22: Modifier =
-    Modifier.padding(bottom = 22.dp)
+    Modifier.paddingDirect(bottom = 22.dpDirect())
 internal val SharedPaddingH2V8: Modifier =
-    Modifier.padding(horizontal = 2.dp, vertical = 8.dp)
-internal val SharedSize32: Modifier = Modifier.size(32.dp)
-internal val SharedWidth22: Modifier = Modifier.width(22.dp)
-internal val SharedSize30: Modifier = Modifier.size(30.dp)
-internal val SharedSize26: Modifier = Modifier.size(26.dp)
+    Modifier.paddingDirect(horizontal = 2.dpDirect(), vertical = 8.dpDirect())
+internal val SharedSize32: Modifier = Modifier.size(32.dpDirect())
+internal val SharedWidth22: Modifier = Modifier.widthDirect(22.dpDirect())
+internal val SharedSize30: Modifier = Modifier.size(30.dpDirect())
+internal val SharedSize26: Modifier = Modifier.size(26.dpDirect())
 internal val SharedPaddingStart4Top14: Modifier =
-    Modifier.padding(start = 4.dp, top = 14.dp)
+    Modifier.paddingDirect(start = 4.dpDirect(), top = 14.dpDirect())
 internal val SharedPaddingH18: Modifier =
-    Modifier.padding(horizontal = 18.dp)
+    Modifier.paddingDirect(horizontal = 18.dpDirect())
 internal val SharedPaddingV12: Modifier =
-    Modifier.padding(vertical = 12.dp)
+    Modifier.paddingDirect(vertical = 12.dpDirect())
 internal val SharedPaddingV10: Modifier =
-    Modifier.padding(vertical = 10.dp)
+    Modifier.paddingDirect(vertical = 10.dpDirect())
 internal val SharedPaddingV3: Modifier =
-    Modifier.padding(vertical = 3.dp)
-internal val SharedHeight5: Modifier = Modifier.height(5.dp)
-internal val SharedHeight3: Modifier = Modifier.height(3.dp)
+    Modifier.paddingDirect(vertical = 3.dpDirect())
+internal val SharedHeight5: Modifier = Modifier.heightDirect(5.dpDirect())
+internal val SharedHeight3: Modifier = Modifier.heightDirect(3.dpDirect())
 internal val SharedPaddingStart4: Modifier =
-    Modifier.padding(start = 4.dp)
+    Modifier.paddingDirect(start = 4.dpDirect())
 internal val SharedPaddingStart4Top4: Modifier =
-    Modifier.padding(start = 4.dp, top = 4.dp)
-internal val SharedSize80: Modifier = Modifier.size(80.dp)
-internal val SharedWidth24: Modifier = Modifier.width(24.dp)
-internal val SharedWidth30: Modifier = Modifier.width(30.dp)
+    Modifier.paddingDirect(start = 4.dpDirect(), top = 4.dpDirect())
+internal val SharedSize80: Modifier = Modifier.size(80.dpDirect())
+internal val SharedWidth24: Modifier = Modifier.widthDirect(24.dpDirect())
+internal val SharedWidth30: Modifier = Modifier.widthDirect(30.dpDirect())
 internal val SharedPaddingStart16End4Bottom8: Modifier =
-    Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp)
+    Modifier.paddingDirect(start = 16.dpDirect(), end = 4.dpDirect(), bottom = 8.dpDirect())
 internal val SharedPaddingH16V6: Modifier =
-    Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+    Modifier.paddingDirect(horizontal = 16.dpDirect(), vertical = 6.dpDirect())
 internal val SharedPaddingTop6: Modifier =
-    Modifier.padding(top = 6.dp)
+    Modifier.paddingDirect(top = 6.dpDirect())
 internal val SharedPaddingH4V8: Modifier =
-    Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
-internal val SharedSize52: Modifier = Modifier.size(52.dp)
+    Modifier.paddingDirect(horizontal = 4.dpDirect(), vertical = 8.dpDirect())
+internal val SharedSize52: Modifier = Modifier.size(52.dpDirect())
 internal val SharedFillMaxWidth55Height18: Modifier =
-    Modifier.fillMaxWidth(0.55f).height(18.dp)
+    Modifier.fillMaxWidth(0.55f).heightDirect(18.dpDirect())
 internal val SharedFillMaxWidth85Height14: Modifier =
-    Modifier.fillMaxWidth(0.85f).height(14.dp)
+    Modifier.fillMaxWidth(0.85f).heightDirect(14.dpDirect())
 internal val SharedFillMaxWidth40Height12: Modifier =
-    Modifier.fillMaxWidth(0.4f).height(12.dp)
-internal val SharedHeight40: Modifier = Modifier.height(40.dp)
+    Modifier.fillMaxWidth(0.4f).heightDirect(12.dpDirect())
+internal val SharedHeight40: Modifier = Modifier.heightDirect(40.dpDirect())
 internal val SharedPaddingH24V16: Modifier =
-    Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+    Modifier.paddingDirect(horizontal = 24.dpDirect(), vertical = 16.dpDirect())
 internal val SharedPaddingH8V12: Modifier =
-    Modifier.padding(horizontal = 8.dp, vertical = 12.dp)
-internal val SharedSize120: Modifier = Modifier.size(120.dp)
-internal val SharedSize60: Modifier = Modifier.size(60.dp)
-internal val SharedHeight28: Modifier = Modifier.height(28.dp)
+    Modifier.paddingDirect(horizontal = 8.dpDirect(), vertical = 12.dpDirect())
+internal val SharedSize120: Modifier = Modifier.size(120.dpDirect())
+internal val SharedSize60: Modifier = Modifier.size(60.dpDirect())
+internal val SharedHeight28: Modifier = Modifier.heightDirect(28.dpDirect())
 internal val SharedPaddingV16: Modifier =
-    Modifier.padding(vertical = 16.dp)
-internal val SharedSize10: Modifier = Modifier.size(10.dp)
-internal val SharedSize8: Modifier = Modifier.size(8.dp)
+    Modifier.paddingDirect(vertical = 16.dpDirect())
+internal val SharedSize10: Modifier = Modifier.size(10.dpDirect())
+internal val SharedSize8: Modifier = Modifier.size(8.dpDirect())
 
 
 // Perf (v10.53.0): shared remember-state factories.
@@ -3813,12 +3817,12 @@ internal fun <T> rememberSaveableNullState() =
 // One shared instance per spacing; the same
 // HorizontalOrVertical value serves rows and
 // columns, and every gap is unchanged.
-internal val SpacedBy4 = Arrangement.spacedBy(4.dp)
-internal val SpacedBy6 = Arrangement.spacedBy(6.dp)
-internal val SpacedBy8 = Arrangement.spacedBy(8.dp)
-internal val SpacedBy12 = Arrangement.spacedBy(12.dp)
-internal val SpacedBy14 = Arrangement.spacedBy(14.dp)
-internal val SpacedBy16 = Arrangement.spacedBy(16.dp)
+internal val SpacedBy4 = Arrangement.spacedBy(4.dpDirect())
+internal val SpacedBy6 = Arrangement.spacedBy(6.dpDirect())
+internal val SpacedBy8 = Arrangement.spacedBy(8.dpDirect())
+internal val SpacedBy12 = Arrangement.spacedBy(12.dpDirect())
+internal val SpacedBy14 = Arrangement.spacedBy(14.dpDirect())
+internal val SpacedBy16 = Arrangement.spacedBy(16.dpDirect())
 
 // Perf (v10.51.0): all 235 button sites passed
 // no arguments to ButtonDefaults.shapes(), so
@@ -4082,7 +4086,7 @@ internal fun appInputChipBorder(
 @Composable
 internal fun appInfoChipBorder(): BorderStroke =
     cachedBorder("infoChip") {
-        BorderStroke(1.dp, appOutlineVariantColor())
+        BorderStroke(1.dpDirect(), appOutlineVariantColor())
     }
 
 private var cachedCardColorsFor: ColorScheme? = null
@@ -4177,10 +4181,10 @@ fun Modifier.verticalScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = rememberDirect(density) {
         floatArrayOf(
-            withDirect(density) { 28.dp.toPx() },
-            withDirect(density) { 4.dp.toPx() },
-            withDirect(density) { 3.dp.toPx() },
-            withDirect(density) { 1.5.dp.toPx() },
+            withDirect(density) { 28.dpDirect().toPx() },
+            withDirect(density) { 4.dpDirect().toPx() },
+            withDirect(density) { 3.dpDirect().toPx() },
+            withDirect(density) { 1.5.dpDirect().toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4230,10 +4234,10 @@ fun Modifier.horizontalScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = rememberDirect(density) {
         floatArrayOf(
-            withDirect(density) { 28.dp.toPx() },
-            withDirect(density) { 4.dp.toPx() },
-            withDirect(density) { 3.dp.toPx() },
-            withDirect(density) { 1.5.dp.toPx() },
+            withDirect(density) { 28.dpDirect().toPx() },
+            withDirect(density) { 4.dpDirect().toPx() },
+            withDirect(density) { 3.dpDirect().toPx() },
+            withDirect(density) { 1.5.dpDirect().toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4286,10 +4290,10 @@ private fun Modifier.lazyScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = rememberDirect(density) {
         floatArrayOf(
-            withDirect(density) { 28.dp.toPx() },
-            withDirect(density) { 4.dp.toPx() },
-            withDirect(density) { 3.dp.toPx() },
-            withDirect(density) { 1.5.dp.toPx() },
+            withDirect(density) { 28.dpDirect().toPx() },
+            withDirect(density) { 4.dpDirect().toPx() },
+            withDirect(density) { 3.dpDirect().toPx() },
+            withDirect(density) { 1.5.dpDirect().toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -5231,7 +5235,7 @@ fun AppRow(
         modifier = if (modifier === Modifier) {
             SharedFillMaxWidth
         } else {
-            modifier.then(SharedFillMaxWidth)
+            modifier.thenDirect(SharedFillMaxWidth)
         },
         shape = appExtraLargeShape(),
         containerColor = appSurfaceContainerColor(),
@@ -5343,7 +5347,7 @@ fun AppRow(
                                 },
                                 appSmallShape(),
                             )
-                            .then(SharedPadding2),
+                            .thenDirect(SharedPadding2),
                     )
                 }
             }
@@ -5375,7 +5379,7 @@ fun EmptyState(
     AppColumnCenterBoth(modifier = SharedFillMaxWidthPaddingH32V48) {
         Box(
             modifier = sharedThenClip(SharedSize84, appExtraLargeShape())
-                .then(sharedBackgroundModifier(appSurfaceContainerHighColor())),
+                .thenDirect(sharedBackgroundModifier(appSurfaceContainerHighColor())),
             contentAlignment = SharedAlignmentCenter,
         ) {
             AppIcon(
@@ -5446,7 +5450,7 @@ fun RemoteImage(
             contentScale = contentScale,
         )
     } else {
-        Box(modifier = modifier.then(sharedBackgroundModifier(appSurfaceContainerHighColor())))
+        Box(modifier = modifier.thenDirect(sharedBackgroundModifier(appSurfaceContainerHighColor())))
     }
 }
 
@@ -5455,53 +5459,53 @@ fun RemoteImage(
 // recomposition, prebuilt once. Order/values
 // identical to the old chains.
 internal val SharedFillMaxSizePaddingH8V64: Modifier =
-    SharedFillMaxSize.then(SharedPaddingH8V64)
+    SharedFillMaxSize.thenDirect(SharedPaddingH8V64)
 internal val SharedFillMaxWidthHeight6: Modifier =
-    SharedFillMaxWidth.then(SharedHeight6)
+    SharedFillMaxWidth.thenDirect(SharedHeight6)
 internal val SharedFillMaxWidthPadding16: Modifier =
-    SharedFillMaxWidth.then(SharedPadding16)
+    SharedFillMaxWidth.thenDirect(SharedPadding16)
 internal val SharedFillMaxWidthPaddingH14V10: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH14V10)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH14V10)
 internal val SharedFillMaxWidthPaddingH14V12: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH14V12)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH14V12)
 internal val SharedFillMaxWidthPaddingH16V10: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH16V10)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH16V10)
 internal val SharedFillMaxWidthPaddingH16V14: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH16V14)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH16V14)
 internal val SharedFillMaxWidthPaddingH16V2: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH16V2)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH16V2)
 internal val SharedFillMaxWidthPaddingH16V4: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH16V4)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH16V4)
 internal val SharedFillMaxWidthPaddingH16V6: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH16V6)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH16V6)
 internal val SharedFillMaxWidthPaddingH16V8: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH16V8)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH16V8)
 internal val SharedFillMaxWidthPaddingH18V12: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH18V12)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH18V12)
 internal val SharedFillMaxWidthPaddingH18V14: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH18V14)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH18V14)
 internal val SharedFillMaxWidthPaddingH32V48: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingH32V48)
+    SharedFillMaxWidth.thenDirect(SharedPaddingH32V48)
 internal val SharedFillMaxWidthPaddingHorizontal4: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingHorizontal4)
+    SharedFillMaxWidth.thenDirect(SharedPaddingHorizontal4)
 internal val SharedFillMaxWidthPaddingStart16End4Bottom8: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingStart16End4Bottom8)
+    SharedFillMaxWidth.thenDirect(SharedPaddingStart16End4Bottom8)
 internal val SharedFillMaxWidthPaddingStart8Top4: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingStart8Top4)
+    SharedFillMaxWidth.thenDirect(SharedPaddingStart8Top4)
 internal val SharedFillMaxWidthPaddingTop4: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingTop4)
+    SharedFillMaxWidth.thenDirect(SharedPaddingTop4)
 internal val SharedFillMaxWidthPaddingV10: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingV10)
+    SharedFillMaxWidth.thenDirect(SharedPaddingV10)
 internal val SharedFillMaxWidthPaddingV16: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingV16)
+    SharedFillMaxWidth.thenDirect(SharedPaddingV16)
 internal val SharedFillMaxWidthPaddingV4: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingV4)
+    SharedFillMaxWidth.thenDirect(SharedPaddingV4)
 internal val SharedFillMaxWidthPaddingVertical6: Modifier =
-    SharedFillMaxWidth.then(SharedPaddingVertical6)
+    SharedFillMaxWidth.thenDirect(SharedPaddingVertical6)
 internal val SharedWidthIn64To96Height40: Modifier =
-    SharedWidthIn64To96.then(SharedHeight40)
+    SharedWidthIn64To96.thenDirect(SharedHeight40)
 internal val SharedWidthIn64To96PaddingHorizontal4: Modifier =
-    SharedWidthIn64To96.then(SharedPaddingHorizontal4)
+    SharedWidthIn64To96.thenDirect(SharedPaddingHorizontal4)
 
 
 // Perf (v10.88.0): shared entries for the remaining
@@ -5913,3 +5917,47 @@ internal val SharedV20ActionTraffic: V20Action = V20Action.TRAFFIC
 internal val SharedV20ActionUpdatePolicy: V20Action = V20Action.UPDATE_POLICY
 
 internal val SharedV20ActionWidget: V20Action = V20Action.WIDGET
+
+// v10.98.0 shared entries: Modifier then/padding/
+// height/width/clickable spellings written once.
+// Each forwards to the exact call it replaced with
+// the same parameter names and defaults; sizes,
+// roles, order and text unchanged.
+internal fun Modifier.thenDirect(
+    other: Modifier,
+): Modifier = then(other)
+
+internal fun Modifier.paddingDirect(
+    all: androidx.compose.ui.unit.Dp,
+): Modifier = padding(all)
+
+internal fun Modifier.paddingDirect(
+    horizontal: androidx.compose.ui.unit.Dp = 0.dp,
+    vertical: androidx.compose.ui.unit.Dp = 0.dp,
+): Modifier = padding(horizontal, vertical)
+
+internal fun Modifier.paddingDirect(
+    start: androidx.compose.ui.unit.Dp = 0.dp,
+    top: androidx.compose.ui.unit.Dp = 0.dp,
+    end: androidx.compose.ui.unit.Dp = 0.dp,
+    bottom: androidx.compose.ui.unit.Dp = 0.dp,
+): Modifier = padding(start, top, end, bottom)
+
+internal fun Modifier.paddingDirect(
+    paddingValues: PaddingValues,
+): Modifier = padding(paddingValues)
+
+internal fun Modifier.heightDirect(
+    height: androidx.compose.ui.unit.Dp,
+): Modifier = height(height)
+
+internal fun Modifier.widthDirect(
+    width: androidx.compose.ui.unit.Dp,
+): Modifier = width(width)
+
+internal fun Modifier.clickableDirect(
+    enabled: Boolean = true,
+    onClickLabel: String? = null,
+    role: androidx.compose.ui.semantics.Role? = null,
+    onClick: () -> Unit,
+): Modifier = clickable(enabled, onClickLabel, role, onClick)

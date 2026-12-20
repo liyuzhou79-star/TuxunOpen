@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.dpDirect
+import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.sizeDirect
 
 import com.tuxunopen.android.data.SharedAppHealthSeverityUrgent
@@ -35,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.AppHealthCheck
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.AppHealthEntry
@@ -690,7 +691,7 @@ fun SmartRecommendSection(
                     state = state,
                     rec = rec,
                     onApp = onApp,
-                    modifier = Modifier.widthIn(min = 240.dp, max = 300.dp),
+                    modifier = Modifier.widthIn(min = 240.dpDirect(), max = 300.dpDirect()),
                 )
             }
         }
@@ -1328,8 +1329,8 @@ fun CategoryDepthScreen(
                 builtCounts
                 }
             }
-            val installedCount = groupCounts.first
-            val favCount = groupCounts.second
+            val installedCount = groupCounts.firstDirect()
+            val favCount = groupCounts.secondDirect()
             AppPageList {
                 item(key = "depth-head-$cat", contentType = "depth-head-$cat") {
                     AppCard(

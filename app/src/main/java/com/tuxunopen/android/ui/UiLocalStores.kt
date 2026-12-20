@@ -896,9 +896,9 @@ object UiPrefsStore {
                 ) {
                     continue
                 }
-                if (!first) append("\n")
+                if (!first) appendDirect("\n")
                 first = false
-                append(key)
+                appendDirect(key)
                 written++
             }
         }
@@ -982,10 +982,10 @@ object UpdateNotifier {
                 var shown = 0
                 for (app in apps) {
                     if (shown >= 20) break
-                    if (shown > 0) append("、")
-                    append(app.name)
-                    append(" ")
-                    append(app.versionName)
+                    if (shown > 0) appendDirect("、")
+                    appendDirect(app.name)
+                    appendDirect(" ")
+                    appendDirect(app.versionName)
                     shown++
                     // Early stop (v10.30.0): the
                     // body caps at 4000 below;
@@ -997,7 +997,7 @@ object UpdateNotifier {
                     if (length >= 4000) break
                 }
                 if (apps.sizeDirect() > shown) {
-                    append(" 等 ${apps.sizeDirect()} 个")
+                    appendDirect(" 等 ${apps.sizeDirect()} 个")
                 }
             }.takeDirect(4000)
             val builder = androidx.core.app.NotificationCompat
@@ -1084,10 +1084,10 @@ object SubscriptionNotifier {
                 var shown = 0
                 for (alert in real) {
                     if (shown >= 20) break
-                    if (shown > 0) append("\n")
-                    append(alert.summary())
-                    append("：")
-                    append(alert.appNamesLine())
+                    if (shown > 0) appendDirect("\n")
+                    appendDirect(alert.summary())
+                    appendDirect("：")
+                    appendDirect(alert.appNamesLine())
                     shown++
                     // Early stop (v10.30.0): same
                     // 4000 cap as below; truncated
@@ -1095,7 +1095,7 @@ object SubscriptionNotifier {
                     if (length >= 4000) break
                 }
                 if (real.sizeDirect() > shown) {
-                    append("\n等 ${real.sizeDirect()} 条订阅提醒")
+                    appendDirect("\n等 ${real.sizeDirect()} 条订阅提醒")
                 }
             }.takeDirect(4000)
             val builder = androidx.core.app.NotificationCompat

@@ -1,5 +1,8 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.synchronizedDirect
 import com.tuxunopen.android.data.sizeDirect
 import com.tuxunopen.android.data.indicesDirect
 
@@ -1185,7 +1188,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private fun recordCatalog(
         catalog: com.tuxunopen.android.data.Catalog,
         recordDataSnapshot: Boolean = false,
-    ) = synchronized(recordCatalogLock) {
+    ) = synchronizedDirect(recordCatalogLock) {
         // Perf (v6.17.0): the data snapshot write used to run
         // inside fetchRemote, before the fresh catalog could
         // publish. It now runs here, in the post-publish
@@ -1721,12 +1724,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 app.name.lowercaseDirect() to (app to info),
             )
         }
-        keyed.sortByDirect { it.first }
+        keyed.sortByDirect { it.firstDirect() }
         val pairs =
             ArrayList<Pair<CatalogApp, InstalledInfo>>(
                 keyed.sizeDirect(),
             )
-        for (entry in keyed) pairs.addDirect(entry.second)
+        for (entry in keyed) pairs.addDirect(entry.secondDirect())
         installedPairsApps = current
         installedPairsTick = tick
         installedPairsCache = pairs
@@ -2215,13 +2218,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         added == 0 && updated == 0 && removed == 0 ->
                             sourceNote.ifBlankOrNullDirect()
                         else -> buildStringDirect {
-                            append("目录刚更新：")
+                            appendDirect("目录刚更新：")
                             val parts = ArrayList<String>(3)
                             if (added > 0) parts += "新增 $added 个"
                             if (updated > 0) parts += "更新 $updated 个"
                             if (removed > 0) parts += "下架 $removed 个"
-                            append(parts.joinDirect(" · "))
-                            append(sourceNote)
+                            appendDirect(parts.joinDirect(" · "))
+                            appendDirect(sourceNote)
                         }
                     }
                 }
@@ -2330,7 +2333,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             updates.sizeDirect(),
         )
         for (update in updates) {
-            val key = update.first.id + "@" + update.first.version
+            val key = update.firstDirect().id + "@" + update.firstDirect().version
             keys.addDirect(key)
             if (key !in already) fresh.addDirect(update)
         }
@@ -2340,7 +2343,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // collect directly. Same apps, same order.
             val freshApps =
                 ArrayList<CatalogApp>(fresh.sizeDirect())
-            for (pair in fresh) freshApps.addDirect(pair.first)
+            for (pair in fresh) freshApps.addDirect(pair.firstDirect())
             UpdateNotifier.notifyUpdates(
                 context, freshApps,
             )

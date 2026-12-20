@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.spDirect
+import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.sizeDirect
 
 import com.tuxunopen.android.data.elapsedRealtimeDirect
@@ -16,7 +19,6 @@ import com.tuxunopen.android.data.launchDirect
 import com.tuxunopen.android.data.withIoDirect
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.sp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.GitHubAuth
@@ -141,8 +142,8 @@ fun GitHubScreen(
                     }
                     matched to unmatched
                 }
-                starredApps = matchPair.first
-                unmatchedCount = matchPair.second
+                starredApps = matchPair.firstDirect()
+                unmatchedCount = matchPair.secondDirect()
                 message = null
             } catch (e: GitHubAuth.HttpError) {
                 if (e.code == 401) {
@@ -297,7 +298,7 @@ fun GitHubScreen(
         SubTopBar("GitHub 账号", onBack)
         AppColumnSpaced12(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .then(SharedPaddingH16V12)) {
+                .thenDirect(SharedPaddingH16V12)) {
             val currentDevice = device
             when {
                 currentDevice != null -> {
@@ -314,9 +315,9 @@ fun GitHubScreen(
                             Text(
                                 currentDevice.userCode,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 40.sp,
+                                fontSize = 40.spDirect(),
                                 fontWeight = SharedFontWeightBold,
-                                letterSpacing = 4.sp,
+                                letterSpacing = 4.spDirect(),
                                 color = appOnSurfaceColor(),
                             )
                             SpacerH16()
@@ -411,10 +412,10 @@ fun GitHubScreen(
                                 for (app in shelf) {
                                     AppCenterRow(
                                         modifier = SharedFillMaxWidth
-                                            .clickable(
+                                            .clickableDirect(
                                                 role = SharedRoleButton,
                                             ) { onApp(app) }
-                                            .then(SharedPaddingH16V10),
+                                            .thenDirect(SharedPaddingH16V10),
                                     ) {
                                         AppIcon(app, size = 44)
                                         SpacerW12()
@@ -547,7 +548,7 @@ private fun GitHubAvatar(url: String?) {
     } else {
         AppCenterBox(
             modifier = SharedSize56CircleClip
-                .then(sharedBackgroundModifier(appPrimaryContainerColor())),        ) {
+                .thenDirect(sharedBackgroundModifier(appPrimaryContainerColor())),        ) {
             AppIcon(
                 IconStar,
                 tint = appOnPrimaryContainerColor(),
@@ -571,7 +572,7 @@ fun GitHubStarButton(app: CatalogApp) {
     val repoParts = rememberDirect(app) {
         starRepoPartsCached(app)
     }
-    val repo = repoParts?.first ?: return
+    val repo = repoParts?.firstDirect() ?: return
     val context = appContext()
     val scope = appCoroutineScope()
     var starred by rememberNullState<Boolean>(app.id)
@@ -581,7 +582,7 @@ fun GitHubStarButton(app: CatalogApp) {
 
     launchedEffectDirect(app.id) {
         val token = GitHubAuth.token(context) ?: return@launchedEffectDirect
-        val owner = repoParts.second
+        val owner = repoParts.secondDirect()
         val name = repoParts.third
         try {
             starred = withIoDirect {
@@ -603,7 +604,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 }
                 if (busy) return@AppOutlinedButton
                 val target = starred != true
-                val owner = repoParts.second
+                val owner = repoParts.secondDirect()
                 val name = repoParts.third
                 busy = true
                 note = null

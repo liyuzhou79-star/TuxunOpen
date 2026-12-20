@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+import com.tuxunopen.android.ui.thenDirect
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
@@ -817,7 +818,7 @@ data class TasteProfile(
                 "收藏或给应用打分后，推荐会越来越对味。"
         } else {
             val cats = topCategories.takeDirect(3)
-                .joinDirect("、") { it.first }
+                .joinDirect("、") { it.firstDirect() }
             "根据你的 $favoriteCount 个收藏、$ratedCount 个评分" +
                 "和 $installedCount 个已装应用推算，" +
                 "你偏爱：$cats。全程在本机计算，不上传。"
@@ -2045,7 +2046,7 @@ fun categoryBoard(
                         catalogActivityScore(it, nowMillis)
                     }.thenByDescending { it.quality }
                         .thenByDescending { it.stars ?: -1L }
-                        .then(tail),
+                        .thenDirect(tail),
                 )
                 if (board.sizeDirect() > limit) {
                     board.clearRangeDirect(limit, board.sizeDirect())
@@ -2133,8 +2134,8 @@ private val recommendationComparator:
 
 private val countPairTailComparator:
     Comparator<Pair<String, Int>> =
-    compareByDescending<Pair<String, Int>> { it.second }
-        .thenBy { it.first }
+    compareByDescending<Pair<String, Int>> { it.secondDirect() }
+        .thenBy { it.firstDirect() }
 
 private val trafficBucketComparator: Comparator<TrafficBucket> =
     compareByDescending<TrafficBucket> { it.bytes }
@@ -2148,8 +2149,8 @@ private val catalogNameTailComparator: Comparator<CatalogApp> =
 private val starsBoardComparator: Comparator<CatalogApp> =
     compareByDescending<CatalogApp> { it.stars ?: -1L }
         .thenByDescending { it.quality }
-        .then(catalogNameTailComparator)
+        .thenDirect(catalogNameTailComparator)
 
 private val smallestBoardComparator: Comparator<CatalogApp> =
     compareBy<CatalogApp> { it.apkSize }
-        .then(catalogNameTailComparator)
+        .thenDirect(catalogNameTailComparator)

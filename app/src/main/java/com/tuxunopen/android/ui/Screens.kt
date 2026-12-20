@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.dpDirect
+import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.sizeDirect
 import com.tuxunopen.android.data.indicesDirect
 
@@ -54,7 +56,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -80,7 +81,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.toSetDirect
@@ -443,7 +443,7 @@ fun orderedCategories(
         known.sizeDirect() + unknownPairs.sizeDirect(),
     )
     out.addAllDirect(known)
-    for (pair in unknownPairs) out.addDirect(pair.first)
+    for (pair in unknownPairs) out.addDirect(pair.firstDirect())
     return out
 }
 
@@ -487,7 +487,7 @@ fun CatalogFreshness(state: StoreState) {
         ) {
             AppCenterBox(
                 modifier = sharedThenClip(SharedSize44, appLargeShape())
-                    .then(sharedBackgroundModifier(
+                    .thenDirect(sharedBackgroundModifier(
                         if (cs.refreshError != null) {
                             appErrorContainerColor()
                         } else {
@@ -1016,7 +1016,7 @@ fun HomeScreen(
                             }
                         }
                         unknown.sortByIntDescendingDirect {
-                            it.second.sizeDirect()
+                            it.secondDirect().sizeDirect()
                         }
                         groups.addAllDirect(unknown)
                         groups
@@ -1091,7 +1091,7 @@ fun HomeScreen(
                                 categoryGroups.sizeDirect(),
                             )
                             for (group in categoryGroups) {
-                                out.addDirect(group.first)
+                                out.addDirect(group.firstDirect())
                             }
                             out
                         },
@@ -1106,9 +1106,9 @@ fun HomeScreen(
                             val out = ArrayList<CatalogApp>(5)
                             val top = topBounded(
                                 active, 5,
-                            ) { a, b -> a.second > b.second }
+                            ) { a, b -> a.secondDirect() > b.secondDirect() }
                             for (pair in top) {
-                                out.addDirect(pair.first)
+                                out.addDirect(pair.firstDirect())
                             }
                             out
                         },
@@ -1478,14 +1478,14 @@ fun HomeScreen(
                                 ) {
                                     AppColumn(
                                         modifier = Modifier
-                                            .then(SharedPadding14),
+                                            .thenDirect(SharedPadding14),
                                     ) {
                                         AppCenterBox(
                                             modifier = Modifier
-                                                .then(SharedSize44)
-                                                .then(sharedClipModifier(
+                                                .thenDirect(SharedSize44)
+                                                .thenDirect(sharedClipModifier(
                                                     appLargeShape()))
-                                                .then(sharedBackgroundModifier(
+                                                .thenDirect(sharedBackgroundModifier(
                                                     appSecondaryContainerColor())),
                                         ) {
                                             AppDescribedIcon(
@@ -1519,9 +1519,9 @@ fun HomeScreen(
                                 AppColumnPadding14 {
                                     AppCenterBox(
                                         modifier = SharedSize44
-                                            .then(sharedClipModifier(
+                                            .thenDirect(sharedClipModifier(
                                                 appLargeShape()))
-                                            .then(sharedBackgroundModifier(
+                                            .thenDirect(sharedBackgroundModifier(
                                                 appSecondaryContainerColor())),
                                     ) {
                                         AppDescribedIcon(
@@ -1591,14 +1591,14 @@ fun HomeScreen(
                                             ) {
                                                 AppColumn(
                                                     modifier = Modifier
-                                                        .then(SharedPadding16),
+                                                        .thenDirect(SharedPadding16),
                                                 ) {
                                                     AppCenterBox(
                                                         modifier = Modifier
-                                                            .then(SharedSize44)
-                                                            .then(sharedClipModifier(
+                                                            .thenDirect(SharedSize44)
+                                                            .thenDirect(sharedClipModifier(
                                                                 appLargeShape()))
-                                                            .then(sharedBackgroundModifier(
+                                                            .thenDirect(sharedBackgroundModifier(
                                                                 appSecondaryContainerColor())),
                                                     ) {
                                                         AppIcon(
@@ -1662,7 +1662,7 @@ fun HomeScreen(
                                     ) {
                                         AppColumn(
                                             modifier = Modifier
-                                                .then(SharedPadding18),
+                                                .thenDirect(SharedPadding18),
                                         ) {
                                             AppIcon(app, size = 64)
                                             SpacerH12()
@@ -1717,7 +1717,7 @@ fun HomeScreen(
                         }
                         items(
                             newlyAdded,
-                            key = { "new-" + it.second.listKey },
+                            key = { "new-" + it.secondDirect().listKey },
                             contentType = { "app" },
                         ) { (entry, app) ->
                             AppColumn(modifier = sharedAnimateItem()) {
@@ -2413,9 +2413,9 @@ fun CategoryScreen(
                     (categoryCounts[category] ?: 0),
             )
         }
-        pairs.sortByIntDescendingDirect { it.second }
+        pairs.sortByIntDescendingDirect { it.secondDirect() }
         val out = ArrayList<String>(pairs.sizeDirect())
-        for (pair in pairs) out.addDirect(pair.first)
+        for (pair in pairs) out.addDirect(pair.firstDirect())
         orderedCatsStore(categoryCounts, out)
         out
         }
@@ -2640,7 +2640,7 @@ private fun CategoryHeaderStats(
             AppCenterRow() {
                 AppCenterBox(
                     modifier = sharedThenClip(SharedSize48, appLargeShape())
-                        .then(sharedBackgroundModifier(
+                        .thenDirect(sharedBackgroundModifier(
                             appSurfaceContainerLowestColor())),
                 ) {
                     AppIcon(
@@ -3077,7 +3077,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                             contentDescription = "已置顶",
                                             tint = appPrimaryColor(),
                                             modifier = Modifier
-                                                .then(SharedSize16),
+                                                .thenDirect(SharedSize16),
                                         )
                                         SpacerW6()
                                     }
@@ -3272,7 +3272,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             // apps to keep browsing. Whole column scrolls.
             AppColumnSpaced10(modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbar()
-                    .then(SharedPaddingH16V12)) {
+                    .thenDirect(SharedPaddingH16V12)) {
                 EmptyState(
                     icon = IconSearchOff,
                     title = "没找到「$query」",
@@ -3476,8 +3476,8 @@ fun BatchProgressCard(state: StoreState) {
         }
     }
     val retryNote = downloading.firstNotNullOfOrNull {
-        it.second.note ?: if (it.second.attempt > 1) {
-            "有下载在重试（第 ${it.second.attempt} 次）…"
+        it.secondDirect().note ?: if (it.secondDirect().attempt > 1) {
+            "有下载在重试（第 ${it.secondDirect().attempt} 次）…"
         } else {
             null
         }
@@ -3581,7 +3581,7 @@ fun BatchProgressCard(state: StoreState) {
                                 // fire in the same order.
                                 val ids = HashSet<String>(downloading.sizeDirect() * 2)
                                 for (item in downloading) {
-                                    ids.addDirect(item.first)
+                                    ids.addDirect(item.firstDirect())
                                 }
                                 ids.addAllDirect(queuedIds)
                                 val byId = state.appsById()
@@ -3611,8 +3611,8 @@ fun BatchProgressCard(state: StoreState) {
             SpacerH10()
             AppLinearProgress(
                 progress = { fraction },
-                modifier = SharedFillMaxWidth.height(10.dp)
-                    .then(sharedClipModifier(appExtraSmallShape())),
+                modifier = SharedFillMaxWidth.heightDirect(10.dpDirect())
+                    .thenDirect(sharedClipModifier(appExtraSmallShape())),
             )
             Text(
                 text = "总进度 ${(fraction * 100).toIntDirect()}%",
@@ -3844,7 +3844,7 @@ fun UpdatesScreen(
                         ) {
                             AppColumn(
                                 modifier = Modifier
-                                    .then(SharedPadding18),
+                                    .thenDirect(SharedPadding18),
                             ) {
                                 AppHeadlineBoldText(
                                     text = if (updates
@@ -4165,25 +4165,25 @@ fun HomeSkeleton() {
         .copy(alpha = alpha)
     AppColumnSpaced10(modifier = SharedFillMaxSize
             .verticalScrollWithScrollbar()
-            .then(SharedPaddingH16V12)) {
+            .thenDirect(SharedPaddingH16V12)) {
         AppTitleSemiBoldText(
             "正在加载目录…",
             color = appOnSurfaceVariantColor(),
         )
         AppBox(
-            modifier = SharedFillMaxWidth.height(72.dp)
-                .then(sharedClipModifier(appLargeShape())).then(sharedBackgroundModifier(block)),
+            modifier = SharedFillMaxWidth.heightDirect(72.dpDirect())
+                .thenDirect(sharedClipModifier(appLargeShape())).thenDirect(sharedBackgroundModifier(block)),
         )
         AppRowSpaced10 {
             AppBox(
-                modifier = sharedWeight(1f).then(SharedHeight96)
-                    .then(sharedClipModifier(appExtraLargeShape()))
-                    .then(sharedBackgroundModifier(block)),
+                modifier = sharedWeight(1f).thenDirect(SharedHeight96)
+                    .thenDirect(sharedClipModifier(appExtraLargeShape()))
+                    .thenDirect(sharedBackgroundModifier(block)),
             )
             AppBox(
-                modifier = sharedWeight(1f).then(SharedHeight96)
-                    .then(sharedClipModifier(appExtraLargeShape()))
-                    .then(sharedBackgroundModifier(block)),
+                modifier = sharedWeight(1f).thenDirect(SharedHeight96)
+                    .thenDirect(sharedClipModifier(appExtraLargeShape()))
+                    .thenDirect(sharedBackgroundModifier(block)),
             )
         }
         repeatDirect(6) {
@@ -4197,29 +4197,29 @@ fun HomeSkeleton() {
                 ) {
                     AppBox(
                         modifier = sharedThenClip(SharedSize52, appLargeShape())
-                            .then(sharedBackgroundModifier(block)),
+                            .thenDirect(sharedBackgroundModifier(block)),
                     )
                     SpacerW14()
                     AppColumn(modifier = sharedWeight(1f)) {
                         AppBox(
                             modifier = sharedThenClip(SharedFillMaxWidth55Height18, appSmallShape())
-                                .then(sharedBackgroundModifier(block)),
+                                .thenDirect(sharedBackgroundModifier(block)),
                         )
                         SpacerH8()
                         AppBox(
                             modifier = sharedThenClip(SharedFillMaxWidth85Height14, appSmallShape())
-                                .then(sharedBackgroundModifier(block)),
+                                .thenDirect(sharedBackgroundModifier(block)),
                         )
                         SpacerH8()
                         AppBox(
                             modifier = sharedThenClip(SharedFillMaxWidth40Height12, appSmallShape())
-                                .then(sharedBackgroundModifier(block)),
+                                .thenDirect(sharedBackgroundModifier(block)),
                         )
                     }
                     SpacerW10()
                     AppBox(
                         modifier = sharedThenClip(SharedWidthIn64To96Height40, appExtraLargeShape())
-                            .then(sharedBackgroundModifier(block)),
+                            .thenDirect(sharedBackgroundModifier(block)),
                     )
                 }
             }
@@ -4274,7 +4274,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         modifier = SharedFillMaxSize
             .statusBarsPadding()
             .navigationBarsPadding()
-            .then(SharedPaddingH24V16),
+            .thenDirect(SharedPaddingH24V16),
     ) {
         AppRowEnd(modifier = SharedFillMaxWidth) {
             AppTextButton( onClick = {
@@ -4284,15 +4284,15 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         }
         HorizontalPager(
             state = pagerState,
-            modifier = sharedWeight(1f).then(SharedFillMaxWidth),
+            modifier = sharedWeight(1f).thenDirect(SharedFillMaxWidth),
         ) { index ->
             val (icon, title, body) = pages[index]
             AppColumnCenterBoth(modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbar()
-                    .then(SharedPaddingH8V12)) {
+                    .thenDirect(SharedPaddingH8V12)) {
                 AppCenterBox(
                     modifier = sharedThenClip(SharedSize120, appExtraLargeShape())
-                        .then(sharedBackgroundModifier(
+                        .thenDirect(sharedBackgroundModifier(
                             appPrimaryContainerColor())),
                 ) {
                     AppIcon(
@@ -4317,10 +4317,10 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             for (i in pages.indicesDirect()) {
                 AppBox(
                     modifier = Modifier
-                        .then(SharedPaddingHorizontal4)
-                        .then(if (i == page) SharedSize10 else SharedSize8)
-                        .then(sharedClipModifier(CircleShape))
-                        .then(sharedBackgroundModifier(
+                        .thenDirect(SharedPaddingHorizontal4)
+                        .thenDirect(if (i == page) SharedSize10 else SharedSize8)
+                        .thenDirect(sharedClipModifier(CircleShape))
+                        .thenDirect(sharedBackgroundModifier(
                             if (i == page) {
                                 appPrimaryColor()
                             } else {
@@ -4645,8 +4645,8 @@ private fun visibleUpdatesStore(
 // be rebuilt on every call. Same keys, same
 // order.
 private val countPairComparator: Comparator<Pair<String, Int>> =
-    compareByDescending<Pair<String, Int>> { it.second }
-        .thenBy { it.first }
+    compareByDescending<Pair<String, Int>> { it.secondDirect() }
+        .thenBy { it.firstDirect() }
 
 private val categoryFeaturedComparator: Comparator<CatalogApp> =
     compareByDescending<CatalogApp> { it.featured }

@@ -101,7 +101,7 @@ fun parseCatalogDateMillis(raw: String?): Long? {
     val epochDay = catalogEpochDay(raw) ?: return null
     val zoneId = timeZoneDefaultDirect().id
     if (localMidnightZone != zoneId) {
-        synchronized(localMidnightCache) {
+        synchronizedDirect(localMidnightCache) {
             if (localMidnightZone != zoneId) {
                 localMidnightCache.clearDirect()
                 localMidnightZone = zoneId

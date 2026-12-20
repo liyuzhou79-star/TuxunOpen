@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.sizeDirect
 import com.tuxunopen.android.data.indicesDirect
 
@@ -20,7 +22,6 @@ import com.tuxunopen.android.data.stringBuilderDirect
 import androidx.compose.runtime.Immutable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -194,8 +195,8 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             state.apps, q, pickerExpanded,
         )
     }
-    val candidates = candidatePair.first
-    val candidateCount = candidatePair.second
+    val candidates = candidatePair.firstDirect()
+    val candidateCount = candidatePair.secondDirect()
     AppPageList {
         item(key = "picker-head", contentType = "picker-head") {
             Column {
@@ -615,7 +616,7 @@ private fun CompareExportCard(
                         value = includeInstalled,
                         role = SharedRoleSwitch,
                     ) { includeInstalled = it }
-                    .then(SharedPaddingVertical6),
+                    .thenDirect(SharedPaddingVertical6),
             ) {
                 AppColumn(modifier = sharedWeight(1f)) {
                     AppLargeText(
@@ -764,7 +765,7 @@ private fun CompareHeadCard(
                 app.name,
                 textAlign = SharedTextAlignCenter,
                 color = appOnPrimaryContainerColor(),
-                modifier = Modifier.clickable(role = SharedRoleButton) {
+                modifier = Modifier.clickableDirect(role = SharedRoleButton) {
                     onApp(app)
                 },
             )
@@ -890,9 +891,9 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                     "对比：" + buildStringDirect {
                         var first = true
                         for (app in picked) {
-                            if (!first) append(" vs ")
+                            if (!first) appendDirect(" vs ")
                             first = false
-                            append(app.name)
+                            appendDirect(app.name)
                         }
                     }, maxLines = 2, overflow = SharedOverflowEllipsis)
                 AppSmallText(

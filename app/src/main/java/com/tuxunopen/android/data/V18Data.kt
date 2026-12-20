@@ -1710,12 +1710,12 @@ object WidgetDataProvider {
         // sort it in place. Same widget order.
         waiting.sortWithDirect(
             compareByDescending<Pair<CatalogApp, InstalledInfo>> {
-                it.first.id in subscribedIds
+                it.firstDirect().id in subscribedIds
             }.thenByDescending {
-                it.first.publishedAt ?: ""
+                it.firstDirect().publishedAt ?: ""
             }.thenBy(SharedCaseInsensitiveOrder) {
-                it.first.name
-            }.thenBy { it.first.id },
+                it.firstDirect().name
+            }.thenBy { it.firstDirect().id },
         )
         return WidgetSnapshot(
             generatedAtMillis = nowMillis,
@@ -1731,7 +1731,7 @@ object WidgetDataProvider {
                 // directly. Same total.
                 var total = 0L
                 for (pair in waiting) {
-                    total += pair.first.apkSize
+                    total += pair.firstDirect().apkSize
                         .coerceAtLeastDirect(0L)
                 }
                 total
@@ -1885,7 +1885,7 @@ object WidgetDataProvider {
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
         nowMillis: Long = nowMillisDirect(),
-    ): WidgetSnapshot = synchronized(refreshLock) {
+    ): WidgetSnapshot = synchronizedDirect(refreshLock) {
         val snapshot = snapshotFromLocalCatalog(
             context = context,
             updateLimit = updateLimit,
