@@ -98,15 +98,13 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
                 contentDescription = label + "，" + valueText
             },
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+        AppCenterRow() {
+            AppBodyText(
                 label,
-                style = appBodyMediumStyle(),
                 modifier = sharedWeight(1f),
             )
-            Text(
+            AppBodySemiBoldText(
                 valueText,
-                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = appPrimaryColor(),
             )
         }
@@ -126,14 +124,12 @@ private fun InfoCard(title: String, body: String) {
         containerColor = appSurfaceContainerLowColor(),
     ) {
         Column(modifier = SharedPadding18) {
-            Text(
+            AppTitleBoldText(
                 title,
-                style = sharedTextStyle(0, FontWeight.Bold),
             )
             Spacer(SharedHeight6)
-            Text(
+            AppBodyText(
                 body,
-                style = appBodyMediumStyle(),
                 color = appOnSurfaceVariantColor(),
             )
         }
@@ -240,10 +236,9 @@ fun AppHealthScreen(
                     containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
+                        AppCenterRow() {
+                            AppIcon(
                                 IconHealthAndSafety,
-                                contentDescription = null,
                                 tint = appOnPrimaryContainerColor(),
                                 modifier = SharedSize30,
                             )
@@ -255,7 +250,7 @@ fun AppHealthScreen(
                             )
                         }
                         Spacer(SharedHeight8)
-                        Text(
+                        AppBodyText(
                             report.verdict + "\n" +
                                 "体检了 ${report.checkedCount} 个已装 App，" +
                                 "共发现 ${report.issueCount} 项：" +
@@ -268,7 +263,6 @@ fun AppHealthScreen(
                                 "。体检时间 " +
                                 formatDateTime(report.checkedAtMillis) +
                                 "。查不到的数据不扣分，也不算问题。",
-                            style = appBodyMediumStyle(),
                             color = appOnPrimaryContainerColor(),
                         )
                         Spacer(SharedHeight12)
@@ -280,9 +274,8 @@ fun AppHealthScreen(
                                     Haptics.tick()
                                 },
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconRefresh,
-                                    contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
                                 Text("重新检查")
@@ -297,9 +290,8 @@ fun AppHealthScreen(
                                     Haptics.tick()
                                 },
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconShare,
-                                    contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
                                 Text("分享报告")
@@ -393,15 +385,14 @@ private fun HealthEntryCard(
         containerColor = appSurfaceContainerLowColor(),
     ) {
         Column(modifier = SharedPadding16) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            AppCenterRow() {
                 AppIcon(entry.app, size = 48)
                 Spacer(SharedWidth12)
                 Column(modifier = sharedWeight(1f)) {
-                    Text(
+                    AppTitleSemiBoldText(
                         entry.app.name,
-                        style = sharedTextStyle(0, FontWeight.SemiBold),
                     )
-                    Text(
+                    AppSmallText(
                         "本机 " + (entry.installed.versionName ?: "未知版本") +
                             " · 目录 " + entry.app.versionName +
                             if (entry.installed.apkBytes > 0) {
@@ -410,7 +401,6 @@ private fun HealthEntryCard(
                             } else {
                                 ""
                             },
-                        style = appBodySmallStyle(),
                         color = appOnSurfaceVariantColor(),
                     )
                 }
@@ -431,17 +421,15 @@ private fun HealthEntryCard(
             }
             if (entry.isHealthy) {
                 Spacer(SharedHeight8)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
+                AppCenterRow() {
+                    AppIcon(
                         IconCheckCircle,
-                        contentDescription = null,
                         tint = appPrimaryColor(),
                         modifier = SharedSize18,
                     )
                     Spacer(SharedWidth6)
-                    Text(
+                    AppBodyText(
                         "没发现问题：版本、维护、权限、体积都正常。",
-                        style = appBodyMediumStyle(),
                         color = appOnSurfaceVariantColor(),
                     )
                 }
@@ -449,7 +437,7 @@ private fun HealthEntryCard(
                 for (issue in entry.issues) {
                     Spacer(SharedHeight10)
                     Row {
-                        Icon(
+                        AppIcon(
                             when (issue.kind.name) {
                                 "UPDATE_OVERDUE", "UPDATE_AVAILABLE" ->
                                     IconSystemUpdate
@@ -458,7 +446,6 @@ private fun HealthEntryCard(
                                     IconVerifiedUser
                                 else -> IconErrorOutline
                             },
-                            contentDescription = null,
                             tint = if (
                                 issue.severity ==
                                 AppHealthSeverity.URGENT
@@ -476,9 +463,8 @@ private fun HealthEntryCard(
                                     issue.severity.label + "）",
                                 style = sharedTextStyle(4, FontWeight.SemiBold),
                             )
-                            Text(
+                            AppBodyText(
                                 issue.detail,
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                         }
@@ -486,9 +472,8 @@ private fun HealthEntryCard(
                 }
             }
             Spacer(SharedHeight12)
-            Row(
+            AppCenterRow(
                 horizontalArrangement = PageSpacedBy10,
-                verticalAlignment = Alignment.CenterVertically,
             ) {
                 AppOutlinedButton(
                     onClick = { onApp(entry.app) },
@@ -605,24 +590,22 @@ private fun RecommendCard(
         containerColor = appSurfaceContainerLowColor(),
     ) {
         Column(modifier = SharedPadding16) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            AppCenterRow() {
                 AppIcon(rec.app, size = 52)
                 Spacer(SharedWidth12)
                 Column(modifier = sharedWeight(1f)) {
                     // Slim (v4.4.0): cap lines like the featured
                     // cards/AppRow; unlimited intro made the
                     // horizontal cards uneven heights.
-                    Text(
+                    AppTitleSemiBoldText(
                         rec.app.name,
-                        style = sharedTextStyle(0, FontWeight.SemiBold),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
+                    AppSmallText(
                         rec.app.category + " · " + rec.app.versionName +
                             " · " + formatSize(rec.app.apkSize) +
                             " · " + formatAge(rec.app.publishedAt),
-                        style = appBodySmallStyle(),
                         color = appOnSurfaceVariantColor(),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -639,9 +622,8 @@ private fun RecommendCard(
             }
             if (rec.app.intro.isNotBlankDirect()) {
                 Spacer(SharedHeight8)
-                Text(
+                AppBodyText(
                     rec.app.intro,
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -650,16 +632,14 @@ private fun RecommendCard(
             Spacer(SharedHeight8)
             for (reason in rec.reasons.takeDirect(2)) {
                 Row {
-                    Icon(
+                    AppIcon(
                         IconAutoAwesome,
-                        contentDescription = null,
                         tint = appPrimaryColor(),
                         modifier = SharedSize16,
                     )
                     Spacer(SharedWidth6)
-                    Text(
+                    AppSmallText(
                         reason.text,
-                        style = appBodySmallStyle(),
                         color = appPrimaryColor(),
                         modifier = sharedWeight(1f),
                     )
@@ -701,8 +681,7 @@ fun SmartRecommendSection(
     }
     if (result.items.isEmptyDirect()) return
     Column {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        AppCenterRow(
             modifier = SharedFillMaxWidth,
         ) {
             Column(modifier = sharedWeight(1f)) {
@@ -891,8 +870,8 @@ fun TrafficStatsScreen(
                     containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
+                        AppCenterRow() {
+                            AppIcon(
                                 if (
                                     currentKind ==
                                     TrafficNetworkKind.WIFI ||
@@ -903,12 +882,11 @@ fun TrafficStatsScreen(
                                 } else {
                                     IconSignalCellularAlt
                                 },
-                                contentDescription = null,
                                 tint = appOnPrimaryContainerColor(),
                                 modifier = SharedSize28,
                             )
                             Spacer(SharedWidth10)
-                            Text(
+                            AppHeadlineBoldText(
                                 when {
                                     state.offlineMode ->
                                         "离线模式开着，不联网"
@@ -916,12 +894,11 @@ fun TrafficStatsScreen(
                                     else -> "现在连的是" +
                                         currentKind.label
                                 },
-                                style = sharedTextStyle(2, FontWeight.Bold),
                                 color = appOnPrimaryContainerColor(),
                             )
                         }
                         Spacer(SharedHeight8)
-                        Text(
+                        AppBodyText(
                             stats.summary + "\n" +
                                 "今天 ${formatTrafficSize(stats.todayBytes)}" +
                                 " · 近 7 天 " +
@@ -944,14 +921,12 @@ fun TrafficStatsScreen(
                                 } else {
                                     ""
                                 },
-                            style = appBodyMediumStyle(),
                             color = appOnPrimaryContainerColor(),
                         )
                         if (note != null) {
                             Spacer(SharedHeight6)
-                            Text(
+                            AppBodySemiBoldText(
                                 note ?: "",
-                                style = sharedTextStyle(1, FontWeight.SemiBold),
                                 color = appOnPrimaryContainerColor(),
                             )
                         }
@@ -968,16 +943,14 @@ fun TrafficStatsScreen(
                         modifier = SharedPadding18,
                         verticalArrangement = PageSpacedBy10,
                     ) {
-                        Text(
+                        AppTitleBoldText(
                             "按网络类型（估算）",
-                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         if (stats.isEmpty) {
-                            Text(
+                            AppBodyText(
                                 "还没有流量记录。在商店里下完一个 App，" +
                                     "这里就会按 Wi-Fi、移动数据分开统计，" +
                                     "记的是真实下载字节。",
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                         } else {
@@ -994,17 +967,15 @@ fun TrafficStatsScreen(
                                     bucket.bytes.toFloat() / peak,
                                 )
                             }
-                            Text(
+                            AppSmallText(
                                 DownloadTrafficStore.ESTIMATE_NOTICE,
-                                style = appBodySmallStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                             AppOutlinedButton(
                                 onClick = { confirmClear = true },
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconDeleteSweep,
-                                    contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
                                 Text("清掉流量记录")
@@ -1023,14 +994,12 @@ fun TrafficStatsScreen(
                         modifier = SharedPadding18,
                         verticalArrangement = SpacedBy8,
                     ) {
-                        Text(
+                        AppTitleBoldText(
                             "近 14 天",
-                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         if (stats.isEmpty) {
-                            Text(
+                            AppBodyText(
                                 "下过 App 之后这里按天出图。",
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                         } else {
@@ -1065,22 +1034,20 @@ fun TrafficStatsScreen(
                         shape = appExtraLargeShape(),
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
-                        Row(
+                        AppCenterRow(
                             modifier = SharedPadding16,
-                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (app != null) {
                                 AppIcon(app, size = 44)
                                 Spacer(SharedWidth12)
                             }
                             Column(modifier = sharedWeight(1f)) {
-                                Text(
+                                AppTitleSemiBoldText(
                                     bucket.label,
-                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                Text(
+                                AppSmallText(
                                     "共 " + formatTrafficSize(bucket.bytes) +
                                         " · ${bucket.count} 次" +
                                         if (app == null) {
@@ -1088,13 +1055,11 @@ fun TrafficStatsScreen(
                                         } else {
                                             "，点开看详情"
                                         },
-                                    style = appBodySmallStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            Icon(
+                            AppIcon(
                                 IconDataUsage,
-                                contentDescription = null,
                                 tint = appPrimaryColor(),
                             )
                         }
@@ -1127,18 +1092,16 @@ fun TrafficStatsScreen(
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
-                        Text(
+                        AppTitleBoldText(
                             "导出下载历史",
-                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight6)
-                        Text(
+                        AppBodyText(
                             "下载记录 ${records.size} 条、" +
                                 "流量记录 ${stats.totalCount} 条。" +
                                 "分享文本给人看，复制 JSON 给程序读，" +
                                 "复制 CSV 能进表格软件。" +
                                 "导出只在你点的时候发生，不自动上传。",
-                            style = appBodyMediumStyle(),
                             color = appOnSurfaceVariantColor(),
                         )
                         Spacer(SharedHeight12)
@@ -1158,9 +1121,8 @@ fun TrafficStatsScreen(
                                     Haptics.tick()
                                 },
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconShare,
-                                    contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
                                 Text("分享文本")
@@ -1181,9 +1143,8 @@ fun TrafficStatsScreen(
                                     Haptics.doubleClick()
                                 },
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconContentCopy,
-                                    contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
                                 Text("复制 JSON")
@@ -1204,9 +1165,8 @@ fun TrafficStatsScreen(
                                     Haptics.doubleClick()
                                 },
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconContentCopy,
-                                    contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
                                 Text("复制 CSV")
@@ -1418,23 +1378,21 @@ fun CategoryDepthScreen(
                         containerColor = appPrimaryContainerColor(),
                     ) {
                         Column(modifier = SharedPadding18) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
+                            AppCenterRow() {
+                                AppIcon(
                                     categoryIcon(cat),
-                                    contentDescription = null,
                                     tint = appOnPrimaryContainerColor(),
                                     modifier = SharedSize28,
                                 )
                                 Spacer(SharedWidth10)
-                                Text(
+                                AppHeadlineBoldText(
                                     cat + " · " + board.appCount +
                                         " 个 App",
-                                    style = sharedTextStyle(2, FontWeight.Bold),
                                     color = appOnPrimaryContainerColor(),
                                 )
                             }
                             Spacer(SharedHeight8)
-                            Text(
+                            AppBodyText(
                                 (CATEGORY_INTROS[cat] ?: "") + "\n" +
                                     board.summary + "\n" +
                                     "精选 ${board.featuredCount} 个" +
@@ -1463,7 +1421,6 @@ fun CategoryDepthScreen(
                                     } else {
                                         ""
                                     },
-                                style = appBodyMediumStyle(),
                                 color = appOnPrimaryContainerColor(),
                             )
                         }
@@ -1479,19 +1436,17 @@ fun CategoryDepthScreen(
                             modifier = SharedPadding18,
                             verticalArrangement = SpacedBy8,
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
+                            AppCenterRow() {
+                                AppIcon(
                                     IconBarChart,
-                                    contentDescription = null,
                                     tint = appPrimaryColor(),
                                 )
                                 Spacer(SharedWidth8)
-                                Text(
+                                AppTitleBoldText(
                                     "分类趋势 · 近 12 个月发版",
-                                    style = sharedTextStyle(0, FontWeight.Bold),
                                 )
                             }
-                            Text(
+                            AppSmallText(
                                 board.trend.summary + "\n" +
                                     "近 30 天发版 ${board.trend.releasedLast30Days} 个" +
                                     " · 近 90 天 ${board.trend.releasedLast90Days} 个" +
@@ -1506,7 +1461,6 @@ fun CategoryDepthScreen(
                                     "。每根柱是那个月发布的版本数" +
                                     "（含历史版本），看作者还在不在维护，" +
                                     "不是商店收录时间，也不是下载量。",
-                                style = appBodySmallStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                             val peak = max(

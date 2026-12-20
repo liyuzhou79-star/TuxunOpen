@@ -38,11 +38,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -462,9 +460,8 @@ fun CatalogFreshness(state: StoreState) {
         containerColor = appSurfaceContainerColor(),
     ) {
         Column {
-        Row(
+        AppCenterRow(
             modifier = SharedFillMaxWidthPaddingH16V14,
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier = sharedThenClip(SharedSize44, appLargeShape())
@@ -476,9 +473,8 @@ fun CatalogFreshness(state: StoreState) {
                         })),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
+                AppIcon(
                     if (cs.refreshError != null) IconCloudOff else IconStorefront,
-                    contentDescription = null,
                     tint = if (cs.refreshError != null) {
                         appOnErrorContainerColor()
                     } else {
@@ -488,11 +484,10 @@ fun CatalogFreshness(state: StoreState) {
             }
             Spacer(SharedWidth12)
             Column(modifier = sharedWeight(1f)) {
-                Text(
+                AppTitleBoldText(
                     text = "共 ${cs.catalog.apps.size} 个开源 App",
-                    style = sharedTextStyle(0, FontWeight.Bold),
                 )
-                Text(
+                AppSmallText(
                     text = cs.refreshError
                         ?: ("目录更新于 " +
                             formatDate(cs.catalog.generatedAt) +
@@ -501,7 +496,6 @@ fun CatalogFreshness(state: StoreState) {
                             } else {
                                 "（包内自带，联网后自动更新）"
                             }),
-                    style = appBodySmallStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
@@ -521,20 +515,17 @@ fun CatalogFreshness(state: StoreState) {
 enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
-            Row(
+            AppCenterRow(
                 modifier = SharedFillMaxWidthPaddingStart16End4Bottom8,
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
+                AppIcon(
                     IconNewReleases,
-                    contentDescription = null,
                     tint = appPrimaryColor(),
                     modifier = SharedSize18,
                 )
                 Spacer(SharedWidth8)
-                Text(
+                AppBodySemiBoldText(
                     text = state.refreshNote ?: "",
-                    style = sharedTextStyle(1, FontWeight.SemiBold),
                     color = appPrimaryColor(),
                     modifier = sharedWeight(1f),
                 )
@@ -604,8 +595,7 @@ fun HomeScreen(
         }
     }
     Column(modifier = SharedFillMaxSize) {
-        TopAppBar(
-            colors = appTopAppBarColors(),
+        AppTopAppBar(
             title = {
                 Text("TuxunOpen", fontWeight = FontWeight.Bold)
             },
@@ -1281,9 +1271,8 @@ fun HomeScreen(
                                 // line; freshness card above
                                 // already carries total +
                                 // updated-at + refresh.
-                                Text(
+                                AppBodyText(
                                     "GitHub 与 F-Droid 精选，直连官方渠道。",
-                                    style = appBodyMediumStyle(),
                                 )
                                 Row(
                                     modifier = SharedFillMaxWidth,
@@ -1306,9 +1295,8 @@ fun HomeScreen(
                                     onClick = onSearch,
                                     modifier = SharedFillMaxWidth,
                                 ) {
-                                    Icon(
+                                    AppIcon(
                                         IconSearch,
-                                        contentDescription = null,
                                     )
                                     Spacer(SharedWidth8)
                                     Text("搜索 App")
@@ -1328,27 +1316,22 @@ fun HomeScreen(
                                 Column(
                                     modifier = SharedPadding16,
                                 ) {
-                                    Row(
-                                        verticalAlignment =
-                                            Alignment.CenterVertically,
+                                    AppCenterRow(
                                     ) {
-                                    Icon(
+                                    AppIcon(
                                         IconCloudOff,
-                                        contentDescription = null,
                                         tint = appOnErrorContainerColor(),
                                     )
                                     Spacer(SharedWidth12)
                                     Column(
                                         modifier = sharedWeight(1f),
                                     ) {
-                                        Text(
+                                        AppTitleBoldText(
                                             "离线模式开着",
-                                            style = sharedTextStyle(0, FontWeight.Bold),
                                             color = appOnErrorContainerColor(),
                                         )
-                                        Text(
+                                        AppBodyText(
                                             "目录不刷新、新下载会被拦下。",
-                                            style = appBodyMediumStyle(),
                                             color = appOnErrorContainerColor(),
                                         )
                                     }
@@ -1516,14 +1499,12 @@ fun HomeScreen(
                                             )
                                         }
                                         Spacer(SharedHeight8)
-                                        Text(
+                                        AppTitleBoldText(
                                             label,
-                                            style = sharedTextStyle(0, FontWeight.Bold),
                                             maxLines = 2,
                                         )
-                                        Text(
+                                        AppSmallText(
                                             sub,
-                                            style = appBodySmallStyle(),
                                             color = appOnSurfaceVariantColor(),
                                             maxLines = 2,
                                         )
@@ -1558,14 +1539,12 @@ fun HomeScreen(
                                         )
                                     }
                                     Spacer(SharedHeight8)
-                                    Text(
+                                    AppTitleBoldText(
                                         "随便逛逛",
-                                        style = sharedTextStyle(0, FontWeight.Bold),
                                         maxLines = 2,
                                     )
-                                    Text(
+                                    AppSmallText(
                                         "随机看一个",
-                                        style = appBodySmallStyle(),
                                         color = appOnSurfaceVariantColor(),
                                         maxLines = 2,
                                     )
@@ -1638,23 +1617,19 @@ fun HomeScreen(
                                                         contentAlignment =
                                                             Alignment.Center,
                                                     ) {
-                                                        Icon(
+                                                        AppIcon(
                                                             categoryIcon(cat),
-                                                            contentDescription =
-                                                                null,
                                                             tint = appOnSecondaryContainerColor(),
                                                         )
                                                     }
                                                     Spacer(
                                                         SharedHeight8,
                                                     )
-                                                    Text(
+                                                    AppTitleBoldText(
                                                         cat,
-                                                        style = sharedTextStyle(0, FontWeight.Bold),
                                                     )
-                                                    Text(
+                                                    AppBodyText(
                                                         "$count 个 App",
-                                                        style = appBodyMediumStyle(),
                                                         color = appOnSurfaceVariantColor(),
                                                     )
                                                 }
@@ -1707,17 +1682,15 @@ fun HomeScreen(
                                         ) {
                                             AppIcon(app, size = 64)
                                             Spacer(SharedHeight12)
-                                            Text(
+                                            AppHeadlineBoldText(
                                                 app.name,
-                                                style = sharedTextStyle(2, FontWeight.Bold),
                                                 maxLines = 2,
                                                 overflow =
                                                     TextOverflow.Ellipsis,
                                             )
                                             if (app.intro.isNotBlankDirect()) {
-                                                Text(
+                                                AppBodyText(
                                                     app.intro,
-                                                    style = appBodyMediumStyle(),
                                                     color = appOnSurfaceVariantColor(),
                                                     maxLines = 2,
                                                     overflow =
@@ -1780,13 +1753,12 @@ fun HomeScreen(
                                         state.cancelDownload(app)
                                     },
                                 )
-                                Text(
+                                AppSmallText(
                                     text = "新收录于 " +
                                         com.tuxunopen.android.data
                                             .formatDateTime(
                                                 entry.timeMillis,
                                             ),
-                                    style = appBodySmallStyle(),
                                     color = appPrimaryColor(),
                                     modifier = SharedPaddingStart8Top4,
                                 )
@@ -1809,9 +1781,8 @@ fun HomeScreen(
                                 containerColor = appPrimaryContainerColor(),
                                 modifier = SharedFillMaxWidth,
                             ) {
-                                Row(
+                                AppCenterRow(
                                     modifier = SharedPadding18,
-                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     AppIcon(featured, size = 72)
                                     Spacer(SharedWidth14)
@@ -1832,9 +1803,8 @@ fun HomeScreen(
                                         if (featured.intro
                                                 .isNotBlankDirect()
                                         ) {
-                                            Text(
+                                            AppBodyText(
                                                 featured.intro,
-                                                style = appBodyMediumStyle(),
                                                 color = appOnPrimaryContainerColor(),
                                                 maxLines = 3,
                                                 overflow =
@@ -1843,11 +1813,10 @@ fun HomeScreen(
                                             )
                                         }
                                         if (featured.stars != null) {
-                                            Text(
+                                            AppSmallText(
                                                 "★ " + formatStars(
                                                     featured.stars,
                                                 ),
-                                                style = appBodySmallStyle(),
                                                 color = appOnPrimaryContainerColor(),
                                             )
                                         }
@@ -1861,9 +1830,8 @@ fun HomeScreen(
                     val recentViewed = homeRecentViewed
                     if (recentViewed.isNotEmptyDirect()) {
                         item(key = "title-viewed", contentType = "title-viewed") {
-                            Row(
+                            AppCenterRow(
                                 modifier = SharedFillMaxWidth,
-                                verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Box(modifier = sharedWeight(1f)) {
                                     SectionTitle("最近看过")
@@ -2475,8 +2443,7 @@ fun CategoryScreen(
         }
     }
     Column(modifier = SharedFillMaxSize) {
-        TopAppBar(
-            colors = appTopAppBarColors(),
+        AppTopAppBar(
             title = { Text("分类", fontWeight = FontWeight.Bold) },
             windowInsets = appTopAppBarWindowInsets(),
         )
@@ -2709,24 +2676,22 @@ private fun CategoryHeaderStats(
         containerColor = appPrimaryContainerColor(),
     ) {
         Column(modifier = SharedPadding18) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            AppCenterRow() {
                 Box(
                     modifier = sharedThenClip(SharedSize48, appLargeShape())
                         .then(sharedBackgroundModifier(
                             appSurfaceContainerLowestColor())),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
+                    AppIcon(
                         categoryIcon(category),
-                        contentDescription = null,
                         tint = appOnPrimaryContainerColor(),
                         modifier = SharedSize28,
                     )
                 }
                 Spacer(SharedWidth14)
-                Text(
+                AppHeadlineBoldText(
                     category + " · " + group.size + " 个 App",
-                    style = sharedTextStyle(2, FontWeight.Bold),
                     color = appOnPrimaryContainerColor(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -2773,9 +2738,8 @@ private fun CategoryHeaderStats(
                         }
                     },
                 ) {
-                    Icon(
+                    AppIcon(
                         IconShuffle,
-                        contentDescription = null,
                         modifier = SharedSize18,
                     )
                     Spacer(SharedWidth6)
@@ -2814,19 +2778,17 @@ private fun CategoryFeaturedRow(
                     modifier = SharedWidthIn220To280,
                 ) {
                     Column(modifier = SharedPadding16) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        AppCenterRow() {
                             AppIcon(app, size = 56)
                             Spacer(SharedWidth12)
                             Column(modifier = sharedWeight(1f)) {
-                                Text(
+                                AppTitleSemiBoldText(
                                     app.name,
-                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                Text(
+                                AppSmallText(
                                     app.author,
-                                    style = appBodySmallStyle(),
                                     color = appOnSurfaceVariantColor(),
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
@@ -2834,9 +2796,8 @@ private fun CategoryFeaturedRow(
                             }
                         }
                         Spacer(SharedHeight10)
-                        Text(
+                        AppBodyText(
                             app.intro,
-                            style = appBodyMediumStyle(),
                             color = appOnSurfaceVariantColor(),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -2881,8 +2842,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         )
     }
     Column(modifier = SharedFillMaxSize) {
-        TopAppBar(
-            colors = appTopAppBarColors(),
+        AppTopAppBar(
             title = { Text("搜索", fontWeight = FontWeight.Bold) },
             windowInsets = appTopAppBarWindowInsets(),
         )
@@ -2902,7 +2862,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             },
             modifier = SharedFillMaxWidthPaddingH16V8,
             placeholder = { Text("名称、作者或包名") },
-            leadingIcon = { Icon(IconSearch, contentDescription = null) },
+            leadingIcon = { AppIcon(IconSearch) },
             trailingIcon = if (query.isNotEmptyDirect()) {
                 {
                     AppIconButton( onClick = { query = "" }) {
@@ -2921,9 +2881,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
-                Text(
+                AppTitleSemiBoldText(
                     "最近搜过",
-                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
                 for (h in history) {
                     InputChip(
@@ -2965,9 +2924,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
-                Text(
+                AppTitleSemiBoldText(
                     "热门",
-                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
                 for (kw in HOT_KEYWORDS) {
                     AppFilterChip(
@@ -3023,9 +2981,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
-            Text(
+            AppTitleSemiBoldText(
                     "保存的搜索",
-                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
             for (saved in state.savedSearches) {
                 AppFilterChip(
@@ -3056,9 +3013,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 enabled = conditionMeaningful,
                 label = { Text("保存当前条件") },
                 leadingIcon = {
-                    Icon(
+                    AppIcon(
                         IconBookmark,
-                        contentDescription = null,
                         modifier = SharedSize16,
                     )
                 }, border = appFilterChipBorder(conditionMeaningful, false),
@@ -3077,9 +3033,8 @@ visible = savedFeedback != null,
 enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
-            Text(
+            AppBodySemiBoldText(
                 savedFeedback ?: "",
-                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = appPrimaryColor(),
                 modifier = SharedPaddingH16V2,
             )
@@ -3092,10 +3047,9 @@ exit = SharedFadeExit,
                     Column(
                         modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
-                        Text(
+                        AppBodyText(
                             "会保存关键词和分类，下次点一下" +
                                 "就套用。",
-                            style = appBodyMediumStyle(),
                         )
                         Spacer(SharedHeight10)
                         OutlinedTextField(
@@ -3116,20 +3070,17 @@ exit = SharedFadeExit,
                             shape = appLargeShape(),
                             modifier = SharedFillMaxWidth,
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                        AppCenterRow(
                             modifier = SharedPaddingTop8,
                         ) {
-                            Checkbox(
-                                colors = appCheckboxColors(),
+                            AppCheckbox(
                                 checked = saveSearchPinned,
                                 onCheckedChange = {
                                     saveSearchPinned = it
                                 },
                             )
-                            Text(
+                            AppBodyText(
                                 "置顶（常用筛选排在最前面）",
-                                style = appBodyMediumStyle(),
                             )
                         }
                         AnimatedVisibility(
@@ -3138,9 +3089,8 @@ exit = SharedFadeExit,
 enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
-                            Text(
+                            AppBodyText(
                                 saveSearchError ?: "",
-                                style = appBodyMediumStyle(),
                                 color = appErrorColor(),
                             )
                         }
@@ -3191,17 +3141,14 @@ exit = SharedFadeExit,
                             PageSpacedBy10,
                     ) {
                         if (state.savedSearches.isEmptyDirect()) {
-                            Text(
+                            AppBodyText(
                                 "还没有保存的搜索。选好筛选后点" +
                                     "「保存当前条件」就能存下来。",
-                                style = appBodyMediumStyle(),
                             )
                         }
                         for (saved in state.savedSearches) {
                             Column {
-                                Row(
-                                    verticalAlignment =
-                                        Alignment.CenterVertically,
+                                AppCenterRow(
                                 ) {
                                     if (saved.pinned) {
                                         Icon(
@@ -3219,14 +3166,13 @@ exit = SharedFadeExit,
                                         modifier = sharedWeight(1f),
                                     )
                                 }
-                                Text(
+                                AppSmallText(
                                     saved.summary() +
                                         if (saved.useCount > 0) {
                                             " · 用过 ${saved.useCount} 次"
                                         } else {
                                             ""
                                         },
-                                    style = appBodySmallStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                                 FlowRow(
@@ -3400,9 +3346,8 @@ exit = SharedFadeExit,
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
-                Text(
+                AppTitleSemiBoldText(
                     "你是不是想搜",
-                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
                 for (suggestion in suggestions) {
                     AppFilterChip(
@@ -3455,9 +3400,8 @@ exit = SharedFadeExit,
                         null
                     },
                 )
-                Text(
+                AppTitleBoldText(
                     "热门搜索",
-                    style = sharedTextStyle(0, FontWeight.Bold),
                 )
                 FlowRow(
                     horizontalArrangement = SpacedBy8,
@@ -3474,9 +3418,8 @@ exit = SharedFadeExit,
                         )
                     }
                 }
-                Text(
+                AppTitleBoldText(
                     "大家都在用",
-                    style = sharedTextStyle(0, FontWeight.Bold),
                 )
                 // Perf (v10.12.0): central top-five
                 // cache; the search page rescanned the
@@ -3660,7 +3603,7 @@ fun BatchProgressCard(state: StoreState) {
             // beside the title column and squeeze it on
             // narrow screens; they now wrap in a FlowRow
             // under the texts. Same actions and words.
-            Text(
+            AppHeadlineBoldText(
                 text = when {
                     active > 0 ->
                         "正在批量更新：下载中 ${downloading.size} 个" +
@@ -3681,10 +3624,9 @@ fun BatchProgressCard(state: StoreState) {
                             }
                     else -> "已下好 $ready 个，等你安装"
                 },
-                style = sharedTextStyle(2, FontWeight.Bold),
                 color = appOnPrimaryContainerColor(),
             )
-            Text(
+            AppBodyText(
                 text = "已下 " + formatSize(doneBytes) +
                     " / 共 " + formatSize(totalBytes) +
                     if (speed > 0) {
@@ -3693,13 +3635,11 @@ fun BatchProgressCard(state: StoreState) {
                         ""
                     } +
                     " · " + etaText,
-                style = appBodyMediumStyle(),
                 color = appOnPrimaryContainerColor(),
             )
             if (retryNote != null) {
-                Text(
+                AppBodySemiBoldText(
                     text = retryNote,
-                    style = sharedTextStyle(1, FontWeight.SemiBold),
                     color = appOnPrimaryContainerColor(),
                 )
             }
@@ -3728,13 +3668,12 @@ fun BatchProgressCard(state: StoreState) {
                             contentPadding = SharedButtonContentPadding,
                             colors = appTextButtonColors(),
                         ) {
-                            Icon(
+                            AppIcon(
                                 if (state.pausedAll) {
                                     IconPlayArrow
                                 } else {
                                     IconPause
                                 },
-                                contentDescription = null,
                                 modifier = SharedSize18,
                             )
                             Text(
@@ -3810,8 +3749,7 @@ fun UpdatesScreen(
     onOpenChangelog: () -> Unit = {},
 ) {
     Column(modifier = SharedFillMaxSize) {
-        TopAppBar(
-            colors = appTopAppBarColors(),
+        AppTopAppBar(
             title = { Text("更新", fontWeight = FontWeight.Bold) },
             actions = {
                 AppIconButton( onClick = {
@@ -4038,7 +3976,7 @@ fun UpdatesScreen(
                                 modifier = Modifier
                                     .then(SharedPadding18),
                             ) {
-                                Text(
+                                AppHeadlineBoldText(
                                     text = if (updates
                                             .isEmptyDirect()
                                     ) {
@@ -4070,7 +4008,6 @@ fun UpdatesScreen(
                                                 ""
                                             }
                                     },
-                                    style = sharedTextStyle(2, FontWeight.Bold),
                                 )
                                 val batchUpdates =
                                     inStoreUpdates
@@ -4156,10 +4093,9 @@ fun UpdatesScreen(
                         shownUpdates.isEmptyDirect()
                     ) {
                         item(key = "updates-filter-empty", contentType = "updates-filter-empty") {
-                            Text(
+                            AppBodyText(
                                 "这个筛选下没有更新，换上面" +
                                     "的筛选看看。",
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                                 modifier = SharedPaddingH4V8,
                             )
@@ -4182,9 +4118,8 @@ fun UpdatesScreen(
                                 onCancel = { state.cancelDownload(app) },
                             )
                             if (info != null) {
-                                Text(
+                                AppSmallText(
                                     text = "已装 ${info.versionName ?: "未知版本"} → 新版 ${app.versionName}",
-                                    style = appBodySmallStyle(),
                                     color = appOnSurfaceVariantColor(),
                                     modifier = SharedPaddingStart8Top4,
                                 )
@@ -4310,12 +4245,11 @@ fun UpdatesScreen(
                                         state.cancelDownload(app)
                                     },
                                 )
-                                Text(
+                                AppSmallText(
                                     text = "已装 " +
                                         (info?.versionName
                                             ?: "最新版") +
                                         "，暂时没有新版",
-                                    style = appBodySmallStyle(),
                                     color = appOnSurfaceVariantColor(),
                                     modifier = SharedPaddingStart8Top4,
                                 )
@@ -4375,9 +4309,8 @@ fun HomeSkeleton() {
             .then(SharedPaddingH16V12),
         verticalArrangement = PageSpacedBy10,
     ) {
-        Text(
+        AppTitleSemiBoldText(
             "正在加载目录…",
-            style = sharedTextStyle(0, FontWeight.SemiBold),
             color = appOnSurfaceVariantColor(),
         )
         Box(
@@ -4402,9 +4335,8 @@ fun HomeSkeleton() {
                 containerColor = appSurfaceContainerLowColor(),
                 modifier = SharedFillMaxWidth,
             ) {
-                Row(
+                AppCenterRow(
                     modifier = SharedFillMaxWidthPadding14,
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         modifier = sharedThenClip(SharedSize52, appLargeShape())
@@ -4514,9 +4446,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                             appPrimaryContainerColor())),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
+                    AppIcon(
                         icon,
-                        contentDescription = null,
                         tint = appOnPrimaryContainerColor(),
                         modifier = SharedSize60,
                     )
@@ -4527,9 +4458,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     style = sharedTextStyle(5, FontWeight.Bold),
                 )
                 Spacer(SharedHeight12)
-                Text(
+                AppLargeText(
                     body,
-                    style = appBodyLargeStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
@@ -4566,9 +4496,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             },
             modifier = SharedFillMaxWidthHeightInMin56,
         ) {
-            Text(
+            AppTitleText(
                 if (page >= pages.lastIndex) "开始逛商店" else "下一页",
-                style = appTitleMediumStyle(),
             )
         }
     }

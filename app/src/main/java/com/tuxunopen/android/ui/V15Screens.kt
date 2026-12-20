@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedButton
@@ -306,7 +305,7 @@ fun BatchManageScreen(
             item(key = "batch-summary", contentType = "batch-summary") {
                 GroupCard {
                     Column(modifier = SharedPadding18) {
-                        Text(
+                        AppTitleBoldText(
                             "已装 ${installedApps.size} 个，" +
                                 "其中 ${updatableIds.size} 个有新版。" +
                                 "已勾选 ${selected.size} 个" +
@@ -315,7 +314,6 @@ fun BatchManageScreen(
                                 } else {
                                     "。"
                                 },
-                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight10)
                         FlowRow(
@@ -401,9 +399,8 @@ fun BatchManageScreen(
                                 enabled =
                                     selectedUpdatable.isNotEmptyDirect(),
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconSystemUpdate,
-                                    contentDescription = null,
                                 )
                                 Spacer(SharedWidth6)
                                 Text(
@@ -417,9 +414,8 @@ fun BatchManageScreen(
                                 },
                                 enabled = selected.isNotEmptyDirect(), borderEnabled = selected.isNotEmptyDirect(),
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconDelete,
-                                    contentDescription = null,
                                 )
                                 Spacer(SharedWidth6)
                                 Text(
@@ -430,9 +426,8 @@ fun BatchManageScreen(
                             AppOutlinedButton(
                                 onClick = { showExport = true },
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconShare,
-                                    contentDescription = null,
                                 )
                                 Spacer(SharedWidth6)
                                 Text("导出清单")
@@ -444,9 +439,8 @@ fun BatchManageScreen(
 enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
-                            Text(
+                            AppBodySemiBoldText(
                                 feedback ?: "",
-                                style = sharedTextStyle(1, FontWeight.SemiBold),
                                 color = appPrimaryColor(),
                                 modifier = Modifier
                                     .then(SharedPaddingTop10),
@@ -459,26 +453,21 @@ exit = SharedFadeExit,
                 item(key = "batch-operation", contentType = "batch-operation") {
                     GroupCard {
                         Column(modifier = SharedPadding18) {
-                            Row(
-                                verticalAlignment =
-                                    Alignment.CenterVertically,
+                            AppCenterRow(
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconHistory,
-                                    contentDescription = null,
                                     tint = appPrimaryColor(),
                                 )
                                 Spacer(SharedWidth8)
-                                Text(
+                                AppTitleSemiBoldText(
                                     "最近一次批量操作",
-                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                     modifier = sharedWeight(1f),
                                 )
-                                Text(
+                                AppSmallText(
                                     formatDateTime(
                                         operation.startedAtMillis,
                                     ),
-                                    style = appBodySmallStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
@@ -504,13 +493,10 @@ exit = SharedFadeExit,
                             for (id in operation.appIds) {
                                 val app = appsById[id]
                                 Spacer(SharedHeight6)
-                                Row(
-                                    verticalAlignment =
-                                        Alignment.CenterVertically,
+                                AppCenterRow(
                                 ) {
-                                    Text(
+                                    AppBodyText(
                                         app?.name ?: id,
-                                        style = appBodyMediumStyle(),
                                         modifier = sharedWeight(1f),
                                     )
                                     Badge(
@@ -603,9 +589,8 @@ exit = SharedFadeExit,
                                             .shapes(), border = appOutlinedButtonBorder(true),
                                             contentPadding = SharedButtonContentPadding,
                                     ) {
-                                        Icon(
+                                        AppIcon(
                                             IconRefresh,
-                                            contentDescription = null,
                                         )
                                         Spacer(SharedWidth6)
                                         Text("重试未完成的")
@@ -652,12 +637,10 @@ exit = SharedFadeExit,
                     shape = appLargeShape(),
                     containerColor = if (checked) { appSecondaryContainerColor() } else { appSurfaceContainerLowColor() },
                 ) {
-                    Row(
+                    AppCenterRow(
                         modifier = SharedPaddingH14V12,
-                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Checkbox(
-                            colors = appCheckboxColors(),
+                        AppCheckbox(
                             checked = checked,
                             onCheckedChange = {
                                 state.toggleBatchSelection(app)
@@ -666,11 +649,10 @@ exit = SharedFadeExit,
                         AppIcon(app, size = 44)
                         Spacer(SharedWidth12)
                         Column(modifier = sharedWeight(1f)) {
-                            Text(
+                            AppTitleSemiBoldText(
                                 app.name,
-                                style = sharedTextStyle(0, FontWeight.SemiBold),
                             )
-                            Text(
+                            AppBodyText(
                                 "已装 " +
                                     (info?.versionName ?: "未知版本") +
                                     " · 目录 " + app.versionName +
@@ -684,7 +666,6 @@ exit = SharedFadeExit,
                                     } else {
                                         ""
                                     },
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                             val download =
@@ -692,7 +673,7 @@ exit = SharedFadeExit,
                             if (download != null &&
                                 download !is DownloadState.Idle
                             ) {
-                                Text(
+                                AppSmallText(
                                     when (download) {
                                         DownloadState.Queued ->
                                             "排队等待下载…"
@@ -711,7 +692,6 @@ exit = SharedFadeExit,
                                                 download.reason
                                         DownloadState.Idle -> ""
                                     },
-                                    style = appBodySmallStyle(),
                                     color = appPrimaryColor(),
                                 )
                             }
@@ -780,7 +760,7 @@ exit = SharedFadeExit,
                 Column(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
-                    Text(
+                    AppBodyText(
                         // Perf (v6.66.0): joinToString
                         // lambda pass; build directly.
                         batchConfirm.third +
@@ -795,7 +775,6 @@ exit = SharedFadeExit,
                             } else {
                                 ""
                             },
-                        style = appBodyMediumStyle(),
                     )
                 }
             },
@@ -844,7 +823,7 @@ exit = SharedFadeExit,
                 Column(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
-                    Text(
+                    AppBodyText(
                         // Perf (v6.66.0): joinToString
                         // lambda pass; build directly.
                         buildStringDirect {
@@ -860,7 +839,6 @@ exit = SharedFadeExit,
                             "后面的还会继续问，取消的会记成" +
                             "「已跳过」。数据会一起删掉，" +
                             "想装回来随时能在商店里重新下载。",
-                        style = appBodyMediumStyle(),
                     )
                 }
             },
@@ -945,7 +923,7 @@ exit = SharedFadeExit,
                     verticalArrangement =
                         SpacedBy8,
                 ) {
-                    Text(
+                    AppBodyText(
                         (if (selected.isNotEmptyDirect()) {
                             "导出勾选的 ${entries.size} 个。"
                         } else {
@@ -954,7 +932,6 @@ exit = SharedFadeExit,
                         }) + summary.summaryText() +
                             "。文本版适合发给人看，JSON 版" +
                             "适合存档或换手机对照。",
-                        style = appBodyMediumStyle(),
                     )
                     AppButton(
                         onClick = {
@@ -1101,7 +1078,7 @@ fun NotificationCenterScreen(
             item(key = "inbox-summary", contentType = "inbox-summary") {
                 GroupCard {
                     Column(modifier = SharedPadding18) {
-                        Text(
+                        AppTitleBoldText(
                             if (all.isEmptyDirect()) {
                                 "暂时没有通知"
                             } else if (unread > 0) {
@@ -1109,7 +1086,6 @@ fun NotificationCenterScreen(
                             } else {
                                 "全部读完了，共 ${all.size} 条"
                             },
-                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight10)
                         FlowRow(
@@ -1148,9 +1124,8 @@ fun NotificationCenterScreen(
                                             .shapes(), border = appOutlinedButtonBorder(true),
                                             contentPadding = SharedButtonContentPadding,
                                     ) {
-                                        Icon(
+                                        AppIcon(
                                             IconCheckCircle,
-                                            contentDescription = null,
                                         )
                                         Spacer(SharedWidth6)
                                         Text(
@@ -1182,9 +1157,8 @@ fun NotificationCenterScreen(
                                             .shapes(), border = appOutlinedButtonBorder(true),
                                             contentPadding = SharedButtonContentPadding,
                                     ) {
-                                        Icon(
+                                        AppIcon(
                                             IconDeleteSweep,
-                                            contentDescription = null,
                                         )
                                         Spacer(SharedWidth6)
                                         Text("清掉已读")
@@ -1195,9 +1169,8 @@ fun NotificationCenterScreen(
                                         showClearConfirm = true
                                     },
                                 ) {
-                                    Icon(
+                                    AppIcon(
                                         IconDelete,
-                                        contentDescription = null,
                                     )
                                     Spacer(SharedWidth6)
                                     Text("清空全部")
@@ -1210,9 +1183,8 @@ fun NotificationCenterScreen(
 enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
-                            Text(
+                            AppBodySemiBoldText(
                                 feedback ?: "",
-                                style = sharedTextStyle(1, FontWeight.SemiBold),
                                 color = appPrimaryColor(),
                                 modifier = Modifier
                                     .then(SharedPaddingTop10),
@@ -1269,7 +1241,7 @@ exit = SharedFadeExit,
                         modifier = SharedPaddingH16V14,
                         verticalAlignment = Alignment.Top,
                     ) {
-                        Icon(
+                        AppIcon(
                             when (entry.kind) {
                                 InboxKind.UPDATE ->
                                     IconSystemUpdate
@@ -1278,19 +1250,15 @@ exit = SharedFadeExit,
                                 InboxKind.CATALOG_CHANGE ->
                                     IconNewReleases
                             },
-                            contentDescription = null,
                             tint = appPrimaryColor(),
                             modifier = SharedSize24,
                         )
                         Spacer(SharedWidth12)
                         Column(modifier = sharedWeight(1f)) {
-                            Row(
-                                verticalAlignment =
-                                    Alignment.CenterVertically,
+                            AppCenterRow(
                             ) {
-                                Text(
+                                AppTitleText(
                                     entry.title,
-                                    style = appTitleMediumStyle(),
                                     fontWeight = if (entry.read) {
                                         FontWeight.Medium
                                     } else {
@@ -1308,13 +1276,12 @@ exit = SharedFadeExit,
                                 }
                             }
                             if (entry.body.isNotBlankDirect()) {
-                                Text(
+                                AppBodyText(
                                     entry.body,
-                                    style = appBodyMediumStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            Text(
+                            AppSmallText(
                                 entry.kind.label + " · " +
                                     formatDateTime(
                                         entry.timeMillis,
@@ -1324,7 +1291,6 @@ exit = SharedFadeExit,
                                     } else {
                                         ""
                                     },
-                                style = appBodySmallStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                         }
@@ -1431,19 +1397,17 @@ fun PreloadSettingsCard(state: StoreState) {
     Column(
         modifier = SharedPaddingH18V10,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
+        AppCenterRow() {
+            AppIcon(
                 IconSpeed,
-                contentDescription = null,
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = sharedWeight(1f)) {
-                Text(
+                AppTitleText(
                     "图片预加载",
-                    style = appTitleMediumStyle(),
                 )
-                Text(
+                AppBodyText(
                     IconPreloader.policySummary(
                         policy,
                         settings.imagePreloadCount,
@@ -1451,7 +1415,6 @@ fun PreloadSettingsCard(state: StoreState) {
                     ) +
                         "提前拉好图标，滑列表时不用等图片" +
                         "一张张出来；关掉最省流量。",
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
@@ -1472,10 +1435,9 @@ fun PreloadSettingsCard(state: StoreState) {
                 )
             }
         }
-        Text(
+        AppSmallText(
             policy.description + "。离线模式开着时，" +
                 "不管这里选什么都不预加载。",
-            style = appBodySmallStyle(),
             color = appOnSurfaceVariantColor(),
             modifier = SharedPaddingTop4,
         )
@@ -1509,8 +1471,7 @@ fun PreloadSettingsCard(state: StoreState) {
             }
         }
         Spacer(SharedHeight6)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        AppCenterRow(
             modifier = SharedFillMaxWidth
                 .semantics(mergeDescendants = true) {
                     contentDescription =
@@ -1529,33 +1490,29 @@ fun PreloadSettingsCard(state: StoreState) {
                 .then(SharedPaddingVertical6),
         ) {
             Column(modifier = sharedWeight(1f)) {
-                Text(
+                AppLargeText(
                     "连截图一起预加载",
-                    style = appBodyLargeStyle(),
                 )
-                Text(
+                AppBodyText(
                     "详情页的截图也提前拉好。截图比图标大，" +
                         "流量贵时别开。",
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
-            androidx.compose.material3.Switch(
+            AppSwitch(
                 checked = settings.preloadScreenshots,
                 onCheckedChange = {
                     state.updatePreloadScreenshots(it)
                 },
-                colors = appSwitchColors(),
             )
         }
         Spacer(SharedHeight8)
-        Text(
+        AppBodyText(
             "图标缓存：目录里 $totalIcons 个 App 有图标，" +
                 "已缓存 $cachedIcons 个，缓存共占 " +
                 formatSize(iconCacheBytes) +
                 "。启动时先用上次缓存的目录立刻显示，" +
                 "再在后台拉最新目录，所以打开商店不用干等。",
-            style = appBodyMediumStyle(),
             color = appOnSurfaceVariantColor(),
         )
         if (totalIcons > 0) {
@@ -1585,9 +1542,8 @@ fun PreloadSettingsCard(state: StoreState) {
                         modifier = SharedSize20,
                     )
                 } else {
-                    Icon(
+                    AppIcon(
                         IconWifi,
-                        contentDescription = null,
                     )
                 }
                 Spacer(SharedWidth6)
@@ -1612,9 +1568,8 @@ fun PreloadSettingsCard(state: StoreState) {
                     )
                 },
             ) {
-                Icon(
+                AppIcon(
                     IconDeleteSweep,
-                    contentDescription = null,
                 )
                 Spacer(SharedWidth6)
                 Text("清图标缓存")
@@ -1625,9 +1580,8 @@ visible = state.preloadNote != null,
 enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
-            Text(
+            AppBodySemiBoldText(
                 state.preloadNote ?: "",
-                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = appPrimaryColor(),
                 modifier = SharedPaddingTop8,
             )

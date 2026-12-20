@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -119,21 +118,18 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
 
     GroupCard {
         Column(modifier = SharedPaddingH18V14) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
+            AppCenterRow() {
+                AppIcon(
                     IconEditNote,
-                    contentDescription = null,
                     tint = appPrimaryColor(),
                 )
                 Spacer(SharedWidth16)
                 Column(modifier = sharedWeight(1f)) {
-                    Text(
+                    AppTitleSemiBoldText(
                         "我的评分和笔记",
-                        style = sharedTextStyle(0, FontWeight.SemiBold),
                     )
-                    Text(
+                    AppBodyText(
                         PersonalNotesStore.LOCAL_ONLY_NOTICE,
-                        style = appBodyMediumStyle(),
                         color = appOnSurfaceVariantColor(),
                     )
                 }
@@ -162,13 +158,12 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                             selected = stars >= value
                         },
                     ) {
-                        Icon(
+                        AppIcon(
                             if (stars >= value) {
                                 IconStar
                             } else {
                                 IconStarBorder
                             },
-                            contentDescription = null,
                             tint = if (stars >= value) {
                                 appPrimaryColor()
                             } else {
@@ -179,13 +174,12 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     }
                 }
                 Spacer(SharedWidth8)
-                Text(
+                AppTitleSemiBoldText(
                     if (stars > 0) {
                         "$stars 星 · " + personalRatingLabel(stars)
                     } else {
                         "还没打分"
                     },
-                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
             }
             Spacer(SharedHeight10)
@@ -248,9 +242,8 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
                 ) { status ->
                     if (status.isNotEmptyDirect()) {
-                        Text(
+                        AppBodyText(
                             status,
-                            style = appBodyMediumStyle(),
                             color = appOnSurfaceVariantColor(),
                         )
                     }
@@ -258,9 +251,8 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
             }
             if (saveError != null) {
                 Spacer(SharedHeight8)
-                Text(
+                AppBodyText(
                     saveError ?: "",
-                    style = appBodyMediumStyle(),
                     color = appErrorColor(),
                 )
             }
@@ -358,17 +350,16 @@ fun RatingsScreen(
                     containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
-                        Text(
+                        AppHeadlineBoldText(
                             if (state.ratingNotes.isEmptyDirect()) {
                                 "还没给任何 App 打过分"
                             } else {
                                 "打过分 $ratedCount 个 · " +
                                     "写了笔记 $noted 个"
                             },
-                            style = sharedTextStyle(2, FontWeight.Bold),
                             color = appOnPrimaryContainerColor(),
                         )
-                        Text(
+                        AppBodyText(
                             if (ratedCount == 0) {
                                 "打开任意 App 的详情页，" +
                                     "在「我的评分和笔记」里打星写字，" +
@@ -382,7 +373,6 @@ fun RatingsScreen(
                                     ) +
                                     " 星。评分和笔记只存在这台手机上。"
                             },
-                            style = appBodyMediumStyle(),
                             color = appOnPrimaryContainerColor(),
                         )
                     }
@@ -407,23 +397,21 @@ fun RatingsScreen(
                     shape = appLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
-                    Row(
+                    AppCenterRow(
                         modifier = SharedFillMaxWidthPaddingH14V12,
-                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (app != null) {
                             AppIcon(app, size = 48)
                             Spacer(SharedWidth14)
                         }
                         Column(modifier = sharedWeight(1f)) {
-                            Text(
+                            AppTitleSemiBoldText(
                                 app?.name
                                     ?: (entry.appId + "（已不在目录里）"),
-                                style = sharedTextStyle(0, FontWeight.SemiBold),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            Text(
+                            AppBodyText(
                                 if (entry.hasRating) {
                                     starsText(entry.rating) +
                                         " ${entry.rating} 星 · " +
@@ -432,7 +420,6 @@ fun RatingsScreen(
                                     "没打分，只写了笔记"
                                 } + " · " +
                                     formatDateTime(entry.updatedAtMillis),
-                                style = appBodyMediumStyle(),
                                 color = appPrimaryColor(),
                                 modifier = Modifier.semantics {
                                     contentDescription =
@@ -445,19 +432,17 @@ fun RatingsScreen(
                             )
                             if (entry.note.isNotBlankDirect()) {
                                 Spacer(SharedHeight4)
-                                Text(
+                                AppBodyText(
                                     entry.note,
-                                    style = appBodyMediumStyle(),
                                     color = appOnSurfaceVariantColor(),
                                     maxLines = 3,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             if (app == null) {
-                                Text(
+                                AppSmallText(
                                     "这个 App 已经不在当前目录里了，" +
                                         "笔记还留着，可以删掉。",
-                                    style = appBodySmallStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
@@ -485,13 +470,12 @@ fun RatingsScreen(
                             Haptics.tick()
                         },
                     ) {
-                        Icon(
+                        AppIcon(
                             if (ratingsExpanded) {
                                 IconExpandLess
                             } else {
                                 IconExpandMore
                             },
-                            contentDescription = null,
                             modifier = SharedSize18,
                         )
                         Spacer(SharedWidth6)
@@ -551,27 +535,23 @@ fun DownloadPlanCard(state: StoreState) {
         NetworkCheck.snapshot(context)
     }
     Column(modifier = SharedPaddingH18V10) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
+        AppCenterRow() {
+            AppIcon(
                 IconSchedule,
-                contentDescription = null,
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = sharedWeight(1f)) {
-                Text(
+                AppTitleText(
                     "下载计划",
-                    style = appTitleMediumStyle(),
                 )
-                Text(
+                AppBodyText(
                     "大安装包只在 Wi-Fi 下，还可以限定每天的时段。" +
                         "被计划拦下的下载会写明原因，不会偷偷用流量。",
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
-            Switch(
-                colors = appSwitchColors(),
+            AppSwitch(
                 checked = plan.enabled,
                 onCheckedChange = {
                     state.updateDownloadPlan(plan.copy(enabled = it))
@@ -582,24 +562,21 @@ fun DownloadPlanCard(state: StoreState) {
             )
         }
         Spacer(SharedHeight8)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        AppCenterRow(
             modifier = SharedFillMaxWidth,
         ) {
-            Icon(
+            AppIcon(
                 IconWifi,
-                contentDescription = null,
                 tint = appPrimaryColor(),
                 modifier = SharedSize20,
             )
             Spacer(SharedWidth8)
-            Text(
+            AppBodyText(
                 when {
                     isWifi -> "现在连的是 Wi-Fi，大包可以下。"
                     isOnline -> "现在用的是移动数据（或非 Wi-Fi 网络）。"
                     else -> "现在没网。"
                 },
-                style = appBodyMediumStyle(),
                 modifier = sharedWeight(1f),
             )
             AppTextButton(
@@ -610,9 +587,8 @@ fun DownloadPlanCard(state: StoreState) {
             ) { Text("重新检测") }
         }
         Spacer(SharedHeight6)
-        Text(
+        AppBodyText(
             "多大的包算大包（大小不明的也按大包算）",
-            style = appBodyMediumStyle(),
             color = appOnSurfaceVariantColor(),
         )
         Spacer(SharedHeight6)
@@ -637,13 +613,13 @@ fun DownloadPlanCard(state: StoreState) {
             }
         }
         Spacer(SharedHeight10)
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        AppCenterRow() {
             Column(modifier = sharedWeight(1f)) {
                 Text(
                     "只在每天某个时段下载大包",
                     style = appTitleSmallStyle(),
                 )
-                Text(
+                AppBodyText(
                     if (plan.windowEnabled) {
                         "时段 ${plan.startHour}:00–${plan.endHour}:00，" +
                             "时段外点下载会被拦下并写明原因。" +
@@ -651,12 +627,10 @@ fun DownloadPlanCard(state: StoreState) {
                     } else {
                         "比如夜里流量便宜时再下大包。"
                     },
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
-            Switch(
-                colors = appSwitchColors(),
+            AppSwitch(
                 checked = plan.windowEnabled,
                 enabled = plan.enabled,
                 onCheckedChange = {
@@ -671,9 +645,8 @@ fun DownloadPlanCard(state: StoreState) {
         }
         if (plan.windowEnabled) {
             Spacer(SharedHeight8)
-            Text(
+            AppBodyText(
                 "开始时间",
-                style = appBodyMediumStyle(),
                 color = appOnSurfaceVariantColor(),
             )
             FlowRow(
@@ -695,9 +668,8 @@ fun DownloadPlanCard(state: StoreState) {
                 }
             }
             Spacer(SharedHeight6)
-            Text(
+            AppBodyText(
                 "结束时间",
-                style = appBodyMediumStyle(),
                 color = appOnSurfaceVariantColor(),
             )
             FlowRow(
@@ -721,7 +693,7 @@ fun DownloadPlanCard(state: StoreState) {
         }
         if (plan.enabled) {
             Spacer(SharedHeight8)
-            Text(
+            AppBodySemiBoldText(
                 "当前规则：" +
                     (if (plan.thresholdMb <= 0) {
                         "所有下载"
@@ -736,7 +708,6 @@ fun DownloadPlanCard(state: StoreState) {
                         "。"
                     } +
                     "小包和已经下好的安装包不受影响。",
-                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = appPrimaryColor(),
             )
         }
@@ -756,21 +727,18 @@ private fun ChangeAppRow(
         shape = appLargeShape(),
         containerColor = appSurfaceContainerLowColor(),
     ) {
-        Row(
+        AppCenterRow(
             modifier = SharedFillMaxWidthPaddingH14V10,
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             AppIcon(app, size = 44)
             Spacer(SharedWidth12)
             Column(modifier = sharedWeight(1f)) {
-                Text(
+                AppTitleSemiBoldText(
                     app.name,
-                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
-                Text(
+                AppBodyText(
                     "${app.versionName} · ${formatSize(app.apkSize)} · " +
                         app.category,
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
@@ -828,12 +796,11 @@ fun CatalogChangesScreen(
                     containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
-                        Text(
+                        AppHeadlineBoldText(
                             "目录里现在有 ${state.apps.size} 个 App",
-                            style = sharedTextStyle(2, FontWeight.Bold),
                             color = appOnPrimaryContainerColor(),
                         )
-                        Text(
+                        AppBodyText(
                             when {
                                 catalog == null ->
                                     "目录还没加载出来，联网刷新后这里" +
@@ -857,7 +824,6 @@ fun CatalogChangesScreen(
                                         " · 更新 ${changelog.updatedIds.size} 个" +
                                         " · 下架 ${changelog.removedIds.size} 个。"
                             },
-                            style = appBodyMediumStyle(),
                             color = appOnPrimaryContainerColor(),
                         )
                         Spacer(SharedHeight10)
@@ -865,9 +831,8 @@ fun CatalogChangesScreen(
                             onClick = { state.refresh() },
                             enabled = !state.refreshing,
                         ) {
-                            Icon(
+                            AppIcon(
                                 IconRefresh,
-                                contentDescription = null,
                                 modifier = SharedSize18,
                             )
                             Spacer(SharedWidth8)
@@ -903,9 +868,8 @@ fun CatalogChangesScreen(
                         if (app != null) {
                             ChangeAppRow(app, "新增", onApp)
                         } else {
-                            Text(
+                            AppBodyText(
                                 "$id（新增，但当前目录里找不到它）",
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                                 modifier = SharedPaddingH4V6,
                             )
@@ -949,9 +913,8 @@ fun CatalogChangesScreen(
                         if (app != null) {
                             ChangeAppRow(app, "已更新", onApp)
                         } else {
-                            Text(
+                            AppBodyText(
                                 "$id（已更新，但当前目录里找不到它）",
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                                 modifier = SharedPaddingH4V6,
                             )
@@ -988,11 +951,10 @@ fun CatalogChangesScreen(
                                 verticalArrangement =
                                     SpacedBy6,
                             ) {
-                                Text(
+                                AppBodyText(
                                     "下架的 App 已经不在目录里，" +
                                         "点不进去；已经装在手机上的" +
                                         "不受影响，只是商店里不再更新它。",
-                                    style = appBodyMediumStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                                 val shownRemoved =
@@ -1002,9 +964,8 @@ fun CatalogChangesScreen(
                                         changelog.removedIds.takeCachedDirect(10)
                                     }
                                 for (id in shownRemoved) {
-                                    Text(
+                                    AppBodyText(
                                         "· $id",
-                                        style = appBodyMediumStyle(),
                                     )
                                 }
                                 if (changelog.removedIds.size > 10) {
@@ -1033,9 +994,8 @@ fun CatalogChangesScreen(
                 }
             }
             item(key = "title-history", contentType = "title-history") {
-                Row(
+                AppCenterRow(
                     modifier = SharedFillMaxWidth,
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(modifier = sharedWeight(1f)) {
                         SectionTitle(
@@ -1086,7 +1046,7 @@ fun CatalogChangesScreen(
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
                     Column(modifier = SharedPadding16) {
-                        Row(
+                        AppCenterRow(
                             modifier = SharedFillMaxWidth
                                 .clickable(role = Role.Button) {
                                     expandedHistory =
@@ -1105,20 +1065,17 @@ fun CatalogChangesScreen(
                                                 "点按展开"
                                             }
                                 },
-                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
+                            AppIcon(
                                 IconNewReleases,
-                                contentDescription = null,
                                 tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth12)
                             Column(modifier = sharedWeight(1f)) {
-                                Text(
+                                AppTitleSemiBoldText(
                                     record.summary(),
-                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                 )
-                                Text(
+                                AppBodyText(
                                     "记于 " +
                                         formatDateTime(record.timeMillis) +
                                         (if (record.currentCount > 0) {
@@ -1130,17 +1087,15 @@ fun CatalogChangesScreen(
                                         (record.generatedAt?.letDirect {
                                             " · 目录生成于 " + formatDate(it)
                                         } ?: ""),
-                                    style = appBodyMediumStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            Icon(
+                            AppIcon(
                                 if (expanded) {
                                     IconExpandLess
                                 } else {
                                     IconExpandMore
                                 },
-                                contentDescription = null,
                                 tint = appOnSurfaceVariantColor(),
                             )
                         }
@@ -1162,21 +1117,18 @@ fun CatalogChangesScreen(
                                 }
                             }
                             if (record.addedIds.isNotEmptyDirect()) {
-                                Text(
+                                AppBodyText(
                                     nameLine("新增：", record.addedIds),
-                                    style = appBodyMediumStyle(),
                                 )
                             }
                             if (record.updatedIds.isNotEmptyDirect()) {
-                                Text(
+                                AppBodyText(
                                     nameLine("更新：", record.updatedIds),
-                                    style = appBodyMediumStyle(),
                                 )
                             }
                             if (record.removedIds.isNotEmptyDirect()) {
-                                Text(
+                                AppBodyText(
                                     nameLine("下架：", record.removedIds),
-                                    style = appBodyMediumStyle(),
                                 )
                             }
                         }
@@ -1215,9 +1167,8 @@ fun CatalogChangesScreen(
                     if (app != null) {
                         ChangeAppRow(app, "新收录", onApp)
                     } else {
-                        Text(
+                        AppBodyText(
                             "$id（已不在目录里）",
-                            style = appBodyMediumStyle(),
                             color = appOnSurfaceVariantColor(),
                             modifier = SharedPaddingH4V6,
                         )
@@ -1246,11 +1197,10 @@ fun CatalogChangesScreen(
                         Column(
                             modifier = SharedPaddingH18V14,
                         ) {
-                            Text(
+                            AppBodyText(
                                 "最近 ${points.size} 个记录点，" +
                                     "目录从 ${points.firstDirect().count} 个" +
                                     "变到 ${points.lastDirect().count} 个 App。",
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                             Spacer(SharedHeight12)
@@ -1365,18 +1315,16 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
-                        Text(
+                        AppHeadlineBoldText(
                             "首页现在显示 $visibleCount / " +
                                 "${layout.size} 个区块",
-                            style = sharedTextStyle(2, FontWeight.Bold),
                             color = appOnPrimaryContainerColor(),
                         )
-                        Text(
+                        AppBodyText(
                             "用上下箭头排顺序，用开关藏起不看的区块，" +
                                 "改完回首页立刻生效。目录状态、" +
                                 "离线提示和页脚是固定项，藏不掉，" +
                                 "免得把重要状态藏没了。",
-                            style = appBodyMediumStyle(),
                             color = appOnPrimaryContainerColor(),
                         )
                         if (visibleCount == 0) {
@@ -1412,30 +1360,26 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     shape = appLargeShape(),
                     containerColor = if (hidden) { appSurfaceContainerLowestColor() } else { appSurfaceContainerLowColor() },
                 ) {
-                    Row(
+                    AppCenterRow(
                         modifier = SharedFillMaxWidthPaddingH14V10,
-                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
+                        AppTitleBoldText(
                             "${index + 1}",
-                            style = sharedTextStyle(0, FontWeight.Bold),
                             color = appPrimaryColor(),
                             modifier = SharedWidth28,
                         )
                         Column(modifier = sharedWeight(1f)) {
-                            Text(
+                            AppTitleSemiBoldText(
                                 section.label +
                                     if (hidden) "（已隐藏）" else "",
-                                style = sharedTextStyle(0, FontWeight.SemiBold),
                                 color = if (hidden) {
                                     appOnSurfaceVariantColor()
                                 } else {
                                     appOnSurfaceColor()
                                 },
                             )
-                            Text(
+                            AppBodyText(
                                 section.description,
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                         }
@@ -1467,8 +1411,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 )
                             }
                         }
-                        Switch(
-                            colors = appSwitchColors(),
+                        AppSwitch(
                             checked = !hidden,
                             onCheckedChange = {
                                 state.toggleHomeSection(section)
@@ -1496,26 +1439,23 @@ fun AccessibilityFontCard(state: StoreState) {
     val factor = FontScaleStore.factor(state.fontScaleLevel)
     val systemScale = LocalDensity.current.fontScale / factor
     Column(modifier = SharedPaddingH18V10) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
+        AppCenterRow() {
+            AppIcon(
                 IconFormatSize,
-                contentDescription = null,
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = sharedWeight(1f)) {
-                Text(
+                AppTitleText(
                     "字体大小",
-                    style = appTitleMediumStyle(),
                 )
-                Text(
+                AppBodyText(
                     "整个商店的字一起变大，立即生效。" +
                         "现在是「${FontScaleStore.labels[state.fontScaleLevel]}」" +
                         "（商店内放大到 " +
                         "${(factor * 100).toInt()}%），" +
                         "叠加在系统字体（约 " +
                         "${(systemScale * 100).toInt()}%）之上。",
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
@@ -1549,30 +1489,26 @@ fun AccessibilityFontCard(state: StoreState) {
                 modifier = SharedPadding16,
                 verticalArrangement = SpacedBy6,
             ) {
-                Text(
+                AppHeadlineBoldText(
                     "预览标题：开源 App 精选",
-                    style = sharedTextStyle(2, FontWeight.Bold),
                 )
-                Text(
+                AppLargeText(
                     "预览正文：下载直连作者官方渠道，安装前核对" +
                         "包名和校验值。长文字会自动换行，" +
                         "不会被截断，也不用横着滑才能读完。",
-                    style = appBodyLargeStyle(),
                 )
-                Text(
+                AppSmallText(
                     "预览小字：版本、大小、更新时间这类信息" +
                         "也会跟着一起变大。",
-                    style = appBodySmallStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
         }
         Spacer(SharedHeight8)
-        Text(
+        AppBodyText(
             "字调到最大时，列表名称和介绍会换行显示，" +
                 "按钮和开关保持至少 48dp 的可点范围；" +
                 "如果某一页还是挤，把字调小一档或横屏看。",
-            style = appBodyMediumStyle(),
             color = appOnSurfaceVariantColor(),
         )
     }
@@ -1588,30 +1524,26 @@ fun AccessibilityFontCard(state: StoreState) {
 fun DownloadRetryCard(state: StoreState) {
     val settings = state.settings
     Column(modifier = SharedPaddingH18V10) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
+        AppCenterRow() {
+            AppIcon(
                 IconRefresh,
-                contentDescription = null,
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = sharedWeight(1f)) {
-                Text(
+                AppTitleText(
                     "下载失败自动重试",
-                    style = appTitleMediumStyle(),
                 )
-                Text(
+                AppBodyText(
                     downloadRetrySummary(settings) +
                         "已下载的部分会保留，重试是接着下，不是重头来。",
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
         }
         Spacer(SharedHeight8)
-        Text(
+        AppBodyText(
             "自动重试几次",
-            style = appBodyMediumStyle(),
             color = appOnSurfaceVariantColor(),
         )
         Spacer(SharedHeight6)
@@ -1636,9 +1568,8 @@ fun DownloadRetryCard(state: StoreState) {
             }
         }
         Spacer(SharedHeight8)
-        Text(
+        AppBodyText(
             "第一次重试前等多久（之后每次翻倍，最多 60 秒）",
-            style = appBodyMediumStyle(),
             color = appOnSurfaceVariantColor(),
         )
         Spacer(SharedHeight6)

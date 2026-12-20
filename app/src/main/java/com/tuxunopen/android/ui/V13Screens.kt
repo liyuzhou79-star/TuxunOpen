@@ -16,9 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -71,19 +69,17 @@ fun CatalogSourceCard(state: StoreState) {
     Column(
         modifier = SharedPaddingH18V10,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
+        AppCenterRow() {
+            AppIcon(
                 IconCloudSync,
-                contentDescription = null,
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = sharedWeight(1f)) {
-                Text(
+                AppTitleText(
                     "目录镜像源",
-                    style = appTitleMediumStyle(),
                 )
-                Text(
+                AppBodyText(
                     "现在选的是「${selected.label}」。" +
                         if (current != null) {
                             "屏幕上这份目录来自「${current.sourceLabel}」" +
@@ -95,7 +91,6 @@ fun CatalogSourceCard(state: StoreState) {
                         } else {
                             "目录还没加载完。"
                         },
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
@@ -106,25 +101,22 @@ fun CatalogSourceCard(state: StoreState) {
             }
         }
         Spacer(SharedHeight6)
-        Text(
+        AppSmallText(
             "镜像只镜像目录文件本身，慢或拉不到时自动回退官方源；" +
                 "安装包永远直连每个 App 的官方渠道，不走镜像。" +
                 "选官方源时不会偷偷绕道第三方镜像。",
-            style = appBodySmallStyle(),
             color = appOnSurfaceVariantColor(),
         )
         Spacer(SharedHeight8)
         for (source in CatalogRepository.sourceOptions) {
-            Row(
+            AppCenterRow(
                 modifier = SharedFillMaxWidth
                     .clickable(role = Role.RadioButton) {
                         state.updateCatalogSource(source)
                     }
                     .then(SharedPaddingVertical6),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                RadioButton(
-                    colors = appRadioButtonColors(),
+                AppRadioButton(
                     selected = source == selected,
                     onClick = { state.updateCatalogSource(source) },
                 )
@@ -140,23 +132,20 @@ fun CatalogSourceCard(state: StoreState) {
                             FontWeight.Normal
                         },
                     )
-                    Text(
+                    AppSmallText(
                         source.description,
-                        style = appBodySmallStyle(),
                         color = appOnSurfaceVariantColor(),
                     )
-                    Text(
+                    AppSmallText(
                         source.url,
-                        style = appBodySmallStyle(),
                         color = appOnSurfaceVariantColor(),
                     )
                 }
             }
         }
         if (state.offlineMode) {
-            Text(
+            AppSmallText(
                 "离线模式开着：换源会先记下来，关掉离线模式刷新时才生效。",
-                style = appBodySmallStyle(),
                 color = appErrorColor(),
             )
         }
@@ -178,26 +167,23 @@ fun StoragePolicyRows(state: StoreState) {
     Column(
         modifier = SharedPaddingH18V10,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
+        AppCenterRow() {
+            AppIcon(
                 IconHistory,
-                contentDescription = null,
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = sharedWeight(1f)) {
-                Text(
+                AppTitleText(
                     "离线包保留多久",
-                    style = appTitleMediumStyle(),
                 )
-                Text(
+                AppBodyText(
                     "现在选的是「" +
                         formatRetentionDays(
                             state.settings.offlineRetentionDays,
                         ) +
                         "」。超过这个天数的缓存安装包和没下完的" +
                         "半成品会被自动清掉；选一直保留就永不自动删。",
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
@@ -339,21 +325,19 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 containerColor = appPrimaryContainerColor(),
             ) {
                 Column(modifier = SharedPadding18) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
+                    AppCenterRow() {
+                        AppIcon(
                             IconStorage,
-                            contentDescription = null,
                             tint = appOnPrimaryContainerColor(),
                         )
                         Spacer(SharedWidth10)
-                        Text(
+                        AppHeadlineBoldText(
                             "商店共占 " + formatSize(usage.totalBytes),
-                            style = sharedTextStyle(2, FontWeight.Bold),
                             color = appOnPrimaryContainerColor(),
                         )
                     }
                     Spacer(SharedHeight6)
-                    Text(
+                    AppBodyText(
                         "缓存 " + formatSize(usage.cacheBytes) +
                             " · 离线包 " +
                             formatSize(usage.offlineBytes) +
@@ -363,7 +347,6 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             formatSize(usage.cleanableBytes) +
                             "（缓存、离线包、半成品和日志；" +
                             "目录缓存和历史记录不动）。",
-                        style = appBodyMediumStyle(),
                         color = appOnPrimaryContainerColor(),
                     )
                     Spacer(SharedHeight12)
@@ -371,9 +354,8 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         onClick = { confirm = "all" },
                         enabled = usage.cleanableBytes > 0,
                     ) {
-                        Icon(
+                        AppIcon(
                             IconCleaningServices,
-                            contentDescription = null,
                         )
                         Spacer(SharedWidth8)
                         Text(
@@ -388,9 +370,8 @@ visible = feedback.isNotEmptyDirect(),
 enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
-                Text(
+                AppBodySemiBoldText(
                     feedback,
-                    style = sharedTextStyle(1, FontWeight.SemiBold),
                     color = appPrimaryColor(),
                 )
             }
@@ -400,21 +381,18 @@ exit = SharedFadeExit,
                     Column(
                         modifier = SharedPaddingH18V10,
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
+                        AppCenterRow() {
+                            AppIcon(
                                 row.icon,
-                                contentDescription = null,
                                 tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth14)
                             Column(modifier = sharedWeight(1f)) {
-                                Text(
+                                AppTitleText(
                                     row.title,
-                                    style = appTitleMediumStyle(),
                                 )
-                                Text(
+                                AppSmallText(
                                     row.detail,
-                                    style = appBodySmallStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
@@ -475,9 +453,8 @@ exit = SharedFadeExit,
                                     enabled = row.bytes > 0 ||
                                         row.key == "records",
                                 ) {
-                                    Icon(
+                                    AppIcon(
                                         IconDelete,
-                                        contentDescription = null,
                                         modifier = SharedSize16,
                                     )
                                     Spacer(SharedWidth4)
@@ -506,11 +483,10 @@ exit = SharedFadeExit,
                     )
                 }
             }
-            Text(
+            AppSmallText(
                 "说明：这里只管 TuxunOpen 自己占的空间，不动你装好的" +
                     " App，也不删收藏、分组和保存的搜索。" +
                     "系统设置里清掉本应用数据会把这些一起删，慎用。",
-                style = appBodySmallStyle(),
                 color = appOnSurfaceVariantColor(),
             )
             Spacer(SharedHeight24)
@@ -673,17 +649,15 @@ fun ChangelogScreen(
             ) {
                 item(key = "changelog-summary", contentType = "changelog-summary") {
                     Column {
-                        Row(
+                        AppCenterRow(
                             modifier = SharedFillMaxWidth,
-                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
+                            AppIcon(
                                 IconNewspaper,
-                                contentDescription = null,
                                 tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth8)
-                            Text(
+                            AppTitleSemiBoldText(
                                 "${active.size} 个 App 有新版" +
                                     if (updates.size > active.size) {
                                         "，另有 ${updates.size - active.size} 个被你忽略了"
@@ -692,7 +666,6 @@ fun ChangelogScreen(
                                     } +
                                     "，共 " +
                                     formatSize(activeBytes),
-                                style = sharedTextStyle(0, FontWeight.SemiBold),
                                 modifier = sharedWeight(1f),
                             )
                             if (active.isNotEmptyDirect()) {
@@ -756,16 +729,14 @@ fun ChangelogScreen(
                             onOpen = { state.open(app) },
                             onCancel = { state.cancelDownload(app) },
                         )
-                        Row(
+                        AppCenterRow(
                             modifier = SharedFillMaxWidthPaddingStart8Top4,
-                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
+                            AppSmallText(
                                 "已装 ${info?.versionName ?: "未知版本"}" +
                                     " → 新版 ${app.versionName}" +
                                     " · 发布于 ${formatDate(app.publishedAt)}" +
                                     if (ignored) " · 已忽略" else "",
-                                style = appBodySmallStyle(),
                                 color = appOnSurfaceVariantColor(),
                                 modifier = sharedWeight(1f),
                             )
@@ -777,13 +748,12 @@ fun ChangelogScreen(
                                 }
                                 Haptics.tick()
                             }) {
-                                Icon(
+                                AppIcon(
                                     if (isExpanded) {
                                         IconExpandLess
                                     } else {
                                         IconExpandMore
                                     },
-                                    contentDescription = null,
                                     modifier = SharedSize16,
                                 )
                                 Text(
@@ -808,7 +778,7 @@ exit = SharedFadeExit,
                                 Column(
                                     modifier = SharedPadding16,
                                 ) {
-                                    Text(
+                                    AppBodyText(
                                         if (app.releaseNotes.isBlankDirect()) {
                                             "作者这次没有写更新说明。" +
                                                 "点上面的卡片进详情，" +
@@ -818,7 +788,6 @@ exit = SharedFadeExit,
                                                 app.releaseNotes,
                                             )
                                         },
-                                        style = appBodyMediumStyle(),
                                     )
                                     Spacer(SharedHeight8)
                                     Row(

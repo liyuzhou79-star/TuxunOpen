@@ -45,8 +45,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -766,9 +766,8 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
             modifier = tileModifier,
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
+            AppIcon(
                 IconApps,
-                contentDescription = null,
                 tint = fg,
                 modifier = glyphModifier,
             )
@@ -1472,6 +1471,502 @@ internal fun AppLinearProgress(
                 .LinearIndicatorTrackGapSize,
         )
     }
+}
+
+
+// Perf (v10.83.0): the remaining shared-spec call
+// sites spelled the same argument out everywhere --
+// one of eight shared text styles on ~500 Text calls,
+// contentDescription = null on decorative icons,
+// Alignment.CenterVertically on centered rows, and
+// the shared colors/shape/elevation/border on
+// switches, checkboxes, radio buttons, top bars and
+// assist chips. Each wrapper below supplies the exact
+// same shared value once; call sites keep only what
+// actually differs (text, color, modifier, checked,
+// click handlers). Defaults mirror the material
+// defaults exactly (color Unspecified, maxLines
+// unbounded, overflow Clip, tint LocalContentColor),
+// so look and behaviour are unchanged everywhere.
+@Composable
+internal fun AppBodyText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = appBodyMediumStyle(),
+    )
+}
+
+@Composable
+internal fun AppBodyText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = appBodyMediumStyle(),
+    )
+}
+
+@Composable
+internal fun AppSmallText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = appBodySmallStyle(),
+    )
+}
+
+@Composable
+internal fun AppSmallText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = appBodySmallStyle(),
+    )
+}
+
+@Composable
+internal fun AppLargeText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = appBodyLargeStyle(),
+    )
+}
+
+@Composable
+internal fun AppLargeText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = appBodyLargeStyle(),
+    )
+}
+
+@Composable
+internal fun AppTitleText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = appTitleMediumStyle(),
+    )
+}
+
+@Composable
+internal fun AppTitleText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = appTitleMediumStyle(),
+    )
+}
+
+@Composable
+internal fun AppTitleBoldText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(0, FontWeight.Bold),
+    )
+}
+
+@Composable
+internal fun AppTitleBoldText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(0, FontWeight.Bold),
+    )
+}
+
+@Composable
+internal fun AppTitleSemiBoldText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(0, FontWeight.SemiBold),
+    )
+}
+
+@Composable
+internal fun AppTitleSemiBoldText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(0, FontWeight.SemiBold),
+    )
+}
+
+@Composable
+internal fun AppBodySemiBoldText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(1, FontWeight.SemiBold),
+    )
+}
+
+@Composable
+internal fun AppBodySemiBoldText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(1, FontWeight.SemiBold),
+    )
+}
+
+@Composable
+internal fun AppHeadlineBoldText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(2, FontWeight.Bold),
+    )
+}
+
+@Composable
+internal fun AppHeadlineBoldText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        overflow = overflow,
+        maxLines = maxLines,
+        style = sharedTextStyle(2, FontWeight.Bold),
+    )
+}
+
+@Composable
+internal fun AppIcon(
+    imageVector: ImageVector,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+) {
+    Icon(
+        imageVector = imageVector,
+        contentDescription = null,
+        modifier = modifier,
+        tint = if (tint == Color.Unspecified) {
+            androidx.compose.material3.LocalContentColor.current
+        } else {
+            tint
+        },
+    )
+}
+
+@Composable
+internal fun AppCenterRow(
+    modifier: Modifier = Modifier,
+    horizontalArrangement: Arrangement.Horizontal =
+        Arrangement.Start,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = horizontalArrangement,
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    thumbContent: (@Composable () -> Unit)? = null,
+) {
+    androidx.compose.material3.Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        enabled = enabled,
+        thumbContent = thumbContent,
+        colors = appSwitchColors(),
+    )
+}
+
+@Composable
+internal fun AppCheckbox(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    androidx.compose.material3.Checkbox(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        enabled = enabled,
+        colors = appCheckboxColors(),
+    )
+}
+
+@Composable
+internal fun AppRadioButton(
+    selected: Boolean,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    androidx.compose.material3.RadioButton(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        colors = appRadioButtonColors(),
+    )
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun AppTopAppBar(
+    title: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+    windowInsets: androidx.compose.foundation.layout.WindowInsets =
+        androidx.compose.material3.TopAppBarDefaults.windowInsets,
+    scrollBehavior:
+        androidx.compose.material3.TopAppBarScrollBehavior? = null,
+) {
+    androidx.compose.material3.TopAppBar(
+        title = title,
+        modifier = modifier,
+        navigationIcon = navigationIcon,
+        actions = actions,
+        windowInsets = windowInsets,
+        colors = appTopAppBarColors(),
+        scrollBehavior = scrollBehavior,
+    )
+}
+
+@Composable
+internal fun AppAssistChip(
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
+) {
+    androidx.compose.material3.AssistChip(
+        onClick = onClick,
+        label = label,
+        modifier = modifier,
+        enabled = enabled,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        shape = appAssistChipShape(),
+        colors = appAssistChipColors(),
+        elevation = appAssistChipElevation(),
+        border = appAssistChipBorder(true),
+    )
 }
 
 // Perf (v10.59.0): bottom-bar items that pass no
@@ -3167,15 +3662,13 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
         contentColor = appOnSurfaceVariantColor(),
         border = appInfoChipBorder(),
     ) {
-        Row(
+        AppCenterRow(
             modifier = SharedPaddingH14V9,
-            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = SpacedBy6,
         ) {
             if (icon != null) {
-                Icon(
+                AppIcon(
                     icon,
-                    contentDescription = null,
                     modifier = SharedSize18,
                     tint = appPrimaryColor(),
                 )
@@ -3739,7 +4232,7 @@ fun InstallButton(
                 enabled = false,
                 modifier = modifier, borderEnabled = false,
             ) {
-                Icon(IconOpenInNew, contentDescription = null)
+                AppIcon(IconOpenInNew)
                 Spacer(SharedWidth8)
                 Text("离线模式开着")
             }
@@ -3754,7 +4247,7 @@ fun InstallButton(
             },
             modifier = modifier,
         ) {
-            Icon(IconOpenInNew, contentDescription = null)
+            AppIcon(IconOpenInNew)
             Spacer(SharedWidth8)
             Text("前往官方 GitHub")
         }
@@ -3840,7 +4333,7 @@ fun InstallButton(
                     onClick = onInstall,
                     modifier = modifier,
                 ) {
-                    Icon(IconCheckCircle, contentDescription = null)
+                    AppIcon(IconCheckCircle)
                     Spacer(SharedWidth8)
                     Text("待安装，点这里装")
                 }
@@ -3850,7 +4343,7 @@ fun InstallButton(
                     onClick = onDownload,
                     modifier = modifier,
                 ) {
-                    Icon(IconRefresh, contentDescription = null)
+                    AppIcon(IconRefresh)
                     Spacer(SharedWidth8)
                     Text("重试")
                 }
@@ -3861,7 +4354,7 @@ fun InstallButton(
                         onClick = onDownload,
                         modifier = modifier,
                     ) {
-                        Icon(IconDownload, contentDescription = null)
+                        AppIcon(IconDownload)
                         Spacer(SharedWidth8)
                         Text("安装")
                     }
@@ -3869,7 +4362,7 @@ fun InstallButton(
                         onClick = onDownload,
                         modifier = modifier,
                     ) {
-                        Icon(IconSystemUpdate, contentDescription = null)
+                        AppIcon(IconSystemUpdate)
                         Spacer(SharedWidth8)
                         Text("更新")
                     }
@@ -3877,7 +4370,7 @@ fun InstallButton(
                         onClick = onOpen,
                         modifier = modifier,
                     ) {
-                        Icon(IconOpenInNew, contentDescription = null)
+                        AppIcon(IconOpenInNew)
                         Spacer(SharedWidth8)
                         Text("打开")
                     }
@@ -3947,9 +4440,8 @@ fun AppRow(
         Column(
             modifier = SharedFillMaxWidthPadding16,
         ) {
-        Row(
+        AppCenterRow(
             modifier = SharedFillMaxWidth,
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             AppIcon(app, size = 56)
             Spacer(SharedWidth16)
@@ -3958,9 +4450,8 @@ fun AppRow(
                 // FlowRow (v2.3.0 family audit). Badges sharing
                 // the name Row squeezed long names and clipped
                 // the quality badge on device.
-                Text(
+                AppTitleBoldText(
                     text = app.name,
-                    style = sharedTextStyle(0, FontWeight.Bold),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -4001,9 +4492,8 @@ fun AppRow(
                     }
                 }
                 if (app.intro.isNotBlankDirect()) {
-                    Text(
+                    AppBodyText(
                         text = app.intro,
-                        style = appBodyMediumStyle(),
                         color = appOnSurfaceVariantColor(),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -4019,17 +4509,15 @@ fun AppRow(
                 )
                 if (download is DownloadState.Failed) {
                     Spacer(SharedHeight4)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
+                    AppCenterRow() {
+                        AppIcon(
                             IconErrorOutline,
-                            contentDescription = null,
                             tint = appErrorColor(),
                             modifier = SharedSize16,
                         )
                         Spacer(SharedWidth4)
-                        Text(
+                        AppSmallText(
                             text = download.reason,
-                            style = appBodySmallStyle(),
                             color = appErrorColor(),
                             modifier = sharedWeight(1f),
                         )
@@ -4098,9 +4586,8 @@ fun EmptyState(
                 .then(sharedBackgroundModifier(appSurfaceContainerHighColor())),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
+            AppIcon(
                 icon,
-                contentDescription = null,
                 modifier = SharedSize40,
                 tint = appOnSurfaceVariantColor(),
             )
@@ -4111,9 +4598,8 @@ fun EmptyState(
             style = sharedTextStyle(2, FontWeight.SemiBold),
         )
         Spacer(SharedHeight6)
-        Text(
+        AppBodyText(
             text = subtitle,
-            style = appBodyMediumStyle(),
             color = appOnSurfaceVariantColor(),
         )
         if (actionLabel != null && onAction != null) {

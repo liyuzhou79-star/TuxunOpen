@@ -176,32 +176,28 @@ private fun V20Hero(
         shape = appExtraLargeShape(),
         containerColor = appPrimaryContainerColor(),
     ) {
-        Row(
+        AppCenterRow(
             modifier = SharedPadding20,
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier = SharedSize56,
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
+                AppIcon(
                     icon,
-                    contentDescription = null,
                     tint = appOnPrimaryContainerColor(),
                     modifier = SharedSize40,
                 )
             }
             Spacer(SharedWidth14)
             Column(modifier = sharedWeight(1f)) {
-                Text(
+                AppHeadlineBoldText(
                     title,
-                    style = sharedTextStyle(2, FontWeight.Bold),
                     color = appOnPrimaryContainerColor(),
                 )
                 Spacer(SharedHeight4)
-                Text(
+                AppBodyText(
                     body,
-                    style = appBodyMediumStyle(),
                     color = appOnPrimaryContainerColor(),
                 )
             }
@@ -223,7 +219,7 @@ private fun V20SearchField(
         label = { Text(label) },
         placeholder = { Text(placeholder) },
         leadingIcon = {
-            Icon(IconSearch, contentDescription = null)
+            AppIcon(IconSearch)
         },
         singleLine = true,
         modifier = SharedFillMaxWidth,
@@ -285,16 +281,14 @@ private fun V20Bar(
         }
         .then(SharedPaddingVertical6),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+        AppCenterRow() {
+            AppLargeText(
                 label,
-                style = appBodyLargeStyle(),
                 modifier = sharedWeight(1f),
             )
             Spacer(SharedWidth10)
-            Text(
+            AppBodySemiBoldText(
                 valueLabel ?: "$count / $total · ${(fraction * 100).toInt()}%",
-                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = appPrimaryColor(),
             )
         }
@@ -305,9 +299,8 @@ private fun V20Bar(
         )
         if (!note.isNullOrBlankDirect()) {
             Spacer(SharedHeight3)
-            Text(
+            AppSmallText(
                 note,
-                style = appBodySmallStyle(),
                 color = appOnSurfaceVariantColor(),
             )
         }
@@ -320,16 +313,14 @@ private fun V20FactRow(label: String, value: String) {
         modifier = SharedFillMaxWidthPaddingV5,
         verticalAlignment = Alignment.Top,
     ) {
-        Text(
+        AppBodyText(
             label,
-            style = appBodyMediumStyle(),
             color = appOnSurfaceVariantColor(),
             modifier = sharedWeight(1f),
         )
         Spacer(SharedWidth12)
-        Text(
+        AppBodySemiBoldText(
             value,
-            style = sharedTextStyle(1, FontWeight.SemiBold),
             modifier = sharedWeight(1.4f),
         )
     }
@@ -2426,6 +2417,11 @@ null, null, ),
     "这一版为什么说打开和导出都更顺一点？",
     "全 App 四百多处小活改走更直接的写法：拼导出文字、算名单大小、切网址、转小写都不再绕一圈，看到的内容和以前逐字一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说各页滑动更顺一点？",
+    "全 App 八百多处文字、图标、居中行和开关勾选等共用参数收进共享入口，每次刷新少重复写同一份规格；看到的字号、颜色和样子和以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2524,9 +2520,8 @@ fun HelpCenterScreen(
                         },
                         modifier = SharedFillMaxWidth,
                     ) {
-                        Icon(
+                        AppIcon(
                             IconMirroredMenuBook,
-                            contentDescription = null,
                         )
                         Spacer(SharedWidth8)
                         Text("再看新手引导")
@@ -2549,9 +2544,8 @@ fun HelpCenterScreen(
                             Spacer(SharedWidth8)
                             Text("刷新中…")
                         } else {
-                            Icon(
+                            AppIcon(
                                 IconRefresh,
-                                contentDescription = null,
                             )
                             Spacer(SharedWidth8)
                             Text("刷新目录")
@@ -2560,19 +2554,17 @@ fun HelpCenterScreen(
                 }
                 if (state.offlineMode) {
                     Spacer(SharedHeight6)
-                    Text(
+                    AppBodyText(
                         "离线模式开着：目录不会刷新、新下载会被拦下。" +
                         "去设置里关掉就能恢复。",
-                        style = appBodyMediumStyle(),
                         color = appErrorColor(),
                     )
                 }
                 val note = state.refreshNote
                 if (!note.isNullOrBlankDirect()) {
                     Spacer(SharedHeight6)
-                    Text(
+                    AppBodyText(
                         note,
-                        style = appBodyMediumStyle(),
                         color = appPrimaryColor(),
                     )
                 }
@@ -2681,7 +2673,7 @@ fun HelpCenterScreen(
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
                         Column(modifier = SharedPadding16) {
-                            Row(
+                            AppCenterRow(
                                 modifier = SharedFillMaxWidth
                                 .semantics(mergeDescendants = true) {
                                     contentDescription = faq.question +
@@ -2699,26 +2691,22 @@ fun HelpCenterScreen(
                                         expanded + faq.question
                                     }
                                 },
-                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(
+                                AppIcon(
                                     IconMirroredHelpOutline,
-                                    contentDescription = null,
                                     tint = appPrimaryColor(),
                                 )
                                 Spacer(SharedWidth12)
-                                Text(
+                                AppTitleSemiBoldText(
                                     faq.question,
-                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                     modifier = sharedWeight(1f),
                                 )
-                                Icon(
+                                AppIcon(
                                     if (open) {
                                         IconExpandLess
                                     } else {
                                         IconExpandMore
                                     },
-                                    contentDescription = null,
                                     tint = appOnSurfaceVariantColor(),
                                 )
                             }
@@ -2729,9 +2717,8 @@ exit = SharedFadeExit,
 ) {
                                 Column {
                                     Spacer(SharedHeight10)
-                                    Text(
+                                    AppLargeText(
                                         faq.answer,
-                                        style = appBodyLargeStyle(),
                                         color = appOnSurfaceVariantColor(),
                                     )
                                     val action = faq.action
@@ -2751,9 +2738,8 @@ exit = SharedFadeExit,
                                         ) {
                                             Text(actionLabel)
                                             Spacer(SharedWidth6)
-                                            Icon(
+                                            AppIcon(
                                                 IconMirroredKeyboardArrowRight,
-                                                contentDescription = null,
                                             )
                                         }
                                     }
@@ -2772,13 +2758,12 @@ exit = SharedFadeExit,
                         },
                         modifier = SharedFillMaxWidth,
                     ) {
-                        Icon(
+                        AppIcon(
                             if (showAllFaq) {
                                 IconExpandLess
                             } else {
                                 IconExpandMore
                             },
-                            contentDescription = null,
                         )
                         Spacer(SharedWidth8)
                         Text(
@@ -3045,9 +3030,8 @@ fun CatalogCoverageScreen(
                                         Spacer(SharedWidth8)
                                         Text("刷新中…")
                                     } else {
-                                        Icon(
+                                        AppIcon(
                                             IconRefresh,
-                                            contentDescription = null,
                                         )
                                         Spacer(SharedWidth8)
                                         Text("刷新目录")
@@ -3062,9 +3046,8 @@ fun CatalogCoverageScreen(
                                     },
                                     modifier = sharedWeight(1f),
                                 ) {
-                                    Icon(
+                                    AppIcon(
                                         IconShare,
-                                        contentDescription = null,
                                     )
                                     Spacer(SharedWidth8)
                                     Text("分享报告")
@@ -3089,9 +3072,8 @@ fun CatalogCoverageScreen(
                                         Haptics.tick()
                                     },
                                 ) {
-                                    Icon(
+                                    AppIcon(
                                         IconContentCopy,
-                                        contentDescription = null,
                                     )
                                     Spacer(SharedWidth8)
                                     Text("复制文本")
@@ -3110,9 +3092,8 @@ fun CatalogCoverageScreen(
                                         Haptics.tick()
                                     },
                                 ) {
-                                    Icon(
+                                    AppIcon(
                                         IconContentCopy,
-                                        contentDescription = null,
                                     )
                                     Spacer(SharedWidth8)
                                     Text("复制 Markdown")
@@ -3120,9 +3101,8 @@ fun CatalogCoverageScreen(
                             }
                             val fb = feedback
                             if (!fb.isNullOrBlankDirect()) {
-                                Text(
+                                AppBodySemiBoldText(
                                     fb,
-                                    style = sharedTextStyle(1, FontWeight.SemiBold),
                                     color = appPrimaryColor(),
                                 )
                             }
@@ -3223,20 +3203,18 @@ fun CatalogCoverageScreen(
                     item(key = "coverage-dup", contentType = "coverage-dup") {
                         GroupCard {
                             Column(modifier = SharedPadding18) {
-                                Text(
+                                AppBodyText(
                                     "下面这些条目共用了同一个包名或 id，" +
                                         "是目录数据的问题，不是你的手机的问题。",
-                                    style = appBodyMediumStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                                 for (group in report.duplicateGroups) {
                                     Spacer(SharedHeight10)
-                                    Text(
+                                    AppTitleSemiBoldText(
                                         group.label,
-                                        style = sharedTextStyle(0, FontWeight.SemiBold),
                                         color = appErrorColor(),
                                     )
-                                    Text(
+                                    AppBodyText(
                                         // Perf (v6.66.0):
                                         // joinToString lambda
                                         // pass; build directly.
@@ -3250,7 +3228,6 @@ fun CatalogCoverageScreen(
                                                 append(app.name)
                                             }
                                         },
-                                        style = appBodyMediumStyle(),
                                         color = appOnSurfaceVariantColor(),
                                     )
                                 }
@@ -3264,13 +3241,12 @@ fun CatalogCoverageScreen(
                 item(key = "coverage-fields", contentType = "coverage-fields") {
                     GroupCard {
                         Column(modifier = SharedPadding18) {
-                            Text(
+                            AppBodyText(
                                 "每一项只按适用的 App 算：" +
                                     "星标只算 GitHub 来源，校验值和" +
                                     "安装包大小只算店内下载。" +
                                     "「没覆盖」只说明目录里没记录到，" +
                                     "不等于 App 本身没有。",
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                             Spacer(SharedHeight8)
@@ -3308,9 +3284,8 @@ fun CatalogCoverageScreen(
                 item(key = "coverage-source", contentType = "coverage-source") {
                     GroupCard {
                         Column(modifier = SharedPadding18) {
-                            Text(
+                            AppTitleSemiBoldText(
                                 "来源",
-                                style = sharedTextStyle(0, FontWeight.SemiBold),
                             )
                             for (slice in distribution.bySource) {
                                 V20Bar(
@@ -3319,9 +3294,8 @@ fun CatalogCoverageScreen(
                                 )
                             }
                             Spacer(SharedHeight10)
-                            Text(
+                            AppTitleSemiBoldText(
                                 "许可证",
-                                style = sharedTextStyle(0, FontWeight.SemiBold),
                             )
                             for (slice in distribution.byLicense
                                 .foldOtherSlices(8)) {
@@ -3358,10 +3332,9 @@ fun CatalogCoverageScreen(
                 }
                 item(key = "coverage-gap-picker", contentType = "coverage-gap-picker") {
                     Column {
-                        Text(
+                        AppBodyText(
                             "选一项资料，下面列出适用的 App 里还没" +
                                 "记录到这一项的，点任意一行进详情核对。",
-                            style = appBodyMediumStyle(),
                             color = appOnSurfaceVariantColor(),
                         )
                         Spacer(SharedHeight10)
@@ -3410,11 +3383,10 @@ fun CatalogCoverageScreen(
                     }
                 } else {
                     item(key = "coverage-gap-count", contentType = "coverage-gap-count") {
-                        Text(
+                        AppTitleSemiBoldText(
                             "「${gapMetric.label}」还缺 " +
                                 "${gapMetric.missingApps.size} 个" +
                                 "（适用 ${gapMetric.applicableCount} 个）：",
-                            style = sharedTextStyle(0, FontWeight.SemiBold),
                         )
                     }
                     val visibleGaps = if (showAllGaps) {
@@ -3433,23 +3405,20 @@ fun CatalogCoverageScreen(
                             shape = appLargeShape(),
                             containerColor = appSurfaceContainerLowColor(),
                         ) {
-                            Row(
+                            AppCenterRow(
                                 modifier = SharedFillMaxWidthPadding14,
-                                verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 AppIcon(app, size = 44)
                                 Spacer(SharedWidth12)
                                 Column(modifier = sharedWeight(1f)) {
-                                    Text(
+                                    AppTitleSemiBoldText(
                                         app.name,
-                                        style = sharedTextStyle(0, FontWeight.SemiBold),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
-                                    Text(
+                                    AppBodyText(
                                         app.category + " · " + app.author +
                                             " · " + app.sourceLabel,
-                                        style = appBodyMediumStyle(),
                                         color = appOnSurfaceVariantColor(),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -3480,13 +3449,12 @@ fun CatalogCoverageScreen(
                                             "个缺口 App"
                                     },
                                 )
-                                Icon(
+                                AppIcon(
                                     if (showAllGaps) {
                                         IconExpandLess
                                     } else {
                                         IconExpandMore
                                     },
-                                    contentDescription = null,
                                 )
                             }
                         }
@@ -3714,17 +3682,15 @@ fun FeatureListScreen(
             // silent tap.
             if (state.refreshing) {
                 item(key = "features-refreshing", contentType = "features-refreshing") {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                    AppCenterRow(
                         modifier = SharedFillMaxWidthPaddingHorizontal4,
                     ) {
                         LoadingIndicator(
                             modifier = SharedSize20,
                         )
                         Spacer(SharedWidth10)
-                        Text(
+                        AppBodySemiBoldText(
                             "正在刷新目录…",
-                            style = sharedTextStyle(1, FontWeight.SemiBold),
                             color = appPrimaryColor(),
                         )
                     }
@@ -3744,9 +3710,8 @@ fun FeatureListScreen(
                         },
                         modifier = SharedFillMaxWidth,
                     ) {
-                        Icon(
+                        AppIcon(
                             IconShare,
-                            contentDescription = null,
                         )
                         Spacer(SharedWidth8)
                         Text("分享清单")
@@ -3767,9 +3732,8 @@ fun FeatureListScreen(
                         },
                         modifier = SharedFillMaxWidth,
                     ) {
-                        Icon(
+                        AppIcon(
                             IconContentCopy,
-                            contentDescription = null,
                         )
                         Spacer(SharedWidth8)
                         Text("复制清单")
@@ -3789,9 +3753,8 @@ fun FeatureListScreen(
                         Haptics.tick()
                     },
                 ) {
-                    Icon(
+                    AppIcon(
                         IconContentCopy,
-                        contentDescription = null,
                     )
                     Spacer(SharedWidth8)
                     Text("复制 Markdown")
@@ -3799,9 +3762,8 @@ fun FeatureListScreen(
                 val fb = feedback
                 if (!fb.isNullOrBlankDirect()) {
                     Spacer(SharedHeight6)
-                    Text(
+                    AppBodySemiBoldText(
                         fb,
-                        style = sharedTextStyle(1, FontWeight.SemiBold),
                         color = appPrimaryColor(),
                     )
                 }
@@ -3850,9 +3812,8 @@ fun FeatureListScreen(
                         SectionTitle(
                             "${featureGroup.label}（${inGroupAll.size}）",
                         )
-                        Text(
+                        AppBodyText(
                             featureGroup.description,
-                            style = appBodyMediumStyle(),
                             color = appOnSurfaceVariantColor(),
                             modifier = SharedPaddingStart4,
                         )
@@ -3878,38 +3839,33 @@ fun FeatureListScreen(
                         shape = appLargeShape(),
                         colors = appCardColors(appSurfaceContainerLowColor(), appSurfaceContainerLowColor(), appOnSurfaceColor()), elevation = appCardElevation(),
                     ) {
-                        Row(
+                        AppCenterRow(
                             modifier = SharedFillMaxWidthPadding16,
-                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(
                                 modifier = SharedSize44,
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(
+                                AppIcon(
                                     featureIcon(item.iconId),
-                                    contentDescription = null,
                                     tint = appPrimaryColor(),
                                     modifier = SharedSize28,
                                 )
                             }
                             Spacer(SharedWidth12)
                             Column(modifier = sharedWeight(1f)) {
-                                Text(
+                                AppTitleSemiBoldText(
                                     item.title,
-                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                 )
                                 Spacer(SharedHeight2)
-                                Text(
+                                AppBodyText(
                                     item.description,
-                                    style = appBodyMediumStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                                 if (item.note.isNotBlankDirect()) {
                                     Spacer(SharedHeight2)
-                                    Text(
+                                    AppSmallText(
                                         item.note,
-                                        style = appBodySmallStyle(),
                                         color = appOnSurfaceVariantColor(),
                                     )
                                 }
@@ -3941,13 +3897,12 @@ fun FeatureListScreen(
                         },
                         modifier = SharedFillMaxWidth,
                     ) {
-                        Icon(
+                        AppIcon(
                             if (showAllFeatures) {
                                 IconExpandLess
                             } else {
                                 IconExpandMore
                             },
-                            contentDescription = null,
                         )
                         Spacer(SharedWidth8)
                         Text(
@@ -3963,9 +3918,8 @@ fun FeatureListScreen(
             }
             item(key = "features-footer", contentType = "features-footer") {
                 Spacer(SharedHeight6)
-                Text(
+                AppBodyText(
                     "目录里现在共 ${state.apps.size} 个 App。",
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
                 Spacer(SharedHeight10)
@@ -3978,9 +3932,8 @@ fun FeatureListScreen(
                     },
                     modifier = SharedFillMaxWidth,
                 ) {
-                    Icon(
+                    AppIcon(
                         IconDataset,
-                        contentDescription = null,
                     )
                     Spacer(SharedWidth8)
                     Text("看目录覆盖报告")

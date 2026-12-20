@@ -9,7 +9,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -297,9 +296,8 @@ fun GitHubScreen(
                             horizontalAlignment =
                                 Alignment.CenterHorizontally,
                         ) {
-                            Text(
+                            AppTitleSemiBoldText(
                                 "在 GitHub 页面输入这个验证码",
-                                style = sharedTextStyle(0, FontWeight.SemiBold),
                             )
                             Spacer(SharedHeight16)
                             Text(
@@ -336,17 +334,14 @@ fun GitHubScreen(
                                 Text("复制验证码")
                             }
                             Spacer(SharedHeight16)
-                            Row(
-                                verticalAlignment =
-                                    Alignment.CenterVertically,
+                            AppCenterRow(
                             ) {
                                 LoadingIndicator(
                                     modifier = SharedSize20,
                                 )
                                 Spacer(SharedWidth10)
-                                Text(
+                                AppBodyText(
                                     "等你在 GitHub 上确认…",
-                                    style = appBodyMediumStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
@@ -366,21 +361,18 @@ fun GitHubScreen(
                         shape = appExtraLargeShape(),
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
-                        Row(
+                        AppCenterRow(
                             modifier = SharedPadding18,
-                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             GitHubAvatar(user?.avatarUrl)
                             Spacer(SharedWidth14)
                             Column(modifier = sharedWeight(1f)) {
-                                Text(
+                                AppHeadlineBoldText(
                                     user?.login?.letDirect { "@$it" }
                                         ?: "已登录 GitHub",
-                                    style = sharedTextStyle(2, FontWeight.Bold),
                                 )
-                                Text(
+                                AppBodyText(
                                     "能给店里的 App 点星标了",
-                                    style = appBodyMediumStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
@@ -389,8 +381,7 @@ fun GitHubScreen(
                     SectionTitle("我星标的")
                     val shelf = starredApps
                     when {
-                        shelf == null && busy -> Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                        shelf == null && busy -> AppCenterRow(
                         ) {
                             LoadingIndicator(
                                 modifier = SharedSize20,
@@ -403,23 +394,20 @@ fun GitHubScreen(
                         ) {
                             Text("重试拉星标名单")
                         }
-                        shelf.isEmptyDirect() && unmatchedCount == 0 -> Text(
+                        shelf.isEmptyDirect() && unmatchedCount == 0 -> AppLargeText(
                             "还没星标过店里的 App。去任意 App 的" +
                                 "详情页点「给它点星标」。",
-                            style = appBodyLargeStyle(),
                             color = appOnSurfaceVariantColor(),
                         )
                         else -> {
                             GroupCard {
                                 for (app in shelf) {
-                                    Row(
+                                    AppCenterRow(
                                         modifier = SharedFillMaxWidth
                                             .clickable(
                                                 role = Role.Button,
                                             ) { onApp(app) }
                                             .then(SharedPaddingH16V10),
-                                        verticalAlignment =
-                                            Alignment.CenterVertically,
                                     ) {
                                         AppIcon(app, size = 44)
                                         Spacer(SharedWidth12)
@@ -427,15 +415,13 @@ fun GitHubScreen(
                                             modifier =
                                                 sharedWeight(1f),
                                         ) {
-                                            Text(
+                                            AppTitleSemiBoldText(
                                                 app.name,
-                                                style = sharedTextStyle(0, FontWeight.SemiBold),
                                             )
-                                            Text(
+                                            AppBodyText(
                                                 app.intro.ifBlank {
                                                     app.description
                                                 },
-                                                style = appBodyMediumStyle(),
                                                 color = appOnSurfaceVariantColor(),
                                                 maxLines = 2,
                                             )
@@ -449,11 +435,10 @@ fun GitHubScreen(
                                 }
                             }
                             if (unmatchedCount > 0) {
-                                Text(
+                                AppBodyText(
                                     "还有 $unmatchedCount 个星标的" +
                                         "项目不在本店目录里，这里" +
                                         "就不列了。",
-                                    style = appBodyMediumStyle(),
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
@@ -487,21 +472,19 @@ fun GitHubScreen(
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
                         Column(modifier = SharedPadding22) {
-                            Text(
+                            AppLargeText(
                                 "登录 GitHub 后，能直接在店里给" +
                                     "喜欢的 App 点星标，还能看到" +
                                     "自己星标过的 App。",
-                                style = appBodyLargeStyle(),
                             )
                             Spacer(SharedHeight10)
-                            Text(
+                            AppBodyText(
                                 "登录在 GitHub 自己的页面完成，" +
                                     "密码不经过本店。只申请两个" +
                                     "权限：看你的账号名和头像、" +
                                     "给公开项目点星标。登录令牌" +
                                     "加密存在这台手机上，退出" +
                                     "登录就删掉。",
-                                style = appBodyMediumStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
                             Spacer(SharedHeight18)
@@ -521,9 +504,8 @@ fun GitHubScreen(
             }
             val shownMessage = message
             if (shownMessage != null) {
-                Text(
+                AppBodyText(
                     shownMessage,
-                    style = appBodyMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                 )
             }
@@ -561,9 +543,8 @@ private fun GitHubAvatar(url: String?) {
                 .then(sharedBackgroundModifier(appPrimaryContainerColor())),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
+            AppIcon(
                 IconStar,
-                contentDescription = null,
                 tint = appOnPrimaryContainerColor(),
                 modifier = SharedSize28,
             )
@@ -652,13 +633,12 @@ fun GitHubStarButton(app: CatalogApp) {
             enabled = !busy,
             modifier = SharedFillMaxWidthHeightInMin52, borderEnabled = !busy,
         ) {
-            Icon(
+            AppIcon(
                 if (starred == true) {
                     IconStar
                 } else {
                     IconStarBorder
                 },
-                contentDescription = null,
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth8)
@@ -673,9 +653,8 @@ fun GitHubStarButton(app: CatalogApp) {
         val shownNote = note
         if (shownNote != null) {
             Spacer(SharedHeight6)
-            Text(
+            AppBodyText(
                 shownNote,
-                style = appBodyMediumStyle(),
                 color = appOnSurfaceVariantColor(),
             )
         }
