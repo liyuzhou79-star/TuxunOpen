@@ -8509,3 +8509,22 @@ internal fun AppTextButtonAllEntry(
         content = content,
     )
 }
+
+// v10.115.0 shared entries: bare Column { }
+// Row { } spellings written once. The
+// ColumnScope/RowScope content receiver is
+// preserved exactly; same values, same look
+// and behaviour.
+@Composable
+internal fun AppColumnBareEntry(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(content = content)
+}
+
+@Composable
+internal fun AppRowBareEntry(
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(content = content)
+}

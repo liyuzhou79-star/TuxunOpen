@@ -32,6 +32,7 @@ import com.tuxunopen.android.data.toFloatEntry
 import androidx.compose.runtime.Immutable
 import com.tuxunopen.android.data.alsoEntry
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -635,7 +636,7 @@ fun ChangelogScreen(
         } else {
             AppPageList {
                 itemEntry(key = "changelog-summary", contentType = "changelog-summary") {
-                    AppColumnBareEntry {
+                    Column {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth,
                         ) {
@@ -885,7 +886,7 @@ private fun storageRowsStore(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-private fun storageRowSpecEntry(
+private fun storageRowSpecDirect(
     key: String,
     icon: ImageVector,
     title: String,
@@ -901,3 +902,12 @@ private fun storageRowSpecEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
+private fun storageRowSpecEntry(
+    key: String,
+    icon: ImageVector,
+    title: String,
+    detail: String,
+    bytes: Long,
+    cleanLabel: String?,
+): StorageRowSpec =
+    storageRowSpecDirect(key = key, icon = icon, title = title, detail = detail, bytes = bytes, cleanLabel = cleanLabel)

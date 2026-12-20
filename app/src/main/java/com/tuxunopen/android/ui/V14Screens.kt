@@ -32,6 +32,7 @@ import com.tuxunopen.android.data.mutableStateEntry
 
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -1340,7 +1341,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 color = appOnSurfaceVariantColorEntry(),
                             )
                         }
-                        AppColumnBareEntry {
+                        Column {
                             AppIconButtonEntry(
                                 onClick = {
                                     state.moveHomeSectionEntry(section, -1)
@@ -1681,7 +1682,7 @@ private val ratingNoteComparator: Comparator<PersonalAppNote> =
 // values, same look and behaviour.
 
 @Composable
-private fun ChangeAppRowEntry(
+private fun ChangeAppRowDirect(
     app: CatalogApp,
     badge: String,
     onApp: (CatalogApp) -> Unit,
@@ -1696,3 +1697,10 @@ private fun ChangeAppRowEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
+@Composable
+private fun ChangeAppRowEntry(
+    app: CatalogApp,
+    badge: String,
+    onApp: (CatalogApp) -> Unit,
+) =
+    ChangeAppRowDirect(app = app, badge = badge, onApp = onApp)
