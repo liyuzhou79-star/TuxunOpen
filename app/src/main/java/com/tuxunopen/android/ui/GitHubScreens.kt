@@ -609,9 +609,9 @@ fun GitHubStarButton(app: CatalogApp) {
                 val token = GitHubAuth.token(context)
                 if (token == null) {
                     showLoginPrompt = true
-                    return@OutlinedButton
+                    return@AppOutlinedButton
                 }
-                if (busy) return@OutlinedButton
+                if (busy) return@AppOutlinedButton
                 val target = starred != true
                 val owner = repoParts.second
                 val name = repoParts.third

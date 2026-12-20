@@ -2509,7 +2509,7 @@ fun ShareCardDialog(
                 }
                 AppButton(
                     onClick = {
-                        val ready = bitmap ?: return@Button
+                        val ready = bitmap ?: return@AppButton
                         scope.launch {
                             try {
                                 val file = withContext(Dispatchers.IO) {
@@ -2579,7 +2579,7 @@ fun ShareCardDialog(
                     AppOutlinedButton(
                         onClick = {
                             val ready = bitmap
-                                ?: return@OutlinedButton
+                                ?: return@AppOutlinedButton
                             scope.launch {
                                 val ok = withContext(Dispatchers.IO) {
                                     saveShareCardToGallery(

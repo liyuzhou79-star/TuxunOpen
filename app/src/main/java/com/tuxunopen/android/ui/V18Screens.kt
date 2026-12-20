@@ -1063,7 +1063,7 @@ fun WidgetScreen(
                     AppButton(
                         onClick = {
                             if (refreshing) {
-                                return@Button
+                                return@AppButton
                             }
                             refreshing = true
                             note = null
