@@ -971,7 +971,7 @@ fun WidgetScreen(
                                             snapshot
                                                 .generatedAtMillis,
                                         ) +
-                                        if (snapshot.isStaleEntry()) {
+                                        if (snapshot.isStale()) {
                                             "（有点旧，点下面刷新）"
                                         } else {
                                             ""
