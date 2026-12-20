@@ -371,7 +371,7 @@ private fun V20Bar(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-        Spacer(Modifier.height(5.dp))
+        Spacer(SharedHeight5)
         LinearProgressIndicator(
             progress = { fraction },
             modifier = SharedFillMaxWidth.then(SharedHeight6),
@@ -381,7 +381,7 @@ private fun V20Bar(
             gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
         )
         if (!note.isNullOrBlankDirect()) {
-            Spacer(Modifier.height(3.dp))
+            Spacer(SharedHeight3)
             Text(
                 note,
                 style = MaterialTheme.typography.bodySmall,
@@ -2626,6 +2626,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "弹窗和进度条这版动了什么？",
     "样子都没动。全 App 28 处弹窗原先每次刷新都现读默认形状颜色、现建弹窗属性，这一版改成按主题只记一份共用，圆角底色不变。13 处进度条、8 处顶栏和底栏的默认颜色边距也一样收成一份，滚动少做重复活。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "最后一批写死尺寸这版动了什么？",
+    "样子都没动。全 App 还剩 58 处写死的内边距、尺寸和撑满原先每次刷新都现建，这版全部改用共享的一份，包括每个列表卡片。间距和大小逐条不变，滚动少做重复活。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -4115,7 +4120,7 @@ fun FeatureListScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
-                            modifier = Modifier.padding(start = 4.dp),
+                            modifier = SharedPaddingStart4,
                         )
                     }
                 }

@@ -555,7 +555,7 @@ exit = SharedFadeExit,
 ) {
             Row(
                 modifier = SharedFillMaxWidth
-                    .padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
+                    .then(SharedPaddingStart16End4Bottom8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -3846,7 +3846,7 @@ fun BatchProgressCard(state: StoreState) {
     }
     Card(
         modifier = SharedFillMaxWidth
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .then(SharedPaddingH16V6),
         shape = MaterialTheme.shapes.extraLarge,
         colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
     ) {
@@ -4001,7 +4001,7 @@ fun BatchProgressCard(state: StoreState) {
                 text = "总进度 ${(fraction * 100).toInt()}%",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.padding(top = 6.dp),
+                modifier = SharedPaddingTop6,
             )
         }
     }
@@ -4328,13 +4328,10 @@ fun UpdatesScreen(
                                 ) {
                                     FlowRow(
                                         horizontalArrangement =
-                                            Arrangement
-                                                .spacedBy(8.dp),
+                                            SpacedBy8,
                                         verticalArrangement =
-                                            Arrangement
-                                                .spacedBy(4.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth(),
+                                            SpacedBy4,
+                                        modifier = SharedFillMaxWidth,
                                     ) {
                                         androidx.compose
                                             .material3.TextButton(
@@ -4388,9 +4385,7 @@ fun UpdatesScreen(
                                     .bodyMedium,
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
-                                modifier = Modifier.padding(
-                                    horizontal = 4.dp, vertical = 8.dp,
-                                ),
+                                modifier = SharedPaddingH4V8,
                             )
                         }
                     }
@@ -4638,36 +4633,33 @@ fun HomeSkeleton() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
-                        modifier = Modifier.size(52.dp)
+                        modifier = SharedSize52
                             .then(sharedClipModifier(MaterialTheme.shapes.large))
                             .then(sharedBackgroundModifier(block)),
                     )
                     Spacer(SharedWidth14)
                     Column(modifier = Modifier.weight(1f)) {
                         Box(
-                            modifier = Modifier.fillMaxWidth(0.55f)
-                                .height(18.dp)
+                            modifier = SharedFillMaxWidth55Height18
                                 .then(sharedClipModifier(MaterialTheme.shapes.small))
                                 .then(sharedBackgroundModifier(block)),
                         )
                         Spacer(SharedHeight8)
                         Box(
-                            modifier = Modifier.fillMaxWidth(0.85f)
-                                .height(14.dp)
+                            modifier = SharedFillMaxWidth85Height14
                                 .then(sharedClipModifier(MaterialTheme.shapes.small))
                                 .then(sharedBackgroundModifier(block)),
                         )
                         Spacer(SharedHeight8)
                         Box(
-                            modifier = Modifier.fillMaxWidth(0.4f)
-                                .height(12.dp)
+                            modifier = SharedFillMaxWidth40Height12
                                 .then(sharedClipModifier(MaterialTheme.shapes.small))
                                 .then(sharedBackgroundModifier(block)),
                         )
                     }
                     Spacer(SharedWidth10)
                     Box(
-                        modifier = SharedWidthIn64To96.height(40.dp)
+                        modifier = SharedWidthIn64To96.then(SharedHeight40)
                             .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
                             .then(sharedBackgroundModifier(block)),
                     )
@@ -4724,7 +4716,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         modifier = SharedFillMaxSize
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .then(SharedPaddingH24V16),
     ) {
         Row(
             modifier = SharedFillMaxWidth,
@@ -4737,18 +4729,18 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         }
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.weight(1f).then(SharedFillMaxWidth),
         ) { index ->
             val (icon, title, body) = pages[index]
             Column(
                 modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbar()
-                    .padding(horizontal = 8.dp, vertical = 12.dp),
+                    .then(SharedPaddingH8V12),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Box(
-                    modifier = Modifier.size(120.dp)
+                    modifier = SharedSize120
                         .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
                         .then(sharedBackgroundModifier(
                             MaterialTheme.colorScheme.primaryContainer)),
@@ -4759,10 +4751,10 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme
                             .onPrimaryContainer,
-                        modifier = Modifier.size(60.dp),
+                        modifier = SharedSize60,
                     )
                 }
-                Spacer(Modifier.height(28.dp))
+                Spacer(SharedHeight28)
                 Text(
                     title,
                     style = sharedTextStyle(5, FontWeight.Bold),
@@ -4776,14 +4768,14 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             }
         }
         Row(
-            modifier = SharedFillMaxWidth.padding(vertical = 16.dp),
+            modifier = SharedFillMaxWidth.then(SharedPaddingV16),
             horizontalArrangement = Arrangement.Center,
         ) {
             for (i in pages.indices) {
                 Box(
                     modifier = Modifier
                         .then(SharedPaddingHorizontal4)
-                        .size(if (i == page) 10.dp else 8.dp)
+                        .then(if (i == page) SharedSize10 else SharedSize8)
                         .then(sharedClipModifier(CircleShape))
                         .then(sharedBackgroundModifier(
                             if (i == page) {

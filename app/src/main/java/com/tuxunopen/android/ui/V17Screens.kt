@@ -1192,7 +1192,7 @@ fun UpdatePolicyScreen(
                             } else {
                                 MaterialTheme.colorScheme.error
                             },
-                            modifier = Modifier.size(26.dp),
+                            modifier = SharedSize26,
                         )
                         Spacer(SharedWidth10)
                         Text(

@@ -737,7 +737,7 @@ exit = SharedFadeExit,
                 val checked = app.id in state.batchSelection
                 Card(
                     onClick = { state.toggleBatchSelection(app) },
-                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
+                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
                     shape = MaterialTheme.shapes.large,
                     colors = appCardColors(if (checked) {
                             MaterialTheme.colorScheme
@@ -1423,7 +1423,7 @@ exit = SharedFadeExit,
                         }
                         Haptics.tick()
                     },
-                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
+                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
                     shape = MaterialTheme.shapes.large,
                     colors = appCardColors(if (entry.read) {
                             MaterialTheme.colorScheme

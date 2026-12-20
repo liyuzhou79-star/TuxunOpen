@@ -394,7 +394,7 @@ private fun MyRoot(
             Text(
                 "常用",
                 style = sharedTextStyle(0, FontWeight.Bold),
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+                modifier = SharedPaddingStart4Top4,
             )
             GroupCard {
                 // Slim (v6.7.0): this built a filtered list
@@ -1738,7 +1738,7 @@ private fun DownloadQueueScreen(
                 items(shownEntries, key = { it.first.listKey }, contentType = { "app" }) { (app, download) ->
                     Card(
                         onClick = { onApp(app) },
-                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
+                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
                         shape = MaterialTheme.shapes
                             .extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
@@ -2035,7 +2035,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     val recordApp = appById[record.appId]
                     Card(
                         onClick = { recordApp?.letDirect(onApp) },
-                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
+                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
                         shape = MaterialTheme.shapes.large,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
                     ) {
@@ -2420,7 +2420,7 @@ private fun InstalledScreen(
                                 onApp(app)
                             }
                         },
-                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
+                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
                         shape = MaterialTheme.shapes.large,
                         colors = appCardColors(if (selecting &&
                                 app.id in selectedIds
@@ -3464,7 +3464,7 @@ appCardColors(MaterialTheme.colorScheme
                     Image(
                         painter = painterResource(R.drawable.app_icon),
                         contentDescription = "TuxunOpen 图标",
-                        modifier = Modifier.size(80.dp)
+                        modifier = SharedSize80
                             .then(sharedClipModifier(MaterialTheme.shapes.extraLarge)),
                     )
                     Spacer(SharedWidth16)
@@ -3633,6 +3633,7 @@ appCardColors(MaterialTheme.colorScheme
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.62.0 · 3130" to "最后一批写死尺寸改共享，列表卡片不再现建。",
                         "v10.61.0 · 3130" to "弹窗、进度条、顶栏与底栏默认参数只建一份共享。",
                         "v10.60.0 · 3130" to "芯片与图标按钮补上官方形状变形，漏网默认颜色与形状补齐。",
                         "v10.59.0 · 3130" to "按钮内边距只建一份共享，底栏颜色按主题缓存。",
@@ -6430,8 +6431,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     )
                                     Spacer(SharedHeight4)
                                     Box(
-                                        modifier = Modifier
-                                            .width(24.dp)
+                                        modifier = SharedWidth24
                                             .height(
                                                 (8 + 72 * animated).dp,
                                             )
@@ -6635,7 +6635,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     )
                                     Spacer(SharedHeight4)
                                     Box(
-                                        modifier = Modifier.width(30.dp)
+                                        modifier = SharedWidth30
                                             .height(
                                                 (24 + 96 * animated).dp,
                                             )

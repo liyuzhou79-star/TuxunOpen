@@ -281,7 +281,7 @@ fun AppHealthScreen(
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme
                                     .onPrimaryContainer,
-                                modifier = Modifier.size(30.dp),
+                                modifier = SharedSize30,
                             )
                             Spacer(SharedWidth10)
                             Text(

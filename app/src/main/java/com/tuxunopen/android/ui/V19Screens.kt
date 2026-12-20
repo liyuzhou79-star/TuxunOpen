@@ -176,7 +176,7 @@ private fun V19SectionTitle(text: String) {
     Text(
         text,
         style = sharedTextStyle(2, FontWeight.Bold),
-        modifier = Modifier.padding(start = 4.dp, top = 14.dp),
+        modifier = SharedPaddingStart4Top14,
     )
 }
 
@@ -1018,11 +1018,11 @@ private fun SubscriptionRow(
         mutableStateOf(false)
     }
     GroupCard {
-        Column(modifier = Modifier.padding(horizontal = 18.dp)) {
+        Column(modifier = SharedPaddingH18) {
             Row(
                 modifier = SharedFillMaxWidth
                     .clickable(role = Role.Button) { onToggleExpand() }
-                    .padding(vertical = 12.dp),
+                    .then(SharedPaddingV12),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -1214,7 +1214,7 @@ exit = SharedFadeExit,
                         },
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth
-                            .padding(vertical = 10.dp), border = appOutlinedButtonBorder(true),
+                            .then(SharedPaddingV10), border = appOutlinedButtonBorder(true),
                             contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
@@ -1534,9 +1534,7 @@ fun PerformanceScreen(
                                 } else {
                                     MaterialTheme.colorScheme.error
                                 },
-                                modifier = Modifier.padding(
-                                    vertical = 3.dp,
-                                ),
+                                modifier = SharedPaddingV3,
                             )
                         }
                     }
@@ -2592,7 +2590,7 @@ fun ShareCardDialog(
             Column(
                 modifier = SharedFillMaxWidth
                     .verticalScrollWithScrollbar()
-                    .padding(20.dp),
+                    .then(SharedPadding20),
                 verticalArrangement = SpacedBy12,
             ) {
                 Text(

@@ -61,6 +61,7 @@ import com.tuxunopen.android.ui.MyScreen
 import com.tuxunopen.android.ui.OnboardingScreen
 import com.tuxunopen.android.ui.QuickEntry
 import com.tuxunopen.android.ui.SearchScreen
+import com.tuxunopen.android.ui.SharedFillMaxWidth
 import com.tuxunopen.android.ui.SmartRecommendScreen
 import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
@@ -701,7 +702,7 @@ private fun StoreRoot(shortcut: String? = null) {
                 }
                 if (!comparing && !depthOpen && !recommendOpen) {
                     Column(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = SharedFillMaxWidth
                             .align(Alignment.BottomCenter),
                     ) {
                         CompareTray(state) { comparing = true }

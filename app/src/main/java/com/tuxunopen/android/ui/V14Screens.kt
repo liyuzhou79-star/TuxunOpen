@@ -203,7 +203,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
-                            modifier = Modifier.size(32.dp),
+                            modifier = SharedSize32,
                         )
                     }
                 }
@@ -1400,7 +1400,7 @@ fun CatalogChangesScreen(
                                         )
                                         Spacer(SharedHeight4)
                                         Box(
-                                            modifier = Modifier.width(22.dp)
+                                            modifier = SharedWidth22
                                                 .height(
                                                     (24 + 72 * point.count /
                                                         maxTotal).dp,

@@ -223,12 +223,9 @@ fun DetailScreen(
                 if (wide) {
                     Column(
                         modifier = Modifier.weight(0.38f)
-                            .fillMaxHeight()
+                            .then(SharedFillMaxHeight)
                             .verticalScrollWithScrollbar()
-                            .padding(
-                                start = 16.dp, end = 4.dp,
-                                top = 12.dp, bottom = 12.dp,
-                            ),
+                            .then(SharedPaddingStart16End4Top12Bottom12),
                         verticalArrangement =
                             SpacedBy14,
                     ) {
@@ -354,7 +351,7 @@ fun DetailScreen(
         Column(
             modifier = Modifier
                 .weight(if (wide) 0.62f else 1f)
-                .fillMaxHeight()
+                .then(SharedFillMaxHeight)
                 .verticalScrollWithScrollbar()
                 .then(SharedPaddingH16V12),
             verticalArrangement = SpacedBy14,
@@ -369,7 +366,7 @@ fun DetailScreen(
                 Column(modifier = SharedPadding22) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AppIcon(app, size = 96)
-                        Spacer(Modifier.width(18.dp))
+                        Spacer(SharedWidth18)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 app.name,
@@ -1323,7 +1320,7 @@ private fun ScreenshotGallery(
                 RemoteImage(
                     url = screenshots[page],
                     modifier = SharedFillMaxSize
-                        .padding(horizontal = 8.dp, vertical = 64.dp)
+                        .then(SharedPaddingH8V64)
                         .graphicsLayer {
                             scaleX = pageScale
                             scaleY = pageScale
@@ -1353,7 +1350,7 @@ private fun ScreenshotGallery(
                 modifier = SharedFillMaxWidth
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .then(SharedPaddingH12V10),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -1375,7 +1372,7 @@ private fun ScreenshotGallery(
             Column(
                 modifier = Modifier.align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(bottom = 22.dp),
+                    .then(SharedPaddingBottom22),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (screenshots.size > 1) {
@@ -1393,10 +1390,7 @@ private fun ScreenshotGallery(
                                                 .animateScrollToPage(i)
                                         }
                                     }
-                                    .padding(
-                                        horizontal = 2.dp,
-                                        vertical = 8.dp,
-                                    )
+                                    .then(SharedPaddingH2V8)
                                     .size(
                                     width = if (
                                         i == pagerState.currentPage

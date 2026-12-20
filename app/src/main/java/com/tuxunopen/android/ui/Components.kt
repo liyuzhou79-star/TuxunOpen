@@ -1422,6 +1422,86 @@ internal val SharedFillMaxWidthHeightIn110To220: Modifier =
 internal val SharedFillMaxWidthHeightInMax760: Modifier =
     SharedFillMaxWidth.heightIn(max = 760.dp)
 
+// Perf (v10.62.0): last literal Modifier constants
+// (padding/size/width/height/fillMax leftovers)
+// were rebuilt on every recomposition. One shared
+// instance per constant; every dp value unchanged.
+internal val SharedPaddingH14V9: Modifier =
+    Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+internal val SharedPaddingTop8Bottom6: Modifier =
+    Modifier.padding(top = 8.dp, bottom = 6.dp)
+internal val SharedSize22: Modifier = Modifier.size(22.dp)
+internal val SharedPadding2: Modifier = Modifier.padding(2.dp)
+internal val SharedPaddingH32V48: Modifier =
+    Modifier.padding(horizontal = 32.dp, vertical = 48.dp)
+internal val SharedSize84: Modifier = Modifier.size(84.dp)
+internal val SharedPaddingStart4Top24Bottom12: Modifier =
+    Modifier.padding(start = 4.dp, top = 24.dp, bottom = 12.dp)
+internal val SharedFillMaxHeight: Modifier = Modifier.fillMaxHeight()
+internal val SharedPaddingStart16End4Top12Bottom12: Modifier =
+    Modifier.padding(
+        start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp,
+    )
+internal val SharedWidth18: Modifier = Modifier.width(18.dp)
+internal val SharedPaddingH8V64: Modifier =
+    Modifier.padding(horizontal = 8.dp, vertical = 64.dp)
+internal val SharedPaddingH12V10: Modifier =
+    Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+internal val SharedPaddingBottom22: Modifier =
+    Modifier.padding(bottom = 22.dp)
+internal val SharedPaddingH2V8: Modifier =
+    Modifier.padding(horizontal = 2.dp, vertical = 8.dp)
+internal val SharedSize32: Modifier = Modifier.size(32.dp)
+internal val SharedWidth22: Modifier = Modifier.width(22.dp)
+internal val SharedSize30: Modifier = Modifier.size(30.dp)
+internal val SharedSize26: Modifier = Modifier.size(26.dp)
+internal val SharedPaddingStart4Top14: Modifier =
+    Modifier.padding(start = 4.dp, top = 14.dp)
+internal val SharedPaddingH18: Modifier =
+    Modifier.padding(horizontal = 18.dp)
+internal val SharedPaddingV12: Modifier =
+    Modifier.padding(vertical = 12.dp)
+internal val SharedPaddingV10: Modifier =
+    Modifier.padding(vertical = 10.dp)
+internal val SharedPaddingV3: Modifier =
+    Modifier.padding(vertical = 3.dp)
+internal val SharedHeight5: Modifier = Modifier.height(5.dp)
+internal val SharedHeight3: Modifier = Modifier.height(3.dp)
+internal val SharedPaddingStart4: Modifier =
+    Modifier.padding(start = 4.dp)
+internal val SharedPaddingStart4Top4: Modifier =
+    Modifier.padding(start = 4.dp, top = 4.dp)
+internal val SharedSize80: Modifier = Modifier.size(80.dp)
+internal val SharedWidth24: Modifier = Modifier.width(24.dp)
+internal val SharedWidth30: Modifier = Modifier.width(30.dp)
+internal val SharedPaddingStart16End4Bottom8: Modifier =
+    Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp)
+internal val SharedPaddingH16V6: Modifier =
+    Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+internal val SharedPaddingTop6: Modifier =
+    Modifier.padding(top = 6.dp)
+internal val SharedPaddingH4V8: Modifier =
+    Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+internal val SharedSize52: Modifier = Modifier.size(52.dp)
+internal val SharedFillMaxWidth55Height18: Modifier =
+    Modifier.fillMaxWidth(0.55f).height(18.dp)
+internal val SharedFillMaxWidth85Height14: Modifier =
+    Modifier.fillMaxWidth(0.85f).height(14.dp)
+internal val SharedFillMaxWidth40Height12: Modifier =
+    Modifier.fillMaxWidth(0.4f).height(12.dp)
+internal val SharedHeight40: Modifier = Modifier.height(40.dp)
+internal val SharedPaddingH24V16: Modifier =
+    Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+internal val SharedPaddingH8V12: Modifier =
+    Modifier.padding(horizontal = 8.dp, vertical = 12.dp)
+internal val SharedSize120: Modifier = Modifier.size(120.dp)
+internal val SharedSize60: Modifier = Modifier.size(60.dp)
+internal val SharedHeight28: Modifier = Modifier.height(28.dp)
+internal val SharedPaddingV16: Modifier =
+    Modifier.padding(vertical = 16.dp)
+internal val SharedSize10: Modifier = Modifier.size(10.dp)
+internal val SharedSize8: Modifier = Modifier.size(8.dp)
+
 
 // Perf (v10.53.0): shared remember-state factories.
 // Each factory remembers in the caller's own slot
@@ -2088,10 +2168,7 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
         ),
     ) {
         Row(
-            modifier = Modifier.padding(
-                horizontal = 14.dp,
-                vertical = 9.dp,
-            ),
+            modifier = SharedPaddingH14V9,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = SpacedBy6,
         ) {
@@ -2135,7 +2212,7 @@ fun SourceBadge(app: CatalogApp) {
     // FlowRow, not a horizontal scroll: long labels wrap to the
     // next line instead of hiding off the right edge (v1.8.0).
     FlowRow(
-        modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+        modifier = SharedPaddingTop8Bottom6,
         horizontalArrangement = SpacedBy6,
         verticalArrangement = SpacedBy6,
     ) {
@@ -2892,7 +2969,11 @@ fun AppRow(
     // step-up container for every catalog list.
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = if (modifier === Modifier) {
+            SharedFillMaxWidth
+        } else {
+            modifier.then(SharedFillMaxWidth)
+        },
         shape = MaterialTheme.shapes.extraLarge,
         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
     ) {
@@ -3013,8 +3094,7 @@ fun AppRow(
                             MaterialTheme.colorScheme
                                 .onSurfaceVariant
                         },
-                        modifier = Modifier
-                            .size(22.dp)
+                        modifier = SharedSize22
                             .background(
                                 if (compareSelected) {
                                     MaterialTheme.colorScheme
@@ -3025,7 +3105,7 @@ fun AppRow(
                                 },
                                 MaterialTheme.shapes.small,
                             )
-                            .padding(2.dp),
+                            .then(SharedPadding2),
                     )
                 }
             }
@@ -3055,12 +3135,12 @@ fun EmptyState(
     onAction: (() -> Unit)? = null,
 ) {
     Column(
-        modifier = SharedFillMaxWidth.padding(horizontal = 32.dp, vertical = 48.dp),
+        modifier = SharedFillMaxWidth.then(SharedPaddingH32V48),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            modifier = Modifier.size(84.dp)
+            modifier = SharedSize84
                 .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
                 .then(sharedBackgroundModifier(MaterialTheme.colorScheme.surfaceContainerHigh)),
             contentAlignment = Alignment.Center,
@@ -3098,7 +3178,7 @@ fun SectionTitle(text: String) {
         text = text,
         // 大换新 (v6.97.0, Play section headers):
         style = sharedTextStyle(3, FontWeight.Bold),
-        modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 12.dp)
+        modifier = SharedPaddingStart4Top24Bottom12
             .semantics { heading() },
     )
 }
