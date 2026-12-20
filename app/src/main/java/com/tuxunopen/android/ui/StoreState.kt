@@ -1,5 +1,11 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedBatchItemStatusPending
+import com.tuxunopen.android.data.SharedBatchOperationUpdate
+import com.tuxunopen.android.data.SharedImagePreloadPolicyOff
+import com.tuxunopen.android.data.SharedPerfEventKindCatalogLocalLoad
+import com.tuxunopen.android.data.SharedPerfEventKindCatalogNetworkFetch
+import com.tuxunopen.android.data.elapsedRealtimeDirect
 import com.tuxunopen.android.data.SharedIntentFlagNewTask
 import com.tuxunopen.android.data.SharedCalendarHourOfDay
 import com.tuxunopen.android.data.writeTextDirect
@@ -56,7 +62,6 @@ import com.tuxunopen.android.data.CatalogSubscriptionAlerts
 import com.tuxunopen.android.data.CatalogSubscriptionKind
 import com.tuxunopen.android.data.CatalogSubscriptionStore
 import com.tuxunopen.android.data.PerfAuditStore
-import com.tuxunopen.android.data.PerfEventKind
 import com.tuxunopen.android.data.BatchItemStatus
 import com.tuxunopen.android.data.BatchOperation
 import com.tuxunopen.android.data.BatchOperationState
@@ -143,14 +148,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun finishOnboarding() {
         onboardingDone = true
         UiPrefsStore.saveOnboardingDone(context, true)
-        Haptics.doubleClick()
+        hapticsDoubleClickDirect()
     }
 
     /** About page: replay the intro on demand. */
     fun reopenOnboarding() {
         onboardingDone = false
         UiPrefsStore.saveOnboardingDone(context, false)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun markViewed(app: CatalogApp) {
@@ -164,7 +169,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Diff banner close button. */
     fun dismissRefreshNote() {
         refreshNote = null
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Five-step font scale level (0 标准 … 4 巨无霸, v1.4.0),
@@ -181,7 +186,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // Keep the data-layer switch in sync so nothing disagrees.
         settings = settings.copy(largeFont = clamped > 0)
         SettingsStore.save(context, settings)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Download-finished auto-install (v0.8.0, UI-local pref until
@@ -193,7 +198,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun updateAutoInstall(value: Boolean) {
         autoInstall = value
         UiPrefsStore.saveAutoInstall(context, value)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** AMOLED pure-black dark (v0.8.0, UI-local pref). */
@@ -203,7 +208,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun updateAmoledDark(value: Boolean) {
         amoledDark = value
         UiPrefsStore.saveAmoledDark(context, value)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Update-available notification (v0.9.0, UI-local pref).
@@ -224,7 +229,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (!value) {
             UiPrefsStore.saveNotifiedUpdates(context, emptySetDirect())
         }
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Compare selection (v1.2.0): at most two app ids, in pick
@@ -241,14 +246,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             else -> listOfDirect(compareIds[1], app.id)
         }
         V12Prefs.saveCompareIds(context, compareIds)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun clearCompare() {
         if (compareIds.isEmptyDirect()) return
         compareIds = emptyListDirect()
         V12Prefs.saveCompareIds(context, compareIds)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Download speed limit in KB/s, 0 = unlimited (v1.2.0).
@@ -303,7 +308,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             UiPrefsStore.saveNotifiedUpdates(context, notified)
         }
         subscriptions = UpdateSubscriptionStore.list(context)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Merge imported subscriptions (backup restore); never wipes. */
@@ -337,7 +342,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             context, kind, value,
         )
         refreshCatalogSubscriptions()
-        Haptics.tick()
+        hapticsTickDirect()
         return nowOn
     }
 
@@ -349,13 +354,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             context, sub.kind, sub.value, value,
         )
         refreshCatalogSubscriptions()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun clearCatalogSubscriptions() {
         CatalogSubscriptionStore.clear(context)
         refreshCatalogSubscriptions()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun isCatalogSubscribed(
@@ -491,27 +496,27 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun createFavoriteGroup(name: String): FavoriteGroup {
         val group = FavoriteGroups.create(context, name)
         refreshFavoriteGroups()
-        Haptics.doubleClick()
+        hapticsDoubleClickDirect()
         return group
     }
 
     fun renameFavoriteGroup(groupId: String, name: String) {
         FavoriteGroups.rename(context, groupId, name)
         refreshFavoriteGroups()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun deleteFavoriteGroup(groupId: String) {
         FavoriteGroups.delete(context, groupId)
         refreshFavoriteGroups()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Move a favorite into a group (null = ungrouped). */
     fun moveFavoriteToGroup(app: CatalogApp, groupId: String?) {
         FavoriteGroups.moveApp(context, app.id, groupId)
         refreshFavoriteGroups()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Saved search conditions (v1.3.0, data store), pinned first. */
@@ -542,20 +547,20 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             pinned = pinned,
         )
         refreshSavedSearches()
-        Haptics.doubleClick()
+        hapticsDoubleClickDirect()
         return saved
     }
 
     fun toggleSavedSearchPin(id: String) {
         SavedSearches.togglePin(context, id)
         refreshSavedSearches()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun deleteSavedSearch(id: String) {
         SavedSearches.delete(context, id)
         refreshSavedSearches()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun markSavedSearchUsed(id: String) {
@@ -589,7 +594,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             favoriteTags + (app.id to cleaned)
         }
         FavoriteTagsStore.save(context, favoriteTags)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Merge imported tags (backup restore); never wipes existing. */
@@ -653,7 +658,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             context, app.id, stars, note,
         )
         refreshRatingNotes()
-        Haptics.doubleClick()
+        hapticsDoubleClickDirect()
         null
     } catch (e: Exception) {
         e.message ?: "评分没存上，再试一次。"
@@ -663,7 +668,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         com.tuxunopen.android.data.PersonalNotesStore
             .remove(context, appId)
         refreshRatingNotes()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Download plan (v1.4.0, UI-local store): big packages
@@ -686,7 +691,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         )
         downloadPlan = clamped
         DownloadPlanStore.save(context, clamped)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Update policy (v1.7.0, data layer): automatic-update
@@ -793,7 +798,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             "已把 ${pending.size} 个更新排进下载队列，" +
                 "下完在「更新」页或下载队列里点安装。"
         }
-        Haptics.doubleClick()
+        hapticsDoubleClickDirect()
         return pending.size
     }
 
@@ -881,7 +886,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     ) {
         homeLayout = com.tuxunopen.android.data.HomeSectionsStore
             .move(context, section, delta)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun toggleHomeSection(
@@ -898,13 +903,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         homeLayout = com.tuxunopen.android.data.HomeSectionsStore
             .setVisible(context, section, !visible)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun resetHomeLayout() {
         com.tuxunopen.android.data.HomeSectionsStore.reset(context)
         refreshHomeLayout()
-        Haptics.doubleClick()
+        hapticsDoubleClickDirect()
     }
 
     /** Catalog change history (v1.4.0, data store): local
@@ -938,7 +943,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         com.tuxunopen.android.data.CatalogSnapshotStore
             .clearHistory(context)
         refreshChangeHistory()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Notification inbox (v1.5.0, data store): updates,
@@ -976,27 +981,27 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val flipped =
             NotificationInboxStore.markAllRead(context, kind)
         if (flipped > 0) refreshInbox()
-        Haptics.tick()
+        hapticsTickDirect()
         return flipped
     }
 
     fun deleteInbox(entry: InboxEntry) {
         NotificationInboxStore.delete(context, entry.id)
         refreshInbox()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun clearInbox(kind: InboxKind? = null): Int {
         val removed = NotificationInboxStore.clear(context, kind)
         if (removed > 0) refreshInbox()
-        Haptics.tick()
+        hapticsTickDirect()
         return removed
     }
 
     fun clearReadInbox(): Int {
         val removed = NotificationInboxStore.clearRead(context)
         if (removed > 0) refreshInbox()
-        Haptics.tick()
+        hapticsTickDirect()
         return removed
     }
 
@@ -1019,24 +1024,24 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun toggleBatchSelection(app: CatalogApp) {
         batchSelection =
             BatchSelectionStore.toggle(context, app.id)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun selectBatchAll(ids: Collection<String>) {
         batchSelection =
             BatchSelectionStore.selectAll(context, ids)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun invertBatchSelection(ids: Collection<String>) {
         batchSelection = BatchSelectionStore.invert(context, ids)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun clearBatchSelection() {
         BatchSelectionStore.clear(context)
         batchSelection = emptySetDirect()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun startBatch(
@@ -1059,13 +1064,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun retryBatchUnfinished() {
         batchOperation =
             BatchOperationStore.retryUnfinished(context)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun clearBatchOperation() {
         BatchOperationStore.clear(context)
         batchOperation = null
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Image preload (v1.5.0): policy/count/screenshots live
@@ -1086,7 +1091,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         updateSettings(
             settings.copy(imagePreloadPolicy = policy.id),
         )
-        if (policy != ImagePreloadPolicy.OFF) autoPreload()
+        if (policy != SharedImagePreloadPolicyOff) autoPreload()
     }
 
     fun updateImagePreloadCount(count: Int) {
@@ -1118,7 +1123,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (offlineMode) {
             preloadNote = "离线模式开着，没有预加载。" +
                 "关掉离线模式再点。"
-            Haptics.tick()
+            hapticsTickDirect()
             return
         }
         val current = apps
@@ -1344,7 +1349,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (count == 0) return 0
         Downloader.pauseAll()
         pausedAll = true
-        Haptics.tick()
+        hapticsTickDirect()
         return count
     }
 
@@ -1354,7 +1359,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val count = pausableCount()
         Downloader.resumeAll()
         pausedAll = false
-        Haptics.tick()
+        hapticsTickDirect()
         return count
     }
 
@@ -1385,7 +1390,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         downloadTokens[app.id] = ++nextDownloadToken
         downloadJobs.removeDirect(app.id)?.cancelDirect()
         downloads[app.id] = DownloadState.Idle
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     fun toggleIgnored(app: CatalogApp) {
@@ -1397,7 +1402,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         favorites = if (app.id in favorites) favorites - app.id
         else favorites + app.id
         FavoritesStore.save(context, favorites)
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Data-management reset: favorites, tags and groups together. */
@@ -1408,7 +1413,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         FavoriteTagsStore.save(context, favoriteTags)
         FavoriteGroups.clear(context)
         favoriteGroups = emptyListDirect()
-        Haptics.tick()
+        hapticsTickDirect()
     }
 
     /** Queue page: drop a finished (failed / ready) entry back to
@@ -1419,7 +1424,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             current is DownloadState.ReadyToInstall
         ) {
             downloads[app.id] = DownloadState.Idle
-            Haptics.tick()
+            hapticsTickDirect()
         }
     }
 
@@ -1433,7 +1438,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (added.isNotEmptyDirect()) {
             favorites = favorites + added
             FavoritesStore.save(context, favorites)
-            Haptics.doubleClick()
+            hapticsDoubleClickDirect()
         }
         refreshFavoriteGroups()
         return added.size
@@ -1964,7 +1969,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             var localCount = -1
             val local = PerfAuditStore.measure(
                 context = context,
-                kind = PerfEventKind.CATALOG_LOCAL_LOAD,
+                kind = SharedPerfEventKindCatalogLocalLoad,
                 detail = { localOrigin },
                 appCount = { localCount },
             ) {
@@ -2030,7 +2035,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun refreshIfStale() {
         if (!settings.autoRefresh || offlineMode) return
         if (lastRefreshElapsed >= 0 &&
-            android.os.SystemClock.elapsedRealtime() -
+            elapsedRealtimeDirect() -
             lastRefreshElapsed < 30 * 60_000
         ) return
         refresh(silent = true)
@@ -2071,7 +2076,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 var freshCount = -1
                 val fresh = PerfAuditStore.measure(
                     context = context,
-                    kind = PerfEventKind.CATALOG_NETWORK_FETCH,
+                    kind = SharedPerfEventKindCatalogNetworkFetch,
                     detail = { freshSource },
                     appCount = { freshCount },
                 ) {
@@ -2583,7 +2588,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 "离线模式开着，没有开始下载。" +
                     "去「我的 → 设置」关掉离线模式再下。",
             )
-            Haptics.tick()
+            hapticsTickDirect()
             return
         }
         // Download plan gate (v1.4.0): big packages wait for
@@ -2598,7 +2603,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         )
         if (planReason != null && !app.isExternal) {
             downloads[app.id] = DownloadState.Failed(planReason)
-            Haptics.tick()
+            hapticsTickDirect()
             return
         }
         val current = downloads[app.id]
@@ -2673,7 +2678,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             val batch = batchOperation
                             if (batch != null &&
                                 batch.operation ==
-                                BatchOperation.UPDATE &&
+                                SharedBatchOperationUpdate &&
                                 app.id in batch.appIds
                             ) {
                                 when (state) {
@@ -2692,7 +2697,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                                     is DownloadState.Downloading,
                                     DownloadState.Verifying ->
                                         if (batch.statusOf(app.id) ==
-                                            BatchItemStatus.PENDING
+                                            SharedBatchItemStatusPending
                                         ) {
                                             markBatchStatus(
                                                 app.id,
@@ -2789,7 +2794,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             )
             return
         }
-        Haptics.doubleClick()
+        hapticsDoubleClickDirect()
         // External-jump audit (v3.2.0): installer jump goes
         // through the guarded starter; a missing installer
         // shows plain words instead of exiting the store,
@@ -2838,7 +2843,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         settings = next
         SettingsStore.save(context, next)
         Haptics.enabled = next.haptics
-        Haptics.tick()
+        hapticsTickDirect()
         // A raised concurrency limit lets queued downloads start now.
         scope.launchDirect { wakeDownloadQueue() }
     }

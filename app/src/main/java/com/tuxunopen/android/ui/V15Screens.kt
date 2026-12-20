@@ -5,6 +5,11 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedBatchItemStatusDone
+import com.tuxunopen.android.data.SharedBatchItemStatusFailed
+import com.tuxunopen.android.data.SharedBatchItemStatusRunning
+import com.tuxunopen.android.data.SharedBatchItemStatusSkipped
+import com.tuxunopen.android.data.SharedBatchOperationUpdate
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.SharedIntentActionSend
 import com.tuxunopen.android.data.createChooserDirect
@@ -247,16 +252,16 @@ fun BatchManageScreen(
             state.markBatchStatus(
                 finished.id,
                 if (stillThere) {
-                    BatchItemStatus.SKIPPED
+                    SharedBatchItemStatusSkipped
                 } else {
-                    BatchItemStatus.DONE
+                    SharedBatchItemStatusDone
                 },
             )
         }
         val next = rest.firstDirectOrNull()
         if (next != null) {
             state.markBatchStatus(
-                next.id, BatchItemStatus.RUNNING,
+                next.id, SharedBatchItemStatusRunning,
             )
             try {
                 val intent = uninstallIntentOrNull(next.packageName)
@@ -264,7 +269,7 @@ fun BatchManageScreen(
                 uninstallLauncher?.launch(intent)
             } catch (_: Exception) {
                 state.markBatchStatus(
-                    next.id, BatchItemStatus.FAILED,
+                    next.id, SharedBatchItemStatusFailed,
                 )
                 uninstallQueue = emptyListDirect()
                 feedback = "调不起系统卸载界面，批量卸载停下了。" +
@@ -308,7 +313,7 @@ fun BatchManageScreen(
                                     selected = filter == name,
                                     onClick = {
                                         filter = name
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                     label = { AppPlainText(name) }, border = appFilterChipBorder(true, filter == name),
                                 )
@@ -505,7 +510,7 @@ fun BatchManageScreen(
                             AppFlowRowFillSpaced8 {
                                 if (!operation.isFinished &&
                                     operation.operation ==
-                                    BatchOperation.UPDATE
+                                    SharedBatchOperationUpdate
                                 ) {
                                     AppOutlinedButtonFull(
                                         onClick = {
@@ -679,7 +684,7 @@ fun BatchManageScreen(
                     AppTextButton(
                         onClick = {
                             showAllBatch = !showAllBatch
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppPlainText(
@@ -765,7 +770,7 @@ fun BatchManageScreen(
                             selectedUpdatable.size +
                             " 个，去「我的 → 下载队列」" +
                             "看进度，下好逐个点安装。"
-                        Haptics.doubleClick()
+                        hapticsDoubleClickDirect()
                     },
                 ) { AppPlainText("开始更新") }
             },
@@ -954,7 +959,7 @@ fun BatchManageScreen(
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
                             showExport = false
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                         modifier = SharedFillMaxWidth,
                     ) { AppPlainText("复制文本清单") }
@@ -972,7 +977,7 @@ fun BatchManageScreen(
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
                             showExport = false
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                         modifier = SharedFillMaxWidth,
                     ) { AppPlainText("复制 JSON 清单") }
@@ -1047,7 +1052,7 @@ fun NotificationCenterScreen(
                                 selected = unreadOnly,
                                 onClick = {
                                     unreadOnly = !unreadOnly
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 },
                                 label = { AppPlainText("只看未读") }, border = appFilterChipBorder(true, unreadOnly),
                             )
@@ -1162,7 +1167,7 @@ fun NotificationCenterScreen(
                                     "看细节。已标已读。"
                             }
                         }
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     modifier = sharedAnimateItem().then(SharedFillMaxWidth),
                     shape = appLargeShape(),
@@ -1242,7 +1247,7 @@ fun NotificationCenterScreen(
                     AppTextButton(
                         onClick = {
                             showAllInbox = !showAllInbox
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppPlainText(
@@ -1469,7 +1474,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     val result =
                         StorageManager.cleanIcons(context)
                     cacheTick++
-                    Haptics.tick()
+                    hapticsTickDirect()
                     state.updatePreloadNote(
                         "图标缓存已清掉，释放 " +
                             formatSize(result.freedBytes) +

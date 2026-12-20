@@ -98,43 +98,43 @@ private fun runV20Action(
     onCompare: () -> Unit,
     onCategoryDepth: () -> Unit,
 ) {
-    Haptics.tick()
+    hapticsTickDirect()
     when (action) {
         V20Action.TAB_HOME -> onOpenTab("home")
         V20Action.TAB_CATEGORY -> onOpenTab("category")
         V20Action.TAB_UPDATES -> onOpenTab("updates")
         V20Action.TAB_MY -> onOpenTab("my")
-        V20Action.QUEUE -> onPage(MyPage.QUEUE)
-        V20Action.RECORDS -> onPage(MyPage.RECORDS)
-        V20Action.INSTALLED -> onPage(MyPage.INSTALLED)
-        V20Action.FAVORITES -> onPage(MyPage.FAVORITES)
-        V20Action.FAV_SHARE -> onPage(MyPage.FAV_SHARE)
-        V20Action.OFFLINE -> onPage(MyPage.OFFLINE)
-        V20Action.NEWLY -> onPage(MyPage.NEWLY)
-        V20Action.STATS -> onPage(MyPage.STATS)
-        V20Action.HEALTH -> onPage(MyPage.HEALTH)
-        V20Action.LICENSES -> onPage(MyPage.LICENSES)
-        V20Action.SETTINGS -> onPage(MyPage.SETTINGS)
-        V20Action.ABOUT -> onPage(MyPage.ABOUT)
-        V20Action.STORAGE -> onPage(MyPage.STORAGE)
-        V20Action.CHANGELOG -> onPage(MyPage.CHANGELOG)
-        V20Action.RATINGS -> onPage(MyPage.RATINGS)
-        V20Action.CHANGES -> onPage(MyPage.CHANGES)
-        V20Action.HOME_LAYOUT -> onPage(MyPage.HOME_LAYOUT)
-        V20Action.BATCH -> onPage(MyPage.BATCH)
-        V20Action.INBOX -> onPage(MyPage.INBOX)
-        V20Action.APP_HEALTH -> onPage(MyPage.APP_HEALTH)
-        V20Action.TRAFFIC -> onPage(MyPage.TRAFFIC)
-        V20Action.RECOMMEND -> onPage(MyPage.RECOMMEND)
-        V20Action.UPDATE_POLICY -> onPage(MyPage.UPDATE_POLICY)
-        V20Action.CATALOG_VIZ -> onPage(MyPage.CATALOG_VIZ)
-        V20Action.MONTHLY -> onPage(MyPage.MONTHLY)
-        V20Action.WIDGET -> onPage(MyPage.WIDGET)
-        V20Action.SUBSCRIPTIONS -> onPage(MyPage.SUBSCRIPTIONS)
-        V20Action.PERFORMANCE -> onPage(MyPage.PERFORMANCE)
-        V20Action.HELP -> onPage(MyPage.HELP)
-        V20Action.COVERAGE -> onPage(MyPage.COVERAGE)
-        V20Action.FEATURES -> onPage(MyPage.FEATURES)
+        V20Action.QUEUE -> onPage(SharedMyPageQueue)
+        V20Action.RECORDS -> onPage(SharedMyPageRecords)
+        V20Action.INSTALLED -> onPage(SharedMyPageInstalled)
+        V20Action.FAVORITES -> onPage(SharedMyPageFavorites)
+        V20Action.FAV_SHARE -> onPage(SharedMyPageFavShare)
+        V20Action.OFFLINE -> onPage(SharedMyPageOffline)
+        V20Action.NEWLY -> onPage(SharedMyPageNewly)
+        V20Action.STATS -> onPage(SharedMyPageStats)
+        V20Action.HEALTH -> onPage(SharedMyPageHealth)
+        V20Action.LICENSES -> onPage(SharedMyPageLicenses)
+        V20Action.SETTINGS -> onPage(SharedMyPageSettings)
+        V20Action.ABOUT -> onPage(SharedMyPageAbout)
+        V20Action.STORAGE -> onPage(SharedMyPageStorage)
+        V20Action.CHANGELOG -> onPage(SharedMyPageChangelog)
+        V20Action.RATINGS -> onPage(SharedMyPageRatings)
+        V20Action.CHANGES -> onPage(SharedMyPageChanges)
+        V20Action.HOME_LAYOUT -> onPage(SharedMyPageHomeLayout)
+        V20Action.BATCH -> onPage(SharedMyPageBatch)
+        V20Action.INBOX -> onPage(SharedMyPageInbox)
+        V20Action.APP_HEALTH -> onPage(SharedMyPageAppHealth)
+        V20Action.TRAFFIC -> onPage(SharedMyPageTraffic)
+        V20Action.RECOMMEND -> onPage(SharedMyPageRecommend)
+        V20Action.UPDATE_POLICY -> onPage(SharedMyPageUpdatePolicy)
+        V20Action.CATALOG_VIZ -> onPage(SharedMyPageCatalogViz)
+        V20Action.MONTHLY -> onPage(SharedMyPageMonthly)
+        V20Action.WIDGET -> onPage(SharedMyPageWidget)
+        V20Action.SUBSCRIPTIONS -> onPage(SharedMyPageSubscriptions)
+        V20Action.PERFORMANCE -> onPage(SharedMyPagePerformance)
+        V20Action.HELP -> onPage(SharedMyPageHelp)
+        V20Action.COVERAGE -> onPage(SharedMyPageCoverage)
+        V20Action.FEATURES -> onPage(SharedMyPageFeatures)
         V20Action.COMPARE -> onCompare()
         V20Action.CATEGORY_DEPTH -> onCategoryDepth()
         V20Action.REOPEN_ONBOARDING -> state.reopenOnboarding()
@@ -227,7 +227,7 @@ private fun V20ChipRow(
         AppFilterChip(
             selected = selected == null,
             onClick = {
-                Haptics.tick()
+                hapticsTickDirect()
                 onSelect(null)
             },
             label = { AppPlainText("全部") }, border = appFilterChipBorder(true, selected == null),
@@ -236,7 +236,7 @@ private fun V20ChipRow(
             AppFilterChip(
                 selected = selected == label,
                 onClick = {
-                    Haptics.tick()
+                    hapticsTickDirect()
                     onSelect(if (selected == label) null else label)
                 },
                 label = { AppPlainText(label) }, border = appFilterChipBorder(true, selected == label),
@@ -324,7 +324,7 @@ private data class FaqItem(
     // repeated lines are gone. FAQs with no jump
     // pass null explicitly, the rest keep theirs.
     val actionLabel: String? = "打开我的",
-    val action: V20Action? = V20Action.TAB_MY,
+    val action: V20Action? = SharedV20ActionTabMy,
 ) {
     // Perf (v10.8.0): help search re-scanned the
     // question, the (long) answer and the group
@@ -349,7 +349,7 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "商店自己不托管安装包，点安装后直接从作者官方渠道下载，" +
     "装之前会核对包名和校验值（来源给了校验值时）。" +
     "每个 App 都写清许可证和来源，你能自己核。",
-    "看全功能清单", V20Action.FEATURES,
+    "看全功能清单", SharedV20ActionFeatures,
 ),
     FaqItem(
     "开始使用",
@@ -358,7 +358,7 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "工具系统、浏览器隐私等类别筛；顶部搜索能按名称、" +
     "作者、包名找，还支持拼音首字母。点任意卡片进详情，" +
     "看介绍、截图、权限和更新说明再决定装不装。",
-    "去首页逛逛", V20Action.TAB_HOME,
+    "去首页逛逛", SharedV20ActionTabHome,
 ),
     FaqItem(
     "开始使用",
@@ -366,7 +366,7 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "能。帮助中心顶部和「关于」页都有「再看一次新手引导」，" +
     "四页介绍随时可跳过，看完不会影响你已经收藏、" +
     "下载好的任何东西。",
-    "再看一次新手引导", V20Action.REOPEN_ONBOARDING,
+    "再看一次新手引导", SharedV20ActionReopenOnboarding,
 ),
     FaqItem(
     "开始使用",
@@ -377,7 +377,7 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "才收录，归进真实分类并带「自动发现」徽标。" +
     "目录覆盖报告页能看到" +
     "现在一共收了多少、资料齐不齐。",
-    "看目录覆盖报告", V20Action.COVERAGE,
+    "看目录覆盖报告", SharedV20ActionCoverage,
 ),
     FaqItem(
     "下载与安装",
@@ -386,7 +386,7 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "核对通过才调起系统安装器，最后一步永远由你确认。" +
     "下载进度、排队和待安装的都在下载队列里统一管，" +
     "可以暂停、继续、取消，断了能断点续传。",
-    "打开下载队列", V20Action.QUEUE,
+    "打开下载队列", SharedV20ActionQueue,
 ),
     FaqItem(
     "下载与安装",
@@ -403,7 +403,7 @@ null, null, ),
     "或者作者只在自己的页面发布。这类会标成「官方外链」：" +
     "商店只负责介绍和核对信息，点按钮去作者官方页面获取。" +
     "本站不存包、不做镜像，这是守许可证的规矩。",
-    "看许可证说明", V20Action.LICENSES,
+    "看许可证说明", SharedV20ActionLicenses,
 ),
     FaqItem(
     "下载与安装",
@@ -427,7 +427,7 @@ null, null, ),
     "卡片和详情页有「官方外链」徽标区分；" +
     "分类页点「官方外链」只看外链的，" +
     "点「全部」看全部 App。",
-    "看下载记录", V20Action.RECORDS,
+    "看下载记录", SharedV20ActionRecords,
 ),
     FaqItem(
     "下载与安装",
@@ -435,7 +435,7 @@ null, null, ),
     "下好的包留在商店缓存里，「离线安装包」页能看到列表、" +
     "大小，没网也能直接装；删掉只是清缓存，不影响已装的 App。" +
     "存储占用管理里能分项看缓存、离线包、记录各占多少。",
-    "看离线安装包", V20Action.OFFLINE,
+    "看离线安装包", SharedV20ActionOffline,
 ),
     FaqItem(
     "更新",
@@ -444,7 +444,7 @@ null, null, ),
     "有新版的列出来，可以逐个更新或全部更新。" +
     "打开更新提醒后，目录刷新发现新版还会发通知；" +
     "不想更的可以忽略，忽略了随时能恢复。",
-    "去更新页", V20Action.TAB_UPDATES,
+    "去更新页", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "更新",
@@ -460,7 +460,7 @@ null, null, ),
     "更新策略页可以组合：自动更新时段、仅充电时、" +
     "仅 Wi-Fi 时等条件，满足了才动手。单应用还能单独订阅" +
     "更新提醒，分类和作者也能订阅，有新收录就告诉你。",
-    "打开更新策略", V20Action.UPDATE_POLICY,
+    "打开更新策略", SharedV20ActionUpdatePolicy,
 ),
     FaqItem(
     "收藏与清单",
@@ -469,7 +469,7 @@ null, null, ),
     "「为你推荐」也是按你的收藏、评分、已装分类在本机算的。" +
     "收藏可以分组、打标签、导出成文本分享给朋友，" +
     "对方粘贴导入前能先预览勾选。",
-    "打开我的收藏", V20Action.FAVORITES,
+    "打开我的收藏", SharedV20ActionFavorites,
 ),
     FaqItem(
     "收藏与清单",
@@ -478,7 +478,7 @@ null, null, ),
     "粘贴导入即可；设置里还有整份备份导出/导入，" +
     "把设置、收藏、订阅等一起带走。导入前都会先预览，" +
     "不会闷头覆盖你现有的东西。",
-    "打开收藏夹分享", V20Action.FAV_SHARE,
+    "打开收藏夹分享", SharedV20ActionFavShare,
 ),
     FaqItem(
     "收藏与清单",
@@ -487,7 +487,7 @@ null, null, ),
     "并排比体积、星标、权限、许可证、更新时间等，" +
     "还能把对比结果导出成文本、Markdown 或 JSON。" +
     "对比只比目录资料，不替你下结论。",
-    "打开应用对比", V20Action.COMPARE,
+    "打开应用对比", SharedV20ActionCompare,
 ),
     FaqItem(
     "隐私与安全",
@@ -496,7 +496,7 @@ null, null, ),
     "目录刷新只是拉一份公开的目录文件；下载安装包是" +
     "直连作者官方渠道。通知中心、订阅提醒也都是本地判断，" +
     "没有账号体系，也不用注册登录。",
-    "看通知中心", V20Action.INBOX,
+    "看通知中心", SharedV20ActionInbox,
 ),
     FaqItem(
     "隐私与安全",
@@ -505,7 +505,7 @@ null, null, ),
     "来源是 GitHub 还是 F-Droid、最近更新时间、" +
     "权限要了哪些（有大白话分组解读）、截图和介绍。" +
     "久未更新的会标注，链接失效的会降权。",
-    "看目录健康度", V20Action.HEALTH,
+    "看目录健康度", SharedV20ActionHealth,
 ),
     FaqItem(
     "隐私与安全",
@@ -522,7 +522,7 @@ null, null, ),
     "兜底目录，断网也不会白屏，顶部会如实写明目录" +
     "更新时间和是不是离线。拉取失败会保留旧目录并给重试入口，" +
     "不会把列表清空。",
-    "刷新目录", V20Action.REFRESH_CATALOG,
+    "刷新目录", SharedV20ActionRefreshCatalog,
 ),
     FaqItem(
     "目录与来源",
@@ -531,7 +531,7 @@ null, null, ),
     "同一份目录文件的副本，失败会自动回退官方源。" +
     "安装包永远按目录里登记的作者官方地址下载，" +
     "换镜像不改变下载来源。",
-    "去设置里看", V20Action.SETTINGS,
+    "去设置里看", SharedV20ActionSettings,
 ),
     FaqItem(
     "目录与来源",
@@ -541,7 +541,7 @@ null, null, ),
     "正经开源许可证、包名和签名能核对。你可以先收藏" +
     "同类 App，自动发现每小时也在扩充目录，新收录会记在" +
     "新收录日志里。",
-    "看新收录日志", V20Action.NEWLY,
+    "看新收录日志", SharedV20ActionNewly,
 ),
     FaqItem(
     "出问题怎么办",
@@ -550,7 +550,7 @@ null, null, ),
     "目录拉取失败了。关掉离线模式后点刷新目录；" +
     "还不行就去关于页导出日志，日志里记了刷新和下载" +
     "的实际情况，能定位是哪一步卡住。",
-    "去关于页导出日志", V20Action.ABOUT,
+    "去关于页导出日志", SharedV20ActionAbout,
 ),
     FaqItem(
     "出问题怎么办",
@@ -559,7 +559,7 @@ null, null, ),
     "可以一键清理，也可以设离线包保留天数和" +
     "下载完成后自动清理。清理只删商店自己的缓存，" +
     "不动你已装的 App 和它们的数据。",
-    "打开存储占用管理", V20Action.STORAGE,
+    "打开存储占用管理", SharedV20ActionStorage,
 ),
     FaqItem(
     "出问题怎么办",
@@ -567,7 +567,7 @@ null, null, ),
     "设置里有五档字号（标准到巨无霸），改完立刻生效；" +
     "深色模式可选跟随系统、浅色、深色，还有 AMOLED" +
     "纯黑档。动态颜色、震动反馈也都在设置里。",
-    "打开设置", V20Action.SETTINGS,
+    "打开设置", SharedV20ActionSettings,
 ),
     FaqItem(
     "找应用",
@@ -575,7 +575,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "分类页只剩分类本身：没标「官方外链」" +
     "徽标的就是能在店里直接下的。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "找应用",
@@ -593,7 +593,7 @@ null, null, ),
     "官方页自己下。所以全部更新和总大小只算店内" +
     "可直接更新的，外链的单独标出来，点进详情" +
     "按三步引导走。",
-    "打开更新", V20Action.TAB_UPDATES,
+    "打开更新", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "找应用",
@@ -601,7 +601,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "已装的 App 卡片上有已装标记；" +
     "首页「状态健康精选」挑的是还没装过的。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "更新与下载",
@@ -609,7 +609,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "更新页只留「只看可更新/全部」；" +
     "收藏的逐个点更新，或用全部更新一次更完店内的。",
-    "打开更新", V20Action.TAB_UPDATES,
+    "打开更新", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "隐私与安全",
@@ -626,7 +626,7 @@ null, null, ),
     "的靠前，疑似停更的会扣分。只用目录里的真实" +
     "资料算，不联网、不猜。区块可以在首页区块" +
     "自定义里关掉或换位置。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -634,7 +634,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "收藏过的都在「我的 → 收藏」里，" +
     "能按分组和标签看。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "找应用",
@@ -650,7 +650,7 @@ null, null, ),
     "最近七天刚发布新版的 App，按发布时间排。" +
     "这周没有新版时这一区不会出现。" +
     "区块可以在首页区块自定义里关掉或换位置。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "更新与下载",
@@ -658,7 +658,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "更新页直接列全部可更新的，" +
     "逐个点就能先更想更的。",
-    "打开更新", V20Action.TAB_UPDATES,
+    "打开更新", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "找应用",
@@ -674,7 +674,7 @@ null, null, ),
     "相机、麦克风、短信、通讯录这类高风险权限的 App" +
     "才进。目录没记录权限的不会冒充克制。区块可以在" +
     "首页区块自定义里关掉或换位置。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -682,7 +682,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "首页「权限克制精选」区挑的就是记录不超过 12 项" +
     "且无高风险权限的，目录没记录权限的不算。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "更新与下载",
@@ -690,7 +690,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "更新页直接列全部可更新的，逐个点就能先更想更的；" +
     "官方外链的仍然要去官方页下。",
-    "打开更新", V20Action.TAB_UPDATES,
+    "打开更新", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "隐私与安全",
@@ -708,7 +708,7 @@ null, null, ),
     "只收许可证允许的：允许店内下载的直连官方源，装前" +
     "核对包名与校验值；不允许的只展示介绍，按钮跳官方" +
     "页面。商店不存包、不提供镜像。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -717,7 +717,7 @@ null, null, ),
     "这类宽松许可证的 App 才进：能用、能改、能分享，" +
     "保留版权声明就行。没标注许可证的不会冒充宽松。" +
     "区块可以在首页区块自定义里关掉或换位置。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -726,7 +726,7 @@ null, null, ),
     "首页「许可证宽松精选」区挑的是 MIT、Apache " +
     "这类宽松许可证的。GPL 这类改了也要开源的不算" +
     "宽松，但不是不好，自己装来用没问题。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "更新与下载",
@@ -734,7 +734,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "更新页直接列全部可更新的，逐个点就能先更想更的；" +
     "官方外链的仍然要去官方页下。",
-    "打开更新", V20Action.TAB_UPDATES,
+    "打开更新", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "找应用",
@@ -742,7 +742,7 @@ null, null, ),
     "店内下载、安装包不到 10 MB 的 App 才进，省流量" +
     "省空间。官方外链和没记录大小的不会冒充小体积。" +
     "区块可以在首页区块自定义里关掉或换位置。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -750,7 +750,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "首页「轻量小应用」区挑的是安装包" +
     "不到 10 MB 的店内 App。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "更新与下载",
@@ -758,7 +758,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "更新页每个 App 都写了大小，" +
     "挑小的逐个点更新就行。",
-    "打开更新", V20Action.TAB_UPDATES,
+    "打开更新", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "找应用",
@@ -767,7 +767,7 @@ null, null, ),
     "星标多说明用的人多，不代表一定适合你；没记录星标" +
     "的（多半只在 F-Droid 上架）不会冒充人气高。区块" +
     "可以在首页区块自定义里关掉或换位置。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -775,7 +775,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "首页「大家都在用」区挑的是" +
     "星标过万的 App。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "更新与下载",
@@ -783,7 +783,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "更新页直接列全部可更新的，" +
     "逐个点就能先更想更的。",
-    "打开更新", V20Action.TAB_UPDATES,
+    "打开更新", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "找应用",
@@ -791,7 +791,7 @@ null, null, ),
     "官方截图至少三张的 App 才进，装之前能先看清长" +
     "什么样。一两张或一张没有的不会冒充截图齐全。区" +
     "块可以在首页区块自定义里关掉或换位置。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -799,7 +799,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "首页「截图齐全精选」区挑的是" +
     "官方截图至少三张的 App。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "更新与下载",
@@ -807,7 +807,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "更新页直接列全部可更新的，" +
     "逐个点就能先更想更的。",
-    "打开更新", V20Action.TAB_UPDATES,
+    "打开更新", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "找应用",
@@ -816,7 +816,7 @@ null, null, ),
     "App 才进，装之前能看清再决定。缺任何一项都不" +
     "会冒充资料齐全。区块可以在首页区块自定义里关" +
     "掉或换位置。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -824,7 +824,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "首页「资料齐全精选」区挑的是图标、" +
     "截图、许可证、介绍四项全齐的 App。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "更新与下载",
@@ -832,7 +832,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "更新页直接列全部可更新的，" +
     "逐个点就能先更想更的。",
-    "打开更新", V20Action.TAB_UPDATES,
+    "打开更新", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "找应用",
@@ -840,7 +840,7 @@ null, null, ),
     "介绍至少六十字的 App 才进，装之前能先了解清楚" +
     "再决定。介绍短的不会冒充介绍清楚，短也不代表" +
     "不好。区块可以在首页区块自定义里关掉或换位置。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -848,7 +848,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "首页「介绍清楚精选」区挑的是" +
     "介绍至少六十字的 App。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "更新与下载",
@@ -856,7 +856,7 @@ null, null, ),
     "这个筛选已经删了（v6.19.0 精简）。" +
     "更新页直接列全部可更新的，" +
     "逐个点就能先更想更的。",
-    "打开更新", V20Action.TAB_UPDATES,
+    "打开更新", SharedV20ActionTabUpdates,
 ),
     FaqItem(
     "找应用",
@@ -864,7 +864,7 @@ null, null, ),
     "v3.4.0 精简后默认只剩精选大卡、最近更新、大" +
     "家都在用、分类宫格。其他区块没删，点首页右上" +
     "角的排首页区块就能打开或换顺序。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -873,7 +873,7 @@ null, null, ),
     "只留真正必要的：分类 chip、搜索关键词、" +
     "「只看可更新/全部」。列表占满屏，" +
     "下滑筛选条自动隐藏。",
-    "打开分类", V20Action.TAB_CATEGORY,
+    "打开分类", SharedV20ActionTabCategory,
 ),
     FaqItem(
     "找应用",
@@ -881,14 +881,14 @@ null, null, ),
     "旁白卡全删了：现在是介绍全文、安装按钮、截图、" +
     "信息、权限、更新说明、同一作者和相关推荐。" +
     "对比和更新提醒收成了小按钮，功能都在。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
     "关于页的紫色怎么没了？",
     "v3.4.0 去掉了紫色渐变，改成干净的表面色和正" +
     "常文字色，看着不累。功能一项没少。",
-    "打开首页", V20Action.TAB_HOME,
+    "打开首页", SharedV20ActionTabHome,
 ),
     FaqItem(
     "找应用",
@@ -2390,81 +2390,86 @@ null, null, ),
     "开始使用",
     "这一版按钮、弹窗和进度条的样子变了吗？",
     "没变。这一版只是把全 App 按钮、芯片、卡片、弹窗和进度条共用的那套颜色、形状、边距收进共享入口，几百处调用不再各写一份；每个按钮点下去做什么、弹窗写什么、进度条走多快，都和上一版一模一样，页面照旧能滑到底。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "目录",
     "这一版安装包为什么又小了一点？",
     "很多图标地址、权限名和历史空位本来就能从已有信息推出或只存一份，这一版不再重复存，断网打开看到的目录和以前一模一样。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说打开和导出都更顺一点？",
     "全 App 四百多处小活改走更直接的写法：拼导出文字、算名单大小、切网址、转小写都不再绕一圈，看到的内容和以前逐字一样。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说各页滑动更顺一点？",
     "全 App 八百多处文字、图标、居中行和开关勾选等共用参数收进共享入口，每次刷新少重复写同一份规格；看到的字号、颜色和样子和以前逐条一样。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "目录",
     "目录为什么一下子找得更快了？",
     "找新 App 的网撒得更宽了：星标门槛放宽、每轮多搜几页多换几个角落，但许可证、官方安装包和新鲜度这些硬门槛一条没松，进目录的照旧是正经开源 App。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说各页排版更轻一点？",
     "全 App 六百多处空白间距和整页排版收进共享入口，每处不再重复写同一份尺寸，间距边距和以前逐条一样，页面样子不变。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说标签排和整页列表更轻一点？",
     "全 App 一百多处标签流式排版、整页列表、淡入展开和加载圈的共用参数收进共享入口，每处不再重复写同一份规格；间距、边距、动效和样子与以前逐条一样。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "目录",
     "离线目录为什么一下多了上百个 App？",
     "在线目录已经涨到三千二百多个，这一版把包内离线目录同步到最新，断网打开也能看全；爬虫同时撒网更宽，继续向 6500 个推进。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说全 App 更轻一点？",
     "全 App 七百多处重复写的取当前时间、记住状态、启动副作用、列表条目动画和目录数据读取收进共享入口，每处不再重复写同一份写法；状态、动效、数据和样子与以前逐条一样。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说带修饰的排版更轻一点？",
     "全 App 一百四十多处带各自修饰的列、行、标签排、整页列表、带说明的图标和几种文字样式，共用参数收进共享入口，每处不再重复写同一份规格；间距、对齐、粗细和样子与以前逐条一样。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "账号",
     "GitHub 登录时网络抖了一下会怎样？",
     "验证码还有效时不会作废：页面会写明是超时、域名解析不到还是连接被中断，并自动继续等 GitHub 确认，网络恢复就接着完成登录，不用重新输验证码。只有验证码过期、你在 GitHub 上拒绝、或 GitHub 明确报错时才要重新获取，并会写清具体原因。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说数据和状态更轻一点？",
     "全 App 近千处重复写的数据写入、长度读取、转文字、JSON 与文件构造、状态创建和协程切换收进共享入口，每处不再重复写同一份写法；数据、状态、时机和样子与以前逐条一样。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说页面规格更轻一点？",
     "全 App 两百七十多处重复写的主题配色、形状与字阶取值、文字溢出与字重、按钮角色与居中对齐、提示气泡、分享意图、链接解析、随机编号、浮点动画和列表状态收进共享入口，每处不再重复写同一份规格；颜色、文字、时机和样子与以前逐条一样。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说普通文字和排版更轻一点？",
     "全 App 五百四十多处普通文字、只带修饰的列与盒子、居中盒子、整套规格的按钮、底栏条目、带说明图标、角标和空白间隔，共用规格收进共享入口，每处不再重复写同一份规格；文字、间距、对齐、颜色和样子与以前逐条一样。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说名单和设置读写更轻一点？",
     "全 App 千余处重复写的名单增删清空、文字拼接、本地设置读写、目录数据读取和数字转换收进共享入口，每处不再重复写同一份写法；名单顺序、设置值、目录内容和样子与以前逐条一样。",
-    "打开我的", V20Action.TAB_MY,
+    "打开我的", SharedV20ActionTabMy,
 ),    FaqItem(
     "性能",
     "这一版为什么说底层写法更轻一点？",
     "全 App 四百七十多处重复写的平台常量、文件与网络读写、字符判断、分享与系统服务等底层写法收进共享入口，每处不再重复写同一份；数值、文字、时机和样子与以前逐条一样，目录也同步到最新。",
+    "打开我的", SharedV20ActionTabMy,
+),    FaqItem(
+    "性能",
+    "这一版为什么说页面跳转和震动写法更轻一点？",
+    "全 App 八百一十多处重复写的页面与功能标记、轻震动、系统版本判断和计时等写法收进共享入口，每处不再重复写同一份；去哪个页面、震多轻、判断结果和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
 ),
 )
@@ -2719,7 +2724,7 @@ fun HelpCenterScreen(
                                     }
                                 }
                                 .clickable(role = SharedRoleButton) {
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                     expanded = if (open) {
                                         expanded - faq.question
                                     } else {
@@ -2784,7 +2789,7 @@ fun HelpCenterScreen(
                 item(key = "help-toggle-all", contentType = "help-toggle-all") {
                     AppTextButton(
                         onClick = {
-                            Haptics.tick()
+                            hapticsTickDirect()
                             showAllFaq = !showAllFaq
                         },
                         modifier = SharedFillMaxWidth,
@@ -3091,7 +3096,7 @@ fun CatalogCoverageScreen(
                                         } else {
                                             "复制失败，文本太长或剪贴板忙，改用分享。"
                                         }
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                 ) {
                                     AppIcon(
@@ -3111,7 +3116,7 @@ fun CatalogCoverageScreen(
                                         } else {
                                             "复制失败，文本太长或剪贴板忙，改用分享。"
                                         }
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                 ) {
                                     AppIcon(
@@ -3459,7 +3464,7 @@ fun CatalogCoverageScreen(
                             AppTextButton(
                                 onClick = {
                                     showAllGaps = !showAllGaps
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 },
                             ) {
                                 AppPlainText(
@@ -3571,45 +3576,45 @@ private fun featureIcon(iconId: String): ImageVector = when (iconId) {
 private fun featureAction(action: FeatureAction?): V20Action? =
     when (action) {
         null -> null
-        FeatureAction.TAB_HOME -> V20Action.TAB_HOME
-        FeatureAction.TAB_CATEGORY -> V20Action.TAB_CATEGORY
-        FeatureAction.TAB_UPDATES -> V20Action.TAB_UPDATES
-        FeatureAction.TAB_MY -> V20Action.TAB_MY
-        FeatureAction.QUEUE -> V20Action.QUEUE
-        FeatureAction.RECORDS -> V20Action.RECORDS
-        FeatureAction.INSTALLED -> V20Action.INSTALLED
-        FeatureAction.FAVORITES -> V20Action.FAVORITES
-        FeatureAction.FAV_SHARE -> V20Action.FAV_SHARE
-        FeatureAction.OFFLINE -> V20Action.OFFLINE
-        FeatureAction.NEWLY -> V20Action.NEWLY
-        FeatureAction.STATS -> V20Action.STATS
-        FeatureAction.HEALTH -> V20Action.HEALTH
-        FeatureAction.LICENSES -> V20Action.LICENSES
-        FeatureAction.SETTINGS -> V20Action.SETTINGS
-        FeatureAction.ABOUT -> V20Action.ABOUT
-        FeatureAction.STORAGE -> V20Action.STORAGE
-        FeatureAction.CHANGELOG -> V20Action.CHANGELOG
-        FeatureAction.RATINGS -> V20Action.RATINGS
-        FeatureAction.CHANGES -> V20Action.CHANGES
-        FeatureAction.HOME_LAYOUT -> V20Action.HOME_LAYOUT
-        FeatureAction.BATCH -> V20Action.BATCH
-        FeatureAction.INBOX -> V20Action.INBOX
-        FeatureAction.APP_HEALTH -> V20Action.APP_HEALTH
-        FeatureAction.TRAFFIC -> V20Action.TRAFFIC
-        FeatureAction.RECOMMEND -> V20Action.RECOMMEND
-        FeatureAction.UPDATE_POLICY -> V20Action.UPDATE_POLICY
-        FeatureAction.CATALOG_VIZ -> V20Action.CATALOG_VIZ
-        FeatureAction.MONTHLY -> V20Action.MONTHLY
-        FeatureAction.WIDGET -> V20Action.WIDGET
-        FeatureAction.SUBSCRIPTIONS -> V20Action.SUBSCRIPTIONS
-        FeatureAction.PERFORMANCE -> V20Action.PERFORMANCE
-        FeatureAction.HELP -> V20Action.HELP
-        FeatureAction.COVERAGE -> V20Action.COVERAGE
-        FeatureAction.FEATURES -> V20Action.FEATURES
-        FeatureAction.COMPARE -> V20Action.COMPARE
-        FeatureAction.CATEGORY_DEPTH -> V20Action.CATEGORY_DEPTH
-        FeatureAction.REOPEN_ONBOARDING -> V20Action.REOPEN_ONBOARDING
-        FeatureAction.REFRESH_CATALOG -> V20Action.REFRESH_CATALOG
+        FeatureAction.TAB_HOME -> SharedV20ActionTabHome
+        FeatureAction.TAB_CATEGORY -> SharedV20ActionTabCategory
+        FeatureAction.TAB_UPDATES -> SharedV20ActionTabUpdates
+        FeatureAction.TAB_MY -> SharedV20ActionTabMy
+        FeatureAction.QUEUE -> SharedV20ActionQueue
+        FeatureAction.RECORDS -> SharedV20ActionRecords
+        FeatureAction.INSTALLED -> SharedV20ActionInstalled
+        FeatureAction.FAVORITES -> SharedV20ActionFavorites
+        FeatureAction.FAV_SHARE -> SharedV20ActionFavShare
+        FeatureAction.OFFLINE -> SharedV20ActionOffline
+        FeatureAction.NEWLY -> SharedV20ActionNewly
+        FeatureAction.STATS -> SharedV20ActionStats
+        FeatureAction.HEALTH -> SharedV20ActionHealth
+        FeatureAction.LICENSES -> SharedV20ActionLicenses
+        FeatureAction.SETTINGS -> SharedV20ActionSettings
+        FeatureAction.ABOUT -> SharedV20ActionAbout
+        FeatureAction.STORAGE -> SharedV20ActionStorage
+        FeatureAction.CHANGELOG -> SharedV20ActionChangelog
+        FeatureAction.RATINGS -> SharedV20ActionRatings
+        FeatureAction.CHANGES -> SharedV20ActionChanges
+        FeatureAction.HOME_LAYOUT -> SharedV20ActionHomeLayout
+        FeatureAction.BATCH -> SharedV20ActionBatch
+        FeatureAction.INBOX -> SharedV20ActionInbox
+        FeatureAction.APP_HEALTH -> SharedV20ActionAppHealth
+        FeatureAction.TRAFFIC -> SharedV20ActionTraffic
+        FeatureAction.RECOMMEND -> SharedV20ActionRecommend
+        FeatureAction.UPDATE_POLICY -> SharedV20ActionUpdatePolicy
+        FeatureAction.CATALOG_VIZ -> SharedV20ActionCatalogViz
+        FeatureAction.MONTHLY -> SharedV20ActionMonthly
+        FeatureAction.WIDGET -> SharedV20ActionWidget
+        FeatureAction.SUBSCRIPTIONS -> SharedV20ActionSubscriptions
+        FeatureAction.PERFORMANCE -> SharedV20ActionPerformance
+        FeatureAction.HELP -> SharedV20ActionHelp
+        FeatureAction.COVERAGE -> SharedV20ActionCoverage
+        FeatureAction.FEATURES -> SharedV20ActionFeatures
+        FeatureAction.COMPARE -> SharedV20ActionCompare
+        FeatureAction.CATEGORY_DEPTH -> SharedV20ActionCategoryDepth
+        FeatureAction.REOPEN_ONBOARDING -> SharedV20ActionReopenOnboarding
+        FeatureAction.REFRESH_CATALOG -> SharedV20ActionRefreshCatalog
     }
 
 @Composable
@@ -3741,7 +3746,7 @@ fun FeatureListScreen(
                             } else {
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                         modifier = SharedFillMaxWidth,
                     ) {
@@ -3763,7 +3768,7 @@ fun FeatureListScreen(
                         } else {
                             "复制失败，文本太长或剪贴板忙，改用分享。"
                         }
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                 ) {
                     AppIcon(
@@ -3904,7 +3909,7 @@ fun FeatureListScreen(
                 item(key = "features-toggle-all", contentType = "features-toggle-all") {
                     AppTextButton(
                         onClick = {
-                            Haptics.tick()
+                            hapticsTickDirect()
                             showAllFeatures = !showAllFeatures
                         },
                         modifier = SharedFillMaxWidth,

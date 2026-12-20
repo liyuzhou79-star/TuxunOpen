@@ -2551,7 +2551,7 @@ object NotificationInboxStore {
         nowMillis: Long = nowMillisDirect(),
     ): InboxEntry? = add(
         context = context,
-        kind = InboxKind.UPDATE,
+        kind = SharedInboxKindUpdate,
         title = "${app.name} 有新版 ${app.version}",
         body = if (installedVersion.isNullOrBlankDirect()) {
             "点开可以看这次更新了什么，再决定装不装。"
@@ -2574,7 +2574,7 @@ object NotificationInboxStore {
         nowMillis: Long = nowMillisDirect(),
     ): InboxEntry? = add(
         context = context,
-        kind = InboxKind.DOWNLOAD_DONE,
+        kind = SharedInboxKindDownloadDone,
         title = if (ok) {
             "$appName $version 下载完成"
         } else {
@@ -2601,7 +2601,7 @@ object NotificationInboxStore {
         if (entry.isEmpty) return null
         return add(
             context = context,
-            kind = InboxKind.CATALOG_CHANGE,
+            kind = SharedInboxKindCatalogChange,
             title = "目录有变化：${entry.summary()}",
             body = "现在目录里一共 ${entry.currentCount} 个应用。",
             appId = null,
@@ -2631,7 +2631,7 @@ object NotificationInboxStore {
         if (removed > 0) parts.addDirect("下架 $removed 个")
         return add(
             context = context,
-            kind = InboxKind.CATALOG_CHANGE,
+            kind = SharedInboxKindCatalogChange,
             title = "目录有变化：${parts.joinDirect("，")}",
             body = "现在目录里一共 $currentCount 个应用。",
             dedupeKey = "catalog:" +
@@ -3085,7 +3085,7 @@ data class BatchOperationState(
 ) {
     val total: Int get() = appIds.size
     fun statusOf(appId: String): BatchItemStatus =
-        statuses[appId] ?: BatchItemStatus.PENDING
+        statuses[appId] ?: SharedBatchItemStatusPending
     // Slim (v6.9.0): each count getter rescanned the ids
     // (summaryText read five of them); one lazy pass now
     // serves them all, numbers unchanged.
@@ -3422,7 +3422,7 @@ object BatchOperationStore {
         val current = load(context) ?: return null
         val next = current.copy(
             statuses = current.statuses.filterValuesDirect {
-                it == BatchItemStatus.DONE
+                it == SharedBatchItemStatusDone
             },
             updatedAtMillis = nowMillis,
         )

@@ -6,6 +6,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedCatalogSubscriptionKindCategory
+import com.tuxunopen.android.data.SharedSdkInt
+import com.tuxunopen.android.data.SharedVersionCodeQ
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.SharedIntentExtraSubject
 import com.tuxunopen.android.data.SharedIntentFlagGrantRead
@@ -36,7 +39,6 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.os.Build
 import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
@@ -506,7 +508,7 @@ fun SubscriptionManageScreen(
                             } else {
                                 sub.key
                             }
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                         onApp = onApp,
                         onNote = { note = it },
@@ -517,7 +519,7 @@ fun SubscriptionManageScreen(
                         AppTextButton(
                             onClick = {
                                 showAllSubs = !showAllSubs
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -598,7 +600,7 @@ fun SubscriptionManageScreen(
                         AppTextButton(
                             onClick = {
                                 showAllHits = !showAllHits
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -766,7 +768,7 @@ fun SubscriptionManageScreen(
                     AppTextButton(
                         onClick = {
                             authorsExpanded = !authorsExpanded
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppIcon(
@@ -919,7 +921,7 @@ private fun SubscriptionRow(
                     .then(SharedPaddingV12),
             ) {
                 AppIcon(
-                    if (sub.kind == CatalogSubscriptionKind.CATEGORY) {
+                    if (sub.kind == SharedCatalogSubscriptionKindCategory) {
                         categoryIcon(sub.value)
                     } else {
                         IconPerson
@@ -1047,7 +1049,7 @@ private fun SubscriptionRow(
                         AppTextButton(
                             onClick = {
                                 showAllMatching = !showAllMatching
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -1304,7 +1306,7 @@ fun PerformanceScreen(
                         AppIconButton( onClick = {
                             tick++
                             note = "已重新读取内存、缓存和耗时记录。"
-                            Haptics.tick()
+                            hapticsTickDirect()
                         }) {
                             AppDescribedIcon(
                                 IconRefresh,
@@ -1379,7 +1381,7 @@ fun PerformanceScreen(
                             } else {
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppIcon(
@@ -1540,7 +1542,7 @@ fun PerformanceScreen(
                                 state.updateImagePreloadCount(120)
                                 note = "已切到流畅优先：总是预加载，" +
                                     "每次最多 120 张。"
-                                Haptics.doubleClick()
+                                hapticsDoubleClickDirect()
                             },
                         ) {
                             AppIcon(
@@ -1557,7 +1559,7 @@ fun PerformanceScreen(
                                 state.updatePreloadScreenshots(false)
                                 note = "已切到省流量：不预加载图片，" +
                                     "滑到哪加载到哪。"
-                                Haptics.doubleClick()
+                                hapticsDoubleClickDirect()
                             },
                         ) {
                             AppIcon(
@@ -1785,7 +1787,7 @@ fun PerformanceScreen(
                         confirmClearPerf = false
                         tick++
                         note = "耗时记录已清空。"
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                 ) { AppPlainText("清空") }
             },
@@ -1815,7 +1817,7 @@ fun PerformanceScreen(
                         tick++
                         note = "图标缓存已清理，腾出 " +
                             formatSize(freed) + "。"
-                        Haptics.doubleClick()
+                        hapticsDoubleClickDirect()
                     },
                 ) { AppPlainText("清理") }
             },
@@ -2173,7 +2175,7 @@ private fun saveShareCardToGallery(
     return try {
         val resolver = context.contentResolver
         val collection = if (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+            SharedSdkInt >= SharedVersionCodeQ
         ) {
             MediaStore.Images.Media.getContentUri(
                 MediaStore.VOLUME_EXTERNAL_PRIMARY,
@@ -2184,7 +2186,7 @@ private fun saveShareCardToGallery(
         val values = ContentValues().applyDirect {
             put(MediaStore.Images.Media.DISPLAY_NAME, card.imageFileName)
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            if (SharedSdkInt >= SharedVersionCodeQ) {
                 put(
                     MediaStore.Images.Media.RELATIVE_PATH,
                     "Pictures/TuxunOpen",
@@ -2200,7 +2202,7 @@ private fun saveShareCardToGallery(
             resolver.delete(uri, null, null)
             return false
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (SharedSdkInt >= SharedVersionCodeQ) {
             val done = ContentValues().applyDirect {
                 put(MediaStore.Images.Media.IS_PENDING, 0)
             }
@@ -2355,7 +2357,7 @@ fun ShareCardDialog(
                             checked = includePersonal,
                             onCheckedChange = {
                                 includePersonal = it
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         )
                     }
@@ -2422,7 +2424,7 @@ fun ShareCardDialog(
                                         "分享 " + card.title + " 卡片",
                                     ),
                                 )
-                                Haptics.tick()
+                                hapticsTickDirect()
                             } catch (e: Exception) {
                                 note = "调起图片分享失败：" +
                                     (e.message ?: "未知错误") +
@@ -2453,7 +2455,7 @@ fun ShareCardDialog(
                                 } else {
                                     "保存到相册失败，换分享图片试试。"
                                 }
-                                if (ok) Haptics.doubleClick()
+                                if (ok) hapticsDoubleClickDirect()
                             }
                         },
                         enabled = !busy && bitmap != null, borderEnabled = !busy && bitmap != null,
@@ -2475,7 +2477,7 @@ fun ShareCardDialog(
                             } else {
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppIcon(
@@ -2504,7 +2506,7 @@ fun ShareCardDialog(
                                         "分享 " + card.title,
                                     ),
                                 )
-                                Haptics.tick()
+                                hapticsTickDirect()
                             } catch (e: Exception) {
                                 note = "调起文字分享失败：" +
                                     (e.message ?: "未知错误")

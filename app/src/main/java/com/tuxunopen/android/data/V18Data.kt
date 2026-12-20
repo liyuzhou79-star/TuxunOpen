@@ -1016,16 +1016,16 @@ object MonthlyUsageReports {
             trafficSuccessBytes = trafficSuccessBytes,
             trafficFailedBytes = trafficFailedBytes,
             wifiBytes =
-                networkBytes[TrafficNetworkKind.WIFI.ordinalDirect()],
+                networkBytes[SharedTrafficNetworkKindWifi.ordinalDirect()],
             mobileBytes =
-                networkBytes[TrafficNetworkKind.MOBILE.ordinalDirect()],
+                networkBytes[SharedTrafficNetworkKindMobile.ordinalDirect()],
             ethernetBytes = networkBytes[
-                TrafficNetworkKind.ETHERNET.ordinalDirect()
+                SharedTrafficNetworkKindEthernet.ordinalDirect()
             ],
             vpnBytes =
-                networkBytes[TrafficNetworkKind.VPN.ordinalDirect()],
+                networkBytes[SharedTrafficNetworkKindVpn.ordinalDirect()],
             unknownNetworkBytes = networkBytes[
-                TrafficNetworkKind.UNKNOWN.ordinalDirect()
+                SharedTrafficNetworkKindUnknown.ordinalDirect()
             ],
             // Perf (v6.49.0): only used kinds are
             // collected, sorted in place (stable);

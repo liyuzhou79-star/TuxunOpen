@@ -5,8 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedSdkInt
+import com.tuxunopen.android.data.SharedVersionCodeS
 import androidx.compose.runtime.Immutable
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -139,8 +140,8 @@ fun TuxunOpenTheme(
     ) {
         val baseScheme: ColorScheme = when {
             dynamicColor &&
-                Build.VERSION.SDK_INT >=
-                Build.VERSION_CODES.S -> {
+                SharedSdkInt >=
+                SharedVersionCodeS -> {
                 if (darkTheme) {
                     dynamicDarkColorScheme(context)
                 } else {

@@ -557,7 +557,7 @@ get() {
 // collect directly. Same ids, same order.
 val out = ArrayList<String>(items.size)
 for (item in items) {
-if (item.status == FavoriteImportItemStatus.NEW) {
+if (item.status == SharedFavoriteImportItemStatusNew) {
 out.addDirect(item.appId)
 }
 }
@@ -1171,10 +1171,10 @@ id in byId
 }
 val status = when {
 id in currentFavoriteIds ->
-FavoriteImportItemStatus.ALREADY_FAVORITE
+SharedFavoriteImportItemStatusAlreadyFavorite
 inCatalog == false ->
-FavoriteImportItemStatus.UNKNOWN_IN_CATALOG
-else -> FavoriteImportItemStatus.NEW
+SharedFavoriteImportItemStatusUnknownInCatalog
+else -> SharedFavoriteImportItemStatusNew
 }
 val item = FavoriteImportPreviewItem(
 appId = id,

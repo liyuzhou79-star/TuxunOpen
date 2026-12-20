@@ -244,7 +244,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             }
         }
         tick++
-        Haptics.doubleClick()
+        hapticsDoubleClickDirect()
     }
 
     // Perf (v10.32.0): the seven itemized rows
@@ -659,11 +659,11 @@ fun ChangelogScreen(
                                     }
                                     out
                                 }
-                                Haptics.tick()
+                                hapticsTickDirect()
                             }) { AppPlainText("全部展开") }
                             AppTextButton( onClick = {
                                 expanded = emptySetDirect()
-                                Haptics.tick()
+                                hapticsTickDirect()
                             }) { AppPlainText("全部收起") }
                         }
                     }
@@ -711,7 +711,7 @@ fun ChangelogScreen(
                                 } else {
                                     expanded + app.id
                                 }
-                                Haptics.tick()
+                                hapticsTickDirect()
                             }) {
                                 AppIcon(
                                     if (isExpanded) {
@@ -775,7 +775,7 @@ fun ChangelogScreen(
                         AppTextButton(
                             onClick = {
                                 showAllChangelog = !showAllChangelog
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(

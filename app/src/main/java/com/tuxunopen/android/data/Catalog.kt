@@ -3763,8 +3763,8 @@ object CatalogRepository {
         val tmp = fileDirect(
             context.filesDir,
             "catalog-cache.meta." +
-                Thread.currentThread().id + "-" +
-                System.nanoTime() + ".tmp",
+                currentThreadDirect().id + "-" +
+                nanoTimeDirect() + ".tmp",
         )
         try {
             tmp.writeTextDirect(millis.toStringDirect())
@@ -3924,8 +3924,8 @@ object CatalogRepository {
         val tmp = fileDirect(
             context.filesDir,
             "catalog-cache.json.gz." +
-                Thread.currentThread().id + "-" +
-                System.nanoTime() + ".tmp",
+                currentThreadDirect().id + "-" +
+                nanoTimeDirect() + ".tmp",
         )
         // Perf (v6.77.0): stream chars into the gzip sink
         // instead of materializing a second full-catalog
@@ -4067,7 +4067,7 @@ object CatalogRepository {
                         172_800_000L,
                 )
             CatalogState(
-                catalog, CatalogOrigin.CACHE,
+                catalog, SharedCatalogOriginCache,
                 fetchedAt,
                 source = lastSuccessfulSource(context),
                 sourceFellBack = lastFetchFellBack(context),
@@ -4084,7 +4084,7 @@ object CatalogRepository {
                             readCacheText(plain),
                         )
                         return CatalogState(
-                            parsed, CatalogOrigin.CACHE, 0L,
+                            parsed, SharedCatalogOriginCache, 0L,
                             source = lastSuccessfulSource(context),
                             sourceFellBack = lastFetchFellBack(context),
                         )
@@ -4099,7 +4099,7 @@ object CatalogRepository {
     /** Best available catalog right now without touching the network. */
     fun loadLocal(context: Context): CatalogState =
         loadCached(context)
-            ?: CatalogState(loadBundled(context), CatalogOrigin.BUNDLED, 0L)
+            ?: CatalogState(loadBundled(context), SharedCatalogOriginBundled, 0L)
 
     /**
      * One fetch attempt against [source]. On success the catalog is
@@ -4118,7 +4118,7 @@ object CatalogRepository {
         // when the cache on disk is the one this source produced.
         val etagKey = "etag-${source.id}"
         val etag = prefs.getStringDirect(etagKey, null)
-            ?: if (source == CatalogSource.OFFICIAL) {
+            ?: if (source == SharedCatalogSourceOfficial) {
                 // Pre-v1.3.0 installs stored the official ETag bare.
                 prefs.getStringDirect("etag", null)
             } else {
@@ -4129,7 +4129,7 @@ object CatalogRepository {
         val lastSource = lastSuccessfulSource(context)
         val cacheIsFromSource =
             lastSource == source ||
-                (source == CatalogSource.OFFICIAL &&
+                (source == SharedCatalogSourceOfficial &&
                     lastSource == null)
         // Perf (v10.41.0): the ETag verdict (incl.
         // the cache-file stat) was re-judged on
@@ -4215,7 +4215,7 @@ object CatalogRepository {
                     // is recorded by the caller after publish,
                     // not on this blocking path.
                     return CatalogState(
-                        cached.catalog, CatalogOrigin.NETWORK, now,
+                        cached.catalog, SharedCatalogOriginNetwork, now,
                         source = source, sourceFellBack = fellBack,
                     )
                 }
@@ -4333,7 +4333,7 @@ object CatalogRepository {
             // it here delayed the fresh catalog reaching the
             // screen (and clearing the loading indicator).
             return CatalogState(
-                catalog, CatalogOrigin.NETWORK, now,
+                catalog, SharedCatalogOriginNetwork, now,
                 source = source, sourceFellBack = fellBack,
             )
         } finally {
@@ -4414,7 +4414,7 @@ object CatalogRepository {
                 "${selected.label}拉目录失败（${e.message}），自动切回官方源",
             )
             try {
-                fetchFrom(context, CatalogSource.OFFICIAL, true)
+                fetchFrom(context, SharedCatalogSourceOfficial, true)
             } catch (officialError: Exception) {
                 throw IllegalStateException(
                     "${selected.label}和官方源都没拉到目录：" +
@@ -4499,7 +4499,7 @@ data class StoreSettings(
     // "jsdelivr" / "gh-proxy"). Mirrors serve the catalog file
     // only; APK downloads always use the catalog's own URLs.
     // A failed mirror fetch falls back to the official source.
-    val catalogSource: String = CatalogSource.OFFICIAL.id,
+    val catalogSource: String = SharedCatalogSourceOfficial.id,
     // After a download verifies, clean older cached packages of
     // the same app plus expired offline packages/partials. The
     // just-downloaded package is kept for installing. Enforced
@@ -4525,7 +4525,7 @@ data class StoreSettings(
     // pre-v1.5 behaviour; offline mode still blocks preloading
     // whatever this says. Enforced by IconPreloader.
     // Appended fields keep existing positional construction compiling.
-    val imagePreloadPolicy: String = ImagePreloadPolicy.ALWAYS.id,
+    val imagePreloadPolicy: String = SharedImagePreloadPolicyAlways.id,
     // How many images one automatic preload pass may fetch;
     // 0 = fetch none (same effect as policy off, kept separate so
     // the picker can offer it without losing the policy pick).
@@ -5143,13 +5143,13 @@ data class InstalledInfo(
 
 object InstalledApps {
     private val SHA256 = ThreadLocal.withInitial {
-        MessageDigest.getInstance("SHA-256")
+        messageDigestDirect("SHA-256")
     }
 
     fun info(context: Context, packageName: String): InstalledInfo? {
         val pm = context.packageManager
         val flags = PackageManager.GET_PERMISSIONS or
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (SharedSdkInt >= SharedVersionCodeP) {
                 PackageManager.GET_SIGNING_CERTIFICATES
             } else {
                 @Suppress("DEPRECATION")
@@ -5160,7 +5160,7 @@ object InstalledApps {
         } catch (_: PackageManager.NameNotFoundException) {
             return null
         }
-        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val code = if (SharedSdkInt >= SharedVersionCodeP) {
             pkg.longVersionCode
         } else {
             @Suppress("DEPRECATION")
@@ -5198,7 +5198,7 @@ object InstalledApps {
         } catch (_: PackageManager.NameNotFoundException) {
             return null
         }
-        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val code = if (SharedSdkInt >= SharedVersionCodeP) {
             pkg.longVersionCode
         } else {
             @Suppress("DEPRECATION")
@@ -5208,7 +5208,7 @@ object InstalledApps {
     }
 
     fun signingCertSha256(pkg: android.content.pm.PackageInfo): String? {
-        val bytes: ByteArray? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val bytes: ByteArray? = if (SharedSdkInt >= SharedVersionCodeP) {
             pkg.signingInfo?.apkContentsSigners?.firstOrNullDirect()?.toByteArrayDirect()
         } else {
             @Suppress("DEPRECATION")
@@ -5662,7 +5662,7 @@ private fun minuteLabel(
     kind: Long,
     format: ThreadLocal<SimpleDateFormat>,
 ): String {
-    val zone = java.util.TimeZone.getDefault().id
+    val zone = timeZoneDefaultDirect().id
     if (minuteLabelZone != zone) {
         synchronized(minuteLabelCache) {
             if (minuteLabelZone != zone) {
@@ -10078,3 +10078,237 @@ internal fun java.net.URLConnection.inputStreamDirect(
 
 internal fun java.net.URLConnection.outputStreamDirect(
 ): java.io.OutputStream = outputStream
+
+// v10.96.0 shared entries: own enum constants, SDK
+// level / version codes and remaining platform
+// spellings written once. Each forwards to the exact
+// value or call it replaced; values unchanged.
+internal val SharedSdkInt: Int = android.os.Build.VERSION.SDK_INT
+
+internal const val SharedVersionCodeO: Int =
+    android.os.Build.VERSION_CODES.O
+
+internal const val SharedVersionCodeP: Int =
+    android.os.Build.VERSION_CODES.P
+
+internal const val SharedVersionCodeQ: Int =
+    android.os.Build.VERSION_CODES.Q
+
+internal const val SharedVersionCodeS: Int =
+    android.os.Build.VERSION_CODES.S
+
+internal const val SharedVersionCodeTiramisu: Int =
+    android.os.Build.VERSION_CODES.TIRAMISU
+
+internal val SharedFileSeparator: String = java.io.File.separator
+
+internal fun nanoTimeDirect(): Long = System.nanoTime()
+
+internal fun currentThreadDirect(): Thread = Thread.currentThread()
+
+internal fun elapsedRealtimeDirect(): Long =
+    android.os.SystemClock.elapsedRealtime()
+
+internal fun messageDigestDirect(
+    algorithm: String,
+): java.security.MessageDigest =
+    java.security.MessageDigest.getInstance(algorithm)
+
+internal fun timeZoneDefaultDirect(): java.util.TimeZone =
+    java.util.TimeZone.getDefault()
+
+internal val SharedAppHealthSeverityAttention: AppHealthSeverity = AppHealthSeverity.ATTENTION
+
+internal val SharedAppHealthSeverityNotice: AppHealthSeverity = AppHealthSeverity.NOTICE
+
+internal val SharedAppHealthSeverityUrgent: AppHealthSeverity = AppHealthSeverity.URGENT
+
+internal val SharedBatchItemStatusDone: BatchItemStatus = BatchItemStatus.DONE
+
+internal val SharedBatchItemStatusFailed: BatchItemStatus = BatchItemStatus.FAILED
+
+internal val SharedBatchItemStatusPending: BatchItemStatus = BatchItemStatus.PENDING
+
+internal val SharedBatchItemStatusRunning: BatchItemStatus = BatchItemStatus.RUNNING
+
+internal val SharedBatchItemStatusSkipped: BatchItemStatus = BatchItemStatus.SKIPPED
+
+internal val SharedBatchOperationUpdate: BatchOperation = BatchOperation.UPDATE
+
+internal val SharedCatalogOriginBundled: CatalogOrigin = CatalogOrigin.BUNDLED
+
+internal val SharedCatalogOriginCache: CatalogOrigin = CatalogOrigin.CACHE
+
+internal val SharedCatalogOriginNetwork: CatalogOrigin = CatalogOrigin.NETWORK
+
+internal val SharedCatalogSourceOfficial: CatalogSource = CatalogSource.OFFICIAL
+
+internal val SharedCatalogSubscriptionKindCategory: CatalogSubscriptionKind = CatalogSubscriptionKind.CATEGORY
+
+internal val SharedFavoriteImportItemStatusAlreadyFavorite: FavoriteImportItemStatus = FavoriteImportItemStatus.ALREADY_FAVORITE
+
+internal val SharedFavoriteImportItemStatusNew: FavoriteImportItemStatus = FavoriteImportItemStatus.NEW
+
+internal val SharedFavoriteImportItemStatusUnknownInCatalog: FavoriteImportItemStatus = FavoriteImportItemStatus.UNKNOWN_IN_CATALOG
+
+internal val SharedFeatureActionAbout: FeatureAction = FeatureAction.ABOUT
+
+internal val SharedFeatureActionAppHealth: FeatureAction = FeatureAction.APP_HEALTH
+
+internal val SharedFeatureActionBatch: FeatureAction = FeatureAction.BATCH
+
+internal val SharedFeatureActionCatalogViz: FeatureAction = FeatureAction.CATALOG_VIZ
+
+internal val SharedFeatureActionCategoryDepth: FeatureAction = FeatureAction.CATEGORY_DEPTH
+
+internal val SharedFeatureActionChangelog: FeatureAction = FeatureAction.CHANGELOG
+
+internal val SharedFeatureActionChanges: FeatureAction = FeatureAction.CHANGES
+
+internal val SharedFeatureActionCompare: FeatureAction = FeatureAction.COMPARE
+
+internal val SharedFeatureActionCoverage: FeatureAction = FeatureAction.COVERAGE
+
+internal val SharedFeatureActionFavShare: FeatureAction = FeatureAction.FAV_SHARE
+
+internal val SharedFeatureActionFavorites: FeatureAction = FeatureAction.FAVORITES
+
+internal val SharedFeatureActionFeatures: FeatureAction = FeatureAction.FEATURES
+
+internal val SharedFeatureActionHealth: FeatureAction = FeatureAction.HEALTH
+
+internal val SharedFeatureActionHelp: FeatureAction = FeatureAction.HELP
+
+internal val SharedFeatureActionHomeLayout: FeatureAction = FeatureAction.HOME_LAYOUT
+
+internal val SharedFeatureActionInbox: FeatureAction = FeatureAction.INBOX
+
+internal val SharedFeatureActionInstalled: FeatureAction = FeatureAction.INSTALLED
+
+internal val SharedFeatureActionLicenses: FeatureAction = FeatureAction.LICENSES
+
+internal val SharedFeatureActionMonthly: FeatureAction = FeatureAction.MONTHLY
+
+internal val SharedFeatureActionNewly: FeatureAction = FeatureAction.NEWLY
+
+internal val SharedFeatureActionOffline: FeatureAction = FeatureAction.OFFLINE
+
+internal val SharedFeatureActionPerformance: FeatureAction = FeatureAction.PERFORMANCE
+
+internal val SharedFeatureActionQueue: FeatureAction = FeatureAction.QUEUE
+
+internal val SharedFeatureActionRatings: FeatureAction = FeatureAction.RATINGS
+
+internal val SharedFeatureActionRecommend: FeatureAction = FeatureAction.RECOMMEND
+
+internal val SharedFeatureActionRecords: FeatureAction = FeatureAction.RECORDS
+
+internal val SharedFeatureActionRefreshCatalog: FeatureAction = FeatureAction.REFRESH_CATALOG
+
+internal val SharedFeatureActionReopenOnboarding: FeatureAction = FeatureAction.REOPEN_ONBOARDING
+
+internal val SharedFeatureActionSettings: FeatureAction = FeatureAction.SETTINGS
+
+internal val SharedFeatureActionStats: FeatureAction = FeatureAction.STATS
+
+internal val SharedFeatureActionStorage: FeatureAction = FeatureAction.STORAGE
+
+internal val SharedFeatureActionSubscriptions: FeatureAction = FeatureAction.SUBSCRIPTIONS
+
+internal val SharedFeatureActionTabCategory: FeatureAction = FeatureAction.TAB_CATEGORY
+
+internal val SharedFeatureActionTabHome: FeatureAction = FeatureAction.TAB_HOME
+
+internal val SharedFeatureActionTabMy: FeatureAction = FeatureAction.TAB_MY
+
+internal val SharedFeatureActionTabUpdates: FeatureAction = FeatureAction.TAB_UPDATES
+
+internal val SharedFeatureActionTraffic: FeatureAction = FeatureAction.TRAFFIC
+
+internal val SharedFeatureActionUpdatePolicy: FeatureAction = FeatureAction.UPDATE_POLICY
+
+internal val SharedFeatureActionWidget: FeatureAction = FeatureAction.WIDGET
+
+internal val SharedFeatureGroupCatalog: FeatureGroup = FeatureGroup.CATALOG
+
+internal val SharedFeatureGroupDetail: FeatureGroup = FeatureGroup.DETAIL
+
+internal val SharedFeatureGroupDiscover: FeatureGroup = FeatureGroup.DISCOVER
+
+internal val SharedFeatureGroupDownload: FeatureGroup = FeatureGroup.DOWNLOAD
+
+internal val SharedFeatureGroupPersonal: FeatureGroup = FeatureGroup.PERSONAL
+
+internal val SharedFeatureGroupSettings: FeatureGroup = FeatureGroup.SETTINGS
+
+internal val SharedFeatureGroupUpdates: FeatureGroup = FeatureGroup.UPDATES
+
+internal val SharedHomeSectionActivePicks: HomeSection = HomeSection.ACTIVE_PICKS
+
+internal val SharedHomeSectionAutoNew: HomeSection = HomeSection.AUTO_NEW
+
+internal val SharedHomeSectionCategoryGrid: HomeSection = HomeSection.CATEGORY_GRID
+
+internal val SharedHomeSectionCategoryLists: HomeSection = HomeSection.CATEGORY_LISTS
+
+internal val SharedHomeSectionCurated: HomeSection = HomeSection.CURATED
+
+internal val SharedHomeSectionDescriptionRich: HomeSection = HomeSection.DESCRIPTION_RICH
+
+internal val SharedHomeSectionExternal: HomeSection = HomeSection.EXTERNAL
+
+internal val SharedHomeSectionFeaturedCards: HomeSection = HomeSection.FEATURED_CARDS
+
+internal val SharedHomeSectionFreshWeek: HomeSection = HomeSection.FRESH_WEEK
+
+internal val SharedHomeSectionHealthyPicks: HomeSection = HomeSection.HEALTHY_PICKS
+
+internal val SharedHomeSectionNewlyAdded: HomeSection = HomeSection.NEWLY_ADDED
+
+internal val SharedHomeSectionPermissionLight: HomeSection = HomeSection.PERMISSION_LIGHT
+
+internal val SharedHomeSectionPermissivePicks: HomeSection = HomeSection.PERMISSIVE_PICKS
+
+internal val SharedHomeSectionPopular: HomeSection = HomeSection.POPULAR
+
+internal val SharedHomeSectionProfileComplete: HomeSection = HomeSection.PROFILE_COMPLETE
+
+internal val SharedHomeSectionQuickEntries: HomeSection = HomeSection.QUICK_ENTRIES
+
+internal val SharedHomeSectionRandomPick: HomeSection = HomeSection.RANDOM_PICK
+
+internal val SharedHomeSectionRecentlyUpdated: HomeSection = HomeSection.RECENTLY_UPDATED
+
+internal val SharedHomeSectionRecentlyViewed: HomeSection = HomeSection.RECENTLY_VIEWED
+
+internal val SharedHomeSectionScreenshotRich: HomeSection = HomeSection.SCREENSHOT_RICH
+
+internal val SharedHomeSectionSmallApps: HomeSection = HomeSection.SMALL_APPS
+
+internal val SharedHomeSectionTodayPick: HomeSection = HomeSection.TODAY_PICK
+
+internal val SharedImagePreloadPolicyAlways: ImagePreloadPolicy = ImagePreloadPolicy.ALWAYS
+
+internal val SharedImagePreloadPolicyOff: ImagePreloadPolicy = ImagePreloadPolicy.OFF
+
+internal val SharedInboxKindCatalogChange: InboxKind = InboxKind.CATALOG_CHANGE
+
+internal val SharedInboxKindDownloadDone: InboxKind = InboxKind.DOWNLOAD_DONE
+
+internal val SharedInboxKindUpdate: InboxKind = InboxKind.UPDATE
+
+internal val SharedPerfEventKindAppStart: PerfEventKind = PerfEventKind.APP_START
+
+internal val SharedPerfEventKindCatalogLocalLoad: PerfEventKind = PerfEventKind.CATALOG_LOCAL_LOAD
+
+internal val SharedPerfEventKindCatalogNetworkFetch: PerfEventKind = PerfEventKind.CATALOG_NETWORK_FETCH
+
+internal val SharedTrafficNetworkKindEthernet: TrafficNetworkKind = TrafficNetworkKind.ETHERNET
+
+internal val SharedTrafficNetworkKindMobile: TrafficNetworkKind = TrafficNetworkKind.MOBILE
+
+internal val SharedTrafficNetworkKindUnknown: TrafficNetworkKind = TrafficNetworkKind.UNKNOWN
+
+internal val SharedTrafficNetworkKindVpn: TrafficNetworkKind = TrafficNetworkKind.VPN
+
+internal val SharedTrafficNetworkKindWifi: TrafficNetworkKind = TrafficNetworkKind.WIFI

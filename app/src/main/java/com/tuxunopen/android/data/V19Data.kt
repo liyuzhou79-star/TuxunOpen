@@ -2,7 +2,6 @@ package com.tuxunopen.android.data
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
-import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.ceil
@@ -88,7 +87,7 @@ data class CatalogSubscription(
 
     /** True when [app] falls under this subscription. Pure. */
     fun matches(app: CatalogApp): Boolean {
-        if (kind == CatalogSubscriptionKind.CATEGORY) {
+        if (kind == SharedCatalogSubscriptionKindCategory) {
             // v6.19.0: 自动发现 is no longer a category; a
             // legacy subscription to it follows origin=auto.
             if (value == "自动发现") return app.origin == "auto"
@@ -659,7 +658,7 @@ object CatalogSubscriptionStore {
             ids.sortDirect()
             val entry = NotificationInboxStore.add(
                 context = context,
-                kind = InboxKind.CATALOG_CHANGE,
+                kind = SharedInboxKindCatalogChange,
                 title = alert.summary(),
                 body = alert.appNamesLine() +
                     "。点开可以看详情，再决定装不装。",
@@ -1166,7 +1165,7 @@ detail: () -> String = { ""},
 appCount: () -> Int = { -1},
 block: () -> T,
 ): T {
-val started = SystemClock.elapsedRealtime()
+val started = elapsedRealtimeDirect()
 var ok = true
 try {
 return block()
@@ -1178,7 +1177,7 @@ record(
 context = context,
 kind = kind,
 durationMillis =
-SystemClock.elapsedRealtime() - started,
+elapsedRealtimeDirect() - started,
 detail = runCatching { detail()}.getOrDefaultDirect(""),
 appCount = runCatching { appCount()}
 .getOrDefaultDirect(-1),
@@ -1322,7 +1321,7 @@ private var recorded: Boolean = false
 
 fun markProcessStart() {
 if (startElapsedRealtime < 0) {
-startElapsedRealtime = SystemClock.elapsedRealtime()
+startElapsedRealtime = elapsedRealtimeDirect()
 }
 }
 
@@ -1331,7 +1330,7 @@ fun elapsedSinceStartMillis(): Long =
 if (startElapsedRealtime < 0) {
 -1L
 } else {
-SystemClock.elapsedRealtime() - startElapsedRealtime
+elapsedRealtimeDirect() - startElapsedRealtime
 }
 
 /**
@@ -1348,7 +1347,7 @@ if (elapsed < 0 || recorded) return null
 recorded = true
 return PerfAuditStore.record(
 context = context,
-kind = PerfEventKind.APP_START,
+kind = SharedPerfEventKindAppStart,
 durationMillis = elapsed,
 detail = detail,
 appCount = appCount,

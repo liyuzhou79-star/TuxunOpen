@@ -137,7 +137,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         onClick = {
                             stars = if (stars == value) 0 else value
                             justSaved = false
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                         modifier = SharedSize48.semantics {
                             contentDescription =
@@ -449,7 +449,7 @@ fun RatingsScreen(
                     AppTextButton(
                         onClick = {
                             ratingsExpanded = !ratingsExpanded
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppIcon(
@@ -564,7 +564,7 @@ fun DownloadPlanCard(state: StoreState) {
             AppTextButton(
                 onClick = {
                     networkTick++
-                    Haptics.tick()
+                    hapticsTickDirect()
                 },
             ) { AppPlainText("重新检测") }
         }
@@ -844,7 +844,7 @@ fun CatalogChangesScreen(
                         AppTextButton(
                             onClick = {
                                 showAllAdded = !showAllAdded
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -889,7 +889,7 @@ fun CatalogChangesScreen(
                         AppTextButton(
                             onClick = {
                                 showAllUpdated = !showAllUpdated
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -932,7 +932,7 @@ fun CatalogChangesScreen(
                                         onClick = {
                                             showAllRemoved =
                                                 !showAllRemoved
-                                            Haptics.tick()
+                                            hapticsTickDirect()
                                         },
                                     ) {
                                         AppPlainText(
@@ -1010,7 +1010,7 @@ fun CatalogChangesScreen(
                                 .clickable(role = SharedRoleButton) {
                                     expandedHistory =
                                         if (expanded) null else recordKey
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 }
                                 .semantics {
                                     contentDescription =
@@ -1099,7 +1099,7 @@ fun CatalogChangesScreen(
                     AppTextButton(
                         onClick = {
                             showAllHistory = !showAllHistory
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppPlainText(

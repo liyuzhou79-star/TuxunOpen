@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedAppHealthSeverityUrgent
+import com.tuxunopen.android.data.SharedTrafficNetworkKindEthernet
+import com.tuxunopen.android.data.SharedTrafficNetworkKindWifi
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.createChooserDirect
 import com.tuxunopen.android.data.addDirect
@@ -34,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.AppHealthCheck
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.AppHealthEntry
-import com.tuxunopen.android.data.AppHealthSeverity
 import com.tuxunopen.android.data.AppRecommendation
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CategoryBoard
@@ -46,7 +48,6 @@ import com.tuxunopen.android.data.DownloadTrafficStore
 import com.tuxunopen.android.data.LocalRecommendationEngine
 import com.tuxunopen.android.data.NetworkCheck
 import com.tuxunopen.android.data.RecommendationSignals
-import com.tuxunopen.android.data.TrafficNetworkKind
 import com.tuxunopen.android.data.categoryBoard
 import com.tuxunopen.android.data.formatAge
 import com.tuxunopen.android.data.formatDateTime
@@ -261,7 +262,7 @@ fun AppHealthScreen(
                                 onClick = {
                                     state.refreshInstalled()
                                     recheckTick++
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 },
                             ) {
                                 AppIcon(
@@ -277,7 +278,7 @@ fun AppHealthScreen(
                                         "分享体检报告",
                                         report.toShareText(),
                                     )
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 },
                             ) {
                                 AppIcon(
@@ -302,7 +303,7 @@ fun AppHealthScreen(
                             selected = filter == index,
                             onClick = {
                                 filter = index
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                             label = { AppPlainText(label) }, border = appFilterChipBorder(true, filter == index),
                         )
@@ -340,7 +341,7 @@ fun AppHealthScreen(
                     AppTextButton(
                         onClick = {
                             showAllHealth = !showAllHealth
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppPlainText(
@@ -434,7 +435,7 @@ private fun HealthEntryCard(
                             },
                             tint = if (
                                 issue.severity ==
-                                AppHealthSeverity.URGENT
+                                SharedAppHealthSeverityUrgent
                             ) {
                                 appErrorColor()
                             } else {
@@ -672,7 +673,7 @@ fun SmartRecommendSection(
             }
             AppTextButton(
                 onClick = {
-                    Haptics.tick()
+                    hapticsTickDirect()
                     onOpenAll()
                 },
             ) { AppPlainText("查看全部") }
@@ -748,7 +749,7 @@ fun SmartRecommendScreen(
                     AppTextButton(
                         onClick = {
                             showAllRec = !showAllRec
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppPlainText(
@@ -823,7 +824,7 @@ fun TrafficStatsScreen(
                         confirmClear = false
                         tick++
                         note = "流量记录已清掉，之后的新下载会重新开始记。"
-                        Haptics.doubleClick()
+                        hapticsDoubleClickDirect()
                     },
                 ) { AppPlainText("清掉") }
             },
@@ -849,9 +850,9 @@ fun TrafficStatsScreen(
                             AppIcon(
                                 if (
                                     currentKind ==
-                                    TrafficNetworkKind.WIFI ||
+                                    SharedTrafficNetworkKindWifi ||
                                     currentKind ==
-                                    TrafficNetworkKind.ETHERNET
+                                    SharedTrafficNetworkKindEthernet
                                 ) {
                                     IconWifi
                                 } else {
@@ -1040,7 +1041,7 @@ fun TrafficStatsScreen(
                     AppTextButton(
                         onClick = {
                             showAllTraffic = !showAllTraffic
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppPlainText(
@@ -1083,7 +1084,7 @@ fun TrafficStatsScreen(
                                         DownloadHistoryExport
                                             .exportText(context),
                                     )
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 },
                             ) {
                                 AppIcon(
@@ -1105,7 +1106,7 @@ fun TrafficStatsScreen(
                                     } else {
                                         "复制失败，文本太长或剪贴板忙，改用分享。"
                                     }
-                                    Haptics.doubleClick()
+                                    hapticsDoubleClickDirect()
                                 },
                             ) {
                                 AppIcon(
@@ -1127,7 +1128,7 @@ fun TrafficStatsScreen(
                                     } else {
                                         "复制失败，文本太长或剪贴板忙，改用分享。"
                                     }
-                                    Haptics.doubleClick()
+                                    hapticsDoubleClickDirect()
                                 },
                             ) {
                                 AppIcon(
@@ -1268,7 +1269,7 @@ fun CategoryDepthScreen(
                     selected = selected == cat,
                     onClick = {
                         selected = cat
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     label = {
                         AppPlainText(

@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedSdkInt
+import com.tuxunopen.android.data.SharedVersionCodeTiramisu
 import com.tuxunopen.android.data.SharedIntMaxValue
 import com.tuxunopen.android.data.SharedJsonNull
 import com.tuxunopen.android.data.SharedUtf8
@@ -52,7 +54,6 @@ import androidx.compose.runtime.Immutable
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -162,6 +163,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.96.0 · 3340" to "精简性能：八百一十多处页面与功能标记、轻震动、系统版本与计时等写法收进共享入口；目录与样子不变。",
     "v10.95.0 · 3340" to "超大打包精简性能：四百七十多处平台常量、文件与网络等剩余高频写法收进共享入口，离线目录同步最新；样子不变。",
     "v10.94.0 · 3340" to "精简性能：千余处名单增删、文字拼接、本地设置读写、目录读取与数字转换写法收进共享入口；目录与样子不变。",
     "v10.93.0 · 3240" to "精简性能：普通文字、只带修饰的列/盒子、居中盒子、整套规格按钮、底栏条目、带说明图标、角标与空白间隔收进共享入口，五百四十多处少重复规格；目录与样子不变。",
@@ -1059,87 +1061,87 @@ fun MyScreen(
 ) {
     when (page) {
         MyPage.ROOT -> MyRoot(state, onPage, onCompare, onCategoryDepth, onApp)
-        MyPage.QUEUE -> DownloadQueueScreen(state, onApp) { onPage(MyPage.ROOT) }
-        MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(MyPage.ROOT) })
-        MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
-        MyPage.FAVORITES -> FavoritesScreen(state, onApp) { onPage(MyPage.ROOT) }
-        MyPage.OFFLINE -> OfflineScreen(state, onApp) { onPage(MyPage.ROOT) }
-        MyPage.NEWLY -> NewlyScreen(state, onApp) { onPage(MyPage.ROOT) }
-        MyPage.STATS -> StatsScreen(state) { onPage(MyPage.ROOT) }
+        MyPage.QUEUE -> DownloadQueueScreen(state, onApp) { onPage(SharedMyPageRoot) }
+        MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(SharedMyPageRoot) })
+        MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(SharedMyPageRoot) }
+        MyPage.FAVORITES -> FavoritesScreen(state, onApp) { onPage(SharedMyPageRoot) }
+        MyPage.OFFLINE -> OfflineScreen(state, onApp) { onPage(SharedMyPageRoot) }
+        MyPage.NEWLY -> NewlyScreen(state, onApp) { onPage(SharedMyPageRoot) }
+        MyPage.STATS -> StatsScreen(state) { onPage(SharedMyPageRoot) }
         MyPage.HEALTH -> CatalogHealthScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
-        MyPage.LICENSES -> LicensesScreen(state) { onPage(MyPage.ROOT) }
+        MyPage.LICENSES -> LicensesScreen(state) { onPage(SharedMyPageRoot) }
         MyPage.SETTINGS -> SettingsScreen(
             state,
-            onBack = { onPage(MyPage.ROOT) },
-            onOpenStorage = { onPage(MyPage.STORAGE) },
-            onOpenInbox = { onPage(MyPage.INBOX) },
-            onOpenUpdatePolicy = { onPage(MyPage.UPDATE_POLICY) },
+            onBack = { onPage(SharedMyPageRoot) },
+            onOpenStorage = { onPage(SharedMyPageStorage) },
+            onOpenInbox = { onPage(SharedMyPageInbox) },
+            onOpenUpdatePolicy = { onPage(SharedMyPageUpdatePolicy) },
         )
         MyPage.BATCH -> BatchManageScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.INBOX -> NotificationCenterScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.ABOUT -> AboutScreen(state, onPage) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
-        MyPage.STORAGE -> StorageScreen(state) { onPage(MyPage.ROOT) }
+        MyPage.STORAGE -> StorageScreen(state) { onPage(SharedMyPageRoot) }
         MyPage.CHANGELOG -> ChangelogScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.RATINGS -> RatingsScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.CHANGES -> CatalogChangesScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.HOME_LAYOUT -> HomeLayoutScreen(state) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.APP_HEALTH -> AppHealthScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.TRAFFIC -> TrafficStatsScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.RECOMMEND -> SmartRecommendScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.FAV_SHARE -> FavoritesShareScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.UPDATE_POLICY -> UpdatePolicyScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.CATALOG_VIZ -> CatalogVizScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.MONTHLY -> MonthlyReportScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.WIDGET -> WidgetScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.SUBSCRIPTIONS -> SubscriptionManageScreen(
             state, onApp,
-        ) { onPage(MyPage.ROOT) }
+        ) { onPage(SharedMyPageRoot) }
         MyPage.PERFORMANCE -> PerformanceScreen(state) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.HELP -> HelpCenterScreen(
             state, onPage, onOpenTab, onCompare, onCategoryDepth,
-        ) { onPage(MyPage.ROOT) }
+        ) { onPage(SharedMyPageRoot) }
         MyPage.COVERAGE -> CatalogCoverageScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
         MyPage.FEATURES -> FeatureListScreen(
             state, onPage, onOpenTab, onCompare, onCategoryDepth,
-        ) { onPage(MyPage.ROOT) }
+        ) { onPage(SharedMyPageRoot) }
         MyPage.GITHUB -> GitHubScreen(state, onApp) {
-            onPage(MyPage.ROOT)
+            onPage(SharedMyPageRoot)
         }
     }
 }
@@ -1210,7 +1212,7 @@ private fun MyRoot(
                         else -> "有 $queueTotal 个等你处理"
                     },
                 ) {
-                    onPage(MyPage.QUEUE)
+                    onPage(SharedMyPageQueue)
                 }
                 // History count (v7.2.0): real record
                 // count on the row, cheap count() scan.
@@ -1227,10 +1229,10 @@ private fun MyRoot(
                         "一共下载过 $recordsCount 次，点开看成没成"
                     },
                 ) {
-                    onPage(MyPage.RECORDS)
+                    onPage(SharedMyPageRecords)
                 }
                 MenuRow(IconApps, "已装清单", "目录里你装了哪些") {
-                    onPage(MyPage.INSTALLED)
+                    onPage(SharedMyPageInstalled)
                 }
                 MenuRow(
                     IconNotifications,
@@ -1245,7 +1247,7 @@ private fun MyRoot(
                             "共 ${state.inbox.size} 条，都读完了"
                     },
                 ) {
-                    onPage(MyPage.INBOX)
+                    onPage(SharedMyPageInbox)
                 }
                 MenuRow(
                     IconQueue,
@@ -1257,14 +1259,14 @@ private fun MyRoot(
                             "点进去批量更新、卸载或导出"
                     },
                 ) {
-                    onPage(MyPage.BATCH)
+                    onPage(SharedMyPageBatch)
                 }
                 MenuRow(
                     IconFavorite,
                     "我的收藏",
                     "收藏了 ${state.favorites.size} 个 App",
                 ) {
-                    onPage(MyPage.FAVORITES)
+                    onPage(SharedMyPageFavorites)
                 }
                 val ghContext = appContext()
                 val ghUser = rememberDirect {
@@ -1283,7 +1285,7 @@ private fun MyRoot(
                         else -> "登录后能给 App 点星标"
                     },
                 ) {
-                    onPage(MyPage.GITHUB)
+                    onPage(SharedMyPageGithub)
                 }
                 var lastMyRandomId by rememberSaveable {
                     mutableStateDirect<String?>(null)
@@ -1304,10 +1306,10 @@ private fun MyRoot(
                     }
                 }
                 MenuRow(IconSettings, "设置", "刷新、下载、提醒") {
-                    onPage(MyPage.SETTINGS)
+                    onPage(SharedMyPageSettings)
                 }
                 MenuRow(IconInfo, "关于", "版本、源码、日志") {
-                    onPage(MyPage.ABOUT)
+                    onPage(SharedMyPageAbout)
                 }
             }
             var moreTools by rememberSaveableFalseState()
@@ -1320,7 +1322,7 @@ private fun MyRoot(
                     else "对比、统计、报告、分享等都在这里",
                 ) {
                     moreTools = !moreTools
-                    Haptics.tick()
+                    hapticsTickDirect()
                 }
             }
             AppExpandVisibility(moreTools) {
@@ -1336,7 +1338,7 @@ private fun MyRoot(
                             "导入前先预览勾选"
                     },
                 ) {
-                    onPage(MyPage.FAV_SHARE)
+                    onPage(SharedMyPageFavShare)
                 }
                 MenuRow(
                     IconStar,
@@ -1347,7 +1349,7 @@ private fun MyRoot(
                         "已记录 ${state.ratingNotes.size} 个，星高的排前面"
                     },
                 ) {
-                    onPage(MyPage.RATINGS)
+                    onPage(SharedMyPageRatings)
                 }
                 MenuRow(
                     IconCompareArrows,
@@ -1386,14 +1388,14 @@ private fun MyRoot(
                             )
                     },
                 ) {
-                    onPage(MyPage.OFFLINE)
+                    onPage(SharedMyPageOffline)
                 }
                 MenuRow(
                     IconNewspaper,
                     "更新日志聚合",
                     "所有可更新 App 的更新说明，一页看完",
                 ) {
-                    onPage(MyPage.CHANGELOG)
+                    onPage(SharedMyPageChangelog)
                 }
                 MenuRow(
                     IconHistory,
@@ -1406,14 +1408,14 @@ private fun MyRoot(
                             "，共记了 ${state.changeHistory.size} 次"
                     },
                 ) {
-                    onPage(MyPage.CHANGES)
+                    onPage(SharedMyPageChanges)
                 }
                 MenuRow(
                     IconTune,
                     "首页区块",
                     "首页显示哪些区块、按什么顺序，自己排",
                 ) {
-                    onPage(MyPage.HOME_LAYOUT)
+                    onPage(SharedMyPageHomeLayout)
                 }
                 MenuRow(
                     IconNewReleases,
@@ -1424,7 +1426,7 @@ private fun MyRoot(
                         "最近新收录了 ${state.newlyAddedLog.size} 个 App"
                     },
                 ) {
-                    onPage(MyPage.NEWLY)
+                    onPage(SharedMyPageNewly)
                 }
             }
             GroupCard {
@@ -1432,20 +1434,20 @@ private fun MyRoot(
                     IconInfo, "帮助中心",
                     "常见问题分组搜索，答案下直达对应页面",
                 ) {
-                    onPage(MyPage.HELP)
+                    onPage(SharedMyPageHelp)
                 }
                 MenuRow(
                     IconDescription, "全功能清单",
                     "商店所有功能一页看完，点条目直达",
                 ) {
-                    onPage(MyPage.FEATURES)
+                    onPage(SharedMyPageFeatures)
                 }
                 MenuRow(
                     IconBarChart, "目录覆盖报告",
                     "已收录 ${state.apps.size} 个 App，" +
                         "规模、资料覆盖与缺口一页看清",
                 ) {
-                    onPage(MyPage.COVERAGE)
+                    onPage(SharedMyPageCoverage)
                 }
             }
             GroupCard {
@@ -1463,10 +1465,10 @@ private fun MyRoot(
                         ) +
                         "，缓存、离线包、记录分项看和清",
                 ) {
-                    onPage(MyPage.STORAGE)
+                    onPage(SharedMyPageStorage)
                 }
                 MenuRow(IconGavel, "许可证说明", "开源许可证都是啥意思") {
-                    onPage(MyPage.LICENSES)
+                    onPage(SharedMyPageLicenses)
                 }
                 MenuRow(IconShare, "分享我的清单", "收藏和已装的 App 一键分享") {
                     // Slim (v6.11.0): two catalog scans (the
@@ -1530,49 +1532,49 @@ private fun MyRoot(
                     )
                 }
                 MenuRow(IconBarChart, "商店统计", "收录了多少、都从哪来") {
-                    onPage(MyPage.STATS)
+                    onPage(SharedMyPageStats)
                 }
                 MenuRow(
                     IconVerifiedUser,
                     "目录健康度",
                     "图标、截图、权限齐不齐，缺口在哪",
                 ) {
-                    onPage(MyPage.HEALTH)
+                    onPage(SharedMyPageHealth)
                 }
                 MenuRow(
                     IconHealthAndSafety,
                     "应用健康体检",
                     "已装 App 过期、停更、权限、体积一页查清",
                 ) {
-                    onPage(MyPage.APP_HEALTH)
+                    onPage(SharedMyPageAppHealth)
                 }
                 MenuRow(
                     IconAutoAwesome,
                     "为你推荐",
                     "按收藏、评分、已装在本机算，不联网",
                 ) {
-                    onPage(MyPage.RECOMMEND)
+                    onPage(SharedMyPageRecommend)
                 }
                 MenuRow(
                     IconDataUsage,
                     "流量统计",
                     "下载用了多少流量，历史可导出",
                 ) {
-                    onPage(MyPage.TRAFFIC)
+                    onPage(SharedMyPageTraffic)
                 }
                 MenuRow(
                     IconCalendarMonth,
                     "存储与流量月报",
                     "按月看下载流量和商店占用，可导出",
                 ) {
-                    onPage(MyPage.MONTHLY)
+                    onPage(SharedMyPageMonthly)
                 }
                 MenuRow(
                     IconWidgets,
                     "桌面小部件",
                     "更新数和推荐放桌面，预览、刷新、添加",
                 ) {
-                    onPage(MyPage.WIDGET)
+                    onPage(SharedMyPageWidget)
                 }
                 MenuRow(
                     IconNotificationsActive,
@@ -1589,14 +1591,14 @@ private fun MyRoot(
                             " 个单应用更新"
                     },
                 ) {
-                    onPage(MyPage.SUBSCRIPTIONS)
+                    onPage(SharedMyPageSubscriptions)
                 }
                 MenuRow(
                     IconSpeed,
                     "性能与内存",
                     "启动和目录耗时、内存缓存、预加载档位",
                 ) {
-                    onPage(MyPage.PERFORMANCE)
+                    onPage(SharedMyPagePerformance)
                 }
                 MenuRow(
                     IconInsights,
@@ -1610,7 +1612,7 @@ private fun MyRoot(
                     "目录分布",
                     "许可证、来源、分类、体积、质量、活跃度分布图",
                 ) {
-                    onPage(MyPage.CATALOG_VIZ)
+                    onPage(SharedMyPageCatalogViz)
                 }
                 MenuRow(
                     IconSystemUpdate,
@@ -1618,7 +1620,7 @@ private fun MyRoot(
                     com.tuxunopen.android.data.AutoUpdatePolicy
                         .summary(state.settings),
                 ) {
-                    onPage(MyPage.UPDATE_POLICY)
+                    onPage(SharedMyPageUpdatePolicy)
                 }
             }
                 }
@@ -1930,7 +1932,7 @@ private fun OfflineScreen(
                                             (pkg.app?.name
                                                 ?: pkg.file.name)
                                         tick++
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                     enabled = !isActive, borderEnabled = !isActive,
                                 ) {
@@ -1949,7 +1951,7 @@ private fun OfflineScreen(
                         AppTextButton(
                             onClick = {
                                 offlineExpanded = !offlineExpanded
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppIcon(
@@ -2006,7 +2008,7 @@ private fun OfflineScreen(
                         }
                     confirmClean = false
                     tick++
-                    Haptics.doubleClick()
+                    hapticsDoubleClickDirect()
                 }) { AppPlainText("清理") }
             },
             dismissButton = {
@@ -2109,7 +2111,7 @@ private fun NewlyScreen(
                         AppTextButton(
                             onClick = {
                                 newlyExpanded = !newlyExpanded
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppIcon(
@@ -2536,7 +2538,7 @@ private fun DownloadQueueScreen(
                         AppTextButton(
                             onClick = {
                                 showAllQueue = !showAllQueue
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -2635,7 +2637,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                 AppIconButton( onClick = {
                                     if (DownloadRecords.delete(context, record)) {
                                         recordsTick++
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     }
                                 }) {
                                     AppDescribedIcon(
@@ -2666,7 +2668,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                         AppTextButton(
                             onClick = {
                                 recordsExpanded = !recordsExpanded
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -2825,7 +2827,7 @@ private fun InstalledScreen(
                                         onClick = {
                                             selecting = true
                                             selectedIds = emptySetDirect()
-                                            Haptics.tick()
+                                            hapticsTickDirect()
                                         },
                                     ) {
                                         AppIcon(
@@ -2875,7 +2877,7 @@ private fun InstalledScreen(
                                                         out
                                                     }
                                                 }
-                                            Haptics.tick()
+                                            hapticsTickDirect()
                                         },
                                     ) {
                                         AppPlainText(
@@ -2892,7 +2894,7 @@ private fun InstalledScreen(
                                         onClick = {
                                             selecting = false
                                             selectedIds = emptySetDirect()
-                                            Haptics.tick()
+                                            hapticsTickDirect()
                                         },
                                     ) { AppPlainText("退出多选") }
                                 }
@@ -2942,7 +2944,7 @@ private fun InstalledScreen(
                                     } else {
                                         selectedIds + app.id
                                     }
-                                Haptics.tick()
+                                hapticsTickDirect()
                             } else {
                                 onApp(app)
                             }
@@ -2964,7 +2966,7 @@ private fun InstalledScreen(
                                             } else {
                                                 selectedIds - app.id
                                             }
-                                            Haptics.tick()
+                                            hapticsTickDirect()
                                         },
                                     )
                                 }
@@ -3024,7 +3026,7 @@ private fun InstalledScreen(
                                     modifier = SharedFillMaxWidth,
                                     onClick = {
                                         uninstallTarget = app
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                 ) {
                                     AppIcon(
@@ -3043,7 +3045,7 @@ private fun InstalledScreen(
                         AppTextButton(
                             onClick = {
                                 showAllInstalled = !showAllInstalled
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -3467,8 +3469,8 @@ private fun SettingsScreen(
                 // nothing if Android notifications are off.
                 val notifContext = appContext()
                 val notifGranted =
-                    Build.VERSION.SDK_INT <
-                        Build.VERSION_CODES.TIRAMISU ||
+                    SharedSdkInt <
+                        SharedVersionCodeTiramisu ||
                         notifContext.checkSelfPermission(
                             Manifest.permission.POST_NOTIFICATIONS,
                         ) == PackageManager.PERMISSION_GRANTED
@@ -3497,7 +3499,7 @@ private fun SettingsScreen(
                     if (!notifGranted) {
                         AppTextButton(
                             onClick = {
-                                Haptics.tick()
+                                hapticsTickDirect()
                                 try {
                                     notifContext.safeStartActivity(
                                         Intent(
@@ -3586,7 +3588,7 @@ private fun SettingsScreen(
                     else "存储、清理缓存、备份与恢复默认都在这里",
                 ) {
                     moreSettings = !moreSettings
-                    Haptics.tick()
+                    hapticsTickDirect()
                 }
             }
             AppFadeVisibility(moreSettings) {
@@ -3648,7 +3650,7 @@ private fun DataManagementCard(state: StoreState) {
                 com.tuxunopen.android.data.formatSize(freed) +
                 "。下好的安装包也删了，需要时重新下载。"
             tick++
-            Haptics.tick()
+            hapticsTickDirect()
         }
         MenuRow(
             IconRefresh,
@@ -3660,7 +3662,7 @@ private fun DataManagementCard(state: StoreState) {
             feedback = "图标缓存已清理 " +
                 com.tuxunopen.android.data.formatSize(freed) + "。"
             tick++
-            Haptics.tick()
+            hapticsTickDirect()
         }
         MenuRow(
             IconHistory,
@@ -3697,7 +3699,7 @@ private fun DataManagementCard(state: StoreState) {
                 state.setIgnored(emptySetDirect())
                 feedback = "被忽略的更新已恢复，去更新页看看。"
                 tick++
-                Haptics.tick()
+                hapticsTickDirect()
             }
         }
         MenuRow(
@@ -3794,7 +3796,7 @@ private fun DataManagementCard(state: StoreState) {
                         }
                         confirm = null
                         tick++
-                        Haptics.doubleClick()
+                        hapticsDoubleClickDirect()
                     },
                 ) { AppPlainText(actionLabel) }
             },
@@ -4020,7 +4022,7 @@ private fun AboutScreen(
                         AppTextButton(
                             onClick = {
                                 historyExpanded = !historyExpanded
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -4055,15 +4057,15 @@ private fun AboutScreen(
                 MenuRow(
                     IconInfo, "帮助中心",
                     "常见问题分组搜索，答案下直达对应页面",
-                ) { onPage(MyPage.HELP) }
+                ) { onPage(SharedMyPageHelp) }
                 MenuRow(
                     IconDescription, "全功能清单",
                     "商店所有功能一页看完，点条目直达",
-                ) { onPage(MyPage.FEATURES) }
+                ) { onPage(SharedMyPageFeatures) }
                 MenuRow(
                     IconBarChart, "目录覆盖报告",
                     "收录规模、资料覆盖与缺口一页看清",
-                ) { onPage(MyPage.COVERAGE) }
+                ) { onPage(SharedMyPageCoverage) }
             }
             AppTitleSemiBoldText(
                 "侦错",
@@ -4108,7 +4110,7 @@ private fun AboutScreen(
                 }
                 MenuRow(IconRefresh, "清空日志", "删掉已保存的日志") {
                     AppLog.clear(context)
-                    Haptics.tick()
+                    hapticsTickDirect()
                 }
                 // Crash record viewer (v2.8.1): the uncaught-
                 // exception capture is only useful if the user
@@ -4455,7 +4457,7 @@ private fun FavoritesScreen(
                     } else {
                         "复制失败，文本太长或剪贴板忙，改用分享。"
                     }
-                    Haptics.tick()
+                    hapticsTickDirect()
                 },
                 enabled = state.favorites.isNotEmptyDirect(), borderEnabled = state.favorites.isNotEmptyDirect(),
             ) { AppPlainText("复制导出文本") }
@@ -4667,12 +4669,12 @@ private fun FavoritesScreen(
             Text("分组", style = appLabelLargeStyle())
             AppFilterChip(
                 selected = groupFilter == null,
-                onClick = { groupFilter = null; Haptics.tick() },
+                onClick = { groupFilter = null; hapticsTickDirect() },
                 label = { AppPlainText("全部 ${favoritesRaw.size}") }, border = appFilterChipBorder(true, groupFilter == null),
             )
             AppFilterChip(
                 selected = groupFilter == "",
-                onClick = { groupFilter = ""; Haptics.tick() },
+                onClick = { groupFilter = ""; hapticsTickDirect() },
                 label = {
                     AppPlainText("未分组 " + ungroupedCount)
                 }, border = appFilterChipBorder(true, groupFilter == ""),
@@ -4686,7 +4688,7 @@ private fun FavoritesScreen(
                         } else {
                             group.id
                         }
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     label = {
                         AppPlainText(
@@ -4968,12 +4970,12 @@ private fun FavoritesScreen(
                 Text("标签", style = appLabelLargeStyle())
                 AppFilterChip(
                     selected = tagFilter == null,
-                    onClick = { tagFilter = null; Haptics.tick() },
+                    onClick = { tagFilter = null; hapticsTickDirect() },
                     label = { AppPlainText("全部 ${favoritesRaw.size}") }, border = appFilterChipBorder(true, tagFilter == null),
                 )
                 AppFilterChip(
                     selected = tagFilter == "",
-                    onClick = { tagFilter = ""; Haptics.tick() },
+                    onClick = { tagFilter = ""; hapticsTickDirect() },
                     label = {
                         AppPlainText("未打标签 " + untaggedCount)
                     }, border = appFilterChipBorder(true, tagFilter == ""),
@@ -4984,7 +4986,7 @@ private fun FavoritesScreen(
                         onClick = {
                             tagFilter =
                                 if (tagFilter == tag) null else tag
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                         label = {
                             AppPlainText(
@@ -4998,7 +5000,7 @@ private fun FavoritesScreen(
                         selected = false,
                         onClick = {
                             tagsExpanded = !tagsExpanded
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                         label = {
                             AppPlainText(
@@ -5096,7 +5098,7 @@ private fun FavoritesScreen(
                                                     append(preset)
                                                 }
                                             }
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                     label = { AppPlainText(preset) }, border = appFilterChipBorder(true, preset in tagParts),
                                 )
@@ -5212,7 +5214,7 @@ private fun FavoritesScreen(
                                             } else {
                                                 appGroup.id
                                             }
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                     label = { AppPlainText(appGroup.name) },
                                     leadingIcon = {
@@ -5235,7 +5237,7 @@ private fun FavoritesScreen(
                         AppTextButton(
                             onClick = {
                                 favoritesExpanded = !favoritesExpanded
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppIcon(
@@ -6124,7 +6126,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         AppTextButton(
                             onClick = {
                                 licensesExpanded = !licensesExpanded
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -6258,7 +6260,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         AppTextButton(
                             onClick = {
                                 authorsExpanded = !authorsExpanded
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -6487,7 +6489,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                 AppTextButton(
                     onClick = {
                         showOthers = !showOthers
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                 ) {
                     AppPlainText(
@@ -6708,7 +6710,7 @@ private fun HealthGapSection(
                             contentDescription = app.name + "，看详情"
                         }
                         .clickable(role = SharedRoleButton) {
-                            Haptics.tick()
+                            hapticsTickDirect()
                             onApp(app)
                         }
                         .then(SharedPaddingH16V10),
@@ -6734,7 +6736,7 @@ private fun HealthGapSection(
         AppOutlinedButton(
             onClick = {
                 expanded = !expanded
-                Haptics.tick()
+                hapticsTickDirect()
             },
             modifier = SharedFillMaxWidth,
         ) {
@@ -6809,7 +6811,7 @@ private fun SettingsBackupCard(state: StoreState) {
                         } else {
                             "复制失败，文本太长或剪贴板忙，改用分享。"
                         }
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                 ) { AppPlainText("复制备份") }
                 AppOutlinedButton(
@@ -6889,7 +6891,7 @@ private fun SettingsBackupCard(state: StoreState) {
                             importText = ""
                             importError = null
                             showImport = false
-                            Haptics.doubleClick()
+                            hapticsDoubleClickDirect()
                         }
                     },
                 ) { AppPlainText("导入") }

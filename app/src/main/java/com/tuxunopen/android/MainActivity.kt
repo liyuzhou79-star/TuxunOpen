@@ -5,6 +5,17 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.data.SharedSdkInt
+import com.tuxunopen.android.data.SharedVersionCodeTiramisu
+import com.tuxunopen.android.ui.SharedMyPageChangelog
+import com.tuxunopen.android.ui.SharedMyPageFavShare
+import com.tuxunopen.android.ui.SharedMyPageFavorites
+import com.tuxunopen.android.ui.SharedMyPageHomeLayout
+import com.tuxunopen.android.ui.SharedMyPageOffline
+import com.tuxunopen.android.ui.SharedMyPageQueue
+import com.tuxunopen.android.ui.SharedMyPageRoot
+import com.tuxunopen.android.ui.SharedMyPageSettings
+import com.tuxunopen.android.ui.hapticsTickDirect
 import com.tuxunopen.android.data.SharedIntentActionView
 import com.tuxunopen.android.data.getStringExtraDirect
 import com.tuxunopen.android.data.toStringDirect
@@ -25,7 +36,6 @@ import androidx.compose.runtime.Immutable
 import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -62,7 +72,6 @@ import com.tuxunopen.android.ui.DetailScreen
 import com.tuxunopen.android.ui.FontScaleStore
 import com.tuxunopen.android.ui.Haptics
 import com.tuxunopen.android.ui.HomeScreen
-import com.tuxunopen.android.ui.MyPage
 import com.tuxunopen.android.ui.MyScreen
 import com.tuxunopen.android.ui.OnboardingScreen
 import com.tuxunopen.android.ui.QuickEntry
@@ -137,8 +146,8 @@ class MainActivity : ComponentActivity() {
         // the first frame; both now wait until after it.
         window.decorView.post {
             installDynamicShortcuts()
-            if (Build.VERSION.SDK_INT >=
-                Build.VERSION_CODES.TIRAMISU &&
+            if (SharedSdkInt >=
+                SharedVersionCodeTiramisu &&
                 ContextCompat.checkSelfPermission(
                     this, Manifest.permission.POST_NOTIFICATIONS,
                 ) != PackageManager.PERMISSION_GRANTED
@@ -309,9 +318,9 @@ private fun StoreRoot(shortcut: String? = null) {
     var myPage by rememberDirect {
         mutableStateDirect(
             when (shortcut) {
-                "favorites" -> MyPage.FAVORITES
-                "fav-share" -> MyPage.FAV_SHARE
-                else -> MyPage.ROOT
+                "favorites" -> SharedMyPageFavorites
+                "fav-share" -> SharedMyPageFavShare
+                else -> SharedMyPageRoot
             },
         )
     }
@@ -375,7 +384,7 @@ private fun StoreRoot(shortcut: String? = null) {
 
     BackHandler(
         enabled = comparing || detailApp != null || searching ||
-            depthOpen || recommendOpen || myPage != MyPage.ROOT,
+            depthOpen || recommendOpen || myPage != SharedMyPageRoot,
     ) {
         when {
             depthOpen -> depthOpen = false
@@ -383,7 +392,7 @@ private fun StoreRoot(shortcut: String? = null) {
             comparing -> comparing = false
             detailApp != null -> detailApp = null
             searching -> searching = false
-            else -> myPage = MyPage.ROOT
+            else -> myPage = SharedMyPageRoot
         }
     }
 
@@ -481,7 +490,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             selected = tab == Tab.HOME,
                             onClick = {
                                 tab = Tab.HOME
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                             icon = { AppDescribedIcon(Icons.Filled.Home, contentDescription = "首页") },
                             label = { AppPlainText("首页") },
@@ -490,7 +499,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             selected = tab == Tab.CATEGORY,
                             onClick = {
                                 tab = Tab.CATEGORY
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                             icon = {
                                 AppDescribedIcon(Icons.Filled.Category, contentDescription = "分类")
@@ -501,7 +510,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             selected = tab == Tab.UPDATES,
                             onClick = {
                                 tab = Tab.UPDATES
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                             icon = {
                                 BadgedBox(
@@ -523,7 +532,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             selected = tab == Tab.MY,
                             onClick = {
                                 tab = Tab.MY
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                             icon = {
                                 BadgedBox(
@@ -628,27 +637,27 @@ private fun StoreRoot(shortcut: String? = null) {
                                     QuickEntry.UPDATES ->
                                         tab = Tab.UPDATES
                                     QuickEntry.FAVORITES -> {
-                                        myPage = MyPage.FAVORITES
+                                        myPage = SharedMyPageFavorites
                                         tab = Tab.MY
                                     }
                                     QuickEntry.QUEUE -> {
-                                        myPage = MyPage.QUEUE
+                                        myPage = SharedMyPageQueue
                                         tab = Tab.MY
                                     }
                                     QuickEntry.OFFLINE_PACKAGES -> {
-                                        myPage = MyPage.OFFLINE
+                                        myPage = SharedMyPageOffline
                                         tab = Tab.MY
                                     }
                                     QuickEntry.COMPARE ->
                                         comparing = true
                                     QuickEntry.SETTINGS -> {
-                                        myPage = MyPage.SETTINGS
+                                        myPage = SharedMyPageSettings
                                         tab = Tab.MY
                                     }
                                 }
                             },
                             onCustomizeHome = {
-                                myPage = MyPage.HOME_LAYOUT
+                                myPage = SharedMyPageHomeLayout
                                 tab = Tab.MY
                             },
                             onOpenRecommend = {
@@ -670,7 +679,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             state,
                             onApp = { detailApp = it },
                             onOpenChangelog = {
-                                myPage = MyPage.CHANGELOG
+                                myPage = SharedMyPageChangelog
                                 tab = Tab.MY
                             },
                         )
@@ -690,7 +699,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 // from a My sub-page (e.g. the feature
                                 // checklist) would visibly do nothing.
                                 if (name == "my") {
-                                    myPage = MyPage.ROOT
+                                    myPage = SharedMyPageRoot
                                 }
                                 tab = when (name) {
                                     "category" -> Tab.CATEGORY

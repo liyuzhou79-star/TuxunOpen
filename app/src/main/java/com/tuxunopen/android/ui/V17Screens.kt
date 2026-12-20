@@ -5,6 +5,7 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedFavoriteImportItemStatusNew
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.createChooserDirect
 import com.tuxunopen.android.data.addDirect
@@ -240,7 +241,7 @@ fun FavoritesShareScreen(
             mutableListOfDirect<FavoriteImportPreviewItem>()
         for (item in preview?.items.orEmptyDirect()) {
             if (item.status ==
-                FavoriteImportItemStatus.NEW
+                SharedFavoriteImportItemStatusNew
             ) {
                 newItems.addDirect(item)
             } else {
@@ -271,11 +272,11 @@ fun FavoritesShareScreen(
             )
             preview = result
             selectedIds = LinkedHashSet(result.newIds)
-            Haptics.tick()
+            hapticsTickDirect()
         } catch (e: IllegalArgumentException) {
             preview = null
             error = e.message ?: "导入内容读不懂，请粘贴分享的完整文本。"
-            Haptics.tick()
+            hapticsTickDirect()
         }
     }
 
@@ -293,10 +294,10 @@ fun FavoritesShareScreen(
             preview = null
             importText = ""
             error = null
-            Haptics.doubleClick()
+            hapticsDoubleClickDirect()
         } catch (e: IllegalArgumentException) {
             error = e.message ?: "导入没成功，收藏没有被改动。"
-            Haptics.tick()
+            hapticsTickDirect()
         }
     }
 
@@ -364,7 +365,7 @@ fun FavoritesShareScreen(
                                         note = shareNote,
                                     ),
                                 )
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                             enabled = favoriteApps.isNotEmptyDirect(),
                         ) {
@@ -389,7 +390,7 @@ fun FavoritesShareScreen(
                                 } else {
                                     "复制失败，文本太长或剪贴板忙，改用分享。"
                                 }
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                             enabled = favoriteApps.isNotEmptyDirect(), borderEnabled = favoriteApps.isNotEmptyDirect(),
                         ) {
@@ -428,7 +429,7 @@ fun FavoritesShareScreen(
                             } else {
                                 "复制失败，文本太长或剪贴板忙，改用分享。"
                             }
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                         enabled = favoriteApps.isNotEmptyDirect(),
                         modifier = SharedFillMaxWidth, borderEnabled = favoriteApps.isNotEmptyDirect(),
@@ -481,7 +482,7 @@ fun FavoritesShareScreen(
                                         ) {
                                             error = e.message
                                         }
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                 ) {
                                     AppIcon(
@@ -526,7 +527,7 @@ fun FavoritesShareScreen(
                     AppTextButton(
                         onClick = {
                             showAllFavShare = !showAllFavShare
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppPlainText(
@@ -579,7 +580,7 @@ fun FavoritesShareScreen(
                                     preview = null
                                     error = null
                                 }
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppIcon(
@@ -692,7 +693,7 @@ fun FavoritesShareScreen(
                                             out
                                         }
                                     }
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 },
                             ) {
                                 AppPlainText(
@@ -723,7 +724,7 @@ fun FavoritesShareScreen(
                                         } else {
                                             selectedIds - item.appId
                                         }
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                     modifier = Modifier.semantics {
                                         contentDescription =
@@ -757,7 +758,7 @@ fun FavoritesShareScreen(
                         AppTextButton(
                             onClick = {
                                 showAllImportNew = !showAllImportNew
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -819,7 +820,7 @@ fun FavoritesShareScreen(
                                     onClick = {
                                         showAllImportOther =
                                             !showAllImportOther
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                 ) {
                                     AppPlainText(
@@ -989,7 +990,7 @@ fun UpdatePolicyScreen(
                         AppOutlinedButton(
                             onClick = {
                                 checkTick++
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppIcon(
@@ -1210,7 +1211,7 @@ fun UpdatePolicyScreen(
                         AppTextButton(
                             onClick = {
                                 showAllPending = !showAllPending
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -1724,7 +1725,7 @@ fun CatalogVizScreen(
                                 )
                             }
                             sharePlainText(context, "分享目录分布", text)
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppIcon(IconShare)
@@ -1741,7 +1742,7 @@ fun CatalogVizScreen(
                             onClick = {
                                 dimension = index
                                 expandedKey = null
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                             label = { AppPlainText(label) }, border = appFilterChipBorder(true, dimension == index),
                         )
@@ -1774,7 +1775,7 @@ fun CatalogVizScreen(
                         } else {
                             slice.key
                         }
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     onApp = onApp,
                 )

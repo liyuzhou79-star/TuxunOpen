@@ -308,7 +308,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 AppTextButton(
                     onClick = {
                         pickerExpanded = !pickerExpanded
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                 ) {
                     AppPlainText(

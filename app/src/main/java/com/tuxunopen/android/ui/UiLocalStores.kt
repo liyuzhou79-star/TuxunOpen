@@ -1,5 +1,7 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedSdkInt
+import com.tuxunopen.android.data.SharedVersionCodeO
 import com.tuxunopen.android.data.SharedIntMaxValue
 import com.tuxunopen.android.data.SharedIntentFlagNewTask
 import com.tuxunopen.android.data.SharedPendingFlagUpdateCurrent
@@ -939,8 +941,8 @@ object UpdateNotifier {
         if (apps.isEmptyDirect()) return
         try {
             val manager = notificationManager(context)
-            if (android.os.Build.VERSION.SDK_INT >=
-                android.os.Build.VERSION_CODES.O
+            if (SharedSdkInt >=
+                SharedVersionCodeO
             ) {
                 manager.createNotificationChannel(
                     android.app.NotificationChannel(
@@ -1040,8 +1042,8 @@ object SubscriptionNotifier {
         if (real.isEmptyDirect()) return
         try {
             val manager = notificationManager(context)
-            if (android.os.Build.VERSION.SDK_INT >=
-                android.os.Build.VERSION_CODES.O
+            if (SharedSdkInt >=
+                SharedVersionCodeO
             ) {
                 manager.createNotificationChannel(
                     android.app.NotificationChannel(

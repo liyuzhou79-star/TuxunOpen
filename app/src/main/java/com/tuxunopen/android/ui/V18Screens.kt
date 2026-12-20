@@ -269,7 +269,7 @@ fun MonthlyReportScreen(
                                 onClick = {
                                     selectedKey = item.monthKey
                                     note = null
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 },
                                 label = { AppPlainText(item.label) },
                                 leadingIcon = {
@@ -348,7 +348,7 @@ fun MonthlyReportScreen(
                                 .clickable(role = SharedRoleButton) {
                                     selectedKey = item.monthKey
                                     note = null
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 }
                                 .then(SharedPaddingV4),
                         ) {
@@ -694,7 +694,7 @@ fun MonthlyReportScreen(
                     AppTextButton(
                         onClick = {
                             showAllEntries = !showAllEntries
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                     ) {
                         AppPlainText(

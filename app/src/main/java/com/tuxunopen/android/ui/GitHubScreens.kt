@@ -5,6 +5,7 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.elapsedRealtimeDirect
 import com.tuxunopen.android.data.cancelDirect
 import com.tuxunopen.android.data.addDirect
 
@@ -212,10 +213,10 @@ fun GitHubScreen(
             // Monotonic elapsed time instead;
             // the code lifetime is unchanged.
             val deadline =
-                android.os.SystemClock.elapsedRealtime() +
+                elapsedRealtimeDirect() +
                     code.expiresInSeconds * 1000L
             while (
-                android.os.SystemClock.elapsedRealtime() <
+                elapsedRealtimeDirect() <
                 deadline
             ) {
                 delay(interval * 1000L)
@@ -319,7 +320,7 @@ fun GitHubScreen(
                             SpacerH16()
                             AppButton(
                                 onClick = {
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                     context.safeOpenUrl(
                                         currentDevice.verificationUri,
                                     )
@@ -494,7 +495,7 @@ fun GitHubScreen(
                             SpacerH18()
                             AppButton(
                                 onClick = {
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                     startLogin()
                                 },
                                 enabled = !busy,
@@ -592,7 +593,7 @@ fun GitHubStarButton(app: CatalogApp) {
     Column {
         AppOutlinedButton(
             onClick = {
-                Haptics.tick()
+                hapticsTickDirect()
                 val token = GitHubAuth.token(context)
                 if (token == null) {
                     showLoginPrompt = true

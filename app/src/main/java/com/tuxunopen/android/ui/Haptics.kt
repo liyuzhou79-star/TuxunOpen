@@ -1,5 +1,7 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedSdkInt
+import com.tuxunopen.android.data.SharedVersionCodeS
 import com.tuxunopen.android.data.SharedVibratorManagerService
 import com.tuxunopen.android.data.SharedVibratorService
 import com.tuxunopen.android.data.getSystemServiceDirect
@@ -21,7 +23,7 @@ object Haptics {
     var strength: String = "medium"
 
     fun init(context: Context) {
-        vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        vibrator = if (SharedSdkInt >= SharedVersionCodeS) {
             val manager =
                 context.getSystemServiceDirect(SharedVibratorManagerService) as? VibratorManager
             manager?.defaultVibrator

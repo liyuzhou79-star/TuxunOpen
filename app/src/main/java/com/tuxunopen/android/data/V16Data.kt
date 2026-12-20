@@ -163,7 +163,7 @@ data class AppHealthReport(
         for (entry in entries) {
             if (entry.isHealthy) out.healthy++
             out.issues += entry.issues.size
-            if (entry.worstSeverity == AppHealthSeverity.URGENT) {
+            if (entry.worstSeverity == SharedAppHealthSeverityUrgent) {
                 out.urgent++
             }
             var hasUpdate = false
@@ -549,7 +549,7 @@ object AppHealthCheck {
                 issues.addDirect(
                     AppHealthIssue(
                         kind = AppHealthIssueKind.UPDATE_OVERDUE,
-                        severity = AppHealthSeverity.URGENT,
+                        severity = SharedAppHealthSeverityUrgent,
                         title = "有新版很久没更新",
                         detail = "目录里已经是 ${app.version}，" +
                             "发布于 ${formatDate(app.publishedAt)}，" +
@@ -563,7 +563,7 @@ object AppHealthCheck {
                 issues.addDirect(
                     AppHealthIssue(
                         kind = AppHealthIssueKind.UPDATE_AVAILABLE,
-                        severity = AppHealthSeverity.ATTENTION,
+                        severity = SharedAppHealthSeverityAttention,
                         title = "有新版可更新",
                         detail = "目录里是 ${app.version}，" +
                             "你装的是 ${info.versionName ?: "旧版"}。",
@@ -579,7 +579,7 @@ object AppHealthCheck {
             issues.addDirect(
                 AppHealthIssue(
                     kind = AppHealthIssueKind.SOURCE_STALE,
-                    severity = AppHealthSeverity.ATTENTION,
+                    severity = SharedAppHealthSeverityAttention,
                     title = "作者可能已经停更",
                     detail = "目录标记这个应用长期没有维护。" +
                         "还能用，但别指望它修问题或适配新系统。",
@@ -593,7 +593,7 @@ object AppHealthCheck {
             issues.addDirect(
                 AppHealthIssue(
                     kind = AppHealthIssueKind.LONG_UNUPDATED,
-                    severity = AppHealthSeverity.NOTICE,
+                    severity = SharedAppHealthSeverityNotice,
                     title = "很久没发新版",
                     detail = "上次发布是 ${formatDate(app.publishedAt)}" +
                         "（${formatAge(app.publishedAt)}）。" +
@@ -623,9 +623,9 @@ object AppHealthCheck {
                 AppHealthIssue(
                     kind = AppHealthIssueKind.HIGH_RISK_PERMISSIONS,
                     severity = if (highRisk.size >= 3) {
-                        AppHealthSeverity.URGENT
+                        SharedAppHealthSeverityUrgent
                     } else {
-                        AppHealthSeverity.ATTENTION
+                        SharedAppHealthSeverityAttention
                     },
                     title = "有 ${highRisk.size} 项高风险权限",
                     detail = "包括 ${highRisk.joinDirect("、")}。" +
@@ -640,7 +640,7 @@ object AppHealthCheck {
             issues.addDirect(
                 AppHealthIssue(
                     kind = AppHealthIssueKind.MANY_PERMISSIONS,
-                    severity = AppHealthSeverity.NOTICE,
+                    severity = SharedAppHealthSeverityNotice,
                     title = "权限偏多（${info.permissions.size} 项）",
                     detail = "声明的权限比一般应用多，" +
                         "可以在详情页逐项看都是干什么的。",
@@ -658,7 +658,7 @@ object AppHealthCheck {
                 issues.addDirect(
                     AppHealthIssue(
                         kind = AppHealthIssueKind.OVERSIZED,
-                        severity = AppHealthSeverity.ATTENTION,
+                        severity = SharedAppHealthSeverityAttention,
                         title = "体积异常大",
                         detail = "安装包 ${formatSize(installedBytes)}，" +
                             "是「${app.category}」分类中位体积的" +
@@ -674,7 +674,7 @@ object AppHealthCheck {
                 issues.addDirect(
                     AppHealthIssue(
                         kind = AppHealthIssueKind.OVERSIZED,
-                        severity = AppHealthSeverity.NOTICE,
+                        severity = SharedAppHealthSeverityNotice,
                         title = "体积偏大",
                         detail = "安装包 ${formatSize(installedBytes)}，" +
                             "是「${app.category}」分类中位体积的" +
@@ -691,7 +691,7 @@ object AppHealthCheck {
                 issues.addDirect(
                     AppHealthIssue(
                         kind = AppHealthIssueKind.SIZE_MISMATCH,
-                        severity = AppHealthSeverity.NOTICE,
+                        severity = SharedAppHealthSeverityNotice,
                         title = "体积和目录对不上",
                         detail = "本机安装包 ${formatSize(installedBytes)}，" +
                             "目录里最新版是 ${formatSize(app.apkSize)}。" +
@@ -708,7 +708,7 @@ object AppHealthCheck {
             issues.addDirect(
                 AppHealthIssue(
                     kind = AppHealthIssueKind.LOW_QUALITY,
-                    severity = AppHealthSeverity.NOTICE,
+                    severity = SharedAppHealthSeverityNotice,
                     title = "目录质量分偏低（${app.quality} 分）",
                     detail = "介绍、截图、维护状态等方面有缺口，" +
                         "用之前多留意一点。",
@@ -1393,19 +1393,19 @@ fun downloadTrafficStats(
         successBytes = successBytes,
         failedBytes = failedBytes,
         wifiBytes = networkBytes[
-            TrafficNetworkKind.WIFI.ordinalDirect()
+            SharedTrafficNetworkKindWifi.ordinalDirect()
         ],
         mobileBytes = networkBytes[
-            TrafficNetworkKind.MOBILE.ordinalDirect()
+            SharedTrafficNetworkKindMobile.ordinalDirect()
         ],
         ethernetBytes = networkBytes[
-            TrafficNetworkKind.ETHERNET.ordinalDirect()
+            SharedTrafficNetworkKindEthernet.ordinalDirect()
         ],
         vpnBytes = networkBytes[
-            TrafficNetworkKind.VPN.ordinalDirect()
+            SharedTrafficNetworkKindVpn.ordinalDirect()
         ],
         unknownBytes = networkBytes[
-            TrafficNetworkKind.UNKNOWN.ordinalDirect()
+            SharedTrafficNetworkKindUnknown.ordinalDirect()
         ],
         todayBytes = todayBytes,
         last7DaysBytes = last7DaysBytes,
@@ -1533,20 +1533,20 @@ object DownloadTrafficStore {
     /** Network kind right now; UNKNOWN when offline/unreadable. */
     fun currentNetworkKind(context: Context): TrafficNetworkKind {
         val cm = NetworkCheck.manager(context)
-            ?: return TrafficNetworkKind.UNKNOWN
-        val network = cm.activeNetwork ?: return TrafficNetworkKind.UNKNOWN
+            ?: return SharedTrafficNetworkKindUnknown
+        val network = cm.activeNetwork ?: return SharedTrafficNetworkKindUnknown
         val caps = cm.getNetworkCapabilities(network)
-            ?: return TrafficNetworkKind.UNKNOWN
+            ?: return SharedTrafficNetworkKindUnknown
         return when {
             caps.hasTransportDirect(SharedTransportWifi) ->
-                TrafficNetworkKind.WIFI
+                SharedTrafficNetworkKindWifi
             caps.hasTransportDirect(SharedTransportEthernet) ->
-                TrafficNetworkKind.ETHERNET
+                SharedTrafficNetworkKindEthernet
             caps.hasTransportDirect(SharedTransportCellular) ->
-                TrafficNetworkKind.MOBILE
+                SharedTrafficNetworkKindMobile
             caps.hasTransportDirect(SharedTransportVpn) ->
-                TrafficNetworkKind.VPN
-            else -> TrafficNetworkKind.UNKNOWN
+                SharedTrafficNetworkKindVpn
+            else -> SharedTrafficNetworkKindUnknown
         }
     }
 

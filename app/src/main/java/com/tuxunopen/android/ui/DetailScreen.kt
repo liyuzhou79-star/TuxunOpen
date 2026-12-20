@@ -327,7 +327,7 @@ fun DetailScreen(
                         val shareContext =
                             appContext()
                         AppIconButton( onClick = {
-                            Haptics.tick()
+                            hapticsTickDirect()
                             shareContext.safeStartActivity(
                                 createChooserDirect(
                                     android.content.Intent(
@@ -467,7 +467,7 @@ fun DetailScreen(
                         } else {
                             state.toggleCompare(app)
                         }
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     label = {
                         AppPlainText(
@@ -486,7 +486,7 @@ fun DetailScreen(
                     selected = app.id in state.subscriptions,
                     onClick = {
                         state.toggleSubscription(app)
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     label = { AppPlainText("更新提醒") }, border = appFilterChipBorder(true, app.id in state.subscriptions),
                 )
@@ -498,7 +498,7 @@ fun DetailScreen(
                         state.toggleCatalogSubscription(
                             CatalogSubscriptionKind.AUTHOR, app.author,
                         )
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     label = { AppPlainText("关注作者") }, border = appFilterChipBorder(true, state.isCatalogSubscribed(
                         CatalogSubscriptionKind.AUTHOR, app.author,
@@ -508,7 +508,7 @@ fun DetailScreen(
                     selected = false,
                     onClick = {
                         showShareCard = true
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     label = { AppPlainText("分享卡片") }, border = appFilterChipBorder(true, false),
                 )
@@ -538,7 +538,7 @@ fun DetailScreen(
                         AppCard(
                             onClick = {
                                 viewerIndex = index
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                             shape = appExtraLargeShape(),
                             containerColor = appSurfaceContainerColor(),
@@ -769,7 +769,7 @@ fun DetailScreen(
                             AppTextButton(
                                 onClick = {
                                     notesExpanded = !notesExpanded
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 },
                             ) {
                                 AppPlainText(
@@ -1150,7 +1150,7 @@ private fun ScreenshotGallery(
         }
     }
     launchedEffectDirect(pagerState.currentPage) {
-        Haptics.tick()
+        hapticsTickDirect()
         zoomScale = 1f
         zoomOffset = Offset.Zero
     }
@@ -1357,7 +1357,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 AppTextButton(
                     onClick = {
                         itemsExpanded = !itemsExpanded
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                 ) {
                     AppPlainText(

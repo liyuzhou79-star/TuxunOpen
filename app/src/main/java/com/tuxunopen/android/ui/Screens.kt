@@ -6,6 +6,28 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedHomeSectionActivePicks
+import com.tuxunopen.android.data.SharedHomeSectionAutoNew
+import com.tuxunopen.android.data.SharedHomeSectionCategoryGrid
+import com.tuxunopen.android.data.SharedHomeSectionCategoryLists
+import com.tuxunopen.android.data.SharedHomeSectionCurated
+import com.tuxunopen.android.data.SharedHomeSectionDescriptionRich
+import com.tuxunopen.android.data.SharedHomeSectionExternal
+import com.tuxunopen.android.data.SharedHomeSectionFeaturedCards
+import com.tuxunopen.android.data.SharedHomeSectionFreshWeek
+import com.tuxunopen.android.data.SharedHomeSectionHealthyPicks
+import com.tuxunopen.android.data.SharedHomeSectionNewlyAdded
+import com.tuxunopen.android.data.SharedHomeSectionPermissionLight
+import com.tuxunopen.android.data.SharedHomeSectionPermissivePicks
+import com.tuxunopen.android.data.SharedHomeSectionPopular
+import com.tuxunopen.android.data.SharedHomeSectionProfileComplete
+import com.tuxunopen.android.data.SharedHomeSectionQuickEntries
+import com.tuxunopen.android.data.SharedHomeSectionRandomPick
+import com.tuxunopen.android.data.SharedHomeSectionRecentlyUpdated
+import com.tuxunopen.android.data.SharedHomeSectionRecentlyViewed
+import com.tuxunopen.android.data.SharedHomeSectionScreenshotRich
+import com.tuxunopen.android.data.SharedHomeSectionSmallApps
+import com.tuxunopen.android.data.SharedHomeSectionTodayPick
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.addAllDirect
 import com.tuxunopen.android.data.toIntDirect
@@ -1314,7 +1336,7 @@ fun HomeScreen(
                                     SpacerH10()
                                     AppButton(
                                         onClick = {
-                                            onQuick(QuickEntry.SETTINGS)
+                                            onQuick(SharedQuickEntrySettings)
                                         },
                                     ) { AppPlainText("去设置") }
                                 }
@@ -1332,7 +1354,7 @@ fun HomeScreen(
                     val homeSections:
                         Map<HomeSection, LazyListScope.() -> Unit> =
                         mapOfDirect(
-                            HomeSection.QUICK_ENTRIES to {
+                            SharedHomeSectionQuickEntries to {
                     // Quick entries row (v1.2.0): widget-style
                     // shortcuts with live counts, horizontally
                     // scrollable so small screens never squeeze.
@@ -1400,12 +1422,12 @@ fun HomeScreen(
                                 } else {
                                     "都是最新"
                                 },
-                            ) to QuickEntry.UPDATES,
+                            ) to SharedQuickEntryUpdates,
                             Triple(
                                 IconFavorite,
                                 "我的收藏",
                                 "${state.favorites.size} 个",
-                            ) to QuickEntry.FAVORITES,
+                            ) to SharedQuickEntryFavorites,
                             Triple(
                                 IconQueue,
                                 "下载队列",
@@ -1414,12 +1436,12 @@ fun HomeScreen(
                                 } else {
                                     "现在空着"
                                 },
-                            ) to QuickEntry.QUEUE,
+                            ) to SharedQuickEntryQueue,
                             Triple(
                                 IconDownload,
                                 "离线安装包",
                                 "$offlineCount 个已缓存",
-                            ) to QuickEntry.OFFLINE_PACKAGES,
+                            ) to SharedQuickEntryOfflinePackages,
                             Triple(
                                 IconCompareArrows,
                                 "应用对比",
@@ -1428,7 +1450,7 @@ fun HomeScreen(
                                 } else {
                                     "已选 ${state.compareIds.size} 个"
                                 },
-                            ) to QuickEntry.COMPARE,
+                            ) to SharedQuickEntryCompare,
                         )
                         // FlowRow (v2.7.0 audit): quick-entry
                         // cards wrap fully visible instead of
@@ -1444,7 +1466,7 @@ fun HomeScreen(
                                 val (icon, label, sub) = entry
                                 AppCard(
                                     onClick = {
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                         onQuick(target)
                                     },
                                     shape = appExtraLargeShape(),
@@ -1484,7 +1506,7 @@ fun HomeScreen(
                             }
                             AppCard(
                                 onClick = {
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                     pickRandomHome()
                                 },
                                 shape = appExtraLargeShape(),
@@ -1520,7 +1542,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.CATEGORY_GRID to {
+                            SharedHomeSectionCategoryGrid to {
                     // Category shortcut grid (v0.8.0): two columns,
                     // tap jumps to the category tab pre-selected.
                     val gridCategories = homeGridCategories
@@ -1552,7 +1574,7 @@ fun HomeScreen(
                                                 }
                                             Card(
                                                 onClick = {
-                                                    Haptics.tick()
+                                                    hapticsTickDirect()
                                                     onCategory(cat)
                                                 },
                                                 shape = appExtraLargeShape(),
@@ -1603,7 +1625,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.FEATURED_CARDS to {
+                            SharedHomeSectionFeaturedCards to {
                     // Editorial featured picks first (v1.1.0);
                     // featuredOrTop falls back to top quality on
                     // catalogs that predate the featured flag.
@@ -1684,7 +1706,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.NEWLY_ADDED to {
+                            SharedHomeSectionNewlyAdded to {
                     val newlyAdded = homeNewlyAdded
                     if (newlyAdded.isNotEmptyDirect()) {
                         item(key = "title-newly", contentType = "title-newly") {
@@ -1725,7 +1747,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.TODAY_PICK to {
+                            SharedHomeSectionTodayPick to {
                     if (featuredPool.isNotEmptyDirect()) {
                         val day = (todayEpochDay())
                             .toIntDirect()
@@ -1779,7 +1801,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.RECENTLY_VIEWED to {
+                            SharedHomeSectionRecentlyViewed to {
                     val recentViewed = homeRecentViewed
                     if (recentViewed.isNotEmptyDirect()) {
                         item(key = "title-viewed", contentType = "title-viewed") {
@@ -1816,7 +1838,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.CURATED to {
+                            SharedHomeSectionCurated to {
                     val curatedTop = homeCuratedTop
                     if (curatedTop.isNotEmptyDirect()) {
                         item(key = "title-curated", contentType = "title-curated") {
@@ -1841,7 +1863,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.EXTERNAL to {
+                            SharedHomeSectionExternal to {
                     val externalApps = homeExternal
                     if (externalApps.isNotEmptyDirect()) {
                         item(key = "title-external", contentType = "title-external") {
@@ -1866,7 +1888,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.RANDOM_PICK to {
+                            SharedHomeSectionRandomPick to {
                     item(key = "random-pick", contentType = "random-pick") {
                         androidx.compose.material3.OutlinedButton(
                             onClick = pickRandomHome,
@@ -1881,7 +1903,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.AUTO_NEW to {
+                            SharedHomeSectionAutoNew to {
                     val newAuto = homeNewAuto
                     if (newAuto.isNotEmptyDirect()) {
                         item(key = "title-auto", contentType = "title-auto") {
@@ -1906,7 +1928,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.SCREENSHOT_RICH to {
+                            SharedHomeSectionScreenshotRich to {
                         // Screenshot-rich (v3.2.0): one shared
                         // isScreenshotRich rule (>=3 official
                         // shots) for home/category/search/
@@ -1939,7 +1961,7 @@ fun HomeScreen(
                             }
                         }
                             },
-                            HomeSection.DESCRIPTION_RICH to {
+                            SharedHomeSectionDescriptionRich to {
                         // Description-rich (v3.3.0): one shared
                         // isDescriptionRich rule (intro >=60
                         // chars) for home/category/search/
@@ -1972,7 +1994,7 @@ fun HomeScreen(
                             }
                         }
                             },
-                            HomeSection.PROFILE_COMPLETE to {
+                            SharedHomeSectionProfileComplete to {
                         // Profile-complete (v3.3.0): one shared
                         // isProfileComplete rule (icon + shot +
                         // known license + intro) for home/
@@ -2005,7 +2027,7 @@ fun HomeScreen(
                             }
                         }
                             },
-                            HomeSection.HEALTHY_PICKS to {
+                            SharedHomeSectionHealthyPicks to {
                         // Healthy picks (v2.5.0): high catalog
                         // health + quality, not installed yet, so
                         // the row is always something new to try.
@@ -2037,7 +2059,7 @@ fun HomeScreen(
                             }
                         }
                             },
-                            HomeSection.ACTIVE_PICKS to {
+                            SharedHomeSectionActivePicks to {
                         // Active picks (v2.6.0): catalog activity
                         // score (recent release + stars + quality,
                         // stale penalized) top five, wrapping rows
@@ -2070,7 +2092,7 @@ fun HomeScreen(
                             }
                         }
                             },
-                            HomeSection.FRESH_WEEK to {
+                            SharedHomeSectionFreshWeek to {
                         // Fresh this week (v2.7.0): releases
                         // from the last 7 days, newest first;
                         // hidden entirely when none qualify.
@@ -2102,7 +2124,7 @@ fun HomeScreen(
                             }
                         }
                             },
-                            HomeSection.PERMISSION_LIGHT to {
+                            SharedHomeSectionPermissionLight to {
                         // Permission-light picks (v2.8.0):
                         // recorded permissions <=12 and none
                         // high-risk; unknown never qualifies.
@@ -2134,7 +2156,7 @@ fun HomeScreen(
                             }
                         }
                             },
-                            HomeSection.PERMISSIVE_PICKS to {
+                            SharedHomeSectionPermissivePicks to {
                         // Permissive-license picks (v2.9.0):
                         // MIT/Apache/BSD family only; unknown
                         // licenses never qualify.
@@ -2166,7 +2188,7 @@ fun HomeScreen(
                             }
                         }
                             },
-                            HomeSection.SMALL_APPS to {
+                            SharedHomeSectionSmallApps to {
                         // Small apps (v3.0.0): one shared
                         // isSmallApp rule everywhere; unknown
                         // size / external never qualifies.
@@ -2198,7 +2220,7 @@ fun HomeScreen(
                             }
                         }
                             },
-                            HomeSection.RECENTLY_UPDATED to {
+                            SharedHomeSectionRecentlyUpdated to {
                     val recent = homeRecent
                     if (recent.isNotEmptyDirect()) {
                         item(key = "title-recent", contentType = "title-recent") { SectionTitle("最近更新") }
@@ -2221,7 +2243,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.POPULAR to {
+                            SharedHomeSectionPopular to {
                     // Popular (v3.1.0): one shared isPopularApp
                     // rule (>=10k recorded stars) everywhere;
                     // unknown stars never qualifies.
@@ -2247,7 +2269,7 @@ fun HomeScreen(
                         }
                     }
                             },
-                            HomeSection.CATEGORY_LISTS to {
+                            SharedHomeSectionCategoryLists to {
                     for ((category, group) in homeCategoryGroups) {
                         item(key = "title-$category", contentType = "title-$category") { SectionTitle(category) }
                         val shownCatGroup =
@@ -2286,7 +2308,7 @@ fun HomeScreen(
                                                 expandedHomeCats +
                                                     category
                                             }
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                 ) {
                                     AppPlainText(
@@ -2409,7 +2431,7 @@ fun CategoryScreen(
                     selected = selected == category,
                     onClick = {
                         selected = category
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     label = {
                         AppPlainText(
@@ -2496,7 +2518,7 @@ fun CategoryScreen(
                             AppTextButton(
                                 onClick = {
                                     showAllCat = !showAllCat
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 },
                             ) {
                                 AppPlainText(
@@ -2648,13 +2670,13 @@ private fun CategoryHeaderStats(
             AppFlowRowSpaced8V4 {
                 AppTextButton(
                     onClick = {
-                        Haptics.tick()
+                        hapticsTickDirect()
                         onOpenDepth(category)
                     },
                 ) { AppPlainText("趋势 / 活跃榜 / 质量榜") }
                 AppTextButton(
                     onClick = {
-                        Haptics.tick()
+                        hapticsTickDirect()
                         val picked = group
                             .randomAvoidingDirect(
                                 lastCatRandomId,
@@ -2884,7 +2906,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             state.markSavedSearchUsed(saved.id)
             savedFeedback = "已套用保存的搜索「${saved.name}」：" +
                 saved.summary() + "。"
-            Haptics.tick()
+            hapticsTickDirect()
         }
         val conditionMeaningful = query.isNotBlankDirect() || anyFilter
         AppExpandVisibility(searchTopVisible &&
@@ -3131,7 +3153,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     onClick = {
                         categoryFilter =
                             if (categoryFilter == cat) null else cat
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     label = {
                         AppPlainText(
@@ -3229,7 +3251,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         selected = false,
                         onClick = {
                             query = suggestion.name
-                            Haptics.tick()
+                            hapticsTickDirect()
                         },
                         label = { AppPlainText(suggestion.name) }, border = appFilterChipBorder(true, false),
                     )
@@ -3266,7 +3288,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     onAction = if (anyFilter) {
                         {
                             categoryFilter = null
-                            Haptics.tick()
+                            hapticsTickDirect()
                         }
                     } else {
                         null
@@ -3281,7 +3303,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             selected = false,
                             onClick = {
                                 query = kw
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                             label = { AppPlainText(kw) }, border = appFilterChipBorder(true, false),
                         )
@@ -3340,7 +3362,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         AppTextButton(
                             onClick = {
                                 showAllResults = !showAllResults
-                                Haptics.tick()
+                                hapticsTickDirect()
                             },
                         ) {
                             AppPlainText(
@@ -3654,7 +3676,7 @@ fun UpdatesScreen(
                     selected = onlyUpdatable,
                     onClick = {
                         onlyUpdatable = true
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     label = {
                         AppPlainText("只看可更新 " + updates.size)
@@ -3664,7 +3686,7 @@ fun UpdatesScreen(
                     selected = !onlyUpdatable,
                     onClick = {
                         onlyUpdatable = false
-                        Haptics.tick()
+                        hapticsTickDirect()
                     },
                     label = {
                         AppPlainText("全部 " + installedApps.size)
@@ -3972,7 +3994,7 @@ fun UpdatesScreen(
                             androidx.compose.material3.TextButton(
                                 onClick = {
                                     showAllUpdates = !showAllUpdates
-                                    Haptics.tick()
+                                    hapticsTickDirect()
                                 },
                                 shapes = appButtonShapes(),
                                 contentPadding = SharedButtonContentPadding,
@@ -4031,7 +4053,7 @@ fun UpdatesScreen(
                                     onClick = {
                                         ignoredExpanded =
                                             !ignoredExpanded
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                     shapes = appButtonShapes(),
                                     contentPadding = SharedButtonContentPadding,
@@ -4096,7 +4118,7 @@ fun UpdatesScreen(
                                     onClick = {
                                         upToDateExpanded =
                                             !upToDateExpanded
-                                        Haptics.tick()
+                                        hapticsTickDirect()
                                     },
                                     shapes = appButtonShapes(),
                                     contentPadding = SharedButtonContentPadding,
@@ -4253,7 +4275,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     ) {
         AppRowEnd(modifier = SharedFillMaxWidth) {
             AppTextButton( onClick = {
-                Haptics.tick()
+                hapticsTickDirect()
                 onFinish()
             }) { AppPlainText("跳过") }
         }
@@ -4306,7 +4328,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         }
         AppButton(
             onClick = {
-                Haptics.tick()
+                hapticsTickDirect()
                 if (page >= pages.lastIndex) {
                     onFinish()
                 } else {

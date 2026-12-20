@@ -2,7 +2,6 @@ package com.tuxunopen.android.data
 
 import java.util.Calendar
 import java.util.Locale
-import java.util.TimeZone
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -100,7 +99,7 @@ private var localMidnightZone: String? = null
 
 fun parseCatalogDateMillis(raw: String?): Long? {
     val epochDay = catalogEpochDay(raw) ?: return null
-    val zoneId = TimeZone.getDefault().id
+    val zoneId = timeZoneDefaultDirect().id
     if (localMidnightZone != zoneId) {
         synchronized(localMidnightCache) {
             if (localMidnightZone != zoneId) {
@@ -125,7 +124,7 @@ private fun localMidnightOf(epochDay: Long): Long {
     // happens in between on transition days), which
     // landed the result an hour off. Re-read the
     // offset at the first estimate and correct once.
-    val zone = TimeZone.getDefault()
+    val zone = timeZoneDefaultDirect()
     val offset = zone.getOffset(utcMidnight).toLongDirect()
     var localMidnight = utcMidnight - offset
     val offsetAtLocal = zone.getOffset(localMidnight)
@@ -157,7 +156,7 @@ private val LABEL_CALENDAR =
 // zone. Re-stamp the zone on every label.
 private fun labelCalendar(): Calendar {
     val cal = LABEL_CALENDAR.get()
-    cal.timeZone = TimeZone.getDefault()
+    cal.timeZone = timeZoneDefaultDirect()
     return cal
 }
 
@@ -200,7 +199,7 @@ private val catalogMonthLabelCache =
     ConcurrentHashMap<Long, String>(512)
 
 private fun localEpochDay(millis: Long): Long {
-    val offset = TimeZone.getDefault()
+    val offset = timeZoneDefaultDirect()
         .getOffset(millis).toLongDirect()
     return Math.floorDiv(millis + offset, 86_400_000L)
 }

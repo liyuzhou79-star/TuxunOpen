@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.FileProvider
 import com.tuxunopen.android.R
@@ -18,7 +17,6 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.MessageDigest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -446,9 +444,9 @@ object StorageManager {
         var completeCount = 0
         var partialBytes = 0L
         var partialCount = 0
-        val iconsPrefix = iconsDir.path + File.separator
+        val iconsPrefix = iconsDir.path + SharedFileSeparator
         val downloadsPrefix =
-            downloadsDir.path + File.separator
+            downloadsDir.path + SharedFileSeparator
         var cacheBytes = 0L
         var iconBytes = 0L
         var iconCount = 0
@@ -659,9 +657,9 @@ object StorageManager {
         // treated as other cache through its target.
         val iconsDir = fileDirect(context.cacheDir, "icons")
         val downloadsDir = fileDirect(context.cacheDir, "downloads")
-        val iconsPrefix = iconsDir.path + File.separator
+        val iconsPrefix = iconsDir.path + SharedFileSeparator
         val downloadsPrefix =
-            downloadsDir.path + File.separator
+            downloadsDir.path + SharedFileSeparator
         val targets = ArrayList<File>()
         walkFilesDirect(context.cacheDir) { file ->
             val path = file.path
@@ -1110,7 +1108,7 @@ object Downloader {
         if (limitBytesPerSecond <= 0 || chunkBytes <= 0) return
         val slotMs = chunkBytes * 1000L / limitBytesPerSecond
         val waitMs = synchronized(paceLock) {
-            val now = System.nanoTime() / 1_000_000L
+            val now = nanoTimeDirect() / 1_000_000L
             val start = maxDirect(now, nextPaceSlotMs)
             nextPaceSlotMs = start + slotMs
             start - now
@@ -1123,7 +1121,7 @@ object Downloader {
             try {
                 Thread.sleep(minDirect(remaining, 100L))
             } catch (_: InterruptedException) {
-                Thread.currentThread().interrupt()
+                currentThreadDirect().interrupt()
                 throw java.util.concurrent.CancellationException("cancelled")
             }
             remaining -= 100L
@@ -1166,7 +1164,7 @@ object Downloader {
         // feeds the speed math; the wall clock
         // could make it negative or huge when
         // the system time moves mid-pause.
-        val since = System.nanoTime()
+        val since = nanoTimeDirect()
         onPaused()
         while (isPausedAll) {
             if (isCancelled(appId)) {
@@ -1175,14 +1173,14 @@ object Downloader {
             try {
                 Thread.sleep(200L)
             } catch (_: InterruptedException) {
-                Thread.currentThread().interrupt()
+                currentThreadDirect().interrupt()
                 throw java.util.concurrent.CancellationException("cancelled")
             }
         }
         if (isCancelled(appId)) {
             throw java.util.concurrent.CancellationException("cancelled")
         }
-        return (System.nanoTime() - since) / 1_000_000L
+        return (nanoTimeDirect() - since) / 1_000_000L
     }
 
     private fun percentOf(done: Long, total: Long): Int =
@@ -1355,7 +1353,7 @@ object Downloader {
                 // Monotonic (v10.31.0): speed
                 // elapsed below; wall-clock jumps
                 // mid-download faked the speed.
-                val startedAt = System.nanoTime()
+                val startedAt = nanoTimeDirect()
                 var pausedMillis = 0L
                 var attemptSeenBytes = 0L
                 // Perf (v10.45.0): progress used to
@@ -1412,7 +1410,7 @@ object Downloader {
                         }
                         val percent = percentOf(done, total)
                         val nowMs =
-                            System.nanoTime() / 1_000_000L
+                            nanoTimeDirect() / 1_000_000L
                         val finished =
                             total > 0 && done >= total
                         if (finished ||
@@ -1426,7 +1424,7 @@ object Downloader {
                             lastEmitPausedMillis =
                                 pausedMillis
                             val elapsed =
-                                ((System.nanoTime() -
+                                ((nanoTimeDirect() -
                                     startedAt) / 1_000_000L -
                                     pausedMillis)
                                     .coerceAtLeastDirect(1L)
@@ -1787,10 +1785,10 @@ object Downloader {
                         // chunk sizes are unchanged.
                         var cachedLimit = speedLimitBytesPerSecond()
                         var cachedLimitAt =
-                            System.nanoTime()
+                            nanoTimeDirect()
                         while (true) {
                             val limitNow =
-                                System.nanoTime()
+                                nanoTimeDirect()
                             if (limitNow - cachedLimitAt >=
                                 250_000_000L
                             ) {
@@ -1887,7 +1885,7 @@ object Downloader {
     fun verify(context: Context, app: CatalogApp, file: File): String? {
         if (file.lengthDirect() == 0L) return "下载下来的文件是空的，已拦下。"
         val pm = context.packageManager
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val flags = if (SharedSdkInt >= SharedVersionCodeP) {
             PackageManager.GET_SIGNING_CERTIFICATES
         } else {
             @Suppress("DEPRECATION")
@@ -1950,8 +1948,8 @@ object Downloader {
         // say so plainly here. Same version (a
         // reinstall) is untouched.
         val archiveCode =
-            if (Build.VERSION.SDK_INT >=
-                Build.VERSION_CODES.P
+            if (SharedSdkInt >=
+                SharedVersionCodeP
             ) {
                 archive.longVersionCode
             } else {
@@ -1980,7 +1978,7 @@ object Downloader {
     // file hashing and icon cache naming (digest()
     // resets it); hashes unchanged.
     private val SHA256 = ThreadLocal.withInitial {
-        MessageDigest.getInstance("SHA-256")
+        messageDigestDirect("SHA-256")
     }
 
     fun sha256(file: File): String {
@@ -2011,7 +2009,7 @@ object Downloader {
     }
 
     fun canInstall(context: Context): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (SharedSdkInt >= SharedVersionCodeO) {
             context.packageManager.canRequestPackageInstalls()
         } else {
             true
@@ -2039,7 +2037,7 @@ object Downloader {
         try {
             val manager = notificationManager(context)
             val channelId = "downloads"
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (SharedSdkInt >= SharedVersionCodeO) {
                 manager.createNotificationChannel(
                     NotificationChannel(
                         channelId, "下载完成", SharedNotificationImportanceDefault,
@@ -2305,7 +2303,7 @@ object IconPreloader {
     // Perf (v6.78.0): per-thread digest reuse for cache
     // naming; hashes unchanged.
     private val SHA256 = ThreadLocal.withInitial {
-        MessageDigest.getInstance("SHA-256")
+        messageDigestDirect("SHA-256")
     }
 
     // One preload pass at a time; a second caller waits, then finds
@@ -2505,7 +2503,7 @@ object IconPreloader {
         count: Int,
         shots: Boolean,
     ): String {
-        if (policy == ImagePreloadPolicy.OFF || count <= 0) {
+        if (policy == SharedImagePreloadPolicyOff || count <= 0) {
             return "不预加载图片，滑到哪加载到哪。"
         }
         val what = if (shots) "图标和截图" else "图标"
@@ -2686,7 +2684,7 @@ object IconPreloader {
             // other's tmp. Same target file.
             val tmp = fileDirect(
                 target.parentFileDirect(),
-                target.name + "." + System.nanoTime() + ".tmp",
+                target.name + "." + nanoTimeDirect() + ".tmp",
             )
             // Cleanup (v10.38.0): same stranded-tmp
             // guard as the UI image loader.
