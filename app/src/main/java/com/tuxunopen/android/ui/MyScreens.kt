@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -359,10 +358,10 @@ private fun MyRoot(
     onCategoryDepth: () -> Unit = {},
     onApp: (CatalogApp) -> Unit = {},
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         TopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = PageSpacedBy10,
@@ -371,7 +370,7 @@ private fun MyRoot(
             // 大换新第一波 (v6.88.0): overview hero with
             // real counts, official M3E tokens only.
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = CardDefaults.cardColors(
                     containerColor =
@@ -381,7 +380,7 @@ private fun MyRoot(
                 ),
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = SharedPadding20,
                     verticalArrangement = SpacedBy12,
                 ) {
                     Text(
@@ -855,7 +854,7 @@ private fun MyRoot(
             }
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(SharedHeight24)
         }
     }
 }
@@ -863,7 +862,7 @@ private fun MyRoot(
 @Composable
 fun GroupCard(content: @Composable () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
@@ -874,7 +873,7 @@ fun GroupCard(content: @Composable () -> Unit) {
 @Composable
 fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth()
+        modifier = SharedFillMaxWidth
             .semantics(mergeDescendants = true) {
                 contentDescription = title + "。" + subtitle
             }
@@ -883,7 +882,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier.size(44.dp)
+            modifier = SharedSize44
                 .clip(MaterialTheme.shapes.large)
                 .background(
                     MaterialTheme.colorScheme.secondaryContainer,
@@ -897,7 +896,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
                     .onSecondaryContainer,
             )
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(SharedWidth16)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
@@ -981,7 +980,7 @@ private fun OfflineScreen(
         packages.takeCachedDirect(15)
     }
     val activeIds: Set<String> = activeIdSet
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("离线安装包", onBack)
         if (packages.isEmptyDirect()) {
             EmptyState(
@@ -992,7 +991,7 @@ private fun OfflineScreen(
             )
         } else {
             ScrollbarLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding,
                 verticalArrangement = PageSpacedBy10,
             ) {
@@ -1007,7 +1006,7 @@ private fun OfflineScreen(
                         total
                     }
                     GroupCard {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             Text(
                                 "共 ${packages.size} 个安装包，占 " +
                                     com.tuxunopen.android.data
@@ -1022,7 +1021,7 @@ private fun OfflineScreen(
                                 fontWeight = FontWeight.Bold,
                             )
                             if (note != null) {
-                                Spacer(Modifier.height(6.dp))
+                                Spacer(SharedHeight6)
                                 Text(
                                     note ?: "",
                                     style = MaterialTheme.typography
@@ -1032,7 +1031,7 @@ private fun OfflineScreen(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             OutlinedButton(
                                 onClick = { confirmClean = true },
                                 shapes = appButtonShapes(),
@@ -1041,7 +1040,7 @@ private fun OfflineScreen(
                                     Icons.Filled.Delete,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text("全部清理")
                             }
                         }
@@ -1050,12 +1049,12 @@ private fun OfflineScreen(
                 items(shownPackages, key = { it.file.absolutePath }, contentType = { "app" }) { pkg ->
                     val isActive = pkg.app?.id in activeIds
                     Card(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = SharedFillMaxWidth
                             .animateItem(),
                         shape = MaterialTheme.shapes.large,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(modifier = SharedPadding16) {
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
@@ -1068,10 +1067,10 @@ private fun OfflineScreen(
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme
                                             .primary,
-                                        modifier = Modifier.size(48.dp),
+                                        modifier = SharedSize48,
                                     )
                                 }
-                                Spacer(Modifier.width(14.dp))
+                                Spacer(SharedWidth14)
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = pkg.app?.name
@@ -1114,7 +1113,7 @@ private fun OfflineScreen(
                                     )
                                 }
                             }
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             // FlowRow (v2.8.0 squeeze audit):
                             // three buttons wrap instead of
                             // squeezing each other on narrow
@@ -1210,7 +1209,7 @@ private fun OfflineScreen(
                                         Icons.Filled.Delete,
                                         contentDescription = null,
                                     )
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(SharedWidth6)
                                     Text("删除")
                                 }
                             }
@@ -1233,9 +1232,9 @@ private fun OfflineScreen(
                                     Icons.Filled.ExpandMore
                                 },
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp),
+                                modifier = SharedSize18,
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(SharedWidth6)
                             Text(
                                 if (offlineExpanded) {
                                     "收起，只看前十五个"
@@ -1312,7 +1311,7 @@ private fun NewlyScreen(
     } else {
         state.newlyAddedLog.takeCachedDirect(15)
     }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("新收录日志", onBack)
         if (state.newlyAddedLog.isEmptyDirect()) {
             EmptyState(
@@ -1323,7 +1322,7 @@ private fun NewlyScreen(
             )
         } else {
             ScrollbarLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding,
                 verticalArrangement = PageSpacedBy10,
             ) {
@@ -1373,7 +1372,7 @@ private fun NewlyScreen(
                     } else {
                         GroupCard {
                             Column(
-                                modifier = Modifier.padding(18.dp),
+                                modifier = SharedPadding18,
                             ) {
                                 Text(
                                     entry.appName,
@@ -1412,9 +1411,9 @@ private fun NewlyScreen(
                                     Icons.Filled.ExpandMore
                                 },
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp),
+                                modifier = SharedSize18,
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(SharedWidth6)
                             Text(
                                 if (newlyExpanded) {
                                     "收起，只看最近十五条"
@@ -1570,7 +1569,7 @@ private fun DownloadQueueScreen(
     // True pause-all (v1.1.0): gate in the data layer, entries
     // stay in the queue with progress kept.
     val pausedAll = state.pausedAll
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("下载队列", onBack)
         if (entries.isEmptyDirect()) {
             EmptyState(
@@ -1581,14 +1580,14 @@ private fun DownloadQueueScreen(
             )
         } else {
             ScrollbarLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 state = queueListState,
                 contentPadding = PageContentPadding16,
                 verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "queue-summary") {
                     GroupCard {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             Text(
                                 "共 ${entries.size} 个" +
                                     if (active.isNotEmptyDirect()) {
@@ -1627,11 +1626,11 @@ private fun DownloadQueueScreen(
                             if (active.isNotEmptyDirect() ||
                                 finished.isNotEmptyDirect()
                             ) {
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(SharedHeight10)
                                 FlowRow(
                                     horizontalArrangement =
                                         SpacedBy8,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = SharedFillMaxWidth,
                                     verticalArrangement = SpacedBy8,
                                 ) {
                                     if (pausable > 0 && !pausedAll) {
@@ -1646,7 +1645,7 @@ private fun DownloadQueueScreen(
                                                 Icons.Filled.Pause,
                                                 contentDescription = null,
                                             )
-                                            Spacer(Modifier.width(6.dp))
+                                            Spacer(SharedWidth6)
                                             Text("全部暂停")
                                         }
                                     }
@@ -1663,7 +1662,7 @@ private fun DownloadQueueScreen(
                                                 Icons.Filled.PlayArrow,
                                                 contentDescription = null,
                                             )
-                                            Spacer(Modifier.width(6.dp))
+                                            Spacer(SharedWidth6)
                                             Text(
                                                 "继续全部（" +
                                                     pausable +
@@ -1687,7 +1686,7 @@ private fun DownloadQueueScreen(
                                                 Icons.Filled.Close,
                                                 contentDescription = null,
                                             )
-                                            Spacer(Modifier.width(6.dp))
+                                            Spacer(SharedWidth6)
                                             Text("全部取消")
                                         }
                                     }
@@ -1707,7 +1706,7 @@ private fun DownloadQueueScreen(
                                                 Icons.Filled.DeleteSweep,
                                                 contentDescription = null,
                                             )
-                                            Spacer(Modifier.width(6.dp))
+                                            Spacer(SharedWidth6)
                                             Text("清除已结束")
                                         }
                                     }
@@ -1729,13 +1728,13 @@ private fun DownloadQueueScreen(
                             .extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(modifier = SharedPadding16) {
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
                             ) {
                                 AppIcon(app, size = 56)
-                                Spacer(Modifier.width(12.dp))
+                                Spacer(SharedWidth12)
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         app.name,
@@ -1762,11 +1761,11 @@ private fun DownloadQueueScreen(
                                     download == DownloadState.Verifying
                                 ) {
                                     LoadingIndicator(
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = SharedSize24,
                                     )
                                 }
                             }
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             Text(
                                 if (pausedAll &&
                                     (download is
@@ -1792,12 +1791,12 @@ private fun DownloadQueueScreen(
                             )
                             when (download) {
                                 is DownloadState.Downloading -> {
-                                    Spacer(Modifier.height(8.dp))
+                                    Spacer(SharedHeight8)
                                     LinearProgressIndicator(
                                         progress = {
                                             download.percent / 100f
                                         },
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = SharedFillMaxWidth
                                             .height(8.dp)
                                             .clip(
                                                 MaterialTheme.shapes
@@ -1807,9 +1806,9 @@ private fun DownloadQueueScreen(
                                 }
                                 DownloadState.Queued,
                                 DownloadState.Verifying -> {
-                                    Spacer(Modifier.height(8.dp))
+                                    Spacer(SharedHeight8)
                                     LinearProgressIndicator(
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = SharedFillMaxWidth
                                             .height(8.dp)
                                             .clip(
                                                 MaterialTheme.shapes
@@ -1819,11 +1818,11 @@ private fun DownloadQueueScreen(
                                 }
                                 else -> Unit
                             }
-                            Spacer(Modifier.height(12.dp))
+                            Spacer(SharedHeight12)
                             FlowRow(
                                 horizontalArrangement =
                                     SpacedBy8,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = SharedFillMaxWidth,
                                 verticalArrangement = SpacedBy8,
                             ) {
                                 when (download) {
@@ -1881,7 +1880,7 @@ private fun DownloadQueueScreen(
                                                 Icons.Filled.Refresh,
                                                 contentDescription = null,
                                             )
-                                            Spacer(Modifier.width(6.dp))
+                                            Spacer(SharedWidth6)
                                             Text("重试")
                                         }
                                         OutlinedButton(
@@ -1952,11 +1951,11 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsById()
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("下载记录", onBack)
         val recordsContext = LocalContext.current
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .padding(horizontal = 16.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.End,
         ) {
@@ -1989,7 +1988,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
             )
         } else {
             ScrollbarLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding16,
                 verticalArrangement = PageSpacedBy10,
             ) {
@@ -2005,7 +2004,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                         shape = MaterialTheme.shapes.large,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(modifier = SharedPadding16) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     "${record.appName} ${record.version}",
@@ -2195,7 +2194,7 @@ private fun InstalledScreen(
         builtTriple
         }
     }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("已装清单", onBack)
         if (installed.isEmptyDirect()) {
             EmptyState(
@@ -2205,13 +2204,13 @@ private fun InstalledScreen(
             )
         } else {
             ScrollbarLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding16,
                 verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "installed-summary") {
                     GroupCard {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             Text(
                                 "共 ${installed.size} 个，安装包共占 " +
                                     com.tuxunopen.android.data
@@ -2231,11 +2230,11 @@ private fun InstalledScreen(
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                             )
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             FlowRow(
                                 horizontalArrangement =
                                     SpacedBy8,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = SharedFillMaxWidth,
                                 verticalArrangement = SpacedBy8,
                             ) {
                                 if (!selecting) {
@@ -2252,7 +2251,7 @@ private fun InstalledScreen(
                                             Icons.Filled.Delete,
                                             contentDescription = null,
                                         )
-                                        Spacer(Modifier.width(6.dp))
+                                        Spacer(SharedWidth6)
                                         Text("批量卸载")
                                     }
                                 } else {
@@ -2325,7 +2324,7 @@ private fun InstalledScreen(
                                 }
                             }
                             if (selecting) {
-                                Spacer(Modifier.height(6.dp))
+                                Spacer(SharedHeight6)
                                 Text(
                                     "点卡片勾选要卸载的 App。" +
                                         "系统会逐个弹确认，" +
@@ -2391,7 +2390,7 @@ private fun InstalledScreen(
                             },
                         ),
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(modifier = SharedPadding16) {
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
@@ -2420,7 +2419,7 @@ private fun InstalledScreen(
                                     modifier = Modifier.width(28.dp),
                                 )
                                 AppIcon(app, size = 48)
-                                Spacer(Modifier.width(12.dp))
+                                Spacer(SharedWidth12)
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         app.name,
@@ -2459,15 +2458,15 @@ private fun InstalledScreen(
                                     )
                                 }
                             }
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             LinearProgressIndicator(
                                 progress = { animatedShare },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = SharedFillMaxWidth
                                     .height(8.dp)
                                     .clip(MaterialTheme.shapes.extraSmall),
                             )
                             if (!selecting) {
-                            Spacer(Modifier.height(12.dp))
+                            Spacer(SharedHeight12)
                             Column(
                                 verticalArrangement =
                                     SpacedBy8,
@@ -2483,10 +2482,10 @@ private fun InstalledScreen(
                                     onCancel = {
                                         state.cancelDownload(app)
                                     },
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = SharedFillMaxWidth,
                                 )
                                 OutlinedButton(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = SharedFillMaxWidth,
                                     onClick = {
                                         uninstallTarget = app
                                         Haptics.tick()
@@ -2497,7 +2496,7 @@ private fun InstalledScreen(
                                         Icons.Filled.Delete,
                                         contentDescription = null,
                                     )
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(SharedWidth6)
                                     Text("卸载")
                                 }
                             }
@@ -2663,7 +2662,7 @@ fun SwitchRow(
     // Whole row toggles (v1.8.0 audit): tapping the label used
     // to do nothing, only the switch itself worked.
     Row(
-        modifier = Modifier.fillMaxWidth()
+        modifier = SharedFillMaxWidth
             .toggleable(
                 value = checked,
                 role = Role.Switch,
@@ -2672,7 +2671,7 @@ fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier.size(44.dp)
+            modifier = SharedSize44
                 .clip(MaterialTheme.shapes.large)
                 .background(
                     MaterialTheme.colorScheme.secondaryContainer,
@@ -2686,7 +2685,7 @@ fun SwitchRow(
                     .onSecondaryContainer,
             )
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(SharedWidth16)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
@@ -2719,10 +2718,10 @@ private fun SettingsScreen(
     onOpenUpdatePolicy: () -> Unit = {},
 ) {
     val s = state.settings
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("设置", onBack)
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = PageSpacedBy10,
@@ -2756,7 +2755,7 @@ private fun SettingsScreen(
                     state.autoInstall,
                 ) { state.updateAutoInstall(it) }
                 Column(
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                    modifier = SharedPaddingH18V10,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -2764,7 +2763,7 @@ private fun SettingsScreen(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
-                        Spacer(Modifier.width(16.dp))
+                        Spacer(SharedWidth16)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 "同时下载几个",
@@ -2779,7 +2778,7 @@ private fun SettingsScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     Row(horizontalArrangement = SpacedBy8) {
                         for (n in 1..3) {
                             FilterChip(
@@ -2812,7 +2811,7 @@ private fun SettingsScreen(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
-                        Spacer(Modifier.width(16.dp))
+                        Spacer(SharedWidth16)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 "下载限速",
@@ -2835,9 +2834,9 @@ private fun SettingsScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         horizontalArrangement =
                             SpacedBy8,
                         verticalArrangement = SpacedBy8,
@@ -2894,7 +2893,7 @@ private fun SettingsScreen(
                     },
                 ) { onOpenInbox() }
                 Row(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = SharedFillMaxWidth
                         .padding(horizontal = 18.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -2903,7 +2902,7 @@ private fun SettingsScreen(
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                     )
-                    Spacer(Modifier.width(16.dp))
+                    Spacer(SharedWidth16)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "单应用更新订阅",
@@ -2985,7 +2984,7 @@ private fun SettingsScreen(
                             Manifest.permission.POST_NOTIFICATIONS,
                         ) == PackageManager.PERMISSION_GRANTED
                 Row(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = SharedFillMaxWidth
                         .padding(horizontal = 18.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -2994,7 +2993,7 @@ private fun SettingsScreen(
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                     )
-                    Spacer(Modifier.width(16.dp))
+                    Spacer(SharedWidth16)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "系统通知权限",
@@ -3067,10 +3066,10 @@ private fun SettingsScreen(
                     s.haptics,
                 ) { state.updateSettings(s.copy(haptics = it)) }
                 AccessibilityFontCard(state)
-                Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+                Column(modifier = SharedPaddingH18V10) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.DarkMode, contentDescription = null)
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(SharedWidth12)
                         Column {
                             Text("深色模式", style = MaterialTheme.typography.bodyLarge)
                             Text(
@@ -3080,7 +3079,7 @@ private fun SettingsScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     Row(horizontalArrangement = SpacedBy8) {
                         for ((mode, label) in THEME_MODES) {
                             FilterChip(
@@ -3133,7 +3132,7 @@ private fun SettingsScreen(
                     SettingsBackupCard(state)
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(SharedHeight24)
         }
     }
 }
@@ -3355,10 +3354,10 @@ private fun AboutScreen(
     val s = state.settings
     var showCrash by remember { mutableStateOf(false) }
     var crashTick by remember { mutableStateOf(0) }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("关于", onBack)
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = PageSpacedBy10,
@@ -3366,7 +3365,7 @@ private fun AboutScreen(
             // Clean tonal surface (v3.4.0): no purple
             // gradient, normal text colors.
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = CardDefaults.cardColors(
                     // Wave5 (v6.95.0): same primaryContainer
@@ -3376,11 +3375,11 @@ private fun AboutScreen(
                 ),
             ) {
               Box(
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .clip(MaterialTheme.shapes.extraLarge),
               ) {
                 Row(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = SharedPadding20,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Image(
@@ -3389,7 +3388,7 @@ private fun AboutScreen(
                         modifier = Modifier.size(80.dp)
                             .clip(MaterialTheme.shapes.extraLarge),
                     )
-                    Spacer(Modifier.width(16.dp))
+                    Spacer(SharedWidth16)
                     Column {
                         Text(
                             "TuxunOpen",
@@ -3556,8 +3555,9 @@ private fun AboutScreen(
                 modifier = Modifier.padding(start = 4.dp, top = 8.dp),
             )
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.52.0 · 3077" to "常用尺寸与边距 Modifier 只建一份共享，九百余处调用点复用。",
                         "v10.51.0 · 3054" to "按钮形状与卡片颜色按主题记一份，间距排布全共享。",
                         "v10.50.0 · 3054" to "淡入淡出与展开收起过渡只建一份，进度弹簧与骨架脉冲规格复用，滚动条尺寸按密度记一份。",
                         "v10.49.0 · 3054" to "页面内边距与十距纵排只建一份，滚动条动画规格复用。",
@@ -4399,7 +4399,7 @@ private fun AboutScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     Text(
                         "完整更新说明在发布页。",
                         style = MaterialTheme.typography.bodySmall,
@@ -4573,7 +4573,7 @@ private fun AboutScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(SharedHeight24)
         }
     }
 }
@@ -4787,10 +4787,10 @@ private fun FavoritesScreen(
     }
     val selectedGroup = state.favoriteGroups
         .firstDirect { it.id == groupFilter }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("我的收藏", onBack)
         FlowRow(
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
@@ -4814,7 +4814,7 @@ private fun FavoritesScreen(
                 shapes = appButtonShapes(),
             ) {
                 Icon(Icons.Filled.Share, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
+                Spacer(SharedWidth8)
                 Text("导出收藏")
             }
             OutlinedButton(
@@ -4841,7 +4841,7 @@ private fun FavoritesScreen(
                 shapes = appButtonShapes(),
             ) {
                 Icon(Icons.Filled.Download, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
+                Spacer(SharedWidth8)
                 Text("导入收藏")
             }
         }
@@ -4871,7 +4871,7 @@ exit = SharedFadeExit,
                                 "不会删掉你现在的收藏；目录里没有的会跳过并告诉你。",
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         OutlinedTextField(
                             value = importText,
                             onValueChange = {
@@ -4888,7 +4888,7 @@ exit = SharedFadeExit,
                             minLines = 4,
                             maxLines = 8,
                             shape = MaterialTheme.shapes.large,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                         )
                         TextButton(onClick = {
                             val clip = favClipboard.getText()?.text
@@ -5023,7 +5023,7 @@ exit = SharedFadeExit,
         }
         if (notInstalled.isNotEmptyDirect()) {
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -5056,7 +5056,7 @@ exit = SharedFadeExit,
         // Favorite groups (v1.3.0): filter / create / manage.
         // FlowRow (v2.5.0): long group names wrap, never squeeze.
         FlowRow(
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .padding(horizontal = 16.dp, vertical = 2.dp),
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
@@ -5095,7 +5095,7 @@ exit = SharedFadeExit,
                         Icon(
                             Icons.Filled.Folder,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            modifier = SharedSize16,
                         )
                     },
                 )
@@ -5112,14 +5112,14 @@ exit = SharedFadeExit,
                     Icon(
                         Icons.Filled.CreateNewFolder,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = SharedSize16,
                     )
                 },
             )
         }
         if (selectedGroup != null) {
             FlowRow(
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .padding(horizontal = 16.dp, vertical = 2.dp),
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
@@ -5169,7 +5169,7 @@ exit = SharedFadeExit,
                             },
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         OutlinedTextField(
                             value = groupNameText,
                             onValueChange = {
@@ -5184,7 +5184,7 @@ exit = SharedFadeExit,
                             placeholder = { Text("分组名字") },
                             singleLine = true,
                             shape = MaterialTheme.shapes.large,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                         )
                         AnimatedVisibility(
 visible = groupError != null,
@@ -5292,9 +5292,9 @@ exit = SharedFadeExit,
                                 "移动不会取消收藏。",
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(SharedHeight8)
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .clickable(role = Role.RadioButton) {
                                     state.moveFavoriteToGroup(
                                         moveApp, null,
@@ -5315,12 +5315,12 @@ exit = SharedFadeExit,
                                     moveGroupApp = null
                                 },
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("未分组")
                         }
                         for (group in state.favoriteGroups) {
                             Row(
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = SharedFillMaxWidth
                                     .clickable(role = Role.RadioButton) {
                                         state.moveFavoriteToGroup(
                                             moveApp, group.id,
@@ -5344,15 +5344,15 @@ exit = SharedFadeExit,
                                         moveGroupApp = null
                                     },
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Icon(
                                     Icons.Filled.Folder,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme
                                         .primary,
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = SharedSize18,
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(SharedWidth6)
                                 Text(
                                     group.name + "（" +
                                         (groupCounts[group.id] ?: 0) +
@@ -5388,7 +5388,7 @@ exit = SharedFadeExit,
         }
         if (favoritesRaw.isNotEmptyDirect()) {
             FlowRow(
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .padding(horizontal = 16.dp, vertical = 2.dp),
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
@@ -5455,7 +5455,7 @@ exit = SharedFadeExit,
                                 "比如：常用、待试、影音。清空就是去掉全部标签。",
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         OutlinedTextField(
                             value = tagEditText,
                             // Cap (v10.6.0): at most
@@ -5469,9 +5469,9 @@ exit = SharedFadeExit,
                             placeholder = { Text("常用，待试") },
                             singleLine = true,
                             shape = MaterialTheme.shapes.large,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(SharedHeight8)
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
@@ -5585,7 +5585,7 @@ exit = SharedFadeExit,
             )
         } else {
             ScrollbarLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding16,
                 verticalArrangement = PageSpacedBy10,
             ) {
@@ -5606,7 +5606,7 @@ exit = SharedFadeExit,
                             onCancel = { state.cancelDownload(app) },
                         )
                         FlowRow(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .padding(start = 8.dp, top = 4.dp),
                             horizontalArrangement =
                                 SpacedBy6,
@@ -5687,9 +5687,9 @@ exit = SharedFadeExit,
                                     Icons.Filled.ExpandMore
                                 },
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp),
+                                modifier = SharedSize18,
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(SharedWidth6)
                             Text(
                                 if (favoritesExpanded) {
                                     "收起，只看前二十个"
@@ -5956,22 +5956,22 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
     val sizeBuckets = statsCounts.sizeBuckets
     val unknownSizeCount = statsCounts.unknownSize
     val sizedStats = statsCounts.sizedStats
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("商店统计", onBack)
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = PageSpacedBy10,
         ) {
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     Text(
                         "共收录 ${apps.size} 个 App",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     Text(
                         "人工精选 $curatedCount 个 · " +
                             "自动发现 $autoCount 个 · " +
@@ -6013,7 +6013,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             // labelled as an estimate.
             SectionTitle("下载记录分析")
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     val recordsContext = LocalContext.current
                     val records = remember(apps) {
                         DownloadRecords.list(recordsContext)
@@ -6069,7 +6069,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         StatRow("下载成功", okCount, records.size)
                         StatRow("下载失败", failCount, records.size)
                         Text(
@@ -6112,7 +6112,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 }
                             }
                         if (estimatedBytes > 0) {
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(SharedHeight6)
                             Text(
                                 "成功下载的安装包按现在目录里的" +
                                     "大小估算，一共约 " +
@@ -6141,7 +6141,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             }
                         }
                         if (topApps.isNotEmptyDirect()) {
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             Text(
                                 "下得最多的",
                                 style = MaterialTheme.typography
@@ -6168,7 +6168,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             }
                         }
                         if (failNotes.isNotEmptyDirect()) {
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             Text(
                                 "失败原因（出现最多的）",
                                 style = MaterialTheme.typography
@@ -6185,13 +6185,13 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 )
                             }
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(SharedHeight12)
                         Text(
                             "最近 14 天每天下了几次",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(SharedHeight8)
                         // Slim (v6.3.0): fourteen count
                         // passes over the records became one
                         // bucketing pass (same day windows).
@@ -6235,7 +6235,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 .coerceAtLeastDirect(1)
                         }
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .horizontalScrollWithScrollbar(),
                             horizontalArrangement =
                                 SpacedBy8,
@@ -6262,7 +6262,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                         fontWeight =
                                             FontWeight.SemiBold,
                                     )
-                                    Spacer(Modifier.height(4.dp))
+                                    Spacer(SharedHeight4)
                                     Box(
                                         modifier = Modifier
                                             .width(24.dp)
@@ -6285,7 +6285,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                                 },
                                             ),
                                     )
-                                    Spacer(Modifier.height(4.dp))
+                                    Spacer(SharedHeight4)
                                     Text(
                                         formatMonthDay(dayStart),
                                         style = MaterialTheme
@@ -6302,7 +6302,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             }
             SectionTitle("收录构成")
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     // Slim (v6.3.0): makeup counts and
                     // biggest/smallest/newest were six
                     // uncached full scans per recomposition;
@@ -6409,7 +6409,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             }
             SectionTitle("收录趋势")
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     val points = state.snapshotPoints
                     if (points.size < 2) {
                         Text(
@@ -6435,14 +6435,14 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(SharedHeight12)
                         // Slim (v6.12.0): remembered.
                         val maxTotal = remember(points) {
                             points.maxOfDirect { it.total }
                                 .coerceAtLeastDirect(1)
                         }
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .horizontalScrollWithScrollbar(),
                             horizontalArrangement =
                                 PageSpacedBy10,
@@ -6470,7 +6470,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                             .labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                     )
-                                    Spacer(Modifier.height(4.dp))
+                                    Spacer(SharedHeight4)
                                     Box(
                                         modifier = Modifier.width(30.dp)
                                             .height(
@@ -6485,7 +6485,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                                     .primary,
                                             ),
                                     )
-                                    Spacer(Modifier.height(4.dp))
+                                    Spacer(SharedHeight4)
                                     Text(
                                         formatMonthDay(
                                             point.timeMillis,
@@ -6503,7 +6503,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             }
             SectionTitle("来源分布")
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     val sourceSpread = remember(apps) {
                         statsPiece(apps, "source") {
                             countDesc(apps, Int.MAX_VALUE) {
@@ -6518,7 +6518,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             }
             SectionTitle("分类分布")
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     val categorySpread = remember(apps) {
                         statsPiece(apps, "category") {
                             countDesc(apps, Int.MAX_VALUE) {
@@ -6533,7 +6533,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             }
             SectionTitle("许可证排行")
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     // Slim (v6.0.0): cached single grouping;
                     // licenseFamily used to run three times
                     // per app on every recomposition.
@@ -6565,7 +6565,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     // Perf (v6.41.0): one accumulating pass
                     // (count + first three names) instead
                     // of groupBy building every group list.
@@ -6682,7 +6682,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             }
             SectionTitle("作者排行")
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     // Perf (v6.41.0): one accumulating pass
                     // (count + stars + first three names)
                     // instead of filter+groupBy lists plus
@@ -6747,7 +6747,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     val shownAuthors = remember(
                         authorGroups, authorsExpanded,
                     ) {
@@ -6822,7 +6822,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             }
             SectionTitle("质量分布")
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     // Slim (v6.10.0): filter plus sum reran on
                     // every recomposition; remembered count and
                     // total now, average unchanged.
@@ -6862,7 +6862,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         for ((label, count) in qualityBuckets) {
                             StatRow(label, count, apps.size)
                         }
@@ -6871,7 +6871,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 "还没评分", unscoredCount, apps.size,
                             )
                         }
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         Text(
                             "其中 $staleCount 个超过一年没发新版，" +
                                 "卡片和详情里会标「久未更新」。",
@@ -6885,7 +6885,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             }
             SectionTitle("安装包大小分布")
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     for ((label, count) in sizeBuckets) {
                         StatRow(label, count, apps.size)
                     }
@@ -6895,7 +6895,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         )
                     }
                     if (sizedStats != null) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         Text(
                             "一半的 App 不超过 " +
                                 com.tuxunopen.android.data.formatSize(
@@ -6910,7 +6910,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(SharedHeight24)
         }
     }
 }
@@ -6941,7 +6941,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
     )
     Column(modifier = Modifier.padding(vertical = 5.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -6949,17 +6949,17 @@ private fun StatRow(label: String, count: Int, total: Int) {
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(SharedWidth10)
             Text(
                 "$count 个 · ${(fraction * 100).toInt()}%",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(SharedHeight4)
         androidx.compose.material3.LinearProgressIndicator(
             progress = { animatedFraction },
-            modifier = Modifier.fillMaxWidth().height(8.dp)
+            modifier = SharedFillMaxWidth.height(8.dp)
                 .clip(MaterialTheme.shapes.extraSmall),
         )
     }
@@ -7011,10 +7011,10 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
             present
         }
     }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("许可证说明", onBack)
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = PageSpacedBy10,
@@ -7029,7 +7029,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
             for (spdx in shown) {
                 val count = counts[spdx] ?: 0
                 GroupCard {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = SharedPadding18) {
                         Text(
                             com.tuxunopen.android.data.licenseFullName(spdx),
                             style = MaterialTheme.typography.titleMedium,
@@ -7040,7 +7040,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         Text(
                             licenseExplanation(spdx),
                             style = MaterialTheme.typography.bodyMedium,
@@ -7065,7 +7065,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                     )
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(SharedHeight24)
         }
     }
 }
@@ -7180,22 +7180,22 @@ private fun CatalogHealthScreen(
     } else {
         0
     }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("目录健康度", onBack)
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = PageSpacedBy10,
         ) {
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     Text(
                         "目录完整度 $score 分",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(SharedHeight4)
                     Text(
                         "共 $total 个 App。分数是图标、截图、权限" +
                             "三项覆盖率的平均，满分 100。" +
@@ -7204,7 +7204,7 @@ private fun CatalogHealthScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     StatRow("有官方图标", withIcon, total)
                     StatRow("有官方截图", withShots, total)
                     StatRow("有权限清单", withPerms, total)
@@ -7233,7 +7233,7 @@ private fun CatalogHealthScreen(
                     "也可能还没抓到）。装好后详情页会列出真实权限。",
                 onApp = onApp,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(SharedHeight24)
         }
     }
 }
@@ -7250,7 +7250,7 @@ private fun HealthGapSection(
     if (gap.isEmptyDirect()) {
         GroupCard {
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -7259,7 +7259,7 @@ private fun HealthGapSection(
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(SharedWidth12)
                 Text(
                     "这一项全齐了，没有缺口。",
                     style = MaterialTheme.typography.bodyMedium,
@@ -7279,7 +7279,7 @@ private fun HealthGapSection(
         Column {
             for (app in shown) {
                 Row(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = SharedFillMaxWidth
                         .semantics(mergeDescendants = true) {
                             contentDescription = app.name + "，看详情"
                         }
@@ -7291,7 +7291,7 @@ private fun HealthGapSection(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AppIcon(app, size = 40)
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(SharedWidth12)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             app.name,
@@ -7321,7 +7321,7 @@ private fun HealthGapSection(
                 Haptics.tick()
             },
             shapes = appButtonShapes(),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
         ) {
             Text(
                 if (expanded) {
@@ -7350,23 +7350,23 @@ private fun SettingsBackupCard(state: StoreState) {
     var importError by remember { mutableStateOf<String?>(null) }
     var feedback by remember { mutableStateOf<String?>(null) }
     GroupCard {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = SharedPadding18) {
             Text(
                 "设置备份",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(SharedHeight4)
             Text(
                 "把全部设置、收藏、标签、分组、保存的搜索和忽略的更新打包成" +
                     "一段文本。换手机或重装后粘贴回来就能恢复。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(SharedHeight12)
             FlowRow(
                 horizontalArrangement = SpacedBy8,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 verticalArrangement = SpacedBy8,
             ) {
                 Button(
@@ -7388,7 +7388,7 @@ private fun SettingsBackupCard(state: StoreState) {
                     shapes = appButtonShapes(),
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(SharedWidth8)
                     Text("导出备份")
                 }
                 OutlinedButton(
@@ -7442,7 +7442,7 @@ exit = SharedFadeExit,
                             "恢复；收藏和标签是合并，不会删掉现有的。",
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     OutlinedTextField(
                         value = importText,
                         onValueChange = {
@@ -7455,7 +7455,7 @@ exit = SharedFadeExit,
                         minLines = 4,
                         maxLines = 8,
                         shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     )
                     TextButton(onClick = {
                         val clip = clipboard.getText()?.text

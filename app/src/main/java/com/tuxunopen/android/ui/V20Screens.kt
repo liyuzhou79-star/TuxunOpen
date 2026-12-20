@@ -17,12 +17,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -247,12 +244,12 @@ private fun V20Hero(
     body: String,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
         colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
+            modifier = SharedPadding20,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -266,7 +263,7 @@ private fun V20Hero(
                     modifier = Modifier.size(40.dp),
                 )
             }
-            Spacer(Modifier.width(14.dp))
+            Spacer(SharedWidth14)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     title,
@@ -274,7 +271,7 @@ private fun V20Hero(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(SharedHeight4)
                 Text(
                     body,
                     style = MaterialTheme.typography.bodyMedium,
@@ -301,7 +298,7 @@ private fun V20SearchField(
             Icon(Icons.Filled.Search, contentDescription = null)
         },
         singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = SharedFillMaxWidth,
     )
 }
 
@@ -351,7 +348,7 @@ private fun V20Bar(
         (count.toFloat() / total.toFloat()).coerceInDirect(0f, 1f)
     }
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = SharedFillMaxWidth
         .semantics(mergeDescendants = true) {
             contentDescription = label + "，" + count + " / " + total +
             "，约 " + (fraction * 100).toInt() + "%" +
@@ -365,7 +362,7 @@ private fun V20Bar(
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(SharedWidth10)
             Text(
                 valueLabel ?: "$count / $total · ${(fraction * 100).toInt()}%",
                 style = MaterialTheme.typography.bodyMedium,
@@ -376,7 +373,7 @@ private fun V20Bar(
         Spacer(Modifier.height(5.dp))
         LinearProgressIndicator(
             progress = { fraction },
-            modifier = Modifier.fillMaxWidth().height(6.dp),
+            modifier = SharedFillMaxWidth.height(6.dp),
         )
         if (!note.isNullOrBlankDirect()) {
             Spacer(Modifier.height(3.dp))
@@ -392,7 +389,7 @@ private fun V20Bar(
 @Composable
 private fun V20FactRow(label: String, value: String) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        modifier = SharedFillMaxWidth.padding(vertical = 5.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Text(
@@ -401,7 +398,7 @@ private fun V20FactRow(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(SharedWidth12)
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
@@ -2575,6 +2572,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "按钮形状和卡片颜色这版动了什么？",
     "样子和颜色都没动。以前每个按钮、每张卡片每次刷新都要现拼一份形状和颜色说明，现在按当前主题记一份共用，列表滚动少做很多重复活。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "常用尺寸和边距这版动了什么？",
+    "全 App 990 处写死常量的尺寸链（撑满宽度、固定高宽间隔、图标方尺寸、常用内边距）原先每次刷新都现拼一条。这一版每种常量只建一份共享值，全部调用点改用共享值，后面接的修饰照常叠加。每个尺寸数值都不改，页面间距、图标大小和卡片边距样子不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2638,10 +2640,10 @@ fun HelpCenterScreen(
     val shown = shownPair.first
     val groupedShown = shownPair.second
     val browsingAll = query.isBlankDirect() && group == null
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("帮助中心", onBack)
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
@@ -2660,7 +2662,7 @@ fun HelpCenterScreen(
                 // Stacked (v2.5.0): two half-width buttons
                 // squeezed their labels at large fonts.
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     verticalArrangement = PageSpacedBy10,
                 ) {
                     Button(
@@ -2672,13 +2674,13 @@ fun HelpCenterScreen(
                         )
                         },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.MenuBook,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("再看新手引导")
                     }
                     OutlinedButton(
@@ -2691,26 +2693,26 @@ fun HelpCenterScreen(
                         },
                         enabled = !state.refreshing,
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         if (state.refreshing) {
                             LoadingIndicator(
-                                modifier = Modifier.size(20.dp),
+                                modifier = SharedSize20,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("刷新中…")
                         } else {
                             Icon(
                                 Icons.Filled.Refresh,
                                 contentDescription = null,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("刷新目录")
                         }
                     }
                 }
                 if (state.offlineMode) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     Text(
                         "离线模式开着：目录不会刷新、新下载会被拦下。" +
                         "去设置里关掉就能恢复。",
@@ -2720,7 +2722,7 @@ fun HelpCenterScreen(
                 }
                 val note = state.refreshNote
                 if (!note.isNullOrBlankDirect()) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     Text(
                         note,
                         style = MaterialTheme.typography.bodyMedium,
@@ -2827,13 +2829,13 @@ fun HelpCenterScreen(
                 itemsIndexed(inGroup, key = { index, faq -> "faq-" + groupName + "-" + index + "-" + faq.question }, contentType = { _, _ -> "app" }) { _, faq ->
                     val open = faq.question in expanded
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.large,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(modifier = SharedPadding16) {
                             Row(
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = SharedFillMaxWidth
                                 .semantics(mergeDescendants = true) {
                                     contentDescription = faq.question +
                                     if (open) {
@@ -2857,7 +2859,7 @@ fun HelpCenterScreen(
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
-                                Spacer(Modifier.width(12.dp))
+                                Spacer(SharedWidth12)
                                 Text(
                                     faq.question,
                                     style = MaterialTheme.typography
@@ -2882,7 +2884,7 @@ enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
                                 Column {
-                                    Spacer(Modifier.height(10.dp))
+                                    Spacer(SharedHeight10)
                                     Text(
                                         faq.answer,
                                         style = MaterialTheme.typography
@@ -2895,7 +2897,7 @@ exit = SharedFadeExit,
                                     if (action != null &&
                                         actionLabel != null
                                     ) {
-                                        Spacer(Modifier.height(10.dp))
+                                        Spacer(SharedHeight10)
                                         OutlinedButton(
                                             onClick = {
                                                 runV20Action(
@@ -2907,7 +2909,7 @@ exit = SharedFadeExit,
                                             shapes = appButtonShapes(),
                                         ) {
                                             Text(actionLabel)
-                                            Spacer(Modifier.width(6.dp))
+                                            Spacer(SharedWidth6)
                                             Icon(
                                                 Icons.AutoMirrored.Filled
                                                 .KeyboardArrowRight,
@@ -2929,7 +2931,7 @@ exit = SharedFadeExit,
                             showAllFaq = !showAllFaq
                         },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             if (showAllFaq) {
@@ -2939,7 +2941,7 @@ exit = SharedFadeExit,
                             },
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text(
                             if (showAllFaq) {
                                 "收起，只看每组前三条"
@@ -3109,11 +3111,11 @@ fun CatalogCoverageScreen(
             report, cs?.sourceLabel, cs?.fetchedAtMillis,
         )
     }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("目录覆盖报告", onBack)
         if (report.isEmpty) {
             ScrollbarLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding,
             ) {
                 item(key = "coverage-empty") {
@@ -3136,7 +3138,7 @@ fun CatalogCoverageScreen(
             val distribution = report.distribution
             val gapMetric = gapMetricId?.letDirect { report.metric(it) }
             ScrollbarLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding,
                 verticalArrangement = PageSpacedBy10,
             ) {
@@ -3151,7 +3153,7 @@ fun CatalogCoverageScreen(
                 }
                 item(key = "coverage-meta") {
                     GroupCard {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             V20FactRow(
                                 "目录生成时间",
                                 if (cs == null) {
@@ -3187,7 +3189,7 @@ fun CatalogCoverageScreen(
                                 "商店版本",
                                 "v${BuildConfig.VERSION_NAME}",
                             )
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             Row(
                                 horizontalArrangement =
                                     PageSpacedBy10,
@@ -3200,16 +3202,16 @@ fun CatalogCoverageScreen(
                                 ) {
                                     if (state.refreshing) {
                                         LoadingIndicator(
-                                            modifier = Modifier.size(20.dp),
+                                            modifier = SharedSize20,
                                         )
-                                        Spacer(Modifier.width(8.dp))
+                                        Spacer(SharedWidth8)
                                         Text("刷新中…")
                                     } else {
                                         Icon(
                                             Icons.Filled.Refresh,
                                             contentDescription = null,
                                         )
-                                        Spacer(Modifier.width(8.dp))
+                                        Spacer(SharedWidth8)
                                         Text("刷新目录")
                                     }
                                 }
@@ -3227,11 +3229,11 @@ fun CatalogCoverageScreen(
                                         Icons.Filled.Share,
                                         contentDescription = null,
                                     )
-                                    Spacer(Modifier.width(8.dp))
+                                    Spacer(SharedWidth8)
                                     Text("分享报告")
                                 }
                             }
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(SharedHeight4)
                             Row(
                                 horizontalArrangement =
                                     SpacedBy4,
@@ -3255,7 +3257,7 @@ fun CatalogCoverageScreen(
                                         Icons.Filled.ContentCopy,
                                         contentDescription = null,
                                     )
-                                    Spacer(Modifier.width(8.dp))
+                                    Spacer(SharedWidth8)
                                     Text("复制文本")
                                 }
                                 TextButton(
@@ -3277,7 +3279,7 @@ fun CatalogCoverageScreen(
                                         Icons.Filled.ContentCopy,
                                         contentDescription = null,
                                     )
-                                    Spacer(Modifier.width(8.dp))
+                                    Spacer(SharedWidth8)
                                     Text("复制 Markdown")
                                 }
                             }
@@ -3299,7 +3301,7 @@ fun CatalogCoverageScreen(
                 }
                 item(key = "coverage-scale") {
                     GroupCard {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             V20FactRow("App 总数", "$total 个")
                             V20FactRow(
                                 "分类",
@@ -3387,7 +3389,7 @@ fun CatalogCoverageScreen(
                     }
                     item(key = "coverage-dup") {
                         GroupCard {
-                            Column(modifier = Modifier.padding(18.dp)) {
+                            Column(modifier = SharedPadding18) {
                                 Text(
                                     "下面这些条目共用了同一个包名或 id，" +
                                         "是目录数据的问题，不是你的手机的问题。",
@@ -3396,7 +3398,7 @@ fun CatalogCoverageScreen(
                                         .onSurfaceVariant,
                                 )
                                 for (group in report.duplicateGroups) {
-                                    Spacer(Modifier.height(10.dp))
+                                    Spacer(SharedHeight10)
                                     Text(
                                         group.label,
                                         style = MaterialTheme.typography
@@ -3433,7 +3435,7 @@ fun CatalogCoverageScreen(
                 }
                 item(key = "coverage-fields") {
                     GroupCard {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             Text(
                                 "每一项只按适用的 App 算：" +
                                     "星标只算 GitHub 来源，校验值和" +
@@ -3444,7 +3446,7 @@ fun CatalogCoverageScreen(
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                             )
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(SharedHeight8)
                             for (metric in report.metrics) {
                                 V20Bar(
                                     label = metric.label +
@@ -3463,7 +3465,7 @@ fun CatalogCoverageScreen(
                 }
                 item(key = "coverage-category") {
                     GroupCard {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             for (slice in distribution.byCategory) {
                                 V20Bar(
                                     slice.label, slice.count, total,
@@ -3478,7 +3480,7 @@ fun CatalogCoverageScreen(
                 }
                 item(key = "coverage-source") {
                     GroupCard {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             Text(
                                 "来源",
                                 style = MaterialTheme.typography.titleMedium,
@@ -3490,7 +3492,7 @@ fun CatalogCoverageScreen(
                                     valueLabel = slice.countLabel,
                                 )
                             }
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             Text(
                                 "许可证",
                                 style = MaterialTheme.typography.titleMedium,
@@ -3513,7 +3515,7 @@ fun CatalogCoverageScreen(
                 }
                 item(key = "coverage-fresh") {
                     GroupCard {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             V20Bar("近 30 天有新版", freshness[0], total)
                             V20Bar("31–90 天前更新", freshness[1], total)
                             V20Bar("91–365 天前更新", freshness[2], total)
@@ -3537,7 +3539,7 @@ fun CatalogCoverageScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         V20ChipRow(
                             // Perf (v10.35.0): labels
                             // cached by metrics identity;
@@ -3603,17 +3605,17 @@ fun CatalogCoverageScreen(
                     ) { app ->
                         Card(
                             onClick = { onApp(app) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                             shape = MaterialTheme.shapes.large,
                             colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = SharedFillMaxWidth
                                     .padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 AppIcon(app, size = 44)
-                                Spacer(Modifier.width(12.dp))
+                                Spacer(SharedWidth12)
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         app.name,
@@ -3871,10 +3873,10 @@ fun FeatureListScreen(
     val shown = shownPair.first
     val groupedShown = shownPair.second
     val browsingAll = query.isBlankDirect() && group == null
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("全功能清单", onBack)
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
@@ -3898,13 +3900,13 @@ fun FeatureListScreen(
                 item(key = "features-refreshing") {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = SharedFillMaxWidth
                             .padding(horizontal = 4.dp),
                     ) {
                         LoadingIndicator(
-                            modifier = Modifier.size(20.dp),
+                            modifier = SharedSize20,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             "正在刷新目录…",
                             style = MaterialTheme.typography.bodyMedium,
@@ -3916,7 +3918,7 @@ fun FeatureListScreen(
             }
             item(key = "features-actions") {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     verticalArrangement = PageSpacedBy10,
                 ) {
                     OutlinedButton(
@@ -3927,13 +3929,13 @@ fun FeatureListScreen(
                             )
                         },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             Icons.Filled.Share,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("分享清单")
                     }
                     OutlinedButton(
@@ -3951,13 +3953,13 @@ fun FeatureListScreen(
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("复制清单")
                     }
                 }
@@ -3980,12 +3982,12 @@ fun FeatureListScreen(
                         Icons.Filled.ContentCopy,
                         contentDescription = null,
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(SharedWidth8)
                     Text("复制 Markdown")
                 }
                 val fb = feedback
                 if (!fb.isNullOrBlankDirect()) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     Text(
                         fb,
                         style = MaterialTheme.typography.bodyMedium,
@@ -4063,7 +4065,7 @@ fun FeatureListScreen(
                             }
                         },
                         enabled = action != null,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme
@@ -4075,12 +4077,12 @@ fun FeatureListScreen(
                         ),
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(
-                                modifier = Modifier.size(44.dp),
+                                modifier = SharedSize44,
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
@@ -4088,10 +4090,10 @@ fun FeatureListScreen(
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme
                                         .primary,
-                                    modifier = Modifier.size(28.dp),
+                                    modifier = SharedSize28,
                                 )
                             }
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(SharedWidth12)
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     item.title,
@@ -4099,7 +4101,7 @@ fun FeatureListScreen(
                                         .titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                 )
-                                Spacer(Modifier.height(2.dp))
+                                Spacer(SharedHeight2)
                                 Text(
                                     item.description,
                                     style = MaterialTheme.typography
@@ -4108,7 +4110,7 @@ fun FeatureListScreen(
                                         .onSurfaceVariant,
                                 )
                                 if (item.note.isNotBlankDirect()) {
-                                    Spacer(Modifier.height(2.dp))
+                                    Spacer(SharedHeight2)
                                     Text(
                                         item.note,
                                         style = MaterialTheme.typography
@@ -4117,7 +4119,7 @@ fun FeatureListScreen(
                                             .onSurfaceVariant,
                                     )
                                 }
-                                Spacer(Modifier.height(4.dp))
+                                Spacer(SharedHeight4)
                                 Text(
                                     "入口：" + item.entry +
                                         " · " + item.sinceLabel,
@@ -4149,7 +4151,7 @@ fun FeatureListScreen(
                             showAllFeatures = !showAllFeatures
                         },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             if (showAllFeatures) {
@@ -4159,7 +4161,7 @@ fun FeatureListScreen(
                             },
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text(
                             if (showAllFeatures) {
                                 "收起，只看每组前四项"
@@ -4172,13 +4174,13 @@ fun FeatureListScreen(
                 }
             }
             item(key = "features-footer") {
-                Spacer(Modifier.height(6.dp))
+                Spacer(SharedHeight6)
                 Text(
                     "目录里现在共 ${state.apps.size} 个 App。",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(SharedHeight10)
                 OutlinedButton(
                     onClick = {
                         runV20Action(
@@ -4187,16 +4189,16 @@ fun FeatureListScreen(
                         )
                     },
                     shapes = appButtonShapes(),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                 ) {
                     Icon(
                         Icons.Filled.Dataset,
                         contentDescription = null,
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(SharedWidth8)
                     Text("看目录覆盖报告")
                 }
-                Spacer(Modifier.height(24.dp))
+                Spacer(SharedHeight24)
             }
         }
     }

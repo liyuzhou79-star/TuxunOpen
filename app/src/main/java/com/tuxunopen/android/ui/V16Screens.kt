@@ -14,12 +14,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -127,7 +124,7 @@ import com.tuxunopen.android.data.listOfDirect
 @Composable
 private fun StatBar(label: String, valueText: String, fraction: Float) {
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = SharedFillMaxWidth
             .semantics(mergeDescendants = true) {
                 contentDescription = label + "，" + valueText
             },
@@ -145,10 +142,10 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(SharedHeight4)
         LinearProgressIndicator(
             progress = { fraction.coerceInDirect(0f, 1f) },
-            modifier = Modifier.fillMaxWidth().height(8.dp)
+            modifier = SharedFillMaxWidth.height(8.dp)
                 .clip(MaterialTheme.shapes.extraSmall),
         )
     }
@@ -157,17 +154,17 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
 @Composable
 private fun InfoCard(title: String, body: String) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = SharedPadding18) {
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(SharedHeight6)
             Text(
                 body,
                 style = MaterialTheme.typography.bodyMedium,
@@ -254,7 +251,7 @@ fun AppHealthScreen(
         built
         }
     }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("应用健康体检", onBack)
         if (report.checkedCount == 0) {
             EmptyState(
@@ -268,17 +265,17 @@ fun AppHealthScreen(
             return@Column
         }
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "health-score") {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                 ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = SharedPadding18) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 Icons.Filled.HealthAndSafety,
@@ -287,7 +284,7 @@ fun AppHealthScreen(
                                     .onPrimaryContainer,
                                 modifier = Modifier.size(30.dp),
                             )
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(SharedWidth10)
                             Text(
                                 "平均健康分 ${report.averageScore} / 100",
                                 style = MaterialTheme.typography.headlineSmall,
@@ -296,7 +293,7 @@ fun AppHealthScreen(
                                     .onPrimaryContainer,
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(SharedHeight8)
                         Text(
                             report.verdict + "\n" +
                                 "体检了 ${report.checkedCount} 个已装 App，" +
@@ -314,7 +311,7 @@ fun AppHealthScreen(
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(SharedHeight12)
                         Row(horizontalArrangement = PageSpacedBy10) {
                             Button(
                                 onClick = {
@@ -328,7 +325,7 @@ fun AppHealthScreen(
                                     Icons.Filled.Refresh,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text("重新检查")
                             }
                             OutlinedButton(
@@ -346,7 +343,7 @@ fun AppHealthScreen(
                                     Icons.Filled.Share,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text("分享报告")
                             }
                         }
@@ -355,7 +352,7 @@ fun AppHealthScreen(
             }
             item(key = "health-filter") {
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     horizontalArrangement = SpacedBy8,
                     verticalArrangement = SpacedBy8,
                 ) {
@@ -434,14 +431,14 @@ private fun HealthEntryCard(
 ) {
     Card(
         onClick = { onApp(entry.app) },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = SharedPadding16) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(entry.app, size = 48)
-                Spacer(Modifier.width(12.dp))
+                Spacer(SharedWidth12)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         entry.app.name,
@@ -477,15 +474,15 @@ private fun HealthEntryCard(
                 }
             }
             if (entry.isHealthy) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(SharedHeight8)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Filled.CheckCircle,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp),
+                        modifier = SharedSize18,
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(SharedWidth6)
                     Text(
                         "没发现问题：版本、维护、权限、体积都正常。",
                         style = MaterialTheme.typography.bodyMedium,
@@ -494,7 +491,7 @@ private fun HealthEntryCard(
                 }
             } else {
                 for (issue in entry.issues) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     Row {
                         Icon(
                             when (issue.kind.name) {
@@ -514,9 +511,9 @@ private fun HealthEntryCard(
                             } else {
                                 MaterialTheme.colorScheme.primary
                             },
-                            modifier = Modifier.size(18.dp),
+                            modifier = SharedSize18,
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(SharedWidth6)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 issue.title + "（" +
@@ -534,7 +531,7 @@ private fun HealthEntryCard(
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(SharedHeight12)
             Row(
                 horizontalArrangement = PageSpacedBy10,
                 verticalAlignment = Alignment.CenterVertically,
@@ -654,10 +651,10 @@ private fun RecommendCard(
         shape = MaterialTheme.shapes.extraLarge,
         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = SharedPadding16) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(rec.app, size = 52)
-                Spacer(Modifier.width(12.dp))
+                Spacer(SharedWidth12)
                 Column(modifier = Modifier.weight(1f)) {
                     // Slim (v4.4.0): cap lines like the featured
                     // cards/AppRow; unlimited intro made the
@@ -684,12 +681,12 @@ private fun RecommendCard(
                         Icons.Filled.Favorite,
                         contentDescription = "已收藏",
                         tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(18.dp),
+                        modifier = SharedSize18,
                     )
                 }
             }
             if (rec.app.intro.isNotBlankDirect()) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(SharedHeight8)
                 Text(
                     rec.app.intro,
                     style = MaterialTheme.typography.bodyMedium,
@@ -699,16 +696,16 @@ private fun RecommendCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(SharedHeight8)
             for (reason in rec.reasons.takeDirect(2)) {
                 Row {
                     Icon(
                         Icons.Filled.AutoAwesome,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp),
+                        modifier = SharedSize16,
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(SharedWidth6)
                     Text(
                         reason.text,
                         style = MaterialTheme.typography.bodySmall,
@@ -716,9 +713,9 @@ private fun RecommendCard(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                Spacer(Modifier.height(2.dp))
+                Spacer(SharedHeight2)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(SharedHeight8)
             InstallButton(
                 app = rec.app,
                 installed = state.installed(rec.app),
@@ -755,7 +752,7 @@ fun SmartRecommendSection(
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 SectionTitle("为你推荐")
@@ -771,7 +768,7 @@ fun SmartRecommendSection(
         ScrollbarLazyRow(
             horizontalArrangement = SpacedBy12,
             contentPadding = RowContentPadding2,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
         ) {
             items(result.items, key = { "rec-" + it.app.listKey }, contentType = { "app" }) { rec ->
                 RecommendCard(
@@ -805,7 +802,7 @@ fun SmartRecommendScreen(
         recommendCached(state, limit = 30)
     }
     val shown = result.items
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("为你推荐", onBack)
         if (result.items.isEmptyDirect()) {
             EmptyState(
@@ -819,7 +816,7 @@ fun SmartRecommendScreen(
             return@Column
         }
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
@@ -835,7 +832,7 @@ fun SmartRecommendScreen(
                     state = state,
                     rec = rec,
                     onApp = onApp,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                 )
             }
             if (shown.size > 15) {
@@ -933,20 +930,20 @@ fun TrafficStatsScreen(
         )
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("流量统计", onBack)
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "traffic-now") {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                 ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = SharedPadding18) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 if (
@@ -962,9 +959,9 @@ fun TrafficStatsScreen(
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme
                                     .onPrimaryContainer,
-                                modifier = Modifier.size(28.dp),
+                                modifier = SharedSize28,
                             )
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(SharedWidth10)
                             Text(
                                 when {
                                     state.offlineMode ->
@@ -979,7 +976,7 @@ fun TrafficStatsScreen(
                                     .onPrimaryContainer,
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(SharedHeight8)
                         Text(
                             stats.summary + "\n" +
                                 "今天 ${formatTrafficSize(stats.todayBytes)}" +
@@ -1008,7 +1005,7 @@ fun TrafficStatsScreen(
                                 .onPrimaryContainer,
                         )
                         if (note != null) {
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(SharedHeight6)
                             Text(
                                 note ?: "",
                                 style = MaterialTheme.typography.bodyMedium,
@@ -1022,12 +1019,12 @@ fun TrafficStatsScreen(
             }
             item(key = "traffic-network") {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
                     Column(
-                        modifier = Modifier.padding(18.dp),
+                        modifier = SharedPadding18,
                         verticalArrangement = PageSpacedBy10,
                     ) {
                         Text(
@@ -1072,7 +1069,7 @@ fun TrafficStatsScreen(
                                     Icons.Filled.DeleteSweep,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text("清掉流量记录")
                             }
                         }
@@ -1081,12 +1078,12 @@ fun TrafficStatsScreen(
             }
             item(key = "traffic-days") {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
                     Column(
-                        modifier = Modifier.padding(18.dp),
+                        modifier = SharedPadding18,
                         verticalArrangement = SpacedBy8,
                     ) {
                         Text(
@@ -1129,17 +1126,17 @@ fun TrafficStatsScreen(
                     val app = byName[bucket.label]
                     Card(
                         onClick = { app?.letDirect(onApp) },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Row(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = SharedPadding16,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (app != null) {
                                 AppIcon(app, size = 44)
-                                Spacer(Modifier.width(12.dp))
+                                Spacer(SharedWidth12)
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
@@ -1194,17 +1191,17 @@ fun TrafficStatsScreen(
             }
             item(key = "traffic-export") {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = SharedPadding18) {
                         Text(
                             "导出下载历史",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         Text(
                             "下载记录 ${records.size} 条、" +
                                 "流量记录 ${stats.totalCount} 条。" +
@@ -1215,9 +1212,9 @@ fun TrafficStatsScreen(
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(SharedHeight12)
                         FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                             horizontalArrangement = PageSpacedBy10,
                             verticalArrangement = SpacedBy8,
                         ) {
@@ -1237,7 +1234,7 @@ fun TrafficStatsScreen(
                                     Icons.Filled.Share,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text("分享文本")
                             }
                             OutlinedButton(
@@ -1261,7 +1258,7 @@ fun TrafficStatsScreen(
                                     Icons.Filled.ContentCopy,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text("复制 JSON")
                             }
                             OutlinedButton(
@@ -1285,7 +1282,7 @@ fun TrafficStatsScreen(
                                     Icons.Filled.ContentCopy,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text("复制 CSV")
                             }
                         }
@@ -1403,7 +1400,7 @@ fun CategoryDepthScreen(
                 ?: present.firstDirectOrNull() ?: CATEGORIES.firstDirect(),
         )
     }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("分类深度", onBack)
         if (present.isEmptyDirect()) {
             EmptyState(
@@ -1416,7 +1413,7 @@ fun CategoryDepthScreen(
             return@Column
         }
         FlowRow(
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
@@ -1486,26 +1483,26 @@ fun CategoryDepthScreen(
             val installedCount = groupCounts.first
             val favCount = groupCounts.second
             ScrollbarLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding,
                 verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "depth-head-$cat") {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                     ) {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     categoryIcon(cat),
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme
                                         .onPrimaryContainer,
-                                    modifier = Modifier.size(28.dp),
+                                    modifier = SharedSize28,
                                 )
-                                Spacer(Modifier.width(10.dp))
+                                Spacer(SharedWidth10)
                                 Text(
                                     cat + " · " + board.appCount +
                                         " 个 App",
@@ -1516,7 +1513,7 @@ fun CategoryDepthScreen(
                                         .onPrimaryContainer,
                                 )
                             }
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(SharedHeight8)
                             Text(
                                 (CATEGORY_INTROS[cat] ?: "") + "\n" +
                                     board.summary + "\n" +
@@ -1555,12 +1552,12 @@ fun CategoryDepthScreen(
                 }
                 item(key = "depth-trend-$cat") {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Column(
-                            modifier = Modifier.padding(18.dp),
+                            modifier = SharedPadding18,
                             verticalArrangement = SpacedBy8,
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1569,7 +1566,7 @@ fun CategoryDepthScreen(
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text(
                                     "分类趋势 · 近 12 个月发版",
                                     style = MaterialTheme.typography

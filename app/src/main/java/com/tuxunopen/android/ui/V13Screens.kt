@@ -14,12 +14,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -101,7 +97,7 @@ fun CatalogSourceCard(state: StoreState) {
     val selected = state.catalogSource
     val current = state.catalogState
     Column(
-        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+        modifier = SharedPaddingH18V10,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -109,7 +105,7 @@ fun CatalogSourceCard(state: StoreState) {
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )
-            Spacer(Modifier.width(16.dp))
+            Spacer(SharedWidth16)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "目录镜像源",
@@ -133,11 +129,11 @@ fun CatalogSourceCard(state: StoreState) {
             }
             if (state.refreshing) {
                 androidx.compose.material3.LoadingIndicator(
-                    modifier = Modifier.size(24.dp),
+                    modifier = SharedSize24,
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(SharedHeight6)
         Text(
             "镜像只镜像目录文件本身，慢或拉不到时自动回退官方源；" +
                 "安装包永远直连每个 App 的官方渠道，不走镜像。" +
@@ -145,10 +141,10 @@ fun CatalogSourceCard(state: StoreState) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(SharedHeight8)
         for (source in CatalogRepository.sourceOptions) {
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .clickable(role = Role.RadioButton) {
                         state.updateCatalogSource(source)
                     }
@@ -159,7 +155,7 @@ fun CatalogSourceCard(state: StoreState) {
                     selected = source == selected,
                     onClick = { state.updateCatalogSource(source) },
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(SharedWidth8)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         source.label +
@@ -209,7 +205,7 @@ fun StoragePolicyRows(state: StoreState) {
         state.settings.autoCleanAfterDownload,
     ) { state.updateAutoCleanAfterDownload(it) }
     Column(
-        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+        modifier = SharedPaddingH18V10,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -217,7 +213,7 @@ fun StoragePolicyRows(state: StoreState) {
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )
-            Spacer(Modifier.width(16.dp))
+            Spacer(SharedWidth16)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "离线包保留多久",
@@ -235,9 +231,9 @@ fun StoragePolicyRows(state: StoreState) {
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(SharedHeight8)
         FlowRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
             verticalArrangement = SpacedBy8,
         ) {
             for (days in offlineRetentionDayPresets) {
@@ -357,20 +353,20 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("存储占用管理", onBack)
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = PageSpacedBy10,
         ) {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
             ) {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Filled.Storage,
@@ -378,7 +374,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             tint = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             "商店共占 " + formatSize(usage.totalBytes),
                             style = MaterialTheme.typography.titleLarge,
@@ -387,7 +383,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                 .onPrimaryContainer,
                         )
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     Text(
                         "缓存 " + formatSize(usage.cacheBytes) +
                             " · 离线包 " +
@@ -402,7 +398,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         color = MaterialTheme.colorScheme
                             .onPrimaryContainer,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     Button(
                         onClick = { confirm = "all" },
                         enabled = usage.cleanableBytes > 0,
@@ -412,7 +408,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             Icons.Filled.CleaningServices,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text(
                             "一键清理 " +
                                 formatSize(usage.cleanableBytes),
@@ -446,7 +442,7 @@ exit = SharedFadeExit,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
-                            Spacer(Modifier.width(14.dp))
+                            Spacer(SharedWidth14)
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     row.title,
@@ -468,7 +464,7 @@ exit = SharedFadeExit,
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         LinearProgressIndicator(
                             progress = {
                                 if (usage.totalBytes > 0) {
@@ -479,12 +475,12 @@ exit = SharedFadeExit,
                                     0f
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .height(6.dp),
                         )
                         if (row.cleanLabel != null) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = SharedFillMaxWidth,
                                 horizontalArrangement =
                                     Arrangement.End,
                             ) {
@@ -525,9 +521,9 @@ exit = SharedFadeExit,
                                     Icon(
                                         Icons.Filled.Delete,
                                         contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
+                                        modifier = SharedSize16,
                                     )
-                                    Spacer(Modifier.width(4.dp))
+                                    Spacer(SharedWidth4)
                                     Text(row.cleanLabel)
                                 }
                             }
@@ -560,7 +556,7 @@ exit = SharedFadeExit,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(SharedHeight24)
         }
     }
 
@@ -699,7 +695,7 @@ fun ChangelogScreen(
     // collapse-all for the notes still cover every update.
     var showAllChangelog by rememberSaveable { mutableStateOf(false) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("更新日志聚合", onBack)
         if (updates.isEmptyDirect()) {
             EmptyState(
@@ -715,14 +711,14 @@ fun ChangelogScreen(
             )
         } else {
             ScrollbarLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding,
                 verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "changelog-summary") {
                     Column {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -730,7 +726,7 @@ fun ChangelogScreen(
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text(
                                 "${active.size} 个 App 有新版" +
                                     if (updates.size > active.size) {
@@ -808,7 +804,7 @@ fun ChangelogScreen(
                             onCancel = { state.cancelDownload(app) },
                         )
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .padding(start = 8.dp, top = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -838,7 +834,7 @@ fun ChangelogScreen(
                                         Icons.Filled.ExpandMore
                                     },
                                     contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
+                                    modifier = SharedSize16,
                                 )
                                 Text(
                                     if (isExpanded) {
@@ -855,13 +851,13 @@ enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
                             Card(
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = SharedFillMaxWidth
                                     .padding(top = 4.dp),
                                 shape = MaterialTheme.shapes.large,
                                 colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(16.dp),
+                                    modifier = SharedPadding16,
                                 ) {
                                     Text(
                                         if (app.releaseNotes.isBlankDirect()) {
@@ -876,7 +872,7 @@ exit = SharedFadeExit,
                                         style = MaterialTheme.typography
                                             .bodyMedium,
                                     )
-                                    Spacer(Modifier.height(8.dp))
+                                    Spacer(SharedHeight8)
                                     Row(
                                         horizontalArrangement =
                                             SpacedBy8,

@@ -14,12 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -111,7 +106,7 @@ fun CompareScreen(
         // re-entry cache; same picks, same order.
         comparePickedCached(state)
     }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         TopAppBar(
             title = { Text("应用对比", fontWeight = FontWeight.Bold) },
             navigationIcon = {
@@ -229,7 +224,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     val candidates = candidatePair.first
     val candidateCount = candidatePair.second
     ScrollbarLazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = SharedFillMaxSize,
         contentPadding = PageContentPadding,
         verticalArrangement = PageSpacedBy10,
     ) {
@@ -245,7 +240,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     fontWeight = FontWeight.Bold,
                 )
                 if (picked.isNotEmptyDirect()) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     Row(horizontalArrangement = SpacedBy8) {
                         for (app in picked) {
                             AssistChip(
@@ -262,20 +257,20 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                         Icons.Filled.Close,
                                         contentDescription =
                                             "移出 ${app.name}",
-                                        modifier = Modifier.size(16.dp),
+                                        modifier = SharedSize16,
                                     )
                                 },
                             )
                         }
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(SharedHeight12)
                 OutlinedTextField(
                     value = query,
                     // Query cap (v9.8.0): 100 chars,
                     // same as the main search field.
                     onValueChange = { query = it.takeDirect(100) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     singleLine = true,
                     label = { Text("搜 App 名、作者或分类") },
                     leadingIcon = {
@@ -303,7 +298,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             val selected = app.id in state.compareIds
             Card(
                 onClick = { state.toggleCompare(app) },
-                modifier = Modifier.fillMaxWidth().animateItem(),
+                modifier = SharedFillMaxWidth.animateItem(),
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = if (selected) {
@@ -314,11 +309,11 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 ),
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    modifier = SharedFillMaxWidth.padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AppIcon(app)
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(SharedWidth14)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             app.name,
@@ -462,13 +457,13 @@ private fun CompareTable(
         else if (row.winner == 1) rightWins++
     }
     ScrollbarLazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = SharedFillMaxSize,
         contentPadding = PageContentPadding,
         verticalArrangement = PageSpacedBy10,
     ) {
         item(key = "compare-head") {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 horizontalArrangement = PageSpacedBy10,
             ) {
                 CompareHeadCard(
@@ -483,17 +478,17 @@ private fun CompareTable(
         }
         item(key = "compare-verdict") {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = appCardColors(MaterialTheme.colorScheme.secondaryContainer),
             ) {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     Text(
                         "小结",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(SharedHeight4)
                     Text(
                         when {
                             leftWins == 0 && rightWins == 0 ->
@@ -519,7 +514,7 @@ private fun CompareTable(
                     for ((index, row) in rows.withIndex()) {
                         CompareRowView(row)
                         if (index < rows.lastIndex) {
-                            Spacer(Modifier.height(2.dp))
+                            Spacer(SharedHeight2)
                         }
                     }
                 }
@@ -536,13 +531,13 @@ private fun CompareTable(
         ) {
             item(key = "compare-permissions") {
                 GroupCard {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = SharedPadding18) {
                         Text(
                             "权限差在哪",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         fun plainNames(raw: List<String>): String =
                             // Perf (v10.32.0): the three
                             // permission lines are cached
@@ -557,7 +552,7 @@ private fun CompareTable(
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(SharedHeight4)
                         Text(
                             "只有 ${a.name} 要的：" +
                                 plainNames(
@@ -565,7 +560,7 @@ private fun CompareTable(
                                 ),
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(SharedHeight4)
                         Text(
                             "只有 ${b.name} 要的：" +
                                 plainNames(
@@ -582,7 +577,7 @@ private fun CompareTable(
         }
         item(key = "compare-actions") {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 horizontalArrangement = PageSpacedBy10,
             ) {
                 OutlinedButton(
@@ -600,7 +595,7 @@ private fun CompareTable(
                     shapes = appButtonShapes(),
                 ) { Text("左右互换") }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(SharedHeight24)
         }
     }
 }
@@ -671,22 +666,22 @@ private fun CompareExportCard(
         return "对比-" + safe(a.name) + "-vs-" + safe(b.name) + ext
     }
     GroupCard {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = SharedPadding18) {
             Text(
                 "导出对比",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(SharedHeight4)
             Text(
                 "把这张对比表发给朋友、复制成文本，" +
                     "或存成 Markdown / JSON 文件慢慢看。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(SharedHeight8)
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .toggleable(
                         value = includeInstalled,
                         role = Role.Switch,
@@ -706,15 +701,15 @@ private fun CompareExportCard(
                             .onSurfaceVariant,
                     )
                 }
-                Spacer(Modifier.width(12.dp))
+                Spacer(SharedWidth12)
                 Switch(
                     checked = includeInstalled,
                     onCheckedChange = null,
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(SharedHeight8)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 horizontalArrangement = PageSpacedBy10,
             ) {
                 Button(
@@ -742,9 +737,9 @@ private fun CompareExportCard(
                     Icon(
                         Icons.Filled.Share,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = SharedSize18,
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(SharedWidth6)
                     Text("分享")
                 }
                 OutlinedButton(
@@ -764,15 +759,15 @@ private fun CompareExportCard(
                     Icon(
                         Icons.Filled.ContentCopy,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = SharedSize18,
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(SharedWidth6)
                     Text("复制")
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(SharedHeight10)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 horizontalArrangement = PageSpacedBy10,
             ) {
                 OutlinedButton(
@@ -796,9 +791,9 @@ private fun CompareExportCard(
                     Icon(
                         Icons.Filled.Save,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = SharedSize18,
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(SharedWidth6)
                     Text("存 Markdown")
                 }
                 OutlinedButton(
@@ -822,14 +817,14 @@ private fun CompareExportCard(
                     Icon(
                         Icons.Filled.Save,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = SharedSize18,
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(SharedWidth6)
                     Text("存 JSON")
                 }
             }
             if (note != null) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(SharedHeight8)
                 Text(
                     note.orEmptyDirect(),
                     style = MaterialTheme.typography.bodyMedium,
@@ -853,11 +848,11 @@ private fun CompareHeadCard(
         colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = SharedPadding16,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AppIcon(app, size = 64)
-            Spacer(Modifier.height(10.dp))
+            Spacer(SharedHeight10)
             Text(
                 app.name,
                 style = MaterialTheme.typography.titleMedium,
@@ -876,7 +871,7 @@ private fun CompareHeadCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(SharedHeight12)
             InstallButton(
                 app = app,
                 installed = state.installed(app),
@@ -886,7 +881,7 @@ private fun CompareHeadCard(
                 onInstall = { state.install(app) },
                 onOpen = { state.open(app) },
                 onCancel = { state.cancelDownload(app) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
             )
             TextButton(onClick = { state.toggleCompare(app) }, shapes = appButtonShapes()) {
                 Text("换掉这个")
@@ -898,7 +893,7 @@ private fun CompareHeadCard(
 @Composable
 private fun CompareRowView(row: CompareRow) {
     Row(
-        modifier = Modifier.fillMaxWidth()
+        modifier = SharedFillMaxWidth
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -940,9 +935,9 @@ private fun CompareCell(
                 Icons.Filled.CheckCircle,
                 contentDescription = "这一项占优",
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(16.dp),
+                modifier = SharedSize16,
             )
-            Spacer(Modifier.width(4.dp))
+            Spacer(SharedWidth4)
         }
         Text(
             text,
@@ -980,7 +975,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     }
     if (picked.isEmptyDirect()) return
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = SharedFillMaxWidth
             .padding(horizontal = 16.dp, vertical = 10.dp),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
@@ -989,7 +984,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
         ),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -997,7 +992,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                 Icons.Filled.CompareArrows,
                 contentDescription = null,
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(SharedWidth10)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     // Perf (v6.66.0): joinToString

@@ -13,13 +13,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -129,11 +126,11 @@ import com.tuxunopen.android.data.buildStringDirect
 @Composable
 private fun V17Card(content: @Composable () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Column(modifier = Modifier.padding(18.dp)) { content() }
+        Column(modifier = SharedPadding18) { content() }
     }
 }
 
@@ -161,13 +158,13 @@ private fun CompactAppRow(
     onApp: (CatalogApp) -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth()
+        modifier = SharedFillMaxWidth
             .clickable(role = Role.Button) { onApp(app) }
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppIcon(app, size = 36)
-        Spacer(Modifier.width(12.dp))
+        Spacer(SharedWidth12)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 app.name,
@@ -186,7 +183,7 @@ private fun CompactAppRow(
                 )
             }
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(SharedWidth8)
         Text(
             trailing,
             style = MaterialTheme.typography.bodySmall,
@@ -350,10 +347,10 @@ fun FavoritesShareScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("收藏夹分享", onBack)
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
@@ -364,16 +361,16 @@ fun FavoritesShareScreen(
                             Icons.Filled.Favorite,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp),
+                            modifier = SharedSize28,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             "我的收藏夹 · ${favoriteApps.size} 个",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     Text(
                         "分享出去的是收藏清单（App 名字、id" +
                             if (state.favoriteGroups.isEmptyDirect()) {
@@ -385,7 +382,7 @@ fun FavoritesShareScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     OutlinedTextField(
                         value = shareTitle,
                         // Cap (v10.6.0): rememberSaveable
@@ -396,18 +393,18 @@ fun FavoritesShareScreen(
                         },
                         label = { Text("收藏夹标题") },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     OutlinedTextField(
                         value = shareNote,
                         onValueChange = {
                             shareNote = it.takeDirect(500)
                         },
                         label = { Text("给朋友的一句话（可不填）") },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     Row(horizontalArrangement = PageSpacedBy10) {
                         Button(
                             onClick = {
@@ -428,7 +425,7 @@ fun FavoritesShareScreen(
                             shapes = appButtonShapes(),
                         ) {
                             Icon(Icons.Filled.Share, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("分享收藏夹")
                         }
                         OutlinedButton(
@@ -457,11 +454,11 @@ fun FavoritesShareScreen(
                                 Icons.Filled.ContentCopy,
                                 contentDescription = null,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("复制清单")
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     OutlinedButton(
                         onClick = {
                             val copiedCode = tryCopyText(
@@ -493,13 +490,13 @@ fun FavoritesShareScreen(
                         },
                         enabled = favoriteApps.isNotEmptyDirect(),
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("复制收藏短码（一行）")
                     }
                 }
@@ -513,19 +510,19 @@ fun FavoritesShareScreen(
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(SharedWidth10)
                             Text(
                                 "只分享某一个分组",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(SharedHeight8)
                         state.favoriteGroups.forEachDirect { group ->
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = SharedFillMaxWidth
                                     .padding(vertical = 4.dp),
                             ) {
                                 Text(
@@ -559,9 +556,9 @@ fun FavoritesShareScreen(
                                     Icon(
                                         Icons.Filled.Share,
                                         contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
+                                        modifier = SharedSize18,
                                     )
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(SharedWidth6)
                                     Text("分享")
                                 }
                             }
@@ -624,7 +621,7 @@ fun FavoritesShareScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     OutlinedTextField(
                         value = importText,
                         onValueChange = {
@@ -636,10 +633,10 @@ fun FavoritesShareScreen(
                             error = null
                         },
                         label = { Text("粘贴收藏夹分享文本") },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = SharedFillMaxWidth
                             .heightIn(min = 110.dp, max = 220.dp),
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     Row(horizontalArrangement = PageSpacedBy10) {
                         OutlinedButton(
                             onClick = {
@@ -663,7 +660,7 @@ fun FavoritesShareScreen(
                                 Icons.Filled.ContentPaste,
                                 contentDescription = null,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("从剪贴板粘贴")
                         }
                         Button(
@@ -676,14 +673,14 @@ fun FavoritesShareScreen(
                     }
                     val currentError = error
                     if (currentError != null) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 Icons.Filled.ErrorOutline,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.error,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text(
                                 currentError,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -693,14 +690,14 @@ fun FavoritesShareScreen(
                     }
                     val currentNote = note
                     if (currentNote != null) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 Icons.Filled.CheckCircle,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text(
                                 currentNote,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -719,13 +716,13 @@ fun FavoritesShareScreen(
                             fontWeight = FontWeight.Bold,
                         )
                         if (currentPreview.note.isNotBlankDirect()) {
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(SharedHeight4)
                             Text(
                                 currentPreview.note,
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         Text(
                             currentPreview.summary +
                                 if (currentPreview.exportedAtMillis != null &&
@@ -741,7 +738,7 @@ fun FavoritesShareScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (currentPreview.groups.isNotEmptyDirect()) {
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(SharedHeight8)
                             currentPreview.groups.forEachDirect { group ->
                                 Text(
                                     "· " + group.summary,
@@ -881,7 +878,7 @@ fun FavoritesShareScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(SharedHeight6)
                             val shownOtherItems =
                                 if (showAllImportOther) {
                                     otherItems
@@ -892,7 +889,7 @@ fun FavoritesShareScreen(
                                 Row(
                                     verticalAlignment =
                                         Alignment.CenterVertically,
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = SharedFillMaxWidth
                                         .padding(vertical = 4.dp),
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
@@ -962,7 +959,7 @@ fun FavoritesShareScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(SharedHeight12)
                         Row(horizontalArrangement = PageSpacedBy10) {
                             Button(
                                 onClick = { applyImport(replace = false) },
@@ -982,7 +979,7 @@ fun FavoritesShareScreen(
                 }
             }
             item(key = "fav-share-tail") {
-                Spacer(Modifier.height(24.dp))
+                Spacer(SharedHeight24)
             }
         }
     }
@@ -1062,10 +1059,10 @@ fun UpdatePolicyScreen(
         matchingPresetCached(settings)
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("更新策略", onBack)
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
@@ -1076,22 +1073,22 @@ fun UpdatePolicyScreen(
                             Icons.Filled.SystemUpdate,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp),
+                            modifier = SharedSize28,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             "自动更新，条件你定",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     Text(
                         AutoUpdatePolicy.summary(settings),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     Text(
                         "现在有 ${pending.size} 个更新等着" +
                             if (pending.isEmptyDirect()) {
@@ -1102,7 +1099,7 @@ fun UpdatePolicyScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     Row(horizontalArrangement = PageSpacedBy10) {
                         Button(
                             onClick = {
@@ -1116,7 +1113,7 @@ fun UpdatePolicyScreen(
                                 Icons.Filled.SystemUpdate,
                                 contentDescription = null,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("手动更新全部")
                         }
                         OutlinedButton(
@@ -1130,13 +1127,13 @@ fun UpdatePolicyScreen(
                                 Icons.Filled.Refresh,
                                 contentDescription = null,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("重新检测条件")
                         }
                     }
                     val policyNote = state.lastPolicyNote
                     if (policyNote != null) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         Text(
                             policyNote,
                             style = MaterialTheme.typography.bodyMedium,
@@ -1163,7 +1160,7 @@ fun UpdatePolicyScreen(
                             },
                             modifier = Modifier.size(26.dp),
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             decision.summary,
                             style = MaterialTheme.typography.bodyMedium,
@@ -1171,7 +1168,7 @@ fun UpdatePolicyScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     Text(
                         decision.conditions.summary +
                             " · 自动更新时段 ${decision.windowLabel}",
@@ -1179,21 +1176,21 @@ fun UpdatePolicyScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (decision.blockReasons.isNotEmptyDirect()) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         decision.blockReasons.forEachDirect { reason ->
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = SharedFillMaxWidth
                                     .padding(vertical = 4.dp),
                             ) {
                                 Icon(
                                     Icons.Filled.ErrorOutline,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(20.dp),
+                                    modifier = SharedSize20,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         reason.label,
@@ -1212,7 +1209,7 @@ fun UpdatePolicyScreen(
                         }
                     }
                     if (decision.nextWindowStartMillis != null) {
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(SharedHeight8)
                         Text(
                             "下一个自动更新时段从 " +
                                 formatDateTime(
@@ -1254,7 +1251,7 @@ fun UpdatePolicyScreen(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             "每天 " + AutoUpdatePolicy
                                 .windowLabel(settings) +
@@ -1268,9 +1265,9 @@ fun UpdatePolicyScreen(
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         horizontalArrangement = SpacedBy8,
                         verticalArrangement = SpacedBy8,
                     ) {
@@ -1287,7 +1284,7 @@ fun UpdatePolicyScreen(
                         }
                     }
                     if (matchingPreset != null) {
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(SharedHeight8)
                         Text(
                             matchingPreset.description,
                             style = MaterialTheme.typography.bodySmall,
@@ -1300,9 +1297,9 @@ fun UpdatePolicyScreen(
                         "自己定开始时间",
                         style = MaterialTheme.typography.titleSmall,
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         horizontalArrangement = SpacedBy8,
                         verticalArrangement = SpacedBy8,
                     ) {
@@ -1320,14 +1317,14 @@ fun UpdatePolicyScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     Text(
                         "自己定结束时间（和开始一样就是全天）",
                         style = MaterialTheme.typography.titleSmall,
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         horizontalArrangement = SpacedBy8,
                         verticalArrangement = SpacedBy8,
                     ) {
@@ -1402,7 +1399,7 @@ fun UpdatePolicyScreen(
                 }
             }
             item(key = "policy-tail") {
-                Spacer(Modifier.height(24.dp))
+                Spacer(SharedHeight24)
             }
         }
     }
@@ -1583,7 +1580,7 @@ private fun VizSliceCard(
 ) {
     V17Card {
         Column(
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .clickable(role = Role.Button) { onToggle() }
                 .semantics(mergeDescendants = true) {
                     contentDescription = slice.label + "，" +
@@ -1606,7 +1603,7 @@ private fun VizSliceCard(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Spacer(Modifier.width(4.dp))
+                Spacer(SharedWidth4)
                 Icon(
                     if (expanded) {
                         Icons.Filled.ExpandLess
@@ -1618,14 +1615,14 @@ private fun VizSliceCard(
                 )
             }
             if (slice.subLabel.isNotBlankDirect()) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(SharedHeight2)
                 Text(
                     slice.subLabel,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(SharedHeight6)
             LinearProgressIndicator(
                 progress = {
                     if (maxCount <= 0) {
@@ -1634,10 +1631,10 @@ private fun VizSliceCard(
                         slice.count.toFloat() / maxCount.toFloat()
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(8.dp)
+                modifier = SharedFillMaxWidth.height(8.dp)
                     .clip(MaterialTheme.shapes.extraSmall),
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(SharedHeight6)
             Text(
                 "安装包合计 ${formatSize(slice.totalBytes)}，" +
                     "平均每个 ${formatSize(slice.averageBytes)}。" +
@@ -1647,7 +1644,7 @@ private fun VizSliceCard(
             )
         }
         if (expanded) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(SharedHeight8)
             HorizontalDivider()
             if (apps.isEmptyDirect()) {
                 Text(
@@ -1687,9 +1684,9 @@ private fun VizSliceCard(
                                 Icons.Filled.ExpandMore
                             },
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            modifier = SharedSize18,
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(SharedWidth6)
                         Text(
                             if (showAllApps) {
                                 "收起，只看前十二个"
@@ -1844,7 +1841,7 @@ fun CatalogVizScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("目录分布", onBack)
         if (apps.isEmptyDirect()) {
             EmptyState(
@@ -1858,7 +1855,7 @@ fun CatalogVizScreen(
             return@Column
         }
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
@@ -1869,16 +1866,16 @@ fun CatalogVizScreen(
                             Icons.Filled.PieChart,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp),
+                            modifier = SharedSize28,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             "目录里都收了些什么",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     Text(
                         stats.summary + "\n" +
                             "已知大小的 ${stats.knownSizeCount} 个" +
@@ -1898,7 +1895,7 @@ fun CatalogVizScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     OutlinedButton(
                         onClick = {
                             val text = buildStringDirect {
@@ -1926,14 +1923,14 @@ fun CatalogVizScreen(
                         shapes = appButtonShapes(),
                     ) {
                         Icon(Icons.Filled.Share, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("分享当前分布")
                     }
                 }
             }
             item(key = "viz-dimensions") {
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     horizontalArrangement = SpacedBy8,
                     verticalArrangement = SpacedBy8,
                 ) {
@@ -1982,7 +1979,7 @@ fun CatalogVizScreen(
                 )
             }
             item(key = "viz-tail") {
-                Spacer(Modifier.height(24.dp))
+                Spacer(SharedHeight24)
             }
         }
     }

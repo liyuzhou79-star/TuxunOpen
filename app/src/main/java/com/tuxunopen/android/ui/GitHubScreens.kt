@@ -13,13 +13,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -293,10 +290,10 @@ fun GitHubScreen(
         onDispose { pollJob?.cancel() }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("GitHub 账号", onBack)
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = SpacedBy12,
@@ -305,7 +302,7 @@ fun GitHubScreen(
             when {
                 currentDevice != null -> {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
@@ -339,11 +336,11 @@ fun GitHubScreen(
                                     )
                                 },
                                 shapes = appButtonShapes(),
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = SharedFillMaxWidth,
                             ) {
                                 Text("打开 GitHub 输入页")
                             }
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(SharedHeight8)
                             OutlinedButton(
                                 onClick = {
                                     context.safeCopyText(
@@ -353,7 +350,7 @@ fun GitHubScreen(
                                     )
                                 },
                                 shapes = appButtonShapes(),
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = SharedFillMaxWidth,
                             ) {
                                 Text("复制验证码")
                             }
@@ -363,9 +360,9 @@ fun GitHubScreen(
                                     Alignment.CenterVertically,
                             ) {
                                 LoadingIndicator(
-                                    modifier = Modifier.size(20.dp),
+                                    modifier = SharedSize20,
                                 )
-                                Spacer(Modifier.width(10.dp))
+                                Spacer(SharedWidth10)
                                 Text(
                                     "等你在 GitHub 上确认…",
                                     style = MaterialTheme.typography
@@ -374,7 +371,7 @@ fun GitHubScreen(
                                         .onSurfaceVariant,
                                 )
                             }
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(SharedHeight8)
                             TextButton(onClick = {
                                 stopPolling()
                                 message = "已取消登录"
@@ -386,16 +383,16 @@ fun GitHubScreen(
                 }
                 signedIn -> {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Row(
-                            modifier = Modifier.padding(18.dp),
+                            modifier = SharedPadding18,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             GitHubAvatar(user?.avatarUrl)
-                            Spacer(Modifier.width(14.dp))
+                            Spacer(SharedWidth14)
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     user?.login?.let { "@$it" }
@@ -421,9 +418,9 @@ fun GitHubScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             LoadingIndicator(
-                                modifier = Modifier.size(20.dp),
+                                modifier = SharedSize20,
                             )
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(SharedWidth10)
                             Text("正在拉你的星标名单…")
                         }
                         shelf == null -> OutlinedButton(
@@ -443,7 +440,7 @@ fun GitHubScreen(
                             GroupCard {
                                 for (app in shelf) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = SharedFillMaxWidth
                                             .clickable(
                                                 role = Role.Button,
                                             ) { onApp(app) }
@@ -455,7 +452,7 @@ fun GitHubScreen(
                                             Alignment.CenterVertically,
                                     ) {
                                         AppIcon(app, size = 44)
-                                        Spacer(Modifier.width(12.dp))
+                                        Spacer(SharedWidth12)
                                         Column(
                                             modifier =
                                                 Modifier.weight(1f),
@@ -505,7 +502,7 @@ fun GitHubScreen(
                         onClick = { loadStarred() },
                         enabled = !busy,
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Text("刷新星标名单")
                     }
@@ -519,14 +516,14 @@ fun GitHubScreen(
                             message = "已退出登录，本机令牌已删除"
                         },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Text("退出登录")
                     }
                 }
                 else -> {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
@@ -538,7 +535,7 @@ fun GitHubScreen(
                                 style = MaterialTheme.typography
                                     .bodyLarge,
                             )
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             Text(
                                 "登录在 GitHub 自己的页面完成，" +
                                     "密码不经过本店。只申请两个" +
@@ -559,7 +556,7 @@ fun GitHubScreen(
                                 },
                                 enabled = !busy,
                                 shapes = appButtonShapes(),
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = SharedFillMaxWidth,
                             ) {
                                 Text("用 GitHub 登录")
                             }
@@ -613,7 +610,7 @@ private fun GitHubAvatar(url: String?) {
                 Icons.Filled.Star,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(28.dp),
+                modifier = SharedSize28,
             )
         }
     }
@@ -699,7 +696,7 @@ fun GitHubStarButton(app: CatalogApp) {
             },
             enabled = !busy,
             shapes = appButtonShapes(),
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .heightIn(min = 52.dp),
         ) {
             Icon(
@@ -711,7 +708,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(SharedWidth8)
             Text(
                 when {
                     busy -> "正在处理…"
@@ -722,7 +719,7 @@ fun GitHubStarButton(app: CatalogApp) {
         }
         val shownNote = note
         if (shownNote != null) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(SharedHeight6)
             Text(
                 shownNote,
                 style = MaterialTheme.typography.bodyMedium,

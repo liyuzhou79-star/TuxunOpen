@@ -17,12 +17,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -326,7 +323,7 @@ fun BatchManageScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("批量管理", onBack)
         if (installedApps.isEmptyDirect()) {
             EmptyState(
@@ -338,13 +335,13 @@ fun BatchManageScreen(
             return@Column
         }
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding16,
             verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "batch-summary") {
                 GroupCard {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = SharedPadding18) {
                         Text(
                             "已装 ${installedApps.size} 个，" +
                                 "其中 ${updatableIds.size} 个有新版。" +
@@ -358,11 +355,11 @@ fun BatchManageScreen(
                                 .titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                             verticalArrangement = SpacedBy8,
                         ) {
                             for (name in BATCH_FILTERS) {
@@ -428,11 +425,11 @@ fun BatchManageScreen(
                                 )
                             }
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(SharedHeight12)
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                             verticalArrangement = SpacedBy8,
                         ) {
                             Button(
@@ -447,7 +444,7 @@ fun BatchManageScreen(
                                     Icons.Filled.SystemUpdate,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(SharedWidth6)
                                 Text(
                                     "批量更新（" +
                                         selectedUpdatable.size + "）",
@@ -464,7 +461,7 @@ fun BatchManageScreen(
                                     Icons.Filled.Delete,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(SharedWidth6)
                                 Text(
                                     "批量卸载（" +
                                         selected.size + "）",
@@ -478,7 +475,7 @@ fun BatchManageScreen(
                                     Icons.Filled.Share,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(SharedWidth6)
                                 Text("导出清单")
                             }
                         }
@@ -505,7 +502,7 @@ exit = SharedFadeExit,
             if (operation != null) {
                 item(key = "batch-operation") {
                     GroupCard {
-                        Column(modifier = Modifier.padding(18.dp)) {
+                        Column(modifier = SharedPadding18) {
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
@@ -516,7 +513,7 @@ exit = SharedFadeExit,
                                     tint = MaterialTheme.colorScheme
                                         .primary,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text(
                                     "最近一次批量操作",
                                     style = MaterialTheme.typography
@@ -534,14 +531,14 @@ exit = SharedFadeExit,
                                         .onSurfaceVariant,
                                 )
                             }
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(SharedHeight6)
                             Text(
                                 operation.summaryText(),
                                 style = MaterialTheme.typography
                                     .bodyMedium,
                                 fontWeight = FontWeight.Medium,
                             )
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(SharedHeight8)
                             val progress by animateFloatAsState(
                                 targetValue =
                                     operation.progressPercent /
@@ -551,7 +548,7 @@ exit = SharedFadeExit,
                             )
                             LinearProgressIndicator(
                                 progress = { progress },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = SharedFillMaxWidth
                                     .height(8.dp)
                                     .clip(
                                         MaterialTheme.shapes
@@ -560,7 +557,7 @@ exit = SharedFadeExit,
                             )
                             for (id in operation.appIds) {
                                 val app = appsById[id]
-                                Spacer(Modifier.height(6.dp))
+                                Spacer(SharedHeight6)
                                 Row(
                                     verticalAlignment =
                                         Alignment.CenterVertically,
@@ -619,11 +616,11 @@ exit = SharedFadeExit,
                                     }
                                 }
                             }
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             FlowRow(
                                 horizontalArrangement =
                                     SpacedBy8,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = SharedFillMaxWidth,
                                 verticalArrangement = SpacedBy8,
                             ) {
                                 if (!operation.isFinished &&
@@ -680,7 +677,7 @@ exit = SharedFadeExit,
                                             Icons.Filled.Refresh,
                                             contentDescription = null,
                                         )
-                                        Spacer(Modifier.width(6.dp))
+                                        Spacer(SharedWidth6)
                                         Text("重试未完成的")
                                     }
                                 }
@@ -747,7 +744,7 @@ exit = SharedFadeExit,
                             },
                         )
                         AppIcon(app, size = 44)
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(SharedWidth12)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 app.name,
@@ -1101,7 +1098,7 @@ exit = SharedFadeExit,
                             showExport = false
                         },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) { Text("分享文本清单") }
                     OutlinedButton(
                         onClick = {
@@ -1119,7 +1116,7 @@ exit = SharedFadeExit,
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) { Text("复制文本清单") }
                     OutlinedButton(
                         onClick = {
@@ -1138,7 +1135,7 @@ exit = SharedFadeExit,
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) { Text("复制 JSON 清单") }
                 }
             },
@@ -1192,16 +1189,16 @@ fun NotificationCenterScreen(
     val visible = inboxPair.first
     val unread = inboxPair.second
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("通知中心", onBack)
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding16,
             verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "inbox-summary") {
                 GroupCard {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = SharedPadding18) {
                         Text(
                             if (all.isEmptyDirect()) {
                                 "暂时没有通知"
@@ -1214,11 +1211,11 @@ fun NotificationCenterScreen(
                                 .titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                             verticalArrangement = SpacedBy8,
                         ) {
                             FilterChip(
@@ -1231,11 +1228,11 @@ fun NotificationCenterScreen(
                             )
                         }
                         if (all.isNotEmptyDirect()) {
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             FlowRow(
                                 horizontalArrangement =
                                     SpacedBy8,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = SharedFillMaxWidth,
                                 verticalArrangement = SpacedBy8,
                             ) {
                                 if (unread > 0) {
@@ -1254,7 +1251,7 @@ fun NotificationCenterScreen(
                                                 .CheckCircle,
                                             contentDescription = null,
                                         )
-                                        Spacer(Modifier.width(6.dp))
+                                        Spacer(SharedWidth6)
                                         Text(
                                             "全部标已读",
                                         )
@@ -1287,7 +1284,7 @@ fun NotificationCenterScreen(
                                                 .DeleteSweep,
                                             contentDescription = null,
                                         )
-                                        Spacer(Modifier.width(6.dp))
+                                        Spacer(SharedWidth6)
                                         Text("清掉已读")
                                     }
                                 }
@@ -1301,7 +1298,7 @@ fun NotificationCenterScreen(
                                         Icons.Filled.Delete,
                                         contentDescription = null,
                                     )
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(SharedWidth6)
                                     Text("清空全部")
                                 }
                             }
@@ -1395,9 +1392,9 @@ exit = SharedFadeExit,
                             },
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp),
+                            modifier = SharedSize24,
                         )
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(SharedWidth12)
                         Column(modifier = Modifier.weight(1f)) {
                             Row(
                                 verticalAlignment =
@@ -1564,7 +1561,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )
-            Spacer(Modifier.width(16.dp))
+            Spacer(SharedWidth16)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "图片预加载",
@@ -1584,10 +1581,10 @@ fun PreloadSettingsCard(state: StoreState) {
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(SharedHeight8)
         FlowRow(
             horizontalArrangement = SpacedBy8,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
             verticalArrangement = SpacedBy8,
         ) {
             for (option in ImagePreloadPolicy.entries) {
@@ -1607,16 +1604,16 @@ fun PreloadSettingsCard(state: StoreState) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(SharedHeight10)
         Text(
             "每轮最多预加载几张",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(SharedHeight6)
         FlowRow(
             horizontalArrangement = SpacedBy8,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
             verticalArrangement = SpacedBy8,
         ) {
             for (count in imagePreloadCountPresets) {
@@ -1637,10 +1634,10 @@ fun PreloadSettingsCard(state: StoreState) {
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(SharedHeight6)
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .semantics(mergeDescendants = true) {
                     contentDescription =
                         "连截图一起预加载。" +
@@ -1677,7 +1674,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 },
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(SharedHeight8)
         Text(
             "图标缓存：目录里 $totalIcons 个 App 有图标，" +
                 "已缓存 $cachedIcons 个，缓存共占 " +
@@ -1688,7 +1685,7 @@ fun PreloadSettingsCard(state: StoreState) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (totalIcons > 0) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(SharedHeight6)
             val share by animateFloatAsState(
                 targetValue = cachedIcons.toFloat() / totalIcons,
                 animationSpec = SharedFloatSpring,
@@ -1696,15 +1693,15 @@ fun PreloadSettingsCard(state: StoreState) {
             )
             LinearProgressIndicator(
                 progress = { share },
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .height(8.dp)
                     .clip(MaterialTheme.shapes.extraSmall),
             )
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(SharedHeight10)
         FlowRow(
             horizontalArrangement = SpacedBy8,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
             verticalArrangement = SpacedBy8,
         ) {
             Button(
@@ -1714,7 +1711,7 @@ fun PreloadSettingsCard(state: StoreState) {
             ) {
                 if (state.preloadRunning) {
                     LoadingIndicator(
-                        modifier = Modifier.size(20.dp),
+                        modifier = SharedSize20,
                     )
                 } else {
                     Icon(
@@ -1722,7 +1719,7 @@ fun PreloadSettingsCard(state: StoreState) {
                         contentDescription = null,
                     )
                 }
-                Spacer(Modifier.width(6.dp))
+                Spacer(SharedWidth6)
                 Text(
                     if (state.preloadRunning) {
                         "预加载中…"
@@ -1749,7 +1746,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     Icons.Filled.DeleteSweep,
                     contentDescription = null,
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(SharedWidth6)
                 Text("清图标缓存")
             }
         }

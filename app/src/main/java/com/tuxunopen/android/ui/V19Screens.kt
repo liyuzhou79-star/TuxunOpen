@@ -31,8 +31,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -164,7 +162,7 @@ private fun V19Card(
     content: @Composable () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = if (primary) {
@@ -174,7 +172,7 @@ private fun V19Card(
             },
         ),
     ) {
-        Column(modifier = Modifier.padding(18.dp)) { content() }
+        Column(modifier = SharedPadding18) { content() }
     }
 }
 
@@ -470,10 +468,10 @@ fun SubscriptionManageScreen(
         recentHitsCached(state, subs)
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("订阅管理", onBack)
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
@@ -486,7 +484,7 @@ fun SubscriptionManageScreen(
                             tint = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             "订阅了 ${categorySubs.size} 个分类、" +
                                 "${authorSubs.size} 位作者、" +
@@ -499,7 +497,7 @@ fun SubscriptionManageScreen(
                         )
                     }
                     if (recentHits.isNotEmptyDirect()) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         Text(
                             "最近命中 ${recentHits.size} 个，往下翻就能看。",
                             style = MaterialTheme.typography.bodyMedium,
@@ -597,13 +595,13 @@ fun SubscriptionManageScreen(
                     OutlinedButton(
                         onClick = { confirmClear = true },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             Icons.Filled.Delete,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("清空分类与作者订阅")
                     }
                 }
@@ -622,17 +620,17 @@ fun SubscriptionManageScreen(
                     val app = hit.first
                     Card(
                         onClick = { onApp(app) },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.large,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             AppIcon(app)
-                            Spacer(Modifier.width(14.dp))
+                            Spacer(SharedWidth14)
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     app.name,
@@ -762,9 +760,9 @@ fun SubscriptionManageScreen(
                         },
                         singleLine = true,
                         shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     Text(
                         if (authors.isEmptyDirect()) {
                             "目录还没加载好，作者列表等目录出来再看。"
@@ -860,9 +858,9 @@ fun SubscriptionManageScreen(
                                 Icons.Filled.ExpandMore
                             },
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            modifier = SharedSize18,
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(SharedWidth6)
                         Text(
                             if (authorsExpanded) {
                                 "收起，只看前十二位"
@@ -894,7 +892,7 @@ fun SubscriptionManageScreen(
                     }
                     for (app in singleApps) {
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .clickable(role = Role.Button) {
                                     onApp(app)
                                 }
@@ -904,7 +902,7 @@ fun SubscriptionManageScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             AppIcon(app, size = 44)
-                            Spacer(Modifier.width(14.dp))
+                            Spacer(SharedWidth14)
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     app.name,
@@ -943,14 +941,14 @@ fun SubscriptionManageScreen(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             "提醒是怎么工作的",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     Text(
                         "每次目录刷新成功后，商店把这次新收录的 " +
                             "App 和你的订阅比对：命中的发一条通知，" +
@@ -964,7 +962,7 @@ fun SubscriptionManageScreen(
                     )
                 }
             }
-            item(key = "sub-bottom") { Spacer(Modifier.height(24.dp)) }
+            item(key = "sub-bottom") { Spacer(SharedHeight24) }
         }
     }
 
@@ -1019,7 +1017,7 @@ private fun SubscriptionRow(
     GroupCard {
         Column(modifier = Modifier.padding(horizontal = 18.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .clickable(role = Role.Button) { onToggleExpand() }
                     .padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1033,7 +1031,7 @@ private fun SubscriptionRow(
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                 )
-                Spacer(Modifier.width(16.dp))
+                Spacer(SharedWidth16)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         sub.displayLabel,
@@ -1081,7 +1079,7 @@ exit = SharedFadeExit,
 ) {
                 Column {
                     Row(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = SharedFillMaxWidth
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -1101,7 +1099,7 @@ exit = SharedFadeExit,
                                     .onSurfaceVariant,
                             )
                         }
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(SharedWidth12)
                         Switch(
                             checked = sub.notifyUpdates,
                             onCheckedChange = { value ->
@@ -1144,7 +1142,7 @@ exit = SharedFadeExit,
                     }
                     for (app in shownMatching) {
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .clickable(role = Role.Button) {
                                     onApp(app)
                                 }
@@ -1152,7 +1150,7 @@ exit = SharedFadeExit,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             AppIcon(app, size = 40)
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(SharedWidth12)
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     app.name,
@@ -1208,14 +1206,14 @@ exit = SharedFadeExit,
                             onNote("已取消订阅${sub.displayLabel}。")
                         },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = SharedFillMaxWidth
                             .padding(vertical = 10.dp),
                     ) {
                         Icon(
                             Icons.Filled.Delete,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("取消这个订阅")
                     }
                 }
@@ -1264,9 +1262,9 @@ private fun PerfBar(
     fraction: Float,
     over: Boolean = false,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = SharedFillMaxWidth) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -1274,7 +1272,7 @@ private fun PerfBar(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(SharedWidth12)
             Text(
                 valueText,
                 style = MaterialTheme.typography.bodyMedium,
@@ -1286,10 +1284,10 @@ private fun PerfBar(
                 },
             )
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(SharedHeight4)
         LinearProgressIndicator(
             progress = { fraction.coerceInDirect(0f, 1f) },
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .height(6.dp)
                 .clip(MaterialTheme.shapes.extraSmall),
             color = if (over) {
@@ -1323,7 +1321,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                     else -> MaterialTheme.colorScheme.error
                 },
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(SharedWidth10)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     kind.label,
@@ -1337,7 +1335,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                 )
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(SharedHeight10)
         if (summary.isEmpty) {
             Text(
                 "还没记录过。用几次商店、刷新几次目录后，" +
@@ -1356,7 +1354,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                         (kind.referenceMillis * 2f),
                     over = median > kind.referenceMillis,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(SharedHeight8)
             }
             Text(
                 summary.verdict(),
@@ -1364,7 +1362,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                 fontWeight = FontWeight.SemiBold,
             )
             if (summary.sampleCount > 0) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(SharedHeight4)
                 Text(
                     "样本 ${summary.sampleCount} 条 · 最近 " +
                         formatPerfMillis(summary.lastMillis ?: -1) +
@@ -1430,10 +1428,10 @@ fun PerformanceScreen(
     }
     val settings = state.settings
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("性能与内存", onBack)
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
@@ -1446,7 +1444,7 @@ fun PerformanceScreen(
                             tint = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             if (report.isEmpty) {
                                 "还没有耗时记录"
@@ -1478,7 +1476,7 @@ fun PerformanceScreen(
                         }
                     }
                     if (memory.lowMemory) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         Text(
                             "系统现在报内存紧张，滑列表和打开详情" +
                                 "可能变慢；关掉几个后台 App 会好些。",
@@ -1519,7 +1517,7 @@ fun PerformanceScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         for (sample in report.recentSamples) {
                             Text(
                                 formatDateTime(sample.timeMillis) +
@@ -1565,7 +1563,7 @@ fun PerformanceScreen(
                             Icons.Filled.ContentCopy,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("复制审计报告")
                     }
                     OutlinedButton(
@@ -1594,7 +1592,7 @@ fun PerformanceScreen(
                             Icons.Filled.Share,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("分享报告")
                     }
                     if (!report.isEmpty) {
@@ -1606,7 +1604,7 @@ fun PerformanceScreen(
                                 Icons.Filled.Delete,
                                 contentDescription = null,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("清空耗时记录")
                         }
                     }
@@ -1633,7 +1631,7 @@ fun PerformanceScreen(
                             memory.heapUsedBytes >
                             memory.heapMaxBytes * 3 / 4,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     PerfBar(
                         label = "手机可用内存",
                         valueText = formatSize(
@@ -1648,7 +1646,7 @@ fun PerformanceScreen(
                         },
                         over = memory.lowMemory,
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     Text(
                         "商店进程实际占用约 " +
                             formatSize(memory.processPssKb * 1024) +
@@ -1664,7 +1662,7 @@ fun PerformanceScreen(
                     )
                     val coverage = iconCoverage
                     if (coverage != null && coverage.second > 0) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(SharedHeight12)
                         PerfBar(
                             label = "目录图标已缓存",
                             valueText = "${coverage.first} / " +
@@ -1672,7 +1670,7 @@ fun PerformanceScreen(
                             fraction = coverage.first.toFloat() /
                                 coverage.second.toFloat(),
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         Text(
                             if (coverage.first >= coverage.second) {
                                 "图标都缓存好了，滑列表不用等网络。"
@@ -1685,17 +1683,17 @@ fun PerformanceScreen(
                                 .onSurfaceVariant,
                         )
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     OutlinedButton(
                         onClick = { confirmCleanIcons = true },
                         shapes = appButtonShapes(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             Icons.Filled.CleaningServices,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text(
                             "清理图标缓存（" +
                                 formatSize(usage.iconCacheBytes) + "）",
@@ -1714,7 +1712,7 @@ fun PerformanceScreen(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(SharedHeight4)
                     Text(
                         "流畅优先：打开商店就预加载图标，滑列表" +
                             "直接显示。省流量：不预加载，滑到哪" +
@@ -1724,7 +1722,7 @@ fun PerformanceScreen(
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     FlowRow(
                         horizontalArrangement =
                             SpacedBy8,
@@ -1746,7 +1744,7 @@ fun PerformanceScreen(
                                 Icons.Filled.Speed,
                                 contentDescription = null,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("流畅优先")
                         }
                         OutlinedButton(
@@ -1765,7 +1763,7 @@ fun PerformanceScreen(
                                 Icons.Filled.Tune,
                                 contentDescription = null,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(SharedWidth8)
                             Text("省流量")
                         }
                     }
@@ -1783,7 +1781,7 @@ fun PerformanceScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(SharedHeight4)
                         Text(
                             "现在：" +
                                 settings.imagePreloadPolicyOption.label +
@@ -1801,7 +1799,7 @@ fun PerformanceScreen(
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
@@ -1824,13 +1822,13 @@ fun PerformanceScreen(
                                 )
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         Text(
                             "每次预加载张数",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
@@ -1888,26 +1886,26 @@ fun PerformanceScreen(
                             onClick = { state.runPreloadNow() },
                             enabled = !state.preloadRunning,
                             shapes = appButtonShapes(),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                         ) {
                             if (state.preloadRunning) {
                                 LoadingIndicator(
-                                    modifier = Modifier.size(20.dp),
+                                    modifier = SharedSize20,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text("正在预加载…")
                             } else {
                                 Icon(
                                     Icons.Filled.Download,
                                     contentDescription = null,
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(SharedWidth8)
                                 Text("立即预加载图片")
                             }
                         }
                         val preloadNote = state.preloadNote
                         if (preloadNote != null) {
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(SharedHeight8)
                             Text(
                                 preloadNote,
                                 style = MaterialTheme.typography
@@ -1931,7 +1929,7 @@ fun PerformanceScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(SharedHeight4)
                         Text(
                             "现在同时下 ${settings.downloadConcurrency} " +
                                 "个。个数多总速度可能更快，但每个" +
@@ -1941,7 +1939,7 @@ fun PerformanceScreen(
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
@@ -1993,14 +1991,14 @@ fun PerformanceScreen(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             "这些数字哪来的",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     Text(
                         "耗时是商店每次启动、读本地目录、联网" +
                             "刷新时自己掐表记的；内存和缓存是点开" +
@@ -2013,7 +2011,7 @@ fun PerformanceScreen(
                     )
                 }
             }
-            item(key = "perf-bottom") { Spacer(Modifier.height(24.dp)) }
+            item(key = "perf-bottom") { Spacer(SharedHeight24) }
         }
     }
 
@@ -2553,13 +2551,13 @@ fun ShareCardDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .heightIn(max = 760.dp),
             shape = MaterialTheme.shapes.extraLarge,
             colors = appCardColors(MaterialTheme.colorScheme.surface),
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .verticalScrollWithScrollbar()
                     .padding(20.dp),
                 verticalArrangement = SpacedBy12,
@@ -2578,15 +2576,15 @@ fun ShareCardDialog(
                 val bmp = bitmap
                 if (busy) {
                     Column(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = SharedFillMaxWidth
                             .aspectRatio(0.8f),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
                         LoadingIndicator(
-                            modifier = Modifier.size(48.dp),
+                            modifier = SharedSize48,
                         )
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(SharedHeight12)
                         Text(
                             "正在生成分享卡…",
                             style = MaterialTheme.typography.bodyMedium,
@@ -2598,7 +2596,7 @@ fun ShareCardDialog(
                     Image(
                         bitmap = bmp.asImageBitmap(),
                         contentDescription = app.name + " 分享卡预览",
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = SharedFillMaxWidth
                             .clip(MaterialTheme.shapes.large),
                         contentScale = ContentScale.FillWidth,
                     )
@@ -2612,7 +2610,7 @@ fun ShareCardDialog(
                 }
                 if (hasPersonal) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -2632,7 +2630,7 @@ fun ShareCardDialog(
                                     .onSurfaceVariant,
                             )
                         }
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(SharedWidth12)
                         Switch(
                             checked = includePersonal,
                             onCheckedChange = {
@@ -2718,10 +2716,10 @@ fun ShareCardDialog(
                     },
                     enabled = !busy && bitmap != null,
                     shapes = appButtonShapes(),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(SharedWidth8)
                     Text("分享图片")
                 }
                 FlowRow(
@@ -2753,7 +2751,7 @@ fun ShareCardDialog(
                             Icons.Filled.Save,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("保存到相册")
                     }
                     OutlinedButton(
@@ -2775,7 +2773,7 @@ fun ShareCardDialog(
                             Icons.Filled.ContentCopy,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("复制文字")
                     }
                     OutlinedButton(
@@ -2810,13 +2808,13 @@ fun ShareCardDialog(
                             Icons.Filled.Share,
                             contentDescription = null,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("分享文字")
                     }
                 }
                 TextButton(
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     shapes = appButtonShapes(),
                 ) { Text("关闭") }
             }

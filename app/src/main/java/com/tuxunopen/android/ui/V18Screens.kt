@@ -16,12 +16,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -104,9 +100,9 @@ import com.tuxunopen.android.data.arrayOfDirect
 
 @Composable
 private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = SharedFillMaxWidth) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -115,14 +111,14 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(SharedWidth12)
             Text(
                 formatTrafficSize(bytes),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(SharedHeight4)
         LinearProgressIndicator(
             progress = {
                 if (maxBytes <= 0L) {
@@ -132,7 +128,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
                         .coerceInDirect(0f, 1f)
                 }
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = SharedFillMaxWidth
                 .height(6.dp)
                 .clip(MaterialTheme.shapes.extraSmall),
         )
@@ -142,11 +138,11 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
 @Composable
 private fun ReportCard(content: @Composable () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Column(modifier = Modifier.padding(18.dp)) { content() }
+        Column(modifier = SharedPadding18) { content() }
     }
 }
 
@@ -275,10 +271,10 @@ fun MonthlyReportScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("存储与流量月报", onBack)
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
@@ -292,7 +288,7 @@ fun MonthlyReportScreen(
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     FlowRow(
                         horizontalArrangement =
                             SpacedBy8,
@@ -313,7 +309,7 @@ fun MonthlyReportScreen(
                                     Icon(
                                         Icons.Filled.CalendarMonth,
                                         contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
+                                        modifier = SharedSize16,
                                     )
                                 },
                             )
@@ -323,11 +319,11 @@ fun MonthlyReportScreen(
             }
             item(key = "month-summary") {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                 ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = SharedPadding18) {
                         Row(
                             verticalAlignment =
                                 Alignment.CenterVertically,
@@ -338,7 +334,7 @@ fun MonthlyReportScreen(
                                 tint = MaterialTheme.colorScheme
                                     .onPrimaryContainer,
                             )
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(SharedWidth10)
                             Text(
                                 report.label + "下载了 " +
                                     formatTrafficSize(
@@ -351,7 +347,7 @@ fun MonthlyReportScreen(
                                     .onPrimaryContainer,
                             )
                         }
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         Text(
                             report.summary,
                             style = MaterialTheme.typography.bodyMedium,
@@ -359,7 +355,7 @@ fun MonthlyReportScreen(
                                 .onPrimaryContainer,
                         )
                         if (report.mobileBytes > 0L) {
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(SharedHeight6)
                             Text(
                                 "其中移动数据 " +
                                     formatTrafficSize(
@@ -383,14 +379,14 @@ fun MonthlyReportScreen(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(SharedHeight4)
                     Text(
                         "点任意一个月看它的月报。",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     val maxBytes = reports
                         .maxOfDirectOrNull { it.trafficBytes } ?: 0L
                     // Perf (v6.66.0): reversed()
@@ -399,7 +395,7 @@ fun MonthlyReportScreen(
                     for (index in reports.size - 1 downTo 0) {
                         val item = reports[index]
                         Column(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .clickable(role = Role.Button) {
                                     selectedKey = item.monthKey
                                     note = null
@@ -442,7 +438,7 @@ fun MonthlyReportScreen(
                                 .titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         val maxBytes = report.byNetwork
                             .maxOfDirectOrNull { it.bytes } ?: 0L
                         for (bucket in report.byNetwork) {
@@ -452,7 +448,7 @@ fun MonthlyReportScreen(
                                 bucket.bytes,
                                 maxBytes,
                             )
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                         }
                         Text(
                             "有下载的日子 ${report.activeDays} 天，" +
@@ -466,7 +462,7 @@ fun MonthlyReportScreen(
                                 } ?: "") + "。",
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(SharedHeight6)
                         Text(
                             DownloadTrafficStore.ESTIMATE_NOTICE,
                             style = MaterialTheme.typography.bodySmall,
@@ -484,7 +480,7 @@ fun MonthlyReportScreen(
                                     .titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             val maxBytes = report.byApp
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
                             for (bucket in report.byApp.takeCachedDirect(5)) {
@@ -494,7 +490,7 @@ fun MonthlyReportScreen(
                                     bucket.bytes,
                                     maxBytes,
                                 )
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(SharedHeight10)
                             }
                         }
                     }
@@ -508,7 +504,7 @@ fun MonthlyReportScreen(
                                     .titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             val maxBytes = activeDays
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
                             for (bucket in activeDays) {
@@ -518,7 +514,7 @@ fun MonthlyReportScreen(
                                     bucket.bytes,
                                     maxBytes,
                                 )
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(SharedHeight10)
                             }
                         }
                     }
@@ -532,7 +528,7 @@ fun MonthlyReportScreen(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(SharedWidth10)
                         Text(
                             when {
                                 report.liveStorage != null ->
@@ -554,7 +550,7 @@ fun MonthlyReportScreen(
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     val live = report.liveStorage
                     val snapshot = report.storageSnapshot
                     when {
@@ -591,7 +587,7 @@ fun MonthlyReportScreen(
                                         slice.bytes,
                                         maxBytes,
                                     )
-                                    Spacer(Modifier.height(10.dp))
+                                    Spacer(SharedHeight10)
                                 }
                             }
                             Text(
@@ -626,7 +622,7 @@ fun MonthlyReportScreen(
                                 )
                             for ((label, bytes) in rows) {
                                 ReportBar(label, bytes, maxBytes)
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(SharedHeight10)
                             }
                             Text(
                                 "这是 " +
@@ -671,7 +667,7 @@ fun MonthlyReportScreen(
                     val app = pkg.appId?.letDirect { appById[it] }
                     ReportCard {
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .then(
                                     if (app != null) {
                                         Modifier.clickable(
@@ -706,7 +702,7 @@ fun MonthlyReportScreen(
                                         .onSurfaceVariant,
                                 )
                             }
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(SharedWidth12)
                             Text(
                                 formatSize(pkg.sizeBytes),
                                 style = MaterialTheme.typography
@@ -741,7 +737,7 @@ fun MonthlyReportScreen(
                     val app = appById[entry.appId]
                     ReportCard {
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .then(
                                     if (app != null) {
                                         Modifier.clickable(
@@ -783,7 +779,7 @@ fun MonthlyReportScreen(
                                         .onSurfaceVariant,
                                 )
                             }
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(SharedWidth12)
                             Text(
                                 formatTrafficSize(entry.bytes),
                                 style = MaterialTheme.typography
@@ -821,7 +817,7 @@ fun MonthlyReportScreen(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(SharedHeight4)
                     Text(
                         "把 " + report.label +
                             " 的流量和存储占用发给朋友、" +
@@ -830,9 +826,9 @@ fun MonthlyReportScreen(
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         horizontalArrangement =
                             PageSpacedBy10,
                     ) {
@@ -863,9 +859,9 @@ fun MonthlyReportScreen(
                             Icon(
                                 Icons.Filled.Share,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp),
+                                modifier = SharedSize18,
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(SharedWidth6)
                             Text("分享")
                         }
                         OutlinedButton(
@@ -886,15 +882,15 @@ fun MonthlyReportScreen(
                             Icon(
                                 Icons.Filled.ContentCopy,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp),
+                                modifier = SharedSize18,
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(SharedWidth6)
                             Text("复制")
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         horizontalArrangement =
                             PageSpacedBy10,
                     ) {
@@ -911,9 +907,9 @@ fun MonthlyReportScreen(
                             Icon(
                                 Icons.Filled.Save,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp),
+                                modifier = SharedSize18,
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(SharedWidth6)
                             Text("存文本")
                         }
                         OutlinedButton(
@@ -931,14 +927,14 @@ fun MonthlyReportScreen(
                             Icon(
                                 Icons.Filled.Save,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp),
+                                modifier = SharedSize18,
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(SharedWidth6)
                             Text("存 JSON")
                         }
                     }
                     if (note != null) {
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(SharedHeight8)
                         Text(
                             note.orEmptyDirect(),
                             style = MaterialTheme.typography.bodyMedium,
@@ -1006,10 +1002,10 @@ fun WidgetScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         SubTopBar("桌面小部件", onBack)
         ScrollbarLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = SharedFillMaxSize,
             contentPadding = PageContentPadding,
             verticalArrangement = PageSpacedBy10,
         ) {
@@ -1023,14 +1019,14 @@ fun WidgetScreen(
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(SharedHeight12)
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                     ) {
                         Column(
-                            modifier = Modifier.padding(20.dp),
+                            modifier = SharedPadding20,
                         ) {
                             Row(
                                 verticalAlignment =
@@ -1042,7 +1038,7 @@ fun WidgetScreen(
                                     tint = MaterialTheme.colorScheme
                                         .onPrimaryContainer,
                                 )
-                                Spacer(Modifier.width(10.dp))
+                                Spacer(SharedWidth10)
                                 Text(
                                     snapshot.headline,
                                     style = MaterialTheme.typography
@@ -1052,7 +1048,7 @@ fun WidgetScreen(
                                         .onPrimaryContainer,
                                 )
                             }
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(SharedHeight4)
                             Text(
                                 snapshot.subHeadline,
                                 style = MaterialTheme.typography
@@ -1090,7 +1086,7 @@ fun WidgetScreen(
                                 }
                                 out
                             }
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             Text(
                                 if (lines.isEmptyDirect()) {
                                     "打开 TuxunOpen 看看开源应用"
@@ -1102,7 +1098,7 @@ fun WidgetScreen(
                                 color = MaterialTheme.colorScheme
                                     .onPrimaryContainer,
                             )
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(SharedHeight10)
                             Text(
                                 if (snapshot.catalogCount > 0) {
                                     "更新于 " +
@@ -1125,7 +1121,7 @@ fun WidgetScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(SharedHeight10)
                     Text(
                         when {
                             placedCount > 0 ->
@@ -1148,7 +1144,7 @@ fun WidgetScreen(
             }
             item(key = "widget-actions") {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     horizontalArrangement =
                         PageSpacedBy10,
                 ) {
@@ -1187,9 +1183,9 @@ fun WidgetScreen(
                         Icon(
                             Icons.Filled.Refresh,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            modifier = SharedSize18,
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(SharedWidth6)
                         Text(
                             if (refreshing) {
                                 "刷新中…"
@@ -1236,14 +1232,14 @@ fun WidgetScreen(
                         Icon(
                             Icons.Filled.Widgets,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            modifier = SharedSize18,
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(SharedWidth6)
                         Text("添加到桌面")
                     }
                 }
                 if (note != null) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                     Text(
                         note.orEmptyDirect(),
                         style = MaterialTheme.typography.bodyMedium,
@@ -1265,7 +1261,7 @@ fun WidgetScreen(
                     val app = appById[item.appId]
                     ReportCard {
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .then(
                                     if (app != null) {
                                         Modifier.clickable(
@@ -1284,7 +1280,7 @@ fun WidgetScreen(
                                 tint = MaterialTheme.colorScheme
                                     .primary,
                             )
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(SharedWidth12)
                             Column(
                                 modifier = Modifier.weight(1f),
                             ) {
@@ -1307,7 +1303,7 @@ fun WidgetScreen(
                                         .onSurfaceVariant,
                                 )
                             }
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(SharedWidth12)
                             Text(
                                 formatSize(item.apkSize),
                                 style = MaterialTheme.typography
@@ -1332,7 +1328,7 @@ fun WidgetScreen(
                     val app = appById[item.appId]
                     ReportCard {
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = SharedFillMaxWidth
                                 .then(
                                     if (app != null) {
                                         Modifier.clickable(
@@ -1388,7 +1384,7 @@ fun WidgetScreen(
                 }
             }
             item(key = "widget-foot") {
-                Spacer(Modifier.height(24.dp))
+                Spacer(SharedHeight24)
             }
         }
     }

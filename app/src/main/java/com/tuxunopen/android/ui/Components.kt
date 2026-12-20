@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -693,6 +694,41 @@ internal val RowContentPadding2 = PaddingValues(
 internal val ZeroContentPadding = PaddingValues(0.dp)
 internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
 
+// Perf (v10.52.0): constant Modifier chains
+// (fill/height/width/size/padding) were rebuilt
+// on every recomposition at 900+ call sites.
+// Modifier chains are immutable and stateless,
+// so one shared instance per constant serves
+// every site; chained modifiers still stack on
+// top and every size value is unchanged.
+internal val SharedPaddingH18V10: Modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
+internal val SharedFillMaxWidth: Modifier = Modifier.fillMaxWidth()
+internal val SharedFillMaxSize: Modifier = Modifier.fillMaxSize()
+internal val SharedPadding18: Modifier = Modifier.padding(18.dp)
+internal val SharedPadding16: Modifier = Modifier.padding(16.dp)
+internal val SharedPadding20: Modifier = Modifier.padding(20.dp)
+internal val SharedHeight2: Modifier = Modifier.height(2.dp)
+internal val SharedHeight4: Modifier = Modifier.height(4.dp)
+internal val SharedHeight6: Modifier = Modifier.height(6.dp)
+internal val SharedHeight8: Modifier = Modifier.height(8.dp)
+internal val SharedHeight10: Modifier = Modifier.height(10.dp)
+internal val SharedHeight12: Modifier = Modifier.height(12.dp)
+internal val SharedHeight24: Modifier = Modifier.height(24.dp)
+internal val SharedWidth4: Modifier = Modifier.width(4.dp)
+internal val SharedWidth6: Modifier = Modifier.width(6.dp)
+internal val SharedWidth8: Modifier = Modifier.width(8.dp)
+internal val SharedWidth10: Modifier = Modifier.width(10.dp)
+internal val SharedWidth12: Modifier = Modifier.width(12.dp)
+internal val SharedWidth14: Modifier = Modifier.width(14.dp)
+internal val SharedWidth16: Modifier = Modifier.width(16.dp)
+internal val SharedSize16: Modifier = Modifier.size(16.dp)
+internal val SharedSize18: Modifier = Modifier.size(18.dp)
+internal val SharedSize20: Modifier = Modifier.size(20.dp)
+internal val SharedSize24: Modifier = Modifier.size(24.dp)
+internal val SharedSize28: Modifier = Modifier.size(28.dp)
+internal val SharedSize44: Modifier = Modifier.size(44.dp)
+internal val SharedSize48: Modifier = Modifier.size(48.dp)
+
 // Perf (v10.51.0): the remaining spacedBy
 // arrangements (168 call sites, fixed dp
 // values) were rebuilt on every recomposition.
@@ -1142,7 +1178,7 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
                 Icon(
                     icon,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = SharedSize18,
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -1707,7 +1743,7 @@ fun InstallButton(
                 modifier = modifier,
             ) {
                 Icon(Icons.Filled.OpenInNew, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
+                Spacer(SharedWidth8)
                 Text("离线模式开着")
             }
             return
@@ -1723,7 +1759,7 @@ fun InstallButton(
             modifier = modifier,
         ) {
             Icon(Icons.Filled.OpenInNew, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
+            Spacer(SharedWidth8)
             Text("前往官方 GitHub")
         }
         return
@@ -1749,8 +1785,8 @@ fun InstallButton(
                         onClick = onCancel,
                         shapes = appButtonShapes(),
                     ) {
-                        LoadingIndicator(modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
+                        LoadingIndicator(modifier = SharedSize18)
+                        Spacer(SharedWidth8)
                         Text(
                             "下载中 ${state.percent}% · 点按取消" +
                                 if (state.bytesPerSecond > 0) {
@@ -1760,10 +1796,10 @@ fun InstallButton(
                                 },
                         )
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     LinearProgressIndicator(
                         progress = { state.percent / 100f },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = SharedFillMaxWidth
                             .height(6.dp)
                             .clip(MaterialTheme.shapes.extraSmall),
                     )
@@ -1776,7 +1812,7 @@ fun InstallButton(
                         null
                     }
                     if (retryNote != null) {
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(SharedHeight4)
                         Text(
                             text = retryNote,
                             style = MaterialTheme.typography.bodySmall,
@@ -1792,8 +1828,8 @@ fun InstallButton(
                     shapes = appButtonShapes(),
                     modifier = modifier,
                 ) {
-                    LoadingIndicator(modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    LoadingIndicator(modifier = SharedSize18)
+                    Spacer(SharedWidth8)
                     Text("排队中 · 点按取消")
                 }
             }
@@ -1804,8 +1840,8 @@ fun InstallButton(
                     shapes = appButtonShapes(),
                     modifier = modifier,
                 ) {
-                    LoadingIndicator(modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    LoadingIndicator(modifier = SharedSize18)
+                    Spacer(SharedWidth8)
                     Text("校验中")
                 }
             }
@@ -1816,7 +1852,7 @@ fun InstallButton(
                     modifier = modifier,
                 ) {
                     Icon(Icons.Filled.CheckCircle, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(SharedWidth8)
                     Text("待安装，点这里装")
                 }
             }
@@ -1827,7 +1863,7 @@ fun InstallButton(
                     modifier = modifier,
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(SharedWidth8)
                     Text("重试")
                 }
             }
@@ -1839,7 +1875,7 @@ fun InstallButton(
                         modifier = modifier,
                     ) {
                         Icon(Icons.Filled.Download, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("安装")
                     }
                     update -> Button(
@@ -1848,7 +1884,7 @@ fun InstallButton(
                         modifier = modifier,
                     ) {
                         Icon(Icons.Filled.SystemUpdate, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("更新")
                     }
                     else -> OutlinedButton(
@@ -1857,7 +1893,7 @@ fun InstallButton(
                         modifier = modifier,
                     ) {
                         Icon(Icons.Filled.OpenInNew, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text("打开")
                     }
                 }
@@ -1920,14 +1956,14 @@ fun AppRow(
         // same Row squeezed the text column into a narrow
         // vertical strip, one character per line.
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = SharedFillMaxWidth.padding(16.dp),
         ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppIcon(app, size = 56)
-            Spacer(Modifier.width(16.dp))
+            Spacer(SharedWidth16)
             Column(modifier = Modifier.weight(1f)) {
                 // Name owns its line; badges wrap below in a
                 // FlowRow (v2.3.0 family audit). Badges sharing
@@ -1941,7 +1977,7 @@ fun AppRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (pinned || stale || favorite) {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(SharedHeight4)
                     FlowRow(
                         horizontalArrangement =
                             SpacedBy6,
@@ -1976,7 +2012,7 @@ fun AppRow(
                                 Icons.Filled.Favorite,
                                 contentDescription = "已收藏",
                                 tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(16.dp),
+                                modifier = SharedSize16,
                             )
                         }
                     }
@@ -1990,7 +2026,7 @@ fun AppRow(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(SharedHeight4)
                 }
                 Text(
                     text = metaLine,
@@ -2000,15 +2036,15 @@ fun AppRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (download is DownloadState.Failed) {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(SharedHeight4)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Filled.ErrorOutline,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(16.dp),
+                            modifier = SharedSize16,
                         )
-                        Spacer(Modifier.width(4.dp))
+                        Spacer(SharedWidth4)
                         Text(
                             text = download.reason,
                             style = MaterialTheme.typography.bodySmall,
@@ -2050,7 +2086,7 @@ fun AppRow(
                 }
             }
         }
-            Spacer(Modifier.height(12.dp))
+            Spacer(SharedHeight12)
             InstallButton(
                 app = app,
                 installed = installed,
@@ -2059,7 +2095,7 @@ fun AppRow(
                 onInstall = onInstall,
                 onOpen = onOpen,
                 onCancel = onCancel,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
             )
         }
     }
@@ -2075,7 +2111,7 @@ fun EmptyState(
     onAction: (() -> Unit)? = null,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
+        modifier = SharedFillMaxWidth.padding(horizontal = 32.dp, vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -2098,7 +2134,7 @@ fun EmptyState(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(SharedHeight6)
         Text(
             text = subtitle,
             style = MaterialTheme.typography.bodyMedium,

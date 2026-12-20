@@ -27,8 +27,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -194,7 +192,7 @@ fun DetailScreen(
     }
     var showShareCard by remember(app.id) { mutableStateOf(false) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = SharedFillMaxSize) {
         // Small top bar (v3.4.0): the medium collapsing bar
         // squashed the intro text under the title on device.
         TopAppBar(
@@ -218,9 +216,9 @@ fun DetailScreen(
         // Landscape / wide two-pane (v1.1.0): summary + install
         // pinned left, details scroll right. Portrait keeps the
         // single scroll column exactly as before.
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(modifier = SharedFillMaxSize) {
             val wide = maxWidth >= 720.dp
-            Row(modifier = Modifier.fillMaxSize()) {
+            Row(modifier = SharedFillMaxSize) {
                 if (wide) {
                     Column(
                         modifier = Modifier.weight(0.38f)
@@ -234,7 +232,7 @@ fun DetailScreen(
                             SpacedBy14,
                     ) {
                         Card(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = SharedFillMaxWidth,
                             shape = MaterialTheme.shapes.extraLarge,
                             colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
                         ) {
@@ -281,7 +279,7 @@ fun DetailScreen(
                                     onCancel = {
                                         state.cancelDownload(app)
                                     },
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = SharedFillMaxWidth,
                                 )
                                 if (state.pausedAll &&
                                     (download is
@@ -289,7 +287,7 @@ fun DetailScreen(
                                         download ==
                                         DownloadState.Queued)
                                 ) {
-                                    Spacer(Modifier.height(10.dp))
+                                    Spacer(SharedHeight10)
                                     Text(
                                         "已全部暂停，进度保留着，" +
                                             "去下载队列点「继续全部」" +
@@ -302,7 +300,7 @@ fun DetailScreen(
                                             .onSurface,
                                     )
                                 }
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(SharedHeight8)
                                 Row(
                                     verticalAlignment =
                                         Alignment.CenterVertically,
@@ -361,7 +359,7 @@ fun DetailScreen(
             if (!wide) {
             // Hero: who this app is, at a glance.
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
             ) {
@@ -376,7 +374,7 @@ fun DetailScreen(
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
-                            Spacer(Modifier.height(2.dp))
+                            Spacer(SharedHeight2)
                             Text(
                                 "作者：${app.author}",
                                 style = MaterialTheme.typography.bodyLarge,
@@ -403,7 +401,7 @@ fun DetailScreen(
                             onCancel = { state.cancelDownload(app) },
                             modifier = Modifier.weight(1f),
                         )
-                        Spacer(Modifier.width(4.dp))
+                        Spacer(SharedWidth4)
                         val shareContext =
                             androidx.compose.ui.platform.LocalContext.current
                         IconButton(onClick = {
@@ -456,14 +454,14 @@ fun DetailScreen(
                         }
                     }
                     if (download is DownloadState.Failed) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 Icons.Filled.ErrorOutline,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.error,
                             )
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(SharedWidth6)
                             Text(
                                 download.reason,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -472,7 +470,7 @@ fun DetailScreen(
                         }
                     }
                     if (installed != null || app.isExternal) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(SharedHeight10)
                         Text(
                             if (installed != null) {
                                 "已装 ${installed.versionName ?: "一个版本"}"
@@ -503,7 +501,7 @@ fun DetailScreen(
             // category. FlowRow wraps long version names instead of
             // squeezing them off-screen (v1.8.0 audit).
             FlowRow(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -546,7 +544,7 @@ fun DetailScreen(
             // Compact actions (v3.4.0 redesign): compare and
             // subscriptions as small chips, not essay cards.
             FlowRow(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -617,7 +615,7 @@ fun DetailScreen(
                 // the screenshots on screen, not all of them.
                 // Look, spacing and tap-to-fullscreen unchanged.
                 ScrollbarLazyRow(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     horizontalArrangement = PageSpacedBy10,
                 ) {
                     items(
@@ -667,25 +665,25 @@ fun DetailScreen(
 
             // Source & license in plain words; technical details expandable.
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
             ) {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Filled.VerifiedUser,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(SharedWidth8)
                         Text(
                             "信息",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(SharedHeight4)
                     HelpRow(
                         label = "开源许可证",
                         value = app.licenseName +
@@ -713,7 +711,7 @@ fun DetailScreen(
                             "本店只从作者自己的官方渠道拿包，不从第三方网站转存，" +
                             "这样能保证包没被别人动过手脚。",
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(SharedHeight6)
                     val linkContext =
                         androidx.compose.ui.platform.LocalContext.current
                     val linkClipboard = androidx.compose.ui.platform
@@ -805,7 +803,7 @@ exit = SharedFadeExit,
             if (installed != null || app.permissions.isNotEmptyDirect()) {
             SectionTitle("权限")
             GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = SharedPadding18) {
                     if (installed != null &&
                         installed.permissions.isNotEmptyDirect()
                     ) {
@@ -847,7 +845,7 @@ exit = SharedFadeExit,
             if (app.releaseNotes.isNotBlankDirect()) {
                 SectionTitle("更新说明")
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
@@ -861,7 +859,7 @@ exit = SharedFadeExit,
                     var notesExpanded by remember(app.id) {
                         mutableStateOf(false)
                     }
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = SharedPadding18) {
                         Text(
                             text = if (notesExpanded ||
                                 notes.length <= 600
@@ -960,7 +958,7 @@ exit = SharedFadeExit,
                 val historyContext =
                     androidx.compose.ui.platform.LocalContext.current
                 GroupCard {
-                    Column(modifier = Modifier.padding(18.dp)) {
+                    Column(modifier = SharedPadding18) {
                         // Slim (v4.9.0): default the three
                         // newest older entries; the rest sit
                         // behind one expand toggle instead of
@@ -978,7 +976,7 @@ exit = SharedFadeExit,
                         for ((index, entry) in
                             shownHistory.withIndex()) {
                             if (index > 0) {
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(SharedHeight10)
                             }
                             Text(
                                 entry.version + " · " +
@@ -1017,9 +1015,9 @@ exit = SharedFadeExit,
                                         Icons.Filled.ExpandMore
                                     },
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = SharedSize18,
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(SharedWidth6)
                                 Text(
                                     if (historyExpanded) {
                                         "收起，只看最近三条"
@@ -1034,7 +1032,7 @@ exit = SharedFadeExit,
                             ?.letDirect { "https://github.com/$it/releases" }
                             ?: app.sourceUrl
                         if (releasesUrl != null) {
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(SharedHeight6)
                             TextButton(
                                 onClick = {
                                     historyContext
@@ -1045,9 +1043,9 @@ exit = SharedFadeExit,
                                 Icon(
                                     Icons.Filled.OpenInNew,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = SharedSize18,
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(SharedWidth6)
                                 Text(
                                     if (app.sourceRepo != null) {
                                         "查看官方发布页"
@@ -1214,7 +1212,7 @@ exit = SharedFadeExit,
             }
 
             RatingNoteCard(state, app)
-            Spacer(Modifier.height(24.dp))
+            Spacer(SharedHeight24)
         }
             }
         }
@@ -1278,12 +1276,12 @@ private fun ScreenshotGallery(
         ),
     ) {
         Box(
-            modifier = Modifier.fillMaxSize()
+            modifier = SharedFillMaxSize
                 .background(MaterialTheme.colorScheme.background),
         ) {
             androidx.compose.foundation.pager.HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = SharedFillMaxSize,
                 userScrollEnabled = zoomScale <= 1.01f,
             ) { page ->
                 val pageScale = if (
@@ -1302,7 +1300,7 @@ private fun ScreenshotGallery(
                 }
                 RemoteImage(
                     url = screenshots[page],
-                    modifier = Modifier.fillMaxSize()
+                    modifier = SharedFillMaxSize
                         .padding(horizontal = 8.dp, vertical = 64.dp)
                         .graphicsLayer {
                             scaleX = pageScale
@@ -1330,7 +1328,7 @@ private fun ScreenshotGallery(
                 )
             }
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = SharedFillMaxWidth
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
                     .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -1402,7 +1400,7 @@ private fun ScreenshotGallery(
                             )
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(SharedHeight8)
                 }
                 if (screenshots.size > 1) {
                     Row(
@@ -1455,7 +1453,7 @@ private fun ScreenshotGallery(
                             )
                         }
                     }
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(SharedHeight4)
                 }
                 Text(
                     text = "${pagerState.currentPage + 1} / " +
@@ -1485,7 +1483,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         }
     }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        modifier = SharedFillMaxWidth.padding(vertical = 5.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -1553,7 +1551,7 @@ private fun InfoRow(label: String, value: String) {
     // Stacked (v2.4.0): the fixed 110dp label column squeezed
     // long values into a narrow strip at large font sizes.
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        modifier = SharedFillMaxWidth.padding(vertical = 5.dp),
     ) {
         Text(
             label,
@@ -1563,7 +1561,7 @@ private fun InfoRow(label: String, value: String) {
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
         )
     }
 }
@@ -1578,7 +1576,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
     // full-width "X 是什么？" button under every row; the
     // explanation dialog is unchanged.
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        modifier = SharedFillMaxWidth.padding(vertical = 4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -1592,7 +1590,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                     Icons.Filled.HelpOutline,
                     contentDescription = label + "是什么？",
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
+                    modifier = SharedSize20,
                 )
             }
         }
@@ -1600,7 +1598,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
             value,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = SharedFillMaxWidth,
         )
     }
     if (show) {
