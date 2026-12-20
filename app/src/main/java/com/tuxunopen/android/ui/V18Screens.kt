@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.storageSlicesEntry
+
 import com.tuxunopen.android.data.exportTextMonthlyUsageReportsEntry
 import com.tuxunopen.android.data.listDownloadTrafficStoreEntry
 import com.tuxunopen.android.data.loadWidgetSnapshotStoreEntry

@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.formatRetentionDaysEntry
+
 import com.tuxunopen.android.data.applyRetentionPolicyStorageManagerEntry
 import com.tuxunopen.android.data.cleanAllStorageManagerEntry
 import com.tuxunopen.android.data.cleanPartialsStorageManagerEntry
