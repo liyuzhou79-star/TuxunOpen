@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-12-19T23:34:16Z",
-  "appCount": 2919,
+  "generatedAt": "2026-12-19T23:51:30Z",
+  "appCount": 2927,
   "featuredCount": 12,
   "staleCount": 1,
   "gapCounts": {
     "icon": 331,
-    "screenshots": 1374,
+    "screenshots": 1379,
     "permissions": 112,
-    "history": 2526,
-    "digest": 2527,
+    "history": 2534,
+    "digest": 2535,
     "intro": 92
   },
   "countsByOrigin": {
-    "auto": 2877,
+    "auto": 2885,
     "curated": 42
   },
   "countsByPolicy": {
     "external": 36,
-    "in-store": 2883
+    "in-store": 2891
   },
   "countsByCategory": {
     "官方外链": 36,
-    "工具系统": 1344,
-    "影音阅读": 456,
+    "工具系统": 1350,
+    "影音阅读": 458,
     "浏览器隐私": 499,
     "游戏": 87,
     "生活安全": 497
@@ -489,6 +489,11 @@
       "totalStars": 0
     },
     {
+      "name": "Predidit",
+      "count": 2,
+      "totalStars": 48693
+    },
+    {
       "name": "ComicSparks",
       "count": 2,
       "totalStars": 14323
@@ -496,7 +501,7 @@
     {
       "name": "M66B",
       "count": 2,
-      "totalStars": 8990
+      "totalStars": 8991
     },
     {
       "name": "Kunzisoft",
@@ -1351,12 +1356,7 @@
     {
       "name": "LocalSend",
       "count": 1,
-      "totalStars": 104923
-    },
-    {
-      "name": "Predidit",
-      "count": 1,
-      "totalStars": 46524
+      "totalStars": 104924
     },
     {
       "name": "Team NewPipe",
@@ -1391,7 +1391,7 @@
     {
       "name": "super-productivity",
       "count": 1,
-      "totalStars": 24780
+      "totalStars": 24781
     },
     {
       "name": "ImranR98",
@@ -1406,12 +1406,12 @@
     {
       "name": "amir1376",
       "count": 1,
-      "totalStars": 19965
+      "totalStars": 19966
     },
     {
       "name": "ersinkoc",
       "count": 1,
-      "totalStars": 18421
+      "totalStars": 18423
     },
     {
       "name": "getlantern",
@@ -1451,12 +1451,12 @@
     {
       "name": "MorpheApp",
       "count": 1,
-      "totalStars": 11779
+      "totalStars": 11780
     },
     {
       "name": "wangzan101",
       "count": 1,
-      "totalStars": 11775
+      "totalStars": 11776
     },
     {
       "name": "deniscerri",
@@ -1626,7 +1626,7 @@
     {
       "name": "Chevey339",
       "count": 1,
-      "totalStars": 5077
+      "totalStars": 5078
     },
     {
       "name": "cwuom",
@@ -1636,7 +1636,7 @@
     {
       "name": "anilbeesetti",
       "count": 1,
-      "totalStars": 4949
+      "totalStars": 4950
     },
     {
       "name": "wquguru",
@@ -1671,7 +1671,7 @@
     {
       "name": "sudiptacmd",
       "count": 1,
-      "totalStars": 4169
+      "totalStars": 4170
     },
     {
       "name": "LUC4N3X",
@@ -1766,7 +1766,7 @@
     {
       "name": "pass-with-high-score",
       "count": 1,
-      "totalStars": 3087
+      "totalStars": 3088
     },
     {
       "name": "PimpinPumpkin",
@@ -2134,6 +2134,11 @@
       "totalStars": 1099
     },
     {
+      "name": "tommyxchow",
+      "count": 1,
+      "totalStars": 1097
+    },
+    {
       "name": "ShintoKosei",
       "count": 1,
       "totalStars": 1084
@@ -2224,6 +2229,11 @@
       "totalStars": 857
     },
     {
+      "name": "JellyBookOrg",
+      "count": 1,
+      "totalStars": 856
+    },
+    {
       "name": "OpenListTeam",
       "count": 1,
       "totalStars": 851
@@ -2232,6 +2242,11 @@
       "name": "mbm110",
       "count": 1,
       "totalStars": 843
+    },
+    {
+      "name": "sun-jiao",
+      "count": 1,
+      "totalStars": 835
     },
     {
       "name": "maxwai",
@@ -2286,7 +2301,7 @@
     {
       "name": "Kr0oked",
       "count": 1,
-      "totalStars": 725
+      "totalStars": 726
     },
     {
       "name": "sk2andy",
@@ -2437,6 +2452,11 @@
       "name": "shibaFoss",
       "count": 1,
       "totalStars": 550
+    },
+    {
+      "name": "greyovo",
+      "count": 1,
+      "totalStars": 545
     },
     {
       "name": "KashCal",
@@ -2794,6 +2814,11 @@
       "totalStars": 320
     },
     {
+      "name": "MilkFeng",
+      "count": 1,
+      "totalStars": 316
+    },
+    {
       "name": "kaleedtc",
       "count": 1,
       "totalStars": 313
@@ -2886,7 +2911,7 @@
     {
       "name": "colonelpanic8",
       "count": 1,
-      "totalStars": 276
+      "totalStars": 277
     },
     {
       "name": "siper",
@@ -2989,17 +3014,17 @@
       "totalStars": 243
     },
     {
+      "name": "joungminsung",
+      "count": 1,
+      "totalStars": 241
+    },
+    {
       "name": "Rares-Muntean",
       "count": 1,
       "totalStars": 241
     },
     {
       "name": "DaoeZ",
-      "count": 1,
-      "totalStars": 240
-    },
-    {
-      "name": "joungminsung",
       "count": 1,
       "totalStars": 240
     },
@@ -3092,6 +3117,16 @@
       "name": "Rve27",
       "count": 1,
       "totalStars": 216
+    },
+    {
+      "name": "shiosyakeyakini-info",
+      "count": 1,
+      "totalStars": 216
+    },
+    {
+      "name": "jingcjie",
+      "count": 1,
+      "totalStars": 215
     },
     {
       "name": "RevEngiSquad",
@@ -10595,38 +10630,45 @@
     }
   ],
   "changelog": {
-    "previousGeneratedAt": "2026-12-19T23:04:08Z",
-    "added": [],
+    "previousGeneratedAt": "2026-12-19T23:34:16Z",
+    "added": [
+      "auto-oneanime",
+      "auto-frosty",
+      "auto-jellybook",
+      "auto-flut-renamer",
+      "auto-picquery",
+      "auto-lumina",
+      "auto-miria",
+      "auto-wdcable-flutter"
+    ],
     "removed": [],
     "updated": [
       "tuxunopen",
       "tuxunworld",
       "auto-android",
-      "auto-android",
-      "auto-stradaos",
-      "auto-mimi"
+      "auto-android"
     ],
-    "addedCount": 0,
+    "addedCount": 8,
     "removedCount": 0,
-    "updatedCount": 6
+    "updatedCount": 4
   },
   "changelogSummary": {
-    "previousGeneratedAt": "2026-12-19T23:04:08Z",
+    "previousGeneratedAt": "2026-12-19T23:34:16Z",
     "previousAppCount": 2917,
-    "appCount": 2919,
-    "netChange": 2,
-    "addedCount": 0,
+    "appCount": 2927,
+    "netChange": 10,
+    "addedCount": 8,
     "removedCount": 0,
-    "updatedCount": 6,
-    "unchangedCount": 2913,
-    "text": "新增 0 个，更新 6 个，移除 0 个"
+    "updatedCount": 4,
+    "unchangedCount": 2915,
+    "text": "新增 8 个，更新 4 个，移除 0 个"
   },
   "gapBackfill": {
     "cap": 20,
     "attemptedCount": 20,
     "attemptedScreenshotCount": 20,
-    "gapEntryCount": 1802,
-    "screenshotGapCount": 1374,
+    "gapEntryCount": 1807,
+    "screenshotGapCount": 1379,
     "thinScreenshotCount": 393,
     "thinScreenshotLimit": 4,
     "cappedOut": [
@@ -12045,6 +12087,11 @@
       "txmanager",
       "txspot",
       "vlc",
+      "auto-oneanime",
+      "auto-frosty",
+      "auto-picquery",
+      "auto-lumina",
+      "auto-miria",
       "ext-ehviewer-cn-sxj",
       "auto-pixez-flutter",
       "auto-moonlight-android",
@@ -12413,7 +12460,7 @@
       "auto-fd-unlicense-launcher",
       "auto-fd-xyz-mordorx-sicmu"
     ],
-    "cappedOutCount": 1782,
+    "cappedOutCount": 1787,
     "skippedNoSourceCount": 0,
     "filledIcon": [],
     "filledIconCount": 0,
@@ -14130,9 +14177,14 @@
       "tuxunxiangqi",
       "txmanager",
       "txspot",
-      "vlc"
+      "vlc",
+      "auto-oneanime",
+      "auto-frosty",
+      "auto-picquery",
+      "auto-lumina",
+      "auto-miria"
     ],
-    "stillMissingScreenshotsCount": 1374,
+    "stillMissingScreenshotsCount": 1379,
     "stillThinScreenshots": [
       "ext-seriesguide",
       "auto-opusetta",
@@ -14530,16 +14582,16 @@
     ],
     "stillThinScreenshotsCount": 393,
     "screenshotCoverageBefore": {
-      "appsWithScreenshots": 1545,
-      "totalApps": 2919,
+      "appsWithScreenshots": 1548,
+      "totalApps": 2927,
       "percent": 52.9,
-      "totalScreenshots": 7072
+      "totalScreenshots": 7084
     },
     "screenshotCoverageAfter": {
-      "appsWithScreenshots": 1545,
-      "totalApps": 2919,
+      "appsWithScreenshots": 1548,
+      "totalApps": 2927,
       "percent": 52.9,
-      "totalScreenshots": 7072
+      "totalScreenshots": 7084
     },
     "deadIconRemoved": [],
     "deadScreenshotsRemoved": [],
@@ -14555,9 +14607,9 @@
       "quiet": 84,
       "dormant": 25,
       "stale": 1,
-      "unknown": 2526
+      "unknown": 2534
     },
-    "unknownCount": 2526,
+    "unknownCount": 2534,
     "bonusByLevel": {
       "very-active": 10,
       "active": 7,
@@ -14732,7 +14784,7 @@
             "sourceType": "github",
             "source": "Kr0oked/Compass",
             "version": "2.3.1",
-            "stars": 725,
+            "stars": 726,
             "activityLevel": "active"
           },
           {
@@ -16000,7 +16052,7 @@
             "sourceType": "github",
             "source": "Kr0oked/Compass",
             "version": "2.3.1",
-            "stars": 725,
+            "stars": 726,
             "activityLevel": "active"
           },
           {
@@ -17447,21 +17499,21 @@
     "confirmationPendingCount": 35
   },
   "screenshotQuality": {
-    "totalApps": 2919,
-    "appsWithScreenshots": 1545,
-    "appsWithoutScreenshots": 1374,
-    "totalScreenshots": 7072,
-    "uniqueScreenshots": 7068,
+    "totalApps": 2927,
+    "appsWithScreenshots": 1548,
+    "appsWithoutScreenshots": 1379,
+    "totalScreenshots": 7084,
+    "uniqueScreenshots": 7080,
     "statusCounts": {
-      "ok": 7065,
+      "ok": 7077,
       "bad": 1,
       "unknown": 6
     },
-    "dimensionKnownCount": 7066,
+    "dimensionKnownCount": 7078,
     "dimensionCoveragePercent": 99.9,
     "okPercentOfKnown": 100.0,
     "orientationCounts": {
-      "portrait": 6745,
+      "portrait": 6757,
       "landscape": 321,
       "square": 0,
       "unknown": 6
@@ -17470,7 +17522,7 @@
       "belowMinRatio": 1,
       "1.15-1.5": 77,
       "1.5-2.0": 2148,
-      "2.0-2.5": 4831,
+      "2.0-2.5": 4843,
       "2.5-3.0": 9,
       "aboveMaxRatio": 0,
       "unknown": 6
@@ -17553,7 +17605,7 @@
     "promotableCount": 0
   },
   "downloadHealth": {
-    "inStoreCount": 2883,
+    "inStoreCount": 2891,
     "externalCount": 36,
     "hugeThresholdBytes": 536870912,
     "sizeZero": [],
@@ -17561,16 +17613,32 @@
     "sizeUnknown": [
       "auto-neriplayer",
       "auto-conduit",
-      "auto-hermes-relay"
+      "auto-hermes-relay",
+      "auto-oneanime",
+      "auto-frosty",
+      "auto-jellybook",
+      "auto-flut-renamer",
+      "auto-picquery",
+      "auto-lumina",
+      "auto-miria",
+      "auto-wdcable-flutter"
     ],
     "missingDownloadUrl": [
       "auto-neriplayer",
       "auto-conduit",
-      "auto-hermes-relay"
+      "auto-hermes-relay",
+      "auto-oneanime",
+      "auto-frosty",
+      "auto-jellybook",
+      "auto-flut-renamer",
+      "auto-picquery",
+      "auto-lumina",
+      "auto-miria",
+      "auto-wdcable-flutter"
     ],
     "digest": {
       "withDigest": 356,
-      "withoutDigest": 2527,
+      "withoutDigest": 2535,
       "coveragePercent": 12.3,
       "bySource": {
         "fdroid": {
@@ -17578,7 +17646,7 @@
           "withDigest": 0
         },
         "github": {
-          "total": 360,
+          "total": 368,
           "withDigest": 356
         },
         "tor": {
@@ -17589,47 +17657,47 @@
     }
   },
   "linkHealth": {
-    "totalApps": 2919,
-    "totalLinks": 15456,
-    "uniqueLinks": 15452,
+    "totalApps": 2927,
+    "totalLinks": 15476,
+    "uniqueLinks": 15472,
     "statusCounts": {
-      "ok": 15449,
+      "ok": 15436,
       "dead": 6,
-      "unknown": 1
+      "unknown": 34
     },
     "deadCount": 6,
-    "unknownCount": 1,
-    "missingCount": 1708,
-    "knownCount": 15455,
+    "unknownCount": 34,
+    "missingCount": 1721,
+    "knownCount": 15442,
     "okPercentOfKnown": 100.0,
     "deadPercentOfKnown": 0.0,
     "byKind": {
       "icon": {
-        "total": 2588,
-        "ok": 2587,
+        "total": 2596,
+        "ok": 2595,
         "dead": 0,
         "unknown": 1,
         "missing": 331
       },
       "screenshot": {
-        "total": 7072,
-        "ok": 7066,
+        "total": 7084,
+        "ok": 7078,
         "dead": 6,
         "unknown": 0,
-        "missing": 1374
+        "missing": 1379
       },
       "download": {
         "total": 2880,
-        "ok": 2880,
+        "ok": 2863,
         "dead": 0,
-        "unknown": 0,
-        "missing": 3
+        "unknown": 17,
+        "missing": 11
       },
       "source": {
         "total": 2916,
-        "ok": 2916,
+        "ok": 2900,
         "dead": 0,
-        "unknown": 0,
+        "unknown": 16,
         "missing": 0
       }
     },
@@ -17776,9 +17844,142 @@
         "name": "Cromite",
         "kind": "icon",
         "url": "https://www.cromite.org/app_icon.png"
+      },
+      {
+        "id": "auto-super-productivity",
+        "name": "super-productivity",
+        "kind": "source",
+        "url": "https://github.com/super-productivity/super-productivity/releases/tag/v20.4.0",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-super-productivity",
+        "name": "super-productivity",
+        "kind": "download",
+        "url": "https://github.com/super-productivity/super-productivity/releases/download/v20.4.0/app-play-release.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-mika",
+        "name": "Mika",
+        "kind": "source",
+        "url": "https://github.com/wangzan101/Mika/releases/tag/v0.1.68",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-mika",
+        "name": "Mika",
+        "kind": "download",
+        "url": "https://github.com/wangzan101/Mika/releases/download/v0.1.68/Mika-v0.1.68-arm64.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-rikkahub",
+        "name": "rikkahub",
+        "kind": "source",
+        "url": "https://github.com/rikkahub/rikkahub/releases/tag/3.4.0",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-rikkahub",
+        "name": "rikkahub",
+        "kind": "download",
+        "url": "https://github.com/rikkahub/rikkahub/releases/download/3.4.0/rikkahub-3.4.0-arm64-v8a.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-amazefilemanager",
+        "name": "AmazeFileManager",
+        "kind": "source",
+        "url": "https://github.com/TeamAmaze/AmazeFileManager/releases/tag/v3.11.5",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-amazefilemanager",
+        "name": "AmazeFileManager",
+        "kind": "download",
+        "url": "https://github.com/TeamAmaze/AmazeFileManager/releases/download/v3.11.5/app-fdroid-release.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-imagetoolbox",
+        "name": "ImageToolbox",
+        "kind": "source",
+        "url": "https://github.com/T8RIN/ImageToolbox/releases/tag/4.2.0",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-imagetoolbox",
+        "name": "ImageToolbox",
+        "kind": "download",
+        "url": "https://github.com/T8RIN/ImageToolbox/releases/download/4.2.0/image-toolbox-4.2.0-arm64-v8a.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-revanced-manager",
+        "name": "revanced-manager",
+        "kind": "source",
+        "url": "https://github.com/ReVanced/revanced-manager/releases/tag/v2.6.0",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-revanced-manager",
+        "name": "revanced-manager",
+        "kind": "download",
+        "url": "https://github.com/ReVanced/revanced-manager/releases/download/v2.6.0/revanced-manager-2.6.0.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-libretube",
+        "name": "LibreTube",
+        "kind": "source",
+        "url": "https://github.com/libre-tube/LibreTube/releases/tag/v32.1",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-libretube",
+        "name": "LibreTube",
+        "kind": "download",
+        "url": "https://github.com/libre-tube/LibreTube/releases/download/v32.1/app-release.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-nextplayer",
+        "name": "nextplayer",
+        "kind": "source",
+        "url": "https://github.com/anilbeesetti/nextplayer/releases/tag/v0.22.0",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-nextplayer",
+        "name": "nextplayer",
+        "kind": "download",
+        "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.22.0/nextplayer-v0.22.0-arm64-v8a.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fairemail",
+        "name": "FairEmail",
+        "kind": "source",
+        "url": "https://github.com/M66B/FairEmail/releases/tag/1.2345",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fairemail",
+        "name": "FairEmail",
+        "kind": "download",
+        "url": "https://github.com/M66B/FairEmail/releases/download/1.2345/FairEmail-v1.2345a-github-release.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-essentials",
+        "name": "essentials",
+        "kind": "source",
+        "url": "https://github.com/sameerasw/essentials/releases/tag/v23.0",
+        "reason": "network-error"
       }
     ],
-    "unknownTruncated": false,
+    "unknownTruncated": true,
     "missingLinks": [
       {
         "id": "aurora-store",
@@ -51939,6 +52140,266 @@
             "requiresHumanConfirmation": false
           }
         }
+      },
+      {
+        "id": "auto-oneanime",
+        "name": "oneAnime",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 Predidit/oneAnime的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-oneanime",
+        "name": "oneAnime",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 Predidit/oneAnime重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-frosty",
+        "name": "frosty",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 tommyxchow/frosty的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-frosty",
+        "name": "frosty",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 tommyxchow/frosty重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-jellybook",
+        "name": "JellyBook",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 JellyBookOrg/JellyBook重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-flut-renamer",
+        "name": "flut-renamer",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 sun-jiao/flut-renamer重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-picquery",
+        "name": "PicQuery",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 greyovo/PicQuery的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-picquery",
+        "name": "PicQuery",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 greyovo/PicQuery重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-lumina",
+        "name": "lumina",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 MilkFeng/lumina的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-lumina",
+        "name": "lumina",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 MilkFeng/lumina重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-miria",
+        "name": "miria",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 shiosyakeyakini-info/miria的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-miria",
+        "name": "miria",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 shiosyakeyakini-info/miria重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-wdcable-flutter",
+        "name": "WDCable_flutter",
+        "kind": "download",
+        "repairSuggestion": {
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 jingcjie/WDCable_flutter重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
       }
     ],
     "repairSuggestions": [
@@ -51988,6 +52449,158 @@
         "action": "resolve-official-download",
         "priority": "high",
         "text": "从官方 GitHub 仓库 Codename-11/hermes-relay重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-oneanime",
+        "name": "oneAnime",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 Predidit/oneAnime重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-frosty",
+        "name": "frosty",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 tommyxchow/frosty重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-jellybook",
+        "name": "JellyBook",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 JellyBookOrg/JellyBook重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-flut-renamer",
+        "name": "flut-renamer",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 sun-jiao/flut-renamer重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-picquery",
+        "name": "PicQuery",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 greyovo/PicQuery重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-lumina",
+        "name": "lumina",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 MilkFeng/lumina重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-miria",
+        "name": "miria",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 shiosyakeyakini-info/miria重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+        "autoFixable": true,
+        "targetField": "apk.downloadUrl",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "official-release-recheck",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-wdcable-flutter",
+        "name": "WDCable_flutter",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high",
+        "text": "从官方 GitHub 仓库 jingcjie/WDCable_flutter重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
         "autoFixable": true,
         "targetField": "apk.downloadUrl",
         "autoExecution": {
@@ -84395,6 +85008,101 @@
         }
       },
       {
+        "id": "auto-oneanime",
+        "name": "oneAnime",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 Predidit/oneAnime的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-frosty",
+        "name": "frosty",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 tommyxchow/frosty的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-picquery",
+        "name": "PicQuery",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 greyovo/PicQuery的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-lumina",
+        "name": "lumina",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 MilkFeng/lumina的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-miria",
+        "name": "miria",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从官方 GitHub 仓库 shiosyakeyakini-info/miria的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
         "id": "obtainium",
         "name": "Obtainium",
         "kind": "screenshot",
@@ -84521,38 +85229,38 @@
         }
       }
     ],
-    "repairSuggestionCount": 1714,
+    "repairSuggestionCount": 1727,
     "repairByAction": {
       "backfill-official-icon": 331,
-      "backfill-official-screenshots": 1374,
+      "backfill-official-screenshots": 1379,
       "drop-dead-screenshot-and-reprobe": 6,
-      "resolve-official-download": 3
+      "resolve-official-download": 11
     },
     "repairByPriority": {
-      "high": 3,
-      "medium": 1705,
+      "high": 11,
+      "medium": 1710,
       "low": 6
     },
-    "autoFixableCount": 1714,
+    "autoFixableCount": 1727,
     "manualCount": 0,
     "repairAutoExecution": {
-      "totalCount": 1714,
-      "eligibleCount": 1714,
-      "queuedCount": 1714,
+      "totalCount": 1727,
+      "eligibleCount": 1727,
+      "queuedCount": 1727,
       "manualRequiredCount": 0,
       "executedThisRunCount": 0,
       "byStatus": {
-        "queued-next-run": 1714
+        "queued-next-run": 1727
       },
       "byExecutor": {
-        "image-gap-backfill": 1711,
-        "official-release-recheck": 3
+        "image-gap-backfill": 1716,
+        "official-release-recheck": 11
       },
       "queuedByAction": {
         "backfill-official-icon": 331,
-        "backfill-official-screenshots": 1374,
+        "backfill-official-screenshots": 1379,
         "drop-dead-screenshot-and-reprobe": 6,
-        "resolve-official-download": 3
+        "resolve-official-download": 11
       },
       "queued": [
         {
@@ -84576,6 +85284,78 @@
         {
           "id": "auto-hermes-relay",
           "name": "hermes-relay",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "auto-oneanime",
+          "name": "oneAnime",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "auto-frosty",
+          "name": "frosty",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "auto-jellybook",
+          "name": "JellyBook",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "auto-flut-renamer",
+          "name": "flut-renamer",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "auto-picquery",
+          "name": "PicQuery",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "auto-lumina",
+          "name": "lumina",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "auto-miria",
+          "name": "miria",
+          "kind": "download",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "targetField": "apk.downloadUrl",
+          "executor": "official-release-recheck"
+        },
+        {
+          "id": "auto-wdcable-flutter",
+          "name": "WDCable_flutter",
           "kind": "download",
           "action": "resolve-official-download",
           "priority": "high",
@@ -99928,6 +100708,51 @@
           "executor": "image-gap-backfill"
         },
         {
+          "id": "auto-oneanime",
+          "name": "oneAnime",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "auto-frosty",
+          "name": "frosty",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "auto-picquery",
+          "name": "PicQuery",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "auto-lumina",
+          "name": "lumina",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "auto-miria",
+          "name": "miria",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
           "id": "obtainium",
           "name": "Obtainium",
           "kind": "screenshot",
@@ -99985,7 +100810,7 @@
       "manualRequired": [],
       "officialSourceOnly": true,
       "mirrorAllowed": false,
-      "text": "修复建议 1714 条：1714 条已排队下轮自动从官方源修复，0 条需人工确认",
+      "text": "修复建议 1727 条：1727 条已排队下轮自动从官方源修复，0 条需人工确认",
       "closureOfPreviousQueue": {
         "hasPrevious": true,
         "previousCount": 1714,
@@ -99995,16 +100820,121 @@
         "entryRemovedCount": 0,
         "resolutionRatePercent": 0.0,
         "autoResolutionRatePercent": 0.0,
-        "text": "修复闭环：上一轮 1714 条建议，已修复 0 条，仍未修复 1714 条；本轮没有新出现的失效链接"
+        "text": "修复闭环：上一轮 1714 条建议，已修复 0 条，仍未修复 1714 条；本轮新出现 13 条"
       }
     },
     "repairClosure": {
       "hasPrevious": true,
-      "previousGeneratedAt": "2026-12-19T23:04:08Z",
+      "previousGeneratedAt": "2026-12-19T23:34:16Z",
       "previousCount": 1714,
-      "currentCount": 1714,
-      "newCount": 0,
-      "newRepairs": [],
+      "currentCount": 1727,
+      "newCount": 13,
+      "newRepairs": [
+        {
+          "id": "auto-oneanime",
+          "name": "oneAnime",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "auto-frosty",
+          "name": "frosty",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "auto-jellybook",
+          "name": "JellyBook",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "auto-flut-renamer",
+          "name": "flut-renamer",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "auto-picquery",
+          "name": "PicQuery",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "auto-lumina",
+          "name": "lumina",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "auto-miria",
+          "name": "miria",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "auto-wdcable-flutter",
+          "name": "WDCable_flutter",
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high"
+        },
+        {
+          "id": "auto-oneanime",
+          "name": "oneAnime",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "auto-frosty",
+          "name": "frosty",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "auto-picquery",
+          "name": "PicQuery",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "auto-lumina",
+          "name": "lumina",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        },
+        {
+          "id": "auto-miria",
+          "name": "miria",
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium"
+        }
+      ],
       "resolvedCount": 0,
       "stillOpenCount": 1714,
       "inconclusiveCount": 0,
@@ -124076,13 +125006,13 @@
       "noLongerApplicable": [],
       "officialSourceOnly": true,
       "mirrorAllowed": false,
-      "text": "修复闭环：上一轮 1714 条建议，已修复 0 条，仍未修复 1714 条；本轮没有新出现的失效链接"
+      "text": "修复闭环：上一轮 1714 条建议，已修复 0 条，仍未修复 1714 条；本轮新出现 13 条"
     }
   },
   "healthSort": {
     "weight": 0.25,
-    "totalApps": 2919,
-    "penalizedCount": 5,
+    "totalApps": 2927,
+    "penalizedCount": 13,
     "unpenalizedCount": 2914,
     "maxHealthSortPenalty": 10.0,
     "penalized": [
@@ -124096,6 +125026,24 @@
         "sortScore": 57.12
       },
       {
+        "id": "auto-flut-renamer",
+        "name": "flut-renamer",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 84.61,
+        "sortScore": 74.61
+      },
+      {
+        "id": "auto-frosty",
+        "name": "frosty",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 65.2,
+        "sortScore": 55.2
+      },
+      {
         "id": "auto-hermes-relay",
         "name": "hermes-relay",
         "healthScore": 60,
@@ -124105,6 +125053,33 @@
         "sortScore": 53.44
       },
       {
+        "id": "auto-jellybook",
+        "name": "JellyBook",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 84.66,
+        "sortScore": 74.66
+      },
+      {
+        "id": "auto-lumina",
+        "name": "lumina",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 62.51,
+        "sortScore": 52.51
+      },
+      {
+        "id": "auto-miria",
+        "name": "miria",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 61.68,
+        "sortScore": 51.68
+      },
+      {
         "id": "auto-neriplayer",
         "name": "NeriPlayer",
         "healthScore": 60,
@@ -124112,6 +125087,33 @@
         "healthSortPenalty": 10.0,
         "baseSortScore": 68.51,
         "sortScore": 58.51
+      },
+      {
+        "id": "auto-oneanime",
+        "name": "oneAnime",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 59.68,
+        "sortScore": 49.68
+      },
+      {
+        "id": "auto-picquery",
+        "name": "PicQuery",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 63.69,
+        "sortScore": 53.69
+      },
+      {
+        "id": "auto-wdcable-flutter",
+        "name": "WDCable_flutter",
+        "healthScore": 60,
+        "healthPenalty": 40,
+        "healthSortPenalty": 10.0,
+        "baseSortScore": 81.67,
+        "sortScore": 71.67
       },
       {
         "id": "obtainium",
@@ -124132,13 +125134,13 @@
         "sortScore": 67.75
       }
     ],
-    "text": "健康分已接入排序：5 个应用因可证实故障被降权（最多扣 10.0 分）"
+    "text": "健康分已接入排序：13 个应用因可证实故障被降权（最多扣 10.0 分）"
   },
   "catalogHealth": {
     "score": 81.3,
     "grade": "good",
     "gradeLabel": "良好",
-    "totalApps": 2919,
+    "totalApps": 2927,
     "components": {
       "completeness": {
         "score": 64.0,
@@ -124147,8 +125149,8 @@
         "minQuality": 10,
         "qualityBuckets": {
           "0-39": 240,
-          "40-59": 1014,
-          "60-79": 1290,
+          "40-59": 1019,
+          "60-79": 1293,
           "80-100": 375
         }
       },
@@ -124161,28 +125163,28 @@
           "quiet": 84,
           "dormant": 25,
           "stale": 1,
-          "unknown": 2526
+          "unknown": 2534
         },
         "knownCount": 393,
-        "unknownCount": 2526,
+        "unknownCount": 2534,
         "staleCount": 1
       },
       "links": {
-        "score": 90.0,
+        "score": 89.9,
         "weight": 25,
-        "okCount": 15449,
+        "okCount": 15436,
         "deadCount": 6,
-        "missingCount": 1708,
-        "unknownCount": 1
+        "missingCount": 1721,
+        "unknownCount": 34
       },
       "integrity": {
-        "score": 98.7,
+        "score": 98.4,
         "weight": 20,
         "duplicatePendingCount": 35,
         "screenshotBadAppCount": 1,
-        "downloadFlaggedCount": 3,
+        "downloadFlaggedCount": 11,
         "externalFlaggedCount": 0,
-        "affectedCount": 39
+        "affectedCount": 47
       }
     },
     "featured": {
@@ -124194,28 +125196,36 @@
       "healthBlockedIds": [
         "auto-neriplayer",
         "auto-conduit",
-        "auto-hermes-relay"
+        "auto-hermes-relay",
+        "auto-oneanime",
+        "auto-frosty",
+        "auto-jellybook",
+        "auto-flut-renamer",
+        "auto-picquery",
+        "auto-lumina",
+        "auto-miria",
+        "auto-wdcable-flutter"
       ],
-      "healthBlockedCount": 3
+      "healthBlockedCount": 11
     },
     "trend": {
       "current": {
-        "generatedAt": "2026-12-19T23:34:16Z",
+        "generatedAt": "2026-12-19T23:51:30Z",
         "score": 81.3,
         "grade": "good",
-        "totalApps": 2919,
+        "totalApps": 2927,
         "components": {
           "completeness": 64.0,
           "freshness": 83.5,
-          "links": 90.0,
-          "integrity": 98.7
+          "links": 89.9,
+          "integrity": 98.4
         },
         "deadCount": 6,
-        "missingCount": 1708,
-        "unknownCount": 1,
-        "repairSuggestionCount": 1714,
-        "averageHealthScore": 100.0,
-        "flaggedCount": 5
+        "missingCount": 1721,
+        "unknownCount": 34,
+        "repairSuggestionCount": 1727,
+        "averageHealthScore": 99.8,
+        "flaggedCount": 13
       },
       "history": [
         {
@@ -124661,13 +125671,31 @@
           "repairSuggestionCount": 1714,
           "averageHealthScore": 100.0,
           "flaggedCount": 5
+        },
+        {
+          "generatedAt": "2026-12-19T23:51:30Z",
+          "score": 81.3,
+          "grade": "good",
+          "totalApps": 2927,
+          "components": {
+            "completeness": 64.0,
+            "freshness": 83.5,
+            "links": 89.9,
+            "integrity": 98.4
+          },
+          "deadCount": 6,
+          "missingCount": 1721,
+          "unknownCount": 34,
+          "repairSuggestionCount": 1727,
+          "averageHealthScore": 99.8,
+          "flaggedCount": 13
         }
       ],
-      "pointCount": 25,
-      "scoredPointCount": 25,
+      "pointCount": 26,
+      "scoredPointCount": 26,
       "limit": 48,
       "previousScore": 81.3,
-      "previousGeneratedAt": "2026-12-19T23:04:08Z",
+      "previousGeneratedAt": "2026-12-19T23:34:16Z",
       "deltaFromPrevious": 0.0,
       "deltaFromOldest": -4.9,
       "direction": "stable",
@@ -124675,55 +125703,55 @@
       "windowDirection": "declining",
       "componentDeltas": {
         "completeness": 0.0,
-        "freshness": 0.2,
-        "links": 0.0,
-        "integrity": 0.0
+        "freshness": 0.0,
+        "links": -0.1,
+        "integrity": -0.3
       },
-      "averageScore": 82.9,
+      "averageScore": 82.8,
       "bestScore": 86.2,
       "bestAt": "2026-12-19T02:55:18Z",
       "worstScore": 80.0,
       "worstAt": "2026-12-19T21:28:22Z",
-      "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂▂▂",
-      "text": "目录健康趋势：本轮 81.3 分，较上一轮 0.0 分（基本持平），共记录 25 轮"
+      "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂▂▂▂",
+      "text": "目录健康趋势：本轮 81.3 分，较上一轮 0.0 分（基本持平），共记录 26 轮"
     },
     "weakestComponent": "completeness",
     "text": "目录健康总分 81.3（良好）"
   },
   "coverage": {
-    "totalApps": 2919,
+    "totalApps": 2927,
     "curatedCount": 42,
-    "discoveredCount": 2877,
-    "inStoreCount": 2883,
+    "discoveredCount": 2885,
+    "inStoreCount": 2891,
     "externalCount": 36,
     "featuredCount": 12,
     "staleCount": 1,
     "categoryCount": 6,
     "licenseCount": 29,
-    "authorCount": 2113,
+    "authorCount": 2120,
     "countsByOrigin": {
-      "auto": 2877,
+      "auto": 2885,
       "curated": 42
     },
     "countsByPolicy": {
       "external": 36,
-      "in-store": 2883
+      "in-store": 2891
     },
     "countsByCategory": {
       "官方外链": 36,
-      "工具系统": 1344,
-      "影音阅读": 456,
+      "工具系统": 1350,
+      "影音阅读": 458,
       "浏览器隐私": 499,
       "游戏": 87,
       "生活安全": 497
     },
     "countsBySourceType": {
       "fdroid": 2522,
-      "github": 396,
+      "github": 404,
       "tor": 1
     },
     "countsByLicense": {
-      "AGPL-3.0": 38,
+      "AGPL-3.0": 40,
       "AGPL-3.0-only": 117,
       "AGPL-3.0-or-later": 94,
       "Apache-2.0": 390,
@@ -124737,7 +125765,7 @@
       "GPL-2.0": 4,
       "GPL-2.0-only": 33,
       "GPL-2.0-or-later": 24,
-      "GPL-3.0": 190,
+      "GPL-3.0": 192,
       "GPL-3.0-only": 793,
       "GPL-3.0-or-later": 520,
       "ISC": 7,
@@ -124746,7 +125774,7 @@
       "LGPL-3.0": 1,
       "LGPL-3.0-only": 5,
       "LGPL-3.0-or-later": 1,
-      "MIT": 560,
+      "MIT": 564,
       "MPL-2.0": 20,
       "NOASSERTION": 26,
       "Unlicense": 16,
@@ -124755,72 +125783,72 @@
     },
     "fieldCoverage": {
       "icon": {
-        "count": 2588,
-        "eligibleCount": 2919,
+        "count": 2596,
+        "eligibleCount": 2927,
         "percent": 88.7
       },
       "screenshots": {
-        "count": 1545,
-        "eligibleCount": 2919,
+        "count": 1548,
+        "eligibleCount": 2927,
         "percent": 52.9
       },
       "permissions": {
-        "count": 2807,
-        "eligibleCount": 2919,
+        "count": 2815,
+        "eligibleCount": 2927,
         "percent": 96.2
       },
       "history": {
         "count": 2916,
-        "eligibleCount": 2919,
-        "percent": 99.9
+        "eligibleCount": 2927,
+        "percent": 99.6
       },
       "digest": {
         "count": 356,
-        "eligibleCount": 2883,
+        "eligibleCount": 2891,
         "percent": 12.3
       },
       "releaseNotes": {
         "count": 351,
-        "eligibleCount": 2919,
+        "eligibleCount": 2927,
         "percent": 12.0
       },
       "publishedAt": {
         "count": 393,
-        "eligibleCount": 2919,
-        "percent": 13.5
+        "eligibleCount": 2927,
+        "percent": 13.4
       },
       "stars": {
-        "count": 396,
-        "eligibleCount": 2919,
-        "percent": 13.6
+        "count": 404,
+        "eligibleCount": 2927,
+        "percent": 13.8
       },
       "intro": {
-        "count": 2919,
-        "eligibleCount": 2919,
+        "count": 2927,
+        "eligibleCount": 2927,
         "percent": 100.0
       },
       "version": {
         "count": 2916,
-        "eligibleCount": 2919,
-        "percent": 99.9
+        "eligibleCount": 2927,
+        "percent": 99.6
       }
     },
     "quality": {
-      "ratedCount": 2919,
+      "ratedCount": 2927,
       "average": 64.0,
       "min": 10,
       "max": 100,
       "buckets": {
         "0-39": 240,
-        "40-59": 1014,
-        "60-79": 1290,
+        "40-59": 1019,
+        "60-79": 1293,
         "80-99": 272,
         "100": 103
       }
     },
     "apkSize": {
       "knownCount": 2880,
-      "unknownInStoreCount": 3,
+      "unknownInStoreCount": 11,
       "totalBytes": 63401874625,
       "averageBytes": 22014540,
       "medianBytes": 8936716,
@@ -124831,21 +125859,126 @@
       }
     },
     "screenshots": {
-      "total": 7072,
-      "appsWith": 1545,
+      "total": 7084,
+      "appsWith": 1548,
       "averagePerAppWith": 4.6
     },
     "officialSourceOnly": true,
     "mirrorAllowed": false,
-    "text": "目录覆盖：共 2919 个（精选 42/自动发现 2877，店内 2883/外部 36），图标 88.7%、截图 52.9%、权限 96.2%、历史 99.9%、摘要校验 12.3%（店内）"
+    "text": "目录覆盖：共 2927 个（精选 42/自动发现 2885，店内 2891/外部 36），图标 88.7%、截图 52.9%、权限 96.2%、历史 99.6%、摘要校验 12.3%（店内）"
   },
   "repairClosure": {
     "hasPrevious": true,
-    "previousGeneratedAt": "2026-12-19T23:04:08Z",
+    "previousGeneratedAt": "2026-12-19T23:34:16Z",
     "previousCount": 1714,
-    "currentCount": 1714,
-    "newCount": 0,
-    "newRepairs": [],
+    "currentCount": 1727,
+    "newCount": 13,
+    "newRepairs": [
+      {
+        "id": "auto-oneanime",
+        "name": "oneAnime",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "auto-frosty",
+        "name": "frosty",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "auto-jellybook",
+        "name": "JellyBook",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "auto-flut-renamer",
+        "name": "flut-renamer",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "auto-picquery",
+        "name": "PicQuery",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "auto-lumina",
+        "name": "lumina",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "auto-miria",
+        "name": "miria",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "auto-wdcable-flutter",
+        "name": "WDCable_flutter",
+        "kind": "download",
+        "status": "missing",
+        "action": "resolve-official-download",
+        "priority": "high"
+      },
+      {
+        "id": "auto-oneanime",
+        "name": "oneAnime",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "auto-frosty",
+        "name": "frosty",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "auto-picquery",
+        "name": "PicQuery",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "auto-lumina",
+        "name": "lumina",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      },
+      {
+        "id": "auto-miria",
+        "name": "miria",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium"
+      }
+    ],
     "resolvedCount": 0,
     "stillOpenCount": 1714,
     "inconclusiveCount": 0,
@@ -148917,26 +150050,26 @@
     "noLongerApplicable": [],
     "officialSourceOnly": true,
     "mirrorAllowed": false,
-    "text": "修复闭环：上一轮 1714 条建议，已修复 0 条，仍未修复 1714 条；本轮没有新出现的失效链接"
+    "text": "修复闭环：上一轮 1714 条建议，已修复 0 条，仍未修复 1714 条；本轮新出现 13 条"
   },
   "healthTrend": {
     "current": {
-      "generatedAt": "2026-12-19T23:34:16Z",
+      "generatedAt": "2026-12-19T23:51:30Z",
       "score": 81.3,
       "grade": "good",
-      "totalApps": 2919,
+      "totalApps": 2927,
       "components": {
         "completeness": 64.0,
         "freshness": 83.5,
-        "links": 90.0,
-        "integrity": 98.7
+        "links": 89.9,
+        "integrity": 98.4
       },
       "deadCount": 6,
-      "missingCount": 1708,
-      "unknownCount": 1,
-      "repairSuggestionCount": 1714,
-      "averageHealthScore": 100.0,
-      "flaggedCount": 5
+      "missingCount": 1721,
+      "unknownCount": 34,
+      "repairSuggestionCount": 1727,
+      "averageHealthScore": 99.8,
+      "flaggedCount": 13
     },
     "history": [
       {
@@ -149382,13 +150515,31 @@
         "repairSuggestionCount": 1714,
         "averageHealthScore": 100.0,
         "flaggedCount": 5
+      },
+      {
+        "generatedAt": "2026-12-19T23:51:30Z",
+        "score": 81.3,
+        "grade": "good",
+        "totalApps": 2927,
+        "components": {
+          "completeness": 64.0,
+          "freshness": 83.5,
+          "links": 89.9,
+          "integrity": 98.4
+        },
+        "deadCount": 6,
+        "missingCount": 1721,
+        "unknownCount": 34,
+        "repairSuggestionCount": 1727,
+        "averageHealthScore": 99.8,
+        "flaggedCount": 13
       }
     ],
-    "pointCount": 25,
-    "scoredPointCount": 25,
+    "pointCount": 26,
+    "scoredPointCount": 26,
     "limit": 48,
     "previousScore": 81.3,
-    "previousGeneratedAt": "2026-12-19T23:04:08Z",
+    "previousGeneratedAt": "2026-12-19T23:34:16Z",
     "deltaFromPrevious": 0.0,
     "deltaFromOldest": -4.9,
     "direction": "stable",
@@ -149396,17 +150547,17 @@
     "windowDirection": "declining",
     "componentDeltas": {
       "completeness": 0.0,
-      "freshness": 0.2,
-      "links": 0.0,
-      "integrity": 0.0
+      "freshness": 0.0,
+      "links": -0.1,
+      "integrity": -0.3
     },
-    "averageScore": 82.9,
+    "averageScore": 82.8,
     "bestScore": 86.2,
     "bestAt": "2026-12-19T02:55:18Z",
     "worstScore": 80.0,
     "worstAt": "2026-12-19T21:28:22Z",
-    "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂▂▂",
-    "text": "目录健康趋势：本轮 81.3 分，较上一轮 0.0 分（基本持平），共记录 25 轮"
+    "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂▂▂▂",
+    "text": "目录健康趋势：本轮 81.3 分，较上一轮 0.0 分（基本持平），共记录 26 轮"
   },
   "apps": [
     {
@@ -150358,7 +151509,7 @@
         "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg",
         "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg"
       ],
-      "stars": 104923,
+      "stars": 104924,
       "forks": 6129,
       "permissions": [],
       "downloadPolicy": "in-store",
@@ -152196,7 +153347,7 @@
       "activity": {
         "releases90d": 3,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 16,
+        "daysSinceRelease": 17,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -152703,7 +153854,7 @@
         "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
       ],
       "stars": 6857,
-      "forks": 795,
+      "forks": 794,
       "permissions": [
         "android.permission.READ_USER_DICTIONARY",
         "android.permission.RECEIVE_BOOT_COMPLETED",
@@ -154648,18 +155799,40 @@
         "type": "github",
         "repo": "liyuzhou79-star/TuxunOpen"
       },
-      "version": "9.4.0",
-      "versionName": "TuxunOpen v9.4.0",
-      "releaseNotes": "# TuxunOpen v9.4.0\n\n这一版把本地数据和登录的坏数据兜底补齐：设置写坏不再打不开，登录回包异常不再存坏令牌。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- 本地设置某个值类型写坏（还原备份、旧版迁移、文件损坏）时按默认值读，商店照常打开；主题模式、下载限速、离线保留天数等极端值钳回正常范围。\n- GitHub 登录：回包缺用户名、令牌空白或超长、设备码为空都按失败说人话，不存坏令牌；星标列表去重，登录请求不跟跳转去别的站。\n- 单条日志和崩溃堆栈封顶，一条超长异常消息撑不爆日志文件；崩溃记录再大也能看到尾部内容。\n- 目录继续全力自动发现，离线目录同步到最新。\n\n商店不存包、不提供镜像，许可证不允许店内下载的只跳官方 GitHub。",
-      "publishedAt": "2026-12-19T23:24:00Z",
+      "version": "9.6.0",
+      "versionName": "TuxunOpen v9.6.0",
+      "releaseNotes": "# TuxunOpen v9.6.0\n\n超大打包：目录更防坏、下载不连内网、包大小有绝对上限。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- 目录：发布时间、来源、权限名、历史版本等最后一批字段封顶，星标/版本号等数字钳制，条目数防溢出，坏镜像塞荒谬数据不崩启动，真实目录逐字不变。\n- 下载：目录没给包大小也有 8GB 绝对上限，不会写满空间；下载主机是内网/保留 IP 或单段主机名直接拦下，跳转到内网同样拦。\n- 外链与图片：官方外链指向内网 IP 或纯数字假域名全拦；带 @ 伪装主机的图片地址不加载。正常官方链接、图标、截图不受影响。\n\n商店不存包、不提供镜像，许可证不允许店内下载的只跳官方 GitHub。",
+      "publishedAt": "2026-12-19T23:40:35Z",
       "apk": {
-        "name": "TuxunOpen-9.4.0.apk",
+        "name": "TuxunOpen-9.6.0.apk",
         "size": 5945018,
-        "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v9.4.0/TuxunOpen-9.4.0.apk",
-        "digest": "sha256:dc00fd8fd2ddbd78ef8ef65bc68b81d6982768a494f5935c9d924d20ada22eff"
+        "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v9.6.0/TuxunOpen-9.6.0.apk",
+        "digest": "sha256:a18561bd2a38dd1bbaafc5ffbafef70a32b5099fd3a5cb0140515af7b83ee60a"
       },
-      "sourceUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/tag/v9.4.0",
+      "sourceUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/tag/v9.6.0",
       "history": [
+        {
+          "version": "9.6.0",
+          "publishedAt": "2026-12-19T23:40:35Z",
+          "notes": "# TuxunOpen v9.6.0\n\n超大打包：目录更防坏、下载不连内网、包大小有绝对上限。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- 目录：发布时间、来源、权限名、历史版本等最后一批字段封顶，星标/版本号等数字钳制，条目数防溢出，坏镜像塞荒谬数据不崩启动，真实目录逐字不变。\n- 下载：目录没给包大小也有 8GB…",
+          "apk": {
+            "name": "TuxunOpen-9.6.0.apk",
+            "size": 5945018,
+            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v9.6.0/TuxunOpen-9.6.0.apk",
+            "digest": "sha256:a18561bd2a38dd1bbaafc5ffbafef70a32b5099fd3a5cb0140515af7b83ee60a"
+          }
+        },
+        {
+          "version": "9.5.0",
+          "publishedAt": "2026-12-19T23:32:16Z",
+          "notes": "# TuxunOpen v9.5.0\n\n这一版只做精简和性能，名单、顺序、数字和文字都不变，滑起来更跟手。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- 分类页和搜索页的分类数字：以前顶栏随滚动藏起来再回来，要把两千多个 App 重新数一遍；现在数一次就留着，滑回来直接显示，数字不变。\n-…",
+          "apk": {
+            "name": "TuxunOpen-9.5.0.apk",
+            "size": 5945014,
+            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v9.5.0/TuxunOpen-9.5.0.apk",
+            "digest": "sha256:f80042954355d81b55f05e72f8fe9faf54db5f41e7731d76e9b5ca1b77dc41c0"
+          }
+        },
         {
           "version": "9.4.0",
           "publishedAt": "2026-12-19T23:24:00Z",
@@ -154691,28 +155864,6 @@
             "size": 5928278,
             "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v9.2.0/TuxunOpen-9.2.0.apk",
             "digest": "sha256:ceb9d8f708238959f9acb7f6e68421be3ec6f1ce49c9ae984cc732466f73c379"
-          }
-        },
-        {
-          "version": "9.1.0",
-          "publishedAt": "2026-12-19T23:00:15Z",
-          "notes": "# TuxunOpen v9.1.0\n\n超大打包版：GitHub 登录和星标更严，本地记录防撑爆。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- 点星标前仓库名先过严格检查，只认 GitHub 允许的字符，坏目录塞进来的拐弯路径不给按钮，更不会带着登录令牌打到别的接口。\n- 登录验证码空白算失败、验证页只认…",
-          "apk": {
-            "name": "TuxunOpen-9.1.0.apk",
-            "size": 5928282,
-            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v9.1.0/TuxunOpen-9.1.0.apk",
-            "digest": "sha256:321ad630cb08cadea45b7ff88edd7efbe11963ef30e62302259722894fdd6855"
-          }
-        },
-        {
-          "version": "9.0.0",
-          "publishedAt": "2026-12-19T22:50:56Z",
-          "notes": "# TuxunOpen v9.0.0\n\n超大打包版：刷新、下载、外链、目录和搜索一起加固。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- 目录刷新失败不再算刷过：以前失败后回前台 30 分钟内不会自动重试，旧目录能挂半小时；现在失败下次回前台立刻重试。\n- 安装包只从 https 安全链接下载：http…",
-          "apk": {
-            "name": "TuxunOpen-9.0.0.apk",
-            "size": 5933286,
-            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v9.0.0/TuxunOpen-9.0.0.apk",
-            "digest": "sha256:ed2eddfc79b59e8613a144689b6c1884634b6abb937e3ae8af5c4a9ef0b713b3"
           }
         }
       ],
@@ -155103,18 +156254,29 @@
         "type": "github",
         "repo": "liyuzhou79-star/TuxunWorld"
       },
-      "version": "6.457.0",
-      "versionName": "v6.457.0 新区块淡入更顺",
-      "releaseNotes": "# v6.457.0 新区块淡入更顺\n\n## 画面\n- 区块淡入改软过渡，中段不再跳。\n## 说明\n- 不改加载与雾效开关。等真机验收。",
-      "publishedAt": "2026-12-19T23:25:16Z",
+      "version": "6.458.0",
+      "versionName": "v6.458.0 联机解码更轻",
+      "releaseNotes": "# v6.458.0 联机解码更轻\n\n## 帧率\n- 局域网消息解码改逐字段直读，不再切整行。\n## 说明\n- 协议格式不变。等真机验收。",
+      "publishedAt": "2026-12-19T23:41:39Z",
       "apk": {
-        "name": "TuxunWorld-v6.457.0.apk",
+        "name": "TuxunWorld-v6.458.0.apk",
         "size": 20624548,
-        "downloadUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/download/v6.457.0/TuxunWorld-v6.457.0.apk",
-        "digest": "sha256:8161935289fc6ec1c8c4a6db9822d1593a9c5820e998821ea4e59709f827a6d8"
+        "downloadUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/download/v6.458.0/TuxunWorld-v6.458.0.apk",
+        "digest": "sha256:47c5af04c8fe2660adc39c08ea134840c54847fee3e5f33b376cfc83dfeef3e7"
       },
-      "sourceUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/tag/v6.457.0",
+      "sourceUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/tag/v6.458.0",
       "history": [
+        {
+          "version": "6.458.0",
+          "publishedAt": "2026-12-19T23:41:39Z",
+          "notes": "# v6.458.0 联机解码更轻\n\n## 帧率\n- 局域网消息解码改逐字段直读，不再切整行。\n## 说明\n- 协议格式不变。等真机验收。",
+          "apk": {
+            "name": "TuxunWorld-v6.458.0.apk",
+            "size": 20624548,
+            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/download/v6.458.0/TuxunWorld-v6.458.0.apk",
+            "digest": "sha256:47c5af04c8fe2660adc39c08ea134840c54847fee3e5f33b376cfc83dfeef3e7"
+          }
+        },
         {
           "version": "6.457.0",
           "publishedAt": "2026-12-19T23:25:16Z",
@@ -155157,17 +156319,6 @@
             "size": 20624548,
             "downloadUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/download/v6.454.0/TuxunWorld-v6.454.0.apk",
             "digest": "sha256:49412bb875cb552d5d8cb8820fffd803adfc6d2beafde974b8670cc0e2547606"
-          }
-        },
-        {
-          "version": "6.453.0",
-          "publishedAt": "2026-12-19T22:03:10Z",
-          "notes": "# v6.453.0 谷地雾更柔\n\n## 画面\n- 高度雾随距离改软过渡，中距不再偏厚。\n## 说明\n- 不改雾效开关与生成。等真机验收。",
-          "apk": {
-            "name": "TuxunWorld-v6.453.0.apk",
-            "size": 20624548,
-            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/download/v6.453.0/TuxunWorld-v6.453.0.apk",
-            "digest": "sha256:0b8dc28e154801ced23ac857f19a2463434a297af227de7fee8812676a44ec2a"
           }
         }
       ],
@@ -155741,7 +156892,7 @@
       "intro": "Morphe app patcher for Android",
       "licenseName": "GNU General Public License v3.0",
       "screenshots": [],
-      "stars": 11779,
+      "stars": 11780,
       "forks": 342,
       "permissions": [
         "android.permission.QUERY_ALL_PACKAGES",
@@ -174767,7 +175918,7 @@
         "https://raw.githubusercontent.com/super-productivity/super-productivity/master/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
         "https://raw.githubusercontent.com/super-productivity/super-productivity/master/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
       ],
-      "stars": 24780,
+      "stars": 24781,
       "forks": 2506,
       "permissions": [
         "android.permission.INTERNET",
@@ -174896,7 +176047,7 @@
       "intro": "An on-device AI agent for Android that operates apps and the web to get…",
       "licenseName": "Apache License 2.0",
       "screenshots": [],
-      "stars": 11775,
+      "stars": 11776,
       "forks": 2623,
       "permissions": [
         "android.permission.INTERNET",
@@ -175115,10 +176266,10 @@
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
-      "baseSortScore": 90.35,
+      "baseSortScore": 90.36,
       "healthSortPenalty": 0.0,
-      "sortScore": 90.35,
-      "featuredScore": 90.35
+      "sortScore": 90.36,
+      "featuredScore": 90.36
     },
     {
       "id": "auto-rikkahub",
@@ -176020,7 +177171,7 @@
         "https://raw.githubusercontent.com/anilbeesetti/nextplayer/main/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
         "https://raw.githubusercontent.com/anilbeesetti/nextplayer/main/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
       ],
-      "stars": 4949,
+      "stars": 4950,
       "forks": 439,
       "permissions": [
         "android.permission.INTERNET",
@@ -176154,7 +177305,7 @@
         "https://raw.githubusercontent.com/M66B/FairEmail/master/metadata/en-US/images/phoneScreenshots/4_messages-compact.png",
         "https://raw.githubusercontent.com/M66B/FairEmail/master/metadata/en-US/images/phoneScreenshots/5_folders.png"
       ],
-      "stars": 4900,
+      "stars": 4901,
       "forks": 719,
       "permissions": [
         "android.permission.INTERNET",
@@ -177467,7 +178618,7 @@
         "https://raw.githubusercontent.com/pass-with-high-score/blockads-android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
         "https://raw.githubusercontent.com/pass-with-high-score/blockads-android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
       ],
-      "stars": 3087,
+      "stars": 3088,
       "forks": 196,
       "permissions": [
         "android.permission.INTERNET",
@@ -179283,7 +180434,7 @@
         "https://raw.githubusercontent.com/CatimaLoyalty/Android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-06.png"
       ],
       "stars": 1780,
-      "forks": 278,
+      "forks": 277,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.SYSTEM_ALERT_WINDOW",
@@ -184081,7 +185232,7 @@
         "https://raw.githubusercontent.com/Kr0oked/Compass/master/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
         "https://raw.githubusercontent.com/Kr0oked/Compass/master/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png"
       ],
-      "stars": 725,
+      "stars": 726,
       "forks": 74,
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
@@ -184185,10 +185336,10 @@
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 7,
-      "baseSortScore": 113.3,
+      "baseSortScore": 113.31,
       "healthSortPenalty": 0.0,
-      "sortScore": 113.3,
-      "featuredScore": 113.3
+      "sortScore": 113.31,
+      "featuredScore": 113.31
     },
     {
       "id": "auto-fluent-reader-lite",
@@ -187921,7 +189072,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 9,
+        "daysSinceRelease": 10,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -190130,7 +191281,7 @@
       },
       "version": "1.14.24",
       "versionName": "1.14.24",
-      "releaseNotes": "1. media3 screen capture.\n2. media3 screen off playback.\n3. media3 android media controls (bug will override music player system controls).\n4. media3 display color mode.\n5. JXL XYB for image conversion and network cache compression.\n\n### Cloud storages\nThere are an alist apk **(unsafe)** and an openList apk\n**Alist was bought by an unknown company, and openlist is the community fork.**\n\n**Use alist/OpenList at your own risk**. and make sure you download the APKs from GitHub.\n\nhttps://github.com/AlistGo/alist\nhttps://github.com/OpenListTeam/OpenList/\n\nPlease provide feedback on Github Issues.\nhttps://github.com/zmz125000/LocalViewer/issues\n\n### HDR image converter\nhttps://github.com/zmz125000/JXRConverter/releases\n\n**Full Changelog**: https://github.com/zmz125000/LocalViewer/compare/1.14.23...1.14.24",
+      "releaseNotes": "1. media3 screen capture.\n2. media3 screen off playback.\n3. media3 android media controls (default off. bug will override music player system controls).\n4. media3 display color mode.\n5. JXL XYB for image conversion and network cache compression.\n\n### Cloud storages\nThere are an alist apk **(unsafe)** and an openList apk\n**Alist was bought by an unknown company, and openlist is the community fork.**\n\n**Use alist/OpenList at your own risk**. and make sure you download the APKs from GitHub.\n\nhttps://github.com/AlistGo/alist\nhttps://github.com/OpenListTeam/OpenList/\n\nPlease provide feedback on Github Issues.\nhttps://github.com/zmz125000/LocalViewer/issues\n\n### HDR image converter\nhttps://github.com/zmz125000/JXRConverter/releases\n\n**Full Changelog**: https://github.com/zmz125000/LocalViewer/compare/1.14.23...1.14.24",
       "publishedAt": "2026-12-19T14:33:09Z",
       "apk": {
         "name": "LocalViewer-1.14.24-alist-unsafe-arm64-v8a.apk",
@@ -190143,7 +191294,7 @@
         {
           "version": "1.14.24",
           "publishedAt": "2026-12-19T14:33:09Z",
-          "notes": "1. media3 screen capture.\n2. media3 screen off playback.\n3. media3 android media controls (bug will override music player system controls).\n4. media3 display color mode.\n5. JXL XYB for image conversion and network cache compression.\n\n### Cloud storages\nThere are an alist apk **(unsafe)** and an…",
+          "notes": "1. media3 screen capture.\n2. media3 screen off playback.\n3. media3 android media controls (default off. bug will override music player system controls).\n4. media3 display color mode.\n5. JXL XYB for image conversion and network cache compression.\n\n### Cloud storages\nThere are an alist apk…",
           "apk": {
             "name": "LocalViewer-1.14.24-alist-unsafe-arm64-v8a.apk",
             "size": 51514436,
@@ -191180,7 +192331,7 @@
       "intro": "Open-source AI phone agent for Android: it reads the screen, taps, types and…",
       "licenseName": "MIT License",
       "screenshots": [],
-      "stars": 240,
+      "stars": 241,
       "forks": 85,
       "permissions": [
         "android.permission.INTERNET",
@@ -191373,10 +192524,10 @@
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
-      "baseSortScore": 81.91,
+      "baseSortScore": 81.92,
       "healthSortPenalty": 0.0,
-      "sortScore": 81.91,
-      "featuredScore": 81.91
+      "sortScore": 81.92,
+      "featuredScore": 81.92
     },
     {
       "id": "auto-monstermusic",
@@ -368874,7 +370025,7 @@
       "licenseName": "Apache License 2.0",
       "iconUrl": "https://raw.githubusercontent.com/amir1376/ab-download-manager/HEAD/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
       "screenshots": [],
-      "stars": 19965,
+      "stars": 19966,
       "forks": 1062,
       "permissions": [
         "android.permission.INTERNET",
@@ -369048,7 +370199,7 @@
         "https://raw.githubusercontent.com/ersinkoc/phonebox/main/docs/screenshots/dashboard.png",
         "https://raw.githubusercontent.com/ersinkoc/phonebox/main/docs/screenshots/deck.png"
       ],
-      "stars": 18421,
+      "stars": 18423,
       "forks": 1819,
       "permissions": [
         "android.permission.INTERNET",
@@ -370495,7 +371646,7 @@
       "licenseName": "GNU Affero General Public License v3.0",
       "iconUrl": "https://raw.githubusercontent.com/Chevey339/kelivo/HEAD/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "screenshots": [],
-      "stars": 5077,
+      "stars": 5078,
       "forks": 589,
       "permissions": [
         "android.permission.REQUEST_INSTALL_PACKAGES",
@@ -370679,8 +371830,8 @@
         "https://raw.githubusercontent.com/sudiptacmd/homedroid/main/docs/screenshots/dashboard-deploys-dark.png",
         "https://raw.githubusercontent.com/sudiptacmd/homedroid/main/docs/screenshots/dashboard-desktop-dark.png"
       ],
-      "stars": 4169,
-      "forks": 389,
+      "stars": 4170,
+      "forks": 388,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
@@ -376298,7 +377449,7 @@
       "screenshots": [
         "https://raw.githubusercontent.com/colonelpanic8/freefall/main/fastlane/metadata/android/en-US/images/phoneScreenshots/01-ink.png"
       ],
-      "stars": 276,
+      "stars": 277,
       "forks": 60,
       "permissions": [
         "android.permission.INTERNET",
@@ -376411,10 +377562,10 @@
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
-      "baseSortScore": 107.21,
+      "baseSortScore": 107.22,
       "healthSortPenalty": 0.0,
-      "sortScore": 107.21,
-      "featuredScore": 107.21
+      "sortScore": 107.22,
+      "featuredScore": 107.22
     },
     {
       "id": "auto-clintgecko",
@@ -510856,7 +512007,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 299,
+        "daysSinceRelease": 300,
         "level": "dormant",
         "levelLabel": "久未更新",
         "windowDays": 90,
@@ -513486,6 +514637,773 @@
       "healthSortPenalty": 0.0,
       "sortScore": 75.78,
       "featuredScore": 75.78
+    },
+    {
+      "id": "auto-oneanime",
+      "name": "oneAnime",
+      "author": "Predidit",
+      "category": "影音阅读",
+      "description": "一款简洁清爽无广告的看番软件。 一款带弹幕的 anime1 第三方客户端，界面符合 Material You 规范。",
+      "packageName": "com.example.oneanime",
+      "license": "GPL-3.0",
+      "origin": "auto",
+      "categorySource": "github-topic",
+      "intro": "一款简洁清爽无广告的看番软件。",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://raw.githubusercontent.com/Predidit/oneAnime/HEAD/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [],
+      "stars": 2169,
+      "forks": 58,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE"
+      ],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "Predidit/oneAnime"
+      },
+      "releaseNotes": "",
+      "quality": 43,
+      "gaps": [
+        "screenshots",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 Predidit/oneAnime重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 Predidit/oneAnime的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 59.68,
+      "healthSortPenalty": 10.0,
+      "sortScore": 49.68,
+      "featuredScore": 19.68
+    },
+    {
+      "id": "auto-frosty",
+      "name": "frosty",
+      "author": "tommyxchow",
+      "category": "影音阅读",
+      "description": "A mobile Twitch client for iOS and Android with 7TV, BetterTTV (BTTV), and FrankerFaceZ (FFZ) support.",
+      "packageName": "com.tommychow.frosty",
+      "license": "AGPL-3.0",
+      "origin": "auto",
+      "categorySource": "github-topic",
+      "intro": "A mobile Twitch client for iOS and Android with 7TV, BetterTTV (BTTV), and…",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "iconUrl": "https://raw.githubusercontent.com/tommyxchow/frosty/HEAD/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [],
+      "stars": 1097,
+      "forks": 87,
+      "permissions": [
+        "android.permission.INTERNET"
+      ],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "tommyxchow/frosty"
+      },
+      "releaseNotes": "",
+      "quality": 50,
+      "gaps": [
+        "screenshots",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 tommyxchow/frosty重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 tommyxchow/frosty的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 65.2,
+      "healthSortPenalty": 10.0,
+      "sortScore": 55.2,
+      "featuredScore": 25.2
+    },
+    {
+      "id": "auto-jellybook",
+      "name": "JellyBook",
+      "author": "JellyBookOrg",
+      "category": "工具系统",
+      "description": "A nice way to read books and comics from Jellyfin",
+      "packageName": "com.KaraWilson.JellyBook",
+      "license": "MIT",
+      "origin": "auto",
+      "categorySource": "fallback",
+      "intro": "A nice way to read books and comics from Jellyfin",
+      "licenseName": "MIT License",
+      "iconUrl": "https://raw.githubusercontent.com/JellyBookOrg/JellyBook/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/JellyBookOrg/JellyBook/main/fastlane/metadata/android/en-US/images/phoneScreenshots/01.png",
+        "https://raw.githubusercontent.com/JellyBookOrg/JellyBook/main/fastlane/metadata/android/en-US/images/phoneScreenshots/02.png",
+        "https://raw.githubusercontent.com/JellyBookOrg/JellyBook/main/fastlane/metadata/android/en-US/images/phoneScreenshots/03.png",
+        "https://raw.githubusercontent.com/JellyBookOrg/JellyBook/main/fastlane/metadata/android/en-US/images/phoneScreenshots/04.png"
+      ],
+      "stars": 856,
+      "forks": 37,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_INTERNAL_STORAGE",
+        "android.permission.WRITE_INTERNAL_STORAGE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "JellyBookOrg/JellyBook"
+      },
+      "releaseNotes": "",
+      "quality": 70,
+      "gaps": [
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 JellyBookOrg/JellyBook重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 84.66,
+      "healthSortPenalty": 10.0,
+      "sortScore": 74.66,
+      "featuredScore": 44.66
+    },
+    {
+      "id": "auto-flut-renamer",
+      "name": "flut-renamer",
+      "author": "sun-jiao",
+      "category": "工具系统",
+      "description": "Flut Renamer - A bulk file renamer written in flutter (dart). Available on Linux, Windows, Android, iOS and macOS.",
+      "packageName": "net.sunjiao.renamer",
+      "license": "GPL-3.0",
+      "origin": "auto",
+      "categorySource": "fallback",
+      "intro": "Flut Renamer - A bulk file renamer written in flutter (dart).",
+      "licenseName": "GNU General Public License v3.0",
+      "iconUrl": "https://raw.githubusercontent.com/sun-jiao/flut-renamer/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/sun-jiao/flut-renamer/main/fastlane/metadata/android/en-US/images/phoneScreenshots/01.png",
+        "https://raw.githubusercontent.com/sun-jiao/flut-renamer/main/fastlane/metadata/android/en-US/images/phoneScreenshots/02.png",
+        "https://raw.githubusercontent.com/sun-jiao/flut-renamer/main/fastlane/metadata/android/en-US/images/phoneScreenshots/03.png",
+        "https://raw.githubusercontent.com/sun-jiao/flut-renamer/main/fastlane/metadata/android/en-US/images/phoneScreenshots/04.png"
+      ],
+      "stars": 835,
+      "forks": 22,
+      "permissions": [
+        "android.permission.ACCESS_MEDIA_LOCATION"
+      ],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "sun-jiao/flut-renamer"
+      },
+      "releaseNotes": "",
+      "quality": 70,
+      "gaps": [
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 sun-jiao/flut-renamer重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 84.61,
+      "healthSortPenalty": 10.0,
+      "sortScore": 74.61,
+      "featuredScore": 44.61
+    },
+    {
+      "id": "auto-picquery",
+      "name": "PicQuery",
+      "author": "greyovo",
+      "category": "工具系统",
+      "description": "Search local images with natural language on-device, powered by Apple's MobileCLIP2. / 在手机/电脑上用自然语言搜索本地图片 (基于 Apple 的 MobileCLIP2 模型)",
+      "packageName": "me.grey.picquery",
+      "license": "MIT",
+      "origin": "auto",
+      "categorySource": "fallback",
+      "intro": "Search local images with natural language on-device, powered by Apple's…",
+      "licenseName": "MIT License",
+      "iconUrl": "https://raw.githubusercontent.com/greyovo/PicQuery/HEAD/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [],
+      "stars": 545,
+      "forks": 68,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "greyovo/PicQuery"
+      },
+      "releaseNotes": "",
+      "quality": 50,
+      "gaps": [
+        "screenshots",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 greyovo/PicQuery重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 greyovo/PicQuery的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 63.69,
+      "healthSortPenalty": 10.0,
+      "sortScore": 53.69,
+      "featuredScore": 23.69
+    },
+    {
+      "id": "auto-lumina",
+      "name": "lumina",
+      "author": "MilkFeng",
+      "category": "工具系统",
+      "description": "A lightweight, cross-platform EPUB reader built with Flutter, supporting iOS and Android systems.",
+      "packageName": "com.lumina.ereader",
+      "license": "MIT",
+      "origin": "auto",
+      "categorySource": "fallback",
+      "intro": "A lightweight, cross-platform EPUB reader built with Flutter, supporting iOS…",
+      "licenseName": "MIT License",
+      "iconUrl": "https://raw.githubusercontent.com/MilkFeng/lumina/HEAD/docs/icon.png",
+      "screenshots": [],
+      "stars": 316,
+      "forks": 24,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "MilkFeng/lumina"
+      },
+      "releaseNotes": "",
+      "quality": 50,
+      "gaps": [
+        "screenshots",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 MilkFeng/lumina重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 MilkFeng/lumina的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 62.51,
+      "healthSortPenalty": 10.0,
+      "sortScore": 52.51,
+      "featuredScore": 22.51
+    },
+    {
+      "id": "auto-miria",
+      "name": "miria",
+      "author": "shiosyakeyakini-info",
+      "category": "工具系统",
+      "description": "Misskey client application for iOS, Android (and other platforms) made by flutter",
+      "packageName": "info.shiosyakeyakini.miria",
+      "license": "AGPL-3.0",
+      "origin": "auto",
+      "categorySource": "fallback",
+      "intro": "Misskey client application for iOS, Android (and other platforms) made by…",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "iconUrl": "https://raw.githubusercontent.com/shiosyakeyakini-info/miria/HEAD/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "screenshots": [],
+      "stars": 216,
+      "forks": 21,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "shiosyakeyakini-info/miria"
+      },
+      "releaseNotes": "",
+      "quality": 50,
+      "gaps": [
+        "screenshots",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 shiosyakeyakini-info/miria重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 shiosyakeyakini-info/miria的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 61.68,
+      "healthSortPenalty": 10.0,
+      "sortScore": 51.68,
+      "featuredScore": 21.68
+    },
+    {
+      "id": "auto-wdcable-flutter",
+      "name": "WDCable_flutter",
+      "author": "jingcjie",
+      "category": "工具系统",
+      "description": "Wi-Fi Direct application for seamless data, message, and file transfer. No internet, no routers, just pure peer-to-peer connection that is faster and more stable than traditional methods.",
+      "packageName": "com.jingcjie.wifi_direct_cable",
+      "license": "MIT",
+      "origin": "auto",
+      "categorySource": "fallback",
+      "intro": "Wi-Fi Direct application for seamless data, message, and file transfer.",
+      "licenseName": "MIT License",
+      "iconUrl": "https://raw.githubusercontent.com/jingcjie/WDCable_flutter/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/jingcjie/WDCable_flutter/main/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/jingcjie/WDCable_flutter/main/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/jingcjie/WDCable_flutter/main/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/jingcjie/WDCable_flutter/main/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"
+      ],
+      "stars": 215,
+      "forks": 17,
+      "permissions": [
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_STATE",
+        "android.permission.INTERNET",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.NEARBY_WIFI_DEVICES"
+      ],
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "jingcjie/WDCable_flutter"
+      },
+      "releaseNotes": "",
+      "quality": 70,
+      "gaps": [
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [
+        "apk-size-unknown",
+        "missing-download-url"
+      ],
+      "externalFlags": [],
+      "healthPenalty": 40,
+      "healthScore": 60,
+      "healthFlags": [
+        "missing-download-link"
+      ],
+      "linkRepairSuggestions": [
+        {
+          "kind": "download",
+          "status": "missing",
+          "action": "resolve-official-download",
+          "priority": "high",
+          "text": "从官方 GitHub 仓库 jingcjie/WDCable_flutter重新解析最新版安装包，核对包名与签名后更新下载地址；不要用镜像或第三方下载站顶替",
+          "autoFixable": true,
+          "targetField": "apk.downloadUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "official-release-recheck",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 81.67,
+      "healthSortPenalty": 10.0,
+      "sortScore": 71.67,
+      "featuredScore": 41.67
     }
   ]
 }

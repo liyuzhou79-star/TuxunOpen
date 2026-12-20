@@ -938,7 +938,11 @@ val arr = JSONArray(raw)
 // Perf (v6.61.0): collect once, sort in place
 // (stable), trim. Same samples.
 val list = ArrayList<PerfSample>()
-for (i in 0 until arr.length()) {
+// Fail-safe (v10.0.0): stored samples are
+// newest-first and capped at 200 on write;
+// scan at most 1000 instead of sorting a
+// corrupt giant array whole.
+for (i in 0 until minDirect(arr.length(), 1000)) {
 val sample = arr.optJSONObject(i)
 ?.letDirect { sampleFromJson(it)}
 if (sample != null) list.add(sample)

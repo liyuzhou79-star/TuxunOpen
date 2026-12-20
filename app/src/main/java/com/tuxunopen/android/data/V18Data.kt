@@ -1514,8 +1514,9 @@ object WidgetSnapshotStore {
                             obj.optString("catalogVersion")
                                 .takeDirect(64),
                         apkSize = obj.optLong("apkSize")
-                            .coerceAtLeastDirect(0L),
+                            .coerceInDirect(0L, 8_589_934_592L),
                         iconUrl = obj.optString("iconUrl")
+                            .takeDirect(2048)
                             .takeIfDirect { it.isNotBlankDirect() },
                         subscribed = obj.optBoolean("subscribed"),
                     ),
@@ -1539,11 +1540,13 @@ object WidgetSnapshotStore {
                         versionName = obj.optString("versionName")
                             .takeDirect(64),
                         apkSize = obj.optLong("apkSize")
-                            .coerceAtLeastDirect(0L),
+                            .coerceInDirect(0L, 8_589_934_592L),
                         iconUrl = obj.optString("iconUrl")
+                            .takeDirect(2048)
                             .takeIfDirect { it.isNotBlankDirect() },
                         reason = obj.optString("reason").takeDirect(300),
-                        score = obj.optInt("score"),
+                        score = obj.optInt("score")
+                            .coerceInDirect(-1_000_000, 1_000_000),
                     ),
                 )
             }
@@ -1551,23 +1554,23 @@ object WidgetSnapshotStore {
         return WidgetSnapshot(
             generatedAtMillis = generatedAt,
             catalogCount = root.optInt("catalogCount")
-                .coerceAtLeastDirect(0),
+                .coerceInDirect(0, 1_000_000),
             catalogFetchedAtMillis =
                 root.optLong("catalogFetchedAtMillis")
                     .coerceAtLeastDirect(0L),
             catalogOriginLabel =
                 root.optString("catalogOriginLabel").takeDirect(100),
             installedCount = root.optInt("installedCount")
-                .coerceAtLeastDirect(0),
+                .coerceInDirect(0, 1_000_000),
             updateCount = root.optInt("updateCount")
-                .coerceAtLeastDirect(0),
+                .coerceInDirect(0, 1_000_000),
             ignoredUpdateCount = root.optInt("ignoredUpdateCount")
-                .coerceAtLeastDirect(0),
+                .coerceInDirect(0, 1_000_000),
             externalUpdateCount =
                 root.optInt("externalUpdateCount")
-                    .coerceAtLeastDirect(0),
+                    .coerceInDirect(0, 1_000_000),
             updateTotalBytes = root.optLong("updateTotalBytes")
-                .coerceAtLeastDirect(0L),
+                .coerceInDirect(0L, 429_496_729_600L),
             updates = updates,
             recommendations = recommendations,
         )

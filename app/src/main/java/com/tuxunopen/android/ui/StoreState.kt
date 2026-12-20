@@ -238,7 +238,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun updateSpeedLimitKbps(kbps: Int) {
         updateSettings(
             settings.copy(
-                downloadSpeedLimitKbps = kbps.coerceAtLeastDirect(0),
+                downloadSpeedLimitKbps =
+                    kbps.coerceInDirect(0, 1_000_000),
             ),
         )
     }
@@ -643,8 +644,17 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         private set
 
     fun updateDownloadPlan(plan: DownloadPlan) {
-        downloadPlan = plan
-        DownloadPlanStore.save(context, plan)
+        // Clamp (v10.0.0): in-memory plan matches what
+        // save/load keep, so display and enforcement
+        // never disagree on an extreme value.
+        val clamped = plan.copy(
+            thresholdMb =
+                plan.thresholdMb.coerceInDirect(0, 10_000),
+            startHour = plan.startHour.coerceInDirect(0, 23),
+            endHour = plan.endHour.coerceInDirect(0, 23),
+        )
+        downloadPlan = clamped
+        DownloadPlanStore.save(context, clamped)
         Haptics.tick()
     }
 

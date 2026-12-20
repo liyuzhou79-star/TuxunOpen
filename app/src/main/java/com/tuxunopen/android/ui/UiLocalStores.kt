@@ -16,6 +16,8 @@ import com.tuxunopen.android.data.lastDirectOrNull
 import com.tuxunopen.android.data.sortByLongDescendingDirect
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.splitDirect
+import com.tuxunopen.android.data.indexOfDirect
+import com.tuxunopen.android.data.minDirect
 import com.tuxunopen.android.data.isBlankDirect
 import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
@@ -127,8 +129,23 @@ object CatalogSnapshotStore {
             emptySetDirect()
         } else {
             val out = LinkedHashSet<String>()
-            for (id in knownRaw.splitDirect("\n")) {
-                if (id.isNotBlankDirect()) out.add(id)
+            // Fail-safe (v10.0.0): scan line by line
+            // instead of materializing every line, cap
+            // at the catalog scan cap, and skip ids
+            // longer than any catalog id can be (they
+            // can never match). Normal ids unchanged.
+            var start = 0
+            while (start <= knownRaw.length &&
+                out.size < 60_000
+            ) {
+                val hit = knownRaw.indexOfDirect('\n', start)
+                val end = if (hit < 0) knownRaw.length else hit
+                if (end > start && end - start <= 200) {
+                    val id = knownRaw.substringDirect(start, end)
+                    if (id.isNotBlankDirect()) out.add(id)
+                }
+                if (hit < 0) break
+                start = hit + 1
             }
             out
         }
@@ -237,14 +254,30 @@ object CatalogSnapshotStore {
         // v9.1.0: same 80 cap writes enforce; negative
         // times are corrupt rows, skip them.
         val out = ArrayList<NewlyAddedEntry>(80)
-        for (row in raw.splitDirect(ROW)) {
+        // Fail-safe (v10.0.0): segment scan stops at
+        // 80 entries instead of splitting the whole
+        // corrupt string first; id/name clamp to the
+        // catalog field cap. Normal rows unchanged.
+        var start = 0
+        while (start <= raw.length && out.size < 80) {
+            val hit = raw.indexOfDirect(ROW, start)
+            val end = if (hit < 0) raw.length else hit
+            val row = raw.substringDirect(start, end)
             val parts = row.splitDirect(SEP)
-            if (parts.size < 3) continue
-            val time = parts[0].toLongOrNullDirect()
-                ?: continue
-            if (time < 0L) continue
-            out.add(NewlyAddedEntry(time, parts[1], parts[2]))
-            if (out.size >= 80) break
+            if (parts.size >= 3) {
+                val time = parts[0].toLongOrNullDirect()
+                if (time != null && time >= 0L) {
+                    out.add(
+                        NewlyAddedEntry(
+                            time,
+                            parts[1].takeDirect(200),
+                            parts[2].takeDirect(200),
+                        ),
+                    )
+                }
+            }
+            if (hit < 0) break
+            start = hit + ROW.length
         }
         return out
     }
@@ -256,8 +289,15 @@ object CatalogSnapshotStore {
         // Perf (v6.56.0): one pass, numbers straight
         // into slots (unparseable fields still dropped,
         // rows under five numbers still skipped).
-        val out = ArrayList<SnapshotPoint>()
-        for (row in raw.splitDirect(ROW)) {
+        val out = ArrayList<SnapshotPoint>(60)
+        // Fail-safe (v10.0.0): segment scan, keep only
+        // the newest 60 in hand instead of collecting
+        // every corrupt row then trimming.
+        var segStart = 0
+        while (segStart <= raw.length) {
+            val segHit = raw.indexOfDirect(ROW, segStart)
+            val segEnd = if (segHit < 0) raw.length else segHit
+            val row = raw.substringDirect(segStart, segEnd)
             val n = LongArray(5)
             var count = 0
             for (field in row.splitDirect(",")) {
@@ -265,14 +305,22 @@ object CatalogSnapshotStore {
                 if (count < 5) n[count] = v
                 count++
             }
-            if (count < 5) continue
+            if (count < 5) {
+                if (segHit < 0) break
+                segStart = segHit + ROW.length
+                continue
+            }
             // Fail-safe (v9.1.0): counts were Long->Int
             // narrowed raw, so a corrupt huge value
             // wrapped negative and broke the trend
             // chart; clamp to 0..Int.MAX. Non-positive
             // times are corrupt rows. Reads keep only
             // the newest 60, same as writes.
-            if (n[0] <= 0L) continue
+            if (n[0] <= 0L) {
+                if (segHit < 0) break
+                segStart = segHit + ROW.length
+                continue
+            }
             fun countAt(i: Int): Int = n[i]
                 .coerceInDirect(0L, Int.MAX_VALUE.toLong())
                 .toInt()
@@ -282,8 +330,11 @@ object CatalogSnapshotStore {
                     countAt(3), countAt(4),
                 ),
             )
+            if (out.size > 60) out.removeAt(0)
+            if (segHit < 0) break
+            segStart = segHit + ROW.length
         }
-        return out.takeLastDirect(60)
+        return out
     }
 }
 
@@ -561,8 +612,19 @@ object UiPrefsStore {
             .cachedPrefs(PREFS)
             .getString(KEY_NOTIFIED_UPDATES, "") ?: return emptySetDirect()
         val out = LinkedHashSet<String>()
-        for (key in raw.splitDirect("\n")) {
-            if (key.isNotBlankDirect()) out.add(key)
+        // Fail-safe (v10.0.0): line scan capped at
+        // 10000 keys / 512 chars (a real key is
+        // appId@version, far shorter).
+        var start = 0
+        while (start <= raw.length && out.size < 10_000) {
+            val hit = raw.indexOfDirect('\n', start)
+            val end = if (hit < 0) raw.length else hit
+            if (end > start && end - start <= 512) {
+                val key = raw.substringDirect(start, end)
+                if (key.isNotBlankDirect()) out.add(key)
+            }
+            if (hit < 0) break
+            start = hit + 1
         }
         return out
     }
@@ -589,10 +651,18 @@ object UiPrefsStore {
         sorted.sortDirect()
         val text = buildStringDirect {
             var first = true
+            var written = 0
             for (key in sorted) {
+                if (written >= 10_000) break
+                if (key.isBlankDirect() ||
+                    key.length > 512
+                ) {
+                    continue
+                }
                 if (!first) append("\n")
                 first = false
                 append(key)
+                written++
             }
         }
         context.cachedPrefs(PREFS).edit()
@@ -802,13 +872,25 @@ object FavoriteTagsStore {
             val root = JSONObject(raw)
             val out = LinkedHashMap<String, List<String>>()
             val keys = root.keys()
-            while (keys.hasNext()) {
+            // Fail-safe (v10.0.0): cap keys scanned,
+            // skip over-long ids, and never presize or
+            // collect a corrupt giant tag array whole
+            // (clean keeps at most 6). Normal tags
+            // unchanged.
+            var scanned = 0
+            while (keys.hasNext() && scanned < 10_000) {
+                scanned++
                 val id = keys.next()
+                if (id.isBlankDirect() ||
+                    id.length > 200
+                ) {
+                    continue
+                }
                 val arr = root.optJSONArray(id) ?: continue
-                // Perf (v6.66.0): range + map copied;
-                // collect directly. Same tags.
-                val rawTags = ArrayList<String>(arr.length())
-                for (i in 0 until arr.length()) {
+                val rawTags =
+                    ArrayList<String>(MAX_TAGS_PER_APP)
+                val scan = minDirect(arr.length(), 100)
+                for (i in 0 until scan) {
                     rawTags.add(arr.optString(i))
                 }
                 val tags = clean(rawTags)
@@ -822,12 +904,18 @@ object FavoriteTagsStore {
 
     fun save(context: Context, tagsById: Map<String, List<String>>) {
         val root = JSONObject()
+        var written = 0
         for ((id, tags) in tagsById) {
+            if (written >= 10_000) break
+            if (id.isBlankDirect() || id.length > 200) {
+                continue
+            }
             val cleaned = clean(tags)
             if (cleaned.isEmptyDirect()) continue
             val arr = JSONArray()
             cleaned.forEachDirect { arr.put(it) }
             root.put(id, arr)
+            written++
         }
         context.cachedPrefs(PREFS).edit()
             .putString(KEY, root.toString())
@@ -855,10 +943,22 @@ object V12Prefs {
             .cachedPrefs(PREFS)
             .getString(KEY_COMPARE_IDS, "") ?: return emptyListDirect()
         val out = ArrayList<String>(2)
-        for (id in raw.splitDirect("\n")) {
-            if (id.isBlankDirect() || id in out) continue
-            out.add(id)
-            if (out.size >= 2) break
+        // Fail-safe (v10.0.0): line scan stops at two
+        // picks instead of splitting a corrupt giant
+        // string whole; over-long ids never match a
+        // catalog app. Normal picks unchanged.
+        var start = 0
+        while (start <= raw.length && out.size < 2) {
+            val hit = raw.indexOfDirect('\n', start)
+            val end = if (hit < 0) raw.length else hit
+            if (end > start && end - start <= 200) {
+                val id = raw.substringDirect(start, end)
+                if (id.isNotBlankDirect() && id !in out) {
+                    out.add(id)
+                }
+            }
+            if (hit < 0) break
+            start = hit + 1
         }
         return out
     }
@@ -962,7 +1062,8 @@ object DownloadPlanStore {
         val p = context.cachedPrefs(PREFS)
         return DownloadPlan(
             enabled = p.getBoolean(KEY_ENABLED, false),
-            thresholdMb = p.getInt(KEY_THRESHOLD, 50).coerceAtLeastDirect(0),
+            thresholdMb = p.getInt(KEY_THRESHOLD, 50)
+                .coerceInDirect(0, 10_000),
             windowEnabled = p.getBoolean(KEY_WINDOW, false),
             startHour = p.getInt(KEY_START, 0).coerceInDirect(0, 23),
             endHour = p.getInt(KEY_END, 7).coerceInDirect(0, 23),
@@ -972,7 +1073,10 @@ object DownloadPlanStore {
     fun save(context: Context, plan: DownloadPlan) {
         context.cachedPrefs(PREFS).edit()
             .putBoolean(KEY_ENABLED, plan.enabled)
-            .putInt(KEY_THRESHOLD, plan.thresholdMb.coerceAtLeastDirect(0))
+            .putInt(
+                KEY_THRESHOLD,
+                plan.thresholdMb.coerceInDirect(0, 10_000),
+            )
             .putBoolean(KEY_WINDOW, plan.windowEnabled)
             .putInt(KEY_START, plan.startHour.coerceInDirect(0, 23))
             .putInt(KEY_END, plan.endHour.coerceInDirect(0, 23))

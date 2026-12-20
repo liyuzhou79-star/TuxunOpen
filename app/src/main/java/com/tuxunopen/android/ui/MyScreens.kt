@@ -3445,6 +3445,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.0.0 · 2927" to "本地小记录解析封顶补齐、小组件快照钳制、下载计划口径一致。",
                         "v9.9.0 · 2919" to "列表行类型补齐复用、删未用引用、已装状态只查一次。",
                         "v9.8.0 · 2919" to "下载/图片主机守卫补绕过口、目录生成时间防毒、粘贴导入封顶。",
                         "v9.6.0 · 2919" to "目录剩余字段封顶、数字钳制、下载 8GB 绝对上限、内网主机拦截。",

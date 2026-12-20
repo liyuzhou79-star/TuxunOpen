@@ -53,6 +53,10 @@ private val catalogEpochDayCache =
  */
 fun catalogEpochDay(raw: String?): Long? {
     if (raw.isNullOrBlankDirect()) return null
+    // Fail-safe (v10.0.0): a real catalog timestamp
+    // is 20 chars (field cap 64); anything longer
+    // is corrupt and must not become a cache key.
+    if (raw.length > 64) return null
     // Perf (v6.30.0): catalog timestamps carry no padding,
     // so the raw string is almost always the cache key.
     // Hit first; only a miss pays for trim/size/parse.
