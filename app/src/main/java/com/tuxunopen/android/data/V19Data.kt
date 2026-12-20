@@ -1370,7 +1370,11 @@ val footer: String = AppShareCards.FOOTER,
 /** Suggested PNG file name, filesystem-safe, e.g. share-foo.png. */
 val imageFileName: String
 get() = "tuxunopen-share-" +
-appId.replaceFileUnsafeDirect('-') + ".png"
+// Cap (v10.30.0): a pathological id must
+// not push the share-card file name past
+// filesystem limits; real ids are short.
+appId.replaceFileUnsafeDirect('-')
+.takeDirect(100) + ".png"
 
 /**
 * Caption text to send alongside the card image: the same

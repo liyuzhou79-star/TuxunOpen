@@ -473,7 +473,19 @@ object GitHubAuth {
             )
             if (code != 200) throw HttpError(code)
             val array = JSONArray(body)
-            for (i in 0 until array.length()) {
+            // Page cap (v10.30.0): per_page=100
+            // was requested; scan at most that
+            // many entries so a malformed huge
+            // page cannot make the shelf scan
+            // unbounded rows. Real pages are
+            // at most 100, list identical.
+            val pageCount =
+                if (array.length() > 100) {
+                    100
+                } else {
+                    array.length()
+                }
+            for (i in 0 until pageCount) {
                 val name = array.optJSONObject(i)
                     ?.optString("full_name")?.trimDirect()
                     ?.lowercaseDirect()

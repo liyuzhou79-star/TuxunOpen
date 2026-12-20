@@ -670,8 +670,16 @@ private fun CompareExportCard(
         )
     fun fileName(ext: String): String {
         val safe = { name: String ->
+            // Name cap (v10.30.0): two long
+            // catalog names could push the
+            // export file name past filesystem
+            // limits and fail the save. Real
+            // names sit far below 60 chars.
             name.replaceCompareUnsafeDirect()
-                .trimCharsDirect('-').ifBlankDirect { "app" }
+                .trimCharsDirect('-')
+                .takeDirect(60)
+                .trimCharsDirect('-')
+                .ifBlankDirect { "app" }
         }
         return "对比-" + safe(a.name) + "-vs-" + safe(b.name) + ext
     }

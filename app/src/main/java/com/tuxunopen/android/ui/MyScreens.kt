@@ -3553,6 +3553,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.30.0 · 3001" to "分享主题封顶、崩溃记录复制设防、通知正文早停、星标分页与导出文件名封顶。",
                         "v10.29.0 · 3001" to "更新计数/名单只查版本、图片缓存名记满目录、搜索预备按名单、大小标签记一份。",
                         "v10.28.0 · 3001" to "首页/分类/订阅/收藏导入/分类深度/覆盖报告/目录趋势再进页缓存。",
                         "v10.27.0 · 3001" to "外链私有地址守卫修好、图片同图合并竞态、截断不切坏表情、日志并发加锁。",
@@ -4483,19 +4484,53 @@ private fun AboutScreen(
                         confirmButton = {
                             androidx.compose.material3.TextButton(
                                 onClick = {
+                                    // Guard (v10.30.0):
+                                    // this copy bypassed
+                                    // the shared clipboard
+                                    // ceiling; a long
+                                    // crash record could
+                                    // crash the dialog at
+                                    // the binder limit.
+                                    // Same cap and plain
+                                    // words as safeCopy.
                                     val cm = context
                                         .getSystemService(
                                             android.content.Context
                                                 .CLIPBOARD_SERVICE,
                                         ) as? android.content
                                             .ClipboardManager
-                                    cm?.setPrimaryClip(
-                                        android.content.ClipData
-                                            .newPlainText(
-                                                "崩溃记录",
-                                                crashText,
-                                            ),
-                                    )
+                                    val copied = try {
+                                        if (crashText.length >
+                                            400_000
+                                        ) {
+                                            false
+                                        } else {
+                                            cm?.setPrimaryClip(
+                                                android.content
+                                                    .ClipData
+                                                    .newPlainText(
+                                                        "崩溃记录",
+                                                        crashText,
+                                                    ),
+                                            )
+                                            cm != null
+                                        }
+                                    } catch (_: Exception) {
+                                        false
+                                    }
+                                    if (!copied) {
+                                        try {
+                                            android.widget.Toast
+                                                .makeText(
+                                                    context,
+                                                    "内容太长，复制发不出去，改用导出日志",
+                                                    android.widget
+                                                        .Toast
+                                                        .LENGTH_LONG,
+                                                ).show()
+                                        } catch (_: Exception) {
+                                        }
+                                    }
                                     showCrash = false
                                 },
                             ) { Text("复制") }

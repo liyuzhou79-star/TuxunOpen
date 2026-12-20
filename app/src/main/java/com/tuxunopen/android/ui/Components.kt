@@ -1303,7 +1303,20 @@ fun android.content.Context.safeStartActivity(
         val shareText = target.getStringExtra(
             android.content.Intent.EXTRA_TEXT,
         )
-        if (shareText != null && shareText.length > 400_000) {
+        // Subject cap (v10.30.0): the subject
+        // rides the same cross-process channel
+        // as the text; an oversized subject
+        // failed the whole share with only the
+        // generic copy. Same ceiling, same
+        // plain words, never truncated.
+        val shareSubject = target.getStringExtra(
+            android.content.Intent.EXTRA_SUBJECT,
+        )
+        if ((shareText != null &&
+                shareText.length > 400_000) ||
+            (shareSubject != null &&
+                shareSubject.length > 400_000)
+        ) {
             android.widget.Toast.makeText(
                 this,
                 "内容太长，分享发不出去，改用复制或导出文件",

@@ -918,6 +918,14 @@ object UpdateNotifier {
                     append(" ")
                     append(app.versionName)
                     shown++
+                    // Early stop (v10.30.0): the
+                    // body caps at 4000 below;
+                    // building past it only to
+                    // truncate was wasted work.
+                    // The truncated text (and
+                    // the 等 N 个 suffix position)
+                    // is byte-identical.
+                    if (length >= 4000) break
                 }
                 if (apps.size > shown) {
                     append(" 等 ${apps.size} 个")
@@ -1012,6 +1020,10 @@ object SubscriptionNotifier {
                     append("：")
                     append(alert.appNamesLine())
                     shown++
+                    // Early stop (v10.30.0): same
+                    // 4000 cap as below; truncated
+                    // text byte-identical.
+                    if (length >= 4000) break
                 }
                 if (real.size > shown) {
                     append("\n等 ${real.size} 条订阅提醒")
