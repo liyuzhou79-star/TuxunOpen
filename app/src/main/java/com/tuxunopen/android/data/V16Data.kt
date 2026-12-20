@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -107,6 +108,13 @@ data class AppHealthIssue(
  * [issues], never for unknown facts — an app whose permissions or
  * size could not be read is not punished for our blindness.
  */
+// Perf (v10.47.0): @Immutable - every field
+// is a val and the collections are never
+// mutated after construction (edits copy),
+// so Compose can skip rows handed the same
+// or an equal instance instead of treating
+// List/Map/Set fields as unstable.
+@Immutable
 data class AppHealthEntry(
     val app: CatalogApp,
     val installed: InstalledInfo,
@@ -131,6 +139,7 @@ data class AppHealthEntry(
  * One-page report over every installed catalog app, worst first so
  * the UI can show problems before the healthy tail.
  */
+@Immutable
 data class AppHealthReport(
     val entries: List<AppHealthEntry>,
     val checkedAtMillis: Long,
@@ -758,6 +767,7 @@ object AppHealthCheck {
  * Nothing here is ever sent anywhere — the engine is pure math
  * over these sets plus catalog facts.
  */
+@Immutable
 data class RecommendationSignals(
     val favoriteIds: Set<String> = emptySetDirect(),
     val ratings: Map<String, Int> = emptyMapDirect(),
@@ -802,6 +812,7 @@ data class RecommendationReason(
 )
 
 /** One recommended app with its score and human-readable reasons. */
+@Immutable
 data class AppRecommendation(
     val app: CatalogApp,
     val score: Int,
@@ -812,6 +823,7 @@ data class AppRecommendation(
 }
 
 /** What the engine learned about the user's taste, for display. */
+@Immutable
 data class TasteProfile(
     val topCategories: List<Pair<String, Int>>,
     val topAuthors: List<Pair<String, Int>>,
@@ -834,6 +846,7 @@ data class TasteProfile(
         }
 }
 
+@Immutable
 data class RecommendationResult(
     val items: List<AppRecommendation>,
     val profile: TasteProfile,
@@ -1250,6 +1263,7 @@ data class TrafficBucket(
     val count: Int,
 )
 
+@Immutable
 data class DownloadTrafficStats(
     val totalBytes: Long,
     val totalCount: Int,
@@ -1794,6 +1808,7 @@ data class CategoryRankingEntry(
  * not download popularity — the store has no server-side counts
  * and must not invent them.
  */
+@Immutable
 data class CategoryTrend(
     val releasedLast30Days: Int,
     val releasedLast90Days: Int,
@@ -1819,6 +1834,7 @@ data class CategoryTrend(
 }
 
 /** Everything a category depth page needs, computed in one pass. */
+@Immutable
 data class CategoryBoard(
     val category: String,
     val appCount: Int,

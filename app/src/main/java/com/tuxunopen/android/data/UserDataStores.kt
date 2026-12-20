@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -12,6 +13,13 @@ import java.util.UUID
  * Membership only counts while the app is still a favorite: see
  * [FavoriteGroups.appIdsInGroup].
  */
+// Perf (v10.47.0): @Immutable - every field
+// is a val and the collections are never
+// mutated after construction (edits copy),
+// so Compose can skip rows handed the same
+// or an equal instance instead of treating
+// List/Map/Set fields as unstable.
+@Immutable
 data class FavoriteGroup(
     val id: String,
     val name: String,
@@ -2291,6 +2299,7 @@ data class InboxEntry(
 )
 
 /** Inbox badge/header numbers; [byKind] counts every kind. */
+@Immutable
 data class InboxSummary(
     val total: Int,
     val unread: Int,
@@ -3072,6 +3081,7 @@ enum class BatchItemStatus(val id: String, val label: String) {
  * [appIds] keeps pick order; [statuses] defaults missing ids
  * to PENDING.
  */
+@Immutable
 data class BatchOperationState(
     val operation: BatchOperation,
     val appIds: List<String>,

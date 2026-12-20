@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+import androidx.compose.runtime.Immutable
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -2780,6 +2781,13 @@ object IconPreloader {
  * Verifying/ready/failed bytes are not counted: verifying is done
  * transferring, and the rest will not move without the user.
  */
+// Perf (v10.47.0): @Immutable - every field
+// is a val and the collections are never
+// mutated after construction (edits copy),
+// so Compose can skip rows handed the same
+// or an equal instance instead of treating
+// List/Map/Set fields as unstable.
+@Immutable
 data class DownloadQueueSnapshot(
     val totalCount: Int,
     val idleCount: Int,

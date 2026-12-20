@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -757,6 +758,13 @@ fun storageSlices(usage: StorageUsage): List<StorageSlice> {
  * the month before, for the "比上月" line; null storage means
  * no snapshot exists for that month, never zero.
  */
+// Perf (v10.47.0): @Immutable - every field
+// is a val and the collections are never
+// mutated after construction (edits copy),
+// so Compose can skip rows handed the same
+// or an equal instance instead of treating
+// List/Map/Set fields as unstable.
+@Immutable
 data class MonthlyUsageReport(
     val monthKey: String,
     val isCurrentMonth: Boolean,
@@ -1392,6 +1400,7 @@ data class WidgetRecommendedItem(
  * snapshot was fetched (0 = bundled fallback), so the widget
  * can honestly say how fresh its numbers are.
  */
+@Immutable
 data class WidgetSnapshot(
     val generatedAtMillis: Long,
     val catalogCount: Int,

@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.tuxunopen.android.BuildConfig
 import android.content.SharedPreferences
@@ -1934,6 +1935,13 @@ data class HistoryEntry(
 )
 
 /** One app entry in catalog.json, as produced by tools/crawl.py. */
+// Perf (v10.47.0): @Immutable - every field
+// is a val and the collections are never
+// mutated after construction (edits copy),
+// so Compose can skip rows handed the same
+// or an equal instance instead of treating
+// List/Map/Set fields as unstable.
+@Immutable
 data class CatalogApp(
     val id: String,
     val name: String,
@@ -2010,6 +2018,7 @@ data class CatalogApp(
     }
 }
 
+@Immutable
 data class Catalog(
     val generatedAt: String,
     val apps: List<CatalogApp>,
@@ -4105,6 +4114,7 @@ object AppLog {
 }
 
 /** Installed-state lookup for one catalog package. */
+@Immutable
 data class InstalledInfo(
     val versionName: String?,
     val versionCode: Long,
@@ -5457,6 +5467,7 @@ data class AppFieldDiff(
 )
 
 /** Field-by-field comparison of two catalog apps; see [compareApps]. */
+@Immutable
 data class AppComparison(
     val left: CatalogApp,
     val right: CatalogApp,
@@ -5707,6 +5718,7 @@ data class CatalogCountSnapshot(
  * [newlyAddedIds] is empty: everything is new to this install, and
  * claiming the whole catalog just arrived would be a lie.
  */
+@Immutable
 data class CatalogDiff(
     val newlyAddedIds: List<String>,
     val removedIds: List<String>,
@@ -5733,6 +5745,7 @@ data class CatalogDiff(
  * upstream". [generatedAt]/[previousGeneratedAt] are the catalog
  * timestamps when known; null means not stated, never guessed.
  */
+@Immutable
 data class CatalogChangeEntry(
     val timeMillis: Long,
     val addedIds: List<String> = emptyListDirect(),
@@ -7131,6 +7144,7 @@ fun List<CatalogApp>.featuredOrTop(limit: Int = 8): List<CatalogApp> {
  * ([CatalogChangelogParser]) or computed locally from two catalogs
  * ([catalogChangelogBetween]). An id appears in at most one list.
  */
+@Immutable
 data class CatalogChangelog(
     val addedIds: List<String> = emptyListDirect(),
     val removedIds: List<String> = emptyListDirect(),
@@ -7417,6 +7431,7 @@ fun catalogChangelogBetween(
  * Apps with unknown size (apkSize <= 0) never pass a size bound:
  * claiming they fit a range would be a guess.
  */
+@Immutable
 data class CatalogSearchFilter(
     val sources: Set<String> = emptySetDirect(),
     val licenses: Set<String> = emptySetDirect(),

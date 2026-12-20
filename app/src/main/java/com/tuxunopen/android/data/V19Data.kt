@@ -1,4 +1,5 @@
 package com.tuxunopen.android.data
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.os.SystemClock
 import org.json.JSONArray
@@ -111,6 +112,13 @@ fun normalizeSubscriptionValue(value: String): String =
  * opted in) the updated ones. [isEmpty] hits are never produced
  * by the detector; the type still says so honestly.
  */
+// Perf (v10.47.0): @Immutable - every field
+// is a val and the collections are never
+// mutated after construction (edits copy),
+// so Compose can skip rows handed the same
+// or an equal instance instead of treating
+// List/Map/Set fields as unstable.
+@Immutable
 data class CatalogSubscriptionAlert(
     val subscription: CatalogSubscription,
     val newApps: List<CatalogApp> = emptyListDirect(),
@@ -899,6 +907,7 @@ return base + trend + failures
 }
 
 /** Whole-audit snapshot for the performance page / export text. */
+@Immutable
 data class PerfAuditReport(
 val generatedAtMillis: Long,
 val summaries: List<PerfKindSummary>,
@@ -1364,6 +1373,7 @@ data class ShareCardFact(val label: String, val value: String)
 * never a guessed zero. [personalLine] is non-null only when the
 * caller explicitly opted to include the user's own rating/note.
 */
+@Immutable
 data class AppShareCard(
 val appId: String,
 val title: String,

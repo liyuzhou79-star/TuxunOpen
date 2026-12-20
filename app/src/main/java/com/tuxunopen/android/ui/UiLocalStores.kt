@@ -1,5 +1,6 @@
 package com.tuxunopen.android.ui
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.cachedPrefs
@@ -554,6 +555,13 @@ object OfflinePackages {
 }
 
 /** Plain-language permission group for the detail page. */
+// Perf (v10.47.0): @Immutable - every field
+// is a val and the collections are never
+// mutated after construction (edits copy),
+// so Compose can skip rows handed the same
+// or an equal instance instead of treating
+// List/Map/Set fields as unstable.
+@Immutable
 data class PermissionGroup(
     val title: String,
     val explanation: String,

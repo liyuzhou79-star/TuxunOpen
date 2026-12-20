@@ -3573,6 +3573,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.47.0 · 3054" to "三十三个带名单字段的数据类标不可变，整行重组能跳过。",
                         "v10.46.0 · 3001" to "十九处排序比较器只建一份，名单顺序逐条不变。",
                         "v10.45.0 · 3001" to "下载进度源头合并推送、进度键去字符串、搜索建议距离与体积中位数去装箱。",
                         "v10.44.0 · 3001" to "读写缓冲每线程复用一份、目录 gzip 换大缓冲、崩溃记录只量一次大小。",

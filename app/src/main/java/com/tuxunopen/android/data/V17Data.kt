@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -128,6 +129,13 @@ data class AutoUpdateConditions(
  * daily window next opens, null when already inside it (or the
  * window is all day) — other reasons may still block then.
  */
+// Perf (v10.47.0): @Immutable - every field
+// is a val and the collections are never
+// mutated after construction (edits copy),
+// so Compose can skip rows handed the same
+// or an equal instance instead of treating
+// List/Map/Set fields as unstable.
+@Immutable
 data class AutoUpdateDecision(
     val allowed: Boolean,
     val blockReasons: List<AutoUpdateBlockReason>,
@@ -505,6 +513,7 @@ else -> "$base · 都已经收藏了"
 * text to [FavoritesShare.applyImport]. Counts are derived
 * from [items] so they can never disagree with the list.
 */
+@Immutable
 data class FavoriteImportPreview(
 val title: String,
 val note: String,
@@ -1473,6 +1482,7 @@ val catalogSizeBuckets: List<SizeBucketDefinition> = listOfDirect(
  * apps had none. Percentiles are nearest-rank over known
  * sizes, 0 when nothing is known.
  */
+@Immutable
 data class CatalogDistributionStats(
     val totalCount: Int,
     val totalKnownBytes: Long,

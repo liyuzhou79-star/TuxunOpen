@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+import androidx.compose.runtime.Immutable
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
@@ -1342,6 +1343,13 @@ object FeatureChecklist {
  * [note] explains what a gap means in plain language, including
  * when "missing" really means "not collected yet".
  */
+// Perf (v10.47.0): @Immutable - every field
+// is a val and the collections are never
+// mutated after construction (edits copy),
+// so Compose can skip rows handed the same
+// or an equal instance instead of treating
+// List/Map/Set fields as unstable.
+@Immutable
 data class CoverageMetric(
     val id: String,
     val label: String,
@@ -1419,6 +1427,7 @@ data class CatalogFreshnessBuckets(
 }
 
 /** Apps sharing one id or package name: a catalog data fault. */
+@Immutable
 data class CatalogDuplicateGroup(
     /** "id" or "packageName". */
     val kind: String,
@@ -1442,6 +1451,7 @@ data class CatalogDuplicateGroup(
  * duplicates) and [metrics] adds per-field coverage with named
  * gaps.
  */
+@Immutable
 data class CatalogCoverageReport(
     /** Catalog generation time as the catalog spells it, "" = unknown. */
     val generatedAt: String,
