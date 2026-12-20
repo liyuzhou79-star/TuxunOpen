@@ -1527,6 +1527,40 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return byName
     }
 
+    // Perf (v10.19.0): pasting a favorites import
+    // rebuilt an id table and a package table over
+    // the whole catalog on every import tap. The id
+    // half already reads appsById; this is the
+    // package half, one central cache keyed by the
+    // catalog list's identity. Later duplicate
+    // package still wins, exactly like the import's
+    // own build. UI-thread callers only
+    // (composition).
+    private var appsByPackageSource:
+        List<CatalogApp>? = null
+    private var appsByPackageCache:
+        Map<String, CatalogApp>? = null
+
+    fun appsByPackage(): Map<String, CatalogApp> {
+        val current = apps
+        val cached = appsByPackageCache
+        if (cached != null &&
+            appsByPackageSource === current
+        ) {
+            return cached
+        }
+        val byPackage =
+            LinkedHashMap<String, CatalogApp>(
+                current.size * 2,
+            )
+        for (app in current) {
+            byPackage[app.packageName] = app
+        }
+        appsByPackageSource = current
+        appsByPackageCache = byPackage
+        return byPackage
+    }
+
     private var licenseCountsSource: List<CatalogApp>? =
         null
     private var licenseCountsCache: Map<String, Int>? =

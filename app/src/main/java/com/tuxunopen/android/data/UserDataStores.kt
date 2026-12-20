@@ -107,10 +107,36 @@ object FavoriteGroups {
         )
     }
 
+    // Perf (v10.19.0): every read re-parsed the
+    // stored JSON (favorites page, group counts,
+    // backup export). One cache keyed by the raw
+    // string plus the day serves repeat reads; any
+    // write changes the raw and re-parses, and the
+    // day key keeps the future-time clamp exact
+    // across midnight. Single volatile holder, so
+    // background writes and UI reads never see a
+    // mismatched pair. Same groups, same order;
+    // callers only read or copy before mutating.
+    private class GroupsCache(
+        val raw: String,
+        val day: Long,
+        val entries: List<FavoriteGroup>,
+    )
+
+    @Volatile
+    private var groupsCache: GroupsCache? = null
+
     private fun loadRaw(context: Context): List<FavoriteGroup> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        return try {
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = groupsCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return cached.entries
+        }
+        val parsed = try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): mapNotNull built an
             // intermediate list; collect directly.
@@ -129,6 +155,8 @@ object FavoriteGroups {
             // the next save rewrites it cleanly.
             emptyListDirect()
         }
+        groupsCache = GroupsCache(raw, day, parsed)
+        return parsed
     }
 
     private fun persist(context: Context, groups: List<FavoriteGroup>) {
@@ -995,10 +1023,32 @@ object SavedSearches {
         }
     }
 
+    // Perf (v10.19.0): raw+day parse cache, same
+    // shape as FavoriteGroups: repeat reads skip
+    // the JSON re-parse, any write changes the raw,
+    // the day key keeps the future-time clamp exact
+    // across midnight. Same searches, same order;
+    // callers only read or copy before mutating.
+    private class SearchesCache(
+        val raw: String,
+        val day: Long,
+        val entries: List<SavedSearch>,
+    )
+
+    @Volatile
+    private var searchesCache: SearchesCache? = null
+
     private fun loadRaw(context: Context): List<SavedSearch> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        return try {
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = searchesCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return cached.entries
+        }
+        val parsed = try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): collect directly.
             val list = ArrayList<SavedSearch>()
@@ -1012,6 +1062,8 @@ object SavedSearches {
         } catch (_: Exception) {
             emptyListDirect()
         }
+        searchesCache = SearchesCache(raw, day, parsed)
+        return parsed
     }
 
     private fun persist(context: Context, searches: List<SavedSearch>) {
@@ -1458,10 +1510,29 @@ object PersonalNotesStore {
         return if (entry.isEmpty) null else entry
     }
 
+    // Perf (v10.19.0): raw+day parse cache, same
+    // shape as FavoriteGroups. Same notes, same
+    // order; callers only read or copy first.
+    private class NotesCache(
+        val raw: String,
+        val day: Long,
+        val entries: List<PersonalAppNote>,
+    )
+
+    @Volatile
+    private var notesCache: NotesCache? = null
+
     private fun loadRaw(context: Context): List<PersonalAppNote> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        return try {
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = notesCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return cached.entries
+        }
+        val parsed = try {
             val arr = JSONArray(raw)
             val seen = HashSet<String>()
             // Perf (v6.61.0): mapNotNull + filter built
@@ -1479,6 +1550,8 @@ object PersonalNotesStore {
         } catch (_: Exception) {
             emptyListDirect()
         }
+        notesCache = NotesCache(raw, day, parsed)
+        return parsed
     }
 
     private fun persist(context: Context, entries: List<PersonalAppNote>) {
@@ -1907,10 +1980,26 @@ object HomeSectionsStore {
             .put("id", setting.section.id)
             .put("visible", setting.visible)
 
+    // Perf (v10.19.0): raw parse cache (this parse
+    // never looks at the clock, so no day key).
+    // Same stored layout; normalize copies before
+    // stamping sort orders.
+    private class SectionsCache(
+        val raw: String,
+        val entries: List<HomeSectionSetting>,
+    )
+
+    @Volatile
+    private var sectionsCache: SectionsCache? = null
+
     private fun loadStored(context: Context): List<HomeSectionSetting> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        return try {
+        val cached = sectionsCache
+        if (cached != null && cached.raw == raw) {
+            return cached.entries
+        }
+        val parsed = try {
             val arr = JSONArray(raw)
             // Perf (v6.64.0): range + mapNotNull copied
             // the settings; collect directly.
@@ -1934,6 +2023,8 @@ object HomeSectionsStore {
         } catch (_: Exception) {
             emptyListDirect()
         }
+        sectionsCache = SectionsCache(raw, parsed)
+        return parsed
     }
 
     private fun persist(
@@ -2227,10 +2318,29 @@ object NotificationInboxStore {
         )
     }
 
+    // Perf (v10.19.0): raw+day parse cache, same
+    // shape as FavoriteGroups. Same inbox, same
+    // order; callers only read or copy first.
+    private class InboxCache(
+        val raw: String,
+        val day: Long,
+        val entries: List<InboxEntry>,
+    )
+
+    @Volatile
+    private var inboxCache: InboxCache? = null
+
     private fun loadRaw(context: Context): List<InboxEntry> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        return try {
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = inboxCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return cached.entries
+        }
+        val parsed = try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): collect once, sort in
             // place (stable), trim. Same inbox.
@@ -2254,6 +2364,8 @@ object NotificationInboxStore {
             // the next save rewrites it cleanly.
             emptyListDirect()
         }
+        inboxCache = InboxCache(raw, day, parsed)
+        return parsed
     }
 
     private fun persist(context: Context, entries: List<InboxEntry>) {

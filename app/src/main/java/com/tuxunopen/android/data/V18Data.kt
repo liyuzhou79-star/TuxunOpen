@@ -444,15 +444,36 @@ object MonthlyStorageSnapshotStore {
     private fun prefs(context: Context) =
         context.cachedPrefs(PREFS)
 
+    // Perf (v10.19.0): raw+day parse cache, same
+    // shape as FavoriteGroups. Same snapshots,
+    // same order; callers only read the list.
+    private class SnapshotsCache(
+        val raw: String,
+        val day: Long,
+        val entries: List<MonthlyStorageSnapshot>,
+    )
+
+    @Volatile
+    private var snapshotsCache: SnapshotsCache? = null
+
     /** All snapshots, newest month first. */
     fun list(context: Context): List<MonthlyStorageSnapshot> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        return try {
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = snapshotsCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return cached.entries
+        }
+        val parsed = try {
             parseJsonArray(JSONArray(raw))
         } catch (_: Exception) {
             emptyListDirect()
         }
+        snapshotsCache = SnapshotsCache(raw, day, parsed)
+        return parsed
     }
 
     /**

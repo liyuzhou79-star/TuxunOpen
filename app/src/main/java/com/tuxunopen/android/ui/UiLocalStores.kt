@@ -931,10 +931,25 @@ object FavoriteTagsStore {
         return out
     }
 
+    // Perf (v10.19.0): raw parse cache (this parse
+    // never looks at the clock, so no day key).
+    // Same tags; callers copy before mutating.
+    private class TagsCache(
+        val raw: String,
+        val entries: Map<String, List<String>>,
+    )
+
+    @Volatile
+    private var tagsCache: TagsCache? = null
+
     fun load(context: Context): Map<String, List<String>> {
         val raw = context.cachedPrefs(PREFS)
             .getString(KEY, null) ?: return emptyMapDirect()
-        return try {
+        val cached = tagsCache
+        if (cached != null && cached.raw == raw) {
+            return cached.entries
+        }
+        val parsed = try {
             val root = JSONObject(raw)
             val out = LinkedHashMap<String, List<String>>()
             val keys = root.keys()
@@ -966,6 +981,8 @@ object FavoriteTagsStore {
         } catch (_: Exception) {
             emptyMapDirect()
         }
+        tagsCache = TagsCache(raw, parsed)
+        return parsed
     }
 
     fun save(context: Context, tagsById: Map<String, List<String>>) {

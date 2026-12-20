@@ -421,16 +421,37 @@ object CatalogSubscriptionStore {
         return list
     }
 
+    // Perf (v10.19.0): raw+day parse cache, same
+    // shape as FavoriteGroups. Same subscriptions,
+    // same order; callers only read the list.
+    private class SubsCache(
+        val raw: String,
+        val day: Long,
+        val entries: List<CatalogSubscription>,
+    )
+
+    @Volatile
+    private var subsCache: SubsCache? = null
+
     private fun loadRaw(context: Context): List<CatalogSubscription> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        return try {
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = subsCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return cached.entries
+        }
+        val parsed = try {
             parseJsonArray(JSONArray(raw))
         } catch (_: Exception) {
             // Corrupt storage must not crash the subscriptions
             // page; the next save rewrites it cleanly.
             emptyListDirect()
         }
+        subsCache = SubsCache(raw, day, parsed)
+        return parsed
     }
 
     private fun persist(
@@ -967,10 +988,29 @@ ok = obj.optBoolean("ok", true),
 )
 }
 
+// Perf (v10.19.0): raw+day parse cache, same
+// shape as FavoriteGroups. Same samples, same
+// order; callers only read the list.
+private class SamplesCache(
+val raw: String,
+val day: Long,
+val entries: List<PerfSample>,
+)
+
+@Volatile
+private var samplesCache: SamplesCache? = null
+
 private fun loadRaw(context: Context): List<PerfSample> {
 val raw = prefs(context).getString(KEY, "")?: ""
 if (raw.isBlankDirect()) return emptyListDirect()
-return try {
+val day = System.currentTimeMillis() / 86_400_000L
+val cached = samplesCache
+if (cached != null && cached.raw == raw &&
+cached.day == day
+) {
+return cached.entries
+}
+val parsed = try {
 val arr = JSONArray(raw)
 // Perf (v6.61.0): collect once, sort in place
 // (stable), trim. Same samples.
@@ -992,6 +1032,8 @@ list
 } catch (_: Exception) {
 emptyListDirect()
 }
+samplesCache = SamplesCache(raw, day, parsed)
+return parsed
 }
 
 private fun persist(context: Context, samples: List<PerfSample>) {

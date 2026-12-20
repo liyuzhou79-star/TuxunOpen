@@ -3536,6 +3536,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.19.0 · 3001" to "收藏导入查中央包名表、分组/保存搜索/笔记/收件箱/订阅/月报快照/性能样本/标签/首页区块解析缓存。",
                         "v10.18.0 · 3001" to "离线包/图标计数/GitHub星标查缓存表、目录快照一遍扫完、月报免重复量存储、下载记录解析缓存。",
                         "v10.17.0 · 3001" to "搜索结果/推荐/覆盖统计切页不重算、分类切片中央缓存、对比选人记一份、备份导入免建 id 集。",
                         "v10.16.0 · 3001" to "已装清单/分享清单/订阅名单查中央索引、首页健康精选与月报明细/分布展开切页不重算。",
@@ -4813,7 +4814,11 @@ exit = androidx.compose.animation.fadeOut(),
                 confirmButton = {
                     Button(
                         onClick = {
-                            val result = parseFavoritesImport(importText, state.apps)
+                            val result = parseFavoritesImport(
+                                importText,
+                                state.appsById(),
+                                state.appsByPackage(),
+                            )
                             if (result.entries == 0) {
                                 importError =
                                     "没读到可导入的内容。确认粘贴的是导出的那段文本。"
@@ -5639,20 +5644,17 @@ private data class FavoritesImportResult(
  */
 private fun parseFavoritesImport(
     raw: String,
-    apps: List<CatalogApp>,
+    byId: Map<String, CatalogApp>,
+    byPackage: Map<String, CatalogApp>,
 ): FavoritesImportResult {
-    // Perf (v6.54.0): two associateBy passes over the
-    // catalog plus map/filter/distinct chains over the
-    // pasted entries. One pass builds both maps
-    // (duplicate id/package still last-wins), entries
-    // collect once and dedupe inline. Found, unknown
-    // and total counts are unchanged.
-    val byId = LinkedHashMap<String, CatalogApp>(apps.size)
-    val byPackage = LinkedHashMap<String, CatalogApp>(apps.size)
-    for (app in apps) {
-        byId[app.id] = app
-        byPackage[app.packageName] = app
-    }
+    // Perf (v10.19.0): every import tap rebuilt an
+    // id table and a package table over the whole
+    // ~3000-app catalog before reading the pasted
+    // entries. Both tables are the central caches
+    // now (duplicate id/package still last-wins,
+    // exactly like the old build); entries collect
+    // once and dedupe inline. Found, unknown and
+    // total counts are unchanged.
     val jsonIds = ArrayList<String>()
     for (captured in raw.importIdsDirect()) {
         val id = captured.trimDirect()
