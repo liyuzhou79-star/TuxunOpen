@@ -144,10 +144,7 @@ private fun ReportCard(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme
-                .surfaceContainerLow,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(modifier = Modifier.padding(18.dp)) { content() }
     }
@@ -298,9 +295,9 @@ fun MonthlyReportScreen(
                     Spacer(Modifier.height(10.dp))
                     FlowRow(
                         horizontalArrangement =
-                            Arrangement.spacedBy(8.dp),
+                            SpacedBy8,
                         verticalArrangement =
-                            Arrangement.spacedBy(8.dp),
+                            SpacedBy8,
                     ) {
                         for (item in reports) {
                             FilterChip(
@@ -328,10 +325,7 @@ fun MonthlyReportScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme
-                            .primaryContainer,
-                    ),
+                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Row(
@@ -807,7 +801,7 @@ fun MonthlyReportScreen(
                             showAllEntries = !showAllEntries
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Text(
                             if (showAllEntries) {
@@ -840,7 +834,7 @@ fun MonthlyReportScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement =
-                            Arrangement.spacedBy(10.dp),
+                            PageSpacedBy10,
                     ) {
                         Button(
                             onClick = {
@@ -863,7 +857,7 @@ fun MonthlyReportScreen(
                                     ),
                                 )
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
@@ -886,7 +880,7 @@ fun MonthlyReportScreen(
                                     "复制失败，文本太长或剪贴板忙，改用分享。"
                                 }
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
@@ -902,7 +896,7 @@ fun MonthlyReportScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement =
-                            Arrangement.spacedBy(10.dp),
+                            PageSpacedBy10,
                     ) {
                         OutlinedButton(
                             onClick = {
@@ -911,7 +905,7 @@ fun MonthlyReportScreen(
                                     "月报-" + report.monthKey + ".txt",
                                 )
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
@@ -931,7 +925,7 @@ fun MonthlyReportScreen(
                                     "月报-" + report.monthKey + ".json",
                                 )
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
@@ -1033,10 +1027,7 @@ fun WidgetScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme
-                                .colorScheme.primaryContainer,
-                        ),
+                        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                     ) {
                         Column(
                             modifier = Modifier.padding(20.dp),
@@ -1159,7 +1150,7 @@ fun WidgetScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement =
-                        Arrangement.spacedBy(10.dp),
+                        PageSpacedBy10,
                 ) {
                     Button(
                         onClick = {
@@ -1190,7 +1181,7 @@ fun WidgetScreen(
                             }
                         },
                         enabled = !refreshing,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(
@@ -1239,7 +1230,7 @@ fun WidgetScreen(
                             tick++
                         },
                         enabled = pinSupported,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(

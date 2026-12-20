@@ -580,7 +580,7 @@ fun SubscriptionManageScreen(
                                 showAllSubs = !showAllSubs
                                 Haptics.tick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Text(
                                 if (showAllSubs) {
@@ -596,7 +596,7 @@ fun SubscriptionManageScreen(
                 item(key = "sub-clear") {
                     OutlinedButton(
                         onClick = { confirmClear = true },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
@@ -624,10 +624,7 @@ fun SubscriptionManageScreen(
                         onClick = { onApp(app) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme
-                                .surfaceContainerLow,
-                        ),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth()
@@ -678,7 +675,7 @@ fun SubscriptionManageScreen(
                                 showAllHits = !showAllHits
                                 Haptics.tick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Text(
                                 if (showAllHits) {
@@ -854,7 +851,7 @@ fun SubscriptionManageScreen(
                             authorsExpanded = !authorsExpanded
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Icon(
                             if (authorsExpanded) {
@@ -990,11 +987,11 @@ fun SubscriptionManageScreen(
                         confirmClear = false
                         note = "分类与作者订阅已清空。"
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("清空") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { confirmClear = false }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -1184,7 +1181,7 @@ exit = SharedFadeExit,
                                 showAllMatching = !showAllMatching
                                 Haptics.tick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Text(
                                 if (showAllMatching) {
@@ -1210,7 +1207,7 @@ exit = SharedFadeExit,
                             )
                             onNote("已取消订阅${sub.displayLabel}。")
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth()
                             .padding(vertical = 10.dp),
                     ) {
@@ -1545,8 +1542,8 @@ fun PerformanceScreen(
             }
             item(key = "perf-report-actions") {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = SpacedBy8,
+                    verticalArrangement = SpacedBy8,
                 ) {
                     OutlinedButton(
                         onClick = {
@@ -1562,7 +1559,7 @@ fun PerformanceScreen(
                             }
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,
@@ -1591,7 +1588,7 @@ fun PerformanceScreen(
                                 note = "调起分享失败：${e.message}"
                             }
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Icon(
                             Icons.Filled.Share,
@@ -1603,7 +1600,7 @@ fun PerformanceScreen(
                     if (!report.isEmpty) {
                         OutlinedButton(
                             onClick = { confirmClearPerf = true },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Icon(
                                 Icons.Filled.Delete,
@@ -1691,7 +1688,7 @@ fun PerformanceScreen(
                     Spacer(Modifier.height(12.dp))
                     OutlinedButton(
                         onClick = { confirmCleanIcons = true },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
@@ -1730,8 +1727,8 @@ fun PerformanceScreen(
                     Spacer(Modifier.height(12.dp))
                     FlowRow(
                         horizontalArrangement =
-                            Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                            SpacedBy8,
+                        verticalArrangement = SpacedBy8,
                     ) {
                         Button(
                             onClick = {
@@ -1743,7 +1740,7 @@ fun PerformanceScreen(
                                     "每次最多 120 张。"
                                 Haptics.doubleClick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Icon(
                                 Icons.Filled.Speed,
@@ -1762,7 +1759,7 @@ fun PerformanceScreen(
                                     "滑到哪加载到哪。"
                                 Haptics.doubleClick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Icon(
                                 Icons.Filled.Tune,
@@ -1807,9 +1804,9 @@ fun PerformanceScreen(
                         Spacer(Modifier.height(10.dp))
                         FlowRow(
                             horizontalArrangement =
-                                Arrangement.spacedBy(8.dp),
+                                SpacedBy8,
                             verticalArrangement =
-                                Arrangement.spacedBy(8.dp),
+                                SpacedBy8,
                         ) {
                             for (policy in ImagePreloadPolicy.entries) {
                                 FilterChip(
@@ -1836,9 +1833,9 @@ fun PerformanceScreen(
                         Spacer(Modifier.height(6.dp))
                         FlowRow(
                             horizontalArrangement =
-                                Arrangement.spacedBy(8.dp),
+                                SpacedBy8,
                             verticalArrangement =
-                                Arrangement.spacedBy(8.dp),
+                                SpacedBy8,
                         ) {
                             for (count in imagePreloadCountPresets) {
                                 FilterChip(
@@ -1890,7 +1887,7 @@ fun PerformanceScreen(
                         Button(
                             onClick = { state.runPreloadNow() },
                             enabled = !state.preloadRunning,
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             if (state.preloadRunning) {
@@ -1947,9 +1944,9 @@ fun PerformanceScreen(
                         Spacer(Modifier.height(10.dp))
                         FlowRow(
                             horizontalArrangement =
-                                Arrangement.spacedBy(8.dp),
+                                SpacedBy8,
                             verticalArrangement =
-                                Arrangement.spacedBy(8.dp),
+                                SpacedBy8,
                         ) {
                             for (count in 1..3) {
                                 FilterChip(
@@ -2040,11 +2037,11 @@ fun PerformanceScreen(
                         note = "耗时记录已清空。"
                         Haptics.tick()
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("清空") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClearPerf = false }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { confirmClearPerf = false }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -2071,11 +2068,11 @@ fun PerformanceScreen(
                             formatSize(freed) + "。"
                         Haptics.doubleClick()
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("清理") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmCleanIcons = false }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { confirmCleanIcons = false }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -2559,15 +2556,13 @@ fun ShareCardDialog(
             modifier = Modifier.fillMaxWidth()
                 .heightIn(max = 760.dp),
             shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-            ),
+            colors = appCardColors(MaterialTheme.colorScheme.surface),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
                     .verticalScrollWithScrollbar()
                     .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = SpacedBy12,
             ) {
                 Text(
                     "分享卡片",
@@ -2722,7 +2717,7 @@ fun ShareCardDialog(
                         }
                     },
                     enabled = !busy && bitmap != null,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null)
@@ -2730,8 +2725,8 @@ fun ShareCardDialog(
                     Text("分享图片")
                 }
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = SpacedBy8,
+                    verticalArrangement = SpacedBy8,
                 ) {
                     OutlinedButton(
                         onClick = {
@@ -2752,7 +2747,7 @@ fun ShareCardDialog(
                             }
                         },
                         enabled = !busy && bitmap != null,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Icon(
                             Icons.Filled.Save,
@@ -2774,7 +2769,7 @@ fun ShareCardDialog(
                             }
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,
@@ -2809,7 +2804,7 @@ fun ShareCardDialog(
                                     (e.message ?: "未知错误")
                             }
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Icon(
                             Icons.Filled.Share,
@@ -2822,7 +2817,7 @@ fun ShareCardDialog(
                 TextButton(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("关闭") }
             }
         }

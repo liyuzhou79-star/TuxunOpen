@@ -64,6 +64,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonShapes
+import androidx.compose.material3.CardColors
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -88,6 +92,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -688,6 +693,73 @@ internal val RowContentPadding2 = PaddingValues(
 internal val ZeroContentPadding = PaddingValues(0.dp)
 internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
 
+// Perf (v10.51.0): the remaining spacedBy
+// arrangements (168 call sites, fixed dp
+// values) were rebuilt on every recomposition.
+// One shared instance per spacing; the same
+// HorizontalOrVertical value serves rows and
+// columns, and every gap is unchanged.
+internal val SpacedBy4 = Arrangement.spacedBy(4.dp)
+internal val SpacedBy6 = Arrangement.spacedBy(6.dp)
+internal val SpacedBy8 = Arrangement.spacedBy(8.dp)
+internal val SpacedBy12 = Arrangement.spacedBy(12.dp)
+internal val SpacedBy14 = Arrangement.spacedBy(14.dp)
+internal val SpacedBy16 = Arrangement.spacedBy(16.dp)
+
+// Perf (v10.51.0): all 235 button sites passed
+// no arguments to ButtonDefaults.shapes(), so
+// the result depends only on the theme shape
+// table, yet a fresh ButtonShapes was built on
+// every recomposition. Cache one per shape
+// table identity; a theme shape change rebuilds
+// it, and the pressed morph shapes are the
+// same values as before. Composition runs on
+// the main thread, so no locking is needed.
+private var cachedButtonShapesFor: Shapes? = null
+private var cachedButtonShapes: ButtonShapes? = null
+
+@Composable
+internal fun appButtonShapes(): ButtonShapes {
+    val shapes = MaterialTheme.shapes
+    val cached = cachedButtonShapes
+    if (cached != null && cachedButtonShapesFor === shapes) {
+        return cached
+    }
+    val fresh = ButtonDefaults.shapes()
+    cachedButtonShapesFor = shapes
+    cachedButtonShapes = fresh
+    return fresh
+}
+
+// Perf (v10.51.0): 53 card sites passed only a
+// container color to CardDefaults.cardColors();
+// content and disabled colors derive from the
+// current color scheme, yet a fresh CardColors
+// was built on every recomposition. Cache by
+// scheme identity plus container color, clear
+// the whole table when the scheme changes, and
+// cap it at 32 entries. Colors are unchanged.
+private var cachedCardColorsFor: ColorScheme? = null
+private val cachedCardColors = HashMap<Long, CardColors>()
+
+@Composable
+internal fun appCardColors(containerColor: Color): CardColors {
+    val scheme = MaterialTheme.colorScheme
+    if (cachedCardColorsFor !== scheme) {
+        cachedCardColorsFor = scheme
+        cachedCardColors.clear()
+    }
+    val key = containerColor.value.toLong()
+    val cached = cachedCardColors[key]
+    if (cached != null) return cached
+    val fresh = CardDefaults.cardColors(
+        containerColor = containerColor,
+    )
+    if (cachedCardColors.size >= 32) cachedCardColors.clear()
+    cachedCardColors[key] = fresh
+    return fresh
+}
+
 // Perf (v10.49.0): scrollbar fade specs were
 // rebuilt on every scroll-state change.
 private val ScrollbarActiveTween = tween<Float>(120)
@@ -1064,7 +1136,7 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
                 vertical = 9.dp,
             ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = SpacedBy6,
         ) {
             if (icon != null) {
                 Icon(
@@ -1107,8 +1179,8 @@ fun SourceBadge(app: CatalogApp) {
     // next line instead of hiding off the right edge (v1.8.0).
     FlowRow(
         modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = SpacedBy6,
+        verticalArrangement = SpacedBy6,
     ) {
         if (originLabel != null) InfoChip(originLabel)
         if (stale) InfoChip("久未更新")
@@ -1631,7 +1703,7 @@ fun InstallButton(
             OutlinedButton(
                 onClick = {},
                 enabled = false,
-                shapes = ButtonDefaults.shapes(),
+                shapes = appButtonShapes(),
                 modifier = modifier,
             ) {
                 Icon(Icons.Filled.OpenInNew, contentDescription = null)
@@ -1647,7 +1719,7 @@ fun InstallButton(
                         ?: app.sourceRepo?.letDirect { "https://github.com/$it" },
                 )
             },
-            shapes = ButtonDefaults.shapes(),
+            shapes = appButtonShapes(),
             modifier = modifier,
         ) {
             Icon(Icons.Filled.OpenInNew, contentDescription = null)
@@ -1675,7 +1747,7 @@ fun InstallButton(
                 Column(modifier = modifier) {
                     Button(
                         onClick = onCancel,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         LoadingIndicator(modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
@@ -1717,7 +1789,7 @@ fun InstallButton(
             DownloadState.Queued -> {
                 Button(
                     onClick = onCancel,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = modifier,
                 ) {
                     LoadingIndicator(modifier = Modifier.size(18.dp))
@@ -1729,7 +1801,7 @@ fun InstallButton(
                 Button(
                     onClick = {},
                     enabled = false,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = modifier,
                 ) {
                     LoadingIndicator(modifier = Modifier.size(18.dp))
@@ -1740,7 +1812,7 @@ fun InstallButton(
             is DownloadState.ReadyToInstall -> {
                 Button(
                     onClick = onInstall,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = modifier,
                 ) {
                     Icon(Icons.Filled.CheckCircle, contentDescription = null)
@@ -1751,7 +1823,7 @@ fun InstallButton(
             is DownloadState.Failed -> {
                 OutlinedButton(
                     onClick = onDownload,
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = modifier,
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null)
@@ -1763,7 +1835,7 @@ fun InstallButton(
                 when {
                     installed == null -> Button(
                         onClick = onDownload,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = modifier,
                     ) {
                         Icon(Icons.Filled.Download, contentDescription = null)
@@ -1772,7 +1844,7 @@ fun InstallButton(
                     }
                     update -> Button(
                         onClick = onDownload,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = modifier,
                     ) {
                         Icon(Icons.Filled.SystemUpdate, contentDescription = null)
@@ -1781,7 +1853,7 @@ fun InstallButton(
                     }
                     else -> OutlinedButton(
                         onClick = onOpen,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = modifier,
                     ) {
                         Icon(Icons.Filled.OpenInNew, contentDescription = null)
@@ -1841,9 +1913,7 @@ fun AppRow(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
     ) {
         // Button sits BELOW the text (device screenshot
         // 2026-12-19): a wide "前往官方 GitHub" button in the
@@ -1874,9 +1944,9 @@ fun AppRow(
                     Spacer(Modifier.height(4.dp))
                     FlowRow(
                         horizontalArrangement =
-                            Arrangement.spacedBy(6.dp),
+                            SpacedBy6,
                         verticalArrangement =
-                            Arrangement.spacedBy(4.dp),
+                            SpacedBy4,
                     ) {
                         if (pinned) {
                             Badge(
@@ -2036,7 +2106,7 @@ fun EmptyState(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(18.dp))
-            Button(onClick = onAction, shapes = ButtonDefaults.shapes()) {
+            Button(onClick = onAction, shapes = appButtonShapes()) {
                 Text(actionLabel)
             }
         }

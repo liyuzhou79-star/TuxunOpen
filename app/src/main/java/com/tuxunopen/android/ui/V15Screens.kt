@@ -361,9 +361,9 @@ fun BatchManageScreen(
                         Spacer(Modifier.height(10.dp))
                         FlowRow(
                             horizontalArrangement =
-                                Arrangement.spacedBy(8.dp),
+                                SpacedBy8,
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = SpacedBy8,
                         ) {
                             for (name in BATCH_FILTERS) {
                                 FilterChip(
@@ -431,9 +431,9 @@ fun BatchManageScreen(
                         Spacer(Modifier.height(12.dp))
                         FlowRow(
                             horizontalArrangement =
-                                Arrangement.spacedBy(8.dp),
+                                SpacedBy8,
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = SpacedBy8,
                         ) {
                             Button(
                                 onClick = {
@@ -441,7 +441,7 @@ fun BatchManageScreen(
                                 },
                                 enabled =
                                     selectedUpdatable.isNotEmptyDirect(),
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.SystemUpdate,
@@ -458,7 +458,7 @@ fun BatchManageScreen(
                                     showUninstallConfirm = true
                                 },
                                 enabled = selected.isNotEmptyDirect(),
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.Delete,
@@ -472,7 +472,7 @@ fun BatchManageScreen(
                             }
                             OutlinedButton(
                                 onClick = { showExport = true },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.Share,
@@ -622,9 +622,9 @@ exit = SharedFadeExit,
                             Spacer(Modifier.height(10.dp))
                             FlowRow(
                                 horizontalArrangement =
-                                    Arrangement.spacedBy(8.dp),
+                                    SpacedBy8,
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = SpacedBy8,
                             ) {
                                 if (!operation.isFinished &&
                                     operation.operation ==
@@ -690,7 +690,7 @@ exit = SharedFadeExit,
                                         feedback =
                                             "操作记录已清除。"
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) { Text("清除记录") }
                             }
                         }
@@ -830,7 +830,7 @@ exit = SharedFadeExit,
                             showAllBatch = !showAllBatch
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Text(
                             if (showAllBatch) {
@@ -918,13 +918,13 @@ exit = SharedFadeExit,
                             "看进度，下好逐个点安装。"
                         Haptics.doubleClick()
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("开始更新") }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showUpdateConfirm = false },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("取消") }
             },
         )
@@ -1000,13 +1000,13 @@ exit = SharedFadeExit,
                             }
                         }
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("开始卸载") }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showUninstallConfirm = false },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("取消") }
             },
         )
@@ -1039,7 +1039,7 @@ exit = SharedFadeExit,
                 Column(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                     verticalArrangement =
-                        Arrangement.spacedBy(8.dp),
+                        SpacedBy8,
                 ) {
                     Text(
                         (if (selected.isNotEmptyDirect()) {
@@ -1100,7 +1100,7 @@ exit = SharedFadeExit,
                             }
                             showExport = false
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("分享文本清单") }
                     OutlinedButton(
@@ -1118,7 +1118,7 @@ exit = SharedFadeExit,
                             showExport = false
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("复制文本清单") }
                     OutlinedButton(
@@ -1137,13 +1137,13 @@ exit = SharedFadeExit,
                             showExport = false
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("复制 JSON 清单") }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showExport = false }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { showExport = false }, shapes = appButtonShapes()) {
                     Text("关闭")
                 }
             },
@@ -1217,9 +1217,9 @@ fun NotificationCenterScreen(
                         Spacer(Modifier.height(10.dp))
                         FlowRow(
                             horizontalArrangement =
-                                Arrangement.spacedBy(8.dp),
+                                SpacedBy8,
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = SpacedBy8,
                         ) {
                             FilterChip(
                                 selected = unreadOnly,
@@ -1234,9 +1234,9 @@ fun NotificationCenterScreen(
                             Spacer(Modifier.height(10.dp))
                             FlowRow(
                                 horizontalArrangement =
-                                    Arrangement.spacedBy(8.dp),
+                                    SpacedBy8,
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = SpacedBy8,
                             ) {
                                 if (unread > 0) {
                                     OutlinedButton(
@@ -1295,7 +1295,7 @@ fun NotificationCenterScreen(
                                     onClick = {
                                         showClearConfirm = true
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) {
                                     Icon(
                                         Icons.Filled.Delete,
@@ -1472,7 +1472,7 @@ exit = SharedFadeExit,
                             showAllInbox = !showAllInbox
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Text(
                             if (showAllInbox) {
@@ -1506,13 +1506,13 @@ exit = SharedFadeExit,
                         feedback = "已清空 $removed 条通知。"
                         showClearConfirm = false
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("清空") }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showClearConfirm = false },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("取消") }
             },
         )
@@ -1586,9 +1586,9 @@ fun PreloadSettingsCard(state: StoreState) {
         }
         Spacer(Modifier.height(8.dp))
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = SpacedBy8,
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = SpacedBy8,
         ) {
             for (option in ImagePreloadPolicy.entries) {
                 FilterChip(
@@ -1615,9 +1615,9 @@ fun PreloadSettingsCard(state: StoreState) {
         )
         Spacer(Modifier.height(6.dp))
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = SpacedBy8,
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = SpacedBy8,
         ) {
             for (count in imagePreloadCountPresets) {
                 FilterChip(
@@ -1703,14 +1703,14 @@ fun PreloadSettingsCard(state: StoreState) {
         }
         Spacer(Modifier.height(10.dp))
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = SpacedBy8,
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = SpacedBy8,
         ) {
             Button(
                 onClick = { state.runPreloadNow() },
                 enabled = !state.preloadRunning,
-                shapes = ButtonDefaults.shapes(),
+                shapes = appButtonShapes(),
             ) {
                 if (state.preloadRunning) {
                     LoadingIndicator(
@@ -1743,7 +1743,7 @@ fun PreloadSettingsCard(state: StoreState) {
                             "。之后滑到哪会重新拉到哪。",
                     )
                 },
-                shapes = ButtonDefaults.shapes(),
+                shapes = appButtonShapes(),
             ) {
                 Icon(
                     Icons.Filled.DeleteSweep,

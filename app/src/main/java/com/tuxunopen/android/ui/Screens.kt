@@ -494,9 +494,7 @@ fun CatalogFreshness(state: StoreState) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column {
         Row(
@@ -1320,7 +1318,7 @@ fun HomeScreen(
                             Column(
                                 modifier = Modifier.padding(20.dp),
                                 verticalArrangement =
-                                    Arrangement.spacedBy(12.dp),
+                                    SpacedBy12,
                             ) {
                                 Text(
                                     "图寻开源商店",
@@ -1356,7 +1354,7 @@ fun HomeScreen(
                                 }
                                 Button(
                                     onClick = onSearch,
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Icon(
@@ -1376,10 +1374,7 @@ fun HomeScreen(
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = MaterialTheme.shapes.extraLarge,
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme
-                                        .colorScheme.errorContainer,
-                                ),
+                                colors = appCardColors(MaterialTheme.colorScheme.errorContainer),
                             ) {
                                 Column(
                                     modifier = Modifier.padding(16.dp),
@@ -1422,7 +1417,7 @@ fun HomeScreen(
                                         onClick = {
                                             onQuick(QuickEntry.SETTINGS)
                                         },
-                                        shapes = ButtonDefaults.shapes(),
+                                        shapes = appButtonShapes(),
                                     ) { Text("去设置") }
                                 }
                             }
@@ -1545,9 +1540,9 @@ fun HomeScreen(
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement =
-                                Arrangement.spacedBy(10.dp),
+                                PageSpacedBy10,
                             verticalArrangement =
-                                Arrangement.spacedBy(10.dp),
+                                PageSpacedBy10,
                         ) {
                             for ((entry, target) in entries) {
                                 val (icon, label, sub) = entry
@@ -1558,11 +1553,7 @@ fun HomeScreen(
                                     },
                                     shape = MaterialTheme.shapes
                                         .extraLarge,
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme
-                                            .colorScheme
-                                            .surfaceContainerLow,
-                                    ),
+                                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                                     modifier = Modifier.widthIn(min = 104.dp, max = 160.dp),
                                 ) {
                                     Column(
@@ -1619,11 +1610,7 @@ fun HomeScreen(
                                     pickRandomHome()
                                 },
                                 shape = MaterialTheme.shapes.extraLarge,
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme
-                                        .colorScheme
-                                        .surfaceContainerLow,
-                                ),
+                                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                                 modifier = Modifier.widthIn(min = 104.dp, max = 160.dp),
                             ) {
                                 Column(
@@ -1686,12 +1673,12 @@ fun HomeScreen(
                                 homeLists.categoryCounts
                             Column(
                                 verticalArrangement =
-                                    Arrangement.spacedBy(10.dp),
+                                    PageSpacedBy10,
                             ) {
                                 for (pairStart in gridCategories.indices step 2) {
                                     Row(
                                         horizontalArrangement =
-                                            Arrangement.spacedBy(10.dp),
+                                            PageSpacedBy10,
                                     ) {
                                         for (pairOffset in 0 until 2) {
                                             val cat = gridCategories
@@ -1801,7 +1788,7 @@ fun HomeScreen(
                                     rowState,
                                 ),
                                 horizontalArrangement =
-                                    Arrangement.spacedBy(12.dp),
+                                    SpacedBy12,
                                 contentPadding = RowContentPadding2,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
@@ -1814,11 +1801,7 @@ fun HomeScreen(
                                         onClick = { onApp(app) },
                                         shape = MaterialTheme.shapes
                                             .extraLarge,
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = MaterialTheme
-                                                .colorScheme
-                                                .surfaceContainerLow,
-                                        ),
+                                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                                         modifier = Modifier.widthIn(min = 220.dp, max = 280.dp),
                                     ) {
                                         Column(
@@ -1940,10 +1923,7 @@ fun HomeScreen(
                             Card(
                                 onClick = { onApp(featured) },
                                 shape = MaterialTheme.shapes.extraLarge,
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme
-                                        .colorScheme.primaryContainer,
-                                ),
+                                colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(
@@ -2018,7 +1998,7 @@ fun HomeScreen(
                                 }
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.clearRecentlyViewed() },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) { Text("清空") }
                             }
                         }
@@ -2096,7 +2076,7 @@ fun HomeScreen(
                         androidx.compose.material3.OutlinedButton(
                             onClick = pickRandomHome,
                             shapes = androidx.compose.material3
-                                .ButtonDefaults.shapes(),
+                                .appButtonShapes(),
                             modifier = Modifier.fillMaxWidth()
                                 .heightIn(min = 52.dp),
                         ) {
@@ -2514,7 +2494,7 @@ fun HomeScreen(
                                             }
                                         Haptics.tick()
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) {
                                     Text(
                                         if (category in
@@ -2639,8 +2619,8 @@ fun CategoryScreen(
         FlowRow(
             modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = SpacedBy8,
+            verticalArrangement = SpacedBy8,
         ) {
             for (category in orderedCategories) {
                 FilterChip(
@@ -2743,7 +2723,7 @@ fun CategoryScreen(
                                     showAllCat = !showAllCat
                                     Haptics.tick()
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Text(
                                     if (showAllCat) {
@@ -2860,9 +2840,7 @@ private fun CategoryHeaderStats(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2911,16 +2889,16 @@ private fun CategoryHeaderStats(
             }
             FlowRow(
                 horizontalArrangement =
-                    Arrangement.spacedBy(8.dp),
+                    SpacedBy8,
                 verticalArrangement =
-                    Arrangement.spacedBy(4.dp),
+                    SpacedBy4,
             ) {
                 TextButton(
                     onClick = {
                         Haptics.tick()
                         onOpenDepth(category)
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("趋势 / 活跃榜 / 质量榜") }
                 TextButton(
                     onClick = {
@@ -2934,7 +2912,7 @@ private fun CategoryHeaderStats(
                             onApp(picked)
                         }
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) {
                     Icon(
                         Icons.Filled.Shuffle,
@@ -2965,7 +2943,7 @@ private fun CategoryFeaturedRow(
     Column {
         SectionTitle("本分类精选")
         ScrollbarLazyRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = SpacedBy12,
             contentPadding = RowContentPadding2,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -2973,10 +2951,7 @@ private fun CategoryFeaturedRow(
                 Card(
                     onClick = { onApp(app) },
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme
-                            .surfaceContainer,
-                    ),
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
                     modifier = Modifier.widthIn(min = 220.dp, max = 280.dp),
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -3088,8 +3063,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = SpacedBy8,
+                verticalArrangement = SpacedBy8,
             ) {
                 Text(
                     "最近搜过",
@@ -3132,8 +3107,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = SpacedBy8,
+                verticalArrangement = SpacedBy8,
             ) {
                 Text(
                     "热门",
@@ -3195,8 +3170,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         FlowRow(
             modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = SpacedBy8,
+            verticalArrangement = SpacedBy8,
         ) {
             Text(
                     "保存的搜索",
@@ -3350,11 +3325,11 @@ exit = SharedFadeExit,
                                 saveSearchError = e.message
                             }
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) { Text("保存") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showSaveSearch = false }, shapes = ButtonDefaults.shapes()) {
+                    TextButton(onClick = { showSaveSearch = false }, shapes = appButtonShapes()) {
                         Text("取消")
                     }
                 },
@@ -3368,7 +3343,7 @@ exit = SharedFadeExit,
                     Column(
                         modifier = Modifier.verticalScrollWithScrollbar(),
                         verticalArrangement =
-                            Arrangement.spacedBy(10.dp),
+                            PageSpacedBy10,
                     ) {
                         if (state.savedSearches.isEmptyDirect()) {
                             Text(
@@ -3417,19 +3392,19 @@ exit = SharedFadeExit,
                                 )
                                 FlowRow(
                                     horizontalArrangement =
-                                        Arrangement.spacedBy(8.dp),
+                                        SpacedBy8,
                                     verticalArrangement =
-                                        Arrangement.spacedBy(8.dp),
+                                        SpacedBy8,
                                 ) {
                                     TextButton(onClick = {
                                         applySavedSearch(saved)
                                         showSavedManager = false
-                                    }, shapes = ButtonDefaults.shapes()) { Text("套用") }
+                                    }, shapes = appButtonShapes()) { Text("套用") }
                                     TextButton(onClick = {
                                         state.toggleSavedSearchPin(
                                             saved.id,
                                         )
-                                    }, shapes = ButtonDefaults.shapes()) {
+                                    }, shapes = appButtonShapes()) {
                                         Text(
                                             if (saved.pinned) {
                                                 "取消置顶"
@@ -3445,14 +3420,14 @@ exit = SharedFadeExit,
                                         savedFeedback =
                                             "已删除保存的搜索" +
                                                 "「${saved.name}」。"
-                                    }, shapes = ButtonDefaults.shapes()) { Text("删除") }
+                                    }, shapes = appButtonShapes()) { Text("删除") }
                                 }
                             }
                         }
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showSavedManager = false }, shapes = ButtonDefaults.shapes()) {
+                    TextButton(onClick = { showSavedManager = false }, shapes = appButtonShapes()) {
                         Text("完成")
                     }
                 },
@@ -3484,8 +3459,8 @@ exit = SharedFadeExit,
         FlowRow(
             modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = SpacedBy8,
+            verticalArrangement = SpacedBy8,
         ) {
             for (cat in searchCategories) {
                 FilterChip(
@@ -3589,8 +3564,8 @@ exit = SharedFadeExit,
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = SpacedBy8,
+                verticalArrangement = SpacedBy8,
             ) {
                 Text(
                     "你是不是想搜",
@@ -3654,8 +3629,8 @@ exit = SharedFadeExit,
                     fontWeight = FontWeight.Bold,
                 )
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = SpacedBy8,
+                    verticalArrangement = SpacedBy8,
                 ) {
                     for (kw in HOT_KEYWORDS) {
                         FilterChip(
@@ -3730,7 +3705,7 @@ exit = SharedFadeExit,
                                 showAllResults = !showAllResults
                                 Haptics.tick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Text(
                                 if (showAllResults) {
@@ -3850,9 +3825,7 @@ fun BatchProgressCard(state: StoreState) {
         modifier = Modifier.fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             // Modern (v7.1.0): pause/cancel used to sit
@@ -3912,9 +3885,9 @@ fun BatchProgressCard(state: StoreState) {
             ) {
                 FlowRow(
                     horizontalArrangement =
-                        Arrangement.spacedBy(8.dp),
+                        SpacedBy8,
                     verticalArrangement =
-                        Arrangement.spacedBy(4.dp),
+                        SpacedBy4,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     if (downloading.isNotEmptyDirect() ||
@@ -3928,7 +3901,7 @@ fun BatchProgressCard(state: StoreState) {
                                     state.pauseAllDownloads()
                                 }
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Icon(
                                 if (state.pausedAll) {
@@ -3984,7 +3957,7 @@ fun BatchProgressCard(state: StoreState) {
                                     state.cancelDownload(app)
                                 }
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) { Text("全部取消") }
                     }
                 }
@@ -4072,8 +4045,8 @@ fun UpdatesScreen(
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = SpacedBy8,
+                verticalArrangement = SpacedBy8,
             ) {
                 FilterChip(
                     selected = onlyUpdatable,
@@ -4418,7 +4391,7 @@ fun UpdatesScreen(
                             }
                             androidx.compose.material3.TextButton(
                                 onClick = { state.toggleIgnored(app) },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) { Text("这个先不更新") }
                         }
                     }
@@ -4429,7 +4402,7 @@ fun UpdatesScreen(
                                     showAllUpdates = !showAllUpdates
                                     Haptics.tick()
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Text(
                                     if (showAllUpdates) {
@@ -4448,7 +4421,7 @@ fun UpdatesScreen(
                                 SectionTitle("已忽略的更新")
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.setIgnored(emptySetDirect()) },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) { Text("全部恢复提醒") }
                             }
                         }
@@ -4470,7 +4443,7 @@ fun UpdatesScreen(
                                 )
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.toggleIgnored(app) },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) { Text("恢复提醒") }
                             }
                         }
@@ -4482,7 +4455,7 @@ fun UpdatesScreen(
                                             !ignoredExpanded
                                         Haptics.tick()
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) {
                                     Text(
                                         if (ignoredExpanded) {
@@ -4550,7 +4523,7 @@ fun UpdatesScreen(
                                             !upToDateExpanded
                                         Haptics.tick()
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) {
                                     Text(
                                         if (upToDateExpanded) {
@@ -4604,7 +4577,7 @@ fun HomeSkeleton() {
             modifier = Modifier.fillMaxWidth().height(72.dp)
                 .clip(MaterialTheme.shapes.large).background(block),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = PageSpacedBy10) {
             Box(
                 modifier = Modifier.weight(1f).height(96.dp)
                     .clip(MaterialTheme.shapes.extraLarge)
@@ -4619,10 +4592,7 @@ fun HomeSkeleton() {
         repeatDirect(6) {
             Card(
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme
-                        .surfaceContainerLow,
-                ),
+                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
@@ -4725,7 +4695,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             TextButton(onClick = {
                 Haptics.tick()
                 onFinish()
-            }, shapes = ButtonDefaults.shapes()) { Text("跳过") }
+            }, shapes = appButtonShapes()) { Text("跳过") }
         }
         HorizontalPager(
             state = pagerState,
@@ -4801,7 +4771,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     }
                 }
             },
-            shapes = ButtonDefaults.shapes(),
+            shapes = appButtonShapes(),
             modifier = Modifier.fillMaxWidth()
                 .heightIn(min = 56.dp),
         ) {

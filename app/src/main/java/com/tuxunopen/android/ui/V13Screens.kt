@@ -238,7 +238,7 @@ fun StoragePolicyRows(state: StoreState) {
         Spacer(Modifier.height(8.dp))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = SpacedBy8,
         ) {
             for (days in offlineRetentionDayPresets) {
                 FilterChip(
@@ -368,10 +368,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme
-                        .primaryContainer,
-                ),
+                colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -409,7 +406,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     Button(
                         onClick = { confirm = "all" },
                         enabled = usage.cleanableBytes > 0,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Icon(
                             Icons.Filled.CleaningServices,
@@ -523,7 +520,7 @@ exit = SharedFadeExit,
                                     },
                                     enabled = row.bytes > 0 ||
                                         row.key == "records",
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) {
                                     Icon(
                                         Icons.Filled.Delete,
@@ -653,11 +650,11 @@ exit = SharedFadeExit,
                         }
                         confirm = null
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text(action) }
             },
             dismissButton = {
-                TextButton(onClick = { confirm = null }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { confirm = null }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -755,13 +752,13 @@ fun ChangelogScreen(
                                             state.download(it)
                                         }
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) { Text("全部更新") }
                             }
                         }
                         Row(
                             horizontalArrangement =
-                                Arrangement.spacedBy(8.dp),
+                                SpacedBy8,
                         ) {
                             TextButton(onClick = {
                                 // Perf (v6.66.0): map +
@@ -776,11 +773,11 @@ fun ChangelogScreen(
                                     out
                                 }
                                 Haptics.tick()
-                            }, shapes = ButtonDefaults.shapes()) { Text("全部展开") }
+                            }, shapes = appButtonShapes()) { Text("全部展开") }
                             TextButton(onClick = {
                                 expanded = emptySetDirect()
                                 Haptics.tick()
-                            }, shapes = ButtonDefaults.shapes()) { Text("全部收起") }
+                            }, shapes = appButtonShapes()) { Text("全部收起") }
                         }
                     }
                 }
@@ -833,7 +830,7 @@ fun ChangelogScreen(
                                     expanded + app.id
                                 }
                                 Haptics.tick()
-                            }, shapes = ButtonDefaults.shapes()) {
+                            }, shapes = appButtonShapes()) {
                                 Icon(
                                     if (isExpanded) {
                                         Icons.Filled.ExpandLess
@@ -861,10 +858,7 @@ exit = SharedFadeExit,
                                 modifier = Modifier.fillMaxWidth()
                                     .padding(top = 4.dp),
                                 shape = MaterialTheme.shapes.large,
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme
-                                        .colorScheme.surfaceContainerLow,
-                                ),
+                                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                             ) {
                                 Column(
                                     modifier = Modifier.padding(16.dp),
@@ -885,7 +879,7 @@ exit = SharedFadeExit,
                                     Spacer(Modifier.height(8.dp))
                                     Row(
                                         horizontalArrangement =
-                                            Arrangement.spacedBy(8.dp),
+                                            SpacedBy8,
                                     ) {
                                         OutlinedButton(
                                             onClick = { onApp(app) },
@@ -894,7 +888,7 @@ exit = SharedFadeExit,
                                         ) { Text("看详情") }
                                         TextButton(onClick = {
                                             state.toggleIgnored(app)
-                                        }, shapes = ButtonDefaults.shapes()) {
+                                        }, shapes = appButtonShapes()) {
                                             Text(
                                                 if (ignored) {
                                                     "恢复提醒"
@@ -916,7 +910,7 @@ exit = SharedFadeExit,
                                 showAllChangelog = !showAllChangelog
                                 Haptics.tick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Text(
                                 if (showAllChangelog) {

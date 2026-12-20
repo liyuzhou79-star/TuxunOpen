@@ -299,7 +299,7 @@ fun GitHubScreen(
             modifier = Modifier.fillMaxSize()
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = SpacedBy12,
         ) {
             val currentDevice = device
             when {
@@ -307,10 +307,7 @@ fun GitHubScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme
-                                .colorScheme.surfaceContainerLow,
-                        ),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Column(
                             modifier = Modifier.padding(22.dp),
@@ -341,7 +338,7 @@ fun GitHubScreen(
                                         currentDevice.verificationUri,
                                     )
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text("打开 GitHub 输入页")
@@ -355,7 +352,7 @@ fun GitHubScreen(
                                         "验证码已复制",
                                     )
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text("复制验证码")
@@ -391,10 +388,7 @@ fun GitHubScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme
-                                .colorScheme.surfaceContainerLow,
-                        ),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Row(
                             modifier = Modifier.padding(18.dp),
@@ -434,7 +428,7 @@ fun GitHubScreen(
                         }
                         shelf == null -> OutlinedButton(
                             onClick = { loadStarred() },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Text("重试拉星标名单")
                         }
@@ -510,7 +504,7 @@ fun GitHubScreen(
                     OutlinedButton(
                         onClick = { loadStarred() },
                         enabled = !busy,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text("刷新星标名单")
@@ -524,7 +518,7 @@ fun GitHubScreen(
                             unmatchedCount = 0
                             message = "已退出登录，本机令牌已删除"
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text("退出登录")
@@ -534,10 +528,7 @@ fun GitHubScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme
-                                .colorScheme.surfaceContainerLow,
-                        ),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Column(modifier = Modifier.padding(22.dp)) {
                             Text(
@@ -567,7 +558,7 @@ fun GitHubScreen(
                                     startLogin()
                                 },
                                 enabled = !busy,
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text("用 GitHub 登录")
@@ -707,7 +698,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 }
             },
             enabled = !busy,
-            shapes = ButtonDefaults.shapes(),
+            shapes = appButtonShapes(),
             modifier = Modifier.fillMaxWidth()
                 .heightIn(min = 52.dp),
         ) {

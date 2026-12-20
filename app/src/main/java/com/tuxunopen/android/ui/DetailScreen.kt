@@ -231,15 +231,12 @@ fun DetailScreen(
                                 top = 12.dp, bottom = 12.dp,
                             ),
                         verticalArrangement =
-                            Arrangement.spacedBy(14.dp),
+                            SpacedBy14,
                     ) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.extraLarge,
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme
-                                    .colorScheme.surfaceContainer,
-                            ),
+                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
                         ) {
                             Column(
                                 modifier = Modifier.padding(22.dp),
@@ -359,16 +356,14 @@ fun DetailScreen(
                 .fillMaxHeight()
                 .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = SpacedBy14,
         ) {
             if (!wide) {
             // Hero: who this app is, at a glance.
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
+                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
             ) {
                 Column(modifier = Modifier.padding(22.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -509,8 +504,8 @@ fun DetailScreen(
             // squeezing them off-screen (v1.8.0 audit).
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = SpacedBy8,
+                verticalArrangement = SpacedBy8,
             ) {
                 InfoChip("版本 ${app.versionName}", Icons.Filled.NewReleases)
                 // No 官方外链 chip (v4.1.0): the hero button and
@@ -552,8 +547,8 @@ fun DetailScreen(
             // subscriptions as small chips, not essay cards.
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = SpacedBy8,
+                verticalArrangement = SpacedBy8,
             ) {
                 FilterChip(
                     selected = app.id in state.compareIds,
@@ -623,7 +618,7 @@ fun DetailScreen(
                 // Look, spacing and tap-to-fullscreen unchanged.
                 ScrollbarLazyRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = PageSpacedBy10,
                 ) {
                     items(
                         app.screenshots.size,
@@ -674,9 +669,7 @@ fun DetailScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
+                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -726,8 +719,8 @@ fun DetailScreen(
                     val linkClipboard = androidx.compose.ui.platform
                         .LocalClipboardManager.current
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = SpacedBy8,
+                        verticalArrangement = SpacedBy8,
                     ) {
                         val repoUrl = app.sourceRepo
                             ?.letDirect { "https://github.com/$it" }
@@ -760,7 +753,7 @@ fun DetailScreen(
                             )
                         }
                     }
-                    TextButton(onClick = { techExpanded = !techExpanded }, shapes = ButtonDefaults.shapes()) {
+                    TextButton(onClick = { techExpanded = !techExpanded }, shapes = appButtonShapes()) {
                         Text(if (techExpanded) "收起技术细节" else "看技术细节")
                         Icon(
                             if (techExpanded) Icons.Filled.ExpandLess
@@ -785,7 +778,7 @@ exit = SharedFadeExit,
                                         "包名已复制",
                                     )
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) { Text("复制包名") }
                             // External apps have no in-store file
                             // (v4.1.0): a blank 下载文件 row and an
@@ -856,9 +849,7 @@ exit = SharedFadeExit,
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ),
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
                     // Long notes fold (v4.2.0): up to ~1500 chars
                     // used to stretch the whole detail page.
@@ -887,7 +878,7 @@ exit = SharedFadeExit,
                                     notesExpanded = !notesExpanded
                                     Haptics.tick()
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Text(
                                     if (notesExpanded) {
@@ -1017,7 +1008,7 @@ exit = SharedFadeExit,
                                     historyExpanded =
                                         !historyExpanded
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     if (historyExpanded) {
@@ -1049,7 +1040,7 @@ exit = SharedFadeExit,
                                     historyContext
                                         .safeOpenUrl(releasesUrl)
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.OpenInNew,
@@ -1371,7 +1362,7 @@ private fun ScreenshotGallery(
                 if (screenshots.size > 1) {
                     Row(
                         horizontalArrangement =
-                            Arrangement.spacedBy(6.dp),
+                            SpacedBy6,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         for (i in screenshots.indices) {
@@ -1416,7 +1407,7 @@ private fun ScreenshotGallery(
                 if (screenshots.size > 1) {
                     Row(
                         horizontalArrangement =
-                            Arrangement.spacedBy(16.dp),
+                            SpacedBy16,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         IconButton(
@@ -1514,7 +1505,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                         itemsExpanded = !itemsExpanded
                         Haptics.tick()
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) {
                     Text(
                         if (itemsExpanded) {
@@ -1549,7 +1540,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { show = false }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { show = false }, shapes = appButtonShapes()) {
                     Text("知道了")
                 }
             },
@@ -1622,7 +1613,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 ) { Text(helpBody, style = MaterialTheme.typography.bodyMedium) }
             },
             confirmButton = {
-                TextButton(onClick = { show = false }, shapes = ButtonDefaults.shapes()) { Text("知道了") }
+                TextButton(onClick = { show = false }, shapes = appButtonShapes()) { Text("知道了") }
             },
         )
     }

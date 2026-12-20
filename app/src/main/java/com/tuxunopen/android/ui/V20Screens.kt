@@ -249,9 +249,7 @@ private fun V20Hero(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-    ),
+        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
     ) {
         Row(
             modifier = Modifier.padding(20.dp),
@@ -314,8 +312,8 @@ private fun V20ChipRow(
     onSelect: (String?) -> Unit,
 ) {
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = SpacedBy8,
+        verticalArrangement = SpacedBy8,
     ) {
         FilterChip(
             selected = selected == null,
@@ -2572,6 +2570,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "折叠展开和进度动画这版动了什么？",
     "全 App 的淡入淡出、展开收起过渡原先每次刷新都现建一份，参数明明全是默认值。这一版四种过渡各只建一份共享值，七十二处改用共享值；六处进度动画共用一份同参数的弹簧规格，首页骨架屏的脉冲规格也只建一份；三条滚动条的尺寸按密度算一次记住，不再每帧换算。动画时长、曲线、滚动条样子和页面长相都不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "按钮形状和卡片颜色这版动了什么？",
+    "样子和颜色都没动。以前每个按钮、每张卡片每次刷新都要现拼一份形状和颜色说明，现在按当前主题记一份共用，列表滚动少做很多重复活。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2668,7 +2671,7 @@ fun HelpCenterScreen(
                             onCategoryDepth,
                         )
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
@@ -2687,7 +2690,7 @@ fun HelpCenterScreen(
                         )
                         },
                         enabled = !state.refreshing,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         if (state.refreshing) {
@@ -2826,10 +2829,7 @@ fun HelpCenterScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme
-                        .surfaceContainerLow,
-                    ),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(
@@ -2904,7 +2904,7 @@ exit = SharedFadeExit,
                                                 onCategoryDepth,
                                             )
                                             },
-                                            shapes = ButtonDefaults.shapes(),
+                                            shapes = appButtonShapes(),
                                         ) {
                                             Text(actionLabel)
                                             Spacer(Modifier.width(6.dp))
@@ -2928,7 +2928,7 @@ exit = SharedFadeExit,
                             Haptics.tick()
                             showAllFaq = !showAllFaq
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
@@ -3190,12 +3190,12 @@ fun CatalogCoverageScreen(
                             Spacer(Modifier.height(10.dp))
                             Row(
                                 horizontalArrangement =
-                                    Arrangement.spacedBy(10.dp),
+                                    PageSpacedBy10,
                             ) {
                                 OutlinedButton(
                                     onClick = { state.refresh() },
                                     enabled = !state.refreshing,
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                     modifier = Modifier.weight(1f),
                                 ) {
                                     if (state.refreshing) {
@@ -3220,7 +3220,7 @@ fun CatalogCoverageScreen(
                                             shareText,
                                         )
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                     modifier = Modifier.weight(1f),
                                 ) {
                                     Icon(
@@ -3234,7 +3234,7 @@ fun CatalogCoverageScreen(
                             Spacer(Modifier.height(4.dp))
                             Row(
                                 horizontalArrangement =
-                                    Arrangement.spacedBy(4.dp),
+                                    SpacedBy4,
                             ) {
                                 TextButton(
                                     onClick = {
@@ -3249,7 +3249,7 @@ fun CatalogCoverageScreen(
                                         }
                                         Haptics.tick()
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) {
                                     Icon(
                                         Icons.Filled.ContentCopy,
@@ -3271,7 +3271,7 @@ fun CatalogCoverageScreen(
                                         }
                                         Haptics.tick()
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) {
                                     Icon(
                                         Icons.Filled.ContentCopy,
@@ -3605,10 +3605,7 @@ fun CatalogCoverageScreen(
                             onClick = { onApp(app) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.large,
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme
-                                    .surfaceContainerLow,
-                            ),
+                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth()
@@ -3654,7 +3651,7 @@ fun CatalogCoverageScreen(
                                     showAllGaps = !showAllGaps
                                     Haptics.tick()
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Text(
                                     if (showAllGaps) {
@@ -3929,7 +3926,7 @@ fun FeatureListScreen(
                                 FeatureChecklist.toShareText(),
                             )
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
@@ -3953,7 +3950,7 @@ fun FeatureListScreen(
                             }
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
@@ -3977,7 +3974,7 @@ fun FeatureListScreen(
                         }
                         Haptics.tick()
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) {
                     Icon(
                         Icons.Filled.ContentCopy,
@@ -4151,7 +4148,7 @@ fun FeatureListScreen(
                             Haptics.tick()
                             showAllFeatures = !showAllFeatures
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
@@ -4189,7 +4186,7 @@ fun FeatureListScreen(
                             onOpenTab, onCompare, onCategoryDepth,
                         )
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(

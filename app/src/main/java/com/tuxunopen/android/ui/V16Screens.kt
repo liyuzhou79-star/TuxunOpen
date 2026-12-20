@@ -159,9 +159,7 @@ private fun InfoCard(title: String, body: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Text(
@@ -278,10 +276,7 @@ fun AppHealthScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme
-                            .primaryContainer,
-                    ),
+                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -320,14 +315,14 @@ fun AppHealthScreen(
                                 .onPrimaryContainer,
                         )
                         Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = PageSpacedBy10) {
                             Button(
                                 onClick = {
                                     state.refreshInstalled()
                                     recheckTick++
                                     Haptics.tick()
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.Refresh,
@@ -345,7 +340,7 @@ fun AppHealthScreen(
                                     )
                                     Haptics.tick()
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.Share,
@@ -361,8 +356,8 @@ fun AppHealthScreen(
             item(key = "health-filter") {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = SpacedBy8,
+                    verticalArrangement = SpacedBy8,
                 ) {
                     val labels = listOfDirect(
                         "全部 ${report.checkedCount}",
@@ -414,7 +409,7 @@ fun AppHealthScreen(
                             showAllHealth = !showAllHealth
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Text(
                             if (showAllHealth) {
@@ -441,9 +436,7 @@ private fun HealthEntryCard(
         onClick = { onApp(entry.app) },
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -543,12 +536,12 @@ private fun HealthEntryCard(
             }
             Spacer(Modifier.height(12.dp))
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = PageSpacedBy10,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedButton(
                     onClick = { onApp(entry.app) },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("看详情") }
                 InstallButton(
                     app = entry.app,
@@ -659,9 +652,7 @@ private fun RecommendCard(
         onClick = { onApp(rec.app) },
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -774,11 +765,11 @@ fun SmartRecommendSection(
                     Haptics.tick()
                     onOpenAll()
                 },
-                shapes = ButtonDefaults.shapes(),
+                shapes = appButtonShapes(),
             ) { Text("查看全部") }
         }
         ScrollbarLazyRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = SpacedBy12,
             contentPadding = RowContentPadding2,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -854,7 +845,7 @@ fun SmartRecommendScreen(
                             showAllRec = !showAllRec
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Text(
                             if (showAllRec) {
@@ -930,13 +921,13 @@ fun TrafficStatsScreen(
                         note = "流量记录已清掉，之后的新下载会重新开始记。"
                         Haptics.doubleClick()
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("清掉") }
             },
             dismissButton = {
                 TextButton(
                     onClick = { confirmClear = false },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("取消") }
             },
         )
@@ -953,10 +944,7 @@ fun TrafficStatsScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme
-                            .primaryContainer,
-                    ),
+                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1036,10 +1024,7 @@ fun TrafficStatsScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme
-                            .surfaceContainerLow,
-                    ),
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
                     Column(
                         modifier = Modifier.padding(18.dp),
@@ -1081,7 +1066,7 @@ fun TrafficStatsScreen(
                             )
                             OutlinedButton(
                                 onClick = { confirmClear = true },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.DeleteSweep,
@@ -1098,14 +1083,11 @@ fun TrafficStatsScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme
-                            .surfaceContainerLow,
-                    ),
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
                     Column(
                         modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = SpacedBy8,
                     ) {
                         Text(
                             "近 14 天",
@@ -1149,10 +1131,7 @@ fun TrafficStatsScreen(
                         onClick = { app?.letDirect(onApp) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme
-                                .surfaceContainerLow,
-                        ),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Row(
                             modifier = Modifier.padding(16.dp),
@@ -1200,7 +1179,7 @@ fun TrafficStatsScreen(
                             showAllTraffic = !showAllTraffic
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Text(
                             if (showAllTraffic) {
@@ -1217,10 +1196,7 @@ fun TrafficStatsScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme
-                            .surfaceContainerLow,
-                    ),
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
@@ -1242,8 +1218,8 @@ fun TrafficStatsScreen(
                         Spacer(Modifier.height(12.dp))
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = PageSpacedBy10,
+                            verticalArrangement = SpacedBy8,
                         ) {
                             Button(
                                 onClick = {
@@ -1255,7 +1231,7 @@ fun TrafficStatsScreen(
                                     )
                                     Haptics.tick()
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.Share,
@@ -1279,7 +1255,7 @@ fun TrafficStatsScreen(
                                     }
                                     Haptics.doubleClick()
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.ContentCopy,
@@ -1303,7 +1279,7 @@ fun TrafficStatsScreen(
                                     }
                                     Haptics.doubleClick()
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.ContentCopy,
@@ -1442,8 +1418,8 @@ fun CategoryDepthScreen(
         FlowRow(
             modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = SpacedBy8,
+            verticalArrangement = SpacedBy8,
         ) {
             for (cat in present) {
                 FilterChip(
@@ -1518,10 +1494,7 @@ fun CategoryDepthScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme
-                                .primaryContainer,
-                        ),
+                        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1584,14 +1557,11 @@ fun CategoryDepthScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme
-                                .surfaceContainerLow,
-                        ),
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Column(
                             modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = SpacedBy8,
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -1643,7 +1613,7 @@ fun CategoryDepthScreen(
                 }
                 item(key = "depth-boards-$cat") {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = SpacedBy6,
                     ) {
                         RankingRows(
                             state, "活跃榜", board.activityBoard, onApp,

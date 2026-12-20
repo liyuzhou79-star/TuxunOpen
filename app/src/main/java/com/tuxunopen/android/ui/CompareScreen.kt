@@ -246,7 +246,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 )
                 if (picked.isNotEmptyDirect()) {
                     Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = SpacedBy8) {
                         for (app in picked) {
                             AssistChip(
                                 onClick = { state.toggleCompare(app) },
@@ -364,7 +364,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         pickerExpanded = !pickerExpanded
                         Haptics.tick()
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) {
                     Text(
                         if (pickerExpanded) {
@@ -469,7 +469,7 @@ private fun CompareTable(
         item(key = "compare-head") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = PageSpacedBy10,
             ) {
                 CompareHeadCard(
                     state, a, onApp,
@@ -485,10 +485,7 @@ private fun CompareTable(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme
-                        .secondaryContainer,
-                ),
+                colors = appCardColors(MaterialTheme.colorScheme.secondaryContainer),
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
@@ -586,11 +583,11 @@ private fun CompareTable(
         item(key = "compare-actions") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = PageSpacedBy10,
             ) {
                 OutlinedButton(
                     onClick = { state.clearCompare() },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = Modifier.weight(1f),
                 ) { Text("清空重选") }
                 TextButton(
@@ -600,7 +597,7 @@ private fun CompareTable(
                         state.toggleCompare(a)
                     },
                     modifier = Modifier.weight(1f),
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("左右互换") }
             }
             Spacer(Modifier.height(24.dp))
@@ -718,7 +715,7 @@ private fun CompareExportCard(
             Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = PageSpacedBy10,
             ) {
                 Button(
                     onClick = {
@@ -739,7 +736,7 @@ private fun CompareExportCard(
                             ),
                         )
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = Modifier.weight(1f),
                 ) {
                     Icon(
@@ -761,7 +758,7 @@ private fun CompareExportCard(
                             "复制失败，文本太长或剪贴板忙，改用分享。"
                         }
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = Modifier.weight(1f),
                 ) {
                     Icon(
@@ -776,7 +773,7 @@ private fun CompareExportCard(
             Spacer(Modifier.height(10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = PageSpacedBy10,
             ) {
                 OutlinedButton(
                     onClick = {
@@ -793,7 +790,7 @@ private fun CompareExportCard(
                                 )
                         saveLauncher.launch(fileName(".md"))
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = Modifier.weight(1f),
                 ) {
                     Icon(
@@ -819,7 +816,7 @@ private fun CompareExportCard(
                                 )
                         saveLauncher.launch(fileName(".json"))
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                     modifier = Modifier.weight(1f),
                 ) {
                     Icon(
@@ -853,9 +850,7 @@ private fun CompareHeadCard(
     Card(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -893,7 +888,7 @@ private fun CompareHeadCard(
                 onCancel = { state.cancelDownload(app) },
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(onClick = { state.toggleCompare(app) }, shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = { state.toggleCompare(app) }, shapes = appButtonShapes()) {
                 Text("换掉这个")
             }
         }
@@ -1029,12 +1024,12 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            TextButton(onClick = { state.clearCompare() }, shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = { state.clearCompare() }, shapes = appButtonShapes()) {
                 Text("清空")
             }
             Button(
                 onClick = onOpen,
-                shapes = ButtonDefaults.shapes(),
+                shapes = appButtonShapes(),
             ) {
                 Text(if (picked.size < 2) "去选" else "开始对比")
             }

@@ -131,9 +131,7 @@ private fun V17Card(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(modifier = Modifier.padding(18.dp)) { content() }
     }
@@ -410,7 +408,7 @@ fun FavoritesShareScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = PageSpacedBy10) {
                         Button(
                             onClick = {
                                 sharePlainText(
@@ -427,7 +425,7 @@ fun FavoritesShareScreen(
                                 Haptics.tick()
                             },
                             enabled = favoriteApps.isNotEmptyDirect(),
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Icon(Icons.Filled.Share, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
@@ -453,7 +451,7 @@ fun FavoritesShareScreen(
                                 Haptics.tick()
                             },
                             enabled = favoriteApps.isNotEmptyDirect(),
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Icon(
                                 Icons.Filled.ContentCopy,
@@ -494,7 +492,7 @@ fun FavoritesShareScreen(
                             Haptics.tick()
                         },
                         enabled = favoriteApps.isNotEmptyDirect(),
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
@@ -556,7 +554,7 @@ fun FavoritesShareScreen(
                                         }
                                         Haptics.tick()
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = appButtonShapes(),
                                 ) {
                                     Icon(
                                         Icons.Filled.Share,
@@ -603,7 +601,7 @@ fun FavoritesShareScreen(
                             showAllFavShare = !showAllFavShare
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Text(
                             if (showAllFavShare) {
@@ -642,7 +640,7 @@ fun FavoritesShareScreen(
                             .heightIn(min = 110.dp, max = 220.dp),
                     )
                     Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = PageSpacedBy10) {
                         OutlinedButton(
                             onClick = {
                                 val pasted = clipboard.getText()?.text
@@ -659,7 +657,7 @@ fun FavoritesShareScreen(
                                 }
                                 Haptics.tick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Icon(
                                 Icons.Filled.ContentPaste,
@@ -671,7 +669,7 @@ fun FavoritesShareScreen(
                         Button(
                             onClick = { buildPreview() },
                             enabled = importText.isNotBlankDirect(),
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Text("预览导入内容")
                         }
@@ -787,7 +785,7 @@ fun FavoritesShareScreen(
                                     }
                                     Haptics.tick()
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Text(
                                     if (selectedIds.size == newItems.size) {
@@ -861,7 +859,7 @@ fun FavoritesShareScreen(
                                 showAllImportNew = !showAllImportNew
                                 Haptics.tick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Text(
                                 if (showAllImportNew) {
@@ -939,7 +937,7 @@ fun FavoritesShareScreen(
                                         Haptics.tick()
                                     },
                                     shapes =
-                                        ButtonDefaults.shapes(),
+                                        appButtonShapes(),
                                 ) {
                                     Text(
                                         if (showAllImportOther) {
@@ -965,17 +963,17 @@ fun FavoritesShareScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = PageSpacedBy10) {
                             Button(
                                 onClick = { applyImport(replace = false) },
                                 enabled = selectedIds.isNotEmptyDirect(),
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Text("合并导入勾选的")
                             }
                             OutlinedButton(
                                 onClick = { confirmReplace = true },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = appButtonShapes(),
                             ) {
                                 Text("替换全部收藏")
                             }
@@ -1006,11 +1004,11 @@ fun FavoritesShareScreen(
                         confirmReplace = false
                         applyImport(replace = true)
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = appButtonShapes(),
                 ) { Text("确认替换") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmReplace = false }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { confirmReplace = false }, shapes = appButtonShapes()) {
                     Text("取消")
                 }
             },
@@ -1105,14 +1103,14 @@ fun UpdatePolicyScreen(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = PageSpacedBy10) {
                         Button(
                             onClick = {
                                 state.queuePendingUpdates()
                                 checkTick++
                             },
                             enabled = pending.isNotEmptyDirect(),
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Icon(
                                 Icons.Filled.SystemUpdate,
@@ -1126,7 +1124,7 @@ fun UpdatePolicyScreen(
                                 checkTick++
                                 Haptics.tick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Icon(
                                 Icons.Filled.Refresh,
@@ -1273,8 +1271,8 @@ fun UpdatePolicyScreen(
                     Spacer(Modifier.height(12.dp))
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = SpacedBy8,
+                        verticalArrangement = SpacedBy8,
                     ) {
                         autoUpdateWindowPresets.forEachDirect { preset ->
                             FilterChip(
@@ -1305,8 +1303,8 @@ fun UpdatePolicyScreen(
                     Spacer(Modifier.height(6.dp))
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = SpacedBy8,
+                        verticalArrangement = SpacedBy8,
                     ) {
                         for (hour in 0..23) {
                             FilterChip(
@@ -1330,8 +1328,8 @@ fun UpdatePolicyScreen(
                     Spacer(Modifier.height(6.dp))
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = SpacedBy8,
+                        verticalArrangement = SpacedBy8,
                     ) {
                         for (hour in 0..23) {
                             FilterChip(
@@ -1389,7 +1387,7 @@ fun UpdatePolicyScreen(
                                 showAllPending = !showAllPending
                                 Haptics.tick()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = appButtonShapes(),
                         ) {
                             Text(
                                 if (showAllPending) {
@@ -1680,7 +1678,7 @@ private fun VizSliceCard(
                 if (apps.size > 12) {
                     TextButton(
                         onClick = { showAllApps = !showAllApps },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Icon(
                             if (showAllApps) {
@@ -1925,7 +1923,7 @@ fun CatalogVizScreen(
                             sharePlainText(context, "分享目录分布", text)
                             Haptics.tick()
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = appButtonShapes(),
                     ) {
                         Icon(Icons.Filled.Share, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
@@ -1936,8 +1934,8 @@ fun CatalogVizScreen(
             item(key = "viz-dimensions") {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = SpacedBy8,
+                    verticalArrangement = SpacedBy8,
                 ) {
                     dimensions.forEachIndexedDirect { index, label ->
                         FilterChip(
