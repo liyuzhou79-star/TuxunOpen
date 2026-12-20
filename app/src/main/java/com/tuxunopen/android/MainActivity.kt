@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.data.messageDirect
+
 import com.tuxunopen.android.ui.AnimatedContentDirect
 import com.tuxunopen.android.ui.BadgeDirect
 import com.tuxunopen.android.ui.fillMaxSizeDirect
@@ -280,7 +282,7 @@ class MainActivity : ComponentActivity() {
             ).takeDirect(manager.maxShortcutCountPerActivity)
         } catch (e: Exception) {
             com.tuxunopen.android.data.AppLog.log(
-                this, "快捷方式设置失败：${e.message}",
+                this, "快捷方式设置失败：${e.messageDirect()}",
             )
         }
     }
@@ -373,7 +375,7 @@ private fun StoreRoot(shortcut: String? = null) {
         } catch (e: Exception) {
             com.tuxunopen.android.data.AppLog.log(
                 context,
-                "小部件数据刷新失败：${e.message}",
+                "小部件数据刷新失败：${e.messageDirect()}",
             )
         }
     }

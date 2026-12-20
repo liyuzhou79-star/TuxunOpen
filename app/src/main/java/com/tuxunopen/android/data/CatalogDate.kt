@@ -148,7 +148,7 @@ fun catalogMonthKey(raw: String?): String? {
 // per entry. One calendar per thread, re-stamped per call
 // (same precedent as the ThreadLocal date formats).
 private val LABEL_CALENDAR =
-    ThreadLocal.withInitial { Calendar.getInstance() }
+    threadLocalDirect { Calendar.getInstance() }
 
 // Zone refresh (v8.8.0): the thread-local calendar
 // kept the time zone from its first use, so day/month

@@ -1634,9 +1634,9 @@ private fun distributionSlices(
     // slices; build once, sort in place. Same slices.
     val slices = arrayListDirect<DistributionSlice>(order.sizeDirect())
     for (key in order) {
-        val count = counts.getValue(key)
-        val bytes = byteSums.getValue(key)
-        val (label, subLabel) = labelOf(key, firsts.getValue(key))
+        val count = counts.getValueDirect(key)
+        val bytes = byteSums.getValueDirect(key)
+        val (label, subLabel) = labelOf(key, firsts.getValueDirect(key))
         slices.addDirect(
             DistributionSlice(
                 key = key,

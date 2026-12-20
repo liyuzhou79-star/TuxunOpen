@@ -1301,7 +1301,7 @@ object Downloader {
                 if (isPausedAll) {
                     val keptPaused = part.lengthDirect()
                     onState(
-                        DownloadState.Downloading(
+                        downloadDownloadingDirect(
                             percentOf(keptPaused, app.apkSize), keptPaused,
                             app.apkSize,
                             bytesPerSecond = 0L,
@@ -1315,7 +1315,7 @@ object Downloader {
                                 "cancelled",
                             )
                         }
-                        delay(200L)
+                        delayDirect(200L)
                     }
                 }
                 // Re-check the network rules before every try, not
@@ -1340,7 +1340,7 @@ object Downloader {
                 }
                 val kept = part.lengthDirect()
                 onState(
-                    DownloadState.Downloading(
+                    downloadDownloadingDirect(
                         percentOf(kept, app.apkSize), kept, app.apkSize,
                         bytesPerSecond = 0L,
                         attempt = attempt,
@@ -1401,7 +1401,7 @@ object Downloader {
                         // so the speed never craters after a resume.
                         pausedMillis += awaitResumeBlocking(app.id) {
                             onState(
-                                DownloadState.Downloading(
+                                downloadDownloadingDirect(
                                     percentOf(done, total), done, total,
                                     bytesPerSecond = 0L,
                                     attempt = attempt,
@@ -1436,7 +1436,7 @@ object Downloader {
                             val speed =
                                 sessionBytes * 1000L / elapsed
                             onState(
-                                DownloadState.Downloading(
+                                downloadDownloadingDirect(
                                     percent, done, total,
                                     speed,
                                     attempt = attempt,
@@ -1456,11 +1456,11 @@ object Downloader {
                     }
                     AppLog.log(
                         context,
-                        "下载第 $attempt 次失败，准备重试 ${app.name}：${e.message}",
+                        "下载第 $attempt 次失败，准备重试 ${app.name}：${e.messageDirect()}",
                     )
                     val keptNow = part.lengthDirect()
                     onState(
-                        DownloadState.Downloading(
+                        downloadDownloadingDirect(
                             percentOf(keptNow, app.apkSize), keptNow,
                             app.apkSize,
                             bytesPerSecond = 0L,
@@ -1469,7 +1469,7 @@ object Downloader {
                                 "（第 ${attempt + 1}/${maxAttempts()} 次）…",
                         ),
                     )
-                    delay(
+                    delayDirect(
                         downloadRetryBackoffMillis(
                             SettingsStore
                                 .downloadRetryBackoffSeconds(context),
@@ -1487,7 +1487,7 @@ object Downloader {
             if (isCancelled(app.id)) {
                 throw java.util.concurrent.CancellationException("cancelled")
             }
-            onState(DownloadState.Verifying)
+            onState(SharedDownloadVerifying)
             val problem = verify(context, app, target)
             if (problem != null) {
                 target.deleteDirect()
@@ -1514,7 +1514,7 @@ object Downloader {
                 context, app, transferredBytes, ok = true,
             )
             if (settings.notifyDone) notifyDone(context, app, target)
-            val ready = DownloadState.ReadyToInstall(target)
+            val ready = downloadReadyDirect(target)
             onState(ready)
             return ready
         } catch (e: java.util.concurrent.CancellationException) {
@@ -1532,18 +1532,18 @@ object Downloader {
             DownloadTrafficStore.record(
                 context, app, transferredBytes, ok = false,
             )
-            onState(DownloadState.Idle)
-            return DownloadState.Idle
+            onState(SharedDownloadIdle)
+            return SharedDownloadIdle
         } catch (e: Exception) {
             // Network failure keeps the .part file on purpose: the next
             // manual retry resumes from it instead of starting over.
-            AppLog.log(context, "下载失败 ${app.name}：${e.message}")
+            AppLog.log(context, "下载失败 ${app.name}：${e.messageDirect()}")
             val kept = part.lengthDirect()
             val reason = if (kept > 0) {
-                "下载失败：${e.message ?: "网络出错"}。" +
+                "下载失败：${e.messageDirect() ?: "网络出错"}。" +
                     "已保留下载进度，检查网络后点重试可接着下。"
             } else {
-                "下载失败：${e.message ?: "网络出错"}。检查网络后点重试。"
+                "下载失败：${e.messageDirect() ?: "网络出错"}。检查网络后点重试。"
             }
             return fail(
                 context, app, reason, onState,
@@ -1573,14 +1573,14 @@ object Downloader {
                 nowMillisDirect(), false, reason,
             ),
         )
-        val state = DownloadState.Failed(reason)
+        val state = downloadFailedDirect(reason)
         onState(state)
         return state
     }
 
     /** HTTP failure carrying its status code for the retry decision. */
     private class HttpStatusException(val code: Int) :
-        IOException("服务器返回 $code")
+        ioExceptionDirect("服务器返回 $code")
 
     /** Start byte of a Content-Range header, or null when absent/odd. */
     private fun contentRangeStart(header: String?): Long? {
@@ -1743,7 +1743,7 @@ object Downloader {
                     // Restart clean instead.
                     if (existing > 0 && start == null) {
                         if (restartClean) {
-                            throw IOException(
+                            throw ioExceptionDirect(
                                 "服务器续传响应异常",
                             )
                         }
@@ -1753,7 +1753,7 @@ object Downloader {
                     }
                     if (start != null && start != existing) {
                         if (restartClean) {
-                            throw IOException("服务器续传响应异常")
+                            throw ioExceptionDirect("服务器续传响应异常")
                         }
                         tmp.deleteDirect()
                         restartClean = true
@@ -1843,7 +1843,7 @@ object Downloader {
                                         "下载。",
                                 )
                             }
-                            output.write(buffer, 0, read)
+                            output.writeDirect(buffer, 0, read)
                             done = nextDone
                             sessionBytes += read
                             // Early abort (v9.3.0, judged
@@ -1865,10 +1865,10 @@ object Downloader {
                 }
                 if (total > 0 && done < total) {
                     // Short read: keep the .part, caller retries/resumes.
-                    throw IOException("下载中断，只收到 $done/$total 字节")
+                    throw ioExceptionDirect("下载中断，只收到 $done/$total 字节")
                 }
                 if (total > 0 && done > total) {
-                    throw IOException("下载数据对不上，多收了字节")
+                    throw ioExceptionDirect("下载数据对不上，多收了字节")
                 }
                 target.deleteDirect()
                 if (!tmp.renameToDirect(target)) {
@@ -1978,7 +1978,7 @@ object Downloader {
     // Perf (v6.78.0): one SHA-256 per thread, reused by
     // file hashing and icon cache naming (digest()
     // resets it); hashes unchanged.
-    private val SHA256 = ThreadLocal.withInitial {
+    private val SHA256 = threadLocalDirect {
         messageDigestDirect("SHA-256")
     }
 
@@ -2069,7 +2069,7 @@ object Downloader {
             // one notice per app, none replaces another.
             manager.notify(app.id, 9103, notification)
         } catch (e: Exception) {
-            AppLog.log(context, "下载完成提醒发送失败：${e.message}")
+            AppLog.log(context, "下载完成提醒发送失败：${e.messageDirect()}")
         }
     }
 }
@@ -2303,13 +2303,13 @@ object IconPreloader {
 
     // Perf (v6.78.0): per-thread digest reuse for cache
     // naming; hashes unchanged.
-    private val SHA256 = ThreadLocal.withInitial {
+    private val SHA256 = threadLocalDirect {
         messageDigestDirect("SHA-256")
     }
 
     // One preload pass at a time; a second caller waits, then finds
     // everything already cached and returns quickly.
-    private val preloadMutex = Mutex()
+    private val preloadMutex = mutexDirect()
 
     // Perf (v6.16.0): dead icon URLs are remembered for
     // this process so automatic preload does not re-wait
@@ -2672,7 +2672,7 @@ object IconPreloader {
                     if (out.sizeDirect() + read > MAX_ICON_BYTES) {
                         return false
                     }
-                    out.write(buffer, 0, read)
+                    out.writeDirect(buffer, 0, read)
                 }
                 out.toByteArrayDirect()
             }

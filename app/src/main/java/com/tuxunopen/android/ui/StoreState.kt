@@ -2717,7 +2717,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                                             app.id,
                                             BatchItemStatus.FAILED,
                                         )
-                                    SharedDownloadQueued,
+                                    DownloadState.Queued,
                                     is DownloadState.Downloading,
                                     DownloadState.Verifying ->
                                         if (batch.statusOf(app.id) ==

@@ -235,7 +235,7 @@ internal val USER_AGENT: String =
 // a buffer is never shared across coroutines
 // mid-read. Callers that read 16KB bites
 // keep their bite size via the length arg.
-private val IO_BUFFER = ThreadLocal.withInitial {
+private val IO_BUFFER = threadLocalDirect {
     byteArrayDirect(64 * 1024)
 }
 
@@ -453,7 +453,7 @@ internal inline fun <T, R : Comparable<R>> Iterable<T>.maxOfDirect(
     selector: (T) -> R,
 ): R {
     val iterator = iterator()
-    if (!iterator.hasNextDirect()) throw NoSuchElementException()
+    if (!iterator.hasNextDirect()) throw noSuchElementDirect()
     var best = selector(iterator.nextDirect())
     while (iterator.hasNextDirect()) {
         val value = selector(iterator.nextDirect())
@@ -639,17 +639,17 @@ internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDescendingDirect
 }
 
 internal fun <T> List<T>.firstDirect(): T {
-    if (isEmpty()) throw NoSuchElementException()
+    if (isEmpty()) throw noSuchElementDirect()
     return this[0]
 }
 
 internal fun <T> List<T>.lastDirect(): T {
-    if (isEmpty()) throw NoSuchElementException()
+    if (isEmpty()) throw noSuchElementDirect()
     return this[size - 1]
 }
 
 internal fun String.firstDirect(): Char {
-    if (isEmpty()) throw NoSuchElementException()
+    if (isEmpty()) throw noSuchElementDirect()
     return this[0]
 }
 
@@ -3875,7 +3875,7 @@ object CatalogRepository {
                         "目录文件超过 64MB 上限，已拒绝",
                     )
                 }
-                out.write(buf, 0, n)
+                out.writeDirect(buf, 0, n)
             }
         }
         return out.toString(SharedUtf8.name())
@@ -3946,7 +3946,7 @@ object CatalogRepository {
                     64 * 1024,
                 ),
                 SharedUtf8,
-            ).use { writer -> writer.write(text) }
+            ).use { writer -> writer.writeDirect(text) }
             if (!tmp.renameToDirect(target)) {
                 tmp.copyToDirect(target, overwrite = true)
             }
@@ -4024,7 +4024,7 @@ object CatalogRepository {
             )
             CatalogParser.parse(text)
         } catch (e: Exception) {
-            AppLog.log(context, "包内目录读取失败：${e.message}")
+            AppLog.log(context, "包内目录读取失败：${e.messageDirect()}")
             Catalog(generatedAt = "", apps = emptyListDirect())
         }
         synchronizedDirect(memoLock) { bundledMemo = catalog }
@@ -4082,7 +4082,7 @@ object CatalogRepository {
                 sourceFellBack = lastFetchFellBack(context),
             )
         } catch (e: Exception) {
-            AppLog.log(context, "缓存目录读取失败：${e.message}")
+            AppLog.log(context, "缓存目录读取失败：${e.messageDirect()}")
             // Corrupt .gz must not shadow a good legacy plain
             // cache forever (v2.7.0): try the plain file once.
             if (f.name.endsWithDirect(".gz")) {
@@ -4362,7 +4362,7 @@ object CatalogRepository {
             is javax.net.ssl.SSLException ->
                 "安全连接失败，可能是网络拦截，换个网络再试"
             else -> {
-                val msg = e.message
+                val msg = e.messageDirect()
                 if (msg.isNullOrBlankDirect() ||
                     msg.containsDirect("/") ||
                     msg.containsDirect(".tmp") ||
@@ -4420,7 +4420,7 @@ object CatalogRepository {
         } catch (e: Exception) {
             AppLog.log(
                 context,
-                "${selected.label}拉目录失败（${e.message}），自动切回官方源",
+                "${selected.label}拉目录失败（${e.messageDirect()}），自动切回官方源",
             )
             try {
                 fetchFrom(context, SharedCatalogSourceOfficial, true)
@@ -4959,11 +4959,11 @@ object AppLog {
     // Perf (v6.35.0): one formatter per thread, not per
     // log line (log() is called from several threads).
     private val LOG_STAMP_FORMAT =
-        ThreadLocal.withInitial {
+        threadLocalDirect {
             simpleDateFormatDirect("MM-dd HH:mm:ss", Locale.US)
         }
     private val CRASH_STAMP_FORMAT =
-        ThreadLocal.withInitial {
+        threadLocalDirect {
             simpleDateFormatDirect("yyyy-MM-dd HH:mm:ss", Locale.US)
         }
 
@@ -4982,7 +4982,7 @@ object AppLog {
         synchronizedDirect(logLock) {
         try {
             if (!SettingsStore.saveLogEnabled(context)) return
-            val stamp = LOG_STAMP_FORMAT.get().format(Date())
+            val stamp = LOG_STAMP_FORMAT.get().format(dateDirect())
             // Perf (v6.78.0): one File for append + bound
             // check instead of building it twice per line.
             val f = file(context)
@@ -5086,7 +5086,7 @@ object AppLog {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
                 val stamp = CRASH_STAMP_FORMAT.get()
-                    .format(Date())
+                    .format(dateDirect())
                 // Cap (v9.4.0): a pathological stack
                 // (deep recursion) can be megabytes;
                 // keep the head, which names the
@@ -5105,7 +5105,7 @@ object AppLog {
                 // could blow past the whole log budget.
                 file(appContext).appendText(
                     "[$stamp] 崩溃：${error.javaClass.name}" +
-                        " ${error.message?.takeDirect(4000)}\n$trace\n",
+                        " ${error.messageDirect()?.takeDirect(4000)}\n$trace\n",
                 )
             } catch (_: Throwable) {
             }
@@ -5151,7 +5151,7 @@ data class InstalledInfo(
 )
 
 object InstalledApps {
-    private val SHA256 = ThreadLocal.withInitial {
+    private val SHA256 = threadLocalDirect {
         messageDigestDirect("SHA-256")
     }
 
@@ -5643,15 +5643,15 @@ fun isFreshThisWeek(
 // building one per row/bar/call. Patterns and locales
 // are exactly as before; output is identical.
 private val DATE_TIME_FORMAT =
-    ThreadLocal.withInitial {
+    threadLocalDirect {
         simpleDateFormatDirect("yyyy-MM-dd HH:mm", Locale.US)
     }
 private val MONTH_DAY_TIME_FORMAT =
-    ThreadLocal.withInitial {
+    threadLocalDirect {
         simpleDateFormatDirect("M月d日 HH:mm", Locale.CHINA)
     }
 private val MONTH_DAY_FORMAT =
-    ThreadLocal.withInitial {
+    threadLocalDirect {
         simpleDateFormatDirect("MM-dd", Locale.US)
     }
 
@@ -5682,7 +5682,7 @@ private fun minuteLabel(
     }
     val key = (millis / 60_000L) * 4L + kind
     minuteLabelCache[key]?.letDirect { return it }
-    val label = format.get().format(Date(millis))
+    val label = format.get().format(dateDirect(millis))
     if (minuteLabelCache.sizeDirect() > 2048) {
         minuteLabelCache.clearDirect()
     }
@@ -10606,3 +10606,104 @@ internal fun byteArrayDirect(
     size: Int,
     init: (Int) -> Byte,
 ): ByteArray = ByteArray(size, init)
+
+// v10.102.0 shared entries: throwable message,
+// map getValue, stream/writer write, ThreadLocal,
+// delay, Mutex/Date/exceptions and DownloadState
+// spellings written once. Each forwards to the
+// exact member or constructor it replaced.
+
+internal fun Throwable.messageDirect(): String? = message
+
+internal fun <K, V> Map<K, V>.getValueDirect(key: K): V = getValue(key)
+
+internal fun java.io.OutputStream.writeDirect(
+    bytes: ByteArray,
+    offset: Int,
+    length: Int,
+) {
+    write(bytes, offset, length)
+}
+
+internal fun java.io.OutputStream.writeDirect(bytes: ByteArray) {
+    write(bytes)
+}
+
+internal fun java.io.OutputStream.writeDirect(value: Int) {
+    write(value)
+}
+
+internal fun java.io.Writer.writeDirect(text: String) {
+    write(text)
+}
+
+internal fun java.io.Writer.writeDirect(
+    text: String,
+    offset: Int,
+    length: Int,
+) {
+    write(text, offset, length)
+}
+
+internal fun <T> threadLocalDirect(
+    supplier: () -> T,
+): ThreadLocal<T> = ThreadLocal.withInitial { supplier() }
+
+internal suspend fun delayDirect(timeMillis: Long) {
+    kotlinx.coroutines.delay(timeMillis)
+}
+
+internal fun mutexDirect(
+    locked: Boolean = false,
+): kotlinx.coroutines.sync.Mutex =
+    kotlinx.coroutines.sync.Mutex(locked)
+
+internal fun dateDirect(): java.util.Date = java.util.Date()
+
+internal fun dateDirect(millis: Long): java.util.Date =
+    java.util.Date(millis)
+
+internal fun noSuchElementDirect(): NoSuchElementException =
+    NoSuchElementException()
+
+internal fun noSuchElementDirect(
+    message: String,
+): NoSuchElementException = NoSuchElementException(message)
+
+internal fun ioExceptionDirect(): java.io.IOException =
+    java.io.IOException()
+
+internal fun ioExceptionDirect(
+    message: String,
+): java.io.IOException = java.io.IOException(message)
+
+internal fun ioExceptionDirect(
+    message: String,
+    cause: Throwable,
+): java.io.IOException = java.io.IOException(message, cause)
+
+internal val SharedDownloadIdle: DownloadState = DownloadState.Idle
+
+internal val SharedDownloadQueued: DownloadState = DownloadState.Queued
+
+internal val SharedDownloadVerifying: DownloadState =
+    DownloadState.Verifying
+
+internal fun downloadDownloadingDirect(
+    percent: Int,
+    doneBytes: Long,
+    totalBytes: Long,
+    bytesPerSecond: Long = 0L,
+    attempt: Int = 1,
+    note: String? = null,
+): DownloadState.Downloading = DownloadState.Downloading(
+    percent, doneBytes, totalBytes, bytesPerSecond, attempt, note,
+)
+
+internal fun downloadReadyDirect(
+    file: java.io.File,
+): DownloadState.ReadyToInstall = DownloadState.ReadyToInstall(file)
+
+internal fun downloadFailedDirect(
+    reason: String,
+): DownloadState.Failed = DownloadState.Failed(reason)

@@ -643,7 +643,7 @@ object GitHubAuth {
                     "application/x-www-form-urlencoded",
                 )
                 conn.outputStreamDirect().use {
-                    it.write(encoded.toByteArrayDirect(SharedUtf8))
+                    it.writeDirect(encoded.toByteArrayDirect(SharedUtf8))
                 }
             }
             val code = conn.responseCodeDirect()
@@ -663,7 +663,7 @@ object GitHubAuth {
                     if (out.sizeDirect() + n > 2 * 1024 * 1024) {
                         throw java.io.IOException("response too large")
                     }
-                    out.write(buf, 0, n)
+                    out.writeDirect(buf, 0, n)
                 }
                 out.toString(SharedUtf8.name())
             } ?: ""

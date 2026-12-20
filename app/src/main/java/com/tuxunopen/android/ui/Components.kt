@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.toArgb
 
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 
-import androidx.compose.foundation.toggleable
+import androidx.compose.foundation.selection.toggleable
 
 import androidx.compose.foundation.layout.aspectRatio
 
@@ -6344,12 +6344,12 @@ internal fun LazyListScope.itemDirect(
 }
 
 internal fun <T> LazyListScope.itemsDirect(
-    items: List<T>,
+    list: List<T>,
     key: ((item: T) -> Any)? = null,
     contentType: ((item: T) -> Any?)? = null,
     itemContent: @Composable LazyItemScope.(item: T) -> Unit,
 ) {
-    items(items, key, contentType, itemContent)
+    items(list, key, contentType ?: { null }, itemContent)
 }
 
 internal fun LazyListScope.itemsDirect(
@@ -6358,11 +6358,11 @@ internal fun LazyListScope.itemsDirect(
     contentType: ((index: Int) -> Any?)? = null,
     itemContent: @Composable LazyItemScope.(index: Int) -> Unit,
 ) {
-    items(count, key, contentType, itemContent)
+    items(count, key, contentType ?: { null }, itemContent)
 }
 
 internal fun <T> LazyListScope.itemsIndexedDirect(
-    items: List<T>,
+    list: List<T>,
     key: ((index: Int, item: T) -> Any)? = null,
     contentType: ((index: Int, item: T) -> Any?)? = null,
     itemContent: @Composable LazyItemScope.(
@@ -6370,7 +6370,9 @@ internal fun <T> LazyListScope.itemsIndexedDirect(
         item: T,
     ) -> Unit,
 ) {
-    itemsIndexed(items, key, contentType, itemContent)
+    itemsIndexed(
+        list, key, contentType ?: { _, _ -> null }, itemContent,
+    )
 }
 
 @Composable
@@ -6393,9 +6395,9 @@ internal fun AppTextDirect(
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
-    onTextLayout: ((
+    onTextLayout: (
         androidx.compose.ui.text.TextLayoutResult,
-    ) -> Unit)? = null,
+    ) -> Unit = {},
     style: TextStyle =
         androidx.compose.material3.LocalTextStyle.current,
 ) {
@@ -6432,9 +6434,9 @@ internal fun AppTextDirect(
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
-    onTextLayout: ((
+    onTextLayout: (
         androidx.compose.ui.text.TextLayoutResult,
-    ) -> Unit)? = null,
+    ) -> Unit = {},
     style: TextStyle =
         androidx.compose.material3.LocalTextStyle.current,
 ) {
@@ -6466,13 +6468,13 @@ internal fun appContentColor(): Color = LocalContentColor.current
 internal fun Modifier.backgroundDirect(
     color: Color,
     shape: Shape =
-        androidx.compose.foundation.shape.RectangleShape,
+        androidx.compose.ui.graphics.RectangleShape,
 ): Modifier = background(color, shape)
 
 internal fun Modifier.backgroundDirect(
     brush: androidx.compose.ui.graphics.Brush,
     shape: Shape =
-        androidx.compose.foundation.shape.RectangleShape,
+        androidx.compose.ui.graphics.RectangleShape,
     alpha: Float = 1f,
 ): Modifier = background(brush, shape, alpha)
 
