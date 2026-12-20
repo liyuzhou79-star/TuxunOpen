@@ -2710,6 +2710,66 @@ object CatalogParser {
         // No marker, no expansion: online and
         // older shapes read exactly as before.
         val slim15 = root.optInt("slim15", 0) == 1
+        // Slim (v10.125.0): sixteenth slim, bundled
+        // fallback only (top-level slim16
+        // marker). Frequent text phrases are
+        // short cent-sign tokens; they
+        // expand first, then the earlier
+        // slim tokens, back to the exact text
+        // before every cap/host check below.
+        // No marker, no expansion: online and
+        // older shapes read exactly as before.
+        val slim16 = root.optInt("slim16", 0) == 1
+        fun expandSlim16Text(value: String): String =
+            value
+                .replace("¢M", "which")
+                .replace("¢L", "chore")
+                .replace("¢K", "across")
+                .replace("¢J", "change")
+                .replace("¢I", "notes")
+                .replace("¢H", "Fixes")
+                .replace("¢G", "their")
+                .replace("¢F", "issue")
+                .replace("¢E", "built")
+                .replace("¢D", "while")
+                .replace("¢C", "local")
+                .replace("¢B", "lyrics")
+                .replace("¢A", "latest")
+                .replace("¢z", "native")
+                .replace("¢y", "Kotlin")
+                .replace("¢x", "github")
+                .replace("¢w", "Private")
+                .replace("¢v", "private")
+                .replace("¢u", "profile")
+                .replace("¢t", "windows")
+                .replace("¢s", "content")
+                .replace("¢r", "loading")
+                .replace("¢q", "Chinese")
+                .replace("¢p", "Settings")
+                .replace("¢o", "Flutter")
+                .replace("¢n", "Version")
+                .replace("¢m", "preview")
+                .replace("¢l", "message")
+                .replace("¢k", "providers")
+                .replace("¢j", "scrolling")
+                .replace("¢i", "streaming")
+                .replace("¢h", "libraries")
+                .replace("¢g", "wallpaper")
+                .replace("¢f", "assistant")
+                .replace("¢e", "CHANGELOG")
+                .replace("¢d", "changelog")
+                .replace("¢c", "extension")
+                .replace("¢b", "database")
+                .replace("¢a", "KernelSU")
+                .replace("¢9", "location")
+                .replace("¢8", "detection")
+                .replace("¢7", "messages")
+                .replace("¢6", "integration")
+                .replace("¢5", "compatible")
+                .replace("¢4", "reliability")
+                .replace("¢3", "Enhancements")
+                .replace("¢2", "verification")
+                .replace("¢1", "configurable")
         fun expandSlim15Text(value: String): String =
             value
                 .replace("€w", "storage")
@@ -2913,6 +2973,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim16) out = expandSlim16Text(out)
             if (slim15) out = expandSlim15Text(out)
             if (slim14) out = expandSlim14Text(out)
             if (slim13) out = expandSlim13Text(out)
@@ -2929,7 +2990,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
