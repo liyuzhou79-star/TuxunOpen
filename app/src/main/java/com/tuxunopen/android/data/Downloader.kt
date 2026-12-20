@@ -2353,7 +2353,7 @@ object IconPreloader {
     // the whole catalog's icons plus screenshots
     // (same bound as the UI disk-key cache);
     // names are identical either way.
-    private val nameMemo = object : linkedHashMapDirect<String, String>(
+    private val nameMemo = object : LinkedHashMap<String, String>(
         4096, 0.75f, true,
     ) {
         override fun removeEldestEntry(

@@ -6072,7 +6072,7 @@ object SearchHistoryStore {
         if (raw.isEmptyDirect()) return out
         val cached = loadCache
         if (cached != null && cached.raw == raw) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         // Fail-safe (v10.3.0): segment scan, at most
         // 1000 segments; oversized queries skipped.
@@ -6189,7 +6189,7 @@ object RecentlyViewedStore {
         if (raw.isEmptyDirect()) return out
         val cached = listCache
         if (cached != null && cached.raw == raw) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         // Fail-safe (v10.3.0): segment scan with the
         // same dedupe + 10 cap add()/replace()
@@ -6274,7 +6274,7 @@ object IgnoredUpdatesStore {
         if (raw.isEmptyDirect()) return out
         val cached = listCache
         if (cached != null && cached.raw == raw) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         // Fail-safe (v10.3.0): segment scan capped
         // at 10000, oversized ids skipped.
@@ -6354,7 +6354,7 @@ object UpdateSubscriptionStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         val out = linkedHashMapDirect<String, Long>()
         // Fail-safe (v10.3.0): segment scan capped
@@ -7167,7 +7167,7 @@ object CatalogSnapshotStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return trimHistory(cached.entriesDirect(), limit)
+            return trimHistory(cached.entries, limit)
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)

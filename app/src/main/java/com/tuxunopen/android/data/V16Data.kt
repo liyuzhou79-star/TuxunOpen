@@ -1472,7 +1472,7 @@ object DownloadTrafficStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         val entries = try {
             parseJsonArray(jsonArrayDirect(raw))

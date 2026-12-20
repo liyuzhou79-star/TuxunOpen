@@ -464,7 +464,7 @@ object CatalogSubscriptionStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         val parsed = try {
             parseJsonArray(jsonArrayDirect(raw))
@@ -1048,7 +1048,7 @@ val cached = samplesCache
 if (cached != null && cached.raw == raw &&
 cached.day == day
 ) {
-return cached.entriesDirect()
+return cached.entries
 }
 val parsed = try {
 val arr = jsonArrayDirect(raw)

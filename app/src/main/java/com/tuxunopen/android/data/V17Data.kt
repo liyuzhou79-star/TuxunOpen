@@ -1127,8 +1127,8 @@ val parsed = parseRaw(text)
 // only those are collected instead of the
 // whole catalog (later duplicate wins). Same
 // preview items and statuses.
-val wanted = hashSetDirect<String>(parsed.entriesDirect().sizeDirect() * 2)
-for ((id, _) in parsed.entriesDirect()) wanted.addDirect(id)
+val wanted = hashSetDirect<String>(parsed.entries.sizeDirect() * 2)
+for ((id, _) in parsed.entries) wanted.addDirect(id)
 for (group in parsed.groups) {
 for (id in group.appIds) wanted.addDirect(id)
 }
@@ -1146,8 +1146,8 @@ for (id in group.appIds) {
 if (id!in groupOf) groupOf[id] = group.name
 }
 }
-val entries = linkedHashMapDirect<String, String?>((parsed.entriesDirect().sizeDirect() * 2).coerceAtMostDirect(512))
-for ((id, name) in parsed.entriesDirect()) entries[id] = name
+val entries = linkedHashMapDirect<String, String?>((parsed.entries.sizeDirect() * 2).coerceAtMostDirect(512))
+for ((id, name) in parsed.entries) entries[id] = name
 for (group in parsed.groups) {
 for (id in group.appIds) {
 if (id!in entries) entries[id] = null

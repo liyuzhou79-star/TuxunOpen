@@ -360,7 +360,7 @@ object CatalogSnapshotStore {
         if (raw.isBlankDirect()) return emptyListDirect()
         val cached = logCache
         if (cached != null && cached.raw == raw) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         // Perf (v6.56.0): split + mapNotNull was two
         // passes; collect once. Same entries, bad rows
@@ -839,7 +839,7 @@ object UiPrefsStore {
             .getStringDirect(KEY_NOTIFIED_UPDATES, "") ?: return emptySetDirect()
         val cached = notifiedCache
         if (cached != null && cached.raw == raw) {
-            return cached.keysDirect()
+            return cached.keys
         }
         // Perf (v10.34.0): presized; the scan cap
         // below still guards hostile text.
@@ -1173,7 +1173,7 @@ object FavoriteTagsStore {
             .getStringDirect(KEY, null) ?: return emptyMapDirect()
         val cached = tagsCache
         if (cached != null && cached.raw == raw) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         val parsed = try {
             val root = jsonObjectDirect(raw)

@@ -147,7 +147,7 @@ object FavoriteGroups {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
@@ -1076,7 +1076,7 @@ object SavedSearches {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
@@ -1565,7 +1565,7 @@ object PersonalNotesStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
@@ -2038,7 +2038,7 @@ object HomeSectionsStore {
         if (raw.isBlankDirect()) return emptyListDirect()
         val cached = sectionsCache
         if (cached != null && cached.raw == raw) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
@@ -2385,7 +2385,7 @@ object NotificationInboxStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entriesDirect()
+            return cached.entries
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
