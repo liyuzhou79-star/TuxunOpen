@@ -370,7 +370,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 10,
+        "daysSinceRelease": 11,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -164968,7 +164968,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 205,
+        "daysSinceRelease": 206,
         "level": "dormant",
         "levelLabel": "久未更新",
         "windowDays": 90,
@@ -265610,7 +265610,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 2,
+        "daysSinceRelease": 3,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -266495,7 +266495,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 1,
+        "daysSinceRelease": 2,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -266633,7 +266633,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 1,
+        "daysSinceRelease": 2,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -283154,9 +283154,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-tokenbar",
+          "name": "TokenBar",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-shikiwatch",
@@ -283229,9 +283245,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-shikiwatch",
+          "name": "ShikiWatch",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-venera-miuix",
@@ -283307,9 +283339,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-venera-miuix",
+          "name": "venera-miuix",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-tiwee",
@@ -283382,9 +283430,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-tiwee",
+          "name": "Tiwee",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-bitscoper-cyberkit",
@@ -283646,9 +283710,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-revenge-xposed",
+          "name": "revenge-xposed",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-revenge-xposed",
+          "name": "revenge-xposed",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-keyhole",
@@ -283776,9 +283871,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-linkdy",
+          "name": "linkdy",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-booruflow",
@@ -283865,9 +283976,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-booruflow",
+          "name": "BooruFlow",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-piwigo-flutter-app",
@@ -284020,9 +284147,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-linxr",
+          "name": "Linxr",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-sound-center",
@@ -284246,9 +284389,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-glacier",
+          "name": "Glacier",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-tako-play",
@@ -284329,9 +284488,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-tako-play",
+          "name": "Tako-Play",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     }
   ]
 }
