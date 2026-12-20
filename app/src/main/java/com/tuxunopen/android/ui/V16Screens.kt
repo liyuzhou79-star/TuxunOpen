@@ -8,8 +8,6 @@ package com.tuxunopen.android.ui
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
@@ -1463,7 +1461,7 @@ fun CategoryDepthScreen(
                 )
             }
         }
-        AnimatedContent(targetState = selected, label = "category-depth", transitionSpec = { fadeIn() togetherWith fadeOut() using null }) { cat ->
+        AnimatedContent(targetState = selected, label = "category-depth", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { cat ->
             val board = remember(state.apps, cat) {
                 categoryBoardCached(state.apps, cat)
             }

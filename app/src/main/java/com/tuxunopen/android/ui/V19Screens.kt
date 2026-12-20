@@ -1079,8 +1079,8 @@ private fun SubscriptionRow(
             }
             AnimatedVisibility(
 visible = expanded,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                 Column {
                     Row(

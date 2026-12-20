@@ -14,11 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -553,8 +549,8 @@ private fun MyRoot(
             }
             AnimatedVisibility(
                 visible = moreTools,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
+                enter = SharedExpandFadeEnter,
+                exit = SharedShrinkFadeExit,
             ) {
                 Column(verticalArrangement = PageSpacedBy10) {
             GroupCard {
@@ -1991,7 +1987,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         AnimatedContent(
             targetState = records.isEmptyDirect(),
             label = "records",
-        transitionSpec = { fadeIn() togetherWith fadeOut() using null },
+        transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
         ) { empty ->
         if (empty) {
             EmptyState(
@@ -2372,7 +2368,10 @@ private fun InstalledScreen(
                     }
                     val animatedShare by animateFloatAsState(
                         targetValue = share,
-                        label = "installed-share-" + app.id,
+                        animationSpec = SharedFloatSpring,
+                        label = remember(app.id) {
+                            "installed-share-" + app.id
+                        },
                     )
                     Card(
                         onClick = {
@@ -3124,8 +3123,8 @@ private fun SettingsScreen(
             }
             AnimatedVisibility(
                 visible = moreSettings,
-                enter = fadeIn(),
-                exit = fadeOut(),
+                enter = SharedFadeEnter,
+                exit = SharedFadeExit,
             ) {
                 Column(
                     verticalArrangement = PageSpacedBy10,
@@ -3265,8 +3264,8 @@ private fun DataManagementCard(state: StoreState) {
         ) { confirm = "reset" }
         AnimatedVisibility(
 visible = feedback.isNotEmptyDirect(),
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
             Text(
                 feedback,
@@ -3569,6 +3568,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.50.0 · 3054" to "淡入淡出与展开收起过渡只建一份，进度弹簧与骨架脉冲规格复用，滚动条尺寸按密度记一份。",
                         "v10.49.0 · 3054" to "页面内边距与十距纵排只建一份，滚动条动画规格复用。",
                         "v10.48.0 · 3054" to "版本解析与日期标签去装箱、世纪年日期标签修复、图片解码复用选项、图标修饰链记住。",
                         "v10.47.0 · 3054" to "三十三个带名单字段的数据类标不可变，整行重组能跳过。",
@@ -4856,8 +4856,8 @@ private fun FavoritesScreen(
         }
         AnimatedVisibility(
 visible = favFeedback != null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
             Text(
                 text = favFeedback ?: "",
@@ -4912,8 +4912,8 @@ exit = androidx.compose.animation.fadeOut(),
                         }, shapes = ButtonDefaults.shapes()) { Text("从剪贴板粘贴") }
                         AnimatedVisibility(
 visible = importError != null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                             Text(
                                 text = importError ?: "",
@@ -5197,8 +5197,8 @@ exit = androidx.compose.animation.fadeOut(),
                         )
                         AnimatedVisibility(
 visible = groupError != null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                             Text(
                                 groupError ?: "",
@@ -5569,7 +5569,7 @@ exit = androidx.compose.animation.fadeOut(),
         AnimatedContent(
             targetState = favorites.isEmptyDirect(),
             label = "favorites",
-        transitionSpec = { fadeIn() togetherWith fadeOut() using null },
+        transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
         ) { empty ->
         if (empty) {
             EmptyState(
@@ -6255,7 +6255,10 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     count.toFloat() / maxPerDay
                                 val animated by animateFloatAsState(
                                     targetValue = frac,
-                                    label = "dl-day-$dayStart",
+                                    animationSpec = SharedFloatSpring,
+                                    label = remember(dayStart) {
+                                        "dl-day-$dayStart"
+                                    },
                                 )
                                 Column(
                                     horizontalAlignment =
@@ -6459,7 +6462,12 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     maxTotal
                                 val animated by animateFloatAsState(
                                     targetValue = frac,
-                                    label = "trend-" + point.timeMillis,
+                                    animationSpec = SharedFloatSpring,
+                                    label = remember(
+                                        point.timeMillis,
+                                    ) {
+                                        "trend-" + point.timeMillis
+                                    },
                                 )
                                 Column(
                                     horizontalAlignment =
@@ -6937,7 +6945,8 @@ private fun StatRow(label: String, count: Int, total: Int) {
     val fraction = if (total > 0) count.toFloat() / total else 0f
     val animatedFraction by animateFloatAsState(
         targetValue = fraction,
-        label = "stat-bar-$label",
+        animationSpec = SharedFloatSpring,
+        label = remember(label) { "stat-bar-$label" },
     )
     Column(modifier = Modifier.padding(vertical = 5.dp)) {
         Row(
@@ -7416,8 +7425,8 @@ private fun SettingsBackupCard(state: StoreState) {
             }
             AnimatedVisibility(
 visible = feedback != null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                 Text(
                     text = feedback ?: "",
@@ -7472,8 +7481,8 @@ exit = androidx.compose.animation.fadeOut(),
                     }, shapes = ButtonDefaults.shapes()) { Text("从剪贴板粘贴") }
                     AnimatedVisibility(
 visible = importError != null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                         Text(
                             text = importError ?: "",

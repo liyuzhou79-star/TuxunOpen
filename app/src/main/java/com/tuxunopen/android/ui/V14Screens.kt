@@ -7,8 +7,6 @@ package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -281,7 +279,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         else -> ""
                     },
                     label = "rating-note-status",
-                transitionSpec = { fadeIn() togetherWith fadeOut() using null },
+                transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
                 ) { status ->
                     if (status.isNotEmptyDirect()) {
                         Text(

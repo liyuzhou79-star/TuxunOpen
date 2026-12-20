@@ -8,16 +8,9 @@ package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -565,8 +558,8 @@ fun CatalogFreshness(state: StoreState) {
 
             visible = state.refreshNote != null &&
                 cs.refreshError == null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
@@ -2640,8 +2633,8 @@ fun CategoryScreen(
         // instead of hiding off the right edge.
         AnimatedVisibility(
             visible = catTopVisible,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
+            enter = SharedExpandFadeEnter,
+            exit = SharedShrinkFadeExit,
         ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth()
@@ -2668,7 +2661,7 @@ fun CategoryScreen(
         }
         // v6.19.0: sort row + 13 sub-filters deleted (user
         // feedback); category chips are the only filter.
-        AnimatedContent(targetState = selected, label = "category", transitionSpec = { fadeIn() togetherWith fadeOut() using null }) { category ->
+        AnimatedContent(targetState = selected, label = "category", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { category ->
             // Slim (v5.3.0): filter+sort+pin used to re-run over
             // the whole catalog on every recomposition; cache it.
             // Slim (v6.22.0): dead sort/sub-filter state
@@ -3196,8 +3189,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             visible = searchTopVisible &&
                 (state.savedSearches.isNotEmptyDirect() ||
                     conditionMeaningful),
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
+            enter = SharedExpandFadeEnter,
+            exit = SharedShrinkFadeExit,
         ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth()
@@ -3257,8 +3250,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         }
         AnimatedVisibility(
 visible = savedFeedback != null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
             Text(
                 savedFeedback ?: "",
@@ -3320,8 +3313,8 @@ exit = androidx.compose.animation.fadeOut(),
                         AnimatedVisibility(
 
                             visible = saveSearchError != null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                             Text(
                                 saveSearchError ?: "",
@@ -3485,8 +3478,8 @@ exit = androidx.compose.animation.fadeOut(),
             }
         AnimatedVisibility(
             visible = searchTopVisible,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
+            enter = SharedExpandFadeEnter,
+            exit = SharedShrinkFadeExit,
         ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth()
@@ -3619,7 +3612,7 @@ exit = androidx.compose.animation.fadeOut(),
         AnimatedContent(
             targetState = results.isEmptyDirect(),
             label = "search-results",
-        transitionSpec = { fadeIn() togetherWith fadeOut() using null },
+        transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
         ) { empty ->
         if (empty) {
             // No-result rescue (v2.4.0): never a dead end — clear
@@ -4073,8 +4066,8 @@ fun UpdatesScreen(
         AnimatedVisibility(
             visible = updatesTopVisible &&
                 installedApps.isNotEmptyDirect(),
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
+            enter = SharedExpandFadeEnter,
+            exit = SharedShrinkFadeExit,
         ) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
@@ -4590,10 +4583,7 @@ fun HomeSkeleton() {
     val alpha by transition.animateFloat(
         initialValue = 0.35f,
         targetValue = 0.8f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900),
-            repeatMode = RepeatMode.Reverse,
-        ),
+        animationSpec = SharedSkeletonPulse,
         label = "skeleton-alpha",
     )
     val block = MaterialTheme.colorScheme.surfaceContainerHigh

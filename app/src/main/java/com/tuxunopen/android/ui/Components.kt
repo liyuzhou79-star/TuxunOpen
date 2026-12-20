@@ -11,9 +11,17 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.InfiniteRepeatableSpec
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -684,6 +692,36 @@ internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
 private val ScrollbarActiveTween = tween<Float>(120)
 private val ScrollbarIdleTween = tween<Float>(500)
 
+// Perf (v10.50.0): every fade/expand/shrink
+// transition in the app was rebuilt on each
+// recomposition (72 call sites, all default
+// parameters). Transitions are read-only spec
+// data, so one shared instance each serves
+// every site; default durations and curves
+// are unchanged.
+internal val SharedFadeEnter: EnterTransition = fadeIn()
+internal val SharedFadeExit: ExitTransition = fadeOut()
+internal val SharedExpandFadeEnter: EnterTransition =
+    expandVertically() + fadeIn()
+internal val SharedShrinkFadeExit: ExitTransition =
+    shrinkVertically() + fadeOut()
+
+// Perf (v10.50.0): the six progress/share
+// animateFloatAsState sites passed no spec,
+// so the default spring (no bounce, medium
+// stiffness) was rebuilt per recomposition.
+// One shared spec with the same parameters.
+internal val SharedFloatSpring: AnimationSpec<Float> =
+    spring()
+
+// Perf (v10.50.0): home skeleton pulse spec,
+// built once instead of per recomposition.
+internal val SharedSkeletonPulse:
+    InfiniteRepeatableSpec<Float> = infiniteRepeatable(
+        animation = tween(900),
+        repeatMode = RepeatMode.Reverse,
+    )
+
 @Composable
 private fun ScrollbarAlphaEffect(
     alpha: Animatable<Float, AnimationVector1D>,
@@ -713,6 +751,19 @@ fun Modifier.verticalScrollbar(
 ): Modifier {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     val alpha = remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    // Perf (v10.50.0): thumb dp sizes were
+    // converted to px on every draw frame;
+    // convert once per density instead.
+    val density =
+        androidx.compose.ui.platform.LocalDensity.current
+    val thumbMetrics = remember(density) {
+        floatArrayOf(
+            with(density) { 28.dp.toPx() },
+            with(density) { 4.dp.toPx() },
+            with(density) { 3.dp.toPx() },
+            with(density) { 1.5.dp.toPx() },
+        )
+    }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
     return this.drawWithContent {
         drawContent()
@@ -726,10 +777,10 @@ fun Modifier.verticalScrollbar(
         if (viewport <= 0f) return@drawWithContent
         // Perf (v10.2.0): convert each dp size once
         // per draw instead of per use; same thumb.
-        val minThumb = 28.dp.toPx()
-        val inset = 4.dp.toPx()
-        val thickness = 3.dp.toPx()
-        val corner = 1.5.dp.toPx()
+        val minThumb = thumbMetrics[0]
+        val inset = thumbMetrics[1]
+        val thickness = thumbMetrics[2]
+        val corner = thumbMetrics[3]
         val thumbHeight = (viewport * viewport / (viewport + max))
             .coerceInDirect(minDirect(minThumb, viewport), viewport)
         var fraction = state.value.toFloat() / max.toFloat()
@@ -753,6 +804,19 @@ fun Modifier.horizontalScrollbar(
 ): Modifier {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     val alpha = remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    // Perf (v10.50.0): thumb dp sizes were
+    // converted to px on every draw frame;
+    // convert once per density instead.
+    val density =
+        androidx.compose.ui.platform.LocalDensity.current
+    val thumbMetrics = remember(density) {
+        floatArrayOf(
+            with(density) { 28.dp.toPx() },
+            with(density) { 4.dp.toPx() },
+            with(density) { 3.dp.toPx() },
+            with(density) { 1.5.dp.toPx() },
+        )
+    }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
     return this.drawWithContent {
         drawContent()
@@ -764,10 +828,10 @@ fun Modifier.horizontalScrollbar(
         if (viewport <= 0f) return@drawWithContent
         // Perf (v10.2.0): same once-per-draw dp
         // conversion as the vertical thumb.
-        val minThumb = 28.dp.toPx()
-        val inset = 4.dp.toPx()
-        val thickness = 3.dp.toPx()
-        val corner = 1.5.dp.toPx()
+        val minThumb = thumbMetrics[0]
+        val inset = thumbMetrics[1]
+        val thickness = thumbMetrics[2]
+        val corner = thumbMetrics[3]
         val thumbWidth = (viewport * viewport / (viewport + max))
             .coerceInDirect(minDirect(minThumb, viewport), viewport)
         var fraction = state.value.toFloat() / max.toFloat()
@@ -796,6 +860,19 @@ private fun Modifier.lazyScrollbar(
 ): Modifier {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     val alpha = remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    // Perf (v10.50.0): thumb dp sizes were
+    // converted to px on every draw frame;
+    // convert once per density instead.
+    val density =
+        androidx.compose.ui.platform.LocalDensity.current
+    val thumbMetrics = remember(density) {
+        floatArrayOf(
+            with(density) { 28.dp.toPx() },
+            with(density) { 4.dp.toPx() },
+            with(density) { 3.dp.toPx() },
+            with(density) { 1.5.dp.toPx() },
+        )
+    }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
     return this.drawWithContent {
         drawContent()
@@ -817,10 +894,10 @@ private fun Modifier.lazyScrollbar(
         if (estimatedContent <= track) return@drawWithContent
         // Perf (v10.2.0): same once-per-draw dp
         // conversion as the scroll-state thumbs.
-        val minThumb = 28.dp.toPx()
-        val inset = 4.dp.toPx()
-        val thickness = 3.dp.toPx()
-        val corner = 1.5.dp.toPx()
+        val minThumb = thumbMetrics[0]
+        val inset = thumbMetrics[1]
+        val thickness = thumbMetrics[2]
+        val corner = thumbMetrics[3]
         val thumbLength = (track * track / estimatedContent)
             .coerceInDirect(minDirect(minThumb, track), track)
         val maxFirstIndex = (total - track / avgItem)
@@ -1591,7 +1668,7 @@ fun InstallButton(
         is DownloadState.Failed -> "failed"
         DownloadState.Idle -> "idle"
     }
-    AnimatedContent(targetState = kind, label = "install-button", transitionSpec = { fadeIn() togetherWith fadeOut() using null }) {
+    AnimatedContent(targetState = kind, label = "install-button", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) {
         when (val state = download) {
             is DownloadState.Downloading -> {
                 Column(modifier = modifier) {

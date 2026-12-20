@@ -8,8 +8,6 @@ package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -444,7 +442,7 @@ fun DetailScreen(
                             AnimatedContent(
                                 targetState = app.id in state.favorites,
                                 label = "favorite",
-                            transitionSpec = { fadeIn() togetherWith fadeOut() using null },
+                            transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
                             ) { fav ->
                                 Icon(
                                     if (fav) {
@@ -772,8 +770,8 @@ fun DetailScreen(
                     }
                     AnimatedVisibility(
 visible = techExpanded,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                         Column {
                             InfoRow("包名", app.packageName)

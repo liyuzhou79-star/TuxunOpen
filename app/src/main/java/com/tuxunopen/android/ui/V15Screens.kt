@@ -8,8 +8,6 @@ package com.tuxunopen.android.ui
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -487,8 +485,8 @@ fun BatchManageScreen(
                         AnimatedVisibility(
 
                             visible = feedback != null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                             Text(
                                 feedback ?: "",
@@ -548,6 +546,7 @@ exit = androidx.compose.animation.fadeOut(),
                                 targetValue =
                                     operation.progressPercent /
                                         100f,
+                                animationSpec = SharedFloatSpring,
                                 label = "batch-progress",
                             )
                             LinearProgressIndicator(
@@ -1310,8 +1309,8 @@ fun NotificationCenterScreen(
                         AnimatedVisibility(
 
                             visible = feedback != null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                             Text(
                                 feedback ?: "",
@@ -1692,7 +1691,8 @@ fun PreloadSettingsCard(state: StoreState) {
             Spacer(Modifier.height(6.dp))
             val share by animateFloatAsState(
                 targetValue = cachedIcons.toFloat() / totalIcons,
-                label = "preload-cache-share",
+                animationSpec = SharedFloatSpring,
+                                label = "preload-cache-share",
             )
             LinearProgressIndicator(
                 progress = { share },
@@ -1755,8 +1755,8 @@ fun PreloadSettingsCard(state: StoreState) {
         }
         AnimatedVisibility(
 visible = state.preloadNote != null,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
             Text(
                 state.preloadNote ?: "",

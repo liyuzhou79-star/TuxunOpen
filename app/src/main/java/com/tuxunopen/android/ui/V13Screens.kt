@@ -425,8 +425,8 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             }
             AnimatedVisibility(
 visible = feedback.isNotEmptyDirect(),
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                 Text(
                     feedback,
@@ -854,8 +854,8 @@ fun ChangelogScreen(
                         }
                         AnimatedVisibility(
 visible = isExpanded,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                             Card(
                                 modifier = Modifier.fillMaxWidth()

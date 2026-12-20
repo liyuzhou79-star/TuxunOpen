@@ -2567,6 +2567,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "页面边距这版动了什么？",
     "三十八处页面列表的内边距和四十七处十距纵排原先每次刷新都现拼一份，数值明明全是写死的。这一版五种边距和十距纵排各只建一份共享值，八十五处调用点改用共享值，滚动条淡入淡出的动画规格也各建一份复用。边距、间距和动画时长一个数字都没改，页面长相和名单顺序不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "折叠展开和进度动画这版动了什么？",
+    "全 App 的淡入淡出、展开收起过渡原先每次刷新都现建一份，参数明明全是默认值。这一版四种过渡各只建一份共享值，七十二处改用共享值；六处进度动画共用一份同参数的弹簧规格，首页骨架屏的脉冲规格也只建一份；三条滚动条的尺寸按密度算一次记住，不再每帧换算。动画时长、曲线、滚动条样子和页面长相都不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2873,8 +2878,8 @@ fun HelpCenterScreen(
                             }
                             AnimatedVisibility(
 visible = open,
-enter = androidx.compose.animation.fadeIn(),
-exit = androidx.compose.animation.fadeOut(),
+enter = SharedFadeEnter,
+exit = SharedFadeExit,
 ) {
                                 Column {
                                     Spacer(Modifier.height(10.dp))
