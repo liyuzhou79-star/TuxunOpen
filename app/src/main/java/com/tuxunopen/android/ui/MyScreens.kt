@@ -3491,9 +3491,13 @@ private fun AboutScreen(
                                         java.io.ByteArrayOutputStream(
                                             32 * 1024,
                                         )
-                                    val buf = ByteArray(16 * 1024)
+                                    val buf =
+                                        com.tuxunopen.android
+                                            .data.ioBuffer()
                                     while (true) {
-                                        val n = input.read(buf)
+                                        val n = input.read(
+                                            buf, 0, 16 * 1024,
+                                        )
                                         if (n < 0) break
                                         // Early stop
                                         // (v10.38.0): same
@@ -3569,6 +3573,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.44.0 · 3001" to "读写缓冲每线程复用一份、目录 gzip 换大缓冲、崩溃记录只量一次大小。",
                         "v10.43.0 · 3001" to "本地名单与备份解析扫描封顶，坏条目不再扫完整段。",
                         "v10.42.0 · 3001" to "目录解析共享版本字符串与空串、每 App 四张小表压紧、名单还回预留空位。",
                         "v10.41.0 · 3001" to "网络重定向地址只解析一次、目录抓取重复判断提前算、冗余小写拷贝去掉。",

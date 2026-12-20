@@ -110,6 +110,22 @@ internal fun Context.cachedPrefs(name: String): SharedPreferences {
 internal val USER_AGENT: String =
     "TuxunOpen/" + BuildConfig.VERSION_NAME + " (Android)"
 
+// Perf (v10.44.0): every blocking read loop
+// (catalog, download, hash, icon preload,
+// image load, GitHub/about responses) used
+// to allocate a fresh 16-64KB buffer per
+// call - per image, even. One 64KB buffer
+// per thread, reused: all these loops are
+// blocking IO with no suspension inside, so
+// a buffer is never shared across coroutines
+// mid-read. Callers that read 16KB bites
+// keep their bite size via the length arg.
+private val IO_BUFFER = ThreadLocal.withInitial {
+    ByteArray(64 * 1024)
+}
+
+internal fun ioBuffer(): ByteArray = IO_BUFFER.get()
+
 private const val HEX_LOWER = "0123456789abcdef"
 private const val HEX_UPPER = "0123456789ABCDEF"
 
@@ -2809,7 +2825,7 @@ object CatalogRepository {
         val out = java.io.ByteArrayOutputStream(
             expectedBytes.coerceInDirect(64 * 1024, MAX_CATALOG_BYTES),
         )
-        val buf = ByteArray(64 * 1024)
+        val buf = ioBuffer()
         input.use { stream ->
             while (true) {
                 val n = stream.read(buf)
@@ -2833,7 +2849,14 @@ object CatalogRepository {
     private fun readCacheText(file: File): String =
         if (file.name.endsWithDirect(".gz")) {
             readBounded(
-                GZIPInputStream(file.inputStream().buffered()),
+                // Perf (v10.44.0): gzip defaults to
+                // a 512B buffer; a ~20MB catalog
+                // through it is tens of thousands
+                // of tiny inflate steps.
+                GZIPInputStream(
+                    file.inputStream().buffered(64 * 1024),
+                    64 * 1024,
+                ),
                 // Gzipped catalog inflates roughly 4x.
                 (file.length() * 4)
                     .coerceAtMostDirect(
@@ -2842,7 +2865,7 @@ object CatalogRepository {
             )
         } else {
             readBounded(
-                file.inputStream().buffered(),
+                file.inputStream().buffered(64 * 1024),
                 file.length()
                     .coerceAtMostDirect(
                         MAX_CATALOG_BYTES.toLong(),
@@ -2883,7 +2906,10 @@ object CatalogRepository {
         // byte array just to compress it. Same UTF-8 bytes.
         try {
             java.io.OutputStreamWriter(
-                GZIPOutputStream(tmp.outputStream().buffered()),
+                GZIPOutputStream(
+                    tmp.outputStream().buffered(64 * 1024),
+                    64 * 1024,
+                ),
                 Charsets.UTF_8,
             ).use { writer -> writer.write(text) }
             if (!tmp.renameTo(target)) {
@@ -3176,7 +3202,10 @@ object CatalogRepository {
                 ?.containsDirect("gzip", ignoreCase = true) == true
             val text = readBounded(
                 if (gzipped) {
-                    GZIPInputStream(conn.inputStream.buffered())
+                    GZIPInputStream(
+                        conn.inputStream.buffered(64 * 1024),
+                        64 * 1024,
+                    )
                 } else {
                     conn.inputStream
                 },
@@ -4051,12 +4080,15 @@ object AppLog {
     /** Last crash text, or null. Reading does not clear it. */
     fun lastCrash(context: Context): String? = try {
         val f = crashFile(context)
+        // Perf (v10.44.0): one stat, judged twice
+        // from the same length.
+        val length = f.length()
         when {
-            f.length() <= 0L -> null
+            length <= 0L -> null
             // Oversized record (v9.4.0): show the
             // tail instead of pretending no crash
             // happened just because it is big.
-            f.length() > 262_144L ->
+            length > 262_144L ->
                 readTailText(f, 262_144)
             else -> f.readText()
         }

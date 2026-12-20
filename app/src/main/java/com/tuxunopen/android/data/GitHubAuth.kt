@@ -591,9 +591,9 @@ object GitHubAuth {
             }
             val body = stream?.use { input ->
                 val out = ByteArrayOutputStream(32 * 1024)
-                val buf = ByteArray(16 * 1024)
+                val buf = ioBuffer()
                 while (true) {
-                    val n = input.read(buf)
+                    val n = input.read(buf, 0, 16 * 1024)
                     if (n < 0) break
                     // Early stop (v10.38.0): same
                     // cap, judged before the write.

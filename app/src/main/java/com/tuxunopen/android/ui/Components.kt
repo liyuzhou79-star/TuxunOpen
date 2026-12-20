@@ -445,7 +445,8 @@ private suspend fun loadImageFromDiskOrNetwork(
                         .coerceInDirect(64L * 1024, 16L * 1024 * 1024)
                         .toInt()
                     val out = java.io.ByteArrayOutputStream(hint)
-                    val buf = ByteArray(64 * 1024)
+                    val buf = com.tuxunopen.android.data
+                        .ioBuffer()
                     while (true) {
                         val n = input.read(buf)
                         if (n < 0) break

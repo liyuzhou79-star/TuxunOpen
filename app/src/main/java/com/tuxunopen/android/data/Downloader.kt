@@ -1733,7 +1733,7 @@ object Downloader {
                 progress(done, total, sessionBytes)
                 conn.inputStream.use { input ->
                     FileOutputStream(tmp, append).use { output ->
-                        val buffer = ByteArray(64 * 1024)
+                        val buffer = ioBuffer()
                         // Perf (v10.2.0): the live cap was
                         // re-read from settings on every
                         // 64KB chunk. Reuse it for 250ms;
@@ -1944,8 +1944,8 @@ object Downloader {
         // Buffered (v10.38.0): hashing a several
         // hundred MB package read the raw stream;
         // same bytes, same hash.
-        file.inputStream().buffered().use { input ->
-            val buffer = ByteArray(64 * 1024)
+        file.inputStream().buffered(64 * 1024).use { input ->
+            val buffer = ioBuffer()
             while (true) {
                 val read = input.read(buffer)
                 if (read < 0) break
@@ -2618,9 +2618,10 @@ object IconPreloader {
                     .coerceInDirect(16L * 1024, MAX_ICON_BYTES)
                     .toInt()
                 val out = java.io.ByteArrayOutputStream(hint)
-                val buffer = ByteArray(16 * 1024)
+                val buffer = ioBuffer()
                 while (true) {
-                    val read = input.read(buffer)
+                    // Same 16KB bites as before.
+                    val read = input.read(buffer, 0, 16 * 1024)
                     if (read < 0) break
                     // Early stop (v10.38.0): same
                     // cap, judged before the write.
