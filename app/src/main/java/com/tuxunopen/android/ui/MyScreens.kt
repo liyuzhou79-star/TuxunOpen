@@ -32,7 +32,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
@@ -43,7 +42,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -137,6 +135,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.93.0 · 3240" to "精简性能：普通文字、只带修饰的列/盒子、居中盒子、整套规格按钮、底栏条目、带说明图标、角标与空白间隔收进共享入口，五百四十多处少重复规格；目录与样子不变。",
     "v10.92.0 · 3240" to "精简性能：两百七十多处主题取值、文字溢出与字重等剩余高频规格收进共享入口，离线目录同步最新；样子不变。",
     "v10.91.0 · 3240" to "精简性能：近千处数据写入、长度读取、转文字、构造、状态与协程写法收进共享入口；目录与样子不变。",
     "v10.90.0 · 3240" to "紧急修复 GitHub 登录：轮询遇一次网络抖动不再判死作废验证码，自动重试到验证码到期；报错写清超时/解析/中断/GitHub 错误码，令牌存不下当场说清。",
@@ -1621,11 +1620,10 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
             .clickable(role = SharedRoleButton) { onClick() }
             .then(SharedPaddingH18V14),
     ) {
-        Box(
+        AppCenterBox(
             modifier = sharedThenClip(SharedSize44, appLargeShape())
                 .then(sharedBackgroundModifier(
                     appSecondaryContainerColor())),
-            contentAlignment = SharedAlignmentCenter,
         ) {
             AppIcon(
                 icon,
@@ -1633,7 +1631,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
             )
         }
         SpacerW16()
-        Column(modifier = sharedWeight(1f)) {
+        AppColumn(modifier = sharedWeight(1f)) {
             AppTitleText(
                 title,
                 maxLines = 1,
@@ -1762,7 +1760,7 @@ private fun OfflineScreen(
                                     IconDelete,
                                 )
                                 SpacerW8()
-                                Text("全部清理")
+                                AppPlainText("全部清理")
                             }
                         }
                     }
@@ -1787,7 +1785,7 @@ private fun OfflineScreen(
                                     )
                                 }
                                 SpacerW14()
-                                Column(modifier = sharedWeight(1f)) {
+                                AppColumn(modifier = sharedWeight(1f)) {
                                     AppTitleSemiBoldText(
                                         text = pkg.app?.name
                                             ?: pkg.file.name,
@@ -1889,12 +1887,12 @@ private fun OfflineScreen(
                                                 }
                                             }
                                         },
-                                    ) { Text("安装这个包") }
+                                    ) { AppPlainText("安装这个包") }
                                 }
                                 if (pkg.app != null) {
                                     AppOutlinedButton(
                                         onClick = { onApp(pkg.app) },
-                                    ) { Text("看详情") }
+                                    ) { AppPlainText("看详情") }
                                 }
                                 AppOutlinedButton(
                                     onClick = {
@@ -1911,7 +1909,7 @@ private fun OfflineScreen(
                                         IconDelete,
                                     )
                                     SpacerW6()
-                                    Text("删除")
+                                    AppPlainText("删除")
                                 }
                             }
                         }
@@ -1934,7 +1932,7 @@ private fun OfflineScreen(
                                 modifier = SharedSize18,
                             )
                             SpacerW6()
-                            Text(
+                            AppPlainText(
                                 if (offlineExpanded) {
                                     "收起，只看前十五个"
                                 } else {
@@ -1950,9 +1948,9 @@ private fun OfflineScreen(
     if (confirmClean) {
         AppAlertDialog(
             onDismissRequest = { confirmClean = false },
-            title = { Text("全部清理？") },
+            title = { AppPlainText("全部清理？") },
             text = {
-                Text(
+                AppPlainText(
                     "会删掉缓存里的 ${packages.size} 个安装包" +
                         "（正在下载的不会动）。已经装好的 App 不受影响，" +
                         "以后想装要重新下载。",
@@ -1980,11 +1978,11 @@ private fun OfflineScreen(
                     confirmClean = false
                     tick++
                     Haptics.doubleClick()
-                }) { Text("清理") }
+                }) { AppPlainText("清理") }
             },
             dismissButton = {
                 AppTextButton( onClick = { confirmClean = false }) {
-                    Text("先不")
+                    AppPlainText("先不")
                 }
             },
         )
@@ -2034,7 +2032,7 @@ private fun NewlyScreen(
                 ) { _, entry ->
                     val app = appById[entry.appId]
                     if (app != null) {
-                        Column(modifier = sharedAnimateItem()) {
+                        AppColumn(modifier = sharedAnimateItem()) {
                             AppRow(
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -2094,7 +2092,7 @@ private fun NewlyScreen(
                                 modifier = SharedSize18,
                             )
                             SpacerW6()
-                            Text(
+                            AppPlainText(
                                 if (newlyExpanded) {
                                     "收起，只看最近十五条"
                                 } else {
@@ -2285,38 +2283,30 @@ private fun DownloadQueueScreen(
                                 SpacerH10()
                                 AppFlowRowFillSpaced8 {
                                     if (pausable > 0 && !pausedAll) {
-                                        Button(
-                                            colors = appButtonColors(),
+                                        AppButtonFull(
                                             onClick = {
                                                 state.pauseAllDownloads()
                                             },
-                                            shapes = ButtonDefaults
-                                                .shapes(), elevation = appButtonElevation(),
-                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             AppIcon(
                                                 IconPause,
                                             )
                                             SpacerW6()
-                                            Text("全部暂停")
+                                            AppPlainText("全部暂停")
                                         }
                                     }
                                     if (pausedAll && pausable > 0) {
-                                        Button(
-                                            colors = appButtonColors(),
+                                        AppButtonFull(
                                             onClick = {
                                                 state
                                                     .resumePausedDownloads()
                                             },
-                                            shapes = ButtonDefaults
-                                                .shapes(), elevation = appButtonElevation(),
-                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             AppIcon(
                                                 IconPlayArrow,
                                             )
                                             SpacerW6()
-                                            Text(
+                                            AppPlainText(
                                                 "继续全部（" +
                                                     pausable +
                                                     "）",
@@ -2324,8 +2314,7 @@ private fun DownloadQueueScreen(
                                         }
                                     }
                                     if (active.isNotEmptyDirect()) {
-                                        OutlinedButton(
-                                            colors = appOutlinedButtonColors(),
+                                        AppOutlinedButtonFull(
                                             onClick = {
                                                 active.forEachDirect {
                                                     state.cancelDownload(
@@ -2333,20 +2322,16 @@ private fun DownloadQueueScreen(
                                                     )
                                                 }
                                             },
-                                            shapes = ButtonDefaults
-                                                .shapes(), border = appOutlinedButtonBorder(true),
-                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             AppIcon(
                                                 IconClose,
                                             )
                                             SpacerW6()
-                                            Text("全部取消")
+                                            AppPlainText("全部取消")
                                         }
                                     }
                                     if (finished.isNotEmptyDirect()) {
-                                        OutlinedButton(
-                                            colors = appOutlinedButtonColors(),
+                                        AppOutlinedButtonFull(
                                             onClick = {
                                                 finished.forEachDirect {
                                                     state.dismissDownload(
@@ -2354,15 +2339,12 @@ private fun DownloadQueueScreen(
                                                     )
                                                 }
                                             },
-                                            shapes = ButtonDefaults
-                                                .shapes(), border = appOutlinedButtonBorder(true),
-                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             AppIcon(
                                                 IconDeleteSweep,
                                             )
                                             SpacerW6()
-                                            Text("清除已结束")
+                                            AppPlainText("清除已结束")
                                         }
                                     }
                                 }
@@ -2387,7 +2369,7 @@ private fun DownloadQueueScreen(
                             ) {
                                 AppIcon(app, size = 56)
                                 SpacerW12()
-                                Column(modifier = sharedWeight(1f)) {
+                                AppColumn(modifier = sharedWeight(1f)) {
                                     AppTitleBoldText(
                                         app.name,
                                         maxLines = 1,
@@ -2458,16 +2440,12 @@ private fun DownloadQueueScreen(
                                 when (download) {
                                     is DownloadState.Downloading,
                                     DownloadState.Queued -> {
-                                        OutlinedButton(
-                                            colors = appOutlinedButtonColors(),
+                                        AppOutlinedButtonFull(
                                             onClick = {
                                                 state.cancelDownload(app)
                                             },
-                                            shapes = ButtonDefaults
-                                                .shapes(), border = appOutlinedButtonBorder(true),
-                                                contentPadding = SharedButtonContentPadding,
                                         ) {
-                                            Text("取消下载")
+                                            AppPlainText("取消下载")
                                         }
                                     }
                                     DownloadState.Verifying -> {
@@ -2479,59 +2457,43 @@ private fun DownloadQueueScreen(
                                                 .shapes(), border = appOutlinedButtonBorder(false),
                                                 contentPadding = SharedButtonContentPadding,
                                         ) {
-                                            Text("校验中，不能取消")
+                                            AppPlainText("校验中，不能取消")
                                         }
                                     }
                                     is DownloadState.ReadyToInstall -> {
-                                        Button(
-                                            colors = appButtonColors(),
+                                        AppButtonFull(
                                             onClick = {
                                                 state.install(app)
                                             },
-                                            shapes = ButtonDefaults
-                                                .shapes(), elevation = appButtonElevation(),
-                                                contentPadding = SharedButtonContentPadding,
                                         ) {
-                                            Text("安装")
+                                            AppPlainText("安装")
                                         }
-                                        OutlinedButton(
-                                            colors = appOutlinedButtonColors(),
+                                        AppOutlinedButtonFull(
                                             onClick = {
                                                 state.dismissDownload(app)
                                             },
-                                            shapes = ButtonDefaults
-                                                .shapes(), border = appOutlinedButtonBorder(true),
-                                                contentPadding = SharedButtonContentPadding,
                                         ) {
-                                            Text("先放着")
+                                            AppPlainText("先放着")
                                         }
                                     }
                                     is DownloadState.Failed -> {
-                                        Button(
-                                            colors = appButtonColors(),
+                                        AppButtonFull(
                                             onClick = {
                                                 state.download(app)
                                             },
-                                            shapes = ButtonDefaults
-                                                .shapes(), elevation = appButtonElevation(),
-                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             AppIcon(
                                                 IconRefresh,
                                             )
                                             SpacerW6()
-                                            Text("重试")
+                                            AppPlainText("重试")
                                         }
-                                        OutlinedButton(
-                                            colors = appOutlinedButtonColors(),
+                                        AppOutlinedButtonFull(
                                             onClick = {
                                                 state.dismissDownload(app)
                                             },
-                                            shapes = ButtonDefaults
-                                                .shapes(), border = appOutlinedButtonBorder(true),
-                                                contentPadding = SharedButtonContentPadding,
                                         ) {
-                                            Text("清除")
+                                            AppPlainText("清除")
                                         }
                                     }
                                     DownloadState.Idle -> Unit
@@ -2548,7 +2510,7 @@ private fun DownloadQueueScreen(
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (showAllQueue) {
                                     "收起，只看前十五个"
                                 } else {
@@ -2599,7 +2561,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 com.tuxunopen.android.data.DownloadRecords
                     .clear(recordsContext)
                 recordsTick++
-            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding, colors = appTextButtonColors()) { Text("清空记录") }
+            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding, colors = appTextButtonColors()) { AppPlainText("清空记录") }
         }
         if (records.isNotEmptyDirect()) {
             AppBodyText(
@@ -2678,7 +2640,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (recordsExpanded) {
                                     "收起，只看最近 15 条"
                                 } else {
@@ -2830,26 +2792,21 @@ private fun InstalledScreen(
                             SpacerH10()
                             AppFlowRowFillSpaced8 {
                                 if (!selecting) {
-                                    OutlinedButton(
-                                        colors = appOutlinedButtonColors(),
+                                    AppOutlinedButtonFull(
                                         onClick = {
                                             selecting = true
                                             selectedIds = emptySetDirect()
                                             Haptics.tick()
                                         },
-                                        shapes = ButtonDefaults
-                                            .shapes(), border = appOutlinedButtonBorder(true),
-                                            contentPadding = SharedButtonContentPadding,
                                     ) {
                                         AppIcon(
                                             IconDelete,
                                         )
                                         SpacerW6()
-                                        Text("批量卸载")
+                                        AppPlainText("批量卸载")
                                     }
                                 } else {
-                                    Button(
-                                        colors = appButtonColors(),
+                                    AppButtonFull(
                                         onClick = {
                                             if (selectedIds
                                                     .isNotEmptyDirect()
@@ -2859,17 +2816,13 @@ private fun InstalledScreen(
                                         },
                                         enabled =
                                             selectedIds.isNotEmptyDirect(),
-                                        shapes = ButtonDefaults
-                                            .shapes(), elevation = appButtonElevation(),
-                                            contentPadding = SharedButtonContentPadding,
                                     ) {
-                                        Text(
+                                        AppPlainText(
                                             "卸载所选（" +
                                                 selectedIds.size + "）",
                                         )
                                     }
-                                    OutlinedButton(
-                                        colors = appOutlinedButtonColors(),
+                                    AppOutlinedButtonFull(
                                         onClick = {
                                             selectedIds =
                                                 if (selectedIds.size ==
@@ -2895,11 +2848,8 @@ private fun InstalledScreen(
                                                 }
                                             Haptics.tick()
                                         },
-                                        shapes = ButtonDefaults
-                                            .shapes(), border = appOutlinedButtonBorder(true),
-                                            contentPadding = SharedButtonContentPadding,
                                     ) {
-                                        Text(
+                                        AppPlainText(
                                             if (selectedIds.size ==
                                                 installed.size
                                             ) {
@@ -2909,17 +2859,13 @@ private fun InstalledScreen(
                                             },
                                         )
                                     }
-                                    OutlinedButton(
-                                        colors = appOutlinedButtonColors(),
+                                    AppOutlinedButtonFull(
                                         onClick = {
                                             selecting = false
                                             selectedIds = emptySetDirect()
                                             Haptics.tick()
                                         },
-                                        shapes = ButtonDefaults
-                                            .shapes(), border = appOutlinedButtonBorder(true),
-                                            contentPadding = SharedButtonContentPadding,
-                                    ) { Text("退出多选") }
+                                    ) { AppPlainText("退出多选") }
                                 }
                             }
                             if (selecting) {
@@ -3000,7 +2946,7 @@ private fun InstalledScreen(
                                 )
                                 AppIcon(app, size = 48)
                                 SpacerW12()
-                                Column(modifier = sharedWeight(1f)) {
+                                AppColumn(modifier = sharedWeight(1f)) {
                                     AppTitleSemiBoldText(
                                         app.name,
                                     )
@@ -3056,7 +3002,7 @@ private fun InstalledScreen(
                                         IconDelete,
                                     )
                                     SpacerW6()
-                                    Text("卸载")
+                                    AppPlainText("卸载")
                                 }
                             }
                             }
@@ -3071,7 +3017,7 @@ private fun InstalledScreen(
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (showAllInstalled) {
                                     "收起，只看前十五个"
                                 } else {
@@ -3103,12 +3049,12 @@ private fun InstalledScreen(
         }
         AppAlertDialog(
             onDismissRequest = { showBatchConfirm = false },
-            title = { Text("卸载所选 ${targets.size} 个？") },
+            title = { AppPlainText("卸载所选 ${targets.size} 个？") },
             text = {
-                Column(
+                AppColumn(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
-                    Text(
+                    AppPlainText(
                                             // Perf (v6.66.0):
                                             // joinToString lambda
                                             // pass; build directly.
@@ -3152,21 +3098,21 @@ private fun InstalledScreen(
                             }
                         }
                     },
-                ) { Text("开始卸载") }
+                ) { AppPlainText("开始卸载") }
             },
             dismissButton = {
                 AppTextButton(
                     onClick = { showBatchConfirm = false },
-                ) { Text("取消") }
+                ) { AppPlainText("取消") }
             },
         )
     }
     uninstallTarget?.letDirect { app ->
         AppAlertDialog(
             onDismissRequest = { uninstallTarget = null },
-            title = { Text("卸载 " + app.name + "？") },
+            title = { AppPlainText("卸载 " + app.name + "？") },
             text = {
-                Text(
+                AppPlainText(
                     "会打开系统卸载界面，确认后这个 App " +
                         "和它的数据都会被删掉。" +
                         "想装回来随时能在商店里重新下载。",
@@ -3195,11 +3141,11 @@ private fun InstalledScreen(
                             )
                         }
                     },
-                ) { Text("去卸载") }
+                ) { AppPlainText("去卸载") }
             },
             dismissButton = {
                 AppTextButton( onClick = { uninstallTarget = null }) {
-                    Text("取消")
+                    AppPlainText("取消")
                 }
             },
         )
@@ -3224,11 +3170,10 @@ fun SwitchRow(
             ) { onCheckedChange(it) }
             .then(SharedPaddingH18V12),
     ) {
-        Box(
+        AppCenterBox(
             modifier = sharedThenClip(SharedSize44, appLargeShape())
                 .then(sharedBackgroundModifier(
                     appSecondaryContainerColor())),
-            contentAlignment = SharedAlignmentCenter,
         ) {
             AppIcon(
                 icon,
@@ -3236,7 +3181,7 @@ fun SwitchRow(
             )
         }
         SpacerW16()
-        Column(modifier = sharedWeight(1f)) {
+        AppColumn(modifier = sharedWeight(1f)) {
             AppTitleText(
                 title,
                 maxLines = 1,
@@ -3306,7 +3251,7 @@ private fun SettingsScreen(
                             tint = appPrimaryColor(),
                         )
                         SpacerW16()
-                        Column(modifier = sharedWeight(1f)) {
+                        AppColumn(modifier = sharedWeight(1f)) {
                             AppTitleText(
                                 "同时下载几个",
                             )
@@ -3327,7 +3272,7 @@ private fun SettingsScreen(
                                         s.copy(downloadConcurrency = n),
                                     )
                                 },
-                                label = { Text("$n 个") }, border = appFilterChipBorder(true, s.downloadConcurrency == n),
+                                label = { AppPlainText("$n 个") }, border = appFilterChipBorder(true, s.downloadConcurrency == n),
                             )
                         }
                     }
@@ -3346,7 +3291,7 @@ private fun SettingsScreen(
                             tint = appPrimaryColor(),
                         )
                         SpacerW16()
-                        Column(modifier = sharedWeight(1f)) {
+                        AppColumn(modifier = sharedWeight(1f)) {
                             AppTitleText(
                                 "下载限速",
                             )
@@ -3374,7 +3319,7 @@ private fun SettingsScreen(
                                     state.updateSpeedLimitKbps(kbps)
                                 },
                                 label = {
-                                    Text(
+                                    AppPlainText(
                                         com.tuxunopen.android.data
                                             .formatSpeedLimit(kbps),
                                     )
@@ -3424,7 +3369,7 @@ private fun SettingsScreen(
                         tint = appPrimaryColor(),
                     )
                     SpacerW16()
-                    Column(modifier = sharedWeight(1f)) {
+                    AppColumn(modifier = sharedWeight(1f)) {
                         AppTitleText(
                             "单应用更新订阅",
                         )
@@ -3506,7 +3451,7 @@ private fun SettingsScreen(
                         tint = appPrimaryColor(),
                     )
                     SpacerW16()
-                    Column(modifier = sharedWeight(1f)) {
+                    AppColumn(modifier = sharedWeight(1f)) {
                         AppTitleText(
                             "系统通知权限",
                         )
@@ -3552,7 +3497,7 @@ private fun SettingsScreen(
                                     }
                                 }
                             },
-                        ) { Text("去开启") }
+                        ) { AppPlainText("去开启") }
                     }
                 }
             }
@@ -3596,7 +3541,7 @@ private fun SettingsScreen(
                                         state.settings.copy(themeMode = mode),
                                     )
                                 },
-                                label = { Text(label) }, border = appFilterChipBorder(true, state.settings.themeMode == mode),
+                                label = { AppPlainText(label) }, border = appFilterChipBorder(true, state.settings.themeMode == mode),
                             )
                         }
                     }
@@ -3786,8 +3731,8 @@ private fun DataManagementCard(state: StoreState) {
         }
         AppAlertDialog(
             onDismissRequest = { confirm = null },
-            title = { Text(title) },
-            text = { Text(body) },
+            title = { AppPlainText(title) },
+            text = { AppPlainText(body) },
             confirmButton = {
                 AppButton(
                     onClick = {
@@ -3822,11 +3767,11 @@ private fun DataManagementCard(state: StoreState) {
                         tick++
                         Haptics.doubleClick()
                     },
-                ) { Text(actionLabel) }
+                ) { AppPlainText(actionLabel) }
             },
             dismissButton = {
                 AppTextButton( onClick = { confirm = null }) {
-                    Text("取消")
+                    AppPlainText("取消")
                 }
             },
         )
@@ -3855,7 +3800,7 @@ private fun AboutScreen(
                 shape = appExtraLargeShape(),
                 containerColor = appPrimaryContainerColor(),
             ) {
-              Box(
+              AppBox(
                 modifier = sharedThenClip(SharedFillMaxWidth, appExtraLargeShape()),
               ) {
                 AppCenterRow(
@@ -4031,7 +3976,7 @@ private fun AboutScreen(
                     for ((version, notes) in shownHistory) {
                         // Stacked (v2.5.0): fixed 64dp version
                         // column squeezed notes at large fonts.
-                        Column(
+                        AppColumn(
                             modifier = Modifier
                                 .then(SharedPaddingVertical6),
                         ) {
@@ -4049,7 +3994,7 @@ private fun AboutScreen(
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (historyExpanded) {
                                     "收起历程"
                                 } else {
@@ -4157,9 +4102,9 @@ private fun AboutScreen(
                 if (showCrash && crashText != null) {
                     androidx.compose.material3.AlertDialog(
                         onDismissRequest = { showCrash = false },
-                        title = { Text("上次崩溃记录") },
+                        title = { AppPlainText("上次崩溃记录") },
                         text = {
-                            Column(
+                            AppColumn(
                                 modifier = Modifier
                                     .verticalScrollWithScrollbar(),
                             ) {
@@ -4222,7 +4167,7 @@ private fun AboutScreen(
                                 },
                                 colors = appTextButtonColors(),
                                 shapes = appButtonShapes(),
-                            ) { Text("复制") }
+                            ) { AppPlainText("复制") }
                         },
                         dismissButton = {
                             androidx.compose.material3.TextButton(
@@ -4233,7 +4178,7 @@ private fun AboutScreen(
                                 },
                                 colors = appTextButtonColors(),
                                 shapes = appButtonShapes(),
-                            ) { Text("清除") }
+                            ) { AppPlainText("清除") }
                         },
                     )
                 }
@@ -4468,7 +4413,7 @@ private fun FavoritesScreen(
             ) {
                 AppIcon(IconShare)
                 SpacerW8()
-                Text("导出收藏")
+                AppPlainText("导出收藏")
             }
             AppOutlinedButton(
                 onClick = {
@@ -4484,7 +4429,7 @@ private fun FavoritesScreen(
                     Haptics.tick()
                 },
                 enabled = state.favorites.isNotEmptyDirect(), borderEnabled = state.favorites.isNotEmptyDirect(),
-            ) { Text("复制导出文本") }
+            ) { AppPlainText("复制导出文本") }
             AppOutlinedButton(
                 onClick = {
                     importError = null
@@ -4493,7 +4438,7 @@ private fun FavoritesScreen(
             ) {
                 AppIcon(IconDownload)
                 SpacerW8()
-                Text("导入收藏")
+                AppPlainText("导入收藏")
             }
         }
         AppFadeVisibility(favFeedback != null) {
@@ -4506,9 +4451,9 @@ private fun FavoritesScreen(
         if (showImport) {
             AppAlertDialog(
                 onDismissRequest = { showImport = false },
-                title = { Text("导入收藏") },
+                title = { AppPlainText("导入收藏") },
                 text = {
-                    Column(
+                    AppColumn(
                         modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         AppBodyText(
@@ -4527,7 +4472,7 @@ private fun FavoritesScreen(
                                 importText = it.takeDirect(1_000_000)
                                 importError = null
                             },
-                            placeholder = { Text("粘贴导出的收藏文本") },
+                            placeholder = { AppPlainText("粘贴导出的收藏文本") },
                             // Paste cap (v9.8.0) below.
                             minLines = 4,
                             maxLines = 8,
@@ -4544,7 +4489,7 @@ private fun FavoritesScreen(
                                 importText = clip
                                 importError = null
                             }
-                        }) { Text("从剪贴板粘贴") }
+                        }) { AppPlainText("从剪贴板粘贴") }
                         AppFadeVisibility(importError != null) {
                             AppBodyText(
                                 text = importError ?: "",
@@ -4632,11 +4577,11 @@ private fun FavoritesScreen(
                                 }
                             }
                         },
-                    ) { Text("导入") }
+                    ) { AppPlainText("导入") }
                 },
                 dismissButton = {
                     AppTextButton( onClick = { showImport = false }) {
-                        Text("取消")
+                        AppPlainText("取消")
                     }
                 },
             )
@@ -4677,7 +4622,7 @@ private fun FavoritesScreen(
                 AppButton(
                     onClick = { notInstalled.forEachDirect { state.download(it) } },
                 ) {
-                    Text(
+                    AppPlainText(
                         if (selectedGroup != null) {
                             "下载本组"
                         } else {
@@ -4694,13 +4639,13 @@ private fun FavoritesScreen(
             AppFilterChip(
                 selected = groupFilter == null,
                 onClick = { groupFilter = null; Haptics.tick() },
-                label = { Text("全部 ${favoritesRaw.size}") }, border = appFilterChipBorder(true, groupFilter == null),
+                label = { AppPlainText("全部 ${favoritesRaw.size}") }, border = appFilterChipBorder(true, groupFilter == null),
             )
             AppFilterChip(
                 selected = groupFilter == "",
                 onClick = { groupFilter = ""; Haptics.tick() },
                 label = {
-                    Text("未分组 " + ungroupedCount)
+                    AppPlainText("未分组 " + ungroupedCount)
                 }, border = appFilterChipBorder(true, groupFilter == ""),
             )
             for (group in state.favoriteGroups) {
@@ -4715,7 +4660,7 @@ private fun FavoritesScreen(
                         Haptics.tick()
                     },
                     label = {
-                        Text(
+                        AppPlainText(
                             group.name + " " +
                                 (groupCounts[group.id] ?: 0),
                         )
@@ -4735,7 +4680,7 @@ private fun FavoritesScreen(
                     groupError = null
                     showCreateGroup = true
                 },
-                label = { Text("新建分组") },
+                label = { AppPlainText("新建分组") },
                 leadingIcon = {
                     AppIcon(
                         IconCreateNewFolder,
@@ -4754,10 +4699,10 @@ private fun FavoritesScreen(
                     groupNameText = selectedGroup.name
                     groupError = null
                     renameGroupTarget = selectedGroup
-                }) { Text("重命名") }
+                }) { AppPlainText("重命名") }
                 AppTextButton( onClick = {
                     deleteGroupTarget = selectedGroup
-                }) { Text("删除分组") }
+                }) { AppPlainText("删除分组") }
             }
         }
         if (showCreateGroup || renameGroupTarget != null) {
@@ -4768,7 +4713,7 @@ private fun FavoritesScreen(
                     renameGroupTarget = null
                 },
                 title = {
-                    Text(
+                    AppPlainText(
                         if (renaming != null) {
                             "重命名分组"
                         } else {
@@ -4777,7 +4722,7 @@ private fun FavoritesScreen(
                     )
                 },
                 text = {
-                    Column(
+                    AppColumn(
                         modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         AppBodyText(
@@ -4801,7 +4746,7 @@ private fun FavoritesScreen(
                                 groupNameText = it.takeDirect(100)
                                 groupError = null
                             },
-                            placeholder = { Text("分组名字") },
+                            placeholder = { AppPlainText("分组名字") },
                             singleLine = true,
                             shape = appLargeShape(),
                             modifier = SharedFillMaxWidth,
@@ -4842,22 +4787,22 @@ private fun FavoritesScreen(
                                 groupError = e.message
                             }
                         },
-                    ) { Text(if (renaming != null) "保存" else "建组") }
+                    ) { AppPlainText(if (renaming != null) "保存" else "建组") }
                 },
                 dismissButton = {
                     AppTextButton( onClick = {
                         showCreateGroup = false
                         renameGroupTarget = null
-                    }) { Text("取消") }
+                    }) { AppPlainText("取消") }
                 },
             )
         }
         deleteGroupTarget?.letDirect { target ->
             AppAlertDialog(
                 onDismissRequest = { deleteGroupTarget = null },
-                title = { Text("删除分组「${target.name}」？") },
+                title = { AppPlainText("删除分组「${target.name}」？") },
                 text = {
-                    Text(
+                    AppPlainText(
                         "只删分组本身，组里 " +
                             "${groupCounts[target.id] ?: 0} 个 App " +
                             "还是你的收藏，只是变成未分组。",
@@ -4875,11 +4820,11 @@ private fun FavoritesScreen(
                                     "里面的 App 还在收藏里。"
                             deleteGroupTarget = null
                         },
-                    ) { Text("删除分组") }
+                    ) { AppPlainText("删除分组") }
                 },
                 dismissButton = {
                     AppTextButton( onClick = { deleteGroupTarget = null }) {
-                        Text("取消")
+                        AppPlainText("取消")
                     }
                 },
             )
@@ -4888,9 +4833,9 @@ private fun FavoritesScreen(
             val currentGroup = state.groupOf(moveApp)
             AppAlertDialog(
                 onDismissRequest = { moveGroupApp = null },
-                title = { Text("把「${moveApp.name}」放到哪个组？") },
+                title = { AppPlainText("把「${moveApp.name}」放到哪个组？") },
                 text = {
-                    Column(
+                    AppColumn(
                         modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         AppBodyText(
@@ -4926,7 +4871,7 @@ private fun FavoritesScreen(
                                 },
                             )
                             SpacerW8()
-                            Text("未分组")
+                            AppPlainText("未分组")
                         }
                         for (group in state.favoriteGroups) {
                             AppCenterRow(
@@ -4959,7 +4904,7 @@ private fun FavoritesScreen(
                                     modifier = SharedSize18,
                                 )
                                 SpacerW6()
-                                Text(
+                                AppPlainText(
                                     group.name + "（" +
                                         (groupCounts[group.id] ?: 0) +
                                         " 个）",
@@ -4980,11 +4925,11 @@ private fun FavoritesScreen(
                         groupNameText = ""
                         groupError = null
                         showCreateGroup = true
-                    }) { Text("新建分组") }
+                    }) { AppPlainText("新建分组") }
                 },
                 dismissButton = {
                     AppTextButton( onClick = { moveGroupApp = null }) {
-                        Text("取消")
+                        AppPlainText("取消")
                     }
                 },
             )
@@ -4995,13 +4940,13 @@ private fun FavoritesScreen(
                 AppFilterChip(
                     selected = tagFilter == null,
                     onClick = { tagFilter = null; Haptics.tick() },
-                    label = { Text("全部 ${favoritesRaw.size}") }, border = appFilterChipBorder(true, tagFilter == null),
+                    label = { AppPlainText("全部 ${favoritesRaw.size}") }, border = appFilterChipBorder(true, tagFilter == null),
                 )
                 AppFilterChip(
                     selected = tagFilter == "",
                     onClick = { tagFilter = ""; Haptics.tick() },
                     label = {
-                        Text("未打标签 " + untaggedCount)
+                        AppPlainText("未打标签 " + untaggedCount)
                     }, border = appFilterChipBorder(true, tagFilter == ""),
                 )
                 for (tag in shownTags) {
@@ -5013,7 +4958,7 @@ private fun FavoritesScreen(
                             Haptics.tick()
                         },
                         label = {
-                            Text(
+                            AppPlainText(
                                 "$tag " + (tagCounts[tag] ?: 0),
                             )
                         }, border = appFilterChipBorder(true, tagFilter == tag),
@@ -5027,7 +4972,7 @@ private fun FavoritesScreen(
                             Haptics.tick()
                         },
                         label = {
-                            Text(
+                            AppPlainText(
                                 if (tagsExpanded) {
                                     "收起标签"
                                 } else {
@@ -5043,9 +4988,9 @@ private fun FavoritesScreen(
         tagEditApp?.letDirect { editApp ->
             AppAlertDialog(
                 onDismissRequest = { tagEditApp = null },
-                title = { Text("给「${editApp.name}」打标签") },
+                title = { AppPlainText("给「${editApp.name}」打标签") },
                 text = {
-                    Column(
+                    AppColumn(
                         modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         AppBodyText(
@@ -5063,7 +5008,7 @@ private fun FavoritesScreen(
                             onValueChange = {
                                 tagEditText = it.takeDirect(200)
                             },
-                            placeholder = { Text("常用，待试") },
+                            placeholder = { AppPlainText("常用，待试") },
                             singleLine = true,
                             shape = appLargeShape(),
                             modifier = SharedFillMaxWidth,
@@ -5124,7 +5069,7 @@ private fun FavoritesScreen(
                                             }
                                         Haptics.tick()
                                     },
-                                    label = { Text(preset) }, border = appFilterChipBorder(true, preset in tagParts),
+                                    label = { AppPlainText(preset) }, border = appFilterChipBorder(true, preset in tagParts),
                                 )
                             }
                         }
@@ -5139,11 +5084,11 @@ private fun FavoritesScreen(
                             )
                             tagEditApp = null
                         },
-                    ) { Text("保存") }
+                    ) { AppPlainText("保存") }
                 },
                 dismissButton = {
                     AppTextButton( onClick = { tagEditApp = null }) {
-                        Text("取消")
+                        AppPlainText("取消")
                     }
                 },
             )
@@ -5177,7 +5122,7 @@ private fun FavoritesScreen(
         } else {
             AppPageList16 {
                 items(shownFavorites, key = { it.listKey }, contentType = { "app" }) { app ->
-                    Column(modifier = sharedAnimateItem()) {
+                    AppColumn(modifier = sharedAnimateItem()) {
                         AppRow(
                             app = app,
                             favorite = app.id in state.favorites,
@@ -5209,7 +5154,7 @@ private fun FavoritesScreen(
                                                 tag
                                             }
                                     },
-                                    label = { Text(tag) }, border = appFilterChipBorder(true, tagFilter == tag),
+                                    label = { AppPlainText(tag) }, border = appFilterChipBorder(true, tagFilter == tag),
                                 )
                             }
                             AppTextButton( onClick = {
@@ -5217,7 +5162,7 @@ private fun FavoritesScreen(
                                     state.tagsOf(app).joinDirect("，")
                                 tagEditApp = app
                             }) {
-                                Text(
+                                AppPlainText(
                                     if (state.tagsOf(app).isEmptyDirect()) {
                                         "打标签"
                                     } else {
@@ -5240,7 +5185,7 @@ private fun FavoritesScreen(
                                             }
                                         Haptics.tick()
                                     },
-                                    label = { Text(appGroup.name) },
+                                    label = { AppPlainText(appGroup.name) },
                                     leadingIcon = {
                                         AppIcon(
                                             IconFolder,
@@ -5252,7 +5197,7 @@ private fun FavoritesScreen(
                             }
                             AppTextButton( onClick = {
                                 moveGroupApp = app
-                            }) { Text("移动分组") }
+                            }) { AppPlainText("移动分组") }
                         }
                     }
                 }
@@ -5273,7 +5218,7 @@ private fun FavoritesScreen(
                                 modifier = SharedSize18,
                             )
                             SpacerW6()
-                            Text(
+                            AppPlainText(
                                 if (favoritesExpanded) {
                                     "收起，只看前二十个"
                                 } else {
@@ -5797,7 +5742,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                         style = sharedTextStyle(6, SharedFontWeightSemiBold),
                                     )
                                     SpacerH4()
-                                    Box(
+                                    AppBox(
                                         modifier = SharedWidth24
                                             .height(
                                                 (8 + 72 * animated).dp,
@@ -5974,7 +5919,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                         style = sharedTextStyle(6, SharedFontWeightSemiBold),
                                     )
                                     SpacerH4()
-                                    Box(
+                                    AppBox(
                                         modifier = SharedWidth30
                                             .height(
                                                 (24 + 96 * animated).dp,
@@ -6153,7 +6098,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (licensesExpanded) {
                                     "收起，只看前五种"
                                 } else {
@@ -6287,7 +6232,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (authorsExpanded) {
                                     "收起，只看前五位"
                                 } else {
@@ -6414,7 +6359,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
         animationSpec = SharedFloatSpring,
         label = rememberDirect(label) { "stat-bar-$label" },
     )
-    Column(modifier = Modifier.padding(vertical = 5.dp)) {
+    AppColumn(modifier = Modifier.padding(vertical = 5.dp)) {
         AppCenterRow(
             modifier = SharedFillMaxWidth,
         ) {
@@ -6516,7 +6461,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                         Haptics.tick()
                     },
                 ) {
-                    Text(
+                    AppPlainText(
                         if (showOthers) {
                             "收起其他许可证"
                         } else {
@@ -6741,7 +6686,7 @@ private fun HealthGapSection(
                 ) {
                     AppIcon(app, size = 40)
                     SpacerW12()
-                    Column(modifier = sharedWeight(1f)) {
+                    AppColumn(modifier = sharedWeight(1f)) {
                         AppTitleSmallSemiBoldText(app.name)
                         AppSmallText(
                             "${app.author} · ${app.category}",
@@ -6764,7 +6709,7 @@ private fun HealthGapSection(
             },
             modifier = SharedFillMaxWidth,
         ) {
-            Text(
+            AppPlainText(
                 if (expanded) {
                     "收起，只看前 8 个"
                 } else {
@@ -6822,7 +6767,7 @@ private fun SettingsBackupCard(state: StoreState) {
                 ) {
                     AppIcon(IconShare)
                     SpacerW8()
-                    Text("导出备份")
+                    AppPlainText("导出备份")
                 }
                 AppOutlinedButton(
                     onClick = {
@@ -6837,13 +6782,13 @@ private fun SettingsBackupCard(state: StoreState) {
                         }
                         Haptics.tick()
                     },
-                ) { Text("复制备份") }
+                ) { AppPlainText("复制备份") }
                 AppOutlinedButton(
                     onClick = {
                         importError = null
                         showImport = true
                     },
-                ) { Text("导入备份") }
+                ) { AppPlainText("导入备份") }
             }
             AppFadeVisibility(feedback != null) {
                 AppBodySemiBoldText(
@@ -6857,9 +6802,9 @@ private fun SettingsBackupCard(state: StoreState) {
     if (showImport) {
         AppAlertDialog(
             onDismissRequest = { showImport = false },
-            title = { Text("导入设置备份") },
+            title = { AppPlainText("导入设置备份") },
             text = {
-                Column(
+                AppColumn(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     AppBodyText(
@@ -6875,7 +6820,7 @@ private fun SettingsBackupCard(state: StoreState) {
                             importText = it.takeDirect(1_000_000)
                             importError = null
                         },
-                        placeholder = { Text("粘贴导出的备份文本") },
+                        placeholder = { AppPlainText("粘贴导出的备份文本") },
                         minLines = 4,
                         maxLines = 8,
                         shape = appLargeShape(),
@@ -6893,7 +6838,7 @@ private fun SettingsBackupCard(state: StoreState) {
                             importText = clip
                             importError = null
                         }
-                    }) { Text("从剪贴板粘贴") }
+                    }) { AppPlainText("从剪贴板粘贴") }
                     AppFadeVisibility(importError != null) {
                         AppBodyText(
                             text = importError ?: "",
@@ -6918,11 +6863,11 @@ private fun SettingsBackupCard(state: StoreState) {
                             Haptics.doubleClick()
                         }
                     },
-                ) { Text("导入") }
+                ) { AppPlainText("导入") }
             },
             dismissButton = {
                 AppTextButton( onClick = { showImport = false }) {
-                    Text("取消")
+                    AppPlainText("取消")
                 }
             },
         )

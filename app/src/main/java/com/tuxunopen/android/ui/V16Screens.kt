@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -86,7 +85,7 @@ import com.tuxunopen.android.data.runDirect
 /** One labeled horizontal bar (official M3 progress indicator). */
 @Composable
 private fun StatBar(label: String, valueText: String, fraction: Float) {
-    Column(
+    AppColumn(
         modifier = SharedFillMaxWidth
             .semantics(mergeDescendants = true) {
                 contentDescription = label + "，" + valueText
@@ -264,7 +263,7 @@ fun AppHealthScreen(
                                     IconRefresh,
                                 )
                                 SpacerW8()
-                                Text("重新检查")
+                                AppPlainText("重新检查")
                             }
                             AppOutlinedButton(
                                 onClick = {
@@ -280,7 +279,7 @@ fun AppHealthScreen(
                                     IconShare,
                                 )
                                 SpacerW8()
-                                Text("分享报告")
+                                AppPlainText("分享报告")
                             }
                         }
                     }
@@ -300,7 +299,7 @@ fun AppHealthScreen(
                                 filter = index
                                 Haptics.tick()
                             },
-                            label = { Text(label) }, border = appFilterChipBorder(true, filter == index),
+                            label = { AppPlainText(label) }, border = appFilterChipBorder(true, filter == index),
                         )
                     }
                 }
@@ -339,7 +338,7 @@ fun AppHealthScreen(
                             Haptics.tick()
                         },
                     ) {
-                        Text(
+                        AppPlainText(
                             if (showAllHealth) {
                                 "收起，只看前十五个"
                             } else {
@@ -370,7 +369,7 @@ private fun HealthEntryCard(
             AppCenterRow() {
                 AppIcon(entry.app, size = 48)
                 SpacerW12()
-                Column(modifier = sharedWeight(1f)) {
+                AppColumn(modifier = sharedWeight(1f)) {
                     AppTitleSemiBoldText(
                         entry.app.name,
                     )
@@ -386,7 +385,7 @@ private fun HealthEntryCard(
                         color = appOnSurfaceVariantColor(),
                     )
                 }
-                Badge(
+                AppBadge(
                     containerColor = if (entry.isHealthy) {
                         appSecondaryContainerColor()
                     } else {
@@ -398,7 +397,7 @@ private fun HealthEntryCard(
                         appOnErrorContainerColor()
                     },
                 ) {
-                    Text("${entry.score} 分 · ${entry.gradeLabel}")
+                    AppPlainText("${entry.score} 分 · ${entry.gradeLabel}")
                 }
             }
             if (entry.isHealthy) {
@@ -439,7 +438,7 @@ private fun HealthEntryCard(
                             modifier = SharedSize18,
                         )
                         SpacerW6()
-                        Column(modifier = sharedWeight(1f)) {
+                        AppColumn(modifier = sharedWeight(1f)) {
                             AppTitleSmallSemiBoldText(issue.title + "（" +
                                     issue.severity.label + "）")
                             AppBodyText(
@@ -456,7 +455,7 @@ private fun HealthEntryCard(
             ) {
                 AppOutlinedButton(
                     onClick = { onApp(entry.app) },
-                ) { Text("看详情") }
+                ) { AppPlainText("看详情") }
                 InstallButton(
                     app = entry.app,
                     installed = entry.installed,
@@ -572,7 +571,7 @@ private fun RecommendCard(
             AppCenterRow() {
                 AppIcon(rec.app, size = 52)
                 SpacerW12()
-                Column(modifier = sharedWeight(1f)) {
+                AppColumn(modifier = sharedWeight(1f)) {
                     // Slim (v4.4.0): cap lines like the featured
                     // cards/AppRow; unlimited intro made the
                     // horizontal cards uneven heights.
@@ -663,7 +662,7 @@ fun SmartRecommendSection(
         AppCenterRow(
             modifier = SharedFillMaxWidth,
         ) {
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 SectionTitle("为你推荐")
             }
             AppTextButton(
@@ -671,7 +670,7 @@ fun SmartRecommendSection(
                     Haptics.tick()
                     onOpenAll()
                 },
-            ) { Text("查看全部") }
+            ) { AppPlainText("查看全部") }
         }
         ScrollbarLazyRow(
             horizontalArrangement = SpacedBy12,
@@ -747,7 +746,7 @@ fun SmartRecommendScreen(
                             Haptics.tick()
                         },
                     ) {
-                        Text(
+                        AppPlainText(
                             if (showAllRec) {
                                 "收起，只看前十五个"
                             } else {
@@ -804,9 +803,9 @@ fun TrafficStatsScreen(
     if (confirmClear) {
         AppAlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("清掉流量记录？") },
+            title = { AppPlainText("清掉流量记录？") },
             text = {
-                Text(
+                AppPlainText(
                     "会删掉 ${stats.totalCount} 条下载流量记录，" +
                         "统计会从零开始。下载历史本身不受影响，" +
                         "删了不能恢复。",
@@ -821,12 +820,12 @@ fun TrafficStatsScreen(
                         note = "流量记录已清掉，之后的新下载会重新开始记。"
                         Haptics.doubleClick()
                     },
-                ) { Text("清掉") }
+                ) { AppPlainText("清掉") }
             },
             dismissButton = {
                 AppTextButton(
                     onClick = { confirmClear = false },
-                ) { Text("取消") }
+                ) { AppPlainText("取消") }
             },
         )
     }
@@ -946,7 +945,7 @@ fun TrafficStatsScreen(
                                     IconDeleteSweep,
                                 )
                                 SpacerW8()
-                                Text("清掉流量记录")
+                                AppPlainText("清掉流量记录")
                             }
                         }
                     }
@@ -1006,7 +1005,7 @@ fun TrafficStatsScreen(
                                 AppIcon(app, size = 44)
                                 SpacerW12()
                             }
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
                                     bucket.label,
                                     maxLines = 1,
@@ -1039,7 +1038,7 @@ fun TrafficStatsScreen(
                             Haptics.tick()
                         },
                     ) {
-                        Text(
+                        AppPlainText(
                             if (showAllTraffic) {
                                 "收起，只看前十五个"
                             } else {
@@ -1086,7 +1085,7 @@ fun TrafficStatsScreen(
                                     IconShare,
                                 )
                                 SpacerW8()
-                                Text("分享文本")
+                                AppPlainText("分享文本")
                             }
                             AppOutlinedButton(
                                 onClick = {
@@ -1108,7 +1107,7 @@ fun TrafficStatsScreen(
                                     IconContentCopy,
                                 )
                                 SpacerW8()
-                                Text("复制 JSON")
+                                AppPlainText("复制 JSON")
                             }
                             AppOutlinedButton(
                                 onClick = {
@@ -1130,7 +1129,7 @@ fun TrafficStatsScreen(
                                     IconContentCopy,
                                 )
                                 SpacerW8()
-                                Text("复制 CSV")
+                                AppPlainText("复制 CSV")
                             }
                         }
                     }
@@ -1267,7 +1266,7 @@ fun CategoryDepthScreen(
                         Haptics.tick()
                     },
                     label = {
-                        Text(
+                        AppPlainText(
                             cat + " " +
                                 (categoryCounts[cat] ?: 0),
                         )

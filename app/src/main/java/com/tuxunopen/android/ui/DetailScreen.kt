@@ -22,7 +22,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -287,7 +286,7 @@ fun DetailScreen(
                     AppCenterRow() {
                         AppIcon(app, size = 96)
                         SpacerW18()
-                        Column(modifier = sharedWeight(1f)) {
+                        AppColumn(modifier = sharedWeight(1f)) {
                             AppHeadlineMediumBoldText(app.name, color = appOnSurfaceColor())
                             SpacerH2()
                             AppLargeText(
@@ -461,7 +460,7 @@ fun DetailScreen(
                         Haptics.tick()
                     },
                     label = {
-                        Text(
+                        AppPlainText(
                             when {
                                 app.id in state.compareIds &&
                                     state.compareIds.size >= 2 ->
@@ -479,7 +478,7 @@ fun DetailScreen(
                         state.toggleSubscription(app)
                         Haptics.tick()
                     },
-                    label = { Text("更新提醒") }, border = appFilterChipBorder(true, app.id in state.subscriptions),
+                    label = { AppPlainText("更新提醒") }, border = appFilterChipBorder(true, app.id in state.subscriptions),
                 )
                 AppFilterChip(
                     selected = state.isCatalogSubscribed(
@@ -491,7 +490,7 @@ fun DetailScreen(
                         )
                         Haptics.tick()
                     },
-                    label = { Text("关注作者") }, border = appFilterChipBorder(true, state.isCatalogSubscribed(
+                    label = { AppPlainText("关注作者") }, border = appFilterChipBorder(true, state.isCatalogSubscribed(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     )),
                 )
@@ -501,7 +500,7 @@ fun DetailScreen(
                         showShareCard = true
                         Haptics.tick()
                     },
-                    label = { Text("分享卡片") }, border = appFilterChipBorder(true, false),
+                    label = { AppPlainText("分享卡片") }, border = appFilterChipBorder(true, false),
                 )
             }
             if (showShareCard) {
@@ -620,7 +619,7 @@ fun DetailScreen(
                                 onClick = {
                                     linkContext.safeOpenUrl(repoUrl)
                                 },
-                                label = { Text("官方仓库") },
+                                label = { AppPlainText("官方仓库") },
                             )
                         }
                         if (app.sourceUrl != null) {
@@ -628,7 +627,7 @@ fun DetailScreen(
                                 onClick = {
                                     linkContext.safeOpenUrl(app.sourceUrl)
                                 },
-                                label = { Text("发布页面") },
+                                label = { AppPlainText("发布页面") },
                             )
                         }
                         if (!app.isExternal && app.downloadUrl.isNotBlankDirect()) {
@@ -640,12 +639,12 @@ fun DetailScreen(
                                         "官方下载链接已复制",
                                     )
                                 },
-                                label = { Text("复制官方下载链接") },
+                                label = { AppPlainText("复制官方下载链接") },
                             )
                         }
                     }
                     AppTextButton( onClick = { techExpanded = !techExpanded }) {
-                        Text(if (techExpanded) "收起技术细节" else "看技术细节")
+                        AppPlainText(if (techExpanded) "收起技术细节" else "看技术细节")
                         AppIcon(
                             if (techExpanded) IconExpandLess
                             else IconExpandMore,
@@ -667,7 +666,7 @@ fun DetailScreen(
                                 shapes = appButtonShapes(),
                                 contentPadding = SharedButtonContentPadding,
                                 colors = appTextButtonColors(),
-                            ) { Text("复制包名") }
+                            ) { AppPlainText("复制包名") }
                             // External apps have no in-store file
                             // (v4.1.0): a blank 下载文件 row and an
                             // install-time 校验值 note only mislead.
@@ -763,7 +762,7 @@ fun DetailScreen(
                                     Haptics.tick()
                                 },
                             ) {
-                                Text(
+                                AppPlainText(
                                     if (notesExpanded) {
                                         "收起更新说明"
                                     } else {
@@ -897,7 +896,7 @@ fun DetailScreen(
                                     modifier = SharedSize18,
                                 )
                                 SpacerW6()
-                                Text(
+                                AppPlainText(
                                     if (historyExpanded) {
                                         "收起，只看最近三条"
                                     } else {
@@ -923,7 +922,7 @@ fun DetailScreen(
                                     modifier = SharedSize18,
                                 )
                                 SpacerW6()
-                                Text(
+                                AppPlainText(
                                     if (app.sourceRepo != null) {
                                         "查看官方发布页"
                                     } else {
@@ -1152,7 +1151,7 @@ private fun ScreenshotGallery(
             usePlatformDefaultWidth = false,
         ),
     ) {
-        Box(
+        AppBox(
             modifier = SharedFillMaxSize
                 .then(sharedBackgroundModifier(appBackgroundColor())),
         ) {
@@ -1231,7 +1230,7 @@ private fun ScreenshotGallery(
                             SpacedBy6,
                     ) {
                         for (i in screenshots.indices) {
-                            Box(
+                            AppBox(
                                 modifier = Modifier
                                     .clickable {
                                         galleryScope.launchDirect {
@@ -1338,7 +1337,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         }
     }
     AppRowTop(modifier = SharedFillMaxWidthPaddingV5) {
-        Column(modifier = sharedWeight(1f)) {
+        AppColumn(modifier = sharedWeight(1f)) {
             AppTitleSmallSemiBoldText(text = group.title + "（" + group.items.size + " 项）")
             AppBodyText(
                 text = itemsText,
@@ -1351,7 +1350,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                         Haptics.tick()
                     },
                 ) {
-                    Text(
+                    AppPlainText(
                         if (itemsExpanded) {
                             "收起"
                         } else {
@@ -1372,9 +1371,9 @@ private fun PermissionGroupRow(group: PermissionGroup) {
     if (show) {
         AppAlertDialog(
             onDismissRequest = { show = false },
-            title = { Text(group.title + "权限") },
+            title = { AppPlainText(group.title + "权限") },
             text = {
-                Column(
+                AppColumn(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     AppBodyText(
@@ -1384,7 +1383,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             },
             confirmButton = {
                 AppTextButton( onClick = { show = false }) {
-                    Text("知道了")
+                    AppPlainText("知道了")
                 }
             },
         )
@@ -1442,14 +1441,14 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
     if (show) {
         AppAlertDialog(
             onDismissRequest = { show = false },
-            title = { Text(helpTitle) },
+            title = { AppPlainText(helpTitle) },
             text = {
-                Column(
+                AppColumn(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) { AppBodyText(helpBody) }
             },
             confirmButton = {
-                AppTextButton( onClick = { show = false }) { Text("知道了") }
+                AppTextButton( onClick = { show = false }) { AppPlainText("知道了") }
             },
         )
     }

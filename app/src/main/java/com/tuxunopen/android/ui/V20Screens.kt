@@ -12,7 +12,6 @@ import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
@@ -168,9 +167,8 @@ private fun V20Hero(
         AppCenterRow(
             modifier = SharedPadding20,
         ) {
-            Box(
+            AppCenterBox(
                 modifier = SharedSize56,
-                contentAlignment = SharedAlignmentCenter,
             ) {
                 AppIcon(
                     icon,
@@ -179,7 +177,7 @@ private fun V20Hero(
                 )
             }
             SpacerW14()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppHeadlineBoldText(
                     title,
                     color = appOnPrimaryContainerColor(),
@@ -204,8 +202,8 @@ private fun V20SearchField(
     AppOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
-        placeholder = { Text(placeholder) },
+        label = { AppPlainText(label) },
+        placeholder = { AppPlainText(placeholder) },
         leadingIcon = {
             AppIcon(IconSearch)
         },
@@ -227,7 +225,7 @@ private fun V20ChipRow(
                 Haptics.tick()
                 onSelect(null)
             },
-            label = { Text("全部") }, border = appFilterChipBorder(true, selected == null),
+            label = { AppPlainText("全部") }, border = appFilterChipBorder(true, selected == null),
         )
         for (label in labels) {
             AppFilterChip(
@@ -236,7 +234,7 @@ private fun V20ChipRow(
                     Haptics.tick()
                     onSelect(if (selected == label) null else label)
                 },
-                label = { Text(label) }, border = appFilterChipBorder(true, selected == label),
+                label = { AppPlainText(label) }, border = appFilterChipBorder(true, selected == label),
             )
         }
     }
@@ -256,7 +254,7 @@ private fun V20Bar(
     } else {
         (count.toFloat() / total.toFloat()).coerceInDirect(0f, 1f)
     }
-    Column(
+    AppColumn(
         modifier = SharedFillMaxWidth
         .semantics(mergeDescendants = true) {
             contentDescription = label + "，" + count + " / " + total +
@@ -2448,6 +2446,11 @@ null, null, ),
     "这一版为什么说页面规格更轻一点？",
     "全 App 两百七十多处重复写的主题配色、形状与字阶取值、文字溢出与字重、按钮角色与居中对齐、提示气泡、分享意图、链接解析、随机编号、浮点动画和列表状态收进共享入口，每处不再重复写同一份规格；颜色、文字、时机和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说普通文字和排版更轻一点？",
+    "全 App 五百四十多处普通文字、只带修饰的列与盒子、居中盒子、整套规格的按钮、底栏条目、带说明图标、角标和空白间隔，共用规格收进共享入口，每处不再重复写同一份规格；文字、间距、对齐、颜色和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2543,7 +2546,7 @@ fun HelpCenterScreen(
                             IconMirroredMenuBook,
                         )
                         SpacerW8()
-                        Text("再看新手引导")
+                        AppPlainText("再看新手引导")
                     }
                     AppOutlinedButton(
                         onClick = {
@@ -2559,13 +2562,13 @@ fun HelpCenterScreen(
                         if (state.refreshing) {
                             AppLoading20()
                             SpacerW8()
-                            Text("刷新中…")
+                            AppPlainText("刷新中…")
                         } else {
                             AppIcon(
                                 IconRefresh,
                             )
                             SpacerW8()
-                            Text("刷新目录")
+                            AppPlainText("刷新目录")
                         }
                     }
                 }
@@ -2749,7 +2752,7 @@ fun HelpCenterScreen(
                                             )
                                             },
                                         ) {
-                                            Text(actionLabel)
+                                            AppPlainText(actionLabel)
                                             SpacerW6()
                                             AppIcon(
                                                 IconMirroredKeyboardArrowRight,
@@ -2779,7 +2782,7 @@ fun HelpCenterScreen(
                             },
                         )
                         SpacerW8()
-                        Text(
+                        AppPlainText(
                             if (showAllFaq) {
                                 "收起，只看每组前三条"
                             } else {
@@ -3032,13 +3035,13 @@ fun CatalogCoverageScreen(
                                     if (state.refreshing) {
                                         AppLoading20()
                                         SpacerW8()
-                                        Text("刷新中…")
+                                        AppPlainText("刷新中…")
                                     } else {
                                         AppIcon(
                                             IconRefresh,
                                         )
                                         SpacerW8()
-                                        Text("刷新目录")
+                                        AppPlainText("刷新目录")
                                     }
                                 }
                                 AppOutlinedButton(
@@ -3054,7 +3057,7 @@ fun CatalogCoverageScreen(
                                         IconShare,
                                     )
                                     SpacerW8()
-                                    Text("分享报告")
+                                    AppPlainText("分享报告")
                                 }
                             }
                             SpacerH4()
@@ -3080,7 +3083,7 @@ fun CatalogCoverageScreen(
                                         IconContentCopy,
                                     )
                                     SpacerW8()
-                                    Text("复制文本")
+                                    AppPlainText("复制文本")
                                 }
                                 AppTextButton(
                                     onClick = {
@@ -3100,7 +3103,7 @@ fun CatalogCoverageScreen(
                                         IconContentCopy,
                                     )
                                     SpacerW8()
-                                    Text("复制 Markdown")
+                                    AppPlainText("复制 Markdown")
                                 }
                             }
                             val fb = feedback
@@ -3414,7 +3417,7 @@ fun CatalogCoverageScreen(
                             ) {
                                 AppIcon(app, size = 44)
                                 SpacerW12()
-                                Column(modifier = sharedWeight(1f)) {
+                                AppColumn(modifier = sharedWeight(1f)) {
                                     AppTitleSemiBoldText(
                                         app.name,
                                         maxLines = 1,
@@ -3444,7 +3447,7 @@ fun CatalogCoverageScreen(
                                     Haptics.tick()
                                 },
                             ) {
-                                Text(
+                                AppPlainText(
                                     if (showAllGaps) {
                                         "收起，只看前二十个"
                                     } else {
@@ -3709,7 +3712,7 @@ fun FeatureListScreen(
                             IconShare,
                         )
                         SpacerW8()
-                        Text("分享清单")
+                        AppPlainText("分享清单")
                     }
                     AppOutlinedButton(
                         onClick = {
@@ -3731,7 +3734,7 @@ fun FeatureListScreen(
                             IconContentCopy,
                         )
                         SpacerW8()
-                        Text("复制清单")
+                        AppPlainText("复制清单")
                     }
                 }
                 AppTextButton(
@@ -3752,7 +3755,7 @@ fun FeatureListScreen(
                         IconContentCopy,
                     )
                     SpacerW8()
-                    Text("复制 Markdown")
+                    AppPlainText("复制 Markdown")
                 }
                 val fb = feedback
                 if (!fb.isNullOrBlankDirect()) {
@@ -3837,9 +3840,8 @@ fun FeatureListScreen(
                         AppCenterRow(
                             modifier = SharedFillMaxWidthPadding16,
                         ) {
-                            Box(
+                            AppCenterBox(
                                 modifier = SharedSize44,
-                                contentAlignment = SharedAlignmentCenter,
                             ) {
                                 AppIcon(
                                     featureIcon(item.iconId),
@@ -3848,7 +3850,7 @@ fun FeatureListScreen(
                                 )
                             }
                             SpacerW12()
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
                                     item.title,
                                 )
@@ -3900,7 +3902,7 @@ fun FeatureListScreen(
                             },
                         )
                         SpacerW8()
-                        Text(
+                        AppPlainText(
                             if (showAllFeatures) {
                                 "收起，只看每组前四项"
                             } else {
@@ -3931,7 +3933,7 @@ fun FeatureListScreen(
                         IconDataset,
                     )
                     SpacerW8()
-                    Text("看目录覆盖报告")
+                    AppPlainText("看目录覆盖报告")
                 }
                 SpacerH24()
             }

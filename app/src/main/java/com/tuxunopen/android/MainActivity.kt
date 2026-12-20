@@ -10,6 +10,11 @@ import com.tuxunopen.android.data.mutableStateDirect
 import com.tuxunopen.android.data.withIoDirect
 
 import com.tuxunopen.android.ui.rememberDirect
+import com.tuxunopen.android.ui.AppNavigationBarItem
+import com.tuxunopen.android.ui.AppDescribedIcon
+import com.tuxunopen.android.ui.AppBox
+import com.tuxunopen.android.ui.AppColumn
+import com.tuxunopen.android.ui.AppPlainText
 import com.tuxunopen.android.ui.launchedEffectDirect
 import com.tuxunopen.android.ui.appCoroutineScope
 import com.tuxunopen.android.ui.appContext
@@ -28,8 +33,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -39,11 +42,8 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -433,9 +433,9 @@ private fun StoreRoot(shortcut: String? = null) {
                         .clearLastCrash(context)
                     crashNotice = null
                 },
-                title = { Text("上次闪退已记录") },
+                title = { AppPlainText("上次闪退已记录") },
                 text = {
-                    Text(
+                    AppPlainText(
                         "商店上次异常退出了，原因已写进日志。" +
                             "到「我的 → 关于 → 导出日志」" +
                             "把日志发出来，就能定位是哪一步崩的。",
@@ -450,7 +450,7 @@ private fun StoreRoot(shortcut: String? = null) {
                         },
                         colors = appTextButtonColors(),
                         shapes = appButtonShapes(),
-                    ) { Text("知道了") }
+                    ) { AppPlainText("知道了") }
                 },
             )
         }
@@ -476,29 +476,27 @@ private fun StoreRoot(shortcut: String? = null) {
                         windowInsets =
                             appNavigationBarWindowInsets(),
                     ) {
-                        NavigationBarItem(
+                        AppNavigationBarItem(
                             selected = tab == Tab.HOME,
                             onClick = {
                                 tab = Tab.HOME
                                 Haptics.tick()
                             },
-                            icon = { Icon(Icons.Filled.Home, contentDescription = "首页") },
-                            label = { Text("首页") },
-                            colors = appNavigationBarItemColors(),
+                            icon = { AppDescribedIcon(Icons.Filled.Home, contentDescription = "首页") },
+                            label = { AppPlainText("首页") },
                         )
-                        NavigationBarItem(
+                        AppNavigationBarItem(
                             selected = tab == Tab.CATEGORY,
                             onClick = {
                                 tab = Tab.CATEGORY
                                 Haptics.tick()
                             },
                             icon = {
-                                Icon(Icons.Filled.Category, contentDescription = "分类")
+                                AppDescribedIcon(Icons.Filled.Category, contentDescription = "分类")
                             },
-                            label = { Text("分类") },
-                            colors = appNavigationBarItemColors(),
+                            label = { AppPlainText("分类") },
                         )
-                        NavigationBarItem(
+                        AppNavigationBarItem(
                             selected = tab == Tab.UPDATES,
                             onClick = {
                                 tab = Tab.UPDATES
@@ -508,20 +506,19 @@ private fun StoreRoot(shortcut: String? = null) {
                                 BadgedBox(
                                     badge = {
                                         if (updateCount > 0) {
-                                            Badge { Text(updateCount.toStringDirect()) }
+                                            Badge { AppPlainText(updateCount.toStringDirect()) }
                                         }
                                     },
                                 ) {
-                                    Icon(
+                                    AppDescribedIcon(
                                         Icons.Filled.SystemUpdate,
                                         contentDescription = "更新",
                                     )
                                 }
                             },
-                            label = { Text("更新") },
-                            colors = appNavigationBarItemColors(),
+                            label = { AppPlainText("更新") },
                         )
-                        NavigationBarItem(
+                        AppNavigationBarItem(
                             selected = tab == Tab.MY,
                             onClick = {
                                 tab = Tab.MY
@@ -532,7 +529,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                     badge = {
                                         if (state.inboxUnread > 0) {
                                             Badge {
-                                                Text(
+                                                AppPlainText(
                                                     state.inboxUnread
                                                         .toStringDirect(),
                                                 )
@@ -540,20 +537,19 @@ private fun StoreRoot(shortcut: String? = null) {
                                         }
                                     },
                                 ) {
-                                    Icon(
+                                    AppDescribedIcon(
                                         Icons.Filled.Person,
                                         contentDescription = "我的",
                                     )
                                 }
                             },
-                            label = { Text("我的") },
-                            colors = appNavigationBarItemColors(),
+                            label = { AppPlainText("我的") },
                         )
                     }
                 }
             },
         ) { padding ->
-            Box(
+            AppBox(
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
                 AnimatedContent(
@@ -706,7 +702,7 @@ private fun StoreRoot(shortcut: String? = null) {
                     }
                 }
                 if (!comparing && !depthOpen && !recommendOpen) {
-                    Column(
+                    AppColumn(
                         modifier = SharedFillMaxWidth
                             .align(Alignment.BottomCenter),
                     ) {

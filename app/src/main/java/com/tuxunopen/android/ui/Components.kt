@@ -50,6 +50,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -212,6 +213,7 @@ import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.CardElevation
 import androidx.compose.material3.ChipElevation
 import androidx.compose.material3.SelectableChipElevation
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemColors
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.ChipShapes
@@ -5594,3 +5596,115 @@ internal fun animateFloatDirect(
 internal fun rememberLazyListStateDirect():
     androidx.compose.foundation.lazy.LazyListState =
     androidx.compose.foundation.lazy.rememberLazyListState()
+
+// Perf (v10.93.0): remaining plain Text, modifier-only
+// Column/Box, centered Box, full-spec Button and
+// OutlinedButton (ButtonDefaults.shapes() sites),
+// NavigationBarItem colors, described Icon, Badge
+// colors and Spacer share one entry each. Caller
+// arguments are forwarded verbatim; same components,
+// same values, same look and behaviour everywhere.
+@Composable
+internal fun AppPlainText(text: String) {
+    Text(text)
+}
+
+@Composable
+internal fun AppColumn(
+    modifier: Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = modifier, content = content)
+}
+
+@Composable
+internal fun AppBox(
+    modifier: Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(modifier = modifier, content = content)
+}
+
+@Composable
+internal fun AppCenterBox(
+    modifier: Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(
+        modifier = modifier,
+        contentAlignment = SharedAlignmentCenter,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppButtonFull(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Button(
+        colors = appButtonColors(),
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = ButtonDefaults.shapes(),
+        elevation = appButtonElevation(),
+        contentPadding = SharedButtonContentPadding,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppOutlinedButtonFull(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    OutlinedButton(
+        colors = appOutlinedButtonColors(),
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = ButtonDefaults.shapes(),
+        border = appOutlinedButtonBorder(true),
+        contentPadding = SharedButtonContentPadding,
+        content = content,
+    )
+}
+
+@Composable
+internal fun RowScope.AppNavigationBarItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+    label: @Composable () -> Unit,
+) {
+    NavigationBarItem(
+        selected = selected,
+        onClick = onClick,
+        icon = icon,
+        label = label,
+        colors = appNavigationBarItemColors(),
+    )
+}
+
+@Composable
+internal fun AppBadge(
+    containerColor: Color,
+    contentColor: Color,
+    content: @Composable () -> Unit,
+) {
+    Badge(
+        containerColor = containerColor,
+        contentColor = contentColor,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppSpacer(modifier: Modifier) {
+    Spacer(modifier)
+}

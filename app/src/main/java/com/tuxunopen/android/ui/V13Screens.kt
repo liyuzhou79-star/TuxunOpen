@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,7 +63,7 @@ fun CatalogSourceCard(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             SpacerW16()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "目录镜像源",
                 )
@@ -110,7 +109,7 @@ fun CatalogSourceCard(state: StoreState) {
                     onClick = { state.updateCatalogSource(source) },
                 )
                 SpacerW8()
-                Column(modifier = sharedWeight(1f)) {
+                AppColumn(modifier = sharedWeight(1f)) {
                     Text(
                         source.label +
                             if (source == selected) "（当前选择）" else "",
@@ -160,7 +159,7 @@ fun StoragePolicyRows(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             SpacerW16()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "离线包保留多久",
                 )
@@ -184,7 +183,7 @@ fun StoragePolicyRows(state: StoreState) {
                 AppFilterChip(
                     selected = state.settings.offlineRetentionDays == days,
                     onClick = { state.updateOfflineRetentionDays(days) },
-                    label = { Text(formatRetentionDays(days)) }, border = appFilterChipBorder(true, state.settings.offlineRetentionDays == days),
+                    label = { AppPlainText(formatRetentionDays(days)) }, border = appFilterChipBorder(true, state.settings.offlineRetentionDays == days),
                 )
             }
         }
@@ -342,7 +341,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             IconCleaningServices,
                         )
                         SpacerW8()
-                        Text(
+                        AppPlainText(
                             "一键清理 " +
                                 formatSize(usage.cleanableBytes),
                         )
@@ -365,7 +364,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                 tint = appPrimaryColor(),
                             )
                             SpacerW14()
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 AppTitleText(
                                     row.title,
                                 )
@@ -429,7 +428,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                         modifier = SharedSize16,
                                     )
                                     SpacerW4()
-                                    Text(row.cleanLabel)
+                                    AppPlainText(row.cleanLabel)
                                 }
                             }
                         }
@@ -507,7 +506,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         }
         AppAlertDialog(
             onDismissRequest = { confirm = null },
-            title = { Text(title) },
+            title = { AppPlainText(title) },
             text = {
                 Text(
                     body,
@@ -550,11 +549,11 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         confirm = null
                     },
-                ) { Text(action) }
+                ) { AppPlainText(action) }
             },
             dismissButton = {
                 AppTextButton( onClick = { confirm = null }) {
-                    Text("取消")
+                    AppPlainText("取消")
                 }
             },
         )
@@ -642,7 +641,7 @@ fun ChangelogScreen(
                                             state.download(it)
                                         }
                                     },
-                                ) { Text("全部更新") }
+                                ) { AppPlainText("全部更新") }
                             }
                         }
                         AppRowSpaced8 {
@@ -659,11 +658,11 @@ fun ChangelogScreen(
                                     out
                                 }
                                 Haptics.tick()
-                            }) { Text("全部展开") }
+                            }) { AppPlainText("全部展开") }
                             AppTextButton( onClick = {
                                 expanded = emptySetDirect()
                                 Haptics.tick()
-                            }) { Text("全部收起") }
+                            }) { AppPlainText("全部收起") }
                         }
                     }
                 }
@@ -676,7 +675,7 @@ fun ChangelogScreen(
                     val info = state.installed(app)
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded
-                    Column(modifier = sharedAnimateItem()) {
+                    AppColumn(modifier = sharedAnimateItem()) {
                         AppRow(
                             app = app,
                             favorite = app.id in state.favorites,
@@ -720,7 +719,7 @@ fun ChangelogScreen(
                                     },
                                     modifier = SharedSize16,
                                 )
-                                Text(
+                                AppPlainText(
                                     if (isExpanded) {
                                         "收起说明"
                                     } else {
@@ -749,17 +748,13 @@ fun ChangelogScreen(
                                     )
                                     SpacerH8()
                                     AppRowSpaced8 {
-                                        OutlinedButton(
-                                            colors = appOutlinedButtonColors(),
+                                        AppOutlinedButtonFull(
                                             onClick = { onApp(app) },
-                                            shapes = ButtonDefaults
-                                                .shapes(), border = appOutlinedButtonBorder(true),
-                                                contentPadding = SharedButtonContentPadding,
-                                        ) { Text("看详情") }
+                                        ) { AppPlainText("看详情") }
                                         AppTextButton( onClick = {
                                             state.toggleIgnored(app)
                                         }) {
-                                            Text(
+                                            AppPlainText(
                                                 if (ignored) {
                                                     "恢复提醒"
                                                 } else {
@@ -781,7 +776,7 @@ fun ChangelogScreen(
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (showAllChangelog) {
                                     "收起，只看前十五个"
                                 } else {

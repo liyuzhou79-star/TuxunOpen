@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -264,7 +263,7 @@ fun MonthlyReportScreen(
                                     note = null
                                     Haptics.tick()
                                 },
-                                label = { Text(item.label) },
+                                label = { AppPlainText(item.label) },
                                 leadingIcon = {
                                     AppIcon(
                                         IconCalendarMonth,
@@ -336,7 +335,7 @@ fun MonthlyReportScreen(
                     // list backwards directly.
                     for (index in reports.size - 1 downTo 0) {
                         val item = reports[index]
-                        Column(
+                        AppColumn(
                             modifier = SharedFillMaxWidth
                                 .clickable(role = SharedRoleButton) {
                                     selectedKey = item.monthKey
@@ -592,7 +591,7 @@ fun MonthlyReportScreen(
                                     },
                                 ),
                         ) {
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
                                     app?.name ?: pkg.appId
                                         ?: pkg.file.name,
@@ -651,7 +650,7 @@ fun MonthlyReportScreen(
                                     },
                                 ),
                         ) {
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
                                     entry.appName.ifBlankDirect { entry.appId },
                                 )
@@ -690,7 +689,7 @@ fun MonthlyReportScreen(
                             Haptics.tick()
                         },
                     ) {
-                        Text(
+                        AppPlainText(
                             if (showAllEntries) {
                                 "收起，只看前十五条"
                             } else {
@@ -743,7 +742,7 @@ fun MonthlyReportScreen(
                                 modifier = SharedSize18,
                             )
                             SpacerW6()
-                            Text("分享")
+                            AppPlainText("分享")
                         }
                         AppOutlinedButton(
                             onClick = {
@@ -764,7 +763,7 @@ fun MonthlyReportScreen(
                                 modifier = SharedSize18,
                             )
                             SpacerW6()
-                            Text("复制")
+                            AppPlainText("复制")
                         }
                     }
                     SpacerH10()
@@ -783,7 +782,7 @@ fun MonthlyReportScreen(
                                 modifier = SharedSize18,
                             )
                             SpacerW6()
-                            Text("存文本")
+                            AppPlainText("存文本")
                         }
                         AppOutlinedButton(
                             onClick = {
@@ -801,7 +800,7 @@ fun MonthlyReportScreen(
                                 modifier = SharedSize18,
                             )
                             SpacerW6()
-                            Text("存 JSON")
+                            AppPlainText("存 JSON")
                         }
                     }
                     if (note != null) {
@@ -1017,7 +1016,7 @@ fun WidgetScreen(
                             modifier = SharedSize18,
                         )
                         SpacerW6()
-                        Text(
+                        AppPlainText(
                             if (refreshing) {
                                 "刷新中…"
                             } else {
@@ -1064,7 +1063,7 @@ fun WidgetScreen(
                             modifier = SharedSize18,
                         )
                         SpacerW6()
-                        Text("添加到桌面")
+                        AppPlainText("添加到桌面")
                     }
                 }
                 if (note != null) {
@@ -1105,7 +1104,7 @@ fun WidgetScreen(
                                 tint = appPrimaryColor(),
                             )
                             SpacerW12()
-                            Column(
+                            AppColumn(
                                 modifier = sharedWeight(1f),
                             ) {
                                 AppTitleSemiBoldText(
@@ -1154,7 +1153,7 @@ fun WidgetScreen(
                                     },
                                 ),
                         ) {
-                            Column(
+                            AppColumn(
                                 modifier = sharedWeight(1f),
                             ) {
                                 AppTitleSemiBoldText(

@@ -507,7 +507,7 @@ fun SubscriptionManageScreen(
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (showAllSubs) {
                                     "收起，只看前十五个"
                                 } else {
@@ -527,7 +527,7 @@ fun SubscriptionManageScreen(
                             IconDelete,
                         )
                         SpacerW8()
-                        Text("清空分类与作者订阅")
+                        AppPlainText("清空分类与作者订阅")
                     }
                 }
             }
@@ -554,7 +554,7 @@ fun SubscriptionManageScreen(
                         ) {
                             AppIcon(app)
                             SpacerW14()
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
                                     app.name,
                                 )
@@ -588,7 +588,7 @@ fun SubscriptionManageScreen(
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (showAllHits) {
                                     "收起，只看前十个"
                                 } else {
@@ -659,8 +659,8 @@ fun SubscriptionManageScreen(
                         onValueChange = {
                             authorQuery = it.takeDirect(100)
                         },
-                        label = { Text("搜作者名") },
-                        placeholder = { Text("比如作者的 GitHub 名") },
+                        label = { AppPlainText("搜作者名") },
+                        placeholder = { AppPlainText("比如作者的 GitHub 名") },
                         leadingIcon = {
                             AppIcon(
                                 IconSearch,
@@ -765,7 +765,7 @@ fun SubscriptionManageScreen(
                             modifier = SharedSize18,
                         )
                         SpacerW6()
-                        Text(
+                        AppPlainText(
                             if (authorsExpanded) {
                                 "收起，只看前十二位"
                             } else {
@@ -800,7 +800,7 @@ fun SubscriptionManageScreen(
                         ) {
                             AppIcon(app, size = 44)
                             SpacerW14()
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 AppTitleText(
                                     app.name,
                                     maxLines = 1,
@@ -856,9 +856,9 @@ fun SubscriptionManageScreen(
     if (confirmClear) {
         AppAlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("清空分类与作者订阅？") },
+            title = { AppPlainText("清空分类与作者订阅？") },
             text = {
-                Text(
+                AppPlainText(
                     "共 ${subs.size} 个订阅会被取消，之后有新收录" +
                         "不再提醒。单应用更新订阅不受影响。" +
                         "想恢复只能重新一个个订阅。",
@@ -872,11 +872,11 @@ fun SubscriptionManageScreen(
                         confirmClear = false
                         note = "分类与作者订阅已清空。"
                     },
-                ) { Text("清空") }
+                ) { AppPlainText("清空") }
             },
             dismissButton = {
                 AppTextButton( onClick = { confirmClear = false }) {
-                    Text("取消")
+                    AppPlainText("取消")
                 }
             },
         )
@@ -914,7 +914,7 @@ private fun SubscriptionRow(
                     tint = appPrimaryColor(),
                 )
                 SpacerW16()
-                Column(modifier = sharedWeight(1f)) {
+                AppColumn(modifier = sharedWeight(1f)) {
                     AppTitleText(
                         sub.displayLabel,
                     )
@@ -956,7 +956,7 @@ private fun SubscriptionRow(
                     AppCenterRow(
                         modifier = SharedFillMaxWidthPaddingVertical6,
                     ) {
-                        Column(modifier = sharedWeight(1f)) {
+                        AppColumn(modifier = sharedWeight(1f)) {
                             AppTitleSmallSemiBoldText("更新也提醒")
                             AppBodyText(
                                 "这个订阅下的 App 出新版时也提醒，" +
@@ -1013,7 +1013,7 @@ private fun SubscriptionRow(
                         ) {
                             AppIcon(app, size = 40)
                             SpacerW12()
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 Text(
                                     app.name,
                                     style = sharedTextStyle(9, SharedFontWeightSemiBold),
@@ -1037,7 +1037,7 @@ private fun SubscriptionRow(
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (showAllMatching) {
                                     "收起，只看前十二个"
                                 } else {
@@ -1066,7 +1066,7 @@ private fun SubscriptionRow(
                             IconDelete,
                         )
                         SpacerW8()
-                        Text("取消这个订阅")
+                        AppPlainText("取消这个订阅")
                     }
                 }
             }
@@ -1164,7 +1164,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                 },
             )
             SpacerW10()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleBoldText(
                     kind.label,
                 )
@@ -1373,7 +1373,7 @@ fun PerformanceScreen(
                             IconContentCopy,
                         )
                         SpacerW8()
-                        Text("复制审计报告")
+                        AppPlainText("复制审计报告")
                     }
                     AppOutlinedButton(
                         onClick = {
@@ -1400,7 +1400,7 @@ fun PerformanceScreen(
                             IconShare,
                         )
                         SpacerW8()
-                        Text("分享报告")
+                        AppPlainText("分享报告")
                     }
                     if (!report.isEmpty) {
                         AppOutlinedButton(
@@ -1410,7 +1410,7 @@ fun PerformanceScreen(
                                 IconDelete,
                             )
                             SpacerW8()
-                            Text("清空耗时记录")
+                            AppPlainText("清空耗时记录")
                         }
                     }
                 }
@@ -1493,7 +1493,7 @@ fun PerformanceScreen(
                             IconCleaningServices,
                         )
                         SpacerW8()
-                        Text(
+                        AppPlainText(
                             "清理图标缓存（" +
                                 formatSize(usage.iconCacheBytes) + "）",
                         )
@@ -1534,7 +1534,7 @@ fun PerformanceScreen(
                                 IconSpeed,
                             )
                             SpacerW8()
-                            Text("流畅优先")
+                            AppPlainText("流畅优先")
                         }
                         AppOutlinedButton(
                             onClick = {
@@ -1551,7 +1551,7 @@ fun PerformanceScreen(
                                 IconTune,
                             )
                             SpacerW8()
-                            Text("省流量")
+                            AppPlainText("省流量")
                         }
                     }
                 }
@@ -1592,7 +1592,7 @@ fun PerformanceScreen(
                                         note = "图片预加载已改成「" +
                                             policy.label + "」。"
                                     },
-                                    label = { Text(policy.label) }, border = appFilterChipBorder(true, settings.imagePreloadPolicyOption ==
+                                    label = { AppPlainText(policy.label) }, border = appFilterChipBorder(true, settings.imagePreloadPolicyOption ==
                                         policy),
                                 )
                             }
@@ -1618,7 +1618,7 @@ fun PerformanceScreen(
                                         }
                                     },
                                     label = {
-                                        Text(
+                                        AppPlainText(
                                             if (count == 0) {
                                                 "0 张"
                                             } else {
@@ -1653,13 +1653,13 @@ fun PerformanceScreen(
                             if (state.preloadRunning) {
                                 AppLoading20()
                                 SpacerW8()
-                                Text("正在预加载…")
+                                AppPlainText("正在预加载…")
                             } else {
                                 AppIcon(
                                     IconDownload,
                                 )
                                 SpacerW8()
-                                Text("立即预加载图片")
+                                AppPlainText("立即预加载图片")
                             }
                         }
                         val preloadNote = state.preloadNote
@@ -1704,7 +1704,7 @@ fun PerformanceScreen(
                                         note = "同时下载已改成 $count 个，" +
                                             "排队中的会按新个数走。"
                                     },
-                                    label = { Text("$count 个") }, border = appFilterChipBorder(true, settings.downloadConcurrency ==
+                                    label = { AppPlainText("$count 个") }, border = appFilterChipBorder(true, settings.downloadConcurrency ==
                                         count),
                                 )
                             }
@@ -1757,9 +1757,9 @@ fun PerformanceScreen(
     if (confirmClearPerf) {
         AppAlertDialog(
             onDismissRequest = { confirmClearPerf = false },
-            title = { Text("清空耗时记录？") },
+            title = { AppPlainText("清空耗时记录？") },
             text = {
-                Text(
+                AppPlainText(
                     "共 ${report.totalSamples + report.totalFailures} " +
                         "条记录会被删掉，之后重新积累。" +
                         "设置和缓存不受影响。",
@@ -1774,11 +1774,11 @@ fun PerformanceScreen(
                         note = "耗时记录已清空。"
                         Haptics.tick()
                     },
-                ) { Text("清空") }
+                ) { AppPlainText("清空") }
             },
             dismissButton = {
                 AppTextButton( onClick = { confirmClearPerf = false }) {
-                    Text("取消")
+                    AppPlainText("取消")
                 }
             },
         )
@@ -1786,9 +1786,9 @@ fun PerformanceScreen(
     if (confirmCleanIcons) {
         AppAlertDialog(
             onDismissRequest = { confirmCleanIcons = false },
-            title = { Text("清理图标缓存？") },
+            title = { AppPlainText("清理图标缓存？") },
             text = {
-                Text(
+                AppPlainText(
                     "会删掉 " + formatSize(usage.iconCacheBytes) +
                         " 的图标和截图缓存。之后滑到时重新加载，" +
                         "没网时图标会先显示占位图。",
@@ -1804,11 +1804,11 @@ fun PerformanceScreen(
                             formatSize(freed) + "。"
                         Haptics.doubleClick()
                     },
-                ) { Text("清理") }
+                ) { AppPlainText("清理") }
             },
             dismissButton = {
                 AppTextButton( onClick = { confirmCleanIcons = false }) {
-                    Text("取消")
+                    AppPlainText("取消")
                 }
             },
         )
@@ -2328,7 +2328,7 @@ fun ShareCardDialog(
                     AppCenterRow(
                         modifier = SharedFillMaxWidth,
                     ) {
-                        Column(modifier = sharedWeight(1f)) {
+                        AppColumn(modifier = sharedWeight(1f)) {
                             AppTitleSmallSemiBoldText("带上我的评分和笔记")
                             AppBodyText(
                                 "默认不带。打开后卡片和配文里会" +
@@ -2422,7 +2422,7 @@ fun ShareCardDialog(
                 ) {
                     AppIcon(IconShare)
                     SpacerW8()
-                    Text("分享图片")
+                    AppPlainText("分享图片")
                 }
                 AppFlowRowSpaced8 {
                     AppOutlinedButton(
@@ -2449,7 +2449,7 @@ fun ShareCardDialog(
                             IconSave,
                         )
                         SpacerW8()
-                        Text("保存到相册")
+                        AppPlainText("保存到相册")
                     }
                     AppOutlinedButton(
                         onClick = {
@@ -2469,7 +2469,7 @@ fun ShareCardDialog(
                             IconContentCopy,
                         )
                         SpacerW8()
-                        Text("复制文字")
+                        AppPlainText("复制文字")
                     }
                     AppOutlinedButton(
                         onClick = {
@@ -2502,13 +2502,13 @@ fun ShareCardDialog(
                             IconShare,
                         )
                         SpacerW8()
-                        Text("分享文字")
+                        AppPlainText("分享文字")
                     }
                 }
                 AppTextButton(
                     onClick = onDismiss,
                     modifier = SharedFillMaxWidth,
-                ) { Text("关闭") }
+                ) { AppPlainText("关闭") }
             }
         }
     }

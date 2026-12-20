@@ -20,11 +20,9 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -34,14 +32,12 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -458,7 +454,7 @@ fun CatalogFreshness(state: StoreState) {
         AppCenterRow(
             modifier = SharedFillMaxWidthPaddingH16V14,
         ) {
-            Box(
+            AppCenterBox(
                 modifier = sharedThenClip(SharedSize44, appLargeShape())
                     .then(sharedBackgroundModifier(
                         if (cs.refreshError != null) {
@@ -466,7 +462,6 @@ fun CatalogFreshness(state: StoreState) {
                         } else {
                             appPrimaryContainerColor()
                         })),
-                contentAlignment = SharedAlignmentCenter,
             ) {
                 AppIcon(
                     if (cs.refreshError != null) IconCloudOff else IconStorefront,
@@ -478,7 +473,7 @@ fun CatalogFreshness(state: StoreState) {
                 )
             }
             SpacerW12()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleBoldText(
                     text = "共 ${cs.catalog.apps.size} 个开源 App",
                 )
@@ -1275,7 +1270,7 @@ fun HomeScreen(
                                         IconSearch,
                                     )
                                     SpacerW8()
-                                    Text("搜索 App")
+                                    AppPlainText("搜索 App")
                                 }
                             }
                         }
@@ -1297,7 +1292,7 @@ fun HomeScreen(
                                         tint = appOnErrorContainerColor(),
                                     )
                                     SpacerW12()
-                                    Column(
+                                    AppColumn(
                                         modifier = sharedWeight(1f),
                                     ) {
                                         AppTitleBoldText(
@@ -1315,7 +1310,7 @@ fun HomeScreen(
                                         onClick = {
                                             onQuick(QuickEntry.SETTINGS)
                                         },
-                                    ) { Text("去设置") }
+                                    ) { AppPlainText("去设置") }
                                 }
                             }
                         }
@@ -1450,19 +1445,17 @@ fun HomeScreen(
                                     containerColor = appSurfaceContainerLowColor(),
                                     modifier = SharedWidthIn104To160,
                                 ) {
-                                    Column(
+                                    AppColumn(
                                         modifier = Modifier
                                             .then(SharedPadding14),
                                     ) {
-                                        Box(
+                                        AppCenterBox(
                                             modifier = Modifier
                                                 .then(SharedSize44)
                                                 .then(sharedClipModifier(
                                                     appLargeShape()))
                                                 .then(sharedBackgroundModifier(
                                                     appSecondaryContainerColor())),
-                                            contentAlignment =
-                                                SharedAlignmentCenter,
                                         ) {
                                             AppDescribedIcon(
                                                 icon,
@@ -1493,14 +1486,12 @@ fun HomeScreen(
                                 modifier = SharedWidthIn104To160,
                             ) {
                                 AppColumnPadding14 {
-                                    Box(
+                                    AppCenterBox(
                                         modifier = SharedSize44
                                             .then(sharedClipModifier(
                                                 appLargeShape()))
                                             .then(sharedBackgroundModifier(
                                                 appSecondaryContainerColor())),
-                                        contentAlignment =
-                                            SharedAlignmentCenter,
                                     ) {
                                         AppDescribedIcon(
                                             IconShuffle,
@@ -1567,26 +1558,24 @@ fun HomeScreen(
                                                 modifier =
                                                     sharedWeight(1f), elevation = appCardElevation(),
                                             ) {
-                                                Column(
+                                                AppColumn(
                                                     modifier = Modifier
                                                         .then(SharedPadding16),
                                                 ) {
-                                                    Box(
+                                                    AppCenterBox(
                                                         modifier = Modifier
                                                             .then(SharedSize44)
                                                             .then(sharedClipModifier(
                                                                 appLargeShape()))
                                                             .then(sharedBackgroundModifier(
                                                                 appSecondaryContainerColor())),
-                                                        contentAlignment =
-                                                            SharedAlignmentCenter,
                                                     ) {
                                                         AppIcon(
                                                             categoryIcon(cat),
                                                             tint = appOnSecondaryContainerColor(),
                                                         )
                                                     }
-                                                    Spacer(
+                                                    AppSpacer(
                                                         SharedHeight8,
                                                     )
                                                     AppTitleBoldText(
@@ -1600,7 +1589,7 @@ fun HomeScreen(
                                             }
                                         }
                                         if (pairStart + 1 >= gridCategories.size) {
-                                            Spacer(sharedWeight(1f))
+                                            AppSpacer(sharedWeight(1f))
                                         }
                                     }
                                 }
@@ -1640,7 +1629,7 @@ fun HomeScreen(
                                         containerColor = appSurfaceContainerLowColor(),
                                         modifier = SharedWidthIn220To280,
                                     ) {
-                                        Column(
+                                        AppColumn(
                                             modifier = Modifier
                                                 .then(SharedPadding18),
                                         ) {
@@ -1700,7 +1689,7 @@ fun HomeScreen(
                             key = { "new-" + it.second.listKey },
                             contentType = { "app" },
                         ) { (entry, app) ->
-                            Column(modifier = sharedAnimateItem()) {
+                            AppColumn(modifier = sharedAnimateItem()) {
                                 AppRow(
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -1750,7 +1739,7 @@ fun HomeScreen(
                                 ) {
                                     AppIcon(featured, size = 72)
                                     SpacerW14()
-                                    Column(modifier = sharedWeight(1f)) {
+                                    AppColumn(modifier = sharedWeight(1f)) {
                                         Text(
                                             "今日推荐",
                                             style = appLabelLargeStyle(),
@@ -1791,7 +1780,7 @@ fun HomeScreen(
                             AppCenterRow(
                                 modifier = SharedFillMaxWidth,
                             ) {
-                                Box(modifier = sharedWeight(1f)) {
+                                AppBox(modifier = sharedWeight(1f)) {
                                     SectionTitle("最近看过")
                                 }
                                 androidx.compose.material3.TextButton(
@@ -1799,7 +1788,7 @@ fun HomeScreen(
                                     shapes = appButtonShapes(),
                                     contentPadding = SharedButtonContentPadding,
                                     colors = appTextButtonColors(),
-                                ) { Text("清空") }
+                                ) { AppPlainText("清空") }
                             }
                         }
                         items(recentViewed, key = { "viewed-" + it.listKey }, contentType = { "app" }) { app ->
@@ -1879,7 +1868,7 @@ fun HomeScreen(
                             modifier = SharedFillMaxWidthHeightInMin52, border = appOutlinedButtonBorder(true),
                             contentPadding = SharedButtonContentPadding,
                         ) {
-                            Text(
+                            AppPlainText(
                                 "随便逛逛：从 " + apps.size +
                                     " 个里随机看一个，不连着重复",
                             )
@@ -2294,7 +2283,7 @@ fun HomeScreen(
                                         Haptics.tick()
                                     },
                                 ) {
-                                    Text(
+                                    AppPlainText(
                                         if (category in
                                             expandedHomeCats
                                         ) {
@@ -2417,7 +2406,7 @@ fun CategoryScreen(
                         Haptics.tick()
                     },
                     label = {
-                        Text(
+                        AppPlainText(
                             "$category " +
                                 (categoryCounts[category] ?: 0),
                         )
@@ -2504,7 +2493,7 @@ fun CategoryScreen(
                                     Haptics.tick()
                                 },
                             ) {
-                                Text(
+                                AppPlainText(
                                     if (showAllCat) {
                                         "收起，只看前二十个"
                                     } else {
@@ -2618,11 +2607,10 @@ private fun CategoryHeaderStats(
     ) {
         AppColumnPadding18 {
             AppCenterRow() {
-                Box(
+                AppCenterBox(
                     modifier = sharedThenClip(SharedSize48, appLargeShape())
                         .then(sharedBackgroundModifier(
                             appSurfaceContainerLowestColor())),
-                    contentAlignment = SharedAlignmentCenter,
                 ) {
                     AppIcon(
                         categoryIcon(category),
@@ -2657,7 +2645,7 @@ private fun CategoryHeaderStats(
                         Haptics.tick()
                         onOpenDepth(category)
                     },
-                ) { Text("趋势 / 活跃榜 / 质量榜") }
+                ) { AppPlainText("趋势 / 活跃榜 / 质量榜") }
                 AppTextButton(
                     onClick = {
                         Haptics.tick()
@@ -2676,7 +2664,7 @@ private fun CategoryHeaderStats(
                         modifier = SharedSize18,
                     )
                     SpacerW6()
-                    Text(
+                    AppPlainText(
                         if (category == "全部") {
                             "随机看一个"
                         } else {
@@ -2714,7 +2702,7 @@ private fun CategoryFeaturedRow(
                         AppCenterRow() {
                             AppIcon(app, size = 56)
                             SpacerW12()
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
                                     app.name,
                                     maxLines = 2,
@@ -2793,7 +2781,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 query = it.takeDirect(100)
             },
             modifier = SharedFillMaxWidthPaddingH16V8,
-            placeholder = { Text("名称、作者或包名") },
+            placeholder = { AppPlainText("名称、作者或包名") },
             leadingIcon = { AppIcon(IconSearch) },
             trailingIcon = if (query.isNotEmptyDirect()) {
                 {
@@ -2817,7 +2805,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         colors = appInputChipColors(),
                         selected = false,
                         onClick = { query = h },
-                        label = { Text(h) },
+                        label = { AppPlainText(h) },
                         trailingIcon = {
                             AppIconButton(
                                 onClick = {
@@ -2842,7 +2830,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         com.tuxunopen.android.data.SearchHistoryStore.clear(context)
                         history = emptyListDirect()
                     },
-                    label = { Text("清空") }, border = appFilterChipBorder(true, false),
+                    label = { AppPlainText("清空") }, border = appFilterChipBorder(true, false),
                 )
             }
         }
@@ -2855,7 +2843,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     AppFilterChip(
                         selected = false,
                         onClick = { query = kw },
-                        label = { Text(kw) }, border = appFilterChipBorder(true, false),
+                        label = { AppPlainText(kw) }, border = appFilterChipBorder(true, false),
                     )
                 }
             }
@@ -2904,7 +2892,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 AppFilterChip(
                     selected = false,
                     onClick = { applySavedSearch(saved) },
-                    label = { Text(saved.name) },
+                    label = { AppPlainText(saved.name) },
                     leadingIcon = if (saved.pinned) {
                         {
                             AppDescribedIcon(
@@ -2927,7 +2915,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     showSaveSearch = true
                 },
                 enabled = conditionMeaningful,
-                label = { Text("保存当前条件") },
+                label = { AppPlainText("保存当前条件") },
                 leadingIcon = {
                     AppIcon(
                         IconBookmark,
@@ -2939,7 +2927,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 AppFilterChip(
                     selected = false,
                     onClick = { showSavedManager = true },
-                    label = { Text("管理") }, border = appFilterChipBorder(true, false),
+                    label = { AppPlainText("管理") }, border = appFilterChipBorder(true, false),
                 )
             }
         }
@@ -2954,9 +2942,9 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         if (showSaveSearch) {
             AppAlertDialog(
                 onDismissRequest = { showSaveSearch = false },
-                title = { Text("保存当前搜索条件") },
+                title = { AppPlainText("保存当前搜索条件") },
                 text = {
-                    Column(
+                    AppColumn(
                         modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         AppBodyText(
@@ -2975,7 +2963,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 saveSearchError = null
                             },
                             placeholder = {
-                                Text("起个名字，留空自动按条件生成")
+                                AppPlainText("起个名字，留空自动按条件生成")
                             },
                             singleLine = true,
                             shape = appLargeShape(),
@@ -3027,11 +3015,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 saveSearchError = e.message
                             }
                         },
-                    ) { Text("保存") }
+                    ) { AppPlainText("保存") }
                 },
                 dismissButton = {
                     AppTextButton( onClick = { showSaveSearch = false }) {
-                        Text("取消")
+                        AppPlainText("取消")
                     }
                 },
             )
@@ -3039,7 +3027,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         if (showSavedManager) {
             AppAlertDialog(
                 onDismissRequest = { showSavedManager = false },
-                title = { Text("管理保存的搜索") },
+                title = { AppPlainText("管理保存的搜索") },
                 text = {
                     AppColumnSpaced10(modifier = Modifier.verticalScrollWithScrollbar()) {
                         if (state.savedSearches.isEmptyDirect()) {
@@ -3077,13 +3065,13 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                     AppTextButton( onClick = {
                                         applySavedSearch(saved)
                                         showSavedManager = false
-                                    }) { Text("套用") }
+                                    }) { AppPlainText("套用") }
                                     AppTextButton( onClick = {
                                         state.toggleSavedSearchPin(
                                             saved.id,
                                         )
                                     }) {
-                                        Text(
+                                        AppPlainText(
                                             if (saved.pinned) {
                                                 "取消置顶"
                                             } else {
@@ -3098,7 +3086,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         savedFeedback =
                                             "已删除保存的搜索" +
                                                 "「${saved.name}」。"
-                                    }) { Text("删除") }
+                                    }) { AppPlainText("删除") }
                                 }
                             }
                         }
@@ -3106,7 +3094,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 },
                 confirmButton = {
                     AppTextButton( onClick = { showSavedManager = false }) {
-                        Text("完成")
+                        AppPlainText("完成")
                     }
                 },
             )
@@ -3140,7 +3128,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         Haptics.tick()
                     },
                     label = {
-                        Text(
+                        AppPlainText(
                             cat + " " +
                                 (searchCatCounts[cat] ?: 0),
                         )
@@ -3237,7 +3225,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             query = suggestion.name
                             Haptics.tick()
                         },
-                        label = { Text(suggestion.name) }, border = appFilterChipBorder(true, false),
+                        label = { AppPlainText(suggestion.name) }, border = appFilterChipBorder(true, false),
                     )
                 }
             }
@@ -3289,7 +3277,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 query = kw
                                 Haptics.tick()
                             },
-                            label = { Text(kw) }, border = appFilterChipBorder(true, false),
+                            label = { AppPlainText(kw) }, border = appFilterChipBorder(true, false),
                         )
                     }
                 }
@@ -3349,7 +3337,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (showAllResults) {
                                     "收起，只看前三十个"
                                 } else {
@@ -3540,7 +3528,7 @@ fun BatchProgressCard(state: StoreState) {
                                 },
                                 modifier = SharedSize18,
                             )
-                            Text(
+                            AppPlainText(
                                 if (state.pausedAll) {
                                     "继续全部"
                                 } else {
@@ -3585,7 +3573,7 @@ fun BatchProgressCard(state: StoreState) {
                             shapes = appButtonShapes(),
                             contentPadding = SharedButtonContentPadding,
                             colors = appTextButtonColors(),
-                        ) { Text("全部取消") }
+                        ) { AppPlainText("全部取消") }
                     }
                 }
             }
@@ -3663,7 +3651,7 @@ fun UpdatesScreen(
                         Haptics.tick()
                     },
                     label = {
-                        Text("只看可更新 " + updates.size)
+                        AppPlainText("只看可更新 " + updates.size)
                     }, border = appFilterChipBorder(true, onlyUpdatable),
                 )
                 AppFilterChip(
@@ -3673,7 +3661,7 @@ fun UpdatesScreen(
                         Haptics.tick()
                     },
                     label = {
-                        Text("全部 " + installedApps.size)
+                        AppPlainText("全部 " + installedApps.size)
                     }, border = appFilterChipBorder(true, !onlyUpdatable),
                 )
             }
@@ -3823,7 +3811,7 @@ fun UpdatesScreen(
                             shape = appExtraLargeShape(),
                             containerColor = appSurfaceContainerColor(),
                         ) {
-                            Column(
+                            AppColumn(
                                 modifier = Modifier
                                     .then(SharedPadding18),
                             ) {
@@ -3865,11 +3853,10 @@ fun UpdatesScreen(
                                 if (batchUpdates
                                         .isNotEmptyDirect()
                                 ) {
-                                    Spacer(
+                                    AppSpacer(
                                         SharedHeight12,
                                     )
-                                    Button(
-                                        colors = appButtonColors(),
+                                    AppButtonFull(
                                         onClick = {
                                             batchUpdates
                                                 .forEachDirect {
@@ -3877,12 +3864,9 @@ fun UpdatesScreen(
                                                         .download(it)
                                                 }
                                         },
-                                        shapes = ButtonDefaults
-                                            .shapes(),
-                                        modifier = SharedFillMaxWidthHeightInMin52, elevation = appButtonElevation(),
-                                        contentPadding = SharedButtonContentPadding,
+                                        modifier = SharedFillMaxWidthHeightInMin52,
                                     ) {
-                                        Text(
+                                        AppPlainText(
                                             "全部更新（店内 " +
                                                 batchUpdates.size +
                                                 " 个）",
@@ -3917,7 +3901,7 @@ fun UpdatesScreen(
                                                 ButtonDefaults
                                                     .shapes(),
                                         ) {
-                                            Text("这些都先不更新")
+                                            AppPlainText("这些都先不更新")
                                         }
                                         androidx.compose
                                             .material3.TextButton(
@@ -3927,7 +3911,7 @@ fun UpdatesScreen(
                                                 ButtonDefaults
                                                     .shapes(),
                                         ) {
-                                            Text("更新日志聚合")
+                                            AppPlainText("更新日志聚合")
                                         }
                                     }
                                 }
@@ -3948,7 +3932,7 @@ fun UpdatesScreen(
                     }
                     items(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                         val info = state.installed(app)
-                        Column(modifier = sharedAnimateItem()) {
+                        AppColumn(modifier = sharedAnimateItem()) {
                             AppRow(
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -3974,7 +3958,7 @@ fun UpdatesScreen(
                                 shapes = appButtonShapes(),
                                 contentPadding = SharedButtonContentPadding,
                                 colors = appTextButtonColors(),
-                            ) { Text("这个先不更新") }
+                            ) { AppPlainText("这个先不更新") }
                         }
                     }
                     if (shownUpdates.size > 15) {
@@ -3988,7 +3972,7 @@ fun UpdatesScreen(
                                 contentPadding = SharedButtonContentPadding,
                                 colors = appTextButtonColors(),
                             ) {
-                                Text(
+                                AppPlainText(
                                     if (showAllUpdates) {
                                         "收起，只看前十五个"
                                     } else {
@@ -4008,11 +3992,11 @@ fun UpdatesScreen(
                                     shapes = appButtonShapes(),
                                     contentPadding = SharedButtonContentPadding,
                                     colors = appTextButtonColors(),
-                                ) { Text("全部恢复提醒") }
+                                ) { AppPlainText("全部恢复提醒") }
                             }
                         }
                         items(shownIgnored, key = { "ig-" + it.listKey }, contentType = { "app" }) { app ->
-                            Column(modifier = sharedAnimateItem()) {
+                            AppColumn(modifier = sharedAnimateItem()) {
                                 AppRow(
                                     app = app,
                                 favorite = app.id in state.favorites,
@@ -4032,7 +4016,7 @@ fun UpdatesScreen(
                                     shapes = appButtonShapes(),
                                     contentPadding = SharedButtonContentPadding,
                                     colors = appTextButtonColors(),
-                                ) { Text("恢复提醒") }
+                                ) { AppPlainText("恢复提醒") }
                             }
                         }
                         if (ignored.size > 10) {
@@ -4047,7 +4031,7 @@ fun UpdatesScreen(
                                     contentPadding = SharedButtonContentPadding,
                                     colors = appTextButtonColors(),
                                 ) {
-                                    Text(
+                                    AppPlainText(
                                         if (ignoredExpanded) {
                                             "收起，只看前十个"
                                         } else {
@@ -4073,7 +4057,7 @@ fun UpdatesScreen(
                             // lookup shared by the row and
                             // the caption below it.
                             val info = state.installed(app)
-                            Column(modifier = sharedAnimateItem()) {
+                            AppColumn(modifier = sharedAnimateItem()) {
                                 AppRow(
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -4112,7 +4096,7 @@ fun UpdatesScreen(
                                     contentPadding = SharedButtonContentPadding,
                                     colors = appTextButtonColors(),
                                 ) {
-                                    Text(
+                                    AppPlainText(
                                         if (upToDateExpanded) {
                                             "收起，只看前十个"
                                         } else {
@@ -4155,17 +4139,17 @@ fun HomeSkeleton() {
             "正在加载目录…",
             color = appOnSurfaceVariantColor(),
         )
-        Box(
+        AppBox(
             modifier = SharedFillMaxWidth.height(72.dp)
                 .then(sharedClipModifier(appLargeShape())).then(sharedBackgroundModifier(block)),
         )
         AppRowSpaced10 {
-            Box(
+            AppBox(
                 modifier = sharedWeight(1f).then(SharedHeight96)
                     .then(sharedClipModifier(appExtraLargeShape()))
                     .then(sharedBackgroundModifier(block)),
             )
-            Box(
+            AppBox(
                 modifier = sharedWeight(1f).then(SharedHeight96)
                     .then(sharedClipModifier(appExtraLargeShape()))
                     .then(sharedBackgroundModifier(block)),
@@ -4180,29 +4164,29 @@ fun HomeSkeleton() {
                 AppCenterRow(
                     modifier = SharedFillMaxWidthPadding14,
                 ) {
-                    Box(
+                    AppBox(
                         modifier = sharedThenClip(SharedSize52, appLargeShape())
                             .then(sharedBackgroundModifier(block)),
                     )
                     SpacerW14()
-                    Column(modifier = sharedWeight(1f)) {
-                        Box(
+                    AppColumn(modifier = sharedWeight(1f)) {
+                        AppBox(
                             modifier = sharedThenClip(SharedFillMaxWidth55Height18, appSmallShape())
                                 .then(sharedBackgroundModifier(block)),
                         )
                         SpacerH8()
-                        Box(
+                        AppBox(
                             modifier = sharedThenClip(SharedFillMaxWidth85Height14, appSmallShape())
                                 .then(sharedBackgroundModifier(block)),
                         )
                         SpacerH8()
-                        Box(
+                        AppBox(
                             modifier = sharedThenClip(SharedFillMaxWidth40Height12, appSmallShape())
                                 .then(sharedBackgroundModifier(block)),
                         )
                     }
                     SpacerW10()
-                    Box(
+                    AppBox(
                         modifier = sharedThenClip(SharedWidthIn64To96Height40, appExtraLargeShape())
                             .then(sharedBackgroundModifier(block)),
                     )
@@ -4255,7 +4239,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     val pagerState = rememberPagerState(pageCount = { pages.size })
     val scope = appCoroutineScope()
     val page = pagerState.currentPage
-    Column(
+    AppColumn(
         modifier = SharedFillMaxSize
             .statusBarsPadding()
             .navigationBarsPadding()
@@ -4265,7 +4249,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             AppTextButton( onClick = {
                 Haptics.tick()
                 onFinish()
-            }) { Text("跳过") }
+            }) { AppPlainText("跳过") }
         }
         HorizontalPager(
             state = pagerState,
@@ -4275,11 +4259,10 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             AppColumnCenterBoth(modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbar()
                     .then(SharedPaddingH8V12)) {
-                Box(
+                AppCenterBox(
                     modifier = sharedThenClip(SharedSize120, appExtraLargeShape())
                         .then(sharedBackgroundModifier(
                             appPrimaryContainerColor())),
-                    contentAlignment = SharedAlignmentCenter,
                 ) {
                     AppIcon(
                         icon,
@@ -4301,7 +4284,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             horizontalArrangement = Arrangement.Center,
         ) {
             for (i in pages.indices) {
-                Box(
+                AppBox(
                     modifier = Modifier
                         .then(SharedPaddingHorizontal4)
                         .then(if (i == page) SharedSize10 else SharedSize8)

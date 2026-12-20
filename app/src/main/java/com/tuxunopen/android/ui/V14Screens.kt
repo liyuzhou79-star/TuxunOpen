@@ -12,7 +12,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -114,7 +113,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     tint = appPrimaryColor(),
                 )
                 SpacerW16()
-                Column(modifier = sharedWeight(1f)) {
+                AppColumn(modifier = sharedWeight(1f)) {
                     AppTitleSemiBoldText(
                         "我的评分和笔记",
                     )
@@ -179,10 +178,10 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     draft = it.takeDirect(MAX_NOTE_LENGTH)
                     justSaved = false
                 },
-                label = { Text("笔记") },
+                label = { AppPlainText("笔记") },
                 supportingText = if (draft.isNotEmptyDirect()) {
                     {
-                        Text(
+                        AppPlainText(
                             "${draft.length} / $MAX_NOTE_LENGTH 字",
                         )
                     }
@@ -207,11 +206,11 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         justSaved = saveError == null
                     },
                     enabled = dirty,
-                ) { Text("保存") }
+                ) { AppPlainText("保存") }
                 if (saved != null) {
                     AppOutlinedButton(
                         onClick = { confirmClear = true },
-                    ) { Text("删掉") }
+                    ) { AppPlainText("删掉") }
                 }
                 AnimatedContent(
                     targetState = when {
@@ -245,9 +244,9 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
     if (confirmClear) {
         AppAlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("删掉评分和笔记？") },
+            title = { AppPlainText("删掉评分和笔记？") },
             text = {
-                Text(
+                AppPlainText(
                     "「${app.name}」的 ${saved?.rating ?: 0} 星评分和" +
                         "笔记会被删掉，删了找不回来。",
                 )
@@ -261,11 +260,11 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         justSaved = false
                         confirmClear = false
                     },
-                ) { Text("删掉") }
+                ) { AppPlainText("删掉") }
             },
             dismissButton = {
                 AppTextButton( onClick = { confirmClear = false }) {
-                    Text("先留着")
+                    AppPlainText("先留着")
                 }
             },
         )
@@ -384,7 +383,7 @@ fun RatingsScreen(
                             AppIcon(app, size = 48)
                             SpacerW14()
                         }
-                        Column(modifier = sharedWeight(1f)) {
+                        AppColumn(modifier = sharedWeight(1f)) {
                             AppTitleSemiBoldText(
                                 app?.name
                                     ?: (entry.appId + "（已不在目录里）"),
@@ -459,7 +458,7 @@ fun RatingsScreen(
                             modifier = SharedSize18,
                         )
                         SpacerW6()
-                        Text(
+                        AppPlainText(
                             if (ratingsExpanded) {
                                 "收起，只看前十五条"
                             } else {
@@ -477,9 +476,9 @@ fun RatingsScreen(
         val targetName = appById[target.appId]?.name ?: target.appId
         AppAlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("删掉评分和笔记？") },
+            title = { AppPlainText("删掉评分和笔记？") },
             text = {
-                Text("「$targetName」的评分和笔记会被删掉，删了找不回来。")
+                AppPlainText("「$targetName」的评分和笔记会被删掉，删了找不回来。")
             },
             confirmButton = {
                 AppTextButton(
@@ -487,11 +486,11 @@ fun RatingsScreen(
                         state.clearRatingNote(target.appId)
                         deleteTarget = null
                     },
-                ) { Text("删掉") }
+                ) { AppPlainText("删掉") }
             },
             dismissButton = {
                 AppTextButton( onClick = { deleteTarget = null }) {
-                    Text("先留着")
+                    AppPlainText("先留着")
                 }
             },
         )
@@ -521,7 +520,7 @@ fun DownloadPlanCard(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             SpacerW16()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "下载计划",
                 )
@@ -564,7 +563,7 @@ fun DownloadPlanCard(state: StoreState) {
                     networkTick++
                     Haptics.tick()
                 },
-            ) { Text("重新检测") }
+            ) { AppPlainText("重新检测") }
         }
         SpacerH6()
         AppBodyText(
@@ -583,14 +582,14 @@ fun DownloadPlanCard(state: StoreState) {
                         )
                     },
                     label = {
-                        Text(if (mb <= 0) "全部下载" else "${mb}MB 以上")
+                        AppPlainText(if (mb <= 0) "全部下载" else "${mb}MB 以上")
                     }, border = appFilterChipBorder(plan.enabled, plan.thresholdMb == mb),
                 )
             }
         }
         SpacerH10()
         AppCenterRow() {
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleSmallText("只在每天某个时段下载大包")
                 AppBodyText(
                     if (plan.windowEnabled) {
@@ -632,7 +631,7 @@ fun DownloadPlanCard(state: StoreState) {
                                 plan.copy(startHour = hour),
                             )
                         },
-                        label = { Text("$hour 点") }, border = appFilterChipBorder(plan.enabled, plan.startHour == hour),
+                        label = { AppPlainText("$hour 点") }, border = appFilterChipBorder(plan.enabled, plan.startHour == hour),
                     )
                 }
             }
@@ -651,7 +650,7 @@ fun DownloadPlanCard(state: StoreState) {
                                 plan.copy(endHour = hour),
                             )
                         },
-                        label = { Text("$hour 点") }, border = appFilterChipBorder(plan.enabled, plan.endHour == hour),
+                        label = { AppPlainText("$hour 点") }, border = appFilterChipBorder(plan.enabled, plan.endHour == hour),
                     )
                 }
             }
@@ -697,7 +696,7 @@ private fun ChangeAppRow(
         ) {
             AppIcon(app, size = 44)
             SpacerW12()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleSemiBoldText(
                     app.name,
                 )
@@ -797,7 +796,7 @@ fun CatalogChangesScreen(
                                 modifier = SharedSize18,
                             )
                             SpacerW8()
-                            Text(
+                            AppPlainText(
                                 if (state.refreshing) {
                                     "正在刷新…"
                                 } else {
@@ -845,7 +844,7 @@ fun CatalogChangesScreen(
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (showAllAdded) {
                                     "收起，只看前十五个"
                                 } else {
@@ -890,7 +889,7 @@ fun CatalogChangesScreen(
                                 Haptics.tick()
                             },
                         ) {
-                            Text(
+                            AppPlainText(
                                 if (showAllUpdated) {
                                     "收起，只看前十五个"
                                 } else {
@@ -933,7 +932,7 @@ fun CatalogChangesScreen(
                                             Haptics.tick()
                                         },
                                     ) {
-                                        Text(
+                                        AppPlainText(
                                             if (showAllRemoved) {
                                                 "收起，只看前十个"
                                             } else {
@@ -954,7 +953,7 @@ fun CatalogChangesScreen(
                 AppCenterRow(
                     modifier = SharedFillMaxWidth,
                 ) {
-                    Box(modifier = sharedWeight(1f)) {
+                    AppBox(modifier = sharedWeight(1f)) {
                         SectionTitle(
                             "变更历史（记了 ${state.changeHistory.size} 次）",
                         )
@@ -962,7 +961,7 @@ fun CatalogChangesScreen(
                     if (state.changeHistory.isNotEmptyDirect()) {
                         AppTextButton(
                             onClick = { confirmClearHistory = true },
-                        ) { Text("清空历史") }
+                        ) { AppPlainText("清空历史") }
                     }
                 }
             }
@@ -1028,7 +1027,7 @@ fun CatalogChangesScreen(
                                 tint = appPrimaryColor(),
                             )
                             SpacerW12()
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
                                     record.summary(),
                                 )
@@ -1100,7 +1099,7 @@ fun CatalogChangesScreen(
                             Haptics.tick()
                         },
                     ) {
-                        Text(
+                        AppPlainText(
                             if (showAllHistory) {
                                 "收起，只看前十五次"
                             } else {
@@ -1174,7 +1173,7 @@ fun CatalogChangesScreen(
                                             style = sharedTextStyle(6, SharedFontWeightBold),
                                         )
                                         SpacerH4()
-                                        Box(
+                                        AppBox(
                                             modifier = SharedWidth22
                                                 .height(
                                                     (24 + 72 * point.count /
@@ -1198,9 +1197,9 @@ fun CatalogChangesScreen(
     if (confirmClearHistory) {
         AppAlertDialog(
             onDismissRequest = { confirmClearHistory = false },
-            title = { Text("清空变更历史？") },
+            title = { AppPlainText("清空变更历史？") },
             text = {
-                Text(
+                AppPlainText(
                     "记下的 ${state.changeHistory.size} 次目录变更" +
                         "会被删掉，当前目录本身不受影响。",
                 )
@@ -1211,12 +1210,12 @@ fun CatalogChangesScreen(
                         state.clearChangeHistory()
                         confirmClearHistory = false
                     },
-                ) { Text("清空") }
+                ) { AppPlainText("清空") }
             },
             dismissButton = {
                 AppTextButton(
                     onClick = { confirmClearHistory = false },
-                ) { Text("先留着") }
+                ) { AppPlainText("先留着") }
             },
         )
     }
@@ -1281,7 +1280,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         SpacerH10()
                         AppOutlinedButton(
                             onClick = { state.resetHomeLayout() },
-                        ) { Text("恢复默认顺序和显示") }
+                        ) { AppPlainText("恢复默认顺序和显示") }
                     }
                 }
             }
@@ -1310,7 +1309,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             color = appPrimaryColor(),
                             modifier = SharedWidth28,
                         )
-                        Column(modifier = sharedWeight(1f)) {
+                        AppColumn(modifier = sharedWeight(1f)) {
                             AppTitleSemiBoldText(
                                 section.label +
                                     if (hidden) "（已隐藏）" else "",
@@ -1387,7 +1386,7 @@ fun AccessibilityFontCard(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             SpacerW16()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "字体大小",
                 )
@@ -1410,7 +1409,7 @@ fun AccessibilityFontCard(state: StoreState) {
                 AppFilterChip(
                     selected = state.fontScaleLevel == level,
                     onClick = { state.updateFontScaleLevel(level) },
-                    label = { Text(label) },
+                    label = { AppPlainText(label) },
                     modifier = Modifier.semantics {
                         contentDescription = "字体大小 $label"
                     }, border = appFilterChipBorder(true, state.fontScaleLevel == level),
@@ -1465,7 +1464,7 @@ fun DownloadRetryCard(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             SpacerW16()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "下载失败自动重试",
                 )
@@ -1493,7 +1492,7 @@ fun DownloadRetryCard(state: StoreState) {
                         )
                     },
                     label = {
-                        Text(if (count == 0) "不自动重试" else "$count 次")
+                        AppPlainText(if (count == 0) "不自动重试" else "$count 次")
                     }, border = appFilterChipBorder(true, settings.downloadRetryCount == count),
                 )
             }
@@ -1516,7 +1515,7 @@ fun DownloadRetryCard(state: StoreState) {
                             seconds,
                         )
                     },
-                    label = { Text("$seconds 秒") }, border = appFilterChipBorder(settings.downloadRetryCount > 0, settings.downloadRetryBackoffSeconds == seconds),
+                    label = { AppPlainText("$seconds 秒") }, border = appFilterChipBorder(settings.downloadRetryCount > 0, settings.downloadRetryBackoffSeconds == seconds),
                 )
             }
         }

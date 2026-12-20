@@ -230,7 +230,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     onValueChange = { query = it.takeDirect(100) },
                     modifier = SharedFillMaxWidth,
                     singleLine = true,
-                    label = { Text("搜 App 名、作者或分类") },
+                    label = { AppPlainText("搜 App 名、作者或分类") },
                     leadingIcon = {
                         AppIcon(IconSearch)
                     },
@@ -265,7 +265,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 ) {
                     AppIcon(app)
                     SpacerW14()
-                    Column(modifier = sharedWeight(1f)) {
+                    AppColumn(modifier = sharedWeight(1f)) {
                         AppTitleSemiBoldText(
                             app.name,
                             maxLines = 2,
@@ -305,7 +305,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         Haptics.tick()
                     },
                 ) {
-                    Text(
+                    AppPlainText(
                         if (pickerExpanded) {
                             "收起，只看前二十个"
                         } else {
@@ -508,7 +508,7 @@ private fun CompareTable(
                 AppOutlinedButton(
                     onClick = { state.clearCompare() },
                     modifier = sharedWeight(1f),
-                ) { Text("清空重选") }
+                ) { AppPlainText("清空重选") }
                 AppTextButton(
                     onClick = {
                         // Swap sides: re-pick in reverse order.
@@ -516,7 +516,7 @@ private fun CompareTable(
                         state.toggleCompare(a)
                     },
                     modifier = sharedWeight(1f),
-                ) { Text("左右互换") }
+                ) { AppPlainText("左右互换") }
             }
             SpacerH24()
         }
@@ -608,7 +608,7 @@ private fun CompareExportCard(
                     ) { includeInstalled = it }
                     .then(SharedPaddingVertical6),
             ) {
-                Column(modifier = sharedWeight(1f)) {
+                AppColumn(modifier = sharedWeight(1f)) {
                     AppLargeText(
                         "带上我手机里的版本",
                     )
@@ -651,7 +651,7 @@ private fun CompareExportCard(
                         modifier = SharedSize18,
                     )
                     SpacerW6()
-                    Text("分享")
+                    AppPlainText("分享")
                 }
                 AppOutlinedButton(
                     onClick = {
@@ -671,7 +671,7 @@ private fun CompareExportCard(
                         modifier = SharedSize18,
                     )
                     SpacerW6()
-                    Text("复制")
+                    AppPlainText("复制")
                 }
             }
             SpacerH10()
@@ -698,7 +698,7 @@ private fun CompareExportCard(
                         modifier = SharedSize18,
                     )
                     SpacerW6()
-                    Text("存 Markdown")
+                    AppPlainText("存 Markdown")
                 }
                 AppOutlinedButton(
                     onClick = {
@@ -722,7 +722,7 @@ private fun CompareExportCard(
                         modifier = SharedSize18,
                     )
                     SpacerW6()
-                    Text("存 JSON")
+                    AppPlainText("存 JSON")
                 }
             }
             if (note != null) {
@@ -779,7 +779,7 @@ private fun CompareHeadCard(
                 modifier = SharedFillMaxWidth,
             )
             AppTextButton( onClick = { state.toggleCompare(app) }) {
-                Text("换掉这个")
+                AppPlainText("换掉这个")
             }
         }
     }
@@ -875,7 +875,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                 IconCompareArrows,
             )
             SpacerW10()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleSmallBoldText(// Perf (v6.66.0): joinToString
                     // lambda pass; build directly.
                     "对比：" + buildStringDirect {
@@ -895,12 +895,12 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                 )
             }
             AppTextButton( onClick = { state.clearCompare() }) {
-                Text("清空")
+                AppPlainText("清空")
             }
             AppButton(
                 onClick = onOpen,
             ) {
-                Text(if (picked.size < 2) "去选" else "开始对比")
+                AppPlainText(if (picked.size < 2) "去选" else "开始对比")
             }
         }
     }

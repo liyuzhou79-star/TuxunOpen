@@ -11,7 +11,6 @@ import com.tuxunopen.android.data.withIoDirect
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -324,7 +323,7 @@ fun GitHubScreen(
                                 },
                                 modifier = SharedFillMaxWidth,
                             ) {
-                                Text("打开 GitHub 输入页")
+                                AppPlainText("打开 GitHub 输入页")
                             }
                             SpacerH8()
                             AppOutlinedButton(
@@ -337,7 +336,7 @@ fun GitHubScreen(
                                 },
                                 modifier = SharedFillMaxWidth,
                             ) {
-                                Text("复制验证码")
+                                AppPlainText("复制验证码")
                             }
                             SpacerH16()
                             AppCenterRow(
@@ -354,7 +353,7 @@ fun GitHubScreen(
                                 stopPolling()
                                 message = "已取消登录"
                             }, shapes = appButtonShapes()) {
-                                Text("取消")
+                                AppPlainText("取消")
                             }
                         }
                     }
@@ -370,7 +369,7 @@ fun GitHubScreen(
                         ) {
                             GitHubAvatar(user?.avatarUrl)
                             SpacerW14()
-                            Column(modifier = sharedWeight(1f)) {
+                            AppColumn(modifier = sharedWeight(1f)) {
                                 AppHeadlineBoldText(
                                     user?.login?.letDirect { "@$it" }
                                         ?: "已登录 GitHub",
@@ -389,12 +388,12 @@ fun GitHubScreen(
                         ) {
                             AppLoading20()
                             SpacerW10()
-                            Text("正在拉你的星标名单…")
+                            AppPlainText("正在拉你的星标名单…")
                         }
                         shelf == null -> AppOutlinedButton(
                             onClick = { loadStarred() },
                         ) {
-                            Text("重试拉星标名单")
+                            AppPlainText("重试拉星标名单")
                         }
                         shelf.isEmptyDirect() && unmatchedCount == 0 -> AppLargeText(
                             "还没星标过店里的 App。去任意 App 的" +
@@ -413,7 +412,7 @@ fun GitHubScreen(
                                     ) {
                                         AppIcon(app, size = 44)
                                         SpacerW12()
-                                        Column(
+                                        AppColumn(
                                             modifier =
                                                 sharedWeight(1f),
                                         ) {
@@ -451,7 +450,7 @@ fun GitHubScreen(
                         enabled = !busy,
                         modifier = SharedFillMaxWidth, borderEnabled = !busy,
                     ) {
-                        Text("刷新星标名单")
+                        AppPlainText("刷新星标名单")
                     }
                     AppOutlinedButton(
                         onClick = {
@@ -464,7 +463,7 @@ fun GitHubScreen(
                         },
                         modifier = SharedFillMaxWidth,
                     ) {
-                        Text("退出登录")
+                        AppPlainText("退出登录")
                     }
                 }
                 else -> {
@@ -498,7 +497,7 @@ fun GitHubScreen(
                                 enabled = !busy,
                                 modifier = SharedFillMaxWidth,
                             ) {
-                                Text("用 GitHub 登录")
+                                AppPlainText("用 GitHub 登录")
                             }
                         }
                     }
@@ -540,11 +539,9 @@ private fun GitHubAvatar(url: String?) {
             contentScale = ContentScale.Crop,
         )
     } else {
-        Box(
+        AppCenterBox(
             modifier = SharedSize56CircleClip
-                .then(sharedBackgroundModifier(appPrimaryContainerColor())),
-            contentAlignment = SharedAlignmentCenter,
-        ) {
+                .then(sharedBackgroundModifier(appPrimaryContainerColor())),        ) {
             AppIcon(
                 IconStar,
                 tint = appOnPrimaryContainerColor(),
@@ -646,7 +643,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 tint = appPrimaryColor(),
             )
             SpacerW8()
-            Text(
+            AppPlainText(
                 when {
                     busy -> "正在处理…"
                     starred == true -> "已星标，点按取消"
@@ -667,9 +664,9 @@ fun GitHubStarButton(app: CatalogApp) {
     if (showLoginPrompt) {
         AppAlertDialog(
             onDismissRequest = { showLoginPrompt = false },
-            title = { Text("先登录 GitHub") },
+            title = { AppPlainText("先登录 GitHub") },
             text = {
-                Text(
+                AppPlainText(
                     "点星标要用你的 GitHub 账号。去「我的 → " +
                         "GitHub 账号」登录，回来就能点了。",
                 )
@@ -680,7 +677,7 @@ fun GitHubStarButton(app: CatalogApp) {
                     onClick = { showLoginPrompt = false },
                     shapes = appButtonShapes(),
                 ) {
-                    Text("知道了")
+                    AppPlainText("知道了")
                 }
             },
         )

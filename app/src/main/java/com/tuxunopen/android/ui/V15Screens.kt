@@ -11,12 +11,9 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -308,7 +305,7 @@ fun BatchManageScreen(
                                         filter = name
                                         Haptics.tick()
                                     },
-                                    label = { Text(name) }, border = appFilterChipBorder(true, filter == name),
+                                    label = { AppPlainText(name) }, border = appFilterChipBorder(true, filter == name),
                                 )
                             }
                             AppFilterChip(
@@ -332,7 +329,7 @@ fun BatchManageScreen(
                                     feedback = "已全选当前" +
                                         "列表的 ${visible.size} 个。"
                                 },
-                                label = { Text("全选当前列表") }, border = appFilterChipBorder(true, false),
+                                label = { AppPlainText("全选当前列表") }, border = appFilterChipBorder(true, false),
                             )
                             AppFilterChip(
                                 selected = false,
@@ -351,7 +348,7 @@ fun BatchManageScreen(
                                     )
                                     feedback = "已反选当前列表。"
                                 },
-                                label = { Text("反选") }, border = appFilterChipBorder(true, false),
+                                label = { AppPlainText("反选") }, border = appFilterChipBorder(true, false),
                             )
                             if (selected.isNotEmptyDirect()) {
                                 AppFilterChip(
@@ -360,7 +357,7 @@ fun BatchManageScreen(
                                         state.clearBatchSelection()
                                         feedback = "勾选已清空。"
                                     },
-                                    label = { Text("清空勾选") }, border = appFilterChipBorder(true, false),
+                                    label = { AppPlainText("清空勾选") }, border = appFilterChipBorder(true, false),
                                 )
                             }
                         }
@@ -377,7 +374,7 @@ fun BatchManageScreen(
                                     IconSystemUpdate,
                                 )
                                 SpacerW6()
-                                Text(
+                                AppPlainText(
                                     "批量更新（" +
                                         selectedUpdatable.size + "）",
                                 )
@@ -392,7 +389,7 @@ fun BatchManageScreen(
                                     IconDelete,
                                 )
                                 SpacerW6()
-                                Text(
+                                AppPlainText(
                                     "批量卸载（" +
                                         selected.size + "）",
                                 )
@@ -404,7 +401,7 @@ fun BatchManageScreen(
                                     IconShare,
                                 )
                                 SpacerW6()
-                                Text("导出清单")
+                                AppPlainText("导出清单")
                             }
                         }
                         AppFadeVisibility(feedback != null) {
@@ -468,7 +465,7 @@ fun BatchManageScreen(
                                         app?.name ?: id,
                                         modifier = sharedWeight(1f),
                                     )
-                                    Badge(
+                                    AppBadge(
                                         containerColor = when (
                                             operation.statusOf(id)
                                         ) {
@@ -492,7 +489,7 @@ fun BatchManageScreen(
                                             else -> appOnSurfaceVariantColor()
                                         },
                                     ) {
-                                        Text(
+                                        AppPlainText(
                                             operation.statusOf(id)
                                                 .label,
                                         )
@@ -505,8 +502,7 @@ fun BatchManageScreen(
                                     operation.operation ==
                                     BatchOperation.UPDATE
                                 ) {
-                                    OutlinedButton(
-                                        colors = appOutlinedButtonColors(),
+                                    AppOutlinedButtonFull(
                                         onClick = {
                                             // Perf (v6.65.0):
                                             // mapNotNull + filter
@@ -549,15 +545,12 @@ fun BatchManageScreen(
                                                     "去下载队列看进度。"
                                             }
                                         },
-                                        shapes = ButtonDefaults
-                                            .shapes(), border = appOutlinedButtonBorder(true),
-                                            contentPadding = SharedButtonContentPadding,
                                     ) {
                                         AppIcon(
                                             IconRefresh,
                                         )
                                         SpacerW6()
-                                        Text("重试未完成的")
+                                        AppPlainText("重试未完成的")
                                     }
                                 }
                                 AppOutlinedButton(
@@ -566,7 +559,7 @@ fun BatchManageScreen(
                                         feedback =
                                             "操作记录已清除。"
                                     },
-                                ) { Text("清除记录") }
+                                ) { AppPlainText("清除记录") }
                             }
                         }
                     }
@@ -612,7 +605,7 @@ fun BatchManageScreen(
                         )
                         AppIcon(app, size = 44)
                         SpacerW12()
-                        Column(modifier = sharedWeight(1f)) {
+                        AppColumn(modifier = sharedWeight(1f)) {
                             AppTitleSemiBoldText(
                                 app.name,
                             )
@@ -661,10 +654,10 @@ fun BatchManageScreen(
                             }
                         }
                         if (canUpdate) {
-                            Badge(
+                            AppBadge(
                                 containerColor = appPrimaryContainerColor(),
                                 contentColor = appOnPrimaryContainerColor(),
-                            ) { Text("有新版") }
+                            ) { AppPlainText("有新版") }
                         }
                         AppIconButton( onClick = { onApp(app) }) {
                             AppDescribedIcon(
@@ -684,7 +677,7 @@ fun BatchManageScreen(
                             Haptics.tick()
                         },
                     ) {
-                        Text(
+                        AppPlainText(
                             if (showAllBatch) {
                                 "收起，只看前十五个"
                             } else {
@@ -716,12 +709,12 @@ fun BatchManageScreen(
         AppAlertDialog(
             onDismissRequest = { showUpdateConfirm = false },
             title = {
-                Text(
+                AppPlainText(
                     "批量更新 ${selectedUpdatable.size} 个？",
                 )
             },
             text = {
-                Column(
+                AppColumn(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     AppBodyText(
@@ -769,12 +762,12 @@ fun BatchManageScreen(
                             "看进度，下好逐个点安装。"
                         Haptics.doubleClick()
                     },
-                ) { Text("开始更新") }
+                ) { AppPlainText("开始更新") }
             },
             dismissButton = {
                 AppTextButton(
                     onClick = { showUpdateConfirm = false },
-                ) { Text("取消") }
+                ) { AppPlainText("取消") }
             },
         )
     }
@@ -782,9 +775,9 @@ fun BatchManageScreen(
     if (showUninstallConfirm) {
         AppAlertDialog(
             onDismissRequest = { showUninstallConfirm = false },
-            title = { Text("批量卸载 ${selected.size} 个？") },
+            title = { AppPlainText("批量卸载 ${selected.size} 个？") },
             text = {
-                Column(
+                AppColumn(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     AppBodyText(
@@ -848,12 +841,12 @@ fun BatchManageScreen(
                             }
                         }
                     },
-                ) { Text("开始卸载") }
+                ) { AppPlainText("开始卸载") }
             },
             dismissButton = {
                 AppTextButton(
                     onClick = { showUninstallConfirm = false },
-                ) { Text("取消") }
+                ) { AppPlainText("取消") }
             },
         )
     }
@@ -880,7 +873,7 @@ fun BatchManageScreen(
         val summary = InstalledListExport.summarize(entries)
         AppAlertDialog(
             onDismissRequest = { showExport = false },
-            title = { Text("导出已装清单") },
+            title = { AppPlainText("导出已装清单") },
             text = {
                 AppColumnSpaced8(modifier = Modifier.verticalScrollWithScrollbar()) {
                     AppBodyText(
@@ -942,7 +935,7 @@ fun BatchManageScreen(
                             showExport = false
                         },
                         modifier = SharedFillMaxWidth,
-                    ) { Text("分享文本清单") }
+                    ) { AppPlainText("分享文本清单") }
                     AppOutlinedButton(
                         onClick = {
                             feedback = if (tryCopyText(
@@ -959,7 +952,7 @@ fun BatchManageScreen(
                             Haptics.tick()
                         },
                         modifier = SharedFillMaxWidth,
-                    ) { Text("复制文本清单") }
+                    ) { AppPlainText("复制文本清单") }
                     AppOutlinedButton(
                         onClick = {
                             feedback = if (tryCopyText(
@@ -977,12 +970,12 @@ fun BatchManageScreen(
                             Haptics.tick()
                         },
                         modifier = SharedFillMaxWidth,
-                    ) { Text("复制 JSON 清单") }
+                    ) { AppPlainText("复制 JSON 清单") }
                 }
             },
             confirmButton = {
                 AppTextButton( onClick = { showExport = false }) {
-                    Text("关闭")
+                    AppPlainText("关闭")
                 }
             },
         )
@@ -1051,30 +1044,26 @@ fun NotificationCenterScreen(
                                     unreadOnly = !unreadOnly
                                     Haptics.tick()
                                 },
-                                label = { Text("只看未读") }, border = appFilterChipBorder(true, unreadOnly),
+                                label = { AppPlainText("只看未读") }, border = appFilterChipBorder(true, unreadOnly),
                             )
                         }
                         if (all.isNotEmptyDirect()) {
                             SpacerH10()
                             AppFlowRowFillSpaced8 {
                                 if (unread > 0) {
-                                    OutlinedButton(
-                                        colors = appOutlinedButtonColors(),
+                                    AppOutlinedButtonFull(
                                         onClick = {
                                             val flipped = state
                                                 .markAllInboxRead(null)
                                             feedback =
                                                 "已标已读 $flipped 条。"
                                         },
-                                        shapes = ButtonDefaults
-                                            .shapes(), border = appOutlinedButtonBorder(true),
-                                            contentPadding = SharedButtonContentPadding,
                                     ) {
                                         AppIcon(
                                             IconCheckCircle,
                                         )
                                         SpacerW6()
-                                        Text(
+                                        AppPlainText(
                                             "全部标已读",
                                         )
                                     }
@@ -1090,8 +1079,7 @@ fun NotificationCenterScreen(
                                     }
                                 }
                                 if (anyRead) {
-                                    OutlinedButton(
-                                        colors = appOutlinedButtonColors(),
+                                    AppOutlinedButtonFull(
                                         onClick = {
                                             val removed = state
                                                 .clearReadInbox()
@@ -1099,15 +1087,12 @@ fun NotificationCenterScreen(
                                                 "已清掉 $removed 条" +
                                                     "已读通知。"
                                         },
-                                        shapes = ButtonDefaults
-                                            .shapes(), border = appOutlinedButtonBorder(true),
-                                            contentPadding = SharedButtonContentPadding,
                                     ) {
                                         AppIcon(
                                             IconDeleteSweep,
                                         )
                                         SpacerW6()
-                                        Text("清掉已读")
+                                        AppPlainText("清掉已读")
                                     }
                                 }
                                 AppOutlinedButton(
@@ -1119,7 +1104,7 @@ fun NotificationCenterScreen(
                                         IconDelete,
                                     )
                                     SpacerW6()
-                                    Text("清空全部")
+                                    AppPlainText("清空全部")
                                 }
                             }
                         }
@@ -1192,7 +1177,7 @@ fun NotificationCenterScreen(
                             modifier = SharedSize24,
                         )
                         SpacerW12()
-                        Column(modifier = sharedWeight(1f)) {
+                        AppColumn(modifier = sharedWeight(1f)) {
                             AppCenterRow(
                             ) {
                                 AppTitleText(
@@ -1205,12 +1190,12 @@ fun NotificationCenterScreen(
                                     modifier = sharedWeight(1f),
                                 )
                                 if (!entry.read) {
-                                    Badge(
+                                    AppBadge(
                                         containerColor =
                                             appErrorColor(),
                                         contentColor =
                                             appOnErrorColor(),
-                                    ) { Text("未读") }
+                                    ) { AppPlainText("未读") }
                                 }
                             }
                             if (entry.body.isNotBlankDirect()) {
@@ -1255,7 +1240,7 @@ fun NotificationCenterScreen(
                             Haptics.tick()
                         },
                     ) {
-                        Text(
+                        AppPlainText(
                             if (showAllInbox) {
                                 "收起，只看前十五个"
                             } else {
@@ -1272,9 +1257,9 @@ fun NotificationCenterScreen(
     if (showClearConfirm) {
         AppAlertDialog(
             onDismissRequest = { showClearConfirm = false },
-            title = { Text("清空全部通知？") },
+            title = { AppPlainText("清空全部通知？") },
             text = {
-                Text(
+                AppPlainText(
                     "共 ${all.size} 条都会删掉，包括未读的。" +
                         "删了找不回来，但新的更新、下载和" +
                         "目录变化还会继续记进来。",
@@ -1287,12 +1272,12 @@ fun NotificationCenterScreen(
                         feedback = "已清空 $removed 条通知。"
                         showClearConfirm = false
                     },
-                ) { Text("清空") }
+                ) { AppPlainText("清空") }
             },
             dismissButton = {
                 AppTextButton(
                     onClick = { showClearConfirm = false },
-                ) { Text("取消") }
+                ) { AppPlainText("取消") }
             },
         )
     }
@@ -1339,7 +1324,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             SpacerW16()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "图片预加载",
                 )
@@ -1363,7 +1348,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     onClick = {
                         state.updateImagePreloadPolicy(option)
                     },
-                    label = { Text(option.label) }, border = appFilterChipBorder(true, policy == option),
+                    label = { AppPlainText(option.label) }, border = appFilterChipBorder(true, policy == option),
                 )
             }
         }
@@ -1384,7 +1369,7 @@ fun PreloadSettingsCard(state: StoreState) {
                         state.updateImagePreloadCount(count)
                     },
                     label = {
-                        Text(
+                        AppPlainText(
                             if (count == 0) {
                                 "不拉"
                             } else {
@@ -1414,7 +1399,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 }
                 .then(SharedPaddingVertical6),
         ) {
-            Column(modifier = sharedWeight(1f)) {
+            AppColumn(modifier = sharedWeight(1f)) {
                 AppLargeText(
                     "连截图一起预加载",
                 )
@@ -1466,7 +1451,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     )
                 }
                 SpacerW6()
-                Text(
+                AppPlainText(
                     if (state.preloadRunning) {
                         "预加载中…"
                     } else {
@@ -1491,7 +1476,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     IconDeleteSweep,
                 )
                 SpacerW6()
-                Text("清图标缓存")
+                AppPlainText("清图标缓存")
             }
         }
         AppFadeVisibility(state.preloadNote != null) {
