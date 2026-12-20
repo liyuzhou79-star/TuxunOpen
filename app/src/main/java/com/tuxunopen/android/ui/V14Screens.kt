@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
@@ -40,7 +39,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -443,7 +441,7 @@ fun RatingsScreen(
                 ) {
                     Row(
                         modifier = SharedFillMaxWidth
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                            .then(SharedPaddingH14V12),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (app != null) {
@@ -800,7 +798,7 @@ private fun ChangeAppRow(
     ) {
         Row(
             modifier = SharedFillMaxWidth
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .then(SharedPaddingH14V10),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppIcon(app, size = 44)
@@ -1487,17 +1485,15 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                 Card(
                     modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (hidden) {
+                    colors = appCardColors(if (hidden) {
                             MaterialTheme.colorScheme.surfaceContainerLowest
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerLow
-                        },
-                    ),
+                        }),
                 ) {
                     Row(
                         modifier = SharedFillMaxWidth
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .then(SharedPaddingH14V10),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(

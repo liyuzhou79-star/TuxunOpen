@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -63,7 +62,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -161,13 +159,11 @@ private fun V19Card(
     Card(
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = if (primary) {
+        colors = appCardColors(if (primary) {
                 MaterialTheme.colorScheme.primaryContainer
             } else {
                 MaterialTheme.colorScheme.surfaceContainerLow
-            },
-        ),
+            }),
     ) {
         Column(modifier = SharedPadding18) { content() }
     }
@@ -619,7 +615,7 @@ fun SubscriptionManageScreen(
                     ) {
                         Row(
                             modifier = SharedFillMaxWidth
-                                .padding(14.dp),
+                                .then(SharedPadding14),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             AppIcon(app)
@@ -885,9 +881,7 @@ fun SubscriptionManageScreen(
                                 .clickable(role = Role.Button) {
                                     onApp(app)
                                 }
-                                .padding(
-                                    horizontal = 18.dp, vertical = 10.dp,
-                                ),
+                                .then(SharedPaddingH18V10),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             AppIcon(app, size = 44)
@@ -1068,7 +1062,7 @@ exit = SharedFadeExit,
                 Column {
                     Row(
                         modifier = SharedFillMaxWidth
-                            .padding(vertical = 6.dp),
+                            .then(SharedPaddingVertical6),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -1113,7 +1107,7 @@ exit = SharedFadeExit,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 8.dp),
+                            modifier = Modifier.then(SharedPaddingV8),
                         )
                     }
                     val shownMatching = if (showAllMatching) {
@@ -1134,7 +1128,7 @@ exit = SharedFadeExit,
                                 .clickable(role = Role.Button) {
                                     onApp(app)
                                 }
-                                .padding(vertical = 8.dp),
+                                .then(SharedPaddingV8),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             AppIcon(app, size = 40)
@@ -1275,7 +1269,7 @@ private fun PerfBar(
         LinearProgressIndicator(
             progress = { fraction.coerceInDirect(0f, 1f) },
             modifier = SharedFillMaxWidth
-                .height(6.dp)
+                .then(SharedHeight6)
                 .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
             color = if (over) {
                 MaterialTheme.colorScheme.error

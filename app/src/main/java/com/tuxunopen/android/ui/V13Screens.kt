@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -34,7 +32,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -147,7 +144,7 @@ fun CatalogSourceCard(state: StoreState) {
                     .clickable(role = Role.RadioButton) {
                         state.updateCatalogSource(source)
                     }
-                    .padding(vertical = 6.dp),
+                    .then(SharedPaddingVertical6),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(
@@ -357,7 +354,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         Column(
             modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .then(SharedPaddingH16V12),
             verticalArrangement = PageSpacedBy10,
         ) {
             Card(
@@ -429,9 +426,7 @@ exit = SharedFadeExit,
             GroupCard {
                 for (row in rows) {
                     Column(
-                        modifier = Modifier.padding(
-                            horizontal = 18.dp, vertical = 10.dp,
-                        ),
+                        modifier = Modifier.then(SharedPaddingH18V10),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -473,7 +468,7 @@ exit = SharedFadeExit,
                                 }
                             },
                             modifier = SharedFillMaxWidth
-                                .height(6.dp),
+                                .then(SharedHeight6),
                         )
                         if (row.cleanLabel != null) {
                             Row(
@@ -802,7 +797,7 @@ fun ChangelogScreen(
                         )
                         Row(
                             modifier = SharedFillMaxWidth
-                                .padding(start = 8.dp, top = 4.dp),
+                                .then(SharedPaddingStart8Top4),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -849,7 +844,7 @@ exit = SharedFadeExit,
 ) {
                             Card(
                                 modifier = SharedFillMaxWidth
-                                    .padding(top = 4.dp),
+                                    .then(SharedPaddingTop4),
                                 shape = MaterialTheme.shapes.large,
                                 colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                             ) {

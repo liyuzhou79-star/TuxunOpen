@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -84,7 +83,6 @@ import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -351,7 +349,7 @@ private fun V20Bar(
             "，约 " + (fraction * 100).toInt() + "%" +
             if (note.isNullOrBlankDirect()) "" else "。" + note
         }
-        .padding(vertical = 6.dp),
+        .then(SharedPaddingVertical6),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -369,7 +367,7 @@ private fun V20Bar(
         Spacer(Modifier.height(5.dp))
         LinearProgressIndicator(
             progress = { fraction },
-            modifier = SharedFillMaxWidth.height(6.dp),
+            modifier = SharedFillMaxWidth.then(SharedHeight6),
         )
         if (!note.isNullOrBlankDirect()) {
             Spacer(Modifier.height(3.dp))
@@ -2587,6 +2585,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "文字粗细和裁剪背景这版动了什么？",
     "样子都没动。全 App 117 处文字原先同时传主题样式和粗细，界面每次刷新都把粗细合并进一份新样式；这一版按主题排版预先合并只建一份，字号、行高和粗细逐条不变。37 处裁剪和 24 处背景修饰改按形状和颜色缓存一份共享，圆角和背景色不变，滚动少做重复活。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "链式尺寸边距和卡片颜色这版动了什么？",
+    "样子都没动。链式重复的尺寸边距修饰 99 处（26 种常量）原先每次刷新都现建修饰元素，这一版每种常量只建一份共享值再接上链，每个尺寸数值不变。剩余 13 处卡片颜色改走按主题配色缓存的共用入口，没传的颜色仍走官方默认值，卡片底色和字色逐条不变，滚动少做重复活。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -3618,7 +3621,7 @@ fun CatalogCoverageScreen(
                         ) {
                             Row(
                                 modifier = SharedFillMaxWidth
-                                    .padding(14.dp),
+                                    .then(SharedPadding14),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 AppIcon(app, size = 44)
@@ -3908,7 +3911,7 @@ fun FeatureListScreen(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = SharedFillMaxWidth
-                            .padding(horizontal = 4.dp),
+                            .then(SharedPaddingHorizontal4),
                     ) {
                         LoadingIndicator(
                             modifier = SharedSize20,
@@ -4074,18 +4077,14 @@ fun FeatureListScreen(
                         enabled = action != null,
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme
-                                .surfaceContainerLow,
-                            disabledContainerColor = MaterialTheme
-                                .colorScheme.surfaceContainerLow,
-                            disabledContentColor = MaterialTheme
-                                .colorScheme.onSurface,
-                        ),
+                        colors = appCardColors(MaterialTheme.colorScheme
+                                .surfaceContainerLow, MaterialTheme
+                                .colorScheme.surfaceContainerLow, MaterialTheme
+                                .colorScheme.onSurface),
                     ) {
                         Row(
                             modifier = SharedFillMaxWidth
-                                .padding(16.dp),
+                                .then(SharedPadding16),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(

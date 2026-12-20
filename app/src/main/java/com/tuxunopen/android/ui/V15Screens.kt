@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -43,7 +41,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -492,7 +489,7 @@ exit = SharedFadeExit,
                                 color = MaterialTheme.colorScheme
                                     .primary,
                                 modifier = Modifier
-                                    .padding(top = 10.dp),
+                                    .then(SharedPaddingTop10),
                             )
                         }
                     }
@@ -548,7 +545,7 @@ exit = SharedFadeExit,
                             LinearProgressIndicator(
                                 progress = { progress },
                                 modifier = SharedFillMaxWidth
-                                    .height(8.dp)
+                                    .then(SharedHeight8)
                                     .then(sharedClipModifier(
                                         MaterialTheme.shapes
                                             .extraSmall)),
@@ -718,20 +715,16 @@ exit = SharedFadeExit,
                     onClick = { state.toggleBatchSelection(app) },
                     modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (checked) {
+                    colors = appCardColors(if (checked) {
                             MaterialTheme.colorScheme
                                 .secondaryContainer
                         } else {
                             MaterialTheme.colorScheme
                                 .surfaceContainerLow
-                        },
-                    ),
+                        }),
                 ) {
                     Row(
-                        modifier = Modifier.padding(
-                            horizontal = 14.dp, vertical = 12.dp,
-                        ),
+                        modifier = Modifier.then(SharedPaddingH14V12),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(
@@ -1314,7 +1307,7 @@ exit = SharedFadeExit,
                                 color = MaterialTheme.colorScheme
                                     .primary,
                                 modifier = Modifier
-                                    .padding(top = 10.dp),
+                                    .then(SharedPaddingTop10),
                             )
                         }
                     }
@@ -1362,20 +1355,16 @@ exit = SharedFadeExit,
                     },
                     modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (entry.read) {
+                    colors = appCardColors(if (entry.read) {
                             MaterialTheme.colorScheme
                                 .surfaceContainerLow
                         } else {
                             MaterialTheme.colorScheme
                                 .primaryContainer
-                        },
-                    ),
+                        }),
                 ) {
                     Row(
-                        modifier = Modifier.padding(
-                            horizontal = 16.dp, vertical = 14.dp,
-                        ),
+                        modifier = Modifier.then(SharedPaddingH16V14),
                         verticalAlignment = Alignment.Top,
                     ) {
                         Icon(
@@ -1548,9 +1537,7 @@ fun PreloadSettingsCard(state: StoreState) {
         StorageManager.iconCacheBytes(context)
     }
     Column(
-        modifier = Modifier.padding(
-            horizontal = 18.dp, vertical = 10.dp,
-        ),
+        modifier = Modifier.then(SharedPaddingH18V10),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -1599,7 +1586,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 "不管这里选什么都不预加载。",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.then(SharedPaddingTop4),
         )
         Spacer(SharedHeight10)
         Text(
@@ -1648,7 +1635,7 @@ fun PreloadSettingsCard(state: StoreState) {
                         !settings.preloadScreenshots,
                     )
                 }
-                .padding(vertical = 6.dp),
+                .then(SharedPaddingVertical6),
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -1690,7 +1677,7 @@ fun PreloadSettingsCard(state: StoreState) {
             LinearProgressIndicator(
                 progress = { share },
                 modifier = SharedFillMaxWidth
-                    .height(8.dp)
+                    .then(SharedHeight8)
                     .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
             )
         }

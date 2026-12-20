@@ -90,7 +90,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -361,7 +360,7 @@ private fun MyRoot(
         Column(
             modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .then(SharedPaddingH16V12),
             verticalArrangement = PageSpacedBy10,
         ) {
             CatalogFreshness(state)
@@ -370,12 +369,7 @@ private fun MyRoot(
             Card(
                 modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(
-                    containerColor =
-                        MaterialTheme.colorScheme.primaryContainer,
-                    contentColor =
-                        MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
+                colors = appCardColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer),
             ) {
                 Column(
                     modifier = SharedPadding20,
@@ -874,7 +868,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
                 contentDescription = title + "。" + subtitle
             }
             .clickable(role = Role.Button) { onClick() }
-            .padding(horizontal = 18.dp, vertical = 14.dp),
+            .then(SharedPaddingH18V14),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -1787,7 +1781,7 @@ private fun DownloadQueueScreen(
                                             download.percent / 100f
                                         },
                                         modifier = SharedFillMaxWidth
-                                            .height(8.dp)
+                                            .then(SharedHeight8)
                                             .then(sharedClipModifier(
                                                 MaterialTheme.shapes
                                                     .extraSmall)),
@@ -1798,7 +1792,7 @@ private fun DownloadQueueScreen(
                                     Spacer(SharedHeight8)
                                     LinearProgressIndicator(
                                         modifier = SharedFillMaxWidth
-                                            .height(8.dp)
+                                            .then(SharedHeight8)
                                             .then(sharedClipModifier(
                                                 MaterialTheme.shapes
                                                     .extraSmall)),
@@ -1944,7 +1938,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         val recordsContext = LocalContext.current
         Row(
             modifier = SharedFillMaxWidth
-                .padding(horizontal = 16.dp, vertical = 2.dp),
+                .then(SharedPaddingH16V2),
             horizontalArrangement = Arrangement.End,
         ) {
             androidx.compose.material3.TextButton(onClick = {
@@ -2365,8 +2359,7 @@ private fun InstalledScreen(
                         },
                         modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (selecting &&
+                        colors = appCardColors(if (selecting &&
                                 app.id in selectedIds
                             ) {
                                 MaterialTheme.colorScheme
@@ -2374,8 +2367,7 @@ private fun InstalledScreen(
                             } else {
                                 MaterialTheme.colorScheme
                                     .surfaceContainerLow
-                            },
-                        ),
+                            }),
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(
@@ -2449,7 +2441,7 @@ private fun InstalledScreen(
                             LinearProgressIndicator(
                                 progress = { animatedShare },
                                 modifier = SharedFillMaxWidth
-                                    .height(8.dp)
+                                    .then(SharedHeight8)
                                     .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
                             )
                             if (!selecting) {
@@ -2654,7 +2646,7 @@ fun SwitchRow(
                 value = checked,
                 role = Role.Switch,
             ) { onCheckedChange(it) }
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .then(SharedPaddingH18V12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -2709,7 +2701,7 @@ private fun SettingsScreen(
         Column(
             modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .then(SharedPaddingH16V12),
             verticalArrangement = PageSpacedBy10,
         ) {
             SectionTitle("下载与目录")
@@ -2787,9 +2779,7 @@ private fun SettingsScreen(
                     state.offlineMode,
                 ) { state.updateOfflineMode(it) }
                 Column(
-                    modifier = Modifier.padding(
-                        horizontal = 18.dp, vertical = 10.dp,
-                    ),
+                    modifier = Modifier.then(SharedPaddingH18V10),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -2880,7 +2870,7 @@ private fun SettingsScreen(
                 ) { onOpenInbox() }
                 Row(
                     modifier = SharedFillMaxWidth
-                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                        .then(SharedPaddingH18V12),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -2971,7 +2961,7 @@ private fun SettingsScreen(
                         ) == PackageManager.PERMISSION_GRANTED
                 Row(
                     modifier = SharedFillMaxWidth
-                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                        .then(SharedPaddingH18V12),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -3246,10 +3236,7 @@ exit = SharedFadeExit,
                 feedback,
                 style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(
-                    horizontal = 18.dp,
-                    vertical = 10.dp,
-                ),
+                modifier = Modifier.then(SharedPaddingH18V10),
             )
         }
     }
@@ -3344,7 +3331,7 @@ private fun AboutScreen(
         Column(
             modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .then(SharedPaddingH16V12),
             verticalArrangement = PageSpacedBy10,
         ) {
             // Clean tonal surface (v3.4.0): no purple
@@ -3352,12 +3339,9 @@ private fun AboutScreen(
             Card(
                 modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(
-                    // Wave5 (v6.95.0): same primaryContainer
-                    // hero family as home/my pages.
-                    containerColor = MaterialTheme.colorScheme
-                        .primaryContainer,
-                ),
+                colors = // Wave5 (v6.95.0): same primaryContainer // hero family as home/my pages.
+appCardColors(MaterialTheme.colorScheme
+                        .primaryContainer),
             ) {
               Box(
                 modifier = SharedFillMaxWidth
@@ -3539,6 +3523,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.56.0 · 3121" to "链式重复尺寸边距改接共享值，剩余卡片颜色按主题缓存。",
                         "v10.55.0 · 3121" to "文字样式与粗细预先合并只建一份，裁剪与背景修饰按主题缓存。",
                         "v10.54.0 · 3096" to "列表项动画弹簧规格只建一份，剩余尺寸链共享，状态工厂补齐。",
                         "v10.53.0 · 3077" to "常用记住状态改共用工厂，剩余重复尺寸边距 Modifier 只建一份共享。",
@@ -4339,7 +4324,7 @@ private fun AboutScreen(
                         // column squeezed notes at large fonts.
                         Column(
                             modifier = Modifier
-                                .padding(vertical = 6.dp),
+                                .then(SharedPaddingVertical6),
                         ) {
                             Text(
                                 version,
@@ -4775,7 +4760,7 @@ private fun FavoritesScreen(
         SubTopBar("我的收藏", onBack)
         FlowRow(
             modifier = SharedFillMaxWidth
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .then(SharedPaddingH16V4),
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
@@ -5007,7 +4992,7 @@ exit = SharedFadeExit,
         if (notInstalled.isNotEmptyDirect()) {
             Row(
                 modifier = SharedFillMaxWidth
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .then(SharedPaddingH16V4),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -5040,7 +5025,7 @@ exit = SharedFadeExit,
         // FlowRow (v2.5.0): long group names wrap, never squeeze.
         FlowRow(
             modifier = SharedFillMaxWidth
-                .padding(horizontal = 16.dp, vertical = 2.dp),
+                .then(SharedPaddingH16V2),
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
@@ -5103,7 +5088,7 @@ exit = SharedFadeExit,
         if (selectedGroup != null) {
             FlowRow(
                 modifier = SharedFillMaxWidth
-                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                    .then(SharedPaddingH16V2),
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -5286,7 +5271,7 @@ exit = SharedFadeExit,
                                         "「${moveApp.name}」已移到未分组。"
                                     moveGroupApp = null
                                 }
-                                .padding(vertical = 6.dp),
+                                .then(SharedPaddingVertical6),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(
@@ -5313,7 +5298,7 @@ exit = SharedFadeExit,
                                                 "「${group.name}」组。"
                                         moveGroupApp = null
                                     }
-                                    .padding(vertical = 6.dp),
+                                    .then(SharedPaddingVertical6),
                                 verticalAlignment =
                                     Alignment.CenterVertically,
                             ) {
@@ -5372,7 +5357,7 @@ exit = SharedFadeExit,
         if (favoritesRaw.isNotEmptyDirect()) {
             FlowRow(
                 modifier = SharedFillMaxWidth
-                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                    .then(SharedPaddingH16V2),
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -5590,7 +5575,7 @@ exit = SharedFadeExit,
                         )
                         FlowRow(
                             modifier = SharedFillMaxWidth
-                                .padding(start = 8.dp, top = 4.dp),
+                                .then(SharedPaddingStart8Top4),
                             horizontalArrangement =
                                 SpacedBy6,
                             verticalArrangement = SpacedBy8,
@@ -5643,7 +5628,7 @@ exit = SharedFadeExit,
                                             Icons.Filled.Folder,
                                             contentDescription = null,
                                             modifier = Modifier
-                                                .size(16.dp),
+                                                .then(SharedSize16),
                                         )
                                     },
                                 )
@@ -5944,7 +5929,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
         Column(
             modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .then(SharedPaddingH16V12),
             verticalArrangement = PageSpacedBy10,
         ) {
             GroupCard {
@@ -6990,7 +6975,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
         Column(
             modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .then(SharedPaddingH16V12),
             verticalArrangement = PageSpacedBy10,
         ) {
             Text(
@@ -7158,7 +7143,7 @@ private fun CatalogHealthScreen(
         Column(
             modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .then(SharedPaddingH16V12),
             verticalArrangement = PageSpacedBy10,
         ) {
             GroupCard {
@@ -7223,7 +7208,7 @@ private fun HealthGapSection(
         GroupCard {
             Row(
                 modifier = SharedFillMaxWidth
-                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                    .then(SharedPaddingH18V14),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -7259,7 +7244,7 @@ private fun HealthGapSection(
                             Haptics.tick()
                             onApp(app)
                         }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .then(SharedPaddingH16V10),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AppIcon(app, size = 40)
@@ -7393,7 +7378,7 @@ exit = SharedFadeExit,
                     text = feedback ?: "",
                     style = sharedTextStyle(1, FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.then(SharedPaddingTop10),
                 )
             }
         }

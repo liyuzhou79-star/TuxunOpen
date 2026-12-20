@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -31,7 +30,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -298,13 +296,11 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 onClick = { state.toggleCompare(app) },
                 modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = if (selected) {
+                colors = appCardColors(if (selected) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainerLow
-                    },
-                ),
+                    }),
             ) {
                 Row(
                     modifier = SharedFillMaxWidthPadding14,
@@ -680,7 +676,7 @@ private fun CompareExportCard(
                         value = includeInstalled,
                         role = Role.Switch,
                     ) { includeInstalled = it }
-                    .padding(vertical = 6.dp),
+                    .then(SharedPaddingVertical6),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -887,7 +883,7 @@ private fun CompareHeadCard(
 private fun CompareRowView(row: CompareRow) {
     Row(
         modifier = SharedFillMaxWidth
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .then(SharedPaddingH14V10),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompareCell(
@@ -901,7 +897,7 @@ private fun CompareRowView(row: CompareRow) {
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = SharedWidthIn64To96
-                .padding(horizontal = 4.dp),
+                .then(SharedPaddingHorizontal4),
         )
         CompareCell(
             text = row.right,
@@ -968,16 +964,13 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     if (picked.isEmptyDirect()) return
     Card(
         modifier = SharedFillMaxWidth
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .then(SharedPaddingH16V10),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.inverseSurface,
-            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-        ),
+        colors = appCardColors(MaterialTheme.colorScheme.inverseSurface, MaterialTheme.colorScheme.inverseOnSurface),
     ) {
         Row(
             modifier = SharedFillMaxWidth
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .then(SharedPaddingH16V10),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(

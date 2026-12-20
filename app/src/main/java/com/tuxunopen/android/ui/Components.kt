@@ -706,6 +706,115 @@ internal val RowContentPadding2 = PaddingValues(
 internal val ZeroContentPadding = PaddingValues(0.dp)
 internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
 
+// Perf (v10.56.0): chained repeated constant
+// padding/height/size/range modifiers were
+// rebuilt on every recomposition. Modifier
+// chains are immutable and stateless, so one
+// shared instance per constant serves every
+// site via then(); sizes and chain order are
+// unchanged.
+internal val SharedHeight96: Modifier = Modifier.height(96.dp)
+internal val SharedPadding14: Modifier = Modifier.padding(14.dp)
+internal val SharedPaddingH14V10: Modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+internal val SharedPaddingH14V12: Modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+internal val SharedPaddingH16V10: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+internal val SharedPaddingH16V12: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+internal val SharedPaddingH16V14: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+internal val SharedPaddingH16V4: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+internal val SharedPaddingH16V8: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+internal val SharedPaddingTop10: Modifier = Modifier.padding(top = 10.dp)
+internal val SharedPaddingTop4: Modifier = Modifier.padding(top = 4.dp)
+internal val SharedPaddingV4: Modifier = Modifier.padding(vertical = 4.dp)
+internal val SharedPaddingV8: Modifier = Modifier.padding(vertical = 8.dp)
+
+// Perf (v10.56.0): remaining card-color sites
+// (container+content, container+disabled pair)
+// built a fresh CardColors per recomposition.
+// Cache by color-scheme identity plus the exact
+// colors passed; unspecified colors keep the
+// CardDefaults defaults because these overloads
+// call CardDefaults.cardColors with only the
+// same arguments. Tables clear on scheme change
+// and are capped. Main thread only.
+private var cachedCardColors2For: ColorScheme? = null
+private val cachedCardColors2 =
+    HashMap<Long, HashMap<Long, CardColors>>()
+
+@Composable
+internal fun appCardColors(
+    containerColor: Color,
+    contentColor: Color,
+): CardColors {
+    val scheme = MaterialTheme.colorScheme
+    if (cachedCardColors2For !== scheme) {
+        cachedCardColors2For = scheme
+        cachedCardColors2.clear()
+    }
+    val inner = cachedCardColors2.getOrPut(
+        containerColor.value.toLong(),
+    ) { HashMap() }
+    val key = contentColor.value.toLong()
+    val cached = inner[key]
+    if (cached != null) return cached
+    val fresh = CardDefaults.cardColors(
+        containerColor = containerColor,
+        contentColor = contentColor,
+    )
+    if (cachedCardColors2.size >= 32) {
+        cachedCardColors2.clear()
+        cachedCardColors2[
+            containerColor.value.toLong()
+        ] = HashMap<Long, CardColors>().also {
+            it[key] = fresh
+        }
+        return fresh
+    }
+    inner[key] = fresh
+    return fresh
+}
+
+private var cachedCardColors3For: ColorScheme? = null
+private val cachedCardColors3 = HashMap<
+    Long, HashMap<Long, HashMap<Long, CardColors>>,
+    >()
+
+@Composable
+internal fun appCardColors(
+    containerColor: Color,
+    disabledContainerColor: Color,
+    disabledContentColor: Color,
+): CardColors {
+    val scheme = MaterialTheme.colorScheme
+    if (cachedCardColors3For !== scheme) {
+        cachedCardColors3For = scheme
+        cachedCardColors3.clear()
+    }
+    val mid = cachedCardColors3.getOrPut(
+        containerColor.value.toLong(),
+    ) { HashMap() }
+    val inner = mid.getOrPut(
+        disabledContainerColor.value.toLong(),
+    ) { HashMap() }
+    val key = disabledContentColor.value.toLong()
+    val cached = inner[key]
+    if (cached != null) return cached
+    val fresh = CardDefaults.cardColors(
+        containerColor = containerColor,
+        disabledContainerColor =
+            disabledContainerColor,
+        disabledContentColor = disabledContentColor,
+    )
+    if (cachedCardColors3.size >= 32) {
+        cachedCardColors3.clear()
+    }
+    cachedCardColors3.getOrPut(
+        containerColor.value.toLong(),
+    ) { HashMap() }.getOrPut(
+        disabledContainerColor.value.toLong(),
+    ) { HashMap() }[key] = fresh
+    return fresh
+}
+
 // Perf (v10.55.0): text sites passing both a theme
 // typography slot and a font weight made Text() merge
 // the weight into a fresh TextStyle copy on every
@@ -2032,7 +2141,7 @@ fun InstallButton(
                     LinearProgressIndicator(
                         progress = { state.percent / 100f },
                         modifier = SharedFillMaxWidth
-                            .height(6.dp)
+                            .then(SharedHeight6)
                             .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
                     )
                     // Retry wiring: the downloader's plain-language
@@ -2188,7 +2297,7 @@ fun AppRow(
         // same Row squeezed the text column into a narrow
         // vertical strip, one character per line.
         Column(
-            modifier = SharedFillMaxWidth.padding(16.dp),
+            modifier = SharedFillMaxWidth.then(SharedPadding16),
         ) {
         Row(
             modifier = SharedFillMaxWidth,

@@ -492,7 +492,7 @@ fun CatalogFreshness(state: StoreState) {
     ) {
         Column {
         Row(
-            modifier = SharedFillMaxWidth.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = SharedFillMaxWidth.then(SharedPaddingH16V14),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -1296,12 +1296,9 @@ fun HomeScreen(
                         Card(
                             modifier = SharedFillMaxWidth,
                             shape = MaterialTheme.shapes.extraLarge,
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme
-                                    .colorScheme.primaryContainer,
-                                contentColor = MaterialTheme
-                                    .colorScheme.onPrimaryContainer,
-                            ),
+                            colors = appCardColors(MaterialTheme
+                                    .colorScheme.primaryContainer, MaterialTheme
+                                    .colorScheme.onPrimaryContainer),
                         ) {
                             Column(
                                 modifier = SharedPadding20,
@@ -1546,11 +1543,11 @@ fun HomeScreen(
                                 ) {
                                     Column(
                                         modifier = Modifier
-                                            .padding(14.dp),
+                                            .then(SharedPadding14),
                                     ) {
                                         Box(
                                             modifier = Modifier
-                                                .size(44.dp)
+                                                .then(SharedSize44)
                                                 .then(sharedClipModifier(
                                                     MaterialTheme.shapes
                                                         .large))
@@ -1600,7 +1597,7 @@ fun HomeScreen(
                                 modifier = SharedWidthIn104To160,
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(14.dp),
+                                    modifier = Modifier.then(SharedPadding14),
                                 ) {
                                     Box(
                                         modifier = SharedSize44
@@ -1696,11 +1693,11 @@ fun HomeScreen(
                                             ) {
                                                 Column(
                                                     modifier = Modifier
-                                                        .padding(16.dp),
+                                                        .then(SharedPadding16),
                                                 ) {
                                                     Box(
                                                         modifier = Modifier
-                                                            .size(44.dp)
+                                                            .then(SharedSize44)
                                                             .then(sharedClipModifier(
                                                                 MaterialTheme
                                                                     .shapes
@@ -1788,7 +1785,7 @@ fun HomeScreen(
                                     ) {
                                         Column(
                                             modifier = Modifier
-                                                .padding(18.dp),
+                                                .then(SharedPadding18),
                                         ) {
                                             AppIcon(app, size = 64)
                                             Spacer(SharedHeight12)
@@ -2593,7 +2590,7 @@ fun CategoryScreen(
         ) {
         FlowRow(
             modifier = SharedFillMaxWidth
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .then(SharedPaddingH16V8),
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
@@ -3016,7 +3013,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 // cannot leave half a character.
                 query = it.takeDirect(100)
             },
-            modifier = SharedFillMaxWidth.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = SharedFillMaxWidth.then(SharedPaddingH16V8),
             placeholder = { Text("名称、作者或包名") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = if (query.isNotEmptyDirect()) {
@@ -3034,7 +3031,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         if (query.isEmptyDirect() && history.isNotEmptyDirect()) {
             FlowRow(
                 modifier = SharedFillMaxWidth
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .then(SharedPaddingH16V4),
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -3077,7 +3074,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         if (query.isEmptyDirect()) {
             FlowRow(
                 modifier = SharedFillMaxWidth
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .then(SharedPaddingH16V4),
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -3136,7 +3133,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         ) {
         FlowRow(
             modifier = SharedFillMaxWidth
-                .padding(horizontal = 16.dp, vertical = 2.dp),
+                .then(SharedPaddingH16V2),
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
@@ -3198,9 +3195,7 @@ exit = SharedFadeExit,
                 savedFeedback ?: "",
                 style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(
-                    horizontal = 16.dp, vertical = 2.dp,
-                ),
+                modifier = Modifier.then(SharedPaddingH16V2),
             )
         }
         if (showSaveSearch) {
@@ -3331,7 +3326,7 @@ exit = SharedFadeExit,
                                             tint = MaterialTheme
                                                 .colorScheme.primary,
                                             modifier = Modifier
-                                                .size(16.dp),
+                                                .then(SharedSize16),
                                         )
                                         Spacer(SharedWidth6)
                                     }
@@ -3423,7 +3418,7 @@ exit = SharedFadeExit,
         ) {
         FlowRow(
             modifier = SharedFillMaxWidth
-                .padding(horizontal = 16.dp, vertical = 2.dp),
+                .then(SharedPaddingH16V2),
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
@@ -3528,7 +3523,7 @@ exit = SharedFadeExit,
         if (suggestions.isNotEmptyDirect()) {
             FlowRow(
                 modifier = SharedFillMaxWidth
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .then(SharedPaddingH16V4),
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -3560,7 +3555,7 @@ exit = SharedFadeExit,
             Column(
                 modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbar()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .then(SharedPaddingH16V12),
                 verticalArrangement = PageSpacedBy10,
             ) {
                 EmptyState(
@@ -4001,7 +3996,7 @@ fun UpdatesScreen(
         ) {
             FlowRow(
                 modifier = SharedFillMaxWidth
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .then(SharedPaddingH16V4),
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
@@ -4176,15 +4171,12 @@ fun UpdatesScreen(
                             modifier = SharedFillMaxWidth,
                             shape = MaterialTheme.shapes
                                 .extraLarge,
-                            colors = CardDefaults.cardColors(
-                                containerColor =
-                                    MaterialTheme.colorScheme
-                                        .surfaceContainer,
-                            ),
+                            colors = appCardColors(MaterialTheme.colorScheme
+                                        .surfaceContainer),
                         ) {
                             Column(
                                 modifier = Modifier
-                                    .padding(18.dp),
+                                    .then(SharedPadding18),
                             ) {
                                 Text(
                                     text = if (updates
@@ -4517,7 +4509,7 @@ fun HomeSkeleton() {
     Column(
         modifier = SharedFillMaxSize
             .verticalScrollWithScrollbar()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .then(SharedPaddingH16V12),
         verticalArrangement = PageSpacedBy10,
     ) {
         Text(
@@ -4531,12 +4523,12 @@ fun HomeSkeleton() {
         )
         Row(horizontalArrangement = PageSpacedBy10) {
             Box(
-                modifier = Modifier.weight(1f).height(96.dp)
+                modifier = Modifier.weight(1f).then(SharedHeight96)
                     .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
                     .then(sharedBackgroundModifier(block)),
             )
             Box(
-                modifier = Modifier.weight(1f).height(96.dp)
+                modifier = Modifier.weight(1f).then(SharedHeight96)
                     .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
                     .then(sharedBackgroundModifier(block)),
             )
@@ -4696,7 +4688,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             for (i in pages.indices) {
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = 4.dp)
+                        .then(SharedPaddingHorizontal4)
                         .size(if (i == page) 10.dp else 8.dp)
                         .then(sharedClipModifier(CircleShape))
                         .then(sharedBackgroundModifier(
