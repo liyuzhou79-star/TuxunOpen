@@ -135,6 +135,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.90.0 · 3240" to "紧急修复 GitHub 登录：轮询遇一次网络抖动不再判死作废验证码，自动重试到验证码到期；报错写清超时/解析/中断/GitHub 错误码，令牌存不下当场说清。",
     "v10.89.0 · 3240" to "精简性能：带修饰的列/行/标签排、带状态的整页列表、带说明图标与剩余文字样式收进共享入口，一百四十多处少重复规格；目录与样子不变。",
     "v10.88.0 · 3240" to "精简性能：七百多处取时间、记住状态、副作用、条目动画与数据读取收进共享入口；目录与样子不变。",
     "v10.87.0 · 3240" to "爬虫第二波扩张：星标门槛更低、每轮查询更多、搜索翻得更深，离线目录同步到最新；输入框共用颜色形状收进共享入口，样子不变。",

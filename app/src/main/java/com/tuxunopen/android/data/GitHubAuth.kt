@@ -8,7 +8,11 @@ import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.net.ConnectException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.net.URL
 import java.net.URLEncoder
 import java.security.KeyStore
@@ -16,6 +20,7 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import javax.net.ssl.SSLException
 
 /**
  * GitHub sign-in (v6.85.0) through the OAuth device flow: the app
@@ -60,7 +65,36 @@ object GitHubAuth {
         data object Denied : PollResult
         @Immutable
         data class Failed(val message: String) : PollResult
+
+        // v10.90.0: a single transient network
+        // failure (timeout, DNS, reset) while the
+        // user is authorizing in the browser used
+        // to end the whole sign-in and throw the
+        // still-valid code away. Transient means
+        // keep polling until the code expires.
+        @Immutable
+        data class Transient(val message: String) : PollResult
     }
+
+    /** Plain words for why a request never landed. */
+    fun plainNetworkMessage(e: Exception): String =
+        when (e) {
+            is SocketTimeoutException -> "连接超时"
+            is UnknownHostException -> "域名解析不到"
+            is SSLException -> "安全连接失败"
+            is ConnectException -> "连接被拒绝"
+            is IOException -> "连接被中断"
+            else -> "网络出错"
+        }
+
+    /** One plain sentence for a failed GitHub call. */
+    fun plainFailure(prefix: String, e: Exception): String =
+        if (e is HttpError) {
+            "$prefix（GitHub 回了 ${e.code}），再试一次"
+        } else {
+            "$prefix（${plainNetworkMessage(e)}），" +
+                "检查一下网络再试"
+        }
 
     @Immutable
     data class User(val login: String, val avatarUrl: String?)
@@ -311,7 +345,7 @@ object GitHubAuth {
         if (deviceCode.isBlankDirect()) {
             return PollResult.Failed("登录没成功，再试一次")
         }
-        val (_, body) = try {
+        val (code, body) = try {
             request(
                 "POST", "https://github.com/login/oauth/access_token",
                 form = mapOf(
@@ -322,13 +356,28 @@ object GitHubAuth {
                 ),
                 token = null,
             )
-        } catch (_: Exception) {
-            return PollResult.Failed("连不上 GitHub，检查一下网络")
+        } catch (e: Exception) {
+            // v10.90.0: one hiccup is not a failed
+            // sign-in; the code stays valid, so the
+            // caller keeps polling and says so.
+            return PollResult.Transient(
+                "网络抖了一下（${plainNetworkMessage(e)}），" +
+                    "正在重试，验证码还有效",
+            )
+        }
+        if (code == 429 || code >= 500) {
+            return PollResult.Transient(
+                "GitHub 暂时忙（$code），正在重试，" +
+                    "验证码还有效",
+            )
         }
         val json = try {
             JSONObject(body)
         } catch (_: Exception) {
-            return PollResult.Failed("GitHub 回了看不懂的东西，再试一次")
+            return PollResult.Transient(
+                "GitHub 回了看不懂的东西（$code），" +
+                    "正在重试，验证码还有效",
+            )
         }
         val token = json.optStringDirect("access_token")
             .trimDirect()
@@ -342,12 +391,22 @@ object GitHubAuth {
                 PollResult.Granted(token)
             }
         }
-        return when (json.optStringDirect("error")) {
+        return when (val error =
+            json.optStringDirect("error")) {
             "authorization_pending" -> PollResult.Pending
             "slow_down" -> PollResult.SlowDown
             "expired_token" -> PollResult.Expired
             "access_denied" -> PollResult.Denied
-            else -> PollResult.Failed("登录没成功，再试一次")
+            // v10.90.0: name the real GitHub error
+            // instead of a blanket network guess.
+            else -> PollResult.Failed(
+                if (error.isBlankDirect()) {
+                    "登录没成功（GitHub 回了 $code），" +
+                        "重新获取验证码"
+                } else {
+                    "登录没成功（$error），重新获取验证码"
+                },
+            )
         }
     }
 

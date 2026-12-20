@@ -154,8 +154,10 @@ fun GitHubScreen(
                 } else {
                     message = "星标名单没拉下来（${e.code}），点重试"
                 }
-            } catch (_: Exception) {
-                message = "连不上 GitHub，检查一下网络，再点重试"
+            } catch (e: Exception) {
+                message = GitHubAuth.plainFailure(
+                    "星标名单没拉下来", e,
+                ) + "，点重试"
             } finally {
                 busy = false
             }
@@ -196,9 +198,11 @@ fun GitHubScreen(
                 withContext(Dispatchers.IO) {
                     GitHubAuth.requestDeviceCode()
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 busy = false
-                message = "没拿到验证码，连不上 GitHub，检查网络再试"
+                message = GitHubAuth.plainFailure(
+                    "没拿到验证码", e,
+                )
                 return@launch
             }
             device = code
@@ -222,15 +226,36 @@ fun GitHubScreen(
                     GitHubAuth.pollToken(code.deviceCode)
                 }) {
                     is GitHubAuth.PollResult.Granted -> {
-                        GitHubAuth.saveToken(context, result.token)
-                        signedIn = true
+                        // v10.90.0: a token that cannot
+                        // be sealed/stored is not a
+                        // sign-in; say so plainly.
+                        val stored = try {
+                            GitHubAuth.saveToken(
+                                context, result.token,
+                            )
+                            GitHubAuth.token(context) != null
+                        } catch (_: Exception) {
+                            false
+                        }
                         stopPolling()
+                        if (!stored) {
+                            message = "GitHub 已授权，但登录" +
+                                "令牌没存下，重新登录一次"
+                            return@launch
+                        }
+                        signedIn = true
                         message = "登录成功"
                         refreshUser()
                         loadStarred()
                         return@launch
                     }
-                    GitHubAuth.PollResult.Pending -> Unit
+                    GitHubAuth.PollResult.Pending ->
+                        message = null
+                    // v10.90.0: keep the code card up
+                    // and keep polling through network
+                    // hiccups until the code expires.
+                    is GitHubAuth.PollResult.Transient ->
+                        message = result.message
                     // Cap (v10.4.0): repeated slow-down
                     // answers must not push the poll
                     // sleep past the code's own life.
@@ -605,8 +630,10 @@ fun GitHubStarButton(app: CatalogApp) {
                         } else {
                             "没成功（${e.code}），再试一次"
                         }
-                    } catch (_: Exception) {
-                        note = "连不上 GitHub，检查一下网络再试"
+                    } catch (e: Exception) {
+                        note = GitHubAuth.plainFailure(
+                            "没成功", e,
+                        )
                     } finally {
                         busy = false
                     }
