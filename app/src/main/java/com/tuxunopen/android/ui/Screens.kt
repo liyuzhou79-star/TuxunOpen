@@ -2075,8 +2075,7 @@ fun HomeScreen(
                     item(key = "random-pick") {
                         androidx.compose.material3.OutlinedButton(
                             onClick = pickRandomHome,
-                            shapes = androidx.compose.material3
-                                .appButtonShapes(),
+                            shapes = appButtonShapes(),
                             modifier = Modifier.fillMaxWidth()
                                 .heightIn(min = 52.dp),
                         ) {
