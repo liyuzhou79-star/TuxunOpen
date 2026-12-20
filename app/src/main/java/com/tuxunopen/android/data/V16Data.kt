@@ -823,6 +823,36 @@ object LocalRecommendationEngine {
      * scores fall back to quality, stars, name, id. Pure given
      * [nowMillis].
      */
+    // Perf (v10.21.0): recommend() and
+    // tasteProfile() each built a whole-catalog
+    // id index only to look up the signal ids
+    // (favorites / ratings / installed / recent).
+    // One helper collects just those ids (later
+    // duplicate id still wins); rankings, reasons
+    // and profile numbers are unchanged.
+    private fun signalApps(
+        apps: List<CatalogApp>,
+        signals: RecommendationSignals,
+    ): Map<String, CatalogApp> {
+        val wanted = HashSet<String>(
+            (signals.favoriteIds.size +
+                signals.ratings.size +
+                signals.installedIds.size +
+                signals.recentlyViewedIds.size) * 2,
+        )
+        wanted.addAll(signals.favoriteIds)
+        wanted.addAll(signals.ratings.keys)
+        wanted.addAll(signals.installedIds)
+        wanted.addAll(signals.recentlyViewedIds)
+        val byId = LinkedHashMap<String, CatalogApp>(
+            wanted.size * 2,
+        )
+        for (app in apps) {
+            if (app.id in wanted) byId[app.id] = app
+        }
+        return byId
+    }
+
     fun recommend(
         apps: List<CatalogApp>,
         signals: RecommendationSignals,
@@ -833,13 +863,7 @@ object LocalRecommendationEngine {
         if (limit <= 0 || apps.isEmptyDirect()) {
             return RecommendationResult(emptyListDirect(), profile)
         }
-        // Perf (v6.65.0): associateBy built the index
-        // through a lambda pass; fill it directly
-        // (later duplicate id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>(
-            apps.size * 2,
-        )
-        for (app in apps) byId[app.id] = app
+        val byId = signalApps(apps, signals)
 
         // Affinity tallies, with the raw counts kept for reasons.
         val categoryWeight = HashMap<String, Int>()
@@ -1085,13 +1109,7 @@ object LocalRecommendationEngine {
         apps: List<CatalogApp>,
         signals: RecommendationSignals,
     ): TasteProfile {
-        // Perf (v6.65.0): associateBy built the index
-        // through a lambda pass; fill it directly
-        // (later duplicate id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>(
-            apps.size * 2,
-        )
-        for (app in apps) byId[app.id] = app
+        val byId = signalApps(apps, signals)
         val categoryScore = HashMap<String, Int>()
         val authorScore = HashMap<String, Int>()
         fun bump(map: HashMap<String, Int>, key: String, by: Int) {

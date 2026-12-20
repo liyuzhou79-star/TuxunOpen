@@ -677,10 +677,16 @@ idSet.add(id)) {
 cleanIds.add(id)
 }
 }
-// Perf (v6.66.0): associateBy lambda pass; fill
-// the id index directly (later duplicate wins).
-val byId = LinkedHashMap<String, CatalogApp>()
-for (app in catalog) byId[app.id] = app
+// Perf (v10.21.0): only the shared ids are
+// ever looked up, so only those are collected
+// instead of the whole catalog (later
+// duplicate wins). Same export text.
+val byId = LinkedHashMap<String, CatalogApp>(
+idSet.size * 2,
+)
+for (app in catalog) {
+if (app.id in idSet) byId[app.id] = app
+}
 val favorites = JSONArray()
 for (id in cleanIds) {
 val entry = JSONObject().put("id", id)
@@ -749,10 +755,6 @@ title: String = "我的收藏",
 note: String = "",
 exportedAtMillis: Long = System.currentTimeMillis(),
 ): String {
-// Perf (v6.66.0): associateBy lambda pass; fill
-// the id index directly (later duplicate wins).
-val byId = LinkedHashMap<String, CatalogApp>()
-for (app in catalog) byId[app.id] = app
 // Perf (v6.61.0): map + filter + distinct + toSet
 // built several lists; one pass trims, checks and
 // dedupes into the list and its set together.
@@ -764,6 +766,16 @@ if (id.length in 1..128 && isValidIdDirect(id) &&
 idSet.add(id)) {
 cleanIds.add(id)
 }
+}
+// Perf (v10.21.0): only the shared ids are
+// ever looked up, so only those are collected
+// instead of the whole catalog (later
+// duplicate wins). Same share text.
+val byId = LinkedHashMap<String, CatalogApp>(
+idSet.size * 2,
+)
+for (app in catalog) {
+if (app.id in idSet) byId[app.id] = app
 }
 val grouped = HashSet<String>()
 val sb = StringBuilder()
@@ -1082,10 +1094,22 @@ currentFavoriteIds: Set<String> = emptySetDirect(),
 currentGroupNames: Set<String> = emptySetDirect(),
 ): FavoriteImportPreview {
 val parsed = parseRaw(text)
-// Perf (v6.64.0): associateBy built the index
-// through a lambda pass; fill it directly.
-val byId = HashMap<String, CatalogApp>()
-for (app in catalog) byId[app.id] = app
+// Perf (v10.21.0): only the pasted ids (entries
+// plus group members) are ever looked up, so
+// only those are collected instead of the
+// whole catalog (later duplicate wins). Same
+// preview items and statuses.
+val wanted = HashSet<String>()
+for ((id, _) in parsed.entries) wanted.add(id)
+for (group in parsed.groups) {
+for (id in group.appIds) wanted.add(id)
+}
+val byId = HashMap<String, CatalogApp>(
+wanted.size * 2,
+)
+for (app in catalog) {
+if (app.id in wanted) byId[app.id] = app
+}
 // First group to claim an app owns it in the preview,
 // matching the one-group rule the import enforces.
 val groupOf = HashMap<String, String>()

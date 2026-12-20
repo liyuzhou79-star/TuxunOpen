@@ -464,8 +464,17 @@ object FavoriteGroups {
                 if (app.id in ids) out.add(app)
             }
         } else {
-            val byId = HashMap<String, CatalogApp>()
-            for (app in catalog) byId[app.id] = app
+            // Perf (v10.21.0): only group member
+            // ids are ever looked up, so only
+            // those are collected instead of the
+            // whole catalog (later duplicate id
+            // still wins). Same apps, same order.
+            val byId = HashMap<String, CatalogApp>(
+                ids.size * 2,
+            )
+            for (app in catalog) {
+                if (app.id in ids) byId[app.id] = app
+            }
             for (id in ids) byId[id]?.letDirect { out.add(it) }
         }
         return out

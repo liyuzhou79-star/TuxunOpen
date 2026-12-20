@@ -182,13 +182,30 @@ object CatalogSubscriptionAlerts {
         apps: List<CatalogApp>,
         diff: CatalogDiff,
     ): List<CatalogSubscriptionAlert> {
-        // Perf (v6.64.0): associateBy + two mapNotNull
-        // + per-subscription filter/mapNotNull copied
-        // every list; build the index, the added and
-        // updated lists and each alert directly.
-        // Same alerts, same order.
-        val byId = HashMap<String, CatalogApp>()
-        for (app in apps) byId[app.id] = app
+        // Perf (v10.21.0): only the diff's added /
+        // updated ids are ever looked up, so only
+        // those are collected instead of the whole
+        // catalog (later duplicate id still wins),
+        // and a first snapshot / no subscriptions
+        // returns before building anything. Same
+        // alerts, same order.
+        if (diff.isFirstSnapshot ||
+            subscriptions.isEmptyDirect()
+        ) {
+            return emptyListDirect()
+        }
+        val wanted = HashSet<String>(
+            (diff.newlyAddedIds.size +
+                diff.updatedIds.size) * 2,
+        )
+        wanted.addAll(diff.newlyAddedIds)
+        wanted.addAll(diff.updatedIds)
+        val byId = HashMap<String, CatalogApp>(
+            wanted.size * 2,
+        )
+        for (app in apps) {
+            if (app.id in wanted) byId[app.id] = app
+        }
         return detect(subscriptions, byId, diff)
     }
 

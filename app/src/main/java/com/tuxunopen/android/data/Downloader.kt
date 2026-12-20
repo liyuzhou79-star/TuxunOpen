@@ -63,28 +63,15 @@ object DownloadRecords {
     private const val ROW = "\u0002"
 
     /**
-     * Record count without building every record (v6.81.0):
-     * storage usage and clear-records only need the number.
-     * Same validity rule as [list]: non-blank row with at
-     * least 6 separator-delimited fields.
+     * Record count (v10.21.0): reads the v10.18.0
+     * parse cache through [list] instead of
+     * re-scanning the stored text row by row.
+     * Same validity rule and same 50 cap as
+     * [list], so the count can never disagree
+     * with the list on corrupt/oversized prefs.
      */
-    fun count(context: Context): Int {
-        val raw = context.cachedPrefs(PREFS)
-            .getString(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return 0
-        var total = 0
-        for (row in raw.splitDirect(ROW)) {
-            if (row.isBlankDirect()) continue
-            var seps = 0
-            for (ch in row) if (ch == '\u0001') seps++
-            if (seps >= 5) total++
-            // v9.1.0: same 50 cap list() applies, so
-            // the count never disagrees with the list
-            // on corrupt/oversized prefs.
-            if (total >= 50) break
-        }
-        return total
-    }
+    fun count(context: Context): Int =
+        list(context).size
 
     // Perf (v10.18.0): every read re-parsed the
     // stored text (records page, traffic page,
@@ -2359,6 +2346,35 @@ object IconPreloader {
         return "${policy.label}：每轮最多提前拉 $count 张$what。"
     }
 
+    // Perf (v10.21.0): every preload pass sorted
+    // the whole catalog by quality again. One
+    // cache keyed by the catalog list's identity
+    // keeps the quality order; a catalog refresh
+    // swaps the list and it re-sorts once. Same
+    // order, same preload list. The holder swaps
+    // as a single volatile reference, so the
+    // background pass and UI callers can never
+    // see a mismatched pair.
+    private class QualityOrderCache(
+        val apps: List<CatalogApp>,
+        val ordered: List<CatalogApp>,
+    )
+
+    @Volatile
+    private var qualityOrderCache: QualityOrderCache? = null
+
+    private fun qualityOrder(
+        apps: List<CatalogApp>,
+    ): List<CatalogApp> {
+        val cached = qualityOrderCache
+        if (cached != null && cached.apps === apps) {
+            return cached.ordered
+        }
+        val ordered = apps.sortedByQuality()
+        qualityOrderCache = QualityOrderCache(apps, ordered)
+        return ordered
+    }
+
     /**
      * Image URLs one pass would warm for [apps], in priority
      * order: featured/quality first (the cards seen first),
@@ -2373,7 +2389,7 @@ object IconPreloader {
         limit: Int = SettingsStore.imagePreloadCount(context),
     ): List<String> {
         if (limit <= 0) return emptyListDirect()
-        val ordered = apps.sortedByQuality()
+        val ordered = qualityOrder(apps)
         val urls = ArrayList<String>(limit)
         val seen = HashSet<String>()
         // Stop as soon as the pass is full: every offer() is a
@@ -2702,12 +2718,20 @@ fun downloadQueueSnapshot(
     pausedAll: Boolean = Downloader.isPausedAll,
 ): DownloadQueueSnapshot = downloadQueueSnapshot(
     states,
-    // Perf (v6.66.0): associate lambda pass; fill
-    // the size index directly (later duplicate
-    // id still wins).
+    // Perf (v10.21.0): only queued ids ever read
+    // this size index, so only ids in [states]
+    // are collected instead of the whole catalog
+    // (later duplicate id still wins). Same
+    // queued bytes, same snapshot numbers.
     run {
-        val sizes = LinkedHashMap<String, Long>()
-        for (app in apps) sizes[app.id] = app.apkSize
+        val sizes = LinkedHashMap<String, Long>(
+            states.size * 2,
+        )
+        for (app in apps) {
+            if (app.id in states) {
+                sizes[app.id] = app.apkSize
+            }
+        }
         sizes
     },
     pausedAll,
