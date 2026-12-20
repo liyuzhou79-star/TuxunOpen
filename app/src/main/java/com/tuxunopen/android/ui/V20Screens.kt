@@ -98,7 +98,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -253,14 +252,14 @@ private fun V20Hero(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier.size(56.dp),
+                modifier = SharedSize56,
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(40.dp),
+                    modifier = SharedSize40,
                 )
             }
             Spacer(SharedWidth14)
@@ -2577,6 +2576,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "常用尺寸和边距这版动了什么？",
     "全 App 990 处写死常量的尺寸链（撑满宽度、固定高宽间隔、图标方尺寸、常用内边距）原先每次刷新都现拼一条。这一版每种常量只建一份共享值，全部调用点改用共享值，后面接的修饰照常叠加。每个尺寸数值都不改，页面间距、图标大小和卡片边距样子不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "记住状态和剩余尺寸边距这版动了什么？",
+    "全 App 124 处记住状态的固定写法（初始关、初始空对象、初始 0、初始空串，含可保存和按 App 记的）改走共用工厂，每处仍是各自独立的状态、初始值和保存行为不变。另有剩余 56 处重复的尺寸边距链各只建一份共享值，全部调用点改用共享值。开关、输入和页面间距样子不变，滚动更省力。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2589,13 +2593,13 @@ fun HelpCenterScreen(
     onCategoryDepth: () -> Unit,
     onBack: () -> Unit,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var group by rememberSaveable { mutableStateOf<String?>(null) }
+    var query by rememberSaveableEmptyStringState()
+    var group by rememberSaveableNullState<String>()
     var expanded by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
     // Slim (v4.5.0): all FAQ titles listed by default made
     // this page very long; browsing shows 3 per group until
     // expanded, searching/filtering always shows every match.
-    var showAllFaq by rememberSaveable { mutableStateOf(false) }
+    var showAllFaq by rememberSaveableFalseState()
     // Perf (v6.59.0): groups were map + distinct;
     // collect first-appearance groups directly.
     // Same groups, same order.
@@ -3082,9 +3086,9 @@ fun CatalogCoverageScreen(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    var gapMetricId by rememberSaveable { mutableStateOf<String?>(null) }
-    var showAllGaps by rememberSaveable { mutableStateOf(false) }
-    var feedback by remember { mutableStateOf<String?>(null) }
+    var gapMetricId by rememberSaveableNullState<String>()
+    var showAllGaps by rememberSaveableFalseState()
+    var feedback by rememberNullState<String>()
     val apps = state.apps
     val cs = state.catalogState
     // One report build per catalog snapshot, not per recomposition:
@@ -3817,12 +3821,12 @@ fun FeatureListScreen(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    var query by rememberSaveable { mutableStateOf("") }
-    var group by rememberSaveable { mutableStateOf<String?>(null) }
-    var feedback by remember { mutableStateOf<String?>(null) }
+    var query by rememberSaveableEmptyStringState()
+    var group by rememberSaveableNullState<String>()
+    var feedback by rememberNullState<String>()
     // Slim (v4.5.0): same as help centre — browsing shows
     // 4 per group until expanded; search/filter shows all.
-    var showAllFeatures by rememberSaveable { mutableStateOf(false) }
+    var showAllFeatures by rememberSaveableFalseState()
     val groups = remember {
         // Perf (v6.65.0): map copied the labels;
         // collect directly. Same labels, same order.

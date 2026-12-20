@@ -252,22 +252,22 @@ fun FavoritesShareScreen(
     var shareTitle by rememberSaveable {
         mutableStateOf("我的收藏")
     }
-    var shareNote by rememberSaveable { mutableStateOf("") }
-    var importText by remember { mutableStateOf("") }
+    var shareNote by rememberSaveableEmptyStringState()
+    var importText by rememberEmptyStringState()
     var preview by remember {
         mutableStateOf<FavoriteImportPreview?>(null)
     }
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var note by remember { mutableStateOf<String?>(null) }
-    var confirmReplace by remember { mutableStateOf(false) }
+    var error by rememberNullState<String>()
+    var note by rememberNullState<String>()
+    var confirmReplace by rememberFalseState()
     // Slim (v5.3.0): favorites list defaults to first 20;
     // share/import still cover every favorite.
-    var showAllFavShare by rememberSaveable { mutableStateOf(false) }
+    var showAllFavShare by rememberSaveableFalseState()
     // Slim (v5.5.0): import preview listed every item;
     // new defaults to 15, duplicates to 10. Select-all
     // still covers every new item.
-    var showAllImportNew by rememberSaveable { mutableStateOf(false) }
+    var showAllImportNew by rememberSaveableFalseState()
     var showAllImportOther by rememberSaveable {
         mutableStateOf(false)
     }
@@ -1025,7 +1025,7 @@ fun UpdatePolicyScreen(
 ) {
     val context = LocalContext.current
     val settings = state.settings
-    var checkTick by remember { mutableStateOf(0) }
+    var checkTick by rememberZeroIntState()
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     val decision = remember(settings, checkTick) {
@@ -1052,7 +1052,7 @@ fun UpdatePolicyScreen(
     }
     // Slim (v5.4.0): pending list defaults to first 15;
     // count and total size still cover every pending app.
-    var showAllPending by rememberSaveable { mutableStateOf(false) }
+    var showAllPending by rememberSaveableFalseState()
     val matchingPreset = remember(settings) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the settings identity; same preset.
@@ -1292,7 +1292,7 @@ fun UpdatePolicyScreen(
                                 .onSurfaceVariant,
                         )
                     }
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(SharedHeight14)
                     Text(
                         "自己定开始时间",
                         style = MaterialTheme.typography.titleSmall,
@@ -1651,7 +1651,7 @@ private fun VizSliceCard(
                     "这一组是合并出来的「其他」，细项在完整分布里。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 6.dp),
+                    modifier = SharedPaddingVertical6,
                 )
             } else {
                 // Slim (v4.9.0): a big group used to list
@@ -1808,8 +1808,8 @@ fun CatalogVizScreen(
 ) {
     val context = LocalContext.current
     val apps = state.apps
-    var dimension by rememberSaveable { mutableStateOf(0) }
-    var expandedKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var dimension by rememberSaveableZeroIntState()
+    var expandedKey by rememberSaveableNullState<String>()
     // Slim (v6.12.0): constant list, remembered.
     val dimensions = remember {
         listOfDirect(

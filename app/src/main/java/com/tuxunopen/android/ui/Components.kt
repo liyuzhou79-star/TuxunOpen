@@ -729,6 +729,77 @@ internal val SharedSize28: Modifier = Modifier.size(28.dp)
 internal val SharedSize44: Modifier = Modifier.size(44.dp)
 internal val SharedSize48: Modifier = Modifier.size(48.dp)
 
+// Perf (v10.53.0): remaining repeated standalone
+// Modifier constants (height/width/size/padding)
+// were rebuilt on every recomposition. Modifier
+// chains are immutable and stateless, so one
+// shared instance per constant serves every
+// site; chained modifiers still stack on top
+// and every size value is unchanged.
+internal val SharedHeight14: Modifier = Modifier.height(14.dp)
+internal val SharedHeight16: Modifier = Modifier.height(16.dp)
+internal val SharedHeight18: Modifier = Modifier.height(18.dp)
+internal val SharedWidth28: Modifier = Modifier.width(28.dp)
+internal val SharedSize40: Modifier = Modifier.size(40.dp)
+internal val SharedSize56: Modifier = Modifier.size(56.dp)
+internal val SharedPadding22: Modifier = Modifier.padding(22.dp)
+internal val SharedPaddingVertical6: Modifier = Modifier.padding(vertical = 6.dp)
+internal val SharedPaddingTop8: Modifier = Modifier.padding(top = 8.dp)
+internal val SharedPaddingBottom6: Modifier = Modifier.padding(bottom = 6.dp)
+internal val SharedPaddingHorizontal4: Modifier = Modifier.padding(horizontal = 4.dp)
+internal val SharedPaddingH16V2: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
+internal val SharedPaddingStart4Top8: Modifier = Modifier.padding(start = 4.dp, top = 8.dp)
+internal val SharedPaddingStart8Top4: Modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+internal val SharedPaddingH18V12: Modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp)
+internal val SharedPaddingH18V14: Modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)
+internal val SharedPaddingH4V6: Modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+
+// Perf (v10.53.0): shared remember-state factories.
+// Each factory remembers in the caller's own slot
+// with the same keys and saveable behaviour as
+// the inline form it replaces, so every call
+// site keeps its own independent state with the
+// same initial value.
+@Composable
+internal fun rememberFalseState() =
+    remember { mutableStateOf(false) }
+
+@Composable
+internal fun rememberFalseState(key: Any?) =
+    remember(key) { mutableStateOf(false) }
+
+@Composable
+internal fun rememberSaveableFalseState() =
+    rememberSaveable { mutableStateOf(false) }
+
+@Composable
+internal fun rememberZeroIntState() =
+    remember { mutableStateOf(0) }
+
+@Composable
+internal fun rememberSaveableZeroIntState() =
+    rememberSaveable { mutableStateOf(0) }
+
+@Composable
+internal fun rememberEmptyStringState() =
+    remember { mutableStateOf("") }
+
+@Composable
+internal fun rememberSaveableEmptyStringState() =
+    rememberSaveable { mutableStateOf("") }
+
+@Composable
+internal fun <T> rememberNullState() =
+    remember { mutableStateOf<T?>(null) }
+
+@Composable
+internal fun <T> rememberNullState(key: Any?) =
+    remember(key) { mutableStateOf<T?>(null) }
+
+@Composable
+internal fun <T> rememberSaveableNullState() =
+    rememberSaveable { mutableStateOf<T?>(null) }
+
 // Perf (v10.51.0): the remaining spacedBy
 // arrangements (168 call sites, fixed dp
 // values) were rebuilt on every recomposition.
@@ -2124,11 +2195,11 @@ fun EmptyState(
             Icon(
                 icon,
                 contentDescription = null,
-                modifier = Modifier.size(40.dp),
+                modifier = SharedSize40,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(SharedHeight16)
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
@@ -2141,7 +2212,7 @@ fun EmptyState(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (actionLabel != null && onAction != null) {
-            Spacer(Modifier.height(18.dp))
+            Spacer(SharedHeight18)
             Button(onClick = onAction, shapes = appButtonShapes()) {
                 Text(actionLabel)
             }

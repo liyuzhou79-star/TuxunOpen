@@ -1901,9 +1901,7 @@ fun HomeScreen(
                                         .bodySmall,
                                     color = MaterialTheme.colorScheme
                                         .primary,
-                                    modifier = Modifier.padding(
-                                        start = 8.dp, top = 4.dp,
-                                    ),
+                                    modifier = SharedPaddingStart8Top4,
                                 )
                             }
                         }
@@ -2869,7 +2867,7 @@ private fun CategoryHeaderStats(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(SharedHeight14)
             Row(
                 modifier = SharedFillMaxWidth,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -3017,7 +3015,7 @@ private fun CategoryFeaturedRow(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveableEmptyStringState()
     val context = androidx.compose.ui.platform.LocalContext.current
     var history by remember {
         mutableStateOf(
@@ -3137,13 +3135,13 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var categoryFilter by rememberSaveable {
             mutableStateOf<String?>(null)
         }
-        var showSaveSearch by remember { mutableStateOf(false) }
-        var saveSearchName by remember { mutableStateOf("") }
-        var saveSearchPinned by remember { mutableStateOf(false) }
+        var showSaveSearch by rememberFalseState()
+        var saveSearchName by rememberEmptyStringState()
+        var saveSearchPinned by rememberFalseState()
         var saveSearchError by remember {
             mutableStateOf<String?>(null)
         }
-        var showSavedManager by remember { mutableStateOf(false) }
+        var showSavedManager by rememberFalseState()
         var savedFeedback by remember {
             mutableStateOf<String?>(null)
         }
@@ -3268,7 +3266,7 @@ exit = SharedFadeExit,
                         )
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(top = 8.dp),
+                            modifier = SharedPaddingTop8,
                         ) {
                             Checkbox(
                                 checked = saveSearchPinned,
@@ -3555,7 +3553,7 @@ exit = SharedFadeExit,
                 (categoryFilter?.letDirect { "（分类：$it）" } ?: ""),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            modifier = SharedPaddingH16V2,
         )
         if (suggestions.isNotEmptyDirect()) {
             FlowRow(
@@ -4383,7 +4381,7 @@ fun UpdatesScreen(
                                     text = "已装 ${info.versionName ?: "未知版本"} → 新版 ${app.versionName}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(start = 8.dp, top = 4.dp),
+                                    modifier = SharedPaddingStart8Top4,
                                 )
                             }
                             androidx.compose.material3.TextButton(
@@ -4506,9 +4504,7 @@ fun UpdatesScreen(
                                         .bodySmall,
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        start = 8.dp, top = 4.dp,
-                                    ),
+                                    modifier = SharedPaddingStart8Top4,
                                 )
                             }
                         }

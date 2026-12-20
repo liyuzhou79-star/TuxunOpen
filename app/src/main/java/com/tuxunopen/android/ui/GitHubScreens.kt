@@ -118,12 +118,12 @@ fun GitHubScreen(
     var signedIn by remember {
         mutableStateOf(GitHubAuth.token(context) != null)
     }
-    var device by remember { mutableStateOf<GitHubAuth.DeviceCode?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var device by rememberNullState<GitHubAuth.DeviceCode>()
+    var busy by rememberFalseState()
+    var message by rememberNullState<String>()
     var starredApps by remember { mutableStateOf<List<CatalogApp>?>(null) }
-    var unmatchedCount by remember { mutableStateOf(0) }
-    var pollJob by remember { mutableStateOf<Job?>(null) }
+    var unmatchedCount by rememberZeroIntState()
+    var pollJob by rememberNullState<Job>()
 
     fun stopPolling() {
         pollJob?.cancel()
@@ -307,7 +307,7 @@ fun GitHubScreen(
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         Column(
-                            modifier = Modifier.padding(22.dp),
+                            modifier = SharedPadding22,
                             horizontalAlignment =
                                 Alignment.CenterHorizontally,
                         ) {
@@ -317,7 +317,7 @@ fun GitHubScreen(
                                     .titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            Spacer(Modifier.height(16.dp))
+                            Spacer(SharedHeight16)
                             Text(
                                 currentDevice.userCode,
                                 fontFamily = FontFamily.Monospace,
@@ -327,7 +327,7 @@ fun GitHubScreen(
                                 color = MaterialTheme.colorScheme
                                     .onSurface,
                             )
-                            Spacer(Modifier.height(16.dp))
+                            Spacer(SharedHeight16)
                             Button(
                                 onClick = {
                                     Haptics.tick()
@@ -354,7 +354,7 @@ fun GitHubScreen(
                             ) {
                                 Text("复制验证码")
                             }
-                            Spacer(Modifier.height(16.dp))
+                            Spacer(SharedHeight16)
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
@@ -527,7 +527,7 @@ fun GitHubScreen(
                         shape = MaterialTheme.shapes.extraLarge,
                         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
-                        Column(modifier = Modifier.padding(22.dp)) {
+                        Column(modifier = SharedPadding22) {
                             Text(
                                 "登录 GitHub 后，能直接在店里给" +
                                     "喜欢的 App 点星标，还能看到" +
@@ -548,7 +548,7 @@ fun GitHubScreen(
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                             )
-                            Spacer(Modifier.height(18.dp))
+                            Spacer(SharedHeight18)
                             Button(
                                 onClick = {
                                     Haptics.tick()
@@ -597,12 +597,12 @@ private fun GitHubAvatar(url: String?) {
         Image(
             bitmap = bmp,
             contentDescription = "GitHub 头像",
-            modifier = Modifier.size(56.dp).clip(CircleShape),
+            modifier = SharedSize56.clip(CircleShape),
             contentScale = ContentScale.Crop,
         )
     } else {
         Box(
-            modifier = Modifier.size(56.dp).clip(CircleShape)
+            modifier = SharedSize56.clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
@@ -633,10 +633,10 @@ fun GitHubStarButton(app: CatalogApp) {
     val repo = repoParts?.first ?: return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var starred by remember(app.id) { mutableStateOf<Boolean?>(null) }
-    var busy by remember(app.id) { mutableStateOf(false) }
-    var note by remember(app.id) { mutableStateOf<String?>(null) }
-    var showLoginPrompt by remember(app.id) { mutableStateOf(false) }
+    var starred by rememberNullState<Boolean>(app.id)
+    var busy by rememberFalseState(app.id)
+    var note by rememberNullState<String>(app.id)
+    var showLoginPrompt by rememberFalseState(app.id)
 
     LaunchedEffect(app.id) {
         val token = GitHubAuth.token(context) ?: return@LaunchedEffect

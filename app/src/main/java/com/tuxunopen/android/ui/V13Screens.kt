@@ -47,7 +47,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -266,9 +265,9 @@ private data class StorageRowSpec(
 @Composable
 fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     val context = LocalContext.current
-    var tick by remember { mutableStateOf(0) }
-    var feedback by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf<String?>(null) }
+    var tick by rememberZeroIntState()
+    var feedback by rememberEmptyStringState()
+    var confirm by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
     val usage = remember(tick) { StorageManager.usage(context) }
@@ -693,7 +692,7 @@ fun ChangelogScreen(
     var expanded by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
-    var showAllChangelog by rememberSaveable { mutableStateOf(false) }
+    var showAllChangelog by rememberSaveableFalseState()
 
     Column(modifier = SharedFillMaxSize) {
         SubTopBar("更新日志聚合", onBack)

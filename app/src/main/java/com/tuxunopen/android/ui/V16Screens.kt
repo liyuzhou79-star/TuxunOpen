@@ -55,7 +55,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -203,13 +202,13 @@ fun AppHealthScreen(
     val context = LocalContext.current
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    var filter by rememberSaveable { mutableStateOf(0) } // 0 全部 1 要处理 2 没问题
+    var filter by rememberSaveableZeroIntState() // 0 全部 1 要处理 2 没问题
     // Slim (v5.7.0): every installed catalog app listed in
     // full; default to first 15, reset on filter change.
     var showAllHealth by remember(filter) {
         mutableStateOf(false)
     }
-    var recheckTick by remember { mutableStateOf(0) }
+    var recheckTick by rememberZeroIntState()
     // Installed map comes from StoreState's live read; the
     // report itself is the data layer's AppHealthCheck.
     val report = remember(
@@ -792,7 +791,7 @@ fun SmartRecommendScreen(
     state.installedTick
     // Slim (v6.21.0): sort chips deleted, fixed overall
     // order; default to first 15 of up to 30 cards.
-    var showAllRec by rememberSaveable { mutableStateOf(false) }
+    var showAllRec by rememberSaveableFalseState()
     val result = remember(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
@@ -871,9 +870,9 @@ fun TrafficStatsScreen(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    var tick by remember { mutableStateOf(0) }
-    var note by remember { mutableStateOf<String?>(null) }
-    var confirmClear by remember { mutableStateOf(false) }
+    var tick by rememberZeroIntState()
+    var note by rememberNullState<String>()
+    var confirmClear by rememberFalseState()
     // Slim (v5.3.0): traffic ranking defaults to top 15.
     var showAllTraffic by remember(tick) { mutableStateOf(false) }
     @Suppress("UNUSED_EXPRESSION")
@@ -1329,7 +1328,7 @@ private fun RankingRows(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(start = 8.dp, top = 4.dp),
+                    modifier = SharedPaddingStart8Top4,
                 )
             }
         }

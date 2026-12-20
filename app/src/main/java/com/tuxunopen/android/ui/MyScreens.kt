@@ -533,7 +533,7 @@ private fun MyRoot(
                     onPage(MyPage.ABOUT)
                 }
             }
-            var moreTools by rememberSaveable { mutableStateOf(false) }
+            var moreTools by rememberSaveableFalseState()
             GroupCard {
                 MenuRow(
                     if (moreTools) Icons.Filled.ExpandLess
@@ -866,7 +866,7 @@ fun GroupCard(content: @Composable () -> Unit) {
         shape = MaterialTheme.shapes.extraLarge,
         colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Column(modifier = Modifier.padding(vertical = 6.dp)) { content() }
+        Column(modifier = SharedPaddingVertical6) { content() }
     }
 }
 
@@ -944,9 +944,9 @@ private fun OfflineScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    var tick by remember { mutableStateOf(0) }
-    var confirmClean by remember { mutableStateOf(false) }
-    var note by remember { mutableStateOf<String?>(null) }
+    var tick by rememberZeroIntState()
+    var confirmClean by rememberFalseState()
+    var note by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
     // Slim (v5.1.0): the cache-dir scan used to re-run on
@@ -955,7 +955,7 @@ private fun OfflineScreen(
     // catalog change, or a newly finished download.
     // Default to fifteen packages with an expand toggle;
     // clean-all still clears every package, not just shown.
-    var offlineExpanded by rememberSaveable { mutableStateOf(false) }
+    var offlineExpanded by rememberSaveableFalseState()
     // Slim (v6.7.0): the ready count and the active-id set
     // below were two uncached passes over the downloads on
     // every progress tick; one loop gathers both.
@@ -1302,7 +1302,7 @@ private fun NewlyScreen(
     // Slim (v5.1.0): the log only grows as the crawler
     // finds new apps; default to the newest fifteen with
     // an expand toggle, app lookup via an id index.
-    var newlyExpanded by rememberSaveable { mutableStateOf(false) }
+    var newlyExpanded by rememberSaveableFalseState()
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsById()
@@ -1364,9 +1364,7 @@ private fun NewlyScreen(
                                     .bodySmall,
                                 color = MaterialTheme.colorScheme
                                     .primary,
-                                modifier = Modifier.padding(
-                                    start = 8.dp, top = 4.dp,
-                                ),
+                                modifier = SharedPaddingStart8Top4,
                             )
                         }
                     } else {
@@ -1927,11 +1925,11 @@ private fun DownloadQueueScreen(
 @Composable
 private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    var recordsTick by remember { mutableStateOf(0) }
+    var recordsTick by rememberZeroIntState()
     val records = remember(recordsTick) { DownloadRecords.list(context) }
     // Slim (v4.7.0): up to 50 record cards fully expanded made
     // recent downloads hard to reach; show the newest 15 first.
-    var recordsExpanded by rememberSaveable { mutableStateOf(false) }
+    var recordsExpanded by rememberSaveableFalseState()
     val okCount = remember(records) {
         // Perf (v10.33.0): re-entry cache keyed by
         // the records identity; same number.
@@ -1972,7 +1970,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     "${records.size - okCount} 次",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                modifier = SharedPaddingH16V2,
             )
         }
         AnimatedContent(
@@ -2093,17 +2091,17 @@ private fun InstalledScreen(
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     val context = LocalContext.current
-    var uninstallTarget by remember { mutableStateOf<CatalogApp?>(null) }
+    var uninstallTarget by rememberNullState<CatalogApp>()
     // Batch uninstall multi-select (v1.0.0). Android only ever
     // uninstalls one app per system confirmation, so the batch
     // is a queue: each system screen returning launches the next.
-    var selecting by remember { mutableStateOf(false) }
+    var selecting by rememberFalseState()
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
-    var showBatchConfirm by remember { mutableStateOf(false) }
+    var showBatchConfirm by rememberFalseState()
     // Slim (v5.7.0): the size-ranked installed list was
     // shown in full; default to first 15. Select-all and
     // batch uninstall still cover everything.
-    var showAllInstalled by rememberSaveable { mutableStateOf(false) }
+    var showAllInstalled by rememberSaveableFalseState()
     var uninstallQueue by remember {
         mutableStateOf<List<CatalogApp>>(emptyListDirect())
     }
@@ -2416,7 +2414,7 @@ private fun InstalledScreen(
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme
                                         .primary,
-                                    modifier = Modifier.width(28.dp),
+                                    modifier = SharedWidth28,
                                 )
                                 AppIcon(app, size = 48)
                                 Spacer(SharedWidth12)
@@ -3145,9 +3143,9 @@ private fun SettingsScreen(
 @Composable
 private fun DataManagementCard(state: StoreState) {
     val context = LocalContext.current
-    var tick by remember { mutableStateOf(0) }
-    var feedback by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf<String?>(null) }
+    var tick by rememberZeroIntState()
+    var feedback by rememberEmptyStringState()
+    var confirm by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
     val cacheBytes = remember(tick) {
@@ -3352,8 +3350,8 @@ private fun AboutScreen(
 ) {
     val context = LocalContext.current
     val s = state.settings
-    var showCrash by remember { mutableStateOf(false) }
-    var crashTick by remember { mutableStateOf(0) }
+    var showCrash by rememberFalseState()
+    var crashTick by rememberZeroIntState()
     Column(modifier = SharedFillMaxSize) {
         SubTopBar("关于", onBack)
         Column(
@@ -3418,7 +3416,7 @@ private fun AboutScreen(
                 "关于",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                modifier = SharedPaddingStart4Top8,
             )
             GroupCard {
                 MenuRow(Icons.Filled.Code, "查看原始码", "商店和爬虫的全部源码") {
@@ -3552,11 +3550,12 @@ private fun AboutScreen(
                 "版本历程",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                modifier = SharedPaddingStart4Top8,
             )
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.53.0 · 3077" to "常用记住状态改共用工厂，剩余重复尺寸边距 Modifier 只建一份共享。",
                         "v10.52.0 · 3077" to "常用尺寸与边距 Modifier 只建一份共享，九百余处调用点复用。",
                         "v10.51.0 · 3054" to "按钮形状与卡片颜色按主题记一份，间距排布全共享。",
                         "v10.50.0 · 3054" to "淡入淡出与展开收起过渡只建一份，进度弹簧与骨架脉冲规格复用，滚动条尺寸按密度记一份。",
@@ -4430,7 +4429,7 @@ private fun AboutScreen(
                 "侦错",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                modifier = SharedPaddingStart4Top8,
             )
             GroupCard {
                 SwitchRow(
@@ -4624,29 +4623,29 @@ private fun FavoritesScreen(
     onBack: () -> Unit,
 ) {
     // Tag filter (v0.8.0): null = all, "" = untagged, else tag name.
-    var tagFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var tagFilter by rememberSaveableNullState<String>()
     // Group filter (v1.3.0): null = all, "" = ungrouped, else group id.
-    var groupFilter by rememberSaveable { mutableStateOf<String?>(null) }
-    var showCreateGroup by remember { mutableStateOf(false) }
+    var groupFilter by rememberSaveableNullState<String>()
+    var showCreateGroup by rememberFalseState()
     var groupNameText by rememberSaveable {
         mutableStateOf("")
     }
-    var groupError by remember { mutableStateOf<String?>(null) }
+    var groupError by rememberNullState<String>()
     var renameGroupTarget by remember {
         mutableStateOf<com.tuxunopen.android.data.FavoriteGroup?>(null)
     }
     var deleteGroupTarget by remember {
         mutableStateOf<com.tuxunopen.android.data.FavoriteGroup?>(null)
     }
-    var moveGroupApp by remember { mutableStateOf<CatalogApp?>(null) }
-    var tagEditApp by remember { mutableStateOf<CatalogApp?>(null) }
+    var moveGroupApp by rememberNullState<CatalogApp>()
+    var tagEditApp by rememberNullState<CatalogApp>()
     var tagEditText by rememberSaveable {
         mutableStateOf("")
     }
-    var showImport by remember { mutableStateOf(false) }
-    var importText by remember { mutableStateOf("") }
-    var importError by remember { mutableStateOf<String?>(null) }
-    var favFeedback by remember { mutableStateOf<String?>(null) }
+    var showImport by rememberFalseState()
+    var importText by rememberEmptyStringState()
+    var importError by rememberNullState<String>()
+    var favFeedback by rememberNullState<String>()
     val favContext = LocalContext.current
     val favClipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     // Slim (v5.2.0): filter/sort/tag summary used to re-run
@@ -4731,7 +4730,7 @@ private fun FavoritesScreen(
     }
     val ungroupedCount = groupIndex.first
     val groupCounts = groupIndex.second
-    var tagsExpanded by rememberSaveable { mutableStateOf(false) }
+    var tagsExpanded by rememberSaveableFalseState()
     val shownTags = if (tagsExpanded || allTags.size <= 12) {
         allTags
     } else {
@@ -4855,7 +4854,7 @@ exit = SharedFadeExit,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                modifier = SharedPaddingH16V2,
             )
         }
         if (showImport) {
@@ -5196,7 +5195,7 @@ exit = SharedFadeExit,
                                 style = MaterialTheme.typography
                                     .bodyMedium,
                                 color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.padding(top = 8.dp),
+                                modifier = SharedPaddingTop8,
                             )
                         }
                     }
@@ -5853,8 +5852,8 @@ private data class CatalogStatsCounts(
 private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
     val apps = state.apps
     // Slim (v4.7.0): license/author rankings default to top 5.
-    var licensesExpanded by rememberSaveable { mutableStateOf(false) }
-    var authorsExpanded by rememberSaveable { mutableStateOf(false) }
+    var licensesExpanded by rememberSaveableFalseState()
+    var authorsExpanded by rememberSaveableFalseState()
     // Slim (v6.1.0): header/distribution numbers used to be
     // about fifteen separate remembers, each scanning the
     // whole catalog; one pass now computes them all.
@@ -6628,7 +6627,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 6.dp),
+                            modifier = SharedPaddingBottom6,
                         )
                     }
                     // Slim (v6.10.0): tail sum recomputed on
@@ -6773,7 +6772,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 6.dp),
+                            modifier = SharedPaddingBottom6,
                         )
                     }
                     val otherAuthors = remember(
@@ -6998,7 +6997,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
         }
         rest
     }
-    var showOthers by remember { mutableStateOf(false) }
+    var showOthers by rememberFalseState()
     val shown = remember(present, others, showOthers) {
         if (showOthers) {
             val all = ArrayList<String>(
@@ -7272,7 +7271,7 @@ private fun HealthGapSection(
         note,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 4.dp),
+        modifier = SharedPaddingHorizontal4,
     )
     val shown = if (expanded) gap else gap.takeCachedDirect(8)
     GroupCard {
@@ -7345,10 +7344,10 @@ private fun HealthGapSection(
 private fun SettingsBackupCard(state: StoreState) {
     val context = LocalContext.current
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    var showImport by remember { mutableStateOf(false) }
-    var importText by remember { mutableStateOf("") }
-    var importError by remember { mutableStateOf<String?>(null) }
-    var feedback by remember { mutableStateOf<String?>(null) }
+    var showImport by rememberFalseState()
+    var importText by rememberEmptyStringState()
+    var importError by rememberNullState<String>()
+    var feedback by rememberNullState<String>()
     GroupCard {
         Column(modifier = SharedPadding18) {
             Text(

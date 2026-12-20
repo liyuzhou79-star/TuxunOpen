@@ -190,7 +190,7 @@ fun DetailScreen(
     var historyExpanded by rememberSaveable(app.id) {
         mutableStateOf(false)
     }
-    var showShareCard by remember(app.id) { mutableStateOf(false) }
+    var showShareCard by rememberFalseState(app.id)
 
     Column(modifier = SharedFillMaxSize) {
         // Small top bar (v3.4.0): the medium collapsing bar
@@ -237,10 +237,10 @@ fun DetailScreen(
                             colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
                         ) {
                             Column(
-                                modifier = Modifier.padding(22.dp),
+                                modifier = SharedPadding22,
                             ) {
                                 AppIcon(app, size = 96)
-                                Spacer(Modifier.height(14.dp))
+                                Spacer(SharedHeight14)
                                 Text(
                                     app.name,
                                     style = MaterialTheme.typography
@@ -266,7 +266,7 @@ fun DetailScreen(
                                     color = MaterialTheme.colorScheme
                                         .onSurface,
                                 )
-                                Spacer(Modifier.height(18.dp))
+                                Spacer(SharedHeight18)
                                 InstallButton(
                                     app = app,
                                     installed = installed,
@@ -363,7 +363,7 @@ fun DetailScreen(
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
             ) {
-                Column(modifier = Modifier.padding(22.dp)) {
+                Column(modifier = SharedPadding22) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AppIcon(app, size = 96)
                         Spacer(Modifier.width(18.dp))
@@ -383,13 +383,13 @@ fun DetailScreen(
                             SourceBadge(app)
                         }
                     }
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(SharedHeight14)
                     Text(
                         app.intro.ifBlankDirect { app.description },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(SharedHeight18)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         InstallButton(
                             app = app,
@@ -1469,7 +1469,7 @@ private fun ScreenshotGallery(
 
 @Composable
 private fun PermissionGroupRow(group: PermissionGroup) {
-    var show by remember { mutableStateOf(false) }
+    var show by rememberFalseState()
     // Slim (v4.6.0): a group can hold dozens of items; show
     // the first six plus a count until expanded. The title
     // count and the help dialog are unchanged.
@@ -1569,7 +1569,7 @@ private fun InfoRow(label: String, value: String) {
 
 @Composable
 private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: String) {
-    var show by remember { mutableStateOf(false) }
+    var show by rememberFalseState()
     // Stacked (v2.4.0): fixed 96dp label + value + help button
     // in one row squeezed the value at large font sizes.
     // Slim (v4.3.0): the ? sits beside the label instead of a

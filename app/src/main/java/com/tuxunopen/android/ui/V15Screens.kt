@@ -138,10 +138,10 @@ fun BatchManageScreen(
     val clipboard = androidx.compose.ui.platform
         .LocalClipboardManager.current
     var filter by rememberSaveable { mutableStateOf("全部") }
-    var feedback by remember { mutableStateOf<String?>(null) }
-    var showUpdateConfirm by remember { mutableStateOf(false) }
-    var showUninstallConfirm by remember { mutableStateOf(false) }
-    var showExport by remember { mutableStateOf(false) }
+    var feedback by rememberNullState<String>()
+    var showUpdateConfirm by rememberFalseState()
+    var showUninstallConfirm by rememberFalseState()
+    var showExport by rememberFalseState()
     // Slim (v6.14.0): operation progress rows scanned the
     // whole catalog per id on every progress tick.
     // Perf (v10.10.0): central id index, see
@@ -1158,9 +1158,9 @@ fun NotificationCenterScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    var unreadOnly by rememberSaveable { mutableStateOf(false) }
-    var feedback by remember { mutableStateOf<String?>(null) }
-    var showClearConfirm by remember { mutableStateOf(false) }
+    var unreadOnly by rememberSaveableFalseState()
+    var feedback by rememberNullState<String>()
+    var showClearConfirm by rememberFalseState()
 
     LaunchedEffect(Unit) { state.refreshInbox() }
 
@@ -1525,7 +1525,7 @@ fun PreloadSettingsCard(state: StoreState) {
     val context = LocalContext.current
     val settings = state.settings
     val policy = settings.imagePreloadPolicyOption
-    var cacheTick by remember { mutableStateOf(0) }
+    var cacheTick by rememberZeroIntState()
     // Slim (v6.7.0): the cached count scanned the catalog
     // and the total count re-ran uncached on every
     // recomposition; one remembered pass counts both,
@@ -1760,7 +1760,7 @@ exit = SharedFadeExit,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = SharedPaddingTop8,
             )
         }
     }

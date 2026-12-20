@@ -141,14 +141,14 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
     var draft by remember(app.id, saved?.updatedAtMillis) {
         mutableStateOf(saved?.note ?: "")
     }
-    var confirmClear by remember { mutableStateOf(false) }
-    var justSaved by remember(app.id) { mutableStateOf(false) }
-    var saveError by remember(app.id) { mutableStateOf<String?>(null) }
+    var confirmClear by rememberFalseState()
+    var justSaved by rememberFalseState(app.id)
+    var saveError by rememberNullState<String>(app.id)
     val dirty = stars != (saved?.rating ?: 0) ||
         draft.trimDirect() != (saved?.note ?: "")
 
     GroupCard {
-        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+        Column(modifier = SharedPaddingH18V14) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Filled.EditNote,
@@ -337,7 +337,7 @@ fun RatingsScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    var deleteTarget by remember { mutableStateOf<PersonalAppNote?>(null) }
+    var deleteTarget by rememberNullState<PersonalAppNote>()
     // Slim (v6.21.0): sort chips and the notes-only filter
     // deleted; fixed best-first order (the old default).
     // Default to the first fifteen entries with an expand
@@ -849,15 +849,15 @@ fun CatalogChangesScreen(
 ) {
     val catalog = state.catalogState?.catalog
     val changelog = catalog?.changelog
-    var expandedHistory by rememberSaveable { mutableStateOf<String?>(null) }
-    var confirmClearHistory by remember { mutableStateOf(false) }
+    var expandedHistory by rememberSaveableNullState<String>()
+    var confirmClearHistory by rememberFalseState()
     // Slim (v5.6.0): added/updated/removed and the up-to-50
     // history all listed in full; defaults 15/15/10/15.
     // Clear-history still clears everything.
-    var showAllAdded by rememberSaveable { mutableStateOf(false) }
-    var showAllUpdated by rememberSaveable { mutableStateOf(false) }
-    var showAllRemoved by rememberSaveable { mutableStateOf(false) }
-    var showAllHistory by rememberSaveable { mutableStateOf(false) }
+    var showAllAdded by rememberSaveableFalseState()
+    var showAllUpdated by rememberSaveableFalseState()
+    var showAllRemoved by rememberSaveableFalseState()
+    var showAllHistory by rememberSaveableFalseState()
     // Slim (v6.14.0): every row scanned the whole catalog
     // by id; one remembered index serves them all.
     // Perf (v10.10.0): central id index, see
@@ -963,9 +963,7 @@ fun CatalogChangesScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
-                                modifier = Modifier.padding(
-                                    horizontal = 4.dp, vertical = 6.dp,
-                                ),
+                                modifier = SharedPaddingH4V6,
                             )
                         }
                     }
@@ -1013,9 +1011,7 @@ fun CatalogChangesScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
-                                modifier = Modifier.padding(
-                                    horizontal = 4.dp, vertical = 6.dp,
-                                ),
+                                modifier = SharedPaddingH4V6,
                             )
                         }
                     }
@@ -1047,9 +1043,7 @@ fun CatalogChangesScreen(
                     item(key = "removed-list") {
                         GroupCard {
                             Column(
-                                modifier = Modifier.padding(
-                                    horizontal = 18.dp, vertical = 12.dp,
-                                ),
+                                modifier = SharedPaddingH18V12,
                                 verticalArrangement =
                                     SpacedBy6,
                             ) {
@@ -1300,9 +1294,7 @@ fun CatalogChangesScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
-                            modifier = Modifier.padding(
-                                horizontal = 4.dp, vertical = 6.dp,
-                            ),
+                            modifier = SharedPaddingH4V6,
                         )
                     }
                 }
@@ -1327,9 +1319,7 @@ fun CatalogChangesScreen(
                     }
                     GroupCard {
                         Column(
-                            modifier = Modifier.padding(
-                                horizontal = 18.dp, vertical = 14.dp,
-                            ),
+                            modifier = SharedPaddingH18V14,
                         ) {
                             Text(
                                 "最近 ${points.size} 个记录点，" +
@@ -1527,7 +1517,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.width(28.dp),
+                            modifier = SharedWidth28,
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(

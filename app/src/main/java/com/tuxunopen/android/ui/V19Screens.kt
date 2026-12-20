@@ -81,7 +81,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -333,8 +332,8 @@ fun SubscriptionManageScreen(
     // Slim (v5.4.0): my subscriptions default to first 15
     // and recent hits to first 10, so the category/author
     // sections below are not buried; clear still clears all.
-    var showAllSubs by rememberSaveable { mutableStateOf(false) }
-    var showAllHits by rememberSaveable { mutableStateOf(false) }
+    var showAllSubs by rememberSaveableFalseState()
+    var showAllHits by rememberSaveableFalseState()
     // Slim (v6.5.0): two uncached filters re-ran on every
     // recompose; one remembered partition pass now, same
     // lists in the same order.
@@ -401,11 +400,11 @@ fun SubscriptionManageScreen(
         subIndexCached(state.apps)
     }
     val categoryCounts = subIndex.first
-    var authorsExpanded by rememberSaveable { mutableStateOf(false) }
-    var authorQuery by rememberSaveable { mutableStateOf("") }
-    var expandedKey by rememberSaveable { mutableStateOf<String?>(null) }
-    var confirmClear by remember { mutableStateOf(false) }
-    var note by remember { mutableStateOf<String?>(null) }
+    var authorsExpanded by rememberSaveableFalseState()
+    var authorQuery by rememberSaveableEmptyStringState()
+    var expandedKey by rememberSaveableNullState<String>()
+    var confirmClear by rememberFalseState()
+    var note by rememberNullState<String>()
 
     val categories = subIndex.second
     val authors = subIndex.third
@@ -540,7 +539,7 @@ fun SubscriptionManageScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 4.dp),
+                        modifier = SharedPaddingHorizontal4,
                     )
                 }
             }
@@ -698,9 +697,7 @@ fun SubscriptionManageScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
-                            modifier = Modifier.padding(
-                                horizontal = 18.dp, vertical = 12.dp,
-                            ),
+                            modifier = SharedPaddingH18V12,
                         )
                     }
                     for (category in categories) {
@@ -885,9 +882,7 @@ fun SubscriptionManageScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
-                            modifier = Modifier.padding(
-                                horizontal = 18.dp, vertical = 14.dp,
-                            ),
+                            modifier = SharedPaddingH18V14,
                         )
                     }
                     for (app in singleApps) {
@@ -1395,10 +1390,10 @@ fun PerformanceScreen(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    var tick by remember { mutableStateOf(0) }
-    var note by remember { mutableStateOf<String?>(null) }
-    var confirmClearPerf by remember { mutableStateOf(false) }
-    var confirmCleanIcons by remember { mutableStateOf(false) }
+    var tick by rememberZeroIntState()
+    var note by rememberNullState<String>()
+    var confirmClearPerf by rememberFalseState()
+    var confirmCleanIcons by rememberFalseState()
     @Suppress("UNUSED_EXPRESSION")
     tick
     val report = remember(tick) { PerfAuditStore.report(context) }
@@ -1494,7 +1489,7 @@ fun PerformanceScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 4.dp),
+                        modifier = SharedPaddingHorizontal4,
                     )
                 }
             }
@@ -1772,9 +1767,7 @@ fun PerformanceScreen(
             item(key = "perf-preload") {
                 GroupCard {
                     Column(
-                        modifier = Modifier.padding(
-                            horizontal = 18.dp, vertical = 12.dp,
-                        ),
+                        modifier = SharedPaddingH18V12,
                     ) {
                         Text(
                             "图片预加载",
@@ -1878,9 +1871,7 @@ fun PerformanceScreen(
                         }
                     }
                     Column(
-                        modifier = Modifier.padding(
-                            horizontal = 18.dp, vertical = 12.dp,
-                        ),
+                        modifier = SharedPaddingH18V12,
                     ) {
                         Button(
                             onClick = { state.runPreloadNow() },
@@ -1920,9 +1911,7 @@ fun PerformanceScreen(
             item(key = "perf-download") {
                 GroupCard {
                     Column(
-                        modifier = Modifier.padding(
-                            horizontal = 18.dp, vertical = 12.dp,
-                        ),
+                        modifier = SharedPaddingH18V12,
                     ) {
                         Text(
                             "同时下载个数",
@@ -2491,10 +2480,10 @@ fun ShareCardDialog(
     val scope = rememberCoroutineScope()
     val personal = state.ratingNoteOf(app)
     val hasPersonal = personal != null && !personal.isEmpty
-    var includePersonal by remember(app.id) { mutableStateOf(false) }
-    var bitmap by remember(app.id) { mutableStateOf<Bitmap?>(null) }
+    var includePersonal by rememberFalseState(app.id)
+    var bitmap by rememberNullState<Bitmap>(app.id)
     var busy by remember(app.id) { mutableStateOf(true) }
-    var note by remember(app.id) { mutableStateOf<String?>(null) }
+    var note by rememberNullState<String>(app.id)
     val card = remember(app, includePersonal, state.installedTick) {
         AppShareCards.build(
             app = app,

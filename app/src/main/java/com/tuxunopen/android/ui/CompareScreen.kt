@@ -201,7 +201,7 @@ private fun compareCandidatesCached(
 /** Pick the (second) app: search + tap rows, max two selected. */
 @Composable
 private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveableEmptyStringState()
     // Slim (v5.8.0): first 20 by default whether searching
     // or not (a common search word used to wall the page
     // with every match); expand shows all, changing the
@@ -510,7 +510,7 @@ private fun CompareTable(
         }
         item(key = "compare-table") {
             GroupCard {
-                Column(modifier = Modifier.padding(vertical = 6.dp)) {
+                Column(modifier = SharedPaddingVertical6) {
                     for ((index, row) in rows.withIndex()) {
                         CompareRowView(row)
                         if (index < rows.lastIndex) {
@@ -616,9 +616,9 @@ private fun CompareExportCard(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    var note by remember { mutableStateOf<String?>(null) }
-    var includeInstalled by rememberSaveable { mutableStateOf(false) }
-    var pendingSave by remember { mutableStateOf("") }
+    var note by rememberNullState<String>()
+    var includeInstalled by rememberSaveableFalseState()
+    var pendingSave by rememberEmptyStringState()
     val saveLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("*/*"),
     ) { uri ->

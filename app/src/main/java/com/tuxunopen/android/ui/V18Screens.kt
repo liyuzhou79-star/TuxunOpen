@@ -190,8 +190,8 @@ fun MonthlyReportScreen(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    var note by remember { mutableStateOf<String?>(null) }
-    var pendingSave by remember { mutableStateOf("") }
+    var note by rememberNullState<String>()
+    var pendingSave by rememberEmptyStringState()
     val saveLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("*/*"),
     ) { uri ->
@@ -963,9 +963,9 @@ fun WidgetScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var tick by remember { mutableStateOf(0) }
-    var note by remember { mutableStateOf<String?>(null) }
-    var refreshing by remember { mutableStateOf(false) }
+    var tick by rememberZeroIntState()
+    var note by rememberNullState<String>()
+    var refreshing by rememberFalseState()
     @Suppress("UNUSED_EXPRESSION")
     tick
     val snapshot = remember(state.apps, tick) {
