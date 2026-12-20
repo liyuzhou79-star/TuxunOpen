@@ -136,7 +136,7 @@ fun GitHubScreen(
                     // table, see repoIndexFor; same
                     // matching.
                     val byRepo = repoIndexFor(appsSnapshot)
-                    val matched = ArrayList<CatalogApp>()
+                    val matched = ArrayList<CatalogApp>(repos.size)
                     var unmatched = 0
                     for (repo in repos) {
                         val app = byRepo[repo]

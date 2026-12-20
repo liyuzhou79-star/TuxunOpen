@@ -525,7 +525,7 @@ object StorageManager {
         root: File,
         action: (File) -> Unit,
     ) {
-        val stack = ArrayList<File>()
+        val stack = ArrayList<File>(children.size)
         stack.add(root)
         while (stack.isNotEmpty()) {
             val dir = stack.removeAt(stack.size - 1)
@@ -863,7 +863,7 @@ object StorageCleaner {
         root: File,
         action: (File) -> Unit,
     ) {
-        val stack = ArrayList<File>()
+        val stack = ArrayList<File>(children.size)
         stack.add(root)
         while (stack.isNotEmpty()) {
             val dir = stack.removeAt(stack.size - 1)
@@ -2864,11 +2864,11 @@ fun downloadQueueSnapshot(
     var totalBytes = 0L
     var speed = 0L
     var firstFailure: String? = null
-    val queued = ArrayList<String>()
-    val downloading = ArrayList<String>()
-    val verifying = ArrayList<String>()
-    val ready = ArrayList<String>()
-    val failed = ArrayList<String>()
+    val queued = ArrayList<String>(states.size)
+    val downloading = ArrayList<String>(states.size)
+    val verifying = ArrayList<String>(states.size)
+    val ready = ArrayList<String>(states.size)
+    val failed = ArrayList<String>(states.size)
     for ((id, state) in states) {
         when (state) {
             DownloadState.Idle -> idle++

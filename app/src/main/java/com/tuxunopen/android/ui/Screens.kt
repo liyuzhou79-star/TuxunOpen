@@ -1210,7 +1210,7 @@ fun HomeScreen(
                     // distinctBy + take built three
                     // lists; one pass, dedupe inline,
                     // stop at five. Same entries.
-                    val seen = HashSet<String>()
+                    val seen = HashSet<String>(state.newlyAddedLog.size * 2)
                     val out = ArrayList<
                         Pair<NewlyAddedEntry, CatalogApp>,
                     >(5)
@@ -3671,7 +3671,7 @@ fun BatchProgressCard(state: StoreState) {
             // deduped at parse and a missing id
             // still counts 0. Same total.
             val byId = state.appsById()
-            val seen = HashSet<String>()
+            val seen = HashSet<String>(queuedIds.size * 2)
             var total = 0L
             for (id in queuedIds) {
                 if (!seen.add(id)) continue
@@ -3819,7 +3819,7 @@ fun BatchProgressCard(state: StoreState) {
                                 // sorted by catalog
                                 // position so cancels
                                 // fire in the same order.
-                                val ids = HashSet<String>()
+                                val ids = HashSet<String>(downloading.size * 2)
                                 for (item in downloading) {
                                     ids.add(item.first)
                                 }
@@ -3827,7 +3827,7 @@ fun BatchProgressCard(state: StoreState) {
                                 val byId = state.appsById()
                                 val index = state.appsIndex()
                                 val targets =
-                                    ArrayList<CatalogApp>()
+                                    ArrayList<CatalogApp>(ids.size)
                                 for (id in ids) {
                                     val app = byId[id]
                                     if (app != null) {
@@ -3974,7 +3974,7 @@ fun UpdatesScreen(
                 // Perf (v10.33.0): re-entry cache;
                 // same first 10, same order.
                 shownIgnoredCached(ignored) ?: run {
-                val out = ArrayList<CatalogApp>()
+                val out = ArrayList<CatalogApp>(10)
                 for (app in ignored) {
                     if (out.size >= 10) break
                     out.add(app)
@@ -3993,7 +3993,7 @@ fun UpdatesScreen(
                 // Perf (v10.33.0): re-entry cache;
                 // same first 10, same order.
                 shownUpToDateCached(upToDate) ?: run {
-                val out = ArrayList<CatalogApp>()
+                val out = ArrayList<CatalogApp>(10)
                 for (app in upToDate) {
                     if (out.size >= 10) break
                     out.add(app)
@@ -4015,8 +4015,8 @@ fun UpdatesScreen(
                 updatesPartitionCached(updates) ?: run {
                 // Perf (v6.63.0): partition chain -> one
                 // direct split pass, same lists/order.
-                val inStore = ArrayList<CatalogApp>()
-                val external = ArrayList<CatalogApp>()
+                val inStore = ArrayList<CatalogApp>(updates.size)
+                val external = ArrayList<CatalogApp>(updates.size)
                 for (app in updates) {
                     if (app.isExternal) {
                         external.add(app)
@@ -4053,7 +4053,7 @@ fun UpdatesScreen(
                 // Perf (v10.33.0): re-entry cache;
                 // same first 15, same order.
                 visibleUpdatesCached(shownUpdates) ?: run {
-                val out = ArrayList<CatalogApp>()
+                val out = ArrayList<CatalogApp>(15)
                 for (app in shownUpdates) {
                     if (out.size >= 15) break
                     out.add(app)

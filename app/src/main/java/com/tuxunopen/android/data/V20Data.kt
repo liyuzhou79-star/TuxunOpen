@@ -1104,7 +1104,7 @@ object FeatureChecklist {
             // Perf (v6.65.0): associateBy lambda pass;
             // fill the index directly.
             val out =
-                LinkedHashMap<String, FeatureChecklistItem>()
+                LinkedHashMap<String, FeatureChecklistItem>((items.size * 2).coerceAtMost(512))
             for (item in items) out[item.id] = item
             out
         }
@@ -1540,7 +1540,7 @@ data class CatalogCoverageReport(
         get() {
             // Perf (v6.50.0): collect in one pass and
             // sort in place (stable); same order.
-            val core = ArrayList<CoverageMetric>()
+            val core = ArrayList<CoverageMetric>(metrics.size)
             for (metric in metrics) {
                 if (metric.isCore &&
                     metric.applicableCount > 0
@@ -1770,7 +1770,7 @@ data class CatalogCoverageReport(
         }
         // Perf (v6.65.0): filter copied the gaps;
         // collect directly. Same metrics, same order.
-        val gaps = ArrayList<CoverageMetric>()
+        val gaps = ArrayList<CoverageMetric>(metrics.size)
         for (metric in metrics) {
             if (metric.missingApps.isNotEmptyDirect()) {
                 gaps.add(metric)
@@ -1887,7 +1887,7 @@ object CatalogCoverageReports {
         // trim + lowercase. One pass splits both; the
         // source check compares in place. Same lists.
         val inStore = ArrayList<CatalogApp>(apps.size)
-        val github = ArrayList<CatalogApp>()
+        val github = ArrayList<CatalogApp>(apps.size.coerceAtMost(512))
         for (app in apps) {
             if (!app.isExternal) inStore.add(app)
             if (app.sourceType.trimDirect()
@@ -1911,7 +1911,7 @@ object CatalogCoverageReports {
             // the missing pairs in one pass and sort in
             // place (stable). Same missing list/order.
             val missingPairs =
-                ArrayList<Pair<String, CatalogApp>>()
+                ArrayList<Pair<String, CatalogApp>>(applicable.size)
             for (app in applicable) {
                 if (!covered(app)) {
                     missingPairs.add(
@@ -2046,9 +2046,9 @@ object CatalogCoverageReports {
             // duplicated few. Remember the first app per
             // key; only a second sighting starts a list.
             // Group contents/order and key sort unchanged.
-            val first = HashMap<String, CatalogApp>()
+            val first = HashMap<String, CatalogApp>((apps.size * 2).coerceAtMost(128))
             val dupes =
-                LinkedHashMap<String, MutableList<CatalogApp>>()
+                LinkedHashMap<String, MutableList<CatalogApp>>((apps.size * 2).coerceAtMost(128))
             for (app in apps) {
                 val key = keyOf(app).trimDirect()
                 if (key.isEmptyDirect()) continue

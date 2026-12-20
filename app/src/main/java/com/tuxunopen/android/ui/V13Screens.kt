@@ -747,7 +747,7 @@ fun ChangelogScreen(
                                 // fill the set directly.
                                 expanded = run {
                                     val out =
-                                        LinkedHashSet<String>()
+                                        LinkedHashSet<String>(updates.size * 2)
                                     for (app in updates) {
                                         out.add(app.id)
                                     }

@@ -141,6 +141,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.78.0 · 3130" to "名单集合按条数预留位置，少反复扩容",
     "v10.77.0 · 3130" to "导出数组按条数预留位置，开关状态走共享入口，删无用代码",
     "v10.76.0 · 3130" to "离线目录第五次瘦身，apk 与来源数组化、截图共用路径只存一份、权限字典扩到前四百，目录内容不变。",
     "v10.75.0 · 3130" to "大包：剩余六十六个数据类全标只读，全 App 九十九个数据类齐了，页面少做无用刷新；样子与文字不变。",
@@ -3017,7 +3018,7 @@ private fun InstalledScreen(
                                                     // fill directly.
                                                     run {
                                                         val out =
-                                                            LinkedHashSet<String>()
+                                                            LinkedHashSet<String>(installed.size * 2)
                                                         for (app in installed) {
                                                             out.add(
                                                                 app.id,
@@ -3663,7 +3664,7 @@ private fun SettingsScreen(
                             val byId = state.appsById()
                             val index = state.appsIndex()
                             val hits =
-                                ArrayList<CatalogApp>()
+                                ArrayList<CatalogApp>(state.subscriptions.size)
                             for (id in state.subscriptions) {
                                 val app = byId[id]
                                 if (app != null) {
@@ -3673,7 +3674,7 @@ private fun SettingsScreen(
                             hits.sortWithDirect(
                                 catalogIndexComparator(index),
                             )
-                            val names = ArrayList<String>()
+                            val names = ArrayList<String>(5)
                             for (app in hits) {
                                 if (names.size >= 5) break
                                 names.add(app.name)
@@ -6038,7 +6039,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             var ok = 0
                             var recent7 = 0
                             var recent30 = 0
-                            val seenApps = HashSet<String>()
+                            val seenApps = HashSet<String>(records.size * 2)
                             for (record in records) {
                                 if (record.ok) ok++
                                 seenApps.add(record.appId)
@@ -6505,7 +6506,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // Perf (v6.61.0): groupingBy +
                         // eachCount built extra tables;
                         // count in one pass. Same numbers.
-                        val counts = HashMap<String, Int>()
+                        val counts = HashMap<String, Int>((apps.size * 2).coerceAtMost(128))
                         for (app in apps) {
                             val family =
                                 licenseFamily(app.license)
@@ -6536,10 +6537,10 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // representatives are unchanged.
                     val licenseGroups = remember(apps) {
                         statsPiece(apps, "licenses") {
-                        val order = ArrayList<String>()
-                        val counts = HashMap<String, Int>()
+                        val order = ArrayList<String>(apps.size.coerceAtMost(512))
+                        val counts = HashMap<String, Int>((apps.size * 2).coerceAtMost(128))
                         val reps =
-                            HashMap<String, ArrayList<String>>()
+                            HashMap<String, ArrayList<String>>((apps.size * 2).coerceAtMost(128))
                         for (app in apps) {
                             val key = app.licenseName
                             if (key !in counts) {
@@ -6654,11 +6655,11 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // stable ranking sort.
                     val authorGroups = remember(apps) {
                         statsPiece(apps, "authors") {
-                        val order = ArrayList<String>()
-                        val counts = HashMap<String, Int>()
-                        val starSums = HashMap<String, Long>()
+                        val order = ArrayList<String>(apps.size.coerceAtMost(512))
+                        val counts = HashMap<String, Int>((apps.size * 2).coerceAtMost(128))
+                        val starSums = HashMap<String, Long>((apps.size * 2).coerceAtMost(128))
                         val reps =
-                            HashMap<String, ArrayList<String>>()
+                            HashMap<String, ArrayList<String>>((apps.size * 2).coerceAtMost(128))
                         for (app in apps) {
                             if (app.author.isBlankDirect()) continue
                             val key = app.author
@@ -6946,7 +6947,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     }
     val others = remember(present) {
         val presentSet = HashSet(present)
-        val rest = ArrayList<String>()
+        val rest = ArrayList<String>(KNOWN_SPDX.size)
         for (spdx in KNOWN_SPDX) {
             if (spdx !in presentSet) rest.add(spdx)
         }

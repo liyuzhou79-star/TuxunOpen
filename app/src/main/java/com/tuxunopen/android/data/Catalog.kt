@@ -5161,7 +5161,7 @@ object FavoritesStore {
         val raw = context.cachedPrefs(PREFS)
             .getStringSet("ids", emptySetDirect())
             ?: return emptySetDirect()
-        val out = LinkedHashSet<String>()
+        val out = LinkedHashSet<String>(raw.size * 2)
         for (id in raw) {
             if (id.length in 1..200) {
                 out.add(id)
@@ -5172,7 +5172,7 @@ object FavoritesStore {
     }
 
     fun save(context: Context, ids: Set<String>) {
-        val clean = LinkedHashSet<String>()
+        val clean = LinkedHashSet<String>(ids.size * 2)
         for (id in ids) {
             if (id.length in 1..200) {
                 clean.add(id)
@@ -5394,9 +5394,9 @@ object FavoritesStore {
             if (replace) {
                 // Perf (v6.62.0): map + filter copied the
                 // groups; build them directly. Same groups.
-                val cleaned = ArrayList<FavoriteGroup>()
+                val cleaned = ArrayList<FavoriteGroup>(groups.size)
                 for (group in groups) {
-                    val ids = ArrayList<String>()
+                    val ids = ArrayList<String>(group.appIds.size)
                     for (id in group.appIds) {
                         if (validIds == null ||
                             id in validIds
@@ -5413,7 +5413,7 @@ object FavoritesStore {
                 // favorites list itself did not repeat them.
                 // Perf (v6.62.0): flatMap + toSet copied;
                 // build the set directly. Same members.
-                val members = LinkedHashSet<String>()
+                val members = LinkedHashSet<String>(kept.size * 2)
                 for (group in kept) {
                     for (id in group.appIds) members.add(id)
                 }
@@ -5542,7 +5542,7 @@ object SearchHistoryStore {
         // map+filter+distinct+take; stops at the cap,
         // same first-12-distinct result.
         val next = ArrayList<String>(12)
-        val seen = HashSet<String>()
+        val seen = HashSet<String>(queries.size * 2)
         for (query in queries) {
             val trimmed = query.trimDirect()
             val clean = if (trimmed.length <= 200) {
@@ -5645,7 +5645,7 @@ object RecentlyViewedStore {
         // Perf (v6.47.0): one pass, cap-stopped; same
         // first-10-distinct result as before.
         val next = ArrayList<String>(10)
-        val seen = HashSet<String>()
+        val seen = HashSet<String>(ids.size * 2)
         for (id in ids) {
             val clean = id.trimDirect()
             if (clean.isNotEmptyDirect() &&
@@ -5705,7 +5705,7 @@ object IgnoredUpdatesStore {
 
     fun save(context: Context, ids: Set<String>) {
         // Fail-safe (v10.3.0): same caps as list().
-        val clean = ArrayList<String>()
+        val clean = ArrayList<String>(ids.size.coerceAtMost(10000))
         for (id in ids) {
             if (id.isNotBlankDirect() &&
                 id.length <= 200
@@ -5884,7 +5884,7 @@ object UpdateSubscriptionStore {
         // Perf (v6.47.0): one pass into the map instead
         // of map+filter+distinct+associateWith chains;
         // first occurrence and order unchanged.
-        val next = LinkedHashMap<String, Long>()
+        val next = LinkedHashMap<String, Long>((ids.size * 2).coerceAtMost(512))
         var scanned = 0
         for (id in ids) {
             if (++scanned > 10000) break
@@ -6125,7 +6125,7 @@ private fun comparePerms(
     which: Int,
 ): List<String> {
     if (!known) return emptyListDirect()
-    val out = ArrayList<String>()
+    val out = ArrayList<String>(source.size)
     val source = if (which == 1) right else left
     val other = if (which == 1) left else right
     for (perm in source) {
@@ -6667,9 +6667,9 @@ object CatalogSnapshotStore {
         // Perf (v6.62.0): map + toMutableSet + filter
         // was three passes; build the known set and
         // collect the fresh entries directly.
-        val known = HashSet<String>()
+        val known = HashSet<String>(current.size * 2)
         for (entry in current) known.add(key(entry))
-        val fresh = ArrayList<CatalogChangeEntry>()
+        val fresh = ArrayList<CatalogChangeEntry>(imported.size)
         var scanned = 0
         for (entry in imported) {
             if (++scanned > 1000) break
@@ -6714,7 +6714,7 @@ object CatalogSnapshotStore {
         // Perf (v6.44.0): map+filter+distinct was three
         // passes over the catalog; one pass, first
         // occurrence order kept.
-        val seen = HashSet<String>()
+        val seen = HashSet<String>(catalog.apps.size * 2)
         val out = mutableListOfDirect<String>()
         for (app in catalog.apps) {
             val id = app.id
@@ -6773,8 +6773,8 @@ object CatalogSnapshotStore {
         // plus a sorted copy); one pass over the
         // current ids builds newly + updated, removed
         // collects and sorts in place. Same lists.
-        val newlyAdded = ArrayList<String>()
-        val updated = ArrayList<String>()
+        val newlyAdded = ArrayList<String>(currentIds.size)
+        val updated = ArrayList<String>(currentIds.size)
         if (!isFirst) {
             val checkUpdated = previousReleases.isNotEmptyDirect()
             for (id in currentIds) {
@@ -6791,7 +6791,7 @@ object CatalogSnapshotStore {
                 }
             }
         }
-        val removed = ArrayList<String>()
+        val removed = ArrayList<String>(previous.size)
         if (!isFirst) {
             for (id in previous) {
                 if (id !in current) removed.add(id)
@@ -7869,7 +7869,7 @@ fun catalogChangelogBetween(
     }
     // Perf (v6.58.0): filter + sorted was two lists;
     // collect removed ids and sort in place. Same list.
-    val removedIds = ArrayList<String>()
+    val removedIds = ArrayList<String>(before.keys.size)
     for (id in before.keys) {
         if (id !in after) removedIds.add(id)
     }
@@ -7930,14 +7930,14 @@ data class CatalogSearchFilter(
     private val wantedSources: Set<String> by lazy {
         // Perf (v6.56.0): mapNotNull + toSet was two
         // passes; fill the set directly.
-        val out = LinkedHashSet<String>()
+        val out = LinkedHashSet<String>(sources.size * 2)
         for (source in sources) {
             normalizeSource(source)?.letDirect { out.add(it) }
         }
         out
     }
     private val wantedLicenses: List<String> by lazy {
-        val out = ArrayList<String>()
+        val out = ArrayList<String>(licenses.size)
         for (license in licenses) {
             val trimmed = license.trimDirect()
             if (trimmed.isNotEmptyDirect()) out.add(trimmed)

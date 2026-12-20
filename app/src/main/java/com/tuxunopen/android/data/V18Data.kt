@@ -649,7 +649,7 @@ object MonthlyStorageSnapshotStore {
         // copied twice; fill the map directly (later
         // duplicate month still wins).
         val byMonth =
-            LinkedHashMap<String, MonthlyStorageSnapshot>()
+            LinkedHashMap<String, MonthlyStorageSnapshot>((imported.size * 2).coerceAtMost(512))
         for (snapshot in list(context)) {
             byMonth[snapshot.monthKey] = snapshot
         }
@@ -944,7 +944,7 @@ object MonthlyUsageReports {
         val networkCounts =
             IntArray(TrafficNetworkKind.entries.size)
         val appBuckets =
-            LinkedHashMap<String, TrafficBucket>()
+            LinkedHashMap<String, TrafficBucket>((traffic.size * 2).coerceAtMost(512))
         for (entry in traffic) {
             if (entry.timeMillis in prevStart until start) {
                 prevCount++
@@ -1032,7 +1032,7 @@ object MonthlyUsageReports {
             // collected, sorted in place (stable);
             // same buckets, same order.
             byNetwork = run {
-                val buckets = ArrayList<TrafficBucket>()
+                val buckets = ArrayList<TrafficBucket>(TrafficNetworkKind.entries.size)
                 for (kind in TrafficNetworkKind.entries) {
                     val count = networkCounts[kind.ordinal]
                     if (count > 0) {
@@ -1697,7 +1697,7 @@ object WidgetDataProvider {
     ): WidgetSnapshot {
         var ignoredCount = 0
         var externalCount = 0
-        val waiting = ArrayList<Pair<CatalogApp, InstalledInfo>>()
+        val waiting = ArrayList<Pair<CatalogApp, InstalledInfo>>(apps.size.coerceAtMost(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
             if (!hasUpdate(app, info)) continue
@@ -1740,7 +1740,7 @@ object WidgetDataProvider {
             // Perf (v6.61.0): take + map copied the
             // widget rows; build capped rows directly.
             updates = run {
-                val rows = ArrayList<WidgetUpdateItem>()
+                val rows = ArrayList<WidgetUpdateItem>(waiting.size)
                 val cap = updateLimit.coerceAtLeastDirect(0)
                 for ((app, info) in waiting) {
                     if (rows.size >= cap) break
@@ -1763,7 +1763,7 @@ object WidgetDataProvider {
                 rows
             },
             recommendations = run {
-                val rows = ArrayList<WidgetRecommendedItem>()
+                val rows = ArrayList<WidgetRecommendedItem>(recommendations.size)
                 val cap = recommendationLimit.coerceAtLeastDirect(0)
                 for (item in recommendations) {
                     if (rows.size >= cap) break

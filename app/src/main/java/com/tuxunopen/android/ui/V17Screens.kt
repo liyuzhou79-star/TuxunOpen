@@ -199,7 +199,7 @@ private fun favoriteAppsCached(
     // was four passes; collect (lowercase name to
     // app) in one, sort in place (stable), then
     // take the apps. Same list and order.
-    val rows = ArrayList<Pair<String, CatalogApp>>()
+    val rows = ArrayList<Pair<String, CatalogApp>>(apps.size.coerceAtMost(512))
     for (app in apps) {
         if (app.id in favorites) {
             rows.add(app.name.lowercaseDirect() to app)
@@ -1422,7 +1422,7 @@ private fun appsForSlice(
     } else {
         null
     }
-    val rows = ArrayList<Pair<String, CatalogApp>>()
+    val rows = ArrayList<Pair<String, CatalogApp>>(apps.size.coerceAtMost(512))
     for (app in apps) {
         val ok = when (dimension) {
             0 -> {

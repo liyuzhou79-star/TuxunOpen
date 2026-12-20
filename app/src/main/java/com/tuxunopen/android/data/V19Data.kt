@@ -148,7 +148,7 @@ data class CatalogSubscriptionAlert(
         // the names three times; collect only the
         // shown names and count the rest. Same line.
         val cap = limit.coerceAtLeastDirect(1)
-        val shown = ArrayList<String>()
+        val shown = ArrayList<String>(newApps.size)
         var total = 0
         for (app in newApps) {
             total++
@@ -234,22 +234,22 @@ object CatalogSubscriptionAlerts {
         if (diff.isFirstSnapshot || subscriptions.isEmptyDirect()) {
             return emptyListDirect()
         }
-        val added = ArrayList<CatalogApp>()
+        val added = ArrayList<CatalogApp>(diff.newlyAddedIds.size)
         for (id in diff.newlyAddedIds) {
             byId[id]?.letDirect { added.add(it) }
         }
-        val updated = ArrayList<CatalogApp>()
+        val updated = ArrayList<CatalogApp>(diff.updatedIds.size)
         for (id in diff.updatedIds) {
             byId[id]?.letDirect { updated.add(it) }
         }
         if (added.isEmptyDirect() && updated.isEmptyDirect()) return emptyListDirect()
-        val alerts = ArrayList<CatalogSubscriptionAlert>()
+        val alerts = ArrayList<CatalogSubscriptionAlert>(subscriptions.size)
         for (sub in subscriptions) {
-            val newApps = ArrayList<CatalogApp>()
+            val newApps = ArrayList<CatalogApp>(added.size)
             for (app in added) {
                 if (sub.matches(app)) newApps.add(app)
             }
-            val updatedApps = ArrayList<CatalogApp>()
+            val updatedApps = ArrayList<CatalogApp>(updated.size)
             if (sub.notifyUpdates) {
                 for (app in updated) {
                     if (sub.matches(app)) updatedApps.add(app)
@@ -303,8 +303,8 @@ object CatalogSubscriptionAlerts {
     fun allAlertedApps(
         alerts: List<CatalogSubscriptionAlert>,
     ): List<CatalogApp> {
-        val seen = HashSet<String>()
-        val result = ArrayList<CatalogApp>()
+        val seen = HashSet<String>(alerts.size * 2)
+        val result = ArrayList<CatalogApp>(alerts.size)
         for (alert in alerts) {
             // Perf (v6.64.0): newApps + updatedApps
             // copied both lists per alert; walk them
@@ -403,7 +403,7 @@ object CatalogSubscriptionStore {
     private fun deduped(
         subs: List<CatalogSubscription>,
     ): List<CatalogSubscription> {
-        val byKey = LinkedHashMap<String, CatalogSubscription>()
+        val byKey = LinkedHashMap<String, CatalogSubscription>((subs.size * 2).coerceAtMost(512))
         for (sub in subs) {
             val existing = byKey[sub.key]
             byKey[sub.key] = if (existing == null) {
@@ -554,7 +554,7 @@ object CatalogSubscriptionStore {
         )
         // Perf (v6.64.0): filter + concat copied the
         // store twice; collect directly, stored last.
-        val next = ArrayList<CatalogSubscription>()
+        val next = ArrayList<CatalogSubscription>(cur.size)
         for (entry in cur) {
             if (entry.key != stored.key) next.add(entry)
         }
@@ -572,7 +572,7 @@ object CatalogSubscriptionStore {
         val cur = loadRaw(context)
         // Perf (v6.64.0): none{} + filter walked the
         // store twice; one pass collects and flags.
-        val next = ArrayList<CatalogSubscription>()
+        val next = ArrayList<CatalogSubscription>(cur.size)
         var found = false
         for (entry in cur) {
             if (entry.key == key) found = true else next.add(entry)
@@ -640,8 +640,8 @@ object CatalogSubscriptionStore {
         // Perf (v6.61.0): collect real alerts and the
         // alerted keys in the same pass; ids collect
         // and sort in place. Same alerts and keys.
-        val real = ArrayList<CatalogSubscriptionAlert>()
-        val alertedKeys = HashSet<String>()
+        val real = ArrayList<CatalogSubscriptionAlert>(alerts.size)
+        val alertedKeys = HashSet<String>(alerts.size * 2)
         for (alert in alerts) {
             if (!alert.isEmpty) {
                 real.add(alert)
@@ -1203,13 +1203,13 @@ samples: List<PerfSample>,
 // samples many times; collect once, sort in
 // place, derive ok/durations in one pass and
 // average by index. Same summary numbers.
-val mine = ArrayList<PerfSample>()
+val mine = ArrayList<PerfSample>(samples.size)
 for (sample in samples) {
 if (sample.kind == kind) mine.add(sample)
 }
 mine.sortByLongDescendingDirect { it.timeMillis}
-val okSamples = ArrayList<PerfSample>()
-val durations = ArrayList<Long>()
+val okSamples = ArrayList<PerfSample>(mine.size)
+val durations = ArrayList<Long>(mine.size)
 for (sample in mine) {
 if (sample.ok) {
 okSamples.add(sample)
@@ -1274,7 +1274,7 @@ fun summaries(context: Context): List<PerfKindSummary> {
 val samples = loadRaw(context)
 // Perf (v6.66.0): map lambda pass; collect
 // the summaries directly. Same list.
-val out = ArrayList<PerfKindSummary>()
+val out = ArrayList<PerfKindSummary>(PerfEventKind.entries.size)
 for (kind in PerfEventKind.entries) {
 out.add(summarize(kind, samples))
 }
@@ -1292,7 +1292,7 @@ generatedAtMillis = nowMillis,
 // Perf (v6.66.0): map lambda pass; collect
 // the summaries directly. Same list.
 summaries = run {
-val out = ArrayList<PerfKindSummary>()
+val out = ArrayList<PerfKindSummary>(PerfEventKind.entries.size)
 for (kind in PerfEventKind.entries) {
 out.add(summarize(kind, samples))
 }

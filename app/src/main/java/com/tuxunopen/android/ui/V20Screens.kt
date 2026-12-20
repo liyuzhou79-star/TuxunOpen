@@ -2640,6 +2640,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "导出和备份为什么快了一点？",
     "这一版把收藏分组、保存搜索、订阅、月报等三十余处导出和保存改成按条数一次预留好位置，不再逐条塞进默认大小的数组反复扩容；导出的文字和以前逐字一样，条数多时更省内存。各页面的开关状态也统一走共享入口，初始状态和重置时机不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "名单和分组为什么打开快了一点？",
+    "这一版把全 App 约一百九十处名单、集合和对照表改成按来源条数一次预留好位置，不再从默认小容量逐条塞入反复扩容；来源是整个目录时封顶预留，不白占内存。名单里装的条目、顺序和去重结果和以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2683,9 +2688,9 @@ fun HelpCenterScreen(
         // question/answer/group per FAQ per
         // keystroke. Same hits, same group order.
         val q = query.trimDirect().lowercaseDirect()
-        val shownList = ArrayList<FaqItem>()
+        val shownList = ArrayList<FaqItem>(HELP_FAQS.size.coerceAtMost(512))
         val grouped =
-            LinkedHashMap<String, ArrayList<FaqItem>>()
+            LinkedHashMap<String, ArrayList<FaqItem>>((HELP_FAQS.size * 2).coerceAtMost(128))
         for (faq in HELP_FAQS) {
             if (!((group == null || faq.group == group) &&
                 (q.isEmptyDirect() ||
@@ -4350,7 +4355,7 @@ private var helpGroupsCache: List<String>? = null
 
 private fun helpGroupsCached(): List<String> {
     helpGroupsCache?.let { return it }
-    val seen = LinkedHashSet<String>()
+    val seen = LinkedHashSet<String>((HELP_FAQS.size * 2).coerceAtMost(512))
     for (faq in HELP_FAQS) seen.add(faq.group)
     val built = ArrayList(seen)
     helpGroupsCache = built

@@ -499,7 +499,7 @@ object AppHealthCheck {
         // Perf (v6.61.0): mapNotNull + sortedWith
         // built two lists; collect once, sort in
         // place. Same report order.
-        val entries = ArrayList<AppHealthEntry>()
+        val entries = ArrayList<AppHealthEntry>(apps.size.coerceAtMost(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
             entries.add(
@@ -523,7 +523,7 @@ object AppHealthCheck {
         context: Context,
         apps: List<CatalogApp>,
     ): Map<String, InstalledInfo> {
-        val result = LinkedHashMap<String, InstalledInfo>()
+        val result = LinkedHashMap<String, InstalledInfo>((apps.size * 2).coerceAtMost(128))
         for (app in apps) {
             val info = InstalledApps.info(context, app.packageName)
             if (info != null) result[app.id] = info
@@ -608,8 +608,8 @@ object AppHealthCheck {
         // Perf (v6.60.0): filter + distinct + sorted
         // built three lists; collect deduped in one pass
         // and sort in place. Same permissions and score.
-        val highRisk = ArrayList<String>()
-        val seenRisk = HashSet<String>()
+        val highRisk = ArrayList<String>(info.permissions.size)
+        val seenRisk = HashSet<String>(info.permissions.size * 2)
         for (permission in info.permissions) {
             if (permission in healthHighRiskPermissions &&
                 seenRisk.add(permission)
@@ -893,7 +893,7 @@ object LocalRecommendationEngine {
         val categoryHighRated = HashMap<String, Int>()
         val authorWeight = HashMap<String, Int>()
         val authorLiked = HashMap<String, Int>()
-        val licenseWeight = HashMap<String, Int>()
+        val licenseWeight = HashMap<String, Int>((signals.favoriteIds.size * 2).coerceAtMost(512))
 
         fun bump(map: HashMap<String, Int>, key: String, by: Int) {
             if (key.isNotBlankDirect()) map[key] = (map[key] ?: 0) + by
@@ -934,7 +934,7 @@ object LocalRecommendationEngine {
         }
         // Perf (v6.65.0): mapNotNull + toSet copied
         // twice; fill the set directly.
-        val recentCategories = LinkedHashSet<String>()
+        val recentCategories = LinkedHashSet<String>(signals.recentlyViewedIds.size * 2)
         for (id in signals.recentlyViewedIds) {
             val category = byId[id]?.category
             if (category != null) {
@@ -942,7 +942,7 @@ object LocalRecommendationEngine {
             }
         }
 
-        val scored = ArrayList<AppRecommendation>()
+        val scored = ArrayList<AppRecommendation>(apps.size.coerceAtMost(512))
         for (app in apps) {
             if (app.id in signals.installedIds) continue
             if (app.id in signals.favoriteIds) continue
@@ -1099,8 +1099,8 @@ object LocalRecommendationEngine {
 
         // Diversity cap, then fill from the leftovers in rank order.
         val perCategoryCap = maxDirect(2, (limit + 2) / 3)
-        val picked = ArrayList<AppRecommendation>()
-        val perCategory = HashMap<String, Int>()
+        val picked = ArrayList<AppRecommendation>(ranked.size)
+        val perCategory = HashMap<String, Int>((ranked.size * 2).coerceAtMost(512))
         for (item in ranked) {
             if (picked.size >= limit) break
             val used = perCategory[item.app.category] ?: 0
@@ -1320,7 +1320,7 @@ fun downloadTrafficStats(
         IntArray(TrafficNetworkKind.entries.size)
     // Perf (v6.42.0): byApp rides along in this pass
     // instead of a groupBy over every entry afterwards.
-    val appBuckets = LinkedHashMap<String, TrafficBucket>()
+    val appBuckets = LinkedHashMap<String, TrafficBucket>((entries.size * 2).coerceAtMost(512))
     for (entry in entries) {
         val appName = entry.appName.ifBlankDirect { entry.appId }
         val appBucket = appBuckets[appName]
@@ -1373,7 +1373,7 @@ fun downloadTrafficStats(
     // Perf (v6.49.0): map built all five buckets,
     // filter and sorted copied again. Collect only
     // the used kinds and sort in place (stable).
-    val byNetwork = ArrayList<TrafficBucket>()
+    val byNetwork = ArrayList<TrafficBucket>(TrafficNetworkKind.entries.size)
     for (kind in TrafficNetworkKind.entries) {
         val count = networkCounts[kind.ordinal]
         if (count > 0) {
@@ -1630,9 +1630,9 @@ object DownloadTrafficStore {
         // Perf (v6.65.0): map + toMutableSet + filter
         // copied three times; fill the seen set and
         // collect the fresh entries directly.
-        val seen = LinkedHashSet<String>()
+        val seen = LinkedHashSet<String>(current.size * 2)
         for (entry in current) seen.add(key(entry))
-        val fresh = ArrayList<DownloadTrafficEntry>()
+        val fresh = ArrayList<DownloadTrafficEntry>(imported.size)
         for (entry in imported) {
             if (seen.add(key(entry))) fresh.add(entry)
         }
@@ -1970,7 +1970,7 @@ fun categoryBoard(
     } else {
         // Perf (v6.65.0): filter copied the group;
         // collect directly. Same apps, same order.
-        val out = ArrayList<CatalogApp>()
+        val out = ArrayList<CatalogApp>(apps.size.coerceAtMost(512))
         for (app in apps) {
             if (app.category == category) out.add(app)
         }
@@ -1981,7 +1981,7 @@ fun categoryBoard(
     // Slim (v6.9.0): the scored filter, total bytes, the
     // stale/featured/external counts and the newest date
     // each rescanned the group; one pass now, same numbers.
-    val scored = ArrayList<CatalogApp>()
+    val scored = ArrayList<CatalogApp>(group.size)
     var totalBytes = 0L
     var staleCount = 0
     var featuredCount = 0
@@ -2072,7 +2072,7 @@ fun categoryBoard(
         ),
         starsBoard = rankingEntries(
             run {
-                val board = ArrayList<CatalogApp>()
+                val board = ArrayList<CatalogApp>(group.size)
                 for (app in group) {
                     if ((app.stars ?: 0L) > 0) board.add(app)
                 }
@@ -2089,7 +2089,7 @@ fun categoryBoard(
         ),
         smallestBoard = rankingEntries(
             run {
-                val board = ArrayList<CatalogApp>()
+                val board = ArrayList<CatalogApp>(group.size)
                 for (app in group) {
                     if (app.apkSize > 0) board.add(app)
                 }

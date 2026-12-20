@@ -2280,7 +2280,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val ignored = ignoredUpdates
         val subbed = subscriptions
         val globalNotify = settings.notifyUpdates
-        val updates = ArrayList<Pair<CatalogApp, InstalledInfo>>()
+        val updates = ArrayList<Pair<CatalogApp, InstalledInfo>>(apps.size.coerceAtMost(512))
         for (app in apps) {
             if (app.id in ignored) continue
             if (app.id !in subbed && !globalNotify) continue
