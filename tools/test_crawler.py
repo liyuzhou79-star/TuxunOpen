@@ -104,10 +104,10 @@ class GateAndGuardTest(unittest.TestCase):
         self.assertEqual(discover.MIN_STARS, 20)
         self.assertEqual(discover.MAX_PUSH_AGE_DAYS, 180)
         self.assertEqual(discover.MAX_RELEASE_AGE_DAYS, 365)
-        self.assertEqual(discover.MAX_ADD_PER_RUN, 500)
-        self.assertEqual(discover.MAX_EXTERNAL_PER_RUN, 100)
-        self.assertEqual(discover.MAX_CHECK_PER_RUN, 1800)
-        self.assertEqual(discover.MAX_ADD_MANUAL_CEILING, 600)
+        self.assertEqual(discover.MAX_ADD_PER_RUN, 525)
+        self.assertEqual(discover.MAX_EXTERNAL_PER_RUN, 105)
+        self.assertEqual(discover.MAX_CHECK_PER_RUN, 1900)
+        self.assertEqual(discover.MAX_ADD_MANUAL_CEILING, 625)
         self.assertIn("MIT", discover.ALLOWED_LICENSES)
         self.assertIn("GPL-3.0-or-later", discover.ALLOWED_LICENSES)
         self.assertNotIn("Proprietary", discover.ALLOWED_LICENSES)
@@ -604,6 +604,24 @@ class CategoryCompletionTest(unittest.TestCase):
         self.assertEqual(set(discover.CATEGORY_QUERIES),
                          set(discover.STORE_CATEGORIES))
 
+    def test_gap_queries_fill_their_slots(self):
+        # v10.123.0: gap slots must actually fill with
+        # thin-category queries (was one per category).
+        counts = {"游戏": 114, "影音阅读": 564,
+                  "浏览器隐私": 575, "生活安全": 571,
+                  "工具系统": 1557}
+        chosen = discover.select_queries(3, counts)
+        self.assertEqual(len(chosen), discover.QUERIES_PER_RUN)
+        self.assertEqual(len(set(chosen)), len(chosen))
+        gap_pool = set()
+        for queries in discover.CATEGORY_QUERIES.values():
+            gap_pool.update(queries)
+        gap = chosen[:discover.GAP_QUERIES_PER_RUN]
+        self.assertTrue(all(q in gap_pool for q in gap), gap)
+        games = set(discover.CATEGORY_QUERIES["游戏"])
+        self.assertGreaterEqual(
+            sum(1 for q in gap if q in games), 8)
+
 
 class DiscoveryQualityTest(unittest.TestCase):
     """v2.1 发现质量复盘字段."""
@@ -1086,11 +1104,11 @@ class ManualSpeedTest(unittest.TestCase):
         common.PROBE_CACHE.clear()
 
     def test_manual_max_add_env(self):
-        # Scheduled runs never set the env: cap stays 500.
+        # Scheduled runs never set the env: cap stays 525.
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("DISCOVERY_MAX_ADD", None)
-            self.assertEqual(discover.max_add_per_run(), 500)
-        for raw, expected in (("550", 550), ("", 500), ("junk", 500),
+            self.assertEqual(discover.max_add_per_run(), 525)
+        for raw, expected in (("550", 550), ("", 525), ("junk", 525),
                               ("9999", discover.MAX_ADD_MANUAL_CEILING),
                               ("0", 1), ("-5", 1)):
             with mock.patch.dict(os.environ,

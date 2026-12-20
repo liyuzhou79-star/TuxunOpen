@@ -302,7 +302,7 @@ ALLOWED_LICENSES = {
 MIN_STARS = 20
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
-MAX_ADD_PER_RUN = 500
+MAX_ADD_PER_RUN = 525
 # Manual dispatch may raise the per-run add cap via the
 # workflow_dispatch max_add input (env DISCOVERY_MAX_ADD);
 # scheduled runs never set it and stay at MAX_ADD_PER_RUN.
@@ -311,7 +311,7 @@ MAX_ADD_PER_RUN = 500
 # what paces API calls) or the catalog refresh that follows.
 # Full-force order 2026-12-20: content first, crawl as fast
 # as the rate limits safely allow.
-MAX_ADD_MANUAL_CEILING = 600
+MAX_ADD_MANUAL_CEILING = 625
 
 
 def max_add_per_run():
@@ -323,7 +323,7 @@ def max_add_per_run():
     except ValueError:
         return MAX_ADD_PER_RUN
     return max(1, min(MAX_ADD_MANUAL_CEILING, value))
-MAX_EXTERNAL_PER_RUN = 100
+MAX_EXTERNAL_PER_RUN = 105
 # Continuous mode (user order 2026-12-20 01:49 CST, overriding the
 # earlier 2026-12-20 09:00 Asia/Taipei deadline): keep crawling at
 # full force until the user says stop. There is NO default deadline;
@@ -331,7 +331,7 @@ MAX_EXTERNAL_PER_RUN = 100
 # to an ISO instant re-arms a stop time if ever wanted. Manual
 # dispatch always runs either way.
 DEADLINE_UTC = os.environ.get("DISCOVERY_DEADLINE_UTC", "")
-MAX_CHECK_PER_RUN = 1800
+MAX_CHECK_PER_RUN = 1900
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
@@ -583,12 +583,12 @@ QUERIES = [
     "android topic:archive-manager",
     "android topic:batch-rename",
 ]
-QUERIES_PER_RUN = 96
+QUERIES_PER_RUN = 104
 # Of each run's QUERIES_PER_RUN slots, this many are seeded by
 # category gaps (underrepresented store categories first, one query
 # each); the remaining slots keep the rotating general window, so
 # proven generic queries never stop sweeping entirely.
-GAP_QUERIES_PER_RUN = 48
+GAP_QUERIES_PER_RUN = 56
 # Store content categories in canonical order (mirrors
 # FDROID_CATEGORY_PRIORITY below). 自动发现/官方外链 are deliberately
 # absent: they say where an app came from / how it downloads, not
@@ -1167,7 +1167,7 @@ def select_queries(seed, counts=None):
     window of the pool (consecutive seeds step by a whole window,
     so the full pool is swept every few runs). With counts,
     GAP_QUERIES_PER_RUN slots are seeded by category gaps first —
-    one query per underrepresented category in gap_category_order,
+    cycling underrepresented categories in gap_category_order and
     rotating within each category's queries by seed so consecutive
     runs ask the same thin category different questions — and the
     remaining slots come from the rotating general window. Queries
@@ -1180,12 +1180,23 @@ def select_queries(seed, counts=None):
     if counts is None:
         return general
     chosen = []
-    for category in gap_category_order(counts, seed):
-        if len(chosen) >= GAP_QUERIES_PER_RUN:
+    order = gap_category_order(counts, seed)
+    round_no = 0
+    while len(chosen) < GAP_QUERIES_PER_RUN:
+        progressed = False
+        for category in order:
+            if len(chosen) >= GAP_QUERIES_PER_RUN:
+                break
+            pool = CATEGORY_QUERIES.get(category) or []
+            if not pool:
+                continue
+            query = pool[(seed + round_no) % len(pool)]
+            if query not in chosen:
+                chosen.append(query)
+                progressed = True
+        if not progressed:
             break
-        pool = CATEGORY_QUERIES.get(category) or []
-        if pool:
-            chosen.append(pool[seed % len(pool)])
+        round_no += 1
     for query in general + QUERIES:
         if len(chosen) >= QUERIES_PER_RUN:
             break
@@ -1202,7 +1213,7 @@ def search_sort(seed):
 
 
 def search_page(seed):
-    """Cycle search pages 1-10 (one page per sort pair): page 1 is
+    """Cycle search pages 1-12 (one page per sort pair): page 1 is
     mostly already-known repos, deeper pages are where the same
     query still hides unlisted apps (v10.84.0: widened from 1-3;
     v10.87.0: 1-5 -> 1-8 with MIN_STARS 80 -> 50 after the wider
@@ -1210,7 +1221,7 @@ def search_page(seed):
     by yield, pool still deep; 6500 target needs the deeper
     pages). Gates in the query itself (stars/pushed/archived/
     fork) bound every page alike."""
-    return 1 + (seed // 2) % 10
+    return 1 + (seed // 2) % 12
 
 
 class TokenBucket:

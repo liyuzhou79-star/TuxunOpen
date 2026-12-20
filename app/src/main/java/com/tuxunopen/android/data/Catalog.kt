@@ -2700,6 +2700,50 @@ object CatalogParser {
         // expansion: online and older shapes
         // read exactly as before.
         val slim14 = root.optInt("slim14", 0) == 1
+        // Slim (v10.123.0): fifteenth slim, bundled
+        // fallback only (top-level slim15
+        // marker). Frequent text phrases are
+        // short euro-sign tokens; they
+        // expand first, then the earlier
+        // slim tokens, back to the exact text
+        // before every cap/host check below.
+        // No marker, no expansion: online and
+        // older shapes read exactly as before.
+        val slim15 = root.optInt("slim15", 0) == 1
+        fun expandSlim15Text(value: String): String =
+            value
+                .replace("€w", "storage")
+                .replace("€v", "device")
+                .replace("€u", "devices")
+                .replace("€t", "install")
+                .replace("€s", "download")
+                .replace("€r", "feature")
+                .replace("€q", "features")
+                .replace("€p", "release")
+                .replace("€o", "update")
+                .replace("€n", "updates")
+                .replace("€m", "version")
+                .replace("€l", "support")
+                .replace("€k", "before")
+                .replace("€j", "thanks")
+                .replace("€i", "service")
+                .replace("€h", "Expressive")
+                .replace("€g", "widget")
+                .replace("€f", "widgets")
+                .replace("€e", "universal")
+                .replace("€d", "privacy")
+                .replace("€c", "Bluetooth")
+                .replace("€b", "session")
+                .replace("€a", "history")
+                .replace("€9", "English")
+                .replace("€8", "tracker")
+                .replace("€7", "launcher")
+                .replace("€6", "handling")
+                .replace("€5", "Shizuku")
+                .replace("€4", "multiple")
+                .replace("€3", "Compose")
+                .replace("€2", "setting")
+                .replace("€1", "settings")
         fun expandSlim14Text(value: String): String =
             value
                 .replace("£w", "browser")
@@ -2869,6 +2913,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim15) out = expandSlim15Text(out)
             if (slim14) out = expandSlim14Text(out)
             if (slim13) out = expandSlim13Text(out)
             if (slim12) out = expandSlim12Text(out)
@@ -2884,7 +2929,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
