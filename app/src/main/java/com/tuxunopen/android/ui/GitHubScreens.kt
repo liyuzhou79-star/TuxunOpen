@@ -297,7 +297,7 @@ fun GitHubScreen(
                     Card(
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
                     ) {
                         Column(
                             modifier = SharedPadding22,
@@ -330,7 +330,7 @@ fun GitHubScreen(
                                     )
                                 },
                                 shapes = appButtonShapes(),
-                                modifier = SharedFillMaxWidth, elevation = SharedButtonElevation,
+                                modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
                             ) {
                                 Text("打开 GitHub 输入页")
                             }
@@ -380,7 +380,7 @@ fun GitHubScreen(
                     Card(
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
                     ) {
                         Row(
                             modifier = SharedPadding18,
@@ -520,7 +520,7 @@ fun GitHubScreen(
                     Card(
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
                     ) {
                         Column(modifier = SharedPadding22) {
                             Text(
@@ -552,7 +552,7 @@ fun GitHubScreen(
                                 },
                                 enabled = !busy,
                                 shapes = appButtonShapes(),
-                                modifier = SharedFillMaxWidth, elevation = SharedButtonElevation,
+                                modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
                             ) {
                                 Text("用 GitHub 登录")
                             }

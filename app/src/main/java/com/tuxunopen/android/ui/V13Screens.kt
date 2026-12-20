@@ -238,7 +238,7 @@ fun StoragePolicyRows(state: StoreState) {
                     colors = appFilterChipColors(),
                     selected = state.settings.offlineRetentionDays == days,
                     onClick = { state.updateOfflineRetentionDays(days) },
-                    label = { Text(formatRetentionDays(days)) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, state.settings.offlineRetentionDays == days),
+                    label = { Text(formatRetentionDays(days)) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.settings.offlineRetentionDays == days),
                 )
             }
         }
@@ -362,7 +362,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             Card(
                 modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
+                colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
             ) {
                 Column(modifier = SharedPadding18) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -400,7 +400,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         colors = appButtonColors(),
                         onClick = { confirm = "all" },
                         enabled = usage.cleanableBytes > 0,
-                        shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                        shapes = appButtonShapes(), elevation = appButtonElevation(),
                     ) {
                         Icon(
                             Icons.Filled.CleaningServices,
@@ -643,7 +643,7 @@ exit = SharedFadeExit,
                         }
                         confirm = null
                     },
-                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                    shapes = appButtonShapes(), elevation = appButtonElevation(),
                 ) { Text(action) }
             },
             dismissButton = {
@@ -746,7 +746,7 @@ fun ChangelogScreen(
                                             state.download(it)
                                         }
                                     },
-                                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                                    shapes = appButtonShapes(), elevation = appButtonElevation(),
                                 ) { Text("全部更新") }
                             }
                         }
@@ -852,7 +852,7 @@ exit = SharedFadeExit,
                                 modifier = SharedFillMaxWidth
                                     .then(SharedPaddingTop4),
                                 shape = MaterialTheme.shapes.large,
-                                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+                                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
                             ) {
                                 Column(
                                     modifier = SharedPadding16,

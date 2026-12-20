@@ -233,7 +233,7 @@ fun DetailScreen(
                         Card(
                             modifier = SharedFillMaxWidth,
                             shape = MaterialTheme.shapes.extraLarge,
-                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = SharedCardElevation,
+                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
                         ) {
                             Column(
                                 modifier = SharedPadding22,
@@ -361,7 +361,7 @@ fun DetailScreen(
             Card(
                 modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = SharedCardElevation,
+                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
             ) {
                 Column(modifier = SharedPadding22) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -571,7 +571,7 @@ fun DetailScreen(
                                 else -> "加入对比"
                             },
                         )
-                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, app.id in state.compareIds),
+                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, app.id in state.compareIds),
                 )
                 FilterChip(
                     colors = appFilterChipColors(),
@@ -580,7 +580,7 @@ fun DetailScreen(
                         state.toggleSubscription(app)
                         Haptics.tick()
                     },
-                    label = { Text("更新提醒") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, app.id in state.subscriptions),
+                    label = { Text("更新提醒") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, app.id in state.subscriptions),
                 )
                 FilterChip(
                     colors = appFilterChipColors(),
@@ -593,7 +593,7 @@ fun DetailScreen(
                         )
                         Haptics.tick()
                     },
-                    label = { Text("关注作者") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, state.isCatalogSubscribed(
+                    label = { Text("关注作者") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.isCatalogSubscribed(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     )),
                 )
@@ -604,7 +604,7 @@ fun DetailScreen(
                         showShareCard = true
                         Haptics.tick()
                     },
-                    label = { Text("分享卡片") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
+                    label = { Text("分享卡片") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
                 )
             }
             if (showShareCard) {
@@ -635,7 +635,7 @@ fun DetailScreen(
                                 Haptics.tick()
                             },
                             shape = MaterialTheme.shapes.extraLarge,
-                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = SharedCardElevation,
+                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
                         ) {
                             RemoteImage(
                                 url = shot,
@@ -669,7 +669,7 @@ fun DetailScreen(
             Card(
                 modifier = SharedFillMaxWidth,
                 shape = MaterialTheme.shapes.extraLarge,
-                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = SharedCardElevation,
+                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
             ) {
                 Column(modifier = SharedPadding18) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -729,7 +729,7 @@ fun DetailScreen(
                                 onClick = {
                                     linkContext.safeOpenUrl(repoUrl)
                                 },
-                                label = { Text("官方仓库") }, elevation = SharedAssistChipElevation, border = appAssistChipBorder(true),
+                                label = { Text("官方仓库") }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
                             )
                         }
                         if (app.sourceUrl != null) {
@@ -738,7 +738,7 @@ fun DetailScreen(
                                 onClick = {
                                     linkContext.safeOpenUrl(app.sourceUrl)
                                 },
-                                label = { Text("发布页面") }, elevation = SharedAssistChipElevation, border = appAssistChipBorder(true),
+                                label = { Text("发布页面") }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
                             )
                         }
                         if (!app.isExternal && app.downloadUrl.isNotBlankDirect()) {
@@ -751,7 +751,7 @@ fun DetailScreen(
                                         "官方下载链接已复制",
                                     )
                                 },
-                                label = { Text("复制官方下载链接") }, elevation = SharedAssistChipElevation, border = appAssistChipBorder(true),
+                                label = { Text("复制官方下载链接") }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
                             )
                         }
                     }
@@ -851,7 +851,7 @@ exit = SharedFadeExit,
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
                 ) {
                     // Long notes fold (v4.2.0): up to ~1500 chars
                     // used to stretch the whole detail page.

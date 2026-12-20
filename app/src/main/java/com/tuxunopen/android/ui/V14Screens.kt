@@ -256,7 +256,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         justSaved = saveError == null
                     },
                     enabled = dirty,
-                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                    shapes = appButtonShapes(), elevation = appButtonElevation(),
                 ) { Text("保存") }
                 if (saved != null) {
                     OutlinedButton(
@@ -390,7 +390,7 @@ fun RatingsScreen(
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
+                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -442,7 +442,7 @@ fun RatingsScreen(
                     enabled = app != null,
                     modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                     shape = MaterialTheme.shapes.large,
-                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
                 ) {
                     Row(
                         modifier = SharedFillMaxWidth
@@ -683,7 +683,7 @@ fun DownloadPlanCard(state: StoreState) {
                     },
                     label = {
                         Text(if (mb <= 0) "全部下载" else "${mb}MB 以上")
-                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(plan.enabled, plan.thresholdMb == mb),
+                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(plan.enabled, plan.thresholdMb == mb),
                 )
             }
         }
@@ -742,7 +742,7 @@ fun DownloadPlanCard(state: StoreState) {
                                 plan.copy(startHour = hour),
                             )
                         },
-                        label = { Text("$hour 点") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(plan.enabled, plan.startHour == hour),
+                        label = { Text("$hour 点") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(plan.enabled, plan.startHour == hour),
                     )
                 }
             }
@@ -767,7 +767,7 @@ fun DownloadPlanCard(state: StoreState) {
                                 plan.copy(endHour = hour),
                             )
                         },
-                        label = { Text("$hour 点") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(plan.enabled, plan.endHour == hour),
+                        label = { Text("$hour 点") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(plan.enabled, plan.endHour == hour),
                     )
                 }
             }
@@ -808,7 +808,7 @@ private fun ChangeAppRow(
         onClick = { onApp(app) },
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.large,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
     ) {
         Row(
             modifier = SharedFillMaxWidth
@@ -881,7 +881,7 @@ fun CatalogChangesScreen(
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
+                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -923,7 +923,7 @@ fun CatalogChangesScreen(
                             colors = appButtonColors(),
                             onClick = { state.refresh() },
                             enabled = !state.refreshing,
-                            shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                            shapes = appButtonShapes(), elevation = appButtonElevation(),
                         ) {
                             Icon(
                                 Icons.Filled.Refresh,
@@ -1157,7 +1157,7 @@ fun CatalogChangesScreen(
                 Card(
                     modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                     shape = MaterialTheme.shapes.large,
-                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
                 ) {
                     Column(modifier = SharedPadding16) {
                         Row(
@@ -1456,7 +1456,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                 Card(
                     modifier = SharedFillMaxWidth,
                     shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
+                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -1512,7 +1512,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             MaterialTheme.colorScheme.surfaceContainerLowest
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerLow
-                        }), elevation = SharedCardElevation,
+                        }), elevation = appCardElevation(),
                 ) {
                     Row(
                         modifier = SharedFillMaxWidth
@@ -1641,7 +1641,7 @@ fun AccessibilityFontCard(state: StoreState) {
                     label = { Text(label) },
                     modifier = Modifier.semantics {
                         contentDescription = "字体大小 $label"
-                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, state.fontScaleLevel == level),
+                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.fontScaleLevel == level),
                 )
             }
         }
@@ -1649,7 +1649,7 @@ fun AccessibilityFontCard(state: StoreState) {
         Card(
             modifier = SharedFillMaxWidth,
             shape = MaterialTheme.shapes.large,
-            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
         ) {
             Column(
                 modifier = SharedPadding16,
@@ -1738,7 +1738,7 @@ fun DownloadRetryCard(state: StoreState) {
                     },
                     label = {
                         Text(if (count == 0) "不自动重试" else "$count 次")
-                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, settings.downloadRetryCount == count),
+                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.downloadRetryCount == count),
                 )
             }
         }
@@ -1766,7 +1766,7 @@ fun DownloadRetryCard(state: StoreState) {
                             seconds,
                         )
                     },
-                    label = { Text("$seconds 秒") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(settings.downloadRetryCount > 0, settings.downloadRetryBackoffSeconds == seconds),
+                    label = { Text("$seconds 秒") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(settings.downloadRetryCount > 0, settings.downloadRetryBackoffSeconds == seconds),
                 )
             }
         }

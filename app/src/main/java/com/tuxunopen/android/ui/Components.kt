@@ -105,9 +105,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.CardElevation
-import androidx.compose.material3.ChipBorder
 import androidx.compose.material3.ChipElevation
-import androidx.compose.material3.SelectableChipBorder
 import androidx.compose.material3.SelectableChipElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -1350,27 +1348,12 @@ internal fun appButtonShapes(): ButtonShapes {
 // defaults. Cards, filled buttons and chips rebuilt
 // their elevation object, and chips and outlined
 // buttons rebuilt their border object, on every
-// recomposition. Elevations are plain dp values with
-// no scheme input, so one shared instance each serves
-// every site. Borders carry scheme colors, so they
-// are cached per color-scheme identity plus the
-// enabled/selected values the call site already
-// computes. Every border width/color and elevation
-// dp is the Defaults factory's own output, identical
-// to before; only object identity becomes stable.
-internal val SharedCardElevation: CardElevation =
-    CardDefaults.cardElevation()
-internal val SharedButtonElevation: ButtonElevation =
-    ButtonDefaults.buttonElevation()
-internal val SharedFilterChipElevation:
-    SelectableChipElevation =
-    FilterChipDefaults.filterChipElevation()
-internal val SharedAssistChipElevation: ChipElevation =
-    AssistChipDefaults.assistChipElevation()
-internal val SharedInputChipElevation:
-    SelectableChipElevation =
-    InputChipDefaults.inputChipElevation()
-
+// recomposition. Both are cached per color-scheme
+// identity (borders also keyed by the enabled/
+// selected values the call site already computes).
+// Every border width/color and elevation dp is the
+// Defaults factory's own output, identical to
+// before; only object identity becomes stable.
 private var cachedBorderScheme: ColorScheme? = null
 private val cachedBorders = HashMap<String, Any>()
 
@@ -1394,6 +1377,38 @@ private fun <T : Any> cachedBorder(
 }
 
 @Composable
+internal fun appCardElevation(): CardElevation =
+    cachedBorder("cardElevation") {
+        CardDefaults.cardElevation()
+    }
+
+@Composable
+internal fun appButtonElevation(): ButtonElevation =
+    cachedBorder("buttonElevation") {
+        ButtonDefaults.buttonElevation()
+    }
+
+@Composable
+internal fun appFilterChipElevation():
+    SelectableChipElevation =
+    cachedBorder("filterElevation") {
+        FilterChipDefaults.filterChipElevation()
+    }
+
+@Composable
+internal fun appAssistChipElevation(): ChipElevation =
+    cachedBorder("assistElevation") {
+        AssistChipDefaults.assistChipElevation()
+    }
+
+@Composable
+internal fun appInputChipElevation():
+    SelectableChipElevation =
+    cachedBorder("inputElevation") {
+        InputChipDefaults.inputChipElevation()
+    }
+
+@Composable
 internal fun appOutlinedButtonBorder(
     enabled: Boolean,
 ): BorderStroke = cachedBorder("outlined:$enabled") {
@@ -1404,7 +1419,7 @@ internal fun appOutlinedButtonBorder(
 internal fun appFilterChipBorder(
     enabled: Boolean,
     selected: Boolean,
-): SelectableChipBorder =
+): BorderStroke =
     cachedBorder("filter:$enabled:$selected") {
         FilterChipDefaults.filterChipBorder(enabled, selected)
     }
@@ -1412,7 +1427,7 @@ internal fun appFilterChipBorder(
 @Composable
 internal fun appAssistChipBorder(
     enabled: Boolean,
-): ChipBorder = cachedBorder("assist:$enabled") {
+): BorderStroke = cachedBorder("assist:$enabled") {
     AssistChipDefaults.assistChipBorder(enabled)
 }
 
@@ -1420,7 +1435,7 @@ internal fun appAssistChipBorder(
 internal fun appInputChipBorder(
     enabled: Boolean,
     selected: Boolean,
-): SelectableChipBorder =
+): BorderStroke =
     cachedBorder("input:$enabled:$selected") {
         InputChipDefaults.inputChipBorder(enabled, selected)
     }
@@ -2432,7 +2447,7 @@ fun InstallButton(
                     Button(
                         colors = appButtonColors(),
                         onClick = onCancel,
-                        shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                        shapes = appButtonShapes(), elevation = appButtonElevation(),
                     ) {
                         LoadingIndicator(modifier = SharedSize18)
                         Spacer(SharedWidth8)
@@ -2476,7 +2491,7 @@ fun InstallButton(
                     colors = appButtonColors(),
                     onClick = onCancel,
                     shapes = appButtonShapes(),
-                    modifier = modifier, elevation = SharedButtonElevation,
+                    modifier = modifier, elevation = appButtonElevation(),
                 ) {
                     LoadingIndicator(modifier = SharedSize18)
                     Spacer(SharedWidth8)
@@ -2489,7 +2504,7 @@ fun InstallButton(
                     onClick = {},
                     enabled = false,
                     shapes = appButtonShapes(),
-                    modifier = modifier, elevation = SharedButtonElevation,
+                    modifier = modifier, elevation = appButtonElevation(),
                 ) {
                     LoadingIndicator(modifier = SharedSize18)
                     Spacer(SharedWidth8)
@@ -2501,7 +2516,7 @@ fun InstallButton(
                     colors = appButtonColors(),
                     onClick = onInstall,
                     shapes = appButtonShapes(),
-                    modifier = modifier, elevation = SharedButtonElevation,
+                    modifier = modifier, elevation = appButtonElevation(),
                 ) {
                     Icon(Icons.Filled.CheckCircle, contentDescription = null)
                     Spacer(SharedWidth8)
@@ -2526,7 +2541,7 @@ fun InstallButton(
                         colors = appButtonColors(),
                         onClick = onDownload,
                         shapes = appButtonShapes(),
-                        modifier = modifier, elevation = SharedButtonElevation,
+                        modifier = modifier, elevation = appButtonElevation(),
                     ) {
                         Icon(Icons.Filled.Download, contentDescription = null)
                         Spacer(SharedWidth8)
@@ -2536,7 +2551,7 @@ fun InstallButton(
                         colors = appButtonColors(),
                         onClick = onDownload,
                         shapes = appButtonShapes(),
-                        modifier = modifier, elevation = SharedButtonElevation,
+                        modifier = modifier, elevation = appButtonElevation(),
                     ) {
                         Icon(Icons.Filled.SystemUpdate, contentDescription = null)
                         Spacer(SharedWidth8)
@@ -2605,7 +2620,7 @@ fun AppRow(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = SharedCardElevation,
+        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
     ) {
         // Button sits BELOW the text (device screenshot
         // 2026-12-19): a wide "前往官方 GitHub" button in the
@@ -2796,7 +2811,7 @@ fun EmptyState(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(SharedHeight18)
-            Button(colors = appButtonColors(), onClick = onAction, shapes = appButtonShapes(), elevation = SharedButtonElevation) {
+            Button(colors = appButtonColors(), onClick = onAction, shapes = appButtonShapes(), elevation = appButtonElevation()) {
                 Text(actionLabel)
             }
         }

@@ -242,7 +242,7 @@ private fun V20Hero(
     Card(
         modifier = SharedFillMaxWidth,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = SharedCardElevation,
+        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
     ) {
         Row(
             modifier = SharedPadding20,
@@ -315,7 +315,7 @@ private fun V20ChipRow(
                 Haptics.tick()
                 onSelect(null)
             },
-            label = { Text("全部") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, selected == null),
+            label = { Text("全部") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, selected == null),
         )
         for (label in labels) {
             FilterChip(
@@ -325,7 +325,7 @@ private fun V20ChipRow(
                     Haptics.tick()
                     onSelect(if (selected == label) null else label)
                 },
-                label = { Text(label) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, selected == label),
+                label = { Text(label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, selected == label),
             )
         }
     }
@@ -2701,7 +2701,7 @@ fun HelpCenterScreen(
                         )
                         },
                         shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, elevation = SharedButtonElevation,
+                        modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.MenuBook,
@@ -2859,7 +2859,7 @@ fun HelpCenterScreen(
                     Card(
                         modifier = SharedFillMaxWidth,
                         shape = MaterialTheme.shapes.large,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(
@@ -3638,7 +3638,7 @@ fun CatalogCoverageScreen(
                             onClick = { onApp(app) },
                             modifier = SharedFillMaxWidth,
                             shape = MaterialTheme.shapes.large,
-                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = SharedCardElevation,
+                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
                         ) {
                             Row(
                                 modifier = SharedFillMaxWidth
@@ -4105,7 +4105,7 @@ fun FeatureListScreen(
                         colors = appCardColors(MaterialTheme.colorScheme
                                 .surfaceContainerLow, MaterialTheme
                                 .colorScheme.surfaceContainerLow, MaterialTheme
-                                .colorScheme.onSurface), elevation = SharedCardElevation,
+                                .colorScheme.onSurface), elevation = appCardElevation(),
                     ) {
                         Row(
                             modifier = SharedFillMaxWidth

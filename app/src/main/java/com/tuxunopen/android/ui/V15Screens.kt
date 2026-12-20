@@ -366,7 +366,7 @@ fun BatchManageScreen(
                                         filter = name
                                         Haptics.tick()
                                     },
-                                    label = { Text(name) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, filter == name),
+                                    label = { Text(name) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, filter == name),
                                 )
                             }
                             FilterChip(
@@ -391,7 +391,7 @@ fun BatchManageScreen(
                                     feedback = "已全选当前" +
                                         "列表的 ${visible.size} 个。"
                                 },
-                                label = { Text("全选当前列表") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
+                                label = { Text("全选当前列表") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
                             )
                             FilterChip(
                                 colors = appFilterChipColors(),
@@ -411,7 +411,7 @@ fun BatchManageScreen(
                                     )
                                     feedback = "已反选当前列表。"
                                 },
-                                label = { Text("反选") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
+                                label = { Text("反选") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
                             )
                             if (selected.isNotEmptyDirect()) {
                                 FilterChip(
@@ -421,7 +421,7 @@ fun BatchManageScreen(
                                         state.clearBatchSelection()
                                         feedback = "勾选已清空。"
                                     },
-                                    label = { Text("清空勾选") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, false),
+                                    label = { Text("清空勾选") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
                                 )
                             }
                         }
@@ -439,7 +439,7 @@ fun BatchManageScreen(
                                 },
                                 enabled =
                                     selectedUpdatable.isNotEmptyDirect(),
-                                shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                                shapes = appButtonShapes(), elevation = appButtonElevation(),
                             ) {
                                 Icon(
                                     Icons.Filled.SystemUpdate,
@@ -730,7 +730,7 @@ exit = SharedFadeExit,
                         } else {
                             MaterialTheme.colorScheme
                                 .surfaceContainerLow
-                        }), elevation = SharedCardElevation,
+                        }), elevation = appCardElevation(),
                 ) {
                     Row(
                         modifier = Modifier.then(SharedPaddingH14V12),
@@ -917,7 +917,7 @@ exit = SharedFadeExit,
                             "看进度，下好逐个点安装。"
                         Haptics.doubleClick()
                     },
-                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                    shapes = appButtonShapes(), elevation = appButtonElevation(),
                 ) { Text("开始更新") }
             },
             dismissButton = {
@@ -1001,7 +1001,7 @@ exit = SharedFadeExit,
                             }
                         }
                     },
-                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                    shapes = appButtonShapes(), elevation = appButtonElevation(),
                 ) { Text("开始卸载") }
             },
             dismissButton = {
@@ -1104,7 +1104,7 @@ exit = SharedFadeExit,
                             showExport = false
                         },
                         shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, elevation = SharedButtonElevation,
+                        modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
                     ) { Text("分享文本清单") }
                     OutlinedButton(
                         colors = appOutlinedButtonColors(),
@@ -1233,7 +1233,7 @@ fun NotificationCenterScreen(
                                     unreadOnly = !unreadOnly
                                     Haptics.tick()
                                 },
-                                label = { Text("只看未读") }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, unreadOnly),
+                                label = { Text("只看未读") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, unreadOnly),
                             )
                         }
                         if (all.isNotEmptyDirect()) {
@@ -1383,7 +1383,7 @@ exit = SharedFadeExit,
                         } else {
                             MaterialTheme.colorScheme
                                 .primaryContainer
-                        }), elevation = SharedCardElevation,
+                        }), elevation = appCardElevation(),
                 ) {
                     Row(
                         modifier = Modifier.then(SharedPaddingH16V14),
@@ -1514,7 +1514,7 @@ exit = SharedFadeExit,
                         feedback = "已清空 $removed 条通知。"
                         showClearConfirm = false
                     },
-                    shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                    shapes = appButtonShapes(), elevation = appButtonElevation(),
                 ) { Text("清空") }
             },
             dismissButton = {
@@ -1604,7 +1604,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     onClick = {
                         state.updateImagePreloadPolicy(option)
                     },
-                    label = { Text(option.label) }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, policy == option),
+                    label = { Text(option.label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, policy == option),
                 )
             }
         }
@@ -1641,7 +1641,7 @@ fun PreloadSettingsCard(state: StoreState) {
                                 "$count 张"
                             },
                         )
-                    }, elevation = SharedFilterChipElevation, border = appFilterChipBorder(true, settings.imagePreloadCount == count),
+                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.imagePreloadCount == count),
                 )
             }
         }
@@ -1719,7 +1719,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 colors = appButtonColors(),
                 onClick = { state.runPreloadNow() },
                 enabled = !state.preloadRunning,
-                shapes = appButtonShapes(), elevation = SharedButtonElevation,
+                shapes = appButtonShapes(), elevation = appButtonElevation(),
             ) {
                 if (state.preloadRunning) {
                     LoadingIndicator(
