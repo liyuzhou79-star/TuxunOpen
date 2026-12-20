@@ -1408,7 +1408,9 @@ fun CategoryDepthScreen(
     }
     // Slim (v6.11.0): remembered on the count table.
     val present = remember(categoryCounts) {
-        orderedCategories(categoryCounts, false)
+        // Perf (v10.28.0): re-entry cache keyed by
+        // the count table identity; same order.
+        presentCatsCached(categoryCounts)
     }
     var selected by remember {
         mutableStateOf(
@@ -1472,6 +1474,10 @@ fun CategoryDepthScreen(
                 state.apps, cat, state.installedTick,
                 state.favorites,
             ) {
+                // Perf (v10.28.0): re-entry cache
+                // keyed by catalog + category + tick
+                // + favorites; same two numbers.
+                groupCountsCached(state, cat) ?: run {
                 // Perf (v10.14.0): count over the
                 // category's own central list, not
                 // the whole catalog; the app set is
@@ -1487,7 +1493,10 @@ fun CategoryDepthScreen(
                         favourites++
                     }
                 }
-                installed to favourites
+                val builtCounts = installed to favourites
+                groupCountsStore(state, cat, builtCounts)
+                builtCounts
+                }
             }
             val installedCount = groupCounts.first
             val favCount = groupCounts.second
@@ -1688,4 +1697,58 @@ private fun healthShownStore(
     healthReportSource = report
     healthFilterSource = filter
     healthShownCache = built
+}
+
+// Perf (v10.28.0): re-entry caches for the
+// category-depth present list and installed /
+// favourite counts, keyed by source identities.
+// Same order and numbers. UI-thread only.
+private var presentCatsSource: Map<String, Int>? = null
+private var presentCatsCache: List<String>? = null
+private var groupCountsAppsSource: List<CatalogApp>? = null
+private var groupCountsCat: String? = null
+private var groupCountsTick: Int = -1
+private var groupCountsFavoritesSource: Set<String>? = null
+private var groupCountsCache: Pair<Int, Int>? = null
+
+private fun presentCatsCached(
+    counts: Map<String, Int>,
+): List<String> {
+    val cached = presentCatsCache
+    if (cached != null && presentCatsSource === counts) {
+        return cached
+    }
+    val built = orderedCategories(counts, false)
+    presentCatsSource = counts
+    presentCatsCache = built
+    return built
+}
+
+private fun groupCountsCached(
+    state: StoreState,
+    cat: String,
+): Pair<Int, Int>? {
+    val cached = groupCountsCache
+    return if (cached != null &&
+        groupCountsAppsSource === state.apps &&
+        groupCountsCat == cat &&
+        groupCountsTick == state.installedTick &&
+        groupCountsFavoritesSource === state.favorites
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun groupCountsStore(
+    state: StoreState,
+    cat: String,
+    built: Pair<Int, Int>,
+) {
+    groupCountsAppsSource = state.apps
+    groupCountsCat = cat
+    groupCountsTick = state.installedTick
+    groupCountsFavoritesSource = state.favorites
+    groupCountsCache = built
 }

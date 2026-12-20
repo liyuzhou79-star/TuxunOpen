@@ -2455,6 +2455,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "外链、图片加载和分享卡这版动了什么？",
     "外链打开前会拦局域网和保留地址，这版把数错段号导致拦截失效的毛病修好，正常官方链接照常打开；同一张图并发加载不再重复下载；分享卡每段文字只排版一次，样子不变；截断文字正好切在表情中间不再留半个乱码。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "流畅",
+    "首页、分类、订阅和覆盖报告这版动了什么？",
+    "这些页面算好的名单和数字现在记一份，退出再进不用重算：首页最近看过和最近新增、分类顺序和页头计数、订阅分区和作者搜索和最近命中、收藏导入分区、待更新总大小、分类深度计数、覆盖报告分享文、目录趋势。名单、顺序、数字和文字都和以前一样，目录或状态变了会自动重算。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2980,16 +2985,12 @@ fun CatalogCoverageScreen(
     val qualityMean = extras.second
     val healthMean = extras.third
     val shareText = remember(report, cs?.sourceLabel, cs?.fetchedAtMillis) {
-        buildStringDirect {
-            appendLine("商店版本 v${BuildConfig.VERSION_NAME}")
-            if (cs != null) {
-                appendLine(
-                    "目录来源 ${cs.sourceLabel}，" +
-                        "本机拉取于 ${formatDateTime(cs.fetchedAtMillis)}",
-                )
-            }
-            append(report.toShareText())
-        }
+        // Perf (v10.28.0): re-entry cache keyed by
+        // report identity + source + fetch time;
+        // same text.
+        coverageShareCached(
+            report, cs?.sourceLabel, cs?.fetchedAtMillis,
+        )
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("目录覆盖报告", onBack)
@@ -4091,4 +4092,47 @@ fun FeatureListScreen(
             }
         }
     }
+}
+
+// Perf (v10.28.0): re-entry cache for the
+// coverage share text, keyed by report identity
+// plus source label and fetch time. Same text.
+// UI-thread callers only (composition).
+private var coverageShareReport:
+    CatalogCoverageReport? = null
+private var coverageShareLabel: String? = null
+private var coverageShareFetched: Long? = null
+private var coverageShareCache: String? = null
+
+private fun coverageShareCached(
+    report: CatalogCoverageReport,
+    sourceLabel: String?,
+    fetchedAtMillis: Long?,
+): String {
+    val cached = coverageShareCache
+    if (cached != null &&
+        coverageShareReport === report &&
+        coverageShareLabel == sourceLabel &&
+        coverageShareFetched == fetchedAtMillis
+    ) {
+        return cached
+    }
+    val built = buildStringDirect {
+        appendLine("商店版本 v${BuildConfig.VERSION_NAME}")
+        if (sourceLabel != null &&
+            fetchedAtMillis != null
+        ) {
+            appendLine(
+                "目录来源 $sourceLabel，" +
+                    "本机拉取于 " +
+                    formatDateTime(fetchedAtMillis),
+            )
+        }
+        append(report.toShareText())
+    }
+    coverageShareReport = report
+    coverageShareLabel = sourceLabel
+    coverageShareFetched = fetchedAtMillis
+    coverageShareCache = built
+    return built
 }

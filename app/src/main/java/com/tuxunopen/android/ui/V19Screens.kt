@@ -340,6 +340,10 @@ fun SubscriptionManageScreen(
     // recompose; one remembered partition pass now, same
     // lists in the same order.
     val (categorySubs, authorSubs) = remember(subs) {
+        // Perf (v10.28.0): re-entry cache keyed by
+        // the subscription list identity; same
+        // two lists in the same order.
+        subsPartitionCached(subs) ?: run {
         val byCategory = ArrayList<CatalogSubscription>()
         val byAuthor = ArrayList<CatalogSubscription>()
         for (sub in subs) {
@@ -350,7 +354,10 @@ fun SubscriptionManageScreen(
                     byAuthor.add(sub)
             }
         }
-        byCategory to byAuthor
+        val builtPartition = byCategory to byAuthor
+        subsPartitionStore(subs, builtPartition)
+        builtPartition
+        }
     }
     // Slim (v6.28.0): every category/author row used to
     // linearly scan the subscription list for its checked
@@ -358,20 +365,28 @@ fun SubscriptionManageScreen(
     // sets are built once, rows just look up. Matching
     // stays case-insensitive, exactly as before.
     val checkedCategories = remember(categorySubs) {
+        // Perf (v10.28.0): re-entry cache; same set.
+        checkedCatsCached(categorySubs) ?: run {
         // Perf (v6.66.0): mapTo lambda pass; fill
         // the checked set directly. Same values.
         val out = HashSet<String>()
         for (sub in categorySubs) {
             out.add(sub.value.lowercaseDirect())
         }
+        checkedCatsStore(categorySubs, out)
         out
+        }
     }
     val checkedAuthors = remember(authorSubs) {
+        // Perf (v10.28.0): re-entry cache; same set.
+        checkedAuthorsCached(authorSubs) ?: run {
         val out = HashSet<String>()
         for (sub in authorSubs) {
             out.add(sub.value.lowercaseDirect())
         }
+        checkedAuthorsStore(authorSubs, out)
         out
+        }
     }
     val singleApps = remember(state.apps, state.subscriptions) {
         singleAppsCached(state.apps, state.subscriptions)
@@ -394,6 +409,11 @@ fun SubscriptionManageScreen(
     val categories = subIndex.second
     val authors = subIndex.third
     val matchedAuthors = remember(authors, authorQuery) {
+        // Perf (v10.28.0): re-entry cache keyed by
+        // author table identity + query; same hits.
+        matchedAuthorsCached(authors, authorQuery)
+            ?: run {
+        val builtMatched =
         if (authorQuery.isBlankDirect()) {
             authors
         } else {
@@ -411,6 +431,11 @@ fun SubscriptionManageScreen(
                 }
             }
             out
+        }
+        matchedAuthorsStore(
+            authors, authorQuery, builtMatched,
+        )
+        builtMatched
         }
     }
     // Slim (v5.2.0): every author in the catalog used to
@@ -439,42 +464,10 @@ fun SubscriptionManageScreen(
     // the data detector, only entries after each subscription
     // was created count (same guard as the notifier).
     val recentHits = remember(subs, state.changeHistory, state.apps) {
-        val seen = HashSet<String>()
-        val hits = ArrayList<Pair<CatalogApp, Long>>()
-        // Slim (v6.21.0): entries at or before the earliest
-        // subscription can never hit; skip without filtering.
-        val earliestSub = subs.minOfDirectOrNull { it.createdAtMillis }
-            ?: return@remember hits
-        // Perf (v10.11.0): every history entry used
-        // to rebuild the whole-catalog id index
-        // inside detect(); reuse the central index
-        // for all entries. Same hits, same order.
-        val byId = state.appsById()
-        for (entry in state.changeHistory) {
-            if (entry.timeMillis <= earliestSub) continue
-            // Perf (v6.63.0): filter copied per entry.
-            val eligible = ArrayList<CatalogSubscription>()
-            for (sub in subs) {
-                if (entry.timeMillis > sub.createdAtMillis) {
-                    eligible.add(sub)
-                }
-            }
-            if (eligible.isEmptyDirect()) continue
-            val alerts = CatalogSubscriptionAlerts.detect(
-                eligible, byId, entry,
-            )
-            for (app in CatalogSubscriptionAlerts
-                .allAlertedApps(alerts)) {
-                // Perf (v6.63.0): cap while collecting,
-                // no take(20) copy; same first 20.
-                if (hits.size >= 20) break
-                if (seen.add(app.id)) {
-                    hits.add(app to entry.timeMillis)
-                }
-            }
-            if (hits.size >= 20) break
-        }
-        hits
+        // Perf (v10.28.0): re-entry cache keyed by
+        // subscriptions + history + catalog
+        // identities; same hits, same order.
+        recentHitsCached(state, subs)
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -2838,4 +2831,175 @@ fun ShareCardDialog(
             }
         }
     }
+}
+
+// Perf (v10.28.0): re-entry caches for the
+// subscription page, keyed by source identities
+// (subscribing, a history refresh or a catalog
+// refresh swaps them). Same lists, sets, hits
+// and order. UI-thread callers only.
+private var subsPartitionSource:
+    List<CatalogSubscription>? = null
+private var subsPartitionCache: Pair<
+    List<CatalogSubscription>,
+    List<CatalogSubscription>,
+    >? = null
+private var checkedCatsSource:
+    List<CatalogSubscription>? = null
+private var checkedCatsCache: Set<String>? = null
+private var checkedAuthorsSource:
+    List<CatalogSubscription>? = null
+private var checkedAuthorsCache: Set<String>? = null
+private var matchedAuthorsSource: List<
+    Triple<String, List<CatalogApp>, String>>? = null
+private var matchedAuthorsQuery: String? = null
+private var matchedAuthorsCache: List<
+    Triple<String, List<CatalogApp>, String>>? = null
+private var recentHitsSubsSource:
+    List<CatalogSubscription>? = null
+private var recentHitsHistorySource: List<
+    com.tuxunopen.android.data.CatalogChangeEntry>? = null
+private var recentHitsAppsSource: List<CatalogApp>? = null
+private var recentHitsCache:
+    List<Pair<CatalogApp, Long>>? = null
+
+private fun subsPartitionCached(
+    subs: List<CatalogSubscription>,
+): Pair<
+    List<CatalogSubscription>,
+    List<CatalogSubscription>,
+    >? {
+    val cached = subsPartitionCache
+    return if (cached != null &&
+        subsPartitionSource === subs
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun subsPartitionStore(
+    subs: List<CatalogSubscription>,
+    built: Pair<
+        List<CatalogSubscription>,
+        List<CatalogSubscription>,
+        >,
+) {
+    subsPartitionSource = subs
+    subsPartitionCache = built
+}
+
+private fun checkedCatsCached(
+    subs: List<CatalogSubscription>,
+): Set<String>? {
+    val cached = checkedCatsCache
+    return if (cached != null &&
+        checkedCatsSource === subs
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun checkedCatsStore(
+    subs: List<CatalogSubscription>,
+    built: Set<String>,
+) {
+    checkedCatsSource = subs
+    checkedCatsCache = built
+}
+
+private fun checkedAuthorsCached(
+    subs: List<CatalogSubscription>,
+): Set<String>? {
+    val cached = checkedAuthorsCache
+    return if (cached != null &&
+        checkedAuthorsSource === subs
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun checkedAuthorsStore(
+    subs: List<CatalogSubscription>,
+    built: Set<String>,
+) {
+    checkedAuthorsSource = subs
+    checkedAuthorsCache = built
+}
+
+private fun matchedAuthorsCached(
+    authors: List<Triple<String, List<CatalogApp>, String>>,
+    query: String,
+): List<Triple<String, List<CatalogApp>, String>>? {
+    val cached = matchedAuthorsCache
+    return if (cached != null &&
+        matchedAuthorsSource === authors &&
+        matchedAuthorsQuery == query
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun matchedAuthorsStore(
+    authors: List<Triple<String, List<CatalogApp>, String>>,
+    query: String,
+    built: List<Triple<String, List<CatalogApp>, String>>,
+) {
+    matchedAuthorsSource = authors
+    matchedAuthorsQuery = query
+    matchedAuthorsCache = built
+}
+
+private fun recentHitsCached(
+    state: StoreState,
+    subs: List<CatalogSubscription>,
+): List<Pair<CatalogApp, Long>> {
+    val cached = recentHitsCache
+    if (cached != null &&
+        recentHitsSubsSource === subs &&
+        recentHitsHistorySource === state.changeHistory &&
+        recentHitsAppsSource === state.apps
+    ) {
+        return cached
+    }
+    val seen = HashSet<String>()
+    val hits = ArrayList<Pair<CatalogApp, Long>>()
+    val earliestSub =
+        subs.minOfDirectOrNull { it.createdAtMillis }
+    if (earliestSub != null) {
+        val byId = state.appsById()
+        for (entry in state.changeHistory) {
+            if (entry.timeMillis <= earliestSub) continue
+            val eligible = ArrayList<CatalogSubscription>()
+            for (sub in subs) {
+                if (entry.timeMillis > sub.createdAtMillis) {
+                    eligible.add(sub)
+                }
+            }
+            if (eligible.isEmptyDirect()) continue
+            val alerts = CatalogSubscriptionAlerts.detect(
+                eligible, byId, entry,
+            )
+            for (app in CatalogSubscriptionAlerts
+                .allAlertedApps(alerts)) {
+                if (hits.size >= 20) break
+                if (seen.add(app.id)) {
+                    hits.add(app to entry.timeMillis)
+                }
+            }
+            if (hits.size >= 20) break
+        }
+    }
+    recentHitsSubsSource = subs
+    recentHitsHistorySource = state.changeHistory
+    recentHitsAppsSource = state.apps
+    recentHitsCache = hits
+    return hits
 }

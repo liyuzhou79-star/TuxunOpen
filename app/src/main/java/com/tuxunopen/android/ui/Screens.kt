@@ -1210,6 +1210,12 @@ fun HomeScreen(
                 val homeRecentViewed = remember(
                     homeLists, state.recentlyViewed,
                 ) {
+                    // Perf (v10.28.0): re-entry cache
+                    // keyed by home lists + viewed
+                    // list identity; same five apps.
+                    homeRecentCached(
+                        homeLists, state.recentlyViewed,
+                    ) ?: run {
                     val byId = homeLists.byId
                     // Perf (v6.53.0): mapNotNull + take
                     // built two lists; collect once,
@@ -1220,7 +1226,11 @@ fun HomeScreen(
                         out.add(app)
                         if (out.size >= 5) break
                     }
+                    homeRecentStore(
+                        homeLists, state.recentlyViewed, out,
+                    )
                     out
+                    }
                 }
                 // Slim (v6.13.0): remembered; the newly-added
                 // log used to scan the catalog per entry and
@@ -1228,6 +1238,12 @@ fun HomeScreen(
                 val homeNewlyAdded = remember(
                     homeLists, state.newlyAddedLog,
                 ) {
+                    // Perf (v10.28.0): re-entry cache
+                    // keyed by home lists + log
+                    // identity; same five entries.
+                    homeNewlyCached(
+                        homeLists, state.newlyAddedLog,
+                    ) ?: run {
                     val byId = homeLists.byId
                     // Perf (v6.53.0): mapNotNull +
                     // distinctBy + take built three
@@ -1244,7 +1260,11 @@ fun HomeScreen(
                         out.add(entry to app)
                         if (out.size >= 5) break
                     }
+                    homeNewlyStore(
+                        homeLists, state.newlyAddedLog, out,
+                    )
                     out
+                    }
                 }
                 val homeShotRich = homeLists.shotRich
                 val homeDescRich = homeLists.descRich
@@ -2582,6 +2602,9 @@ fun CategoryScreen(
         state.categoryCounts()
     }
     val orderedCategories = remember(categoryCounts) {
+        // Perf (v10.28.0): re-entry cache keyed by
+        // the count table identity; same chip order.
+        orderedCatsCached(categoryCounts) ?: run {
         val pairs = ArrayList<Pair<String, Int>>()
         for (category in orderedCategories(
             categoryCounts, true,
@@ -2594,7 +2617,9 @@ fun CategoryScreen(
         pairs.sortByIntDescendingDirect { it.second }
         val out = ArrayList<String>(pairs.size)
         for (pair in pairs) out.add(pair.first)
+        orderedCatsStore(categoryCounts, out)
         out
+        }
     }
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -2806,6 +2831,10 @@ private fun CategoryHeaderStats(
     val headerCounts = remember(
         group, state.installedTick, state.ignoredUpdates,
     ) {
+        // Perf (v10.28.0): re-entry cache keyed by
+        // group identity + tick + ignored set;
+        // same three numbers.
+        headerCountsCached(state, group) ?: run {
         var installed = 0
         var updates = 0
         var inStore = 0
@@ -2819,7 +2848,11 @@ private fun CategoryHeaderStats(
                 updates++
             }
         }
-        listOfDirect(inStore, installed, updates)
+        val builtCounts =
+            listOfDirect(inStore, installed, updates)
+        headerCountsStore(state, group, builtCounts)
+        builtCounts
+        }
     }
     val inStoreCount = headerCounts[0]
     val installedCount = headerCounts[1]
@@ -4744,4 +4777,131 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             )
         }
     }
+}
+
+// Perf (v10.28.0): re-entry caches for the home
+// recent/newly shelves, category chip order and
+// category header counts, keyed by source
+// identities (a catalog refresh, a new view, an
+// install or an ignore change swaps them). Same
+// lists, order and numbers. UI-thread only.
+private var homeRecentLists: HomeLists? = null
+private var homeRecentSource: List<String>? = null
+private var homeRecentCache: List<CatalogApp>? = null
+private var homeNewlyLists: HomeLists? = null
+private var homeNewlySource:
+    List<com.tuxunopen.android.data.NewlyAddedEntry>? = null
+private var homeNewlyCache: List<Pair<
+    com.tuxunopen.android.data.NewlyAddedEntry,
+    CatalogApp,
+    >>? = null
+private var orderedCatsSource: Map<String, Int>? = null
+private var orderedCatsCache: List<String>? = null
+private var headerGroupSource: List<CatalogApp>? = null
+private var headerTick: Int = -1
+private var headerIgnoredSource: Set<String>? = null
+private var headerCountsCache: List<Int>? = null
+
+private fun homeRecentCached(
+    lists: HomeLists,
+    viewed: List<String>,
+): List<CatalogApp>? {
+    val cached = homeRecentCache
+    return if (cached != null &&
+        homeRecentLists === lists &&
+        homeRecentSource === viewed
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun homeRecentStore(
+    lists: HomeLists,
+    viewed: List<String>,
+    built: List<CatalogApp>,
+) {
+    homeRecentLists = lists
+    homeRecentSource = viewed
+    homeRecentCache = built
+}
+
+private fun homeNewlyCached(
+    lists: HomeLists,
+    log: List<com.tuxunopen.android.data.NewlyAddedEntry>,
+): List<Pair<
+    com.tuxunopen.android.data.NewlyAddedEntry,
+    CatalogApp,
+    >>? {
+    val cached = homeNewlyCache
+    return if (cached != null &&
+        homeNewlyLists === lists &&
+        homeNewlySource === log
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun homeNewlyStore(
+    lists: HomeLists,
+    log: List<com.tuxunopen.android.data.NewlyAddedEntry>,
+    built: List<Pair<
+        com.tuxunopen.android.data.NewlyAddedEntry,
+        CatalogApp,
+        >>,
+) {
+    homeNewlyLists = lists
+    homeNewlySource = log
+    homeNewlyCache = built
+}
+
+private fun orderedCatsCached(
+    counts: Map<String, Int>,
+): List<String>? {
+    val cached = orderedCatsCache
+    return if (cached != null &&
+        orderedCatsSource === counts
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun orderedCatsStore(
+    counts: Map<String, Int>,
+    built: List<String>,
+) {
+    orderedCatsSource = counts
+    orderedCatsCache = built
+}
+
+private fun headerCountsCached(
+    state: StoreState,
+    group: List<CatalogApp>,
+): List<Int>? {
+    val cached = headerCountsCache
+    return if (cached != null &&
+        headerGroupSource === group &&
+        headerTick == state.installedTick &&
+        headerIgnoredSource === state.ignoredUpdates
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun headerCountsStore(
+    state: StoreState,
+    group: List<CatalogApp>,
+    built: List<Int>,
+) {
+    headerGroupSource = group
+    headerTick = state.installedTick
+    headerIgnoredSource = state.ignoredUpdates
+    headerCountsCache = built
 }

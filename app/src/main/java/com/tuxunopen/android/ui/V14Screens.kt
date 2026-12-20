@@ -1323,11 +1323,16 @@ fun CatalogChangesScreen(
                     val points = remember(
                         state.catalogCountSnapshots,
                     ) {
-                        state.catalogCountSnapshots.takeLastDirect(14)
+                        // Perf (v10.28.0): re-entry
+                        // cache; same record points.
+                        trendPointsCached(
+                            state.catalogCountSnapshots,
+                        )
                     }
                     val maxTotal = remember(points) {
-                        points.maxOfDirect { it.count }
-                            .coerceAtLeastDirect(1)
+                        // Perf (v10.28.0): same cache
+                        // family; same peak.
+                        trendMaxCached(points)
                     }
                     GroupCard {
                         Column(
@@ -1832,5 +1837,54 @@ private fun ratingSummaryCached(
     val built = Triple(ratedCount, notedCount, ratingSum)
     ratingSummarySource = notes
     ratingSummaryCache = built
+    return built
+}
+
+// Perf (v10.28.0): re-entry caches for the
+// catalog-size trend points and peak, keyed by
+// the snapshot list identity. Same points and
+// peak. UI-thread callers only (composition).
+private var trendSnapshotsSource: List<
+    com.tuxunopen.android.data
+        .CatalogCountSnapshot>? = null
+private var trendPointsCache: List<
+    com.tuxunopen.android.data
+        .CatalogCountSnapshot>? = null
+private var trendMaxSource: List<
+    com.tuxunopen.android.data
+        .CatalogCountSnapshot>? = null
+private var trendMaxCache: Int? = null
+
+private fun trendPointsCached(
+    snapshots: List<
+        com.tuxunopen.android.data
+            .CatalogCountSnapshot>,
+): List<com.tuxunopen.android.data
+    .CatalogCountSnapshot> {
+    val cached = trendPointsCache
+    if (cached != null &&
+        trendSnapshotsSource === snapshots
+    ) {
+        return cached
+    }
+    val built = snapshots.takeLastDirect(14)
+    trendSnapshotsSource = snapshots
+    trendPointsCache = built
+    return built
+}
+
+private fun trendMaxCached(
+    points: List<
+        com.tuxunopen.android.data
+            .CatalogCountSnapshot>,
+): Int {
+    val cached = trendMaxCache
+    if (cached != null && trendMaxSource === points) {
+        return cached
+    }
+    val built = points.maxOfDirect { it.count }
+        .coerceAtLeastDirect(1)
+    trendMaxSource = points
+    trendMaxCache = built
     return built
 }

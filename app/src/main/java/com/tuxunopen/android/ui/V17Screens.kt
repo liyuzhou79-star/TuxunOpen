@@ -282,6 +282,9 @@ fun FavoritesShareScreen(
     // remembered partition plus an id index now serve
     // both; selection and wording unchanged.
     val importPartition = remember(preview) {
+        // Perf (v10.28.0): re-entry cache keyed by
+        // the preview identity; same two lists.
+        importPartitionCached(preview) ?: run {
         val newItems =
             mutableListOfDirect<FavoriteImportPreviewItem>()
         val otherItems =
@@ -295,7 +298,10 @@ fun FavoritesShareScreen(
                 otherItems.add(item)
             }
         }
-        newItems to otherItems
+        val builtPartition = newItems to otherItems
+        importPartitionStore(preview, builtPartition)
+        builtPartition
+        }
     }
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
@@ -1032,19 +1038,26 @@ fun UpdatePolicyScreen(
     // Perf (v6.51.0): re-summed on every recomposition;
     // pending is already remembered, cache on it.
     val pendingBytes = remember(pending) {
+        // Perf (v10.28.0): re-entry cache keyed by
+        // the pending list identity; same total.
+        pendingBytesCached(pending) ?: run {
         // Perf (v6.66.0): sumOf lambda pass; add
         // directly. Same total.
         var total = 0L
         for (app in pending) {
             total += app.apkSize.coerceAtLeastDirect(0L)
         }
+        pendingBytesStore(pending, total)
         total
+        }
     }
     // Slim (v5.4.0): pending list defaults to first 15;
     // count and total size still cover every pending app.
     var showAllPending by rememberSaveable { mutableStateOf(false) }
     val matchingPreset = remember(settings) {
-        AutoUpdatePolicy.matchingPreset(settings)
+        // Perf (v10.28.0): re-entry cache keyed by
+        // the settings identity; same preset.
+        matchingPresetCached(settings)
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1979,4 +1992,95 @@ fun CatalogVizScreen(
             }
         }
     }
+}
+
+// Perf (v10.28.0): re-entry caches for the
+// favorites-import partition, pending-update
+// bytes and matching auto-update preset, keyed
+// by source identities. Same lists, total and
+// preset. UI-thread callers only.
+private var importPreviewSource:
+    com.tuxunopen.android.data.FavoriteImportPreview? = null
+private var importPartitionCache: Pair<
+    List<com.tuxunopen.android.data
+        .FavoriteImportPreviewItem>,
+    List<com.tuxunopen.android.data
+        .FavoriteImportPreviewItem>,
+    >? = null
+private var pendingBytesSource: List<CatalogApp>? = null
+private var pendingBytesCache: Long? = null
+private var presetSettingsSource:
+    com.tuxunopen.android.data.StoreSettings? = null
+private var presetCache:
+    com.tuxunopen.android.data
+        .AutoUpdateWindowPreset? = null
+private var presetCacheValid: Boolean = false
+
+private fun importPartitionCached(
+    preview:
+        com.tuxunopen.android.data.FavoriteImportPreview?,
+): Pair<
+    List<com.tuxunopen.android.data
+        .FavoriteImportPreviewItem>,
+    List<com.tuxunopen.android.data
+        .FavoriteImportPreviewItem>,
+    >? {
+    val cached = importPartitionCache
+    return if (cached != null &&
+        importPreviewSource === preview
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun importPartitionStore(
+    preview:
+        com.tuxunopen.android.data.FavoriteImportPreview?,
+    built: Pair<
+        List<com.tuxunopen.android.data
+            .FavoriteImportPreviewItem>,
+        List<com.tuxunopen.android.data
+            .FavoriteImportPreviewItem>,
+        >,
+) {
+    importPreviewSource = preview
+    importPartitionCache = built
+}
+
+private fun pendingBytesCached(
+    pending: List<CatalogApp>,
+): Long? {
+    val cached = pendingBytesCache
+    return if (cached != null &&
+        pendingBytesSource === pending
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun pendingBytesStore(
+    pending: List<CatalogApp>,
+    built: Long,
+) {
+    pendingBytesSource = pending
+    pendingBytesCache = built
+}
+
+private fun matchingPresetCached(
+    settings: com.tuxunopen.android.data.StoreSettings,
+): com.tuxunopen.android.data.AutoUpdateWindowPreset? {
+    if (presetCacheValid &&
+        presetSettingsSource === settings
+    ) {
+        return presetCache
+    }
+    val built = AutoUpdatePolicy.matchingPreset(settings)
+    presetSettingsSource = settings
+    presetCache = built
+    presetCacheValid = true
+    return built
 }
