@@ -3,7 +3,7 @@ package com.tuxunopen.android.data
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.tuxunopen.android.BuildConfig
-import SharedPreferences
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.runtime.MutableState
