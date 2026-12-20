@@ -1374,7 +1374,13 @@ fun HomeScreen(
                             // a catalog id set, parsed
                             // names and sorted for this
                             // one number. Same count.
-                            OfflinePackages.count(quickContext)
+                            // Fully qualified: the ui
+                            // package has its own
+                            // OfflinePackages (list UI),
+                            // which shadows the data one.
+                            com.tuxunopen.android.data
+                                .OfflinePackages
+                                .count(quickContext)
                         }
                         val entries = listOfDirect(
                             Triple(
