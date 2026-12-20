@@ -3569,6 +3569,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.40.0 · 3001" to "备份/收藏导入与目录变动解析上限对齐、拆分早停、报错回显封顶。",
                         "v10.39.0 · 3001" to "小域标签静态表：补零/年龄/星级/限速/保留/时段/百分比/重试说明不再现拼。",
                         "v10.38.0 · 3001" to "版本解析记一份、有界读取早停、下载超限写前拦、图片解码与临时文件设防。",
                         "v10.37.0 · 3001" to "引导页静态表只建一次，三十余处集合按来源/上限预设容量。",
@@ -5758,7 +5759,7 @@ private fun parseFavoritesImport(
     // once and dedupe inline. Found, unknown and
     // total counts are unchanged.
     val jsonIds = ArrayList<String>()
-    for (captured in raw.importIdsDirect()) {
+    for (captured in raw.importIdsDirect(maxParts = 10_000)) {
         val id = captured.trimDirect()
         if (id.isNotEmptyDirect()) jsonIds.add(id)
     }
@@ -5766,7 +5767,7 @@ private fun parseFavoritesImport(
         jsonIds
     } else {
         val out = ArrayList<String>()
-        for (part in raw.splitImportDirect()) {
+        for (part in raw.splitImportDirect(maxParts = 10_000)) {
             val entry = part.trimDirect()
                 .trimCharsDirect('-', '·', '•', '"', '\'')
             if (entry.isNotEmptyDirect()) out.add(entry)
@@ -7774,7 +7775,12 @@ private fun applySettingsBackup(
         // Perf (v6.58.0): map + filter + toSet was
         // three passes; fill the set directly. Same ids.
         val ids = LinkedHashSet<String>()
-        for (i in 0 until favorites.length()) {
+        // Fail-safe (v10.40.0): scan cap aligned
+        // with the favorites ceiling; the data
+        // layer importer already capped its ids.
+        val favScan = favorites.length()
+            .coerceInDirect(0, 20_000)
+        for (i in 0 until favScan) {
             val id = favorites.optString(i)
             if (id in known) ids.add(id)
         }
@@ -7787,12 +7793,23 @@ private fun applySettingsBackup(
     if (tags != null) {
         val incoming = LinkedHashMap<String, List<String>>()
         val keys = tags.keys()
-        while (keys.hasNext()) {
+        // Fail-safe (v10.40.0): same caps the tag
+        // store's own loader applies (10000 keys,
+        // 100 scanned per app, blank/over-long
+        // ids skipped); normal tags unchanged.
+        var scannedKeys = 0
+        while (keys.hasNext() && scannedKeys < 10_000) {
+            scannedKeys++
             val id = keys.next()
+            if (id.isBlankDirect() || id.length > 200) {
+                continue
+            }
             val arr = tags.optJSONArray(id) ?: continue
             // Perf (v6.59.0): direct list fill, same tags.
-            val tagList = ArrayList<String>(arr.length())
-            for (i in 0 until arr.length()) {
+            val tagScan = arr.length()
+                .coerceInDirect(0, 100)
+            val tagList = ArrayList<String>(tagScan)
+            for (i in 0 until tagScan) {
                 tagList.add(arr.optString(i))
             }
             incoming[id] = tagList
@@ -7806,7 +7823,10 @@ private fun applySettingsBackup(
     if (ignored != null) {
         // Perf (v6.58.0): direct set fill, same ids.
         val ids = LinkedHashSet<String>()
-        for (i in 0 until ignored.length()) {
+        // Fail-safe (v10.40.0): scan cap, as above.
+        val ignoredScan = ignored.length()
+            .coerceInDirect(0, 10_000)
+        for (i in 0 until ignoredScan) {
             val id = ignored.optString(i)
             if (id.isNotBlankDirect()) ids.add(id)
         }
@@ -7819,7 +7839,10 @@ private fun applySettingsBackup(
     if (subscriptions != null) {
         // Perf (v6.58.0): direct list fill, same ids.
         val ids = ArrayList<String>()
-        for (i in 0 until subscriptions.length()) {
+        // Fail-safe (v10.40.0): scan cap, as above.
+        val subScan = subscriptions.length()
+            .coerceInDirect(0, 10_000)
+        for (i in 0 until subScan) {
             val id = subscriptions.optString(i)
             if (id.isNotBlankDirect()) ids.add(id)
         }
@@ -7913,7 +7936,10 @@ private fun applySettingsBackup(
     if (batchSelection != null) {
         // Perf (v6.58.0): direct set fill, same ids.
         val ids = LinkedHashSet<String>()
-        for (i in 0 until batchSelection.length()) {
+        // Fail-safe (v10.40.0): scan cap, as above.
+        val batchScan = batchSelection.length()
+            .coerceInDirect(0, 10_000)
+        for (i in 0 until batchScan) {
             val id = batchSelection.optString(i)
             if (id.isNotBlankDirect()) ids.add(id)
         }

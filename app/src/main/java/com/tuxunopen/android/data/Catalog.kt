@@ -1548,6 +1548,7 @@ internal fun String.splitDirect(sep: Char): List<String> {
 
 internal fun String.splitCharsDirect(
     vararg seps: Char,
+    maxParts: Int = Int.MAX_VALUE,
 ): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
@@ -1564,11 +1565,17 @@ internal fun String.splitCharsDirect(
             }
         }
         if (hit) {
+            // Fail-safe (v10.40.0): stop at the
+            // caller's part cap instead of
+            // materialising every fragment of a
+            // giant paste first. Under the cap
+            // the parts are identical.
+            if (out.size >= maxParts) return out
             out.add(substring(start, index))
             start = index + 1
         }
     }
-    out.add(substring(start))
+    if (out.size < maxParts) out.add(substring(start))
     return out
 }
 
@@ -1610,7 +1617,9 @@ internal fun String.splitTagDirect(): List<String> {
 
 // Same parts as split on runs of import separators
 // (Java whitespace, comma/semicolon variants).
-internal fun String.splitImportDirect(): List<String> {
+internal fun String.splitImportDirect(
+    maxParts: Int = Int.MAX_VALUE,
+): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
     val out = ArrayList<String>(
@@ -1625,6 +1634,9 @@ internal fun String.splitImportDirect(): List<String> {
             ch == '\n' || ch == '\u000B' ||
             ch == '\u000C' || ch == '\r'
         if (sep) {
+            // Fail-safe (v10.40.0): early stop at
+            // the part cap, as splitCharsDirect.
+            if (out.size >= maxParts) return out
             out.add(substring(start, index))
             while (index < length) {
                 val c = this[index]
@@ -1640,14 +1652,16 @@ internal fun String.splitImportDirect(): List<String> {
             index++
         }
     }
-    out.add(substring(start))
+    if (out.size < maxParts) out.add(substring(start))
     return out
 }
 
 // Same captures, in order, as finding every
 // "id" <ws>* : <ws>* "<capture>" in the text; a failed
 // candidate advances one character, like the regex.
-internal fun String.importIdsDirect(): List<String> {
+internal fun String.importIdsDirect(
+    maxParts: Int = Int.MAX_VALUE,
+): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
     val out = ArrayList<String>(
@@ -1689,6 +1703,9 @@ internal fun String.importIdsDirect(): List<String> {
             }
         }
         if (captured != null) {
+            // Fail-safe (v10.40.0): early stop at
+            // the capture cap, as splitCharsDirect.
+            if (out.size >= maxParts) return out
             out.add(captured)
             from = end
         } else {
@@ -7083,7 +7100,12 @@ object CatalogChangelogParser {
             }
             is JSONArray -> {
                 found = true
-                for (i in 0 until node.length()) {
+                // Fail-safe (v10.40.0): scan cap like
+                // the stored-history parser (10000);
+                // a real changelog is catalog-sized.
+                val scan = node.length()
+                    .coerceAtMostDirect(10000)
+                for (i in 0 until scan) {
                     val entry = node.optJSONObject(i) ?: continue
                     val id = entryId(entry) ?: continue
                     val type = entry.optString("type")
@@ -7170,13 +7192,19 @@ object CatalogChangelogParser {
         for (key in keys) {
             val arr = obj.optJSONArray(key) ?: continue
             val ids = LinkedHashSet<String>()
-            for (i in 0 until arr.length()) {
+            // Fail-safe (v10.40.0): scan cap and
+            // over-long id skip, as above.
+            val scan = arr.length()
+                .coerceAtMostDirect(10000)
+            for (i in 0 until scan) {
                 val id = when (val entry = arr.opt(i)) {
                     is String -> entry.trimDirect().ifBlankOrNullDirect()
                     is JSONObject -> entryId(entry)
                     else -> null
                 }
-                if (id != null) ids += id
+                if (id != null && id.length <= 200) {
+                    ids += id
+                }
             }
             return ArrayList(ids)
         }

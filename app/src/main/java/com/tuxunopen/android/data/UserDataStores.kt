@@ -215,7 +215,10 @@ object FavoriteGroups {
     private fun checkAppId(appId: String): String {
         val clean = appId.trimDirect()
         if (clean.length !in 1..128 || !isValidIdDirect(clean)) {
-            throw IllegalArgumentException("这个 App 的 id 不合法：$appId")
+            throw IllegalArgumentException(
+                "这个 App 的 id 不合法：" +
+                    appId.takeDirect(40),
+            )
         }
         return clean
     }
@@ -3249,7 +3252,11 @@ object BatchOperationStore {
         // we go. Same ids and order.
         val appIds = ArrayList<String>()
         val seenIds = HashSet<String>()
-        for (i in 0 until rawIds.length()) {
+        // Fail-safe (v10.40.0): scan cap; a real
+        // batch is at most catalog-sized.
+        val scan = rawIds.length()
+            .coerceAtMostDirect(10000)
+        for (i in 0 until scan) {
             val id = rawIds.optString(i).trimDirect()
             if (id.length in 1..128 &&
                 isValidIdDirect(id) && seenIds.add(id)

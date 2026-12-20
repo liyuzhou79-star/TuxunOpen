@@ -903,7 +903,7 @@ object MonthlyUsageReports {
     ): MonthlyUsageReport {
         val start = monthStartMillis(monthKey)
             ?: throw IllegalArgumentException(
-                "月份不对：$monthKey",
+                "月份不对：" + monthKey.takeDirect(40),
             )
         val cal = Calendar.getInstance()
         cal.timeInMillis = start

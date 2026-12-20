@@ -938,7 +938,7 @@ val tail = text.substringDirect(compactAt + COMPACT_PREFIX.length)
 val ids = run {
 val seen = HashSet<String>()
 val out = ArrayList<String>()
-for (part in tail.splitCharsDirect(',', ' ', '\n', '\t', ';')) {
+for (part in tail.splitCharsDirect(',', ' ', '\n', '\t', ';', maxParts = 10_000)) {
 val id = part.trimDirect()
 if (id.length in 1..128 && isValidIdDirect(id) &&
 seen.add(id)) {
@@ -1076,7 +1076,8 @@ else -> throw IllegalArgumentException(
 if (id.isBlankDirect()) continue
 if (id.length > 128 ||!isValidIdDirect(id)) {
 throw IllegalArgumentException(
-"第 ${i + 1} 条收藏的 id 不合法：$id",
+"第 ${i + 1} 条收藏的 id 不合法：" +
+                        id.takeDirect(40),
 )
 }
 if (id!in seen) seen[id] = name
