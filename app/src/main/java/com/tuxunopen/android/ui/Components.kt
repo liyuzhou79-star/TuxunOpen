@@ -437,7 +437,7 @@ private fun markImageFailed(url: String) {
             180_000L
 }
 
-private fun imageRecentlyFailed(url: String): Boolean {
+private inline fun imageRecentlyFailed(url: String): Boolean {
     val until = imageFailureUntil[url] ?: return false
     if (elapsedRealtimeEntry() <
         until
@@ -5654,7 +5654,7 @@ internal val SharedContentScaleFit =
 internal val SharedToastLengthShort: Int =
     android.widget.Toast.LENGTH_SHORT
 
-internal fun toastMakeTextDirect(
+internal inline fun toastMakeTextDirect(
     context: android.content.Context,
     text: CharSequence,
     duration: Int,
@@ -5664,7 +5664,7 @@ internal fun toastMakeTextDirect(
 internal inline fun sendIntentDirect(): android.content.Intent =
     intentEntry(SharedIntentActionSend)
 
-internal fun uriParseDirect(uriString: String): android.net.Uri =
+internal inline fun uriParseDirect(uriString: String): android.net.Uri =
     android.net.Uri.parse(uriString)
 
 @Composable
@@ -5800,11 +5800,11 @@ internal fun AppSpacer(modifier: Modifier) {
 // v10.96.0 shared entries: navigation enum constants
 // and haptic ticks written once; exact same values
 // and calls as the sites they replaced.
-internal fun hapticsTickDirect() {
+internal inline fun hapticsTickDirect() {
     Haptics.tickHapticsEntry()
 }
 
-internal fun hapticsDoubleClickDirect() {
+internal inline fun hapticsDoubleClickDirect() {
     Haptics.doubleClickHapticsEntry()
 }
 
@@ -6465,13 +6465,13 @@ internal fun appDensity(): androidx.compose.ui.unit.Density =
 @Composable
 internal fun appContentColor(): Color = LocalContentColor.current
 
-internal fun Modifier.backgroundDirect(
+internal inline fun Modifier.backgroundDirect(
     color: Color,
     shape: Shape =
         androidx.compose.ui.graphics.RectangleShape,
 ): Modifier = background(color, shape)
 
-internal fun Modifier.backgroundDirect(
+internal inline fun Modifier.backgroundDirect(
     brush: androidx.compose.ui.graphics.Brush,
     shape: Shape =
         androidx.compose.ui.graphics.RectangleShape,
@@ -6522,7 +6522,7 @@ internal fun Modifier.horizontalScrollDirect(
     reverseScrolling = reverseScrolling,
 )
 
-internal fun Modifier.nestedScrollDirect(
+internal inline fun Modifier.nestedScrollDirect(
     connection:
         androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
     dispatcher:
@@ -6556,7 +6556,7 @@ internal fun roundedCornerShapeDirect(
     percent: Int,
 ): RoundedCornerShape = RoundedCornerShape(percent)
 
-internal fun roundedCornerShapeDirect(
+internal inline fun roundedCornerShapeDirect(
     topStart: Dp,
     topEnd: Dp,
     bottomEnd: Dp,
@@ -6565,7 +6565,7 @@ internal fun roundedCornerShapeDirect(
     topStart, topEnd, bottomEnd, bottomStart,
 )
 
-internal fun paddingValuesDirect(all: Dp): PaddingValues =
+internal inline fun paddingValuesDirect(all: Dp): PaddingValues =
     PaddingValues(all)
 
 internal fun paddingValuesDirect(
@@ -6590,13 +6590,13 @@ internal fun spacedByDirect(
 
 internal fun Color.toArgbDirect(): Int = toArgb()
 
-internal fun paintDirect(flags: Int): android.graphics.Paint =
+internal inline fun paintDirect(flags: Int): android.graphics.Paint =
     android.graphics.Paint(flags)
 
-internal fun paintDirect(): android.graphics.Paint =
+internal inline fun paintDirect(): android.graphics.Paint =
     android.graphics.Paint()
 
-internal fun rectFDirect(
+internal inline fun rectFDirect(
     left: Float,
     top: Float,
     right: Float,
@@ -6605,7 +6605,7 @@ internal fun rectFDirect(
     left, top, right, bottom,
 )
 
-internal fun rectFDirect(): android.graphics.RectF =
+internal inline fun rectFDirect(): android.graphics.RectF =
     android.graphics.RectF()
 
 @Composable
@@ -8062,14 +8062,14 @@ internal fun animateFloatEntry(
 ): androidx.compose.runtime.State<Float> =
     animateFloatDirect(targetValue = targetValue, animationSpec = animationSpec, label = label)
 
-internal fun Modifier.backgroundEntry(
+internal inline fun Modifier.backgroundEntry(
     color: Color,
     shape: Shape =
         androidx.compose.ui.graphics.RectangleShape,
 ): Modifier =
     this.backgroundDirect(color = color, shape = shape)
 
-internal fun Modifier.backgroundEntry(
+internal inline fun Modifier.backgroundEntry(
     brush: androidx.compose.ui.graphics.Brush,
     shape: Shape =
         androidx.compose.ui.graphics.RectangleShape,
@@ -8359,7 +8359,7 @@ internal fun Modifier.horizontalScrollEntry(
 ): Modifier =
     this.horizontalScrollDirect(state = state, enabled = enabled, flingBehavior = flingBehavior, reverseScrolling = reverseScrolling)
 
-internal fun Modifier.nestedScrollEntry(
+internal inline fun Modifier.nestedScrollEntry(
     connection:
         androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
     dispatcher:

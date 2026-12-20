@@ -51,7 +51,7 @@ private val CatPalette = Palette(
     darkOnPrimaryContainer = colorEntry(0xFFC8E6C9),
 )
 
-private fun lightScheme(p: Palette): ColorScheme = lightColorScheme(
+private inline fun lightScheme(p: Palette): ColorScheme = lightColorScheme(
     primary = p.primary,
     onPrimary = colorEntry(0xFFFFFFFF),
     primaryContainer = p.primaryContainer,
@@ -74,7 +74,7 @@ private fun lightScheme(p: Palette): ColorScheme = lightColorScheme(
     outline = colorEntry(0xFF72796F),
 )
 
-private fun darkScheme(p: Palette): ColorScheme = darkColorScheme(
+private inline fun darkScheme(p: Palette): ColorScheme = darkColorScheme(
     primary = p.darkPrimary,
     onPrimary = colorEntry(0xFF003300),
     primaryContainer = p.darkPrimaryContainer,

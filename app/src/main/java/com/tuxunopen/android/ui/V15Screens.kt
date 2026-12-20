@@ -1601,7 +1601,7 @@ private fun batchInstalledAppsCached(
     }
 }
 
-private fun batchInstalledAppsStore(
+private inline fun batchInstalledAppsStore(
     pairs: List<Pair<CatalogApp, InstalledInfo>>,
     built: List<CatalogApp>,
 ) {
@@ -1622,7 +1622,7 @@ private fun batchInstalledByIdCached(
     }
 }
 
-private fun batchInstalledByIdStore(
+private inline fun batchInstalledByIdStore(
     pairs: List<Pair<CatalogApp, InstalledInfo>>,
     built: Map<CatalogApp, InstalledInfo>,
 ) {
@@ -1643,7 +1643,7 @@ private fun batchUpdatableCached(
     }
 }
 
-private fun batchUpdatableStore(
+private inline fun batchUpdatableStore(
     byId: Map<CatalogApp, InstalledInfo>,
     built: Set<String>,
 ) {
@@ -1673,7 +1673,7 @@ private fun batchListsCached(
     }
 }
 
-private fun batchListsStore(
+private inline fun batchListsStore(
     apps: List<CatalogApp>,
     updatable: Set<String>,
     filter: String,

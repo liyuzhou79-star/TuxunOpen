@@ -1878,7 +1878,7 @@ private fun textPaint(
     }
 }
 
-private fun wrappedLayout(
+private inline fun wrappedLayout(
     text: String,
     paint: TextPaint,
     widthPx: Int,
@@ -1896,7 +1896,7 @@ private fun wrappedLayout(
 // the bitmap size, once again to draw it. The
 // measured layout is now drawn directly; the
 // card pixels are unchanged.
-private fun drawLayout(
+private inline fun drawLayout(
     canvas: Canvas,
     layout: StaticLayout,
     x: Float,
@@ -2591,7 +2591,7 @@ private fun subsPartitionCached(
     }
 }
 
-private fun subsPartitionStore(
+private inline fun subsPartitionStore(
     subs: List<CatalogSubscription>,
     built: Pair<
         List<CatalogSubscription>,
@@ -2615,7 +2615,7 @@ private fun checkedCatsCached(
     }
 }
 
-private fun checkedCatsStore(
+private inline fun checkedCatsStore(
     subs: List<CatalogSubscription>,
     built: Set<String>,
 ) {
@@ -2636,7 +2636,7 @@ private fun checkedAuthorsCached(
     }
 }
 
-private fun checkedAuthorsStore(
+private inline fun checkedAuthorsStore(
     subs: List<CatalogSubscription>,
     built: Set<String>,
 ) {
@@ -2659,7 +2659,7 @@ private fun matchedAuthorsCached(
     }
 }
 
-private fun matchedAuthorsStore(
+private inline fun matchedAuthorsStore(
     authors: List<Triple<String, List<CatalogApp>, String>>,
     query: String,
     built: List<Triple<String, List<CatalogApp>, String>>,
@@ -2799,7 +2799,7 @@ private fun textPaintEntry(
 ): TextPaint =
     textPaint(sizePx = sizePx, color = color, bold = bold)
 
-private fun wrappedLayoutEntry(
+private inline fun wrappedLayoutEntry(
     text: String,
     paint: TextPaint,
     widthPx: Int,
@@ -2807,7 +2807,7 @@ private fun wrappedLayoutEntry(
 ): StaticLayout =
     wrappedLayout(text = text, paint = paint, widthPx = widthPx, maxLines = maxLines)
 
-private fun drawLayoutEntry(
+private inline fun drawLayoutEntry(
     canvas: Canvas,
     layout: StaticLayout,
     x: Float,
@@ -2815,7 +2815,7 @@ private fun drawLayoutEntry(
 ): Float =
     drawLayout(canvas = canvas, layout = layout, x = x, y = y)
 
-private fun drawRoundedBitmapEntry(
+private inline fun drawRoundedBitmapEntry(
     canvas: Canvas,
     bitmap: Bitmap,
     dest: RectF,
@@ -2823,7 +2823,7 @@ private fun drawRoundedBitmapEntry(
 ) =
     drawRoundedBitmap(canvas = canvas, bitmap = bitmap, dest = dest, radius = radius)
 
-private fun shareCardCaptionEntry(card: AppShareCard): String =
+private inline fun shareCardCaptionEntry(card: AppShareCard): String =
     shareCardCaption(card = card)
 
 // v10.109.0 shared entries: UI direct

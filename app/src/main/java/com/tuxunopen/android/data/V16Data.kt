@@ -1440,7 +1440,7 @@ object DownloadTrafficStore {
         "按网络类型分的是估算：中途切换网络的下载记在结束时的网络上，" +
             "协议开销也不算在内，和运营商账单可能对不上。"
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
     // Perf (v10.13.0): every read re-parsed the whole

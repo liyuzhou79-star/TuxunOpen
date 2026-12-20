@@ -233,7 +233,7 @@ object NetworkCheck {
         return cm
     }
 
-    private fun capabilities(
+    private inline fun capabilities(
         context: Context,
     ): NetworkCapabilities? {
         val cm = manager(context) ?: return null
@@ -1167,7 +1167,7 @@ object Downloader {
         return (nanoTimeEntry() - since) / 1_000_000L
     }
 
-    private fun percentOf(done: Long, total: Long): Int =
+    private inline fun percentOf(done: Long, total: Long): Int =
         if (total > 0) (done * 100 / total).toIntEntry().coerceInEntry(0, 100) else 0
 
     /** Transient trouble worth an auto-retry: IO errors, 408/429, 5xx. */
@@ -1566,7 +1566,7 @@ object Downloader {
         java.io.IOException("服务器返回 $code")
 
     /** Start byte of a Content-Range header, or null when absent/odd. */
-    private fun contentRangeStart(header: String?): Long? {
+    private inline fun contentRangeStart(header: String?): Long? {
         if (header.isNullOrBlankEntry()) return null
         val range = header.trimEntry().removePrefixEntry("bytes").trimEntry()
             .substringBeforeEntry('/')
@@ -1574,7 +1574,7 @@ object Downloader {
     }
 
     /** Total size of a Content-Range header; null for a star total. */
-    private fun contentRangeTotal(header: String?): Long? {
+    private inline fun contentRangeTotal(header: String?): Long? {
         if (header.isNullOrBlankEntry()) return null
         return header.substringAfterEntry('/', "").trimEntry().toLongOrNullEntry()
     }
@@ -2088,7 +2088,7 @@ data class CachedApk(
 
 /** Offline package management over the download cache directory. */
 object OfflinePackages {
-    private fun downloadDir(context: Context): File =
+    private inline fun downloadDir(context: Context): File =
         fileEntry(context.cacheDir, "downloads")
 
     /**
@@ -3091,7 +3091,7 @@ internal inline fun IconPreloader.policySummaryIconPreloaderEntry(
     ): String =
     policySummary(policy = policy, count = count, shots = shots)
 
-internal fun IconPreloader.preloadUrlsIconPreloaderEntry(
+internal inline fun IconPreloader.preloadUrlsIconPreloaderEntry(
         context: Context,
         apps: List<CatalogApp>,
         includeScreenshots: Boolean =

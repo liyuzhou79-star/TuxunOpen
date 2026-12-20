@@ -63,7 +63,7 @@ object FavoriteGroups {
     private const val MAX_NAME = 30
     private const val MAX_MEMBERS = 1000
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
     private fun groupFromJson(obj: JSONObject): FavoriteGroup? {
@@ -172,7 +172,7 @@ object FavoriteGroups {
         prefs(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
-    private fun sorted(
+    private inline fun sorted(
         groups: List<FavoriteGroup>,
     ): List<FavoriteGroup> {
         // Perf (v6.61.0): one copy, sorted in place.
@@ -908,7 +908,7 @@ object SavedSearches {
     private const val MAX_NAME = 40
     private const val MAX_QUERY = 100
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
     private fun normalizeFilter(
@@ -944,7 +944,7 @@ object SavedSearches {
         )
     }
 
-    private fun sameCondition(a: SavedSearch, b: SavedSearch): Boolean =
+    private inline fun sameCondition(a: SavedSearch, b: SavedSearch): Boolean =
         a.query.trimEntry().equalsIgnoreCaseEntry(b.query.trimEntry(), ignoreCase = true) &&
             a.favoritesOnly == b.favoritesOnly &&
             a.category?.trimEntry().orEmptyEntry()
@@ -1537,7 +1537,7 @@ object PersonalNotesStore {
     const val LOCAL_ONLY_NOTICE: String =
         "评分和笔记只存在这台手机上，不会上传，也不会发给作者。"
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
     private fun checkAppId(appId: String): String {
@@ -1555,7 +1555,7 @@ object PersonalNotesStore {
 
     private fun cleanNote(note: String): String = note.trimDirect().takeDirect(MAX_NOTE)
 
-    private fun noteToJson(entry: PersonalAppNote): JSONObject =
+    private inline fun noteToJson(entry: PersonalAppNote): JSONObject =
         jsonObjectEntry()
             .putEntry("appId", entry.appId)
             .putEntry("rating", entry.rating)
@@ -2066,10 +2066,10 @@ object HomeSectionsStore {
     private const val KEY = "sections"
     private const val KEY_SLIM_V34 = "slim-v34-migrated"
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
-    private fun settingToJson(setting: HomeSectionSetting): JSONObject =
+    private inline fun settingToJson(setting: HomeSectionSetting): JSONObject =
         jsonObjectEntry()
             .putEntry("id", setting.section.id)
             .putEntry("visible", setting.visible)
@@ -2402,7 +2402,7 @@ object NotificationInboxStore {
     private const val MAX_TITLE = 120
     private const val MAX_BODY = 500
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
     private fun entryToJson(entry: InboxEntry): JSONObject =
@@ -2948,7 +2948,7 @@ object InstalledListExport {
         return out
     }
 
-    private fun entryOf(
+    private inline fun entryOf(
         app: CatalogApp,
         installed: InstalledInfo,
     ): InstalledListEntry = installedListEntryEntry(
@@ -3235,7 +3235,7 @@ object BatchSelectionStore {
     private const val PREFS = "tuxunopen-batch"
     private const val KEY = "selectedIds"
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
     private fun clean(ids: Collection<String>): Set<String> {
@@ -3355,7 +3355,7 @@ object BatchOperationStore {
     private const val PREFS = "tuxunopen-batch"
     private const val KEY = "operation"
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
     private fun stateToJson(state: BatchOperationState): JSONObject {

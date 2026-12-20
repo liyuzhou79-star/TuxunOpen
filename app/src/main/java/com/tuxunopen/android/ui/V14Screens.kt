@@ -1652,7 +1652,7 @@ private fun layoutVisibleCached(layout: Any): Int? {
     }
 }
 
-private fun layoutVisibleStore(layout: Any, built: Int) {
+private inline fun layoutVisibleStore(layout: Any, built: Int) {
     layoutVisibleSource = layout
     layoutVisibleCache = built
 }

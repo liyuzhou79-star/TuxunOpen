@@ -1254,7 +1254,7 @@ private fun monthActiveDaysCached(
     }
 }
 
-private fun monthActiveDaysStore(
+private inline fun monthActiveDaysStore(
     report: Any,
     built: List<com.tuxunopen.android.data.TrafficBucket>,
 ) {

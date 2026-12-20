@@ -287,7 +287,7 @@ object CatalogSubscriptionAlerts {
         entryDiffCatalogSubscriptionAlertsEntry(entry),
     )
 
-    private fun entryDiff(
+    private inline fun entryDiff(
         entry: CatalogChangeEntry,
     ): CatalogDiff = catalogDiffEntry(
         newlyAddedIds = entry.addedIds,
@@ -357,10 +357,10 @@ object CatalogSubscriptionStore {
     private const val MAX_VALUE = 120
     private const val MAX_IMPORT = 400
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
-    private fun cleanValue(value: String): String =
+    private inline fun cleanValue(value: String): String =
         value.trimEntry().takeEntry(MAX_VALUE)
 
     private fun subscriptionToJson(
@@ -394,7 +394,7 @@ object CatalogSubscriptionStore {
         )
     }
 
-    private fun sorted(
+    private inline fun sorted(
         subs: List<CatalogSubscription>,
     ): MutableList<CatalogSubscription> {
         // Perf (v6.61.0): one copy, sorted in place.

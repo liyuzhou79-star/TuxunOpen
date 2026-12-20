@@ -2615,6 +2615,11 @@ null, null, ),
     "这一版自动发现和离线目录有什么变化？",
     "自动发现薄分类查询真正填满每轮名额、扩大查询与检查量，包内离线目录再瘦一轮、说明文字完整还原；名单内容、顺序、数字和样子与以前逐条一样，目录继续向 6500 个推进。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版内部小写法为什么又轻了一点？",
+    "两百多处内部小函数改成直接展开、少绕一层调用；名单内容、顺序、数字和样子与以前逐条一样，目录继续向 6500 个推进。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -4182,7 +4187,7 @@ private fun featureShownCached(
     }
 }
 
-private fun featureShownStore(
+private inline fun featureShownStore(
     query: String,
     group: String?,
     built: Pair<
@@ -4235,7 +4240,7 @@ private fun helpShownCached(
     }
 }
 
-private fun helpShownStore(
+private inline fun helpShownStore(
     query: String,
     group: String?,
     built: Pair<List<FaqItem>, Map<String, List<FaqItem>>>,
@@ -4333,7 +4338,7 @@ private fun V20FactRowEntry(label: String, value: String) {
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-private fun sharePlainTextEntry(context: Context, title: String, text: String) =
+private inline fun sharePlainTextEntry(context: Context, title: String, text: String) =
     sharePlainText(context = context, title = title, text = text)
 
 private fun runV20ActionEntry(

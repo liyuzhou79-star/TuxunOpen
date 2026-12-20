@@ -155,7 +155,7 @@ private val LABEL_CALENDAR =
 // labels stayed in the old zone after a zone change
 // while parseCatalogDateMillis already read the fresh
 // zone. Re-stamp the zone on every label.
-private fun labelCalendar(): Calendar {
+private inline fun labelCalendar(): Calendar {
     val cal = LABEL_CALENDAR.get()
     cal.timeZone = timeZoneDefaultEntry()
     return cal
@@ -183,7 +183,7 @@ internal fun sharedCalendar(): Calendar =
 // label for years 0..9999; anything outside keeps the
 // original format call. Calendar (and the fresh default
 // time zone it reads) is unchanged.
-private fun pad2(value: Int): String =
+private inline fun pad2(value: Int): String =
     if (value < 10) "0$value" else value.toStringEntry()
 
 // Perf (v10.36.0): day/month labels are built per
@@ -199,7 +199,7 @@ private val catalogDayLabelCache =
 private val catalogMonthLabelCache =
     ConcurrentHashMap<Long, String>(512)
 
-private fun localEpochDay(millis: Long): Long {
+private inline fun localEpochDay(millis: Long): Long {
     val offset = timeZoneDefaultEntry()
         .getOffset(millis).toLongEntry()
     return Math.floorDiv(millis + offset, 86_400_000L)

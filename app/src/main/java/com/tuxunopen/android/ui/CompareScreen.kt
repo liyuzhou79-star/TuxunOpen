@@ -1053,7 +1053,7 @@ private fun compareRowDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-private fun comparePickedCachedEntry(
+private inline fun comparePickedCachedEntry(
     state: StoreState,
 ): List<CatalogApp> =
     comparePickedCached(state = state)

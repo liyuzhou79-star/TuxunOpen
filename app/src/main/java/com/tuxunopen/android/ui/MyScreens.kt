@@ -187,6 +187,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.124.0 · 3457" to "精简性能：两百多处内部小函数改成直接展开、少绕一层；样子不变。",
     "v10.123.0 · 3457" to "爬虫第八波薄分类查询填满名额、离线目录第十五轮瘦身；样子不变。",
     "v10.122.0 · 3457" to "爬虫第七波扩张向 6500 推进、离线目录第十四轮瘦身；样子不变。",
     "v10.121.0 · 3457" to "精简性能：几百处内部转发写法改成直接展开、少绕一层；样子不变。",
@@ -4269,7 +4270,7 @@ private fun AboutScreen(
     }
 }
 
-private fun openUrl(context: android.content.Context, url: String) {
+private inline fun openUrl(context: android.content.Context, url: String) {
     // One guarded door for every web link (v2.8.0 audit).
     context.safeOpenUrlEntry(url)
 }
@@ -7488,7 +7489,7 @@ private fun queueEntriesCached(
     }
 }
 
-private fun queueEntriesStore(
+private inline fun queueEntriesStore(
     state: StoreState,
     built: List<Pair<CatalogApp, DownloadState>>,
 ) {
@@ -7511,7 +7512,7 @@ private fun installedTripleCached(
     }
 }
 
-private fun installedTripleStore(
+private inline fun installedTripleStore(
     state: StoreState,
     built: Triple<List<CatalogApp>, Long, Int>,
 ) {
@@ -7566,7 +7567,7 @@ private fun tagIndexCached(
     }
 }
 
-private fun tagIndexStore(
+private inline fun tagIndexStore(
     state: StoreState,
     raw: List<CatalogApp>,
     built: Triple<List<String>, HashMap<String, Int>, Int>,
@@ -7592,7 +7593,7 @@ private fun groupIndexCached(
     }
 }
 
-private fun groupIndexStore(
+private inline fun groupIndexStore(
     state: StoreState,
     raw: List<CatalogApp>,
     built: Pair<Int, HashMap<String, Int>>,
@@ -7618,7 +7619,7 @@ private fun estimatedBytesCached(
     }
 }
 
-private fun estimatedBytesStore(
+private inline fun estimatedBytesStore(
     records: List<com.tuxunopen.android.data.DownloadRecord>,
     apps: List<CatalogApp>,
     built: Long,
@@ -7639,7 +7640,7 @@ private fun topAppsCached(
     }
 }
 
-private fun topAppsStore(
+private inline fun topAppsStore(
     records: List<com.tuxunopen.android.data.DownloadRecord>,
     built: List<Map.Entry<String, Int>>,
 ) {
@@ -7658,7 +7659,7 @@ private fun failNotesCached(
     }
 }
 
-private fun failNotesStore(
+private inline fun failNotesStore(
     records: List<com.tuxunopen.android.data.DownloadRecord>,
     built: List<Map.Entry<String, Int>>,
 ) {
@@ -7677,7 +7678,7 @@ private fun recordsOkCached(
     }
 }
 
-private fun recordsOkStore(
+private inline fun recordsOkStore(
     records: List<com.tuxunopen.android.data.DownloadRecord>,
     built: Int,
 ) {
@@ -7700,7 +7701,7 @@ private fun batchTargetsCached(
     }
 }
 
-private fun batchTargetsStore(
+private inline fun batchTargetsStore(
     installed: List<CatalogApp>,
     selectedIds: Set<String>,
     built: List<CatalogApp>,
@@ -7763,13 +7764,13 @@ private fun HealthGapSectionDirect(
 internal inline fun queueRankEntry(download: DownloadState): Int =
     queueRank(download = download)
 
-private fun queueStatusTextEntry(download: DownloadState): String =
+private inline fun queueStatusTextEntry(download: DownloadState): String =
     queueStatusText(download = download)
 
-private fun openUrlEntry(context: android.content.Context, url: String) =
+private inline fun openUrlEntry(context: android.content.Context, url: String) =
     openUrl(context = context, url = url)
 
-private fun favoritesExportTextEntry(
+private inline fun favoritesExportTextEntry(
     state: StoreState,
     context: android.content.Context,
 ): String =
@@ -7778,7 +7779,7 @@ private fun favoritesExportTextEntry(
 internal fun licenseFamilyEntry(spdx: String): String =
     licenseFamily(spdx = spdx)
 
-private fun settingsBackupTextEntry(
+private inline fun settingsBackupTextEntry(
     state: StoreState,
     context: android.content.Context,
 ): String =
@@ -7822,7 +7823,7 @@ private fun StatRowEntry(
 ) =
     StatRowDirect(label = label, count = count, total = total)
 
-private fun groupSummaryEntry(
+private inline fun groupSummaryEntry(
     label: String,
     count: Int,
     stars: Long,

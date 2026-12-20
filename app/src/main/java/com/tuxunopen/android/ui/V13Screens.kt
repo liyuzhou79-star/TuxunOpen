@@ -864,7 +864,7 @@ private fun storageRowsCached(
     }
 }
 
-private fun storageRowsStore(
+private inline fun storageRowsStore(
     usage: com.tuxunopen.android.data.StorageUsage,
     rows: List<StorageRowSpec>,
 ) {
@@ -895,7 +895,7 @@ private fun storageRowSpecDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-private fun storageRowSpecEntry(
+private inline fun storageRowSpecEntry(
     key: String,
     icon: ImageVector,
     title: String,

@@ -4397,7 +4397,7 @@ private fun homeRecentCached(
     }
 }
 
-private fun homeRecentStore(
+private inline fun homeRecentStore(
     lists: HomeLists,
     viewed: List<String>,
     built: List<CatalogApp>,
@@ -4425,7 +4425,7 @@ private fun homeNewlyCached(
     }
 }
 
-private fun homeNewlyStore(
+private inline fun homeNewlyStore(
     lists: HomeLists,
     log: List<NewlyAddedEntry>,
     built: List<Pair<
@@ -4475,7 +4475,7 @@ private fun headerCountsCached(
     }
 }
 
-private fun headerCountsStore(
+private inline fun headerCountsStore(
     state: StoreState,
     group: List<CatalogApp>,
     built: List<Int>,
@@ -4519,7 +4519,7 @@ private fun queueActiveCached(downloads: Any): Int? {
     }
 }
 
-private fun queueActiveStore(downloads: Any, built: Int) {
+private inline fun queueActiveStore(downloads: Any, built: Int) {
     queueActiveSource = downloads
     queueActiveCache = built
 }
@@ -4537,7 +4537,7 @@ private fun shownResultsCached(
     }
 }
 
-private fun shownResultsStore(
+private inline fun shownResultsStore(
     results: List<CatalogApp>,
     built: List<CatalogApp>,
 ) {
@@ -4558,7 +4558,7 @@ private fun shownIgnoredCached(
     }
 }
 
-private fun shownIgnoredStore(
+private inline fun shownIgnoredStore(
     ignored: List<CatalogApp>,
     built: List<CatalogApp>,
 ) {
@@ -4579,7 +4579,7 @@ private fun shownUpToDateCached(
     }
 }
 
-private fun shownUpToDateStore(
+private inline fun shownUpToDateStore(
     upToDate: List<CatalogApp>,
     built: List<CatalogApp>,
 ) {
@@ -4600,7 +4600,7 @@ private fun updatesPartitionCached(
     }
 }
 
-private fun updatesPartitionStore(
+private inline fun updatesPartitionStore(
     updates: List<CatalogApp>,
     built: Pair<List<CatalogApp>, List<CatalogApp>>,
 ) {
@@ -4621,7 +4621,7 @@ private fun inStoreBytesCached(
     }
 }
 
-private fun inStoreBytesStore(
+private inline fun inStoreBytesStore(
     inStore: List<CatalogApp>,
     built: Long,
 ) {
@@ -4642,7 +4642,7 @@ private fun visibleUpdatesCached(
     }
 }
 
-private fun visibleUpdatesStore(
+private inline fun visibleUpdatesStore(
     shown: List<CatalogApp>,
     built: List<CatalogApp>,
 ) {

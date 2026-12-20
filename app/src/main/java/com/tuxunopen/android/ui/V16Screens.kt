@@ -1498,7 +1498,7 @@ private fun healthShownCached(
     }
 }
 
-private fun healthShownStore(
+private inline fun healthShownStore(
     report: Any,
     filter: Int,
     built: List<AppHealthEntry>,
@@ -1550,7 +1550,7 @@ private fun groupCountsCached(
     }
 }
 
-private fun groupCountsStore(
+private inline fun groupCountsStore(
     state: StoreState,
     cat: String,
     built: Pair<Int, Int>,
@@ -1618,7 +1618,7 @@ private fun RankingRowsDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-private fun recommendCachedEntry(
+private inline fun recommendCachedEntry(
     state: StoreState,
     limit: Int,
 ): com.tuxunopen.android.data.RecommendationResult =

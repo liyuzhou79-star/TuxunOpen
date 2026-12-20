@@ -2603,7 +2603,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     private val gateWaiters = ArrayDeque<GateWaiter>()
 
-    private fun downloadLimit(): Int =
+    private inline fun downloadLimit(): Int =
         settings.downloadConcurrency.coerceInEntry(1, 3)
 
     private suspend fun acquireDownloadSlot() {

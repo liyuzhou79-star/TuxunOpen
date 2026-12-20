@@ -470,7 +470,7 @@ object MonthlyStorageSnapshotStore {
     private const val MAX_MONTHS = 24
     private const val MAX_IMPORT = 60
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
     // Perf (v10.19.0): raw+day parse cache, same
@@ -899,7 +899,7 @@ data class MonthlyUsageReport(
  */
 object MonthlyUsageReports {
 
-    private fun monthStartMillis(monthKey: String): Long? =
+    private inline fun monthStartMillis(monthKey: String): Long? =
         // Same strict parser as every other catalog date
         // (CatalogDate.kt): "2026-12" -> local midnight on
         // the 1st, anything malformed -> null.
@@ -1516,7 +1516,7 @@ object WidgetSnapshotStore {
     private const val PREFS = "tuxunopen-widget"
     private const val KEY = "snapshot"
 
-    private fun prefs(context: Context) =
+    private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
     // Perf (v10.20.0): every read re-parsed the

@@ -1677,7 +1677,7 @@ private fun historyPairCached(
     }
 }
 
-private fun historyPairStore(
+private inline fun historyPairStore(
     app: CatalogApp,
     built: Pair<
         List<com.tuxunopen.android.data.HistoryEntry>,
@@ -1796,7 +1796,7 @@ internal inline fun licenseExplanationEntry(spdx: String): String =
 internal inline fun cleanReleaseNotesEntry(raw: String): String =
     cleanReleaseNotes(raw = raw)
 
-private fun permissionGroupsCachedEntry(
+private inline fun permissionGroupsCachedEntry(
     raw: List<String>,
 ): List<PermissionGroup> =
     permissionGroupsCached(raw = raw)

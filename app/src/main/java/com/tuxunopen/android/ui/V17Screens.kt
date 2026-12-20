@@ -1842,7 +1842,7 @@ private fun importPartitionCached(
     }
 }
 
-private fun importPartitionStore(
+private inline fun importPartitionStore(
     preview:
         com.tuxunopen.android.data.FavoriteImportPreview?,
     built: Pair<
@@ -1869,7 +1869,7 @@ private fun pendingBytesCached(
     }
 }
 
-private fun pendingBytesStore(
+private inline fun pendingBytesStore(
     pending: List<CatalogApp>,
     built: Long,
 ) {
@@ -1987,17 +1987,17 @@ private fun CompactAppRowDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-private fun sharePlainTextEntry(
+private inline fun sharePlainTextEntry(
     context: android.content.Context,
     title: String,
     text: String,
 ) =
     sharePlainText(context = context, title = title, text = text)
 
-private fun qualityBucketLabelEntry(quality: Int): String =
+private inline fun qualityBucketLabelEntry(quality: Int): String =
     qualityBucketLabel(quality = quality)
 
-private fun ageBucketLabelEntry(app: CatalogApp): String =
+private inline fun ageBucketLabelEntry(app: CatalogApp): String =
     ageBucketLabel(app = app)
 
 private fun localSlicesEntry(
@@ -2007,7 +2007,7 @@ private fun localSlicesEntry(
 ): List<DistributionSlice> =
     localSlices(apps = apps, labelsInOrder = labelsInOrder, labelOf = labelOf)
 
-private fun vizStatsCachedEntry(
+private inline fun vizStatsCachedEntry(
     apps: List<CatalogApp>,
 ): CatalogDistributionStats =
     vizStatsCached(apps = apps)
