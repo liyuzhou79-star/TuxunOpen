@@ -12,21 +12,21 @@ import com.tuxunopen.android.data.policySummaryIconPreloaderEntry
 import com.tuxunopen.android.data.pruneBatchSelectionStoreEntry
 import com.tuxunopen.android.data.summarizeInstalledListExportEntry
 
-import com.tuxunopen.android.data.hasUpdateDirect
+import com.tuxunopen.android.data.hasUpdateEntry
 
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
-import com.tuxunopen.android.data.linkedHashSetDirect
+import com.tuxunopen.android.data.linkedHashSetEntry
 
-import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.hashSetDirect
-import com.tuxunopen.android.data.illegalStateDirect
-import com.tuxunopen.android.data.intentDirect
-import com.tuxunopen.android.data.tripleDirect
+import com.tuxunopen.android.data.illegalStateEntry
+import com.tuxunopen.android.data.intentEntry
+import com.tuxunopen.android.data.tripleEntry
 
 import com.tuxunopen.android.data.firstDirect
-import com.tuxunopen.android.data.secondDirect
-import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.secondEntry
+import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.sizeDirect
 
 import com.tuxunopen.android.data.SharedBatchItemStatusDone
@@ -36,11 +36,11 @@ import com.tuxunopen.android.data.SharedBatchItemStatusSkipped
 import com.tuxunopen.android.data.SharedBatchOperationUpdate
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.SharedIntentActionSend
-import com.tuxunopen.android.data.createChooserDirect
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.toFloatDirect
+import com.tuxunopen.android.data.createChooserEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.toFloatEntry
 
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.mutableStateEntry
 
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -57,7 +57,7 @@ import com.tuxunopen.android.data.BatchItemStatus
 import com.tuxunopen.android.data.BatchOperation
 import com.tuxunopen.android.data.BatchSelectionStore
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.dropDirect
+import com.tuxunopen.android.data.dropEntry
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.IconPreloader
 import com.tuxunopen.android.data.ImagePreloadPolicy
@@ -69,16 +69,16 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.imagePreloadCountPresets
-import com.tuxunopen.android.data.takeCachedDirect
+import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.firstDirectOrNull
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.emptyListDirect
-import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.emptyListEntry
+import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.buildStringDirect
 import com.tuxunopen.android.data.runDirect
 
@@ -103,7 +103,7 @@ import com.tuxunopen.android.data.runDirect
 
 // Perf (v10.2.0): constant filter names hoisted
 // out of composition; contents and order unchanged.
-private val BATCH_FILTERS = listOfDirect(
+private val BATCH_FILTERS = listOfEntry(
     "全部", "有更新", "已最新",
 )
 
@@ -118,7 +118,7 @@ fun BatchManageScreen(
     val context = appContextEntry()
     val clipboard = androidx.compose.ui.platform
         .LocalClipboardManager.current
-    var filter by rememberSaveableEntry { mutableStateDirect("全部") }
+    var filter by rememberSaveableEntry { mutableStateEntry("全部") }
     var feedback by rememberNullState<String>()
     var showUpdateConfirm by rememberFalseStateEntry()
     var showUninstallConfirm by rememberFalseStateEntry()
@@ -157,7 +157,7 @@ fun BatchManageScreen(
         val out = arrayListDirect<CatalogApp>(
             installedPairs.sizeDirect(),
         )
-        for (pair in installedPairs) out.addDirect(pair.firstDirect())
+        for (pair in installedPairs) out.addEntry(pair.firstDirect())
         batchInstalledAppsStore(installedPairs, out)
         out
         }
@@ -169,7 +169,7 @@ fun BatchManageScreen(
         val out = LinkedHashMap<
             CatalogApp, InstalledInfo>()
         for (pair in installedPairs) {
-            out[pair.firstDirect()] = pair.secondDirect()
+            out[pair.firstDirect()] = pair.secondEntry()
         }
         batchInstalledByIdStore(installedPairs, out)
         out
@@ -186,8 +186,8 @@ fun BatchManageScreen(
         batchUpdatableCached(installedById) ?: runDirect {
         val ids = hashSetDirect<String>(installedById.sizeDirect() * 2)
         for ((app, info) in installedById) {
-            if (!app.isExternal && hasUpdateDirect(app, info)) {
-                ids.addDirect(app.id)
+            if (!app.isExternal && hasUpdateEntry(app, info)) {
+                ids.addEntry(app.id)
             }
         }
         batchUpdatableStore(installedById, ids)
@@ -215,14 +215,14 @@ fun BatchManageScreen(
                 "已最新" -> !canUpdate
                 else -> true
             }
-            if (shown) visible.addDirect(app)
+            if (shown) visible.addEntry(app)
             if (app.id in state.batchSelection) {
-                selected.addDirect(app)
-                if (canUpdate) selectedUpdatable.addDirect(app)
+                selected.addEntry(app)
+                if (canUpdate) selectedUpdatable.addEntry(app)
             }
         }
         val builtLists =
-            tripleDirect(visible, selected, selectedUpdatable)
+            tripleEntry(visible, selected, selectedUpdatable)
         batchListsStore(
             installedApps, updatableIds, filter,
             state.batchSelection, builtLists,
@@ -231,7 +231,7 @@ fun BatchManageScreen(
         }
     }
     val visible = batchLists.firstDirect()
-    val selected = batchLists.secondDirect()
+    val selected = batchLists.secondEntry()
     val selectedUpdatable = batchLists.third
     val operation = state.batchOperation
 
@@ -243,7 +243,7 @@ fun BatchManageScreen(
         val installedIds =
             linkedHashSetDirect<String>(installedApps.sizeDirect() * 2)
         for (app in installedApps) {
-            installedIds.addDirect(app.id)
+            installedIds.addEntry(app.id)
         }
         val pruned = BatchSelectionStore.pruneBatchSelectionStoreEntry(
             context, installedIds,
@@ -256,7 +256,7 @@ fun BatchManageScreen(
     // (still installed = the user cancelled that one) and
     // launches the next.
     var uninstallQueue by rememberEntry {
-        mutableStateDirect<List<CatalogApp>>(emptyListDirect())
+        mutableStateDirect<List<CatalogApp>>(emptyListEntry())
     }
     var uninstallLauncher:
         androidx.activity.result.ActivityResultLauncher<Intent>? =
@@ -265,7 +265,7 @@ fun BatchManageScreen(
         ActivityResultContracts.StartActivityForResult(),
     ) {
         val finished = uninstallQueue.firstDirectOrNull()
-        val rest = uninstallQueue.dropDirect(1)
+        val rest = uninstallQueue.dropEntry(1)
         uninstallQueue = rest
         state.refreshInstalledEntry()
         if (finished != null) {
@@ -286,13 +286,13 @@ fun BatchManageScreen(
             )
             try {
                 val intent = uninstallIntentOrNullEntry(next.packageName)
-                    ?: throw illegalStateDirect("bad package")
+                    ?: throw illegalStateEntry("bad package")
                 uninstallLauncher?.launch(intent)
             } catch (_: Exception) {
                 state.markBatchStatusEntry(
                     next.id, SharedBatchItemStatusFailed,
                 )
-                uninstallQueue = emptyListDirect()
+                uninstallQueue = emptyListEntry()
                 feedback = "调不起系统卸载界面，批量卸载停下了。" +
                     "剩下的可以逐个在已装清单里卸。"
             }
@@ -304,7 +304,7 @@ fun BatchManageScreen(
 
     AppColumnFillMaxSize {
         SubTopBarEntry("批量管理", onBack)
-        if (installedApps.isEmptyDirect()) {
+        if (installedApps.isEmptyEntry()) {
             EmptyStateEntry(
                 icon = IconApps,
                 title = "还没装目录里的 App",
@@ -321,7 +321,7 @@ fun BatchManageScreen(
                             "已装 ${installedApps.sizeDirect()} 个，" +
                                 "其中 ${updatableIds.sizeDirect()} 个有新版。" +
                                 "已勾选 ${selected.sizeDirect()} 个" +
-                                if (selectedUpdatable.isNotEmptyDirect()) {
+                                if (selectedUpdatable.isNotEmptyEntry()) {
                                     "，里面 ${selectedUpdatable.sizeDirect()} 个能更新。"
                                 } else {
                                     "。"
@@ -352,7 +352,7 @@ fun BatchManageScreen(
                                                     visible.sizeDirect(),
                                                 )
                                             for (app in visible) {
-                                                out.addDirect(app.id)
+                                                out.addEntry(app.id)
                                             }
                                             out
                                         },
@@ -372,7 +372,7 @@ fun BatchManageScreen(
                                                     visible.sizeDirect(),
                                                 )
                                             for (app in visible) {
-                                                out.addDirect(app.id)
+                                                out.addEntry(app.id)
                                             }
                                             out
                                         },
@@ -381,7 +381,7 @@ fun BatchManageScreen(
                                 },
                                 label = { AppPlainTextEntry("反选") }, border = appFilterChipBorderEntry(true, false),
                             )
-                            if (selected.isNotEmptyDirect()) {
+                            if (selected.isNotEmptyEntry()) {
                                 AppFilterChipEntry(
                                     selected = false,
                                     onClick = {
@@ -399,7 +399,7 @@ fun BatchManageScreen(
                                     showUpdateConfirm = true
                                 },
                                 enabled =
-                                    selectedUpdatable.isNotEmptyDirect(),
+                                    selectedUpdatable.isNotEmptyEntry(),
                             ) {
                                 AppIconEntry(
                                     IconSystemUpdate,
@@ -414,7 +414,7 @@ fun BatchManageScreen(
                                 onClick = {
                                     showUninstallConfirm = true
                                 },
-                                enabled = selected.isNotEmptyDirect(), borderEnabled = selected.isNotEmptyDirect(),
+                                enabled = selected.isNotEmptyEntry(), borderEnabled = selected.isNotEmptyEntry(),
                             ) {
                                 AppIconEntry(
                                     IconDelete,
@@ -553,7 +553,7 @@ fun BatchManageScreen(
                                                     if (app != null &&
                                                         updatable(app)
                                                     ) {
-                                                        out.addDirect(app)
+                                                        out.addEntry(app)
                                                     }
                                                 }
                                                 out
@@ -564,7 +564,7 @@ fun BatchManageScreen(
                                                 state.downloadEntry(app)
                                             }
                                             feedback = if (
-                                                remaining.isEmptyDirect()
+                                                remaining.isEmptyEntry()
                                             ) {
                                                 "剩下的都已经是" +
                                                     "最新版了，" +
@@ -596,7 +596,7 @@ fun BatchManageScreen(
                     }
                 }
             }
-            if (visible.isEmptyDirect()) {
+            if (visible.isEmptyEntry()) {
                 itemEntry(key = "batch-empty", contentType = "batch-empty") {
                     EmptyStateEntry(
                         icon = IconCheckCircle,
@@ -613,7 +613,7 @@ fun BatchManageScreen(
             val shownBatch = if (showAllBatch) {
                 visible
             } else {
-                visible.takeCachedDirect(15)
+                visible.takeCachedEntry(15)
             }
             itemsEntry(shownBatch, key = { it.listKey }, contentType = { "app" }) { app ->
                 val info = installedById[app]
@@ -736,7 +736,7 @@ fun BatchManageScreen(
             )
         }
         val totalBytes = batchConfirm.firstDirect()
-        val ignoredCount = batchConfirm.secondDirect()
+        val ignoredCount = batchConfirm.secondEntry()
         AppAlertDialogEntry(
             onDismissRequest = { showUpdateConfirm = false },
             title = {
@@ -779,7 +779,7 @@ fun BatchManageScreen(
                                     selectedUpdatable.sizeDirect(),
                                 )
                                 for (app in selectedUpdatable) {
-                                    out.addDirect(app.id)
+                                    out.addEntry(app.id)
                                 }
                                 out
                             },
@@ -817,9 +817,9 @@ fun BatchManageScreen(
                         buildStringDirect {
                             var first = true
                             for (app in selected) {
-                                if (!first) appendDirect("、")
+                                if (!first) appendEntry("、")
                                 first = false
-                                appendDirect(app.name)
+                                appendEntry(app.name)
                             }
                         } +
                             "。\n系统会逐个弹卸载确认，每个" +
@@ -841,7 +841,7 @@ fun BatchManageScreen(
                                     selected.sizeDirect(),
                                 )
                                 for (app in selected) {
-                                    out.addDirect(app.id)
+                                    out.addEntry(app.id)
                                 }
                                 out
                             },
@@ -856,7 +856,7 @@ fun BatchManageScreen(
                             try {
                                 val intent = uninstallIntentOrNullEntry(
                                     first.packageName,
-                                ) ?: throw illegalStateDirect(
+                                ) ?: throw illegalStateEntry(
                                     "bad package",
                                 )
                                 uninstallLauncher?.launch(intent)
@@ -865,7 +865,7 @@ fun BatchManageScreen(
                                     first.id,
                                     BatchItemStatus.FAILED,
                                 )
-                                uninstallQueue = emptyListDirect()
+                                uninstallQueue = emptyListEntry()
                                 feedback =
                                     "调不起系统卸载界面，" +
                                         "批量卸载没开始。"
@@ -883,7 +883,7 @@ fun BatchManageScreen(
     }
 
     if (showExport) {
-        val exportApps = if (selected.isNotEmptyDirect()) {
+        val exportApps = if (selected.isNotEmptyEntry()) {
             selected
         } else {
             installedApps
@@ -908,7 +908,7 @@ fun BatchManageScreen(
             text = {
                 AppColumnSpaced8(modifier = Modifier.verticalScrollWithScrollbarEntry()) {
                     AppBodyTextEntry(
-                        (if (selected.isNotEmptyDirect()) {
+                        (if (selected.isNotEmptyEntry()) {
                             "导出勾选的 ${entries.sizeDirect()} 个。"
                         } else {
                             "没勾选，导出全部已装的 " +
@@ -931,7 +931,7 @@ fun BatchManageScreen(
                                             entries.sizeDirect(),
                                         )
                                     for (entry in entries) {
-                                        out.addDirect(entry.appId)
+                                        out.addEntry(entry.appId)
                                     }
                                     out
                                 },
@@ -944,8 +944,8 @@ fun BatchManageScreen(
                             }
                             try {
                                 context.safeStartActivityEntry(
-                                    createChooserDirect(
-                                        intentDirect(
+                                    createChooserEntry(
+                                        intentEntry(
                                             SharedIntentActionSend,
                                         ).applyDirect {
                                             type = "text/plain"
@@ -1050,7 +1050,7 @@ fun NotificationCenterScreen(
         inboxCached(all, unreadOnly)
     }
     val visible = inboxPair.firstDirect()
-    val unread = inboxPair.secondDirect()
+    val unread = inboxPair.secondEntry()
 
     AppColumnFillMaxSize {
         SubTopBarEntry("通知中心", onBack)
@@ -1059,7 +1059,7 @@ fun NotificationCenterScreen(
                 GroupCard {
                     AppColumnPadding18 {
                         AppTitleBoldTextEntry(
-                            if (all.isEmptyDirect()) {
+                            if (all.isEmptyEntry()) {
                                 "暂时没有通知"
                             } else if (unread > 0) {
                                 "有 $unread 条未读，共 ${all.sizeDirect()} 条"
@@ -1078,7 +1078,7 @@ fun NotificationCenterScreen(
                                 label = { AppPlainTextEntry("只看未读") }, border = appFilterChipBorderEntry(true, unreadOnly),
                             )
                         }
-                        if (all.isNotEmptyDirect()) {
+                        if (all.isNotEmptyEntry()) {
                             SpacerH10Entry()
                             AppFlowRowFillSpaced8 {
                                 if (unread > 0) {
@@ -1150,12 +1150,12 @@ fun NotificationCenterScreen(
                     }
                 }
             }
-            if (visible.isEmptyDirect()) {
+            if (visible.isEmptyEntry()) {
                 itemEntry(key = "inbox-empty", contentType = "inbox-empty") {
                     EmptyStateEntry(
                         icon = IconNotifications,
                         title = when {
-                            all.isEmptyDirect() -> "还没有通知"
+                            all.isEmptyEntry() -> "还没有通知"
                             unreadOnly -> "没有未读通知"
                             else -> "这类通知还没有"
                         },
@@ -1167,7 +1167,7 @@ fun NotificationCenterScreen(
             val shownInbox = if (showAllInbox) {
                 visible
             } else {
-                visible.takeCachedDirect(15)
+                visible.takeCachedEntry(15)
             }
             itemsIndexedEntry(shownInbox, key = { index, entry -> "inbox-" + entry.id + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = entry.appId?.letDirect { id ->
@@ -1229,7 +1229,7 @@ fun NotificationCenterScreen(
                                     ) { AppPlainTextEntry("未读") }
                                 }
                             }
-                            if (entry.body.isNotBlankDirect()) {
+                            if (entry.body.isNotBlankEntry()) {
                                 AppBodyTextEntry(
                                     entry.body,
                                     color = appOnSurfaceVariantColorEntry(),
@@ -1342,7 +1342,7 @@ fun PreloadSettingsCard(state: StoreState) {
         cached to total
     }
     val cachedIcons = iconCounts.firstDirect()
-    val totalIcons = iconCounts.secondDirect()
+    val totalIcons = iconCounts.secondEntry()
     val iconCacheBytes = rememberEntry(cacheTick, state.apps) {
         // Perf (v10.10.0): icons dir only, not the
         // whole storage usage walk. Same bytes.
@@ -1459,7 +1459,7 @@ fun PreloadSettingsCard(state: StoreState) {
         if (totalIcons > 0) {
             SpacerH6Entry()
             val share by animateFloatEntry(
-                targetValue = cachedIcons.toFloatDirect() / totalIcons,
+                targetValue = cachedIcons.toFloatEntry() / totalIcons,
                 animationSpec = SharedFloatSpring,
                                 label = "preload-cache-share",
             )
@@ -1552,7 +1552,7 @@ private fun inboxCached(
             com.tuxunopen.android.data.InboxEntry>()
         for (entry in all) {
             if (!entry.read) {
-                out.addDirect(entry)
+                out.addEntry(entry)
                 unread++
             }
         }
@@ -1730,14 +1730,14 @@ private fun batchConfirmCached(
     val names = buildStringDirect {
         var first = true
         for (app in selectedUpdatable) {
-            if (!first) appendDirect("、")
+            if (!first) appendEntry("、")
             first = false
-            appendDirect(app.name)
-            appendDirect(" ")
-            appendDirect(app.versionName)
+            appendEntry(app.name)
+            appendEntry(" ")
+            appendEntry(app.versionName)
         }
     }
-    val built = tripleDirect(bytes, ignored, names)
+    val built = tripleEntry(bytes, ignored, names)
     batchConfirmSource = selectedUpdatable
     batchConfirmIgnored = ignoredUpdates
     batchConfirmCache = built

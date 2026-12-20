@@ -61,60 +61,60 @@ import com.tuxunopen.android.data.togglePinSavedSearchesEntry
 import com.tuxunopen.android.data.toggleUpdateSubscriptionStoreEntry
 import com.tuxunopen.android.data.versionInfoInstalledAppsEntry
 
-import com.tuxunopen.android.data.hasUpdateDirect
-import com.tuxunopen.android.data.sharedCalendarDirect
+import com.tuxunopen.android.data.hasUpdateEntry
+import com.tuxunopen.android.data.sharedCalendarEntry
 
-import com.tuxunopen.android.data.messageDirect
-import com.tuxunopen.android.data.delayDirect
-import com.tuxunopen.android.data.mutexDirect
+import com.tuxunopen.android.data.messageEntry
+import com.tuxunopen.android.data.delayEntry
+import com.tuxunopen.android.data.mutexEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
-import com.tuxunopen.android.data.downloadFailedDirect
+import com.tuxunopen.android.data.downloadFailedEntry
 
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.linkedHashMapDirect
-import com.tuxunopen.android.data.linkedHashSetDirect
-import com.tuxunopen.android.data.keysDirect
-import com.tuxunopen.android.data.valuesDirect
-import com.tuxunopen.android.data.lastIndexDirect
+import com.tuxunopen.android.data.linkedHashSetEntry
+import com.tuxunopen.android.data.keysEntry
+import com.tuxunopen.android.data.valuesEntry
+import com.tuxunopen.android.data.lastIndexEntry
 
-import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.hashSetDirect
-import com.tuxunopen.android.data.intentDirect
+import com.tuxunopen.android.data.intentEntry
 
 import com.tuxunopen.android.data.firstDirect
-import com.tuxunopen.android.data.secondDirect
-import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.secondEntry
+import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.synchronizedDirect
 import com.tuxunopen.android.data.sizeDirect
-import com.tuxunopen.android.data.indicesDirect
+import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.SharedBatchItemStatusPending
 import com.tuxunopen.android.data.SharedBatchOperationUpdate
 import com.tuxunopen.android.data.SharedImagePreloadPolicyOff
 import com.tuxunopen.android.data.SharedPerfEventKindCatalogLocalLoad
 import com.tuxunopen.android.data.SharedPerfEventKindCatalogNetworkFetch
-import com.tuxunopen.android.data.elapsedRealtimeDirect
+import com.tuxunopen.android.data.elapsedRealtimeEntry
 import com.tuxunopen.android.data.SharedIntentFlagNewTask
 import com.tuxunopen.android.data.SharedCalendarHourOfDay
-import com.tuxunopen.android.data.writeTextDirect
-import com.tuxunopen.android.data.addFlagsDirect
-import com.tuxunopen.android.data.showDirect
-import com.tuxunopen.android.data.cancelDirect
-import com.tuxunopen.android.data.startActivityDirect
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.clearDirect
-import com.tuxunopen.android.data.removeDirect
+import com.tuxunopen.android.data.writeTextEntry
+import com.tuxunopen.android.data.addFlagsEntry
+import com.tuxunopen.android.data.showEntry
+import com.tuxunopen.android.data.cancelEntry
+import com.tuxunopen.android.data.startActivityEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.clearEntry
+import com.tuxunopen.android.data.removeEntry
 
-import com.tuxunopen.android.data.fileDirect
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.fileEntry
+import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.launchDirect
 import com.tuxunopen.android.data.launchIoDirect
 import com.tuxunopen.android.data.launchMainDirect
 import com.tuxunopen.android.data.withMainDirect
 import com.tuxunopen.android.data.withNonCancellableDirect
 
-import com.tuxunopen.android.data.nowMillisDirect
+import com.tuxunopen.android.data.nowMillisEntry
 
 import android.content.Context
 import android.provider.Settings
@@ -172,10 +172,10 @@ import kotlinx.coroutines.sync.withLock
 import java.io.File
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.firstDirectOrNull
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
-import com.tuxunopen.android.data.equalsIgnoreCaseDirect
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
+import com.tuxunopen.android.data.equalsIgnoreCaseEntry
 import com.tuxunopen.android.data.ifBlankOrNullDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
@@ -184,17 +184,17 @@ import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.alsoDirect
-import com.tuxunopen.android.data.emptyListDirect
-import com.tuxunopen.android.data.emptySetDirect
-import com.tuxunopen.android.data.emptyMapDirect
+import com.tuxunopen.android.data.emptyListEntry
+import com.tuxunopen.android.data.emptySetEntry
+import com.tuxunopen.android.data.emptyMapEntry
 import com.tuxunopen.android.data.mutableMapOfDirect
-import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.buildStringDirect
-import com.tuxunopen.android.data.containsDirect
-import com.tuxunopen.android.data.lowercaseDirect
-import com.tuxunopen.android.data.removeAtDirect
+import com.tuxunopen.android.data.containsEntry
+import com.tuxunopen.android.data.lowercaseEntry
+import com.tuxunopen.android.data.removeAtEntry
 import com.tuxunopen.android.data.sortByDirect
-import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.sortWithEntry
 import com.tuxunopen.android.data.runDirect
 import com.tuxunopen.android.data.coerceAtMostDirect
 
@@ -203,32 +203,32 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     var catalogState by mutableStateDirect<CatalogState?>(null)
         private set
-    var refreshing by mutableStateDirect(false)
+    var refreshing by mutableStateEntry(false)
         private set
     // Fix (v6.92.0): in-flight guard separate from the
     // spinner flag; silent auto-refresh never set
     // refreshing, so manual+silent ran concurrently.
     private val refreshInFlight =
         java.util.concurrent.atomic.AtomicBoolean(false)
-    var settings by mutableStateDirect(SettingsStore.loadSettingsStoreEntry(context))
+    var settings by mutableStateEntry(SettingsStore.loadSettingsStoreEntry(context))
         private set
     var installedTick by mutableIntStateOf(0)
         private set
 
     val downloads = mutableStateMapOf<String, DownloadState>()
-    var favorites by mutableStateDirect(FavoritesStore.loadFavoritesStoreEntry(context))
+    var favorites by mutableStateEntry(FavoritesStore.loadFavoritesStoreEntry(context))
         private set
-    var recentlyViewed by mutableStateDirect(
+    var recentlyViewed by mutableStateEntry(
         com.tuxunopen.android.data.RecentlyViewedStore.list(context),
     )
         private set
     // Slim (v6.22.0): read in the background backfill
     // below, not synchronously before the first frame.
-    var ignoredUpdates by mutableStateDirect<Set<String>>(emptySetDirect())
+    var ignoredUpdates by mutableStateDirect<Set<String>>(emptySetEntry())
         private set
 
     /** First-launch onboarding gate (v1.0.0), UI-local pref. */
-    var onboardingDone by mutableStateDirect(
+    var onboardingDone by mutableStateEntry(
         UiPrefsStore.onboardingDoneUiPrefsStoreEntry(context),
     )
         private set
@@ -280,7 +280,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Download-finished auto-install (v0.8.0, UI-local pref until
      *  the data layer carries it). Default off: installing is the
      *  user's call unless they explicitly opt in. */
-    var autoInstall by mutableStateDirect(UiPrefsStore.autoInstallUiPrefsStoreEntry(context))
+    var autoInstall by mutableStateEntry(UiPrefsStore.autoInstallUiPrefsStoreEntry(context))
         private set
 
     fun updateAutoInstall(value: Boolean) {
@@ -290,7 +290,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** AMOLED pure-black dark (v0.8.0, UI-local pref). */
-    var amoledDark by mutableStateDirect(UiPrefsStore.amoledDarkUiPrefsStoreEntry(context))
+    var amoledDark by mutableStateEntry(UiPrefsStore.amoledDarkUiPrefsStoreEntry(context))
         private set
 
     fun updateAmoledDark(value: Boolean) {
@@ -302,7 +302,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Update-available notification (v0.9.0, UI-local pref).
      *  Turning it off also forgets what was already notified, so
      *  turning it back on reports the current updates once. */
-    var updateNotify by mutableStateDirect(UiPrefsStore.updateNotifyUiPrefsStoreEntry(context))
+    var updateNotify by mutableStateEntry(UiPrefsStore.updateNotifyUiPrefsStoreEntry(context))
         private set
 
     fun updateUpdateNotify(value: Boolean) {
@@ -315,7 +315,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             SettingsStore.saveSettingsStoreEntry(context, settings)
         }
         if (!value) {
-            UiPrefsStore.saveNotifiedUpdatesUiPrefsStoreEntry(context, emptySetDirect())
+            UiPrefsStore.saveNotifiedUpdatesUiPrefsStoreEntry(context, emptySetEntry())
         }
         hapticsTickEntry()
     }
@@ -324,22 +324,22 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  order, persisted so the tray survives a restart. Adding a
      *  third app replaces the earliest pick (the tray shows the
      *  swap, nothing changes silently off-screen). */
-    var compareIds by mutableStateDirect<List<String>>(emptyListDirect())
+    var compareIds by mutableStateDirect<List<String>>(emptyListEntry())
         private set
 
     fun toggleCompare(app: CatalogApp) {
         compareIds = when {
             app.id in compareIds -> compareIds - app.id
             compareIds.sizeDirect() < 2 -> compareIds + app.id
-            else -> listOfDirect(compareIds[1], app.id)
+            else -> listOfEntry(compareIds[1], app.id)
         }
         V12Prefs.saveCompareIdsV12PrefsEntry(context, compareIds)
         hapticsTickEntry()
     }
 
     fun clearCompare() {
-        if (compareIds.isEmptyDirect()) return
-        compareIds = emptyListDirect()
+        if (compareIds.isEmptyEntry()) return
+        compareIds = emptyListEntry()
         V12Prefs.saveCompareIdsV12PrefsEntry(context, compareIds)
         hapticsTickEntry()
     }
@@ -381,7 +381,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  a subscribed app notifies when it is installed and has
      *  an update, even with the global reminder off; an
      *  ignored update still wins. See shouldNotifyUpdate. */
-    var subscriptions by mutableStateDirect<Set<String>>(emptySetDirect())
+    var subscriptions by mutableStateDirect<Set<String>>(emptySetEntry())
         private set
 
     fun toggleSubscription(app: CatalogApp) {
@@ -414,7 +414,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  refresh against the stored change history; see
      *  [checkCatalogSubscriptionAlerts]. */
     var catalogSubscriptions by mutableStateDirect<
-        List<CatalogSubscription>>(emptyListDirect())
+        List<CatalogSubscription>>(emptyListEntry())
         private set
 
     fun refreshCatalogSubscriptions() {
@@ -459,7 +459,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // directly to the hit. Same answer.
         for (sub in catalogSubscriptions) {
             if (sub.kind == kind &&
-                sub.value.equalsIgnoreCaseDirect(value, ignoreCase = true)
+                sub.value.equalsIgnoreCaseEntry(value, ignoreCase = true)
             ) {
                 return true
             }
@@ -482,7 +482,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     ) {
         if (!settings.notifyCatalogChanges) return
         val subs = CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context)
-        if (subs.isEmptyDirect()) return
+        if (subs.isEmptyEntry()) return
         val entry = changeHistory.firstDirectOrNull() ?: return
         // Perf (v6.62.0): filter copied the eligible
         // subscriptions; collect directly. Same list.
@@ -495,14 +495,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             if (entry.timeMillis > sub.createdAtMillis &&
                 entry.timeMillis > sub.lastAlertAtMillis
             ) {
-                eligible.addDirect(sub)
+                eligible.addEntry(sub)
             }
         }
-        if (eligible.isEmptyDirect()) return
+        if (eligible.isEmptyEntry()) return
         val alerts = CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
             eligible, apps, entry,
         )
-        if (alerts.isEmptyDirect()) return
+        if (alerts.isEmptyEntry()) return
         CatalogSubscriptionStore.recordAlertsCatalogSubscriptionStoreEntry(context, alerts)
         SubscriptionNotifier.notifyAlertsSubscriptionNotifierEntry(context, alerts)
         // Slim (v6.18.0): read both lists here on IO; the
@@ -553,7 +553,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Favorite groups/folders (v1.3.0, data store): one group
      *  per app, deleting a group never unfavorites its apps. */
-    var favoriteGroups by mutableStateDirect<List<FavoriteGroup>>(emptyListDirect())
+    var favoriteGroups by mutableStateDirect<List<FavoriteGroup>>(emptyListEntry())
         private set
 
     fun refreshFavoriteGroups() {
@@ -608,7 +608,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Saved search conditions (v1.3.0, data store), pinned first. */
-    var savedSearches by mutableStateDirect<List<SavedSearch>>(emptyListDirect())
+    var savedSearches by mutableStateDirect<List<SavedSearch>>(emptyListEntry())
         private set
 
     fun refreshSavedSearches() {
@@ -668,15 +668,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Favorite tags by app id (v0.8.0, UI-local store). */
     var favoriteTags by mutableStateDirect<
-        Map<String, List<String>>>(emptyMapDirect())
+        Map<String, List<String>>>(emptyMapEntry())
         private set
 
     fun tagsOf(app: CatalogApp): List<String> =
-        favoriteTags[app.id] ?: emptyListDirect()
+        favoriteTags[app.id] ?: emptyListEntry()
 
     fun setFavoriteTags(app: CatalogApp, tags: Collection<String>) {
         val cleaned = FavoriteTagsStore.cleanFavoriteTagsStoreEntry(tags)
-        favoriteTags = if (cleaned.isEmptyDirect()) {
+        favoriteTags = if (cleaned.isEmptyEntry()) {
             favoriteTags - app.id
         } else {
             favoriteTags + (app.id to cleaned)
@@ -687,7 +687,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Merge imported tags (backup restore); never wipes existing. */
     fun mergeFavoriteTags(incoming: Map<String, List<String>>) {
-        if (incoming.isEmptyDirect()) return
+        if (incoming.isEmptyEntry()) return
         val merged = LinkedHashMap<
             String, List<String>>(
             (favoriteTags.sizeDirect() * 2)
@@ -696,9 +696,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         merged.putAll(favoriteTags)
         for ((id, tags) in incoming) {
             val union = FavoriteTagsStore.cleanFavoriteTagsStoreEntry(
-                (merged[id] ?: emptyListDirect()) + tags,
+                (merged[id] ?: emptyListEntry()) + tags,
             )
-            if (union.isEmptyDirect()) merged.removeDirect(id) else merged[id] = union
+            if (union.isEmptyEntry()) merged.removeEntry(id) else merged[id] = union
         }
         favoriteTags = merged
         FavoriteTagsStore.save(context, favoriteTags)
@@ -708,7 +708,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  plus a free-text note per app, only on this phone. */
     var ratingNotes by mutableStateDirect<
         List<com.tuxunopen.android.data.PersonalAppNote>>(
-        emptyListDirect(),
+        emptyListEntry(),
     )
         private set
 
@@ -749,7 +749,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsDoubleClickEntry()
         null
     } catch (e: Exception) {
-        e.messageDirect() ?: "评分没存上，再试一次。"
+        e.messageEntry() ?: "评分没存上，再试一次。"
     }
 
     fun clearRatingNote(appId: String) {
@@ -764,7 +764,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  Enforced at the top of download(); the data layer's
      *  wifiOnly switch is separate and also re-checked by
      *  Downloader before every retry. */
-    var downloadPlan by mutableStateDirect(DownloadPlanStore.loadDownloadPlanStoreEntry(context))
+    var downloadPlan by mutableStateEntry(DownloadPlanStore.loadDownloadPlanStoreEntry(context))
         private set
 
     fun updateDownloadPlan(plan: DownloadPlan) {
@@ -858,9 +858,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 app.id !in ignored &&
                 InstalledApps.versionInfoInstalledAppsEntry(
                     context, app.packageName,
-                )?.letDirect { hasUpdateDirect(app, it) } == true
+                )?.letDirect { hasUpdateEntry(app, it) } == true
             ) {
-                out.addDirect(app)
+                out.addEntry(app)
             }
         }
         pendingCache = PendingCache(
@@ -880,7 +880,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun queuePendingUpdates(): Int {
         val pending = pendingUpdateApps()
         pending.forEachDirect { download(it) }
-        lastPolicyNote = if (pending.isEmptyDirect()) {
+        lastPolicyNote = if (pending.isEmptyEntry()) {
             "现在没有等着更新的 App。"
         } else {
             "已把 ${pending.sizeDirect()} 个更新排进下载队列，" +
@@ -941,7 +941,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Home section layout (v1.4.0, data store): complete
      *  ordered layout, hidden sections included. */
-    var homeLayout by mutableStateDirect(
+    var homeLayout by mutableStateEntry(
         com.tuxunopen.android.data.HomeSectionsStore.loadHomeSectionsStoreEntry(context),
     )
         private set
@@ -958,7 +958,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 com.tuxunopen.android.data.HomeSection,
             >()
             for (entry in homeLayout) {
-                if (entry.visible) out.addDirect(entry.section)
+                if (entry.visible) out.addEntry(entry.section)
             }
             out
         }
@@ -1005,19 +1005,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  every successful fetch, newest first. */
     var changeHistory by mutableStateDirect<
         List<com.tuxunopen.android.data.CatalogChangeEntry>>(
-        emptyListDirect(),
+        emptyListEntry(),
     )
         private set
 
     /** Catalog-size trend points from the data store. */
     var catalogCountSnapshots by mutableStateDirect<
         List<com.tuxunopen.android.data.CatalogCountSnapshot>>(
-        emptyListDirect(),
+        emptyListEntry(),
     )
         private set
 
     /** Most recent batch of newly added ids (data store). */
-    var dataNewlyAddedIds by mutableStateDirect<List<String>>(emptyListDirect())
+    var dataNewlyAddedIds by mutableStateDirect<List<String>>(emptyListEntry())
         private set
 
     fun refreshChangeHistory() {
@@ -1038,7 +1038,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  download results and catalog changes in one list.
      *  Writers below gate on the settings switches; the
      *  store itself records whatever it is handed. */
-    var inbox by mutableStateDirect<List<InboxEntry>>(emptyListDirect())
+    var inbox by mutableStateDirect<List<InboxEntry>>(emptyListEntry())
         private set
 
     // Slim (v6.23.0): the badge and My-page rows read this
@@ -1096,7 +1096,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Batch management (v1.5.0, data stores): the ticked
      *  selection and the one running/last operation, both
      *  persisted so leaving the page loses nothing. */
-    var batchSelection by mutableStateDirect<Set<String>>(emptySetDirect())
+    var batchSelection by mutableStateDirect<Set<String>>(emptySetEntry())
         private set
 
     var batchOperation by mutableStateDirect<BatchOperationState?>(
@@ -1128,7 +1128,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun clearBatchSelection() {
         BatchSelectionStore.clearBatchSelectionStoreEntry(context)
-        batchSelection = emptySetDirect()
+        batchSelection = emptySetEntry()
         hapticsTickEntry()
     }
 
@@ -1165,7 +1165,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  in data settings, IconPreloader enforces them. The
      *  automatic pass runs after a catalog lands; the manual
      *  button forces one pass (offline mode still blocks). */
-    var preloadRunning by mutableStateDirect(false)
+    var preloadRunning by mutableStateEntry(false)
         private set
 
     var preloadNote by mutableStateDirect<String?>(null)
@@ -1197,7 +1197,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Automatic pass, policy-gated inside IconPreloader. */
     fun autoPreload() {
         val current = apps
-        if (current.isEmptyDirect() || preloadRunning) return
+        if (current.isEmptyEntry() || preloadRunning) return
         scope.launchIoDirect {
             IconPreloader.preloadCatalogImagesIconPreloaderEntry(context, current)
         }
@@ -1215,7 +1215,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             return
         }
         val current = apps
-        if (current.isEmptyDirect()) {
+        if (current.isEmptyEntry()) {
             preloadNote = "目录还没加载好，等目录出来再预加载。"
             return
         }
@@ -1228,7 +1228,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 limit = settings.imagePreloadCount
                     .takeIfDirect { it > 0 } ?: 300,
             )
-            val fetched = if (urls.isEmptyDirect()) {
+            val fetched = if (urls.isEmptyEntry()) {
                 0
             } else {
                 IconPreloader.preloadIconPreloaderEntry(
@@ -1239,7 +1239,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             withMainDirect {
                 preloadRunning = false
                 preloadNote = when {
-                    urls.isEmptyDirect() ->
+                    urls.isEmptyEntry() ->
                         "该预加载的图片都已经在缓存里了，" +
                             "不用再拉。"
                     fetched > 0 ->
@@ -1254,9 +1254,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Newly-added catalog log + size trend, from local snapshots. */
-    var newlyAddedLog by mutableStateDirect<List<NewlyAddedEntry>>(emptyListDirect())
+    var newlyAddedLog by mutableStateDirect<List<NewlyAddedEntry>>(emptyListEntry())
         private set
-    var snapshotPoints by mutableStateDirect<List<SnapshotPoint>>(emptyListDirect())
+    var snapshotPoints by mutableStateDirect<List<SnapshotPoint>>(emptyListEntry())
         private set
 
     /** Record a catalog sighting (IO thread): updates the
@@ -1281,7 +1281,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     .record(context, catalog)
             } catch (e: Exception) {
                 AppLog.logAppLogEntry(
-                    context, "目录变更记录失败：${e.messageDirect()}",
+                    context, "目录变更记录失败：${e.messageEntry()}",
                 )
             }
         }
@@ -1294,7 +1294,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun clearRecentlyViewed() {
         com.tuxunopen.android.data.RecentlyViewedStore.clear(context)
-        recentlyViewed = emptyListDirect()
+        recentlyViewed = emptyListEntry()
     }
 
     fun setIgnored(ids: Set<String>) {
@@ -1322,7 +1322,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * from scratch. Mirrored into Compose state from the
      * Downloader StateFlow so every surface agrees.
      */
-    var pausedAll by mutableStateDirect(Downloader.isPausedAll)
+    var pausedAll by mutableStateEntry(Downloader.isPausedAll)
         private set
 
     init {
@@ -1368,44 +1368,44 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val loadedIgnored = com.tuxunopen.android.data
                 .IgnoredUpdatesStore.list(context)
             withMainDirect {
-                if (compareIds.isEmptyDirect()) compareIds = loadedCompare
-                if (subscriptions.isEmptyDirect()) {
+                if (compareIds.isEmptyEntry()) compareIds = loadedCompare
+                if (subscriptions.isEmptyEntry()) {
                     subscriptions = loadedSubs
                 }
-                if (catalogSubscriptions.isEmptyDirect()) {
+                if (catalogSubscriptions.isEmptyEntry()) {
                     catalogSubscriptions = loadedCatalogSubs
                 }
-                if (favoriteGroups.isEmptyDirect()) {
+                if (favoriteGroups.isEmptyEntry()) {
                     favoriteGroups = loadedGroups
                 }
-                if (savedSearches.isEmptyDirect()) {
+                if (savedSearches.isEmptyEntry()) {
                     savedSearches = loadedSaved
                 }
-                if (favoriteTags.isEmptyDirect()) favoriteTags = loadedTags
-                if (ratingNotes.isEmptyDirect()) ratingNotes = loadedNotes
-                if (changeHistory.isEmptyDirect()) {
+                if (favoriteTags.isEmptyEntry()) favoriteTags = loadedTags
+                if (ratingNotes.isEmptyEntry()) ratingNotes = loadedNotes
+                if (changeHistory.isEmptyEntry()) {
                     changeHistory = loadedHistory
                 }
-                if (catalogCountSnapshots.isEmptyDirect()) {
+                if (catalogCountSnapshots.isEmptyEntry()) {
                     catalogCountSnapshots = loadedCounts
                 }
-                if (dataNewlyAddedIds.isEmptyDirect()) {
+                if (dataNewlyAddedIds.isEmptyEntry()) {
                     dataNewlyAddedIds = loadedNewIds
                 }
-                if (inbox.isEmptyDirect()) inbox = loadedInbox
-                if (batchSelection.isEmptyDirect()) {
+                if (inbox.isEmptyEntry()) inbox = loadedInbox
+                if (batchSelection.isEmptyEntry()) {
                     batchSelection = loadedBatchSel
                 }
                 if (batchOperation == null) {
                     batchOperation = loadedBatchOp
                 }
-                if (newlyAddedLog.isEmptyDirect()) {
+                if (newlyAddedLog.isEmptyEntry()) {
                     newlyAddedLog = loadedLog
                 }
-                if (snapshotPoints.isEmptyDirect()) {
+                if (snapshotPoints.isEmptyEntry()) {
                     snapshotPoints = loadedPoints
                 }
-                if (ignoredUpdates.isEmptyDirect()) {
+                if (ignoredUpdates.isEmptyEntry()) {
                     ignoredUpdates = loadedIgnored
                 }
             }
@@ -1419,7 +1419,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // downloaded (keys are catalog ids, same basis
         // as the home badge count). Count the table.
         var count = 0
-        for (d in downloads.valuesDirect()) {
+        for (d in downloads.valuesEntry()) {
             if (d is DownloadState.Downloading ||
                 d == SharedDownloadQueued
             ) {
@@ -1476,7 +1476,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         Downloader.cancelDownloaderEntry(app.id)
         downloadTokens[app.id] = ++nextDownloadToken
-        downloadJobs.removeDirect(app.id)?.cancelDirect()
+        downloadJobs.removeEntry(app.id)?.cancelEntry()
         downloads[app.id] = SharedDownloadIdle
         hapticsTickEntry()
     }
@@ -1495,12 +1495,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Data-management reset: favorites, tags and groups together. */
     fun clearFavorites() {
-        favorites = emptySetDirect()
+        favorites = emptySetEntry()
         FavoritesStore.saveFavoritesStoreEntry(context, favorites)
-        favoriteTags = emptyMapDirect()
+        favoriteTags = emptyMapEntry()
         FavoriteTagsStore.save(context, favoriteTags)
         FavoriteGroups.clearFavoriteGroupsEntry(context)
-        favoriteGroups = emptyListDirect()
+        favoriteGroups = emptyListEntry()
         hapticsTickEntry()
     }
 
@@ -1523,7 +1523,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      */
     fun importFavorites(ids: Set<String>): Int {
         val added = ids - favorites
-        if (added.isNotEmptyDirect()) {
+        if (added.isNotEmptyEntry()) {
             favorites = favorites + added
             FavoritesStore.saveFavoritesStoreEntry(context, favorites)
             hapticsDoubleClickEntry()
@@ -1546,7 +1546,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         linkedHashMapDirect<String, InstalledInfo?>(4096)
     private var installedCacheTick = -1
 
-    val apps: List<CatalogApp> get() = catalogState?.catalog?.apps ?: emptyListDirect()
+    val apps: List<CatalogApp> get() = catalogState?.catalog?.apps ?: emptyListEntry()
 
     // Perf (v10.10.0): nine screens each built their
     // own remembered id index over the whole catalog
@@ -1604,7 +1604,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val index = hashMapDirect<String, Int>(
             current.sizeDirect() * 2,
         )
-        for (i in current.indicesDirect()) {
+        for (i in current.indicesEntry()) {
             index[current[i].id] = i
         }
         appsIndexSource = current
@@ -1732,9 +1732,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 pos--
             }
             if (pos < 5) {
-                top.addDirect(pos, app)
+                top.addEntry(pos, app)
                 if (top.sizeDirect() > 5) {
-                    top.removeAtDirect(top.lastIndexDirect())
+                    top.removeAtEntry(top.lastIndexEntry())
                 }
             }
         }
@@ -1756,8 +1756,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val current = apps
         if (categoryGroupSource !== current) {
             categoryGroupSource = current
-            categoryGroupCache.clearDirect()
-            categoryFeaturedCache.clearDirect()
+            categoryGroupCache.clearEntry()
+            categoryFeaturedCache.clearEntry()
         }
         val cached = categoryGroupCache[category]
         if (cached != null) return cached
@@ -1802,8 +1802,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         >()
         for (app in current) {
             val info = installed(app) ?: continue
-            keyed.addDirect(
-                app.name.lowercaseDirect() to (app to info),
+            keyed.addEntry(
+                app.name.lowercaseEntry() to (app to info),
             )
         }
         keyed.sortByDirect { it.firstDirect() }
@@ -1811,7 +1811,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             arrayListDirect<Pair<CatalogApp, InstalledInfo>>(
                 keyed.sizeDirect(),
             )
-        for (entry in keyed) pairs.addDirect(entry.secondDirect())
+        for (entry in keyed) pairs.addEntry(entry.secondEntry())
         installedPairsApps = current
         installedPairsTick = tick
         installedPairsCache = pairs
@@ -1841,11 +1841,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val list = arrayListDirect<CatalogApp>(64)
         for (app in current) {
             val info = installedVersion(app)
-            if (info != null && hasUpdateDirect(app, info)) {
-                list.addDirect(app)
+            if (info != null && hasUpdateEntry(app, info)) {
+                list.addEntry(app)
             }
         }
-        list.sortWithDirect(
+        list.sortWithEntry(
             updatesComparator(ignored),
         )
         updatesApps = current
@@ -1891,18 +1891,18 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val upToDate = arrayListDirect<CatalogApp>(64)
         for (app in current) {
             val info = installedVersion(app) ?: continue
-            installedApps.addDirect(app)
-            if (hasUpdateDirect(app, info)) {
+            installedApps.addEntry(app)
+            if (hasUpdateEntry(app, info)) {
                 if (app.id in ignoredSet) {
-                    ignored.addDirect(app)
+                    ignored.addEntry(app)
                 } else {
-                    updates.addDirect(app)
+                    updates.addEntry(app)
                 }
             } else {
-                upToDate.addDirect(app)
+                upToDate.addEntry(app)
             }
         }
-        val built = listOfDirect(
+        val built = listOfEntry(
             installedApps, updates, ignored, upToDate,
         )
         partitionApps = current
@@ -1956,14 +1956,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val current = apps
         if (categorySliceSource !== current) {
             categorySliceSource = current
-            categorySliceCache.clearDirect()
+            categorySliceCache.clearEntry()
         }
         val cached = categorySliceCache[category]
         if (cached != null) return cached
         val out = arrayListDirect<CatalogApp>(256)
         for (app in current) {
             if (app.category == category) {
-                out.addDirect(app)
+                out.addEntry(app)
             }
         }
         categorySliceCache[category] = out
@@ -2004,7 +2004,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             com.tuxunopen.android.data.HomeSection
                 .HEALTHY_PICKS !in visible
         ) {
-            emptyListDirect()
+            emptyListEntry()
         } else {
             val picks = arrayListDirect<CatalogApp>(5)
             for (app in current) {
@@ -2021,10 +2021,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     pos--
                 }
                 if (pos < 5) {
-                    picks.addDirect(pos, app)
+                    picks.addEntry(pos, app)
                     if (picks.sizeDirect() > 5) {
-                        picks.removeAtDirect(
-                            picks.lastIndexDirect(),
+                        picks.removeAtEntry(
+                            picks.lastIndexEntry(),
                         )
                     }
                 }
@@ -2046,7 +2046,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 startInner()
             } catch (e: Exception) {
                 com.tuxunopen.android.data.AppLog.log(
-                    context, "启动加载失败：${e.messageDirect()}",
+                    context, "启动加载失败：${e.messageEntry()}",
                 )
             }
         }
@@ -2099,7 +2099,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 // and catalog refresh are not competing with
                 // dozens of icon downloads on entry.
                 scope.launchIoDirect {
-                    delayDirect(2_000)
+                    delayEntry(2_000)
                     IconPreloader.preloadCatalogImagesIconPreloaderEntry(
                         context, local.catalog.apps,
                     )
@@ -2123,7 +2123,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun refreshIfStale() {
         if (!settings.autoRefresh || offlineMode) return
         if (lastRefreshElapsed >= 0 &&
-            elapsedRealtimeDirect() -
+            elapsedRealtimeEntry() -
             lastRefreshElapsed < 30 * 60_000
         ) return
         refresh(silent = true)
@@ -2186,7 +2186,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     android.os.SystemClock
                         .elapsedRealtime()
                 val unchanged = oldCatalog != null &&
-                    oldCatalog.generatedAt.isNotBlankDirect() &&
+                    oldCatalog.generatedAt.isNotBlankEntry() &&
                     oldCatalog.generatedAt ==
                         fresh.catalog.generatedAt &&
                     oldCatalog.apps.sizeDirect() ==
@@ -2202,7 +2202,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 var removed = 0
                 var inboxWrote = false
                 val oldEmpty = oldCatalog == null ||
-                    oldCatalog.apps.isEmptyDirect()
+                    oldCatalog.apps.isEmptyEntry()
                 if (!unchanged) {
                     // Perf (v6.65.0): associate lambda
                     // pass; fill the version table
@@ -2225,7 +2225,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         fresh.catalog.apps.sizeDirect() * 2,
                     )
                     for (app in fresh.catalog.apps) {
-                        freshIds.addDirect(app.id)
+                        freshIds.addEntry(app.id)
                         val old = oldVersions[app.id]
                         if (old == null) {
                             added++
@@ -2236,7 +2236,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     // Perf (v6.65.0): count{} lambda
                     // pass; count directly.
                     var removedCount = 0
-                    for (id in oldVersions.keysDirect()) {
+                    for (id in oldVersions.keysEntry()) {
                         if (id !in freshIds) removedCount++
                     }
                     removed = removedCount
@@ -2246,7 +2246,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     if (settings.notifyCatalogChanges &&
                         (added > 0 || updated > 0 ||
                             removed > 0) &&
-                        oldVersions.isNotEmptyDirect()
+                        oldVersions.isNotEmptyEntry()
                     ) {
                         NotificationInboxStore.addCatalogChangeNotificationInboxStoreEntry(
                             context, added, updated, removed,
@@ -2300,13 +2300,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         added == 0 && updated == 0 && removed == 0 ->
                             sourceNote.ifBlankOrNullDirect()
                         else -> buildStringDirect {
-                            appendDirect("目录刚更新：")
+                            appendEntry("目录刚更新：")
                             val parts = arrayListDirect<String>(3)
                             if (added > 0) parts += "新增 $added 个"
                             if (updated > 0) parts += "更新 $updated 个"
                             if (removed > 0) parts += "下架 $removed 个"
-                            appendDirect(parts.joinDirect(" · "))
-                            appendDirect(sourceNote)
+                            appendEntry(parts.joinDirect(" · "))
+                            appendEntry(sourceNote)
                         }
                     }
                 }
@@ -2335,7 +2335,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     }
                 }
             } catch (e: Exception) {
-                AppLog.logAppLogEntry(context, "目录刷新失败：${e.messageDirect()}")
+                AppLog.logAppLogEntry(context, "目录刷新失败：${e.messageEntry()}")
                 withMainDirect {
                     val current = catalogState
                     if (current != null) {
@@ -2367,11 +2367,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      */
     /** Plain reason, never a raw path/exception dump. */
     private fun plainRefreshReason(e: Exception): String {
-        val msg = e.messageDirect() ?: return "网络出错"
-        return if (msg.containsDirect("/") ||
-            msg.containsDirect(".tmp") ||
-            msg.containsDirect("catalog-cache") ||
-            msg.containsDirect("Exception")
+        val msg = e.messageEntry() ?: return "网络出错"
+        return if (msg.containsEntry("/") ||
+            msg.containsEntry(".tmp") ||
+            msg.containsEntry("catalog-cache") ||
+            msg.containsEntry("Exception")
         ) {
             "本地缓存写入撞车或网络中断，再刷新一次就好"
         } else {
@@ -2380,7 +2380,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     private fun notifyNewUpdates(apps: List<CatalogApp>) {
-        if (!updateNotify && subscriptions.isEmptyDirect()) return
+        if (!updateNotify && subscriptions.isEmptyEntry()) return
         // Filter: ignored wins over everything, a subscription
         // notifies even with the global switch off, otherwise
         // the global switch decides. Either way the app must
@@ -2403,7 +2403,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val info = InstalledApps.versionInfoInstalledAppsEntry(
                 context, app.packageName,
             ) ?: continue
-            if (hasUpdateDirect(app, info)) updates.addDirect(app to info)
+            if (hasUpdateEntry(app, info)) updates.addEntry(app to info)
         }
         // Perf (v6.57.0): keys map + toSet, then fresh
         // filter rebuilt every key again. One pass
@@ -2416,16 +2416,16 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         )
         for (update in updates) {
             val key = update.firstDirect().id + "@" + update.firstDirect().version
-            keys.addDirect(key)
-            if (key !in already) fresh.addDirect(update)
+            keys.addEntry(key)
+            if (key !in already) fresh.addEntry(update)
         }
         UiPrefsStore.saveNotifiedUpdatesUiPrefsStoreEntry(context, keys)
-        if (fresh.isNotEmptyDirect()) {
+        if (fresh.isNotEmptyEntry()) {
             // Perf (v6.65.0): map copied the apps;
             // collect directly. Same apps, same order.
             val freshApps =
                 arrayListDirect<CatalogApp>(fresh.sizeDirect())
-            for (pair in fresh) freshApps.addDirect(pair.firstDirect())
+            for (pair in fresh) freshApps.addEntry(pair.firstDirect())
             UpdateNotifier.notifyUpdatesUpdateNotifierEntry(
                 context, freshApps,
             )
@@ -2473,7 +2473,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         var count = 0
         for (app in current) {
             val info = installedVersion(app)
-            if (info != null && hasUpdateDirect(app, info) &&
+            if (info != null && hasUpdateEntry(app, info) &&
                 app.id !in ignored
             ) {
                 count++
@@ -2525,11 +2525,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private fun installedVersion(
         app: CatalogApp,
     ): InstalledInfo? {
-        if (!app.packageName.isNotBlankDirect()) {
+        if (!app.packageName.isNotBlankEntry()) {
             return null
         }
         if (installedCacheTick != installedTick) {
-            installedCache.clearDirect()
+            installedCache.clearEntry()
             installedCacheTick = installedTick
         }
         if (app.packageName in installedCache) {
@@ -2545,11 +2545,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // be installed; answer directly instead of a
         // PackageManager query (and exception) whose
         // null result then sat in the cache.
-        if (!app.packageName.isNotBlankDirect()) {
+        if (!app.packageName.isNotBlankEntry()) {
             return null
         }
         if (installedCacheTick != installedTick) {
-            installedCache.clearDirect()
+            installedCache.clearEntry()
             installedCacheTick = installedTick
         }
         // Perf (v10.5.0): getOrPutDirect treats a
@@ -2596,7 +2596,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // (1..3) transfers at once, the rest queue. A plain Semaphore can't
     // change its permit count when the user edits the setting, so slots
     // are handed over explicitly; raising the limit wakes queued jobs.
-    private val gateMutex = mutexDirect()
+    private val gateMutex = mutexEntry()
     private var activeDownloads = 0
 
     private class GateWaiter {
@@ -2611,7 +2611,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     private suspend fun acquireDownloadSlot() {
         val waiter = gateMutex.withLock {
-            if (activeDownloads < downloadLimit() && gateWaiters.isEmptyDirect()) {
+            if (activeDownloads < downloadLimit() && gateWaiters.isEmptyEntry()) {
                 activeDownloads++
                 null
             } else {
@@ -2627,7 +2627,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // us, hand it on so the queue never stalls or leaks.
             val wasGranted = withNonCancellableDirect {
                 gateMutex.withLock {
-                    gateWaiters.removeDirect(waiter)
+                    gateWaiters.removeEntry(waiter)
                     waiter.granted
                 }
             }
@@ -2660,7 +2660,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private suspend fun wakeDownloadQueue() {
         gateMutex.withLock {
             while (activeDownloads < downloadLimit() &&
-                gateWaiters.isNotEmptyDirect()
+                gateWaiters.isNotEmptyEntry()
             ) {
                 activeDownloads++
                 val next = gateWaiters.removeFirst()
@@ -2672,7 +2672,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun download(app: CatalogApp) {
         if (offlineMode) {
-            downloads[app.id] = downloadFailedDirect(
+            downloads[app.id] = downloadFailedEntry(
                 "离线模式开着，没有开始下载。" +
                     "去「我的 → 设置」关掉离线模式再下。",
             )
@@ -2685,12 +2685,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val planReason = downloadPlan.blockReason(
             apkSizeBytes = app.apkSize,
             isWifi = NetworkCheck.isWifiNetworkCheckEntry(context),
-            hourOfDay = sharedCalendarDirect().applyDirect {
-                timeInMillis = nowMillisDirect()
+            hourOfDay = sharedCalendarEntry().applyDirect {
+                timeInMillis = nowMillisEntry()
             }.get(SharedCalendarHourOfDay),
         )
         if (planReason != null && !app.isExternal) {
-            downloads[app.id] = downloadFailedDirect(planReason)
+            downloads[app.id] = downloadFailedEntry(planReason)
             hapticsTickEntry()
             return
         }
@@ -2742,7 +2742,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     if (state is DownloadState.Downloading &&
                         state.note == null
                     ) {
-                        val now = nowMillisDirect()
+                        val now = nowMillisEntry()
                         if (state.percent ==
                             lastProgressPercent &&
                             state.attempt ==
@@ -2847,7 +2847,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             } finally {
                 withNonCancellableDirect { releaseDownloadSlot() }
                 if (downloadJobs[app.id] === coroutineContext[Job]) {
-                    downloadJobs.removeDirect(app.id)
+                    downloadJobs.removeEntry(app.id)
                 }
             }
         }
@@ -2863,17 +2863,17 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // jump failed).
             var opened = false
             try {
-                context.startActivityDirect(
-                    intentDirect(
+                context.startActivityEntry(
+                    intentEntry(
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         uriParseEntry("package:${context.packageName}"),
-                    ).addFlagsDirect(SharedIntentFlagNewTask),
+                    ).addFlagsEntry(SharedIntentFlagNewTask),
                 )
                 opened = true
             } catch (e: Exception) {
-                AppLog.logAppLogEntry(context, "打开安装权限设置失败：${e.messageDirect()}")
+                AppLog.logAppLogEntry(context, "打开安装权限设置失败：${e.messageEntry()}")
             }
-            downloads[app.id] = downloadFailedDirect(
+            downloads[app.id] = downloadFailedEntry(
                 if (opened) {
                     "还没允许 TuxunOpen 安装应用。已打开系统设置，允许后回来点「待安装」。"
                 } else {
@@ -2888,10 +2888,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // shows plain words instead of exiting the store,
         // and the entry is marked failed so it can retry.
         try {
-            context.startActivityDirect(Downloader.installIntentDownloaderEntry(context, state.file))
+            context.startActivityEntry(Downloader.installIntentDownloaderEntry(context, state.file))
         } catch (e: Exception) {
-            AppLog.logAppLogEntry(context, "调起安装失败：${e.messageDirect()}")
-            downloads[app.id] = downloadFailedDirect(
+            AppLog.logAppLogEntry(context, "调起安装失败：${e.messageEntry()}")
+            downloads[app.id] = downloadFailedEntry(
                 "调起安装失败：系统安装器没打开。" +
                     "可以再点一次「待安装」，还不行就重启手机再试。",
             )
@@ -2903,15 +2903,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (intent != null) {
             Haptics.clickHapticsEntry()
             try {
-                context.startActivityDirect(intent.addFlagsDirect(SharedIntentFlagNewTask))
+                context.startActivityEntry(intent.addFlagsEntry(SharedIntentFlagNewTask))
             } catch (e: Exception) {
-                AppLog.logAppLogEntry(context, "打开已装应用失败：${e.messageDirect()}")
+                AppLog.logAppLogEntry(context, "打开已装应用失败：${e.messageEntry()}")
                 try {
                     toastMakeTextEntry(
                         context,
                         "打不开这个 App，可能已被卸载或停用",
                         SharedToastLengthShort,
-                    ).showDirect()
+                    ).showEntry()
                 } catch (_: Exception) {
                 }
             }
@@ -2921,7 +2921,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     context,
                     "打不开这个 App，可能已被卸载或停用",
                     SharedToastLengthShort,
-                ).showDirect()
+                ).showEntry()
             } catch (_: Exception) {
             }
         }
@@ -2937,10 +2937,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     fun exportLogFile(): File {
-        val dir = fileDirect(context.cacheDir, "downloads")
+        val dir = fileEntry(context.cacheDir, "downloads")
             .applyDirect { if (!exists()) mkdirs() }
-        val file = fileDirect(dir, "tuxunopen-log.txt")
-        file.writeTextDirect(AppLog.readAppLogEntry(context))
+        val file = fileEntry(dir, "tuxunopen-log.txt")
+        file.writeTextEntry(AppLog.readAppLogEntry(context))
         return file
     }
 }

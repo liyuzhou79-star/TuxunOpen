@@ -7,28 +7,28 @@ package com.tuxunopen.android.ui
 
 import com.tuxunopen.android.data.snapshotNetworkCheckEntry
 
-import com.tuxunopen.android.data.formatFixedDirect
+import com.tuxunopen.android.data.formatFixedEntry
 
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
-import com.tuxunopen.android.data.lastIndexDirect
+import com.tuxunopen.android.data.lastIndexEntry
 
-import com.tuxunopen.android.data.arrayListDirect
-import com.tuxunopen.android.data.tripleDirect
+import com.tuxunopen.android.data.arrayListEntry
+import com.tuxunopen.android.data.tripleEntry
 
-import com.tuxunopen.android.data.dpDirect
-import com.tuxunopen.android.data.secondDirect
-import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.dpEntry
+import com.tuxunopen.android.data.secondEntry
+import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.sizeDirect
-import com.tuxunopen.android.data.lengthDirect
-import com.tuxunopen.android.data.indicesDirect
+import com.tuxunopen.android.data.lengthEntry
+import com.tuxunopen.android.data.indicesEntry
 
-import com.tuxunopen.android.data.toIntDirect
-import com.tuxunopen.android.data.toDoubleDirect
+import com.tuxunopen.android.data.toIntEntry
+import com.tuxunopen.android.data.toDoubleEntry
 
-import com.tuxunopen.android.data.toStringDirect
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.toStringEntry
+import com.tuxunopen.android.data.mutableStateEntry
 
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.FlowRow
@@ -57,23 +57,23 @@ import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatFixed
 import com.tuxunopen.android.data.formatSize
-import com.tuxunopen.android.data.takeCachedDirect
-import com.tuxunopen.android.data.takeDirect
-import com.tuxunopen.android.data.takeLastDirect
+import com.tuxunopen.android.data.takeCachedEntry
+import com.tuxunopen.android.data.takeEntry
+import com.tuxunopen.android.data.takeLastEntry
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirect
 import com.tuxunopen.android.data.firstDirect
-import com.tuxunopen.android.data.lastDirect
-import com.tuxunopen.android.data.indexOfDirect
-import com.tuxunopen.android.data.trimDirect
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
-import com.tuxunopen.android.data.isNullOrEmptyDirect
+import com.tuxunopen.android.data.lastEntry
+import com.tuxunopen.android.data.indexOfEntry
+import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
+import com.tuxunopen.android.data.isNullOrEmptyEntry
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.sortWithEntry
 import com.tuxunopen.android.data.subListDirect
 import com.tuxunopen.android.data.buildStringDirect
 import com.tuxunopen.android.data.runDirect
@@ -114,13 +114,13 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
         mutableIntStateOf(saved?.rating ?: 0)
     }
     var draft by rememberEntry(app.id, saved?.updatedAtMillis) {
-        mutableStateDirect(saved?.note ?: "")
+        mutableStateEntry(saved?.note ?: "")
     }
     var confirmClear by rememberFalseStateEntry()
     var justSaved by rememberFalseStateEntry(app.id)
     var saveError by rememberNullState<String>(app.id)
     val dirty = stars != (saved?.rating ?: 0) ||
-        draft.trimDirect() != (saved?.note ?: "")
+        draft.trimEntry() != (saved?.note ?: "")
 
     GroupCard {
         AppColumnPaddingH18V14 {
@@ -192,21 +192,21 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
             AppOutlinedTextFieldEntry(
                 value = draft,
                 onValueChange = {
-                    draft = it.takeDirect(MAX_NOTE_LENGTH)
+                    draft = it.takeEntry(MAX_NOTE_LENGTH)
                     justSaved = false
                 },
                 label = { AppPlainTextEntry("笔记") },
-                supportingText = if (draft.isNotEmptyDirect()) {
+                supportingText = if (draft.isNotEmptyEntry()) {
                     {
                         AppPlainTextEntry(
-                            "${draft.lengthDirect()} / $MAX_NOTE_LENGTH 字",
+                            "${draft.lengthEntry()} / $MAX_NOTE_LENGTH 字",
                         )
                     }
                 } else {
                     null
                 },
-                minLines = if (draft.isEmptyDirect() &&
-                    saved?.note.isNullOrEmptyDirect()
+                minLines = if (draft.isEmptyEntry() &&
+                    saved?.note.isNullOrEmptyEntry()
                 ) {
                     1
                 } else {
@@ -241,7 +241,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     label = "rating-note-status",
                 transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
                 ) { status ->
-                    if (status.isNotEmptyDirect()) {
+                    if (status.isNotEmptyEntry()) {
                         AppBodyTextEntry(
                             status,
                             color = appOnSurfaceVariantColorEntry(),
@@ -334,7 +334,7 @@ fun RatingsScreen(
         ratingSummaryCached(state.ratingNotes)
     }
     val ratedCount = ratingSummary.firstDirect()
-    val noted = ratingSummary.secondDirect()
+    val noted = ratingSummary.secondEntry()
 
     AppColumnFillMaxSize {
         SubTopBarEntry("我的评分", onBack)
@@ -347,7 +347,7 @@ fun RatingsScreen(
                 ) {
                     AppColumnPadding18 {
                         AppHeadlineBoldTextEntry(
-                            if (state.ratingNotes.isEmptyDirect()) {
+                            if (state.ratingNotes.isEmptyEntry()) {
                                 "还没给任何 App 打过分"
                             } else {
                                 "打过分 $ratedCount 个 · " +
@@ -362,9 +362,9 @@ fun RatingsScreen(
                                     "就会出现在这里。"
                             } else {
                                 "平均 " +
-                                    formatFixedDirect(
+                                    formatFixedEntry(
                                         ratingSummary.third
-                                            .toDoubleDirect() / ratedCount,
+                                            .toDoubleEntry() / ratedCount,
                                         1,
                                     ) +
                                     " 星。评分和笔记只存在这台手机上。"
@@ -374,7 +374,7 @@ fun RatingsScreen(
                     }
                 }
             }
-            if (sorted.isEmptyDirect()) {
+            if (sorted.isEmptyEntry()) {
                 itemEntry(key = "empty", contentType = "empty") {
                     EmptyStateEntry(
                         icon = IconStarBorder,
@@ -426,7 +426,7 @@ fun RatingsScreen(
                                         }
                                 },
                             )
-                            if (entry.note.isNotBlankDirect()) {
+                            if (entry.note.isNotBlankEntry()) {
                                 SpacerH4Entry()
                                 AppBodyTextEntry(
                                     entry.note,
@@ -825,14 +825,14 @@ fun CatalogChangesScreen(
                 }
             }
             if (changelog != null && !changelog.isEmpty) {
-                if (changelog.addedIds.isNotEmptyDirect()) {
+                if (changelog.addedIds.isNotEmptyEntry()) {
                     itemEntry(key = "title-added", contentType = "title-added") {
                         SectionTitleEntry("这次新增（${changelog.addedIds.sizeDirect()}）")
                     }
                     val shownAdded = if (showAllAdded) {
                         changelog.addedIds
                     } else {
-                        changelog.addedIds.takeCachedDirect(15)
+                        changelog.addedIds.takeCachedEntry(15)
                     }
                     // v6.28.0: restored/imported id lists can
                     // repeat an id; index joins the key.
@@ -872,14 +872,14 @@ fun CatalogChangesScreen(
                         }
                     }
                 }
-                if (changelog.updatedIds.isNotEmptyDirect()) {
+                if (changelog.updatedIds.isNotEmptyEntry()) {
                     itemEntry(key = "title-updated", contentType = "title-updated") {
                         SectionTitleEntry("这次更新（${changelog.updatedIds.sizeDirect()}）")
                     }
                     val shownUpdated = if (showAllUpdated) {
                         changelog.updatedIds
                     } else {
-                        changelog.updatedIds.takeCachedDirect(15)
+                        changelog.updatedIds.takeCachedEntry(15)
                     }
                     itemsIndexedEntry(
                         shownUpdated,
@@ -917,7 +917,7 @@ fun CatalogChangesScreen(
                         }
                     }
                 }
-                if (changelog.removedIds.isNotEmptyDirect()) {
+                if (changelog.removedIds.isNotEmptyEntry()) {
                     itemEntry(key = "title-removed", contentType = "title-removed") {
                         SectionTitleEntry("这次下架（${changelog.removedIds.sizeDirect()}）")
                     }
@@ -934,7 +934,7 @@ fun CatalogChangesScreen(
                                     if (showAllRemoved) {
                                         changelog.removedIds
                                     } else {
-                                        changelog.removedIds.takeCachedDirect(10)
+                                        changelog.removedIds.takeCachedEntry(10)
                                     }
                                 for (id in shownRemoved) {
                                     AppBodyTextEntry(
@@ -975,14 +975,14 @@ fun CatalogChangesScreen(
                             "变更历史（记了 ${state.changeHistory.sizeDirect()} 次）",
                         )
                     }
-                    if (state.changeHistory.isNotEmptyDirect()) {
+                    if (state.changeHistory.isNotEmptyEntry()) {
                         AppTextButtonEntry(
                             onClick = { confirmClearHistory = true },
                         ) { AppPlainTextEntry("清空历史") }
                     }
                 }
             }
-            if (state.changeHistory.isEmptyDirect()) {
+            if (state.changeHistory.isEmptyEntry()) {
                 itemEntry(key = "history-empty", contentType = "history-empty") {
                     EmptyStateEntry(
                         icon = IconHistory,
@@ -995,7 +995,7 @@ fun CatalogChangesScreen(
             val shownHistory = if (showAllHistory) {
                 state.changeHistory
             } else {
-                state.changeHistory.takeCachedDirect(15)
+                state.changeHistory.takeCachedEntry(15)
             }
             // v6.27.0: two records can share timeMillis +
             // totalCount (restore/import); duplicate LazyColumn
@@ -1008,7 +1008,7 @@ fun CatalogChangesScreen(
                 },
                 contentType = { _, _ -> "hist" },
             ) { _, record ->
-                val recordKey = record.timeMillis.toStringDirect() +
+                val recordKey = record.timeMillis.toStringEntry() +
                     "-" + record.addedIds.joinDirect(",") +
                     "-" + record.updatedIds.joinDirect(",") +
                     "-" + record.removedIds.joinDirect(",")
@@ -1081,25 +1081,25 @@ fun CatalogChangesScreen(
                                 prefix: String,
                                 ids: List<String>,
                             ): String = buildStringDirect {
-                                appendDirect(prefix)
+                                appendEntry(prefix)
                                 var first = true
                                 for (id in ids) {
-                                    if (!first) appendDirect("、")
+                                    if (!first) appendEntry("、")
                                     first = false
-                                    appendDirect(appOf(id)?.name ?: id)
+                                    appendEntry(appOf(id)?.name ?: id)
                                 }
                             }
-                            if (record.addedIds.isNotEmptyDirect()) {
+                            if (record.addedIds.isNotEmptyEntry()) {
                                 AppBodyTextEntry(
                                     nameLine("新增：", record.addedIds),
                                 )
                             }
-                            if (record.updatedIds.isNotEmptyDirect()) {
+                            if (record.updatedIds.isNotEmptyEntry()) {
                                 AppBodyTextEntry(
                                     nameLine("更新：", record.updatedIds),
                                 )
                             }
-                            if (record.removedIds.isNotEmptyDirect()) {
+                            if (record.removedIds.isNotEmptyEntry()) {
                                 AppBodyTextEntry(
                                     nameLine("下架：", record.removedIds),
                                 )
@@ -1127,12 +1127,12 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            if (state.dataNewlyAddedIds.isNotEmptyDirect()) {
+            if (state.dataNewlyAddedIds.isNotEmptyEntry()) {
                 itemEntry(key = "title-newly-log", contentType = "title-newly-log") {
                     SectionTitleEntry("这台手机见证的新收录")
                 }
                 itemsIndexedEntry(
-                    state.dataNewlyAddedIds.takeCachedDirect(10),
+                    state.dataNewlyAddedIds.takeCachedEntry(10),
                     key = { index, id -> "newlog-$id-$index" },
                     contentType = { _, _ -> "chg" },
                 ) { _, id ->
@@ -1171,7 +1171,7 @@ fun CatalogChangesScreen(
                             AppBodyTextEntry(
                                 "最近 ${points.sizeDirect()} 个记录点，" +
                                     "目录从 ${points.firstDirect().count} 个" +
-                                    "变到 ${points.lastDirect().count} 个 App。",
+                                    "变到 ${points.lastEntry().count} 个 App。",
                                 color = appOnSurfaceVariantColorEntry(),
                             )
                             SpacerH12Entry()
@@ -1186,7 +1186,7 @@ fun CatalogChangesScreen(
                                                 "${point.count} 个 App"
                                         }) {
                                         AppTextEntry(
-                                            point.count.toStringDirect(),
+                                            point.count.toStringEntry(),
                                             style = sharedTextStyleEntry(6, SharedFontWeightBold),
                                         )
                                         SpacerH4Entry()
@@ -1194,7 +1194,7 @@ fun CatalogChangesScreen(
                                             modifier = SharedWidth22
                                                 .heightEntry(
                                                     (24 + 72 * point.count /
-                                                        maxTotal).dpDirect(),
+                                                        maxTotal).dpEntry(),
                                                 )
                                                 .thenDirect(sharedClipModifierEntry(
                                                     appSmallShapeEntry()))
@@ -1311,7 +1311,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                 },
             ) { setting ->
                 val section = setting.section
-                val index = layout.indexOfDirect(setting)
+                val index = layout.indexOfEntry(setting)
                 val hidden = !setting.visible
                 AppCardEntry(
                     modifier = sharedFillAnimateItem(),
@@ -1359,7 +1359,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 onClick = {
                                     state.moveHomeSectionEntry(section, 1)
                                 },
-                                enabled = index < layout.lastIndexDirect(),
+                                enabled = index < layout.lastIndexEntry(),
                                 modifier = SharedSize48,
                             ) {
                                 AppDescribedIconEntry(
@@ -1411,16 +1411,16 @@ fun AccessibilityFontCard(state: StoreState) {
                     "整个商店的字一起变大，立即生效。" +
                         "现在是「${FontScaleStore.labels[state.fontScaleLevel]}」" +
                         "（商店内放大到 " +
-                        "${(factor * 100).toIntDirect()}%），" +
+                        "${(factor * 100).toIntEntry()}%），" +
                         "叠加在系统字体（约 " +
-                        "${(systemScale * 100).toIntDirect()}%）之上。",
+                        "${(systemScale * 100).toIntEntry()}%）之上。",
                     color = appOnSurfaceVariantColorEntry(),
                 )
             }
         }
         SpacerH10Entry()
         AppFlowRowFillSpaced8 {
-            for (level in FontScaleStore.labels.indicesDirect()) {
+            for (level in FontScaleStore.labels.indicesEntry()) {
                 val label =
                     FontScaleStore.labels[level]
                 AppFilterChipEntry(
@@ -1561,8 +1561,8 @@ private fun ratingsSortedCached(
     ) {
         return cached
     }
-    val list = arrayListDirect(notes)
-    list.sortWithDirect(
+    val list = arrayListEntry(notes)
+    list.sortWithEntry(
         ratingNoteComparator,
     )
     ratingsSortedSource = notes
@@ -1589,7 +1589,7 @@ private fun ratingSummaryCached(
         }
         if (note.hasNote) notedCount++
     }
-    val built = tripleDirect(ratedCount, notedCount, ratingSum)
+    val built = tripleEntry(ratedCount, notedCount, ratingSum)
     ratingSummarySource = notes
     ratingSummaryCache = built
     return built
@@ -1622,7 +1622,7 @@ private fun trendPointsCached(
     ) {
         return cached
     }
-    val built = snapshots.takeLastDirect(14)
+    val built = snapshots.takeLastEntry(14)
     trendSnapshotsSource = snapshots
     trendPointsCache = built
     return built

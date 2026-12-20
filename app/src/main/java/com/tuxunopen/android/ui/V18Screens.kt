@@ -13,30 +13,30 @@ import com.tuxunopen.android.data.listDownloadTrafficStoreEntry
 import com.tuxunopen.android.data.loadWidgetSnapshotStoreEntry
 import com.tuxunopen.android.data.reportsMonthlyUsageReportsEntry
 
-import com.tuxunopen.android.data.monthKeyOfDirect
+import com.tuxunopen.android.data.monthKeyOfEntry
 
 import com.tuxunopen.android.data.formatTrafficSizeEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
-import com.tuxunopen.android.data.messageDirect
-import com.tuxunopen.android.data.writeDirect
+import com.tuxunopen.android.data.messageEntry
+import com.tuxunopen.android.data.writeEntry
 
-import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.arrayListEntry
 
-import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.sizeDirect
-import com.tuxunopen.android.data.indicesDirect
+import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.SharedUtf8
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.SharedIntentExtraSubject
-import com.tuxunopen.android.data.createChooserDirect
-import com.tuxunopen.android.data.absolutePathDirect
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.clearDirect
-import com.tuxunopen.android.data.toFloatDirect
+import com.tuxunopen.android.data.createChooserEntry
+import com.tuxunopen.android.data.absolutePathEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.clearEntry
+import com.tuxunopen.android.data.toFloatEntry
 
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.launchDirect
 import com.tuxunopen.android.data.withIoDirect
 
@@ -65,20 +65,20 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatMonthDayTime
 import com.tuxunopen.android.data.storageSlices
 import kotlinx.coroutines.launch
-import com.tuxunopen.android.data.takeCachedDirect
+import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.sortByLongDescendingDirect
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.orEmptyDirect
+import com.tuxunopen.android.data.orEmptyEntry
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.clearRangeDirect
+import com.tuxunopen.android.data.clearRangeEntry
 import com.tuxunopen.android.data.arrayOfDirect
 import com.tuxunopen.android.data.runDirect
 
@@ -115,7 +115,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
                 if (maxBytes <= 0L) {
                     0f
                 } else {
-                    (bytes.toFloatDirect() / maxBytes.toFloatDirect())
+                    (bytes.toFloatEntry() / maxBytes.toFloatEntry())
                         .coerceInDirect(0f, 1f)
                 }
             },
@@ -156,15 +156,15 @@ private fun monthEntriesCached(
     val traffic = DownloadTrafficStore.listDownloadTrafficStoreEntry(context)
     if (monthEntriesSource !== traffic) {
         monthEntriesSource = traffic
-        monthEntriesCache.clearDirect()
+        monthEntriesCache.clearEntry()
     }
     val cached = monthEntriesCache[monthKey]
     if (cached != null) return cached
     val out = ArrayList<
         com.tuxunopen.android.data.DownloadTrafficEntry>()
     for (entry in traffic) {
-        if (monthKeyOfDirect(entry.timeMillis) == monthKey) {
-            out.addDirect(entry)
+        if (monthKeyOfEntry(entry.timeMillis) == monthKey) {
+            out.addEntry(entry)
         }
     }
     monthEntriesCache[monthKey] = out
@@ -194,7 +194,7 @@ fun MonthlyReportScreen(
                     // Perf (v6.79.0): stream instead of copying
                     // the whole export into a byte array.
                     java.io.OutputStreamWriter(out, SharedUtf8)
-                        .use { writer -> writer.writeDirect(pendingSave) }
+                        .use { writer -> writer.writeEntry(pendingSave) }
                 } != null
         } catch (_: Exception) {
             false
@@ -211,7 +211,7 @@ fun MonthlyReportScreen(
         MonthlyUsageReports.reportsMonthlyUsageReportsEntry(context, months = 12)
     }
     var selectedKey by rememberEntry {
-        mutableStateDirect(reports.firstDirectOrNull()?.monthKey ?: "")
+        mutableStateEntry(reports.firstDirectOrNull()?.monthKey ?: "")
     }
     val report = reports.firstDirect { it.monthKey == selectedKey }
         ?: reports.firstDirect()
@@ -249,21 +249,21 @@ fun MonthlyReportScreen(
         // Perf (v6.60.0): filter + sortedByDescending +
         // take built three lists; copy once, drop empty
         // days and sort in place, trim to five. Same days.
-        val days = arrayListDirect(report.byDay)
+        val days = arrayListEntry(report.byDay)
         var writeIndex = 0
-        for (readIndex in days.indicesDirect()) {
+        for (readIndex in days.indicesEntry()) {
             val day = days[readIndex]
             if (day.bytes > 0L) {
                 days[writeIndex++] = day
             }
         }
         if (writeIndex < days.sizeDirect()) {
-            days.clearRangeDirect(
+            days.clearRangeEntry(
                 writeIndex, days.sizeDirect(),
             )
         }
         days.sortByLongDescendingDirect { it.bytes }
-        if (days.sizeDirect() > 5) days.clearRangeDirect(5, days.sizeDirect())
+        if (days.sizeDirect() > 5) days.clearRangeEntry(5, days.sizeDirect())
         monthActiveDaysStore(report, days)
         days
         }
@@ -434,7 +434,7 @@ fun MonthlyReportScreen(
                         )
                     }
                 }
-                if (report.byApp.isNotEmptyDirect()) {
+                if (report.byApp.isNotEmptyEntry()) {
                     itemEntry(key = "month-top", contentType = "month-top") {
                         ReportCard {
                             AppTitleBoldTextEntry(
@@ -443,7 +443,7 @@ fun MonthlyReportScreen(
                             SpacerH10Entry()
                             val maxBytes = report.byApp
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
-                            for (bucket in report.byApp.takeCachedDirect(5)) {
+                            for (bucket in report.byApp.takeCachedEntry(5)) {
                                 ReportBarEntry(
                                     bucket.label +
                                         "（${bucket.count} 次）",
@@ -455,7 +455,7 @@ fun MonthlyReportScreen(
                         }
                     }
                 }
-                if (activeDays.isNotEmptyDirect()) {
+                if (activeDays.isNotEmptyEntry()) {
                     itemEntry(key = "month-days", contentType = "month-days") {
                         ReportCard {
                             AppTitleBoldTextEntry(
@@ -523,7 +523,7 @@ fun MonthlyReportScreen(
                                         live,
                                     )
                                 }
-                            if (slices.isEmptyDirect()) {
+                            if (slices.isEmptyEntry()) {
                                 AppBodyTextEntry(
                                     "现在几乎不占地方，" +
                                         "缓存和记录都是空的。",
@@ -593,7 +593,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            if (report.isCurrentMonth && packages.isNotEmptyDirect()) {
+            if (report.isCurrentMonth && packages.isNotEmptyEntry()) {
                 itemEntry(key = "storage-largest-title", contentType = "storage-largest-title") {
                     SectionTitleEntry("占地方的离线包")
                 }
@@ -601,8 +601,8 @@ fun MonthlyReportScreen(
                 // folders; absolutePath is the unique key (same
                 // as the offline-packages page).
                 itemsEntry(
-                    packages.takeCachedDirect(5),
-                    key = { "pkg-" + it.file.absolutePathDirect() },
+                    packages.takeCachedEntry(5),
+                    key = { "pkg-" + it.file.absolutePathEntry() },
                     contentType = { "pkg" },
                 ) { pkg ->
                     val app = pkg.appId?.letDirect { appById[it] }
@@ -643,14 +643,14 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            if (entries.isNotEmptyDirect()) {
+            if (entries.isNotEmptyEntry()) {
                 itemEntry(key = "month-detail-title", contentType = "month-detail-title") {
                     SectionTitleEntry("这个月的下载明细")
                 }
                 val shownEntries = if (showAllEntries) {
                     entries
                 } else {
-                    entries.takeCachedDirect(15)
+                    entries.takeCachedEntry(15)
                 }
                 // v6.27.0: identical time+app+bytes rows (same
                 // package re-downloaded / restored log) would
@@ -693,7 +693,7 @@ fun MonthlyReportScreen(
                                         } else {
                                             "没下完"
                                         } +
-                                        if (entry.version.isNotBlankDirect()) {
+                                        if (entry.version.isNotBlankEntry()) {
                                             " · 版本 " + entry.version
                                         } else {
                                             ""
@@ -745,7 +745,7 @@ fun MonthlyReportScreen(
                         AppButtonEntry(
                             onClick = {
                                 context.safeStartActivityEntry(
-                                    createChooserDirect(
+                                    createChooserEntry(
                                         sendIntentEntry()
                                             .applyDirect {
                                                 type = "text/plain"
@@ -834,7 +834,7 @@ fun MonthlyReportScreen(
                     if (note != null) {
                         SpacerH8Entry()
                         AppBodyTextEntry(
-                            note.orEmptyDirect(),
+                            note.orEmptyEntry(),
                             color = appPrimaryColorEntry(),
                         )
                     }
@@ -937,12 +937,12 @@ fun WidgetScreen(
                             val lines = runDirect {
                                 val out = arrayListDirect<String>(3)
                                 if (snapshot.updates
-                                        .isNotEmptyDirect()
+                                        .isNotEmptyEntry()
                                 ) {
                                     for (item in
                                         snapshot.updates) {
                                         if (out.sizeDirect() >= 3) break
-                                        out.addDirect(
+                                        out.addEntry(
                                             "↑ " + item.name +
                                                 "  " +
                                                 item.subLabel,
@@ -952,7 +952,7 @@ fun WidgetScreen(
                                     for (item in snapshot
                                         .recommendations) {
                                         if (out.sizeDirect() >= 3) break
-                                        out.addDirect(
+                                        out.addEntry(
                                             "★ " + item.name +
                                                 "  " +
                                                 item.subLabel,
@@ -963,7 +963,7 @@ fun WidgetScreen(
                             }
                             SpacerH10Entry()
                             AppBodyTextEntry(
-                                if (lines.isEmptyDirect()) {
+                                if (lines.isEmptyEntry()) {
                                     "打开 TuxunOpen 看看开源应用"
                                 } else {
                                     lines.joinDirect("\n")
@@ -1029,7 +1029,7 @@ fun WidgetScreen(
                                         "桌面上显示的就是最新数。"
                                 } catch (e: Exception) {
                                     note = "刷新没成功：" +
-                                        (e.messageDirect() ?: "再试一次。")
+                                        (e.messageEntry() ?: "再试一次。")
                                 } finally {
                                     refreshing = false
                                     tick++
@@ -1097,12 +1097,12 @@ fun WidgetScreen(
                 if (note != null) {
                     SpacerH8Entry()
                     AppBodyTextEntry(
-                        note.orEmptyDirect(),
+                        note.orEmptyEntry(),
                         color = appPrimaryColorEntry(),
                     )
                 }
             }
-            if (snapshot.updates.isNotEmptyDirect()) {
+            if (snapshot.updates.isNotEmptyEntry()) {
                 itemEntry(key = "widget-updates-title", contentType = "widget-updates-title") {
                     SectionTitleEntry("小部件里的待更新")
                 }
@@ -1156,7 +1156,7 @@ fun WidgetScreen(
                     }
                 }
             }
-            if (snapshot.recommendations.isNotEmptyDirect()) {
+            if (snapshot.recommendations.isNotEmptyEntry()) {
                 itemEntry(key = "widget-rec-title", contentType = "widget-rec-title") {
                     SectionTitleEntry("小部件里的推荐")
                 }
@@ -1201,8 +1201,8 @@ fun WidgetScreen(
                     }
                 }
             }
-            if (snapshot.updates.isEmptyDirect() &&
-                snapshot.recommendations.isEmptyDirect()
+            if (snapshot.updates.isEmptyEntry() &&
+                snapshot.recommendations.isEmptyEntry()
             ) {
                 itemEntry(key = "widget-empty", contentType = "widget-empty") {
                     EmptyStateEntry(
@@ -1298,7 +1298,7 @@ private fun monthLiveSlicesCached(
     var maxBytes = 0L
     for (slice in storageSlicesEntry(live)) {
         if (slice.bytes > 0L) {
-            kept.addDirect(slice)
+            kept.addEntry(slice)
             if (slice.bytes > maxBytes) {
                 maxBytes = slice.bytes
             }
@@ -1336,10 +1336,10 @@ private fun monthSnapshotRowsCached(
         "记录" to snapshot.recordsBytes,
         "日志" to snapshot.logBytes,
     )) {
-        if (row.secondDirect() > 0L) {
-            rows.addDirect(row)
-            if (row.secondDirect() > maxBytes) {
-                maxBytes = row.secondDirect()
+        if (row.secondEntry() > 0L) {
+            rows.addEntry(row)
+            if (row.secondEntry() > maxBytes) {
+                maxBytes = row.secondEntry()
             }
         }
     }

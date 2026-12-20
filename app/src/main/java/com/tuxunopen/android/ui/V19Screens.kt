@@ -11,26 +11,26 @@ import com.tuxunopen.android.data.countCachedIconsIconPreloaderEntry
 import com.tuxunopen.android.data.detectCatalogSubscriptionAlertsEntry
 import com.tuxunopen.android.data.usageStorageManagerEntry
 
-import com.tuxunopen.android.data.formatPerfMillisDirect
+import com.tuxunopen.android.data.formatPerfMillisEntry
 
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
-import com.tuxunopen.android.data.messageDirect
+import com.tuxunopen.android.data.messageEntry
 
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.linkedHashMapDirect
-import com.tuxunopen.android.data.linkedHashSetDirect
+import com.tuxunopen.android.data.linkedHashSetEntry
 
-import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.hashSetDirect
-import com.tuxunopen.android.data.tripleDirect
+import com.tuxunopen.android.data.tripleEntry
 
 import com.tuxunopen.android.data.firstDirect
-import com.tuxunopen.android.data.secondDirect
-import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.secondEntry
+import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.sizeDirect
-import com.tuxunopen.android.data.lengthDirect
-import com.tuxunopen.android.data.indicesDirect
+import com.tuxunopen.android.data.lengthEntry
+import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.SharedCatalogSubscriptionKindCategory
 import com.tuxunopen.android.data.SharedSdkInt
@@ -40,17 +40,17 @@ import com.tuxunopen.android.data.SharedIntentExtraSubject
 import com.tuxunopen.android.data.SharedIntentFlagGrantRead
 import com.tuxunopen.android.data.SharedPaintAntiAliasFlag
 import com.tuxunopen.android.data.SharedActivityService
-import com.tuxunopen.android.data.createChooserDirect
-import com.tuxunopen.android.data.getSystemServiceDirect
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.clearDirect
-import com.tuxunopen.android.data.toIntDirect
-import com.tuxunopen.android.data.toLongDirect
-import com.tuxunopen.android.data.toFloatDirect
+import com.tuxunopen.android.data.createChooserEntry
+import com.tuxunopen.android.data.getSystemServiceEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.clearEntry
+import com.tuxunopen.android.data.toIntEntry
+import com.tuxunopen.android.data.toLongEntry
+import com.tuxunopen.android.data.toFloatEntry
 
-import com.tuxunopen.android.data.toStringDirect
-import com.tuxunopen.android.data.fileDirect
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.toStringEntry
+import com.tuxunopen.android.data.fileEntry
+import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.launchDirect
 import com.tuxunopen.android.data.withIoDirect
 import com.tuxunopen.android.data.withDefaultDirect
@@ -110,25 +110,25 @@ import com.tuxunopen.android.data.imagePreloadCountPresets
 import java.io.File
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import com.tuxunopen.android.data.takeCachedDirect
-import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.takeCachedEntry
+import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.minOfDirectOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
-import com.tuxunopen.android.data.trimDirect
-import com.tuxunopen.android.data.lowercaseDirect
-import com.tuxunopen.android.data.isBlankDirect
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isNullOrBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.lowercaseEntry
+import com.tuxunopen.android.data.isBlankEntry
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isNullOrBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.maxDirect
-import com.tuxunopen.android.data.containsDirect
+import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.sortWithEntry
 import com.tuxunopen.android.data.buildStringDirect
 import com.tuxunopen.android.data.runDirect
 
@@ -201,7 +201,7 @@ private fun singleAppsCached(
     // subscription set; presize to it, no growth.
     val out = arrayListDirect<CatalogApp>(subscriptions.sizeDirect())
     for (app in apps) {
-        if (app.id in subscriptions) out.addDirect(app)
+        if (app.id in subscriptions) out.addEntry(app)
     }
     subSingleApps = apps
     subSingleSubs = subscriptions
@@ -237,28 +237,28 @@ private fun subIndexCached(
     for (app in apps) {
         counts[app.category] =
             (counts[app.category] ?: 0) + 1
-        seenCategories.addDirect(app.category)
-        byAuthor.getOrPutDirect(app.author) { arrayListDirect() }
-            .addDirect(app)
+        seenCategories.addEntry(app.category)
+        byAuthor.getOrPutDirect(app.author) { arrayListEntry() }
+            .addEntry(app)
     }
     // Perf (v10.34.0): a handful of categories;
     // presized so neither table rehashes.
     val categoryList = arrayListDirect<String>(16)
     val seenCategoryList = hashSetDirect<String>(32)
     for (category in CATEGORIES) {
-        if (category.isBlankDirect() || category == "全部") {
+        if (category.isBlankEntry() || category == "全部") {
             continue
         }
-        if (seenCategoryList.addDirect(category)) {
-            categoryList.addDirect(category)
+        if (seenCategoryList.addEntry(category)) {
+            categoryList.addEntry(category)
         }
     }
     for (category in seenCategories) {
-        if (category.isBlankDirect() || category == "全部") {
+        if (category.isBlankEntry() || category == "全部") {
             continue
         }
-        if (seenCategoryList.addDirect(category)) {
-            categoryList.addDirect(category)
+        if (seenCategoryList.addEntry(category)) {
+            categoryList.addEntry(category)
         }
     }
     val authorList =
@@ -266,18 +266,18 @@ private fun subIndexCached(
             byAuthor.sizeDirect(),
         )
     for ((author, authorApps) in byAuthor) {
-        if (author.isBlankDirect()) continue
-        authorList.addDirect(
-            tripleDirect(
+        if (author.isBlankEntry()) continue
+        authorList.addEntry(
+            tripleEntry(
                 author, authorApps,
-                author.lowercaseDirect(),
+                author.lowercaseEntry(),
             ),
         )
     }
-    authorList.sortWithDirect(
+    authorList.sortWithEntry(
         authorTripleComparator,
     )
-    val built = tripleDirect(counts, categoryList, authorList)
+    val built = tripleEntry(counts, categoryList, authorList)
     subIndexApps = apps
     subIndexCache = built
     return built
@@ -293,13 +293,13 @@ private fun subMatchingCached(
 ): List<CatalogApp> {
     if (subMatchApps !== apps) {
         subMatchApps = apps
-        subMatchCache.clearDirect()
+        subMatchCache.clearEntry()
     }
     val cached = subMatchCache[sub.key]
     if (cached != null) return cached
     val out = arrayListDirect<CatalogApp>(16)
     for (app in apps) {
-        if (sub.matches(app)) out.addDirect(app)
+        if (sub.matches(app)) out.addEntry(app)
     }
     subMatchCache[sub.key] = out
     return out
@@ -332,9 +332,9 @@ fun SubscriptionManageScreen(
         for (sub in subs) {
             when (sub.kind) {
                 CatalogSubscriptionKind.CATEGORY ->
-                    byCategory.addDirect(sub)
+                    byCategory.addEntry(sub)
                 CatalogSubscriptionKind.AUTHOR ->
-                    byAuthor.addDirect(sub)
+                    byAuthor.addEntry(sub)
             }
         }
         val builtPartition = byCategory to byAuthor
@@ -354,7 +354,7 @@ fun SubscriptionManageScreen(
         // the checked set directly. Same values.
         val out = hashSetDirect<String>(categorySubs.sizeDirect() * 2)
         for (sub in categorySubs) {
-            out.addDirect(sub.value.lowercaseDirect())
+            out.addEntry(sub.value.lowercaseEntry())
         }
         checkedCatsStore(categorySubs, out)
         out
@@ -365,7 +365,7 @@ fun SubscriptionManageScreen(
         checkedAuthorsCached(authorSubs) ?: runDirect {
         val out = hashSetDirect<String>(authorSubs.sizeDirect() * 2)
         for (sub in authorSubs) {
-            out.addDirect(sub.value.lowercaseDirect())
+            out.addEntry(sub.value.lowercaseEntry())
         }
         checkedAuthorsStore(authorSubs, out)
         out
@@ -389,7 +389,7 @@ fun SubscriptionManageScreen(
     var confirmClear by rememberFalseStateEntry()
     var note by rememberNullState<String>()
 
-    val categories = subIndex.secondDirect()
+    val categories = subIndex.secondEntry()
     val authors = subIndex.third
     val matchedAuthors = rememberEntry(authors, authorQuery) {
         // Perf (v10.28.0): re-entry cache keyed by
@@ -397,20 +397,20 @@ fun SubscriptionManageScreen(
         matchedAuthorsCached(authors, authorQuery)
             ?: runDirect {
         val builtMatched =
-        if (authorQuery.isBlankDirect()) {
+        if (authorQuery.isBlankEntry()) {
             authors
         } else {
             // Perf (v6.37.0): trim once, not per author.
-            val needle = authorQuery.trimDirect()
+            val needle = authorQuery.trimEntry()
             // Perf (v6.63.0): filter copied; collect directly.
             val out = ArrayList<
                 Triple<String, List<CatalogApp>, String>>()
             for (author in authors) {
-                if (author.firstDirect().containsDirect(
+                if (author.firstDirect().containsEntry(
                         needle, ignoreCase = true,
                     )
                 ) {
-                    out.addDirect(author)
+                    out.addEntry(author)
                 }
             }
             out
@@ -436,7 +436,7 @@ fun SubscriptionManageScreen(
         // still shows the whole table itself.
         shownAuthorsCached(
             matchedAuthors,
-            authorQuery.isNotBlankDirect() ||
+            authorQuery.isNotBlankEntry() ||
                 authorsExpanded,
         )
     }
@@ -469,7 +469,7 @@ fun SubscriptionManageScreen(
                             modifier = sharedWeightEntry(1f),
                         )
                     }
-                    if (recentHits.isNotEmptyDirect()) {
+                    if (recentHits.isNotEmptyEntry()) {
                         SpacerH6Entry()
                         AppBodySemiBoldTextEntry(
                             "最近命中 ${recentHits.sizeDirect()} 个，往下翻就能看。",
@@ -513,14 +513,14 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            if (subs.isNotEmptyDirect()) {
+            if (subs.isNotEmptyEntry()) {
                 itemEntry(key = "sub-mine-title", contentType = "sub-mine-title") {
                     V19SectionTitleEntry("我的分类与作者订阅")
                 }
                 val shownSubs = if (showAllSubs) {
                     subs
                 } else {
-                    subs.takeCachedDirect(15)
+                    subs.takeCachedEntry(15)
                 }
                 itemsEntry(shownSubs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
                     SubscriptionRow(
@@ -572,14 +572,14 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            if (recentHits.isNotEmptyDirect()) {
+            if (recentHits.isNotEmptyEntry()) {
                 itemEntry(key = "sub-hits-title", contentType = "sub-hits-title") {
                     V19SectionTitleEntry("最近命中的新应用")
                 }
                 val shownHits = if (showAllHits) {
                     recentHits
                 } else {
-                    recentHits.takeCachedDirect(10)
+                    recentHits.takeCachedEntry(10)
                 }
                 itemsEntry(shownHits, key = { "hit-" + it.firstDirect().listKey }, contentType = { "app" }) { hit ->
                     val app = hit.firstDirect()
@@ -600,7 +600,7 @@ fun SubscriptionManageScreen(
                                 )
                                 AppBodyTextEntry(
                                     "${app.author} · ${app.category} · " +
-                                        formatDateTimeEntry(hit.secondDirect()) +
+                                        formatDateTimeEntry(hit.secondEntry()) +
                                         " 发现",
                                     color = appOnSurfaceVariantColorEntry(),
                                 )
@@ -644,7 +644,7 @@ fun SubscriptionManageScreen(
             }
             itemEntry(key = "sub-categories", contentType = "sub-categories") {
                 GroupCard {
-                    if (state.apps.isEmptyDirect()) {
+                    if (state.apps.isEmptyEntry()) {
                         AppBodyTextEntry(
                             "目录还没加载好，分类先列出来，" +
                                 "订阅开关照样能开。",
@@ -655,7 +655,7 @@ fun SubscriptionManageScreen(
                     for (category in categories) {
                         val count = categoryCounts[category] ?: 0
                         val checked =
-                            category.lowercaseDirect() in checkedCategories
+                            category.lowercaseEntry() in checkedCategories
                         SwitchRowEntry(
                             categoryIconEntry(category),
                             category,
@@ -697,7 +697,7 @@ fun SubscriptionManageScreen(
                         // Query cap (v9.8.0): 100 chars,
                         // same as the main search field.
                         onValueChange = {
-                            authorQuery = it.takeDirect(100)
+                            authorQuery = it.takeEntry(100)
                         },
                         label = { AppPlainTextEntry("搜作者名") },
                         placeholder = { AppPlainTextEntry("比如作者的 GitHub 名") },
@@ -712,7 +712,7 @@ fun SubscriptionManageScreen(
                     )
                     SpacerH6Entry()
                     AppBodyTextEntry(
-                        if (authors.isEmptyDirect()) {
+                        if (authors.isEmptyEntry()) {
                             "目录还没加载好，作者列表等目录出来再看。"
                         } else {
                             "目录里共 ${authors.sizeDirect()} 位作者，" +
@@ -723,7 +723,7 @@ fun SubscriptionManageScreen(
                     )
                 }
             }
-            if (authors.isNotEmptyDirect() && shownAuthors.isEmptyDirect()) {
+            if (authors.isNotEmptyEntry() && shownAuthors.isEmptyEntry()) {
                 itemEntry(key = "sub-author-empty", contentType = "sub-author-empty") {
                     EmptyStateEntry(
                         icon = IconSearch,
@@ -759,8 +759,8 @@ fun SubscriptionManageScreen(
                                 var shown = 0
                                 for (app in apps) {
                                     if (shown >= 3) break
-                                    if (shown > 0) appendDirect("、")
-                                    appendDirect(app.name)
+                                    if (shown > 0) appendEntry("、")
+                                    appendEntry(app.name)
                                     shown++
                                 }
                             } +
@@ -788,7 +788,7 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            if (authorQuery.isBlankDirect() && authors.sizeDirect() > 12) {
+            if (authorQuery.isBlankEntry() && authors.sizeDirect() > 12) {
                 itemEntry(key = "sub-authors-toggle", contentType = "sub-authors-toggle") {
                     AppTextButtonEntry(
                         onClick = {
@@ -821,7 +821,7 @@ fun SubscriptionManageScreen(
             }
             itemEntry(key = "sub-single", contentType = "sub-single") {
                 GroupCard {
-                    if (singleApps.isEmptyDirect()) {
+                    if (singleApps.isEmptyEntry()) {
                         AppBodyTextEntry(
                             "还没订阅单个 App。在任意 App 详情页打开" +
                                 "「更新提醒订阅」，装着的它有新版就" +
@@ -1023,7 +1023,7 @@ private fun SubscriptionRow(
                             },
                         )
                     }
-                    if (matching.isEmptyDirect()) {
+                    if (matching.isEmptyEntry()) {
                         AppBodyTextEntry(
                             "目录里现在还没有这个订阅下的 App，" +
                                 "有新收录会第一时间提醒你。",
@@ -1039,7 +1039,7 @@ private fun SubscriptionRow(
                         val out = arrayListDirect<CatalogApp>(12)
                         for (app in matching) {
                             if (out.sizeDirect() >= 12) break
-                            out.addDirect(app)
+                            out.addEntry(app)
                         }
                         out
                     }
@@ -1131,7 +1131,7 @@ private data class MemorySnapshot(
 private fun readMemorySnapshot(context: Context): MemorySnapshot {
     val runtime = Runtime.getRuntime()
     val heapUsed = runtime.totalMemory() - runtime.freeMemory()
-    val manager = context.getSystemServiceDirect(
+    val manager = context.getSystemServiceEntry(
         SharedActivityService,
     ) as? android.app.ActivityManager
     val info = android.app.ActivityManager.MemoryInfo()
@@ -1144,7 +1144,7 @@ private fun readMemorySnapshot(context: Context): MemorySnapshot {
         deviceAvailBytes = info.availMem,
         deviceTotalBytes = info.totalMem,
         lowMemory = info.lowMemory,
-        processPssKb = debugInfo.totalPss.toLongDirect(),
+        processPssKb = debugInfo.totalPss.toLongEntry(),
     )
 }
 
@@ -1226,9 +1226,9 @@ private fun PerfKindCard(summary: PerfKindSummary) {
             if (median != null) {
                 PerfBarEntry(
                     label = "中位耗时（参考线 " +
-                        formatPerfMillisDirect(kind.referenceMillis) + "）",
-                    valueText = formatPerfMillisDirect(median),
-                    fraction = median.toFloatDirect() /
+                        formatPerfMillisEntry(kind.referenceMillis) + "）",
+                    valueText = formatPerfMillisEntry(median),
+                    fraction = median.toFloatEntry() /
                         (kind.referenceMillis * 2f),
                     over = median > kind.referenceMillis,
                 )
@@ -1241,15 +1241,15 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                 SpacerH4Entry()
                 AppBodyTextEntry(
                     "样本 ${summary.sampleCount} 条 · 最近 " +
-                        formatPerfMillisDirect(summary.lastMillis ?: -1) +
+                        formatPerfMillisEntry(summary.lastMillis ?: -1) +
                         " · 平均 " +
-                        formatPerfMillisDirect(summary.averageMillis ?: -1) +
+                        formatPerfMillisEntry(summary.averageMillis ?: -1) +
                         " · p95 " +
-                        formatPerfMillisDirect(summary.p95Millis ?: -1) +
+                        formatPerfMillisEntry(summary.p95Millis ?: -1) +
                         " · 最快 " +
-                        formatPerfMillisDirect(summary.minMillis ?: -1) +
+                        formatPerfMillisEntry(summary.minMillis ?: -1) +
                         " · 最慢 " +
-                        formatPerfMillisDirect(summary.maxMillis ?: -1) +
+                        formatPerfMillisEntry(summary.maxMillis ?: -1) +
                         if (summary.lastAtMillis > 0) {
                             " · 上次 " +
                                 formatDateTimeEntry(summary.lastAtMillis)
@@ -1291,7 +1291,7 @@ fun PerformanceScreen(
             // numbers unchanged.
             var total = 0
             for (app in apps) {
-                if (!app.iconUrl.isNullOrBlankDirect()) {
+                if (!app.iconUrl.isNullOrBlankEntry()) {
                     total++
                 }
             }
@@ -1370,7 +1370,7 @@ fun PerformanceScreen(
             ) { summary ->
                 PerfKindCard(summary)
             }
-            if (report.recentSamples.isNotEmptyDirect()) {
+            if (report.recentSamples.isNotEmptyEntry()) {
                 itemEntry(key = "perf-recent", contentType = "perf-recent") {
                     V19Card {
                         AppTitleBoldTextEntry(
@@ -1419,7 +1419,7 @@ fun PerformanceScreen(
                         onClick = {
                             try {
                                 context.safeStartActivityEntry(
-                                    createChooserDirect(
+                                    createChooserEntry(
                                         sendIntentEntry()
                                             .applyDirect {
                                                 type = "text/plain"
@@ -1432,7 +1432,7 @@ fun PerformanceScreen(
                                     ),
                                 )
                             } catch (e: Exception) {
-                                note = "调起分享失败：${e.messageDirect()}"
+                                note = "调起分享失败：${e.messageEntry()}"
                             }
                         },
                     ) {
@@ -1467,8 +1467,8 @@ fun PerformanceScreen(
                             " / 上限 " +
                             formatSizeEntry(memory.heapMaxBytes),
                         fraction = if (memory.heapMaxBytes > 0) {
-                            memory.heapUsedBytes.toFloatDirect() /
-                                memory.heapMaxBytes.toFloatDirect()
+                            memory.heapUsedBytes.toFloatEntry() /
+                                memory.heapMaxBytes.toFloatEntry()
                         } else {
                             0f
                         },
@@ -1484,8 +1484,8 @@ fun PerformanceScreen(
                         ) + " / 共 " +
                             formatSizeEntry(memory.deviceTotalBytes),
                         fraction = if (memory.deviceTotalBytes > 0) {
-                            memory.deviceAvailBytes.toFloatDirect() /
-                                memory.deviceTotalBytes.toFloatDirect()
+                            memory.deviceAvailBytes.toFloatEntry() /
+                                memory.deviceTotalBytes.toFloatEntry()
                         } else {
                             0f
                         },
@@ -1504,18 +1504,18 @@ fun PerformanceScreen(
                         color = appOnSurfaceVariantColorEntry(),
                     )
                     val coverage = iconCoverage
-                    if (coverage != null && coverage.secondDirect() > 0) {
+                    if (coverage != null && coverage.secondEntry() > 0) {
                         SpacerH12Entry()
                         PerfBarEntry(
                             label = "目录图标已缓存",
                             valueText = "${coverage.firstDirect()} / " +
-                                "${coverage.secondDirect()} 个",
-                            fraction = coverage.firstDirect().toFloatDirect() /
-                                coverage.secondDirect().toFloatDirect(),
+                                "${coverage.secondEntry()} 个",
+                            fraction = coverage.firstDirect().toFloatEntry() /
+                                coverage.secondEntry().toFloatEntry(),
                         )
                         SpacerH6Entry()
                         AppBodyTextEntry(
-                            if (coverage.firstDirect() >= coverage.secondDirect()) {
+                            if (coverage.firstDirect() >= coverage.secondEntry()) {
                                 "图标都缓存好了，滑列表不用等网络。"
                             } else {
                                 "还没缓存的图标滑到时才加载；" +
@@ -1893,7 +1893,7 @@ private fun wrappedLayout(
     widthPx: Int,
     maxLines: Int,
 ): StaticLayout = StaticLayout.Builder
-    .obtain(text, 0, text.lengthDirect(), paint, widthPx.coerceAtLeastDirect(1))
+    .obtain(text, 0, text.lengthEntry(), paint, widthPx.coerceAtLeastDirect(1))
     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
     .setLineSpacing(0f, 1.18f)
     .setMaxLines(maxLines)
@@ -1931,11 +1931,11 @@ private fun drawRoundedBitmap(
     canvas.clipPath(path)
     // Center-crop the source into dest.
     val scale = maxDirect(
-        dest.width() / bitmap.width.toFloatDirect(),
-        dest.height() / bitmap.height.toFloatDirect(),
+        dest.width() / bitmap.width.toFloatEntry(),
+        dest.height() / bitmap.height.toFloatEntry(),
     )
-    val srcW = (dest.width() / scale).toIntDirect().coerceInDirect(1, bitmap.width)
-    val srcH = (dest.height() / scale).toIntDirect().coerceInDirect(1, bitmap.height)
+    val srcW = (dest.width() / scale).toIntEntry().coerceInDirect(1, bitmap.width)
+    val srcH = (dest.height() / scale).toIntEntry().coerceInDirect(1, bitmap.height)
     val srcX = ((bitmap.width - srcW) / 2).coerceAtLeastDirect(0)
     val srcY = ((bitmap.height - srcH) / 2).coerceAtLeastDirect(0)
     canvas.drawBitmap(
@@ -1962,7 +1962,7 @@ private fun renderShareCardBitmap(
 ): Bitmap {
     val width = 1080
     val margin = 72f
-    val contentWidth = (width - margin * 2).toIntDirect()
+    val contentWidth = (width - margin * 2).toIntEntry()
     val titlePaint = textPaintEntry(64f, colors.onHeader, bold = true)
     val authorPaint = textPaintEntry(40f, colors.onHeader)
     val badgePaint = textPaintEntry(34f, colors.onBadge, bold = true)
@@ -1974,7 +1974,7 @@ private fun renderShareCardBitmap(
     val linkPaint = textPaintEntry(32f, colors.primary)
 
     val iconSize = 200f
-    val titleWidth = (contentWidth - iconSize - 36).toIntDirect()
+    val titleWidth = (contentWidth - iconSize - 36).toIntEntry()
     val titleLayout = wrappedLayoutEntry(
         card.title, titlePaint, titleWidth, 2,
     )
@@ -1987,7 +1987,7 @@ private fun renderShareCardBitmap(
     val headerHeight = margin + maxDirect(
         iconSize, titleHeight + 14f + authorHeight,
     ) + 56f
-    val introLayout = if (card.intro.isBlankDirect()) {
+    val introLayout = if (card.intro.isBlankEntry()) {
         null
     } else {
         wrappedLayoutEntry(card.intro, introPaint, contentWidth, 4)
@@ -1995,7 +1995,7 @@ private fun renderShareCardBitmap(
     val introHeight = introLayout?.height ?: 0
     val screenshotHeight = if (screenshot != null) 420f else 0f
     val personalLayout =
-        if (card.personalLine.isNullOrBlankDirect()) {
+        if (card.personalLine.isNullOrBlankEntry()) {
             null
         } else {
             wrappedLayoutEntry(
@@ -2011,19 +2011,19 @@ private fun renderShareCardBitmap(
     // data could draw pills off-card or allocate
     // a bitmap tall enough to exhaust memory.
     // Real cards carry <=5 badges and <=8 facts.
-    val shownBadges = card.badges.takeDirect(8)
-    val shownFacts = card.facts.takeDirect(12)
+    val shownBadges = card.badges.takeEntry(8)
+    val shownFacts = card.facts.takeEntry(12)
     var factsHeight = 0f
     val factLayouts = arrayListDirect<StaticLayout>(shownFacts.sizeDirect())
     for (fact in shownFacts) {
         val layout = wrappedLayoutEntry(
             fact.value, factValuePaint, 600, 2,
         )
-        factLayouts.addDirect(layout)
+        factLayouts.addEntry(layout)
         factsHeight += maxDirect(58f, layout.height + 14f)
     }
     val linkLayout =
-        if (card.officialUrl.isNullOrBlankDirect()) {
+        if (card.officialUrl.isNullOrBlankEntry()) {
             null
         } else {
             wrappedLayoutEntry(
@@ -2043,7 +2043,7 @@ private fun renderShareCardBitmap(
             (if (screenshotHeight > 0) screenshotHeight + 36f else 0f) +
             (if (personalHeight > 0) personalHeight + 36f else 0f) +
             factsHeight + 36f + linkHeight + footerHeight + margin
-        ).toIntDirect().coerceInDirect(900, 4200)
+        ).toIntEntry().coerceInDirect(900, 4200)
 
     val bitmap = Bitmap.createBitmap(
         width, totalHeight, Bitmap.Config.ARGB_8888,
@@ -2055,7 +2055,7 @@ private fun renderShareCardBitmap(
         color = colors.header
     }
     canvas.drawRoundRect(
-        rectFEntry(0f, -80f, width.toFloatDirect(), headerHeight),
+        rectFEntry(0f, -80f, width.toFloatEntry(), headerHeight),
         64f, 64f, headerPaint,
     )
     // Icon, or an honest letter tile when there is none.
@@ -2069,8 +2069,8 @@ private fun renderShareCardBitmap(
             color = colors.primary
         }
         canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
-        val letter = card.title.trimDirect().firstDirectOrNull()
-            ?.toStringDirect() ?: "?"
+        val letter = card.title.trimEntry().firstDirectOrNull()
+            ?.toStringEntry() ?: "?"
         val letterPaint = textPaintEntry(96f, colors.surface, bold = true)
         letterPaint.textAlign = Paint.Align.CENTER
         val metrics = letterPaint.fontMetrics
@@ -2099,10 +2099,10 @@ private fun renderShareCardBitmap(
         val badgeText = android.text.TextUtils.ellipsize(
             badge, badgePaint, contentWidth - 44f,
             android.text.TextUtils.TruncateAt.END,
-        ).toStringDirect()
+        ).toStringEntry()
         val textWidth = badgePaint.measureText(badgeText)
         val pillWidth = (textWidth + 44f)
-            .coerceInDirect(0f, contentWidth.toFloatDirect())
+            .coerceInDirect(0f, contentWidth.toFloatEntry())
         if (badgeX + pillWidth > width - margin &&
             badgeX > margin
         ) {
@@ -2142,8 +2142,8 @@ private fun renderShareCardBitmap(
         )
         y += screenshotHeight + 36f
     }
-    if (!card.personalLine.isNullOrBlankDirect()) {
-        val boxHeight = personalHeight.toFloatDirect()
+    if (!card.personalLine.isNullOrBlankEntry()) {
+        val boxHeight = personalHeight.toFloatEntry()
         val boxPaint = paintEntry(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.personalBox
         }
@@ -2159,7 +2159,7 @@ private fun renderShareCardBitmap(
         }
         y += boxHeight + 36f
     }
-    for (index in shownFacts.indicesDirect()) {
+    for (index in shownFacts.indicesEntry()) {
         val fact = shownFacts[index]
         val layout = factLayouts[index]
         canvas.drawText(
@@ -2185,7 +2185,7 @@ private fun renderShareCardBitmap(
 
 private fun shareCardCaption(card: AppShareCard): String {
     val text = card.shareText()
-    return if (text.containsDirect(card.title)) {
+    return if (text.containsEntry(card.title)) {
         text
     } else {
         "【" + card.title + "】\n" + text
@@ -2312,7 +2312,7 @@ fun ShareCardDialog(
                 renderShareCardBitmap(card, icon, shot, colors)
             }
         } catch (e: Exception) {
-            note = "分享卡生成失败：${e.messageDirect() ?: "未知错误"}。" +
+            note = "分享卡生成失败：${e.messageEntry() ?: "未知错误"}。" +
                 "可以先用文字分享。"
             null
         }
@@ -2405,12 +2405,12 @@ fun ShareCardDialog(
                         scope.launchDirect {
                             try {
                                 val file = withIoDirect {
-                                    val dir = fileDirect(
+                                    val dir = fileEntry(
                                         context.filesDir, "share-cards",
                                     ).applyDirect {
                                         if (!exists()) mkdirs()
                                     }
-                                    fileDirect(dir, card.imageFileName).applyDirect {
+                                    fileEntry(dir, card.imageFileName).applyDirect {
                                         outputStream().use { out ->
                                             ready.compress(
                                                 Bitmap.CompressFormat.PNG,
@@ -2444,7 +2444,7 @@ fun ShareCardDialog(
                                         )
                                     }
                                 context.safeStartActivityEntry(
-                                    createChooserDirect(
+                                    createChooserEntry(
                                         intent,
                                         "分享 " + card.title + " 卡片",
                                     ),
@@ -2452,7 +2452,7 @@ fun ShareCardDialog(
                                 hapticsTickEntry()
                             } catch (e: Exception) {
                                 note = "调起图片分享失败：" +
-                                    (e.messageDirect() ?: "未知错误") +
+                                    (e.messageEntry() ?: "未知错误") +
                                     "。可以先保存到相册再发。"
                             }
                         }
@@ -2515,7 +2515,7 @@ fun ShareCardDialog(
                         onClick = {
                             try {
                                 context.safeStartActivityEntry(
-                                    createChooserDirect(
+                                    createChooserEntry(
                                         sendIntentEntry().applyDirect {
                                             type = "text/plain"
                                             putExtra(
@@ -2534,7 +2534,7 @@ fun ShareCardDialog(
                                 hapticsTickEntry()
                             } catch (e: Exception) {
                                 note = "调起文字分享失败：" +
-                                    (e.messageDirect() ?: "未知错误")
+                                    (e.messageEntry() ?: "未知错误")
                             }
                         },
                     ) {
@@ -2702,18 +2702,18 @@ private fun recentHitsCached(
                 arrayListDirect<CatalogSubscription>(subs.sizeDirect())
             for (sub in subs) {
                 if (entry.timeMillis > sub.createdAtMillis) {
-                    eligible.addDirect(sub)
+                    eligible.addEntry(sub)
                 }
             }
-            if (eligible.isEmptyDirect()) continue
+            if (eligible.isEmptyEntry()) continue
             val alerts = CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
                 eligible, byId, entry,
             )
             for (app in CatalogSubscriptionAlerts
                 .allAlertedApps(alerts)) {
                 if (hits.sizeDirect() >= 20) break
-                if (seen.addDirect(app.id)) {
-                    hits.addDirect(app to entry.timeMillis)
+                if (seen.addEntry(app.id)) {
+                    hits.addEntry(app to entry.timeMillis)
                 }
             }
             if (hits.sizeDirect() >= 20) break
@@ -2752,7 +2752,7 @@ private fun shownAuthorsCached(
         Triple<String, List<CatalogApp>, String>>(12)
     for (author in matchedAuthors) {
         if (out.sizeDirect() >= 12) break
-        out.addDirect(author)
+        out.addEntry(author)
     }
     shownAuthorsSource = matchedAuthors
     shownAuthorsCache = out
@@ -2768,7 +2768,7 @@ private val authorTripleComparator:
     compareByDescending<
         Triple<String, List<CatalogApp>, String>,
         > {
-        it.secondDirect().sizeDirect()
+        it.secondEntry().sizeDirect()
     }.thenBy { it.third }
 
 // v10.105.0 shared entries: constructors,

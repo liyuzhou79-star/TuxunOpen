@@ -19,23 +19,23 @@ import com.tuxunopen.android.data.setStarredGitHubAuthEntry
 import com.tuxunopen.android.data.starredReposGitHubAuthEntry
 import com.tuxunopen.android.data.tokenGitHubAuthEntry
 
-import com.tuxunopen.android.data.delayDirect
+import com.tuxunopen.android.data.delayEntry
 
 import com.tuxunopen.android.data.hashMapDirect
 
-import com.tuxunopen.android.data.arrayListDirect
-import com.tuxunopen.android.data.tripleDirect
+import com.tuxunopen.android.data.arrayListEntry
+import com.tuxunopen.android.data.tripleEntry
 
-import com.tuxunopen.android.data.spDirect
+import com.tuxunopen.android.data.spEntry
 import com.tuxunopen.android.data.firstDirect
-import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.sizeDirect
 
-import com.tuxunopen.android.data.elapsedRealtimeDirect
-import com.tuxunopen.android.data.cancelDirect
-import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.elapsedRealtimeEntry
+import com.tuxunopen.android.data.cancelEntry
+import com.tuxunopen.android.data.addEntry
 
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.launchDirect
 import com.tuxunopen.android.data.withIoDirect
 
@@ -52,11 +52,11 @@ import androidx.compose.ui.text.font.FontFamily
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.GitHubAuth
-import com.tuxunopen.android.data.lowercaseDirect
-import com.tuxunopen.android.data.substringDirect
-import com.tuxunopen.android.data.indexOfDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.lowercaseEntry
+import com.tuxunopen.android.data.substringEntry
+import com.tuxunopen.android.data.indexOfEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotBlankEntry
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 
@@ -89,7 +89,7 @@ private fun repoIndexFor(
     val byRepo = hashMapDirect<String, CatalogApp>(apps.sizeDirect())
     for (app in apps) {
         val repo = GitHubAuth.repoOfGitHubAuthEntry(app)
-            ?.lowercaseDirect()
+            ?.lowercaseEntry()
         if (repo != null && repo !in byRepo) {
             byRepo[repo] = app
         }
@@ -113,9 +113,9 @@ fun GitHubScreen(
     val context = appContextEntry()
     val clipboard = appClipboardManagerEntry()
     val scope = appCoroutineScopeEntry()
-    var user by rememberEntry { mutableStateDirect(GitHubAuth.cachedUserGitHubAuthEntry(context)) }
+    var user by rememberEntry { mutableStateEntry(GitHubAuth.cachedUserGitHubAuthEntry(context)) }
     var signedIn by rememberEntry {
-        mutableStateDirect(GitHubAuth.tokenGitHubAuthEntry(context) != null)
+        mutableStateEntry(GitHubAuth.tokenGitHubAuthEntry(context) != null)
     }
     var device by rememberNullState<GitHubAuth.DeviceCode>()
     var busy by rememberFalseStateEntry()
@@ -125,7 +125,7 @@ fun GitHubScreen(
     var pollJob by rememberNullState<Job>()
 
     fun stopPolling() {
-        pollJob?.cancelDirect()
+        pollJob?.cancelEntry()
         pollJob = null
         device = null
         busy = false
@@ -155,7 +155,7 @@ fun GitHubScreen(
                     for (repo in repos) {
                         val app = byRepo[repo]
                         if (app != null) {
-                            matched.addDirect(app)
+                            matched.addEntry(app)
                         } else {
                             unmatched++
                         }
@@ -163,7 +163,7 @@ fun GitHubScreen(
                     matched to unmatched
                 }
                 starredApps = matchPair.firstDirect()
-                unmatchedCount = matchPair.secondDirect()
+                unmatchedCount = matchPair.secondEntry()
                 message = null
             } catch (e: GitHubAuth.HttpError) {
                 if (e.code == 401) {
@@ -192,7 +192,7 @@ fun GitHubScreen(
                 val fresh = withIoDirect {
                     GitHubAuth.fetchUserGitHubAuthEntry(token)
                 }
-                if (fresh.login.isNotBlankDirect()) {
+                if (fresh.login.isNotBlankEntry()) {
                     user = fresh
                     GitHubAuth.saveUserGitHubAuthEntry(context, fresh)
                 }
@@ -236,13 +236,13 @@ fun GitHubScreen(
             // Monotonic elapsed time instead;
             // the code lifetime is unchanged.
             val deadline =
-                elapsedRealtimeDirect() +
+                elapsedRealtimeEntry() +
                     code.expiresInSeconds * 1000L
             while (
-                elapsedRealtimeDirect() <
+                elapsedRealtimeEntry() <
                 deadline
             ) {
-                delayDirect(interval * 1000L)
+                delayEntry(interval * 1000L)
                 when (val result = withIoDirect {
                     GitHubAuth.pollTokenGitHubAuthEntry(code.deviceCode)
                 }) {
@@ -311,7 +311,7 @@ fun GitHubScreen(
         }
     }
     DisposableEffect(Unit) {
-        onDispose { pollJob?.cancelDirect() }
+        onDispose { pollJob?.cancelEntry() }
     }
 
     AppColumnFillMaxSize {
@@ -335,9 +335,9 @@ fun GitHubScreen(
                             AppTextEntry(
                                 currentDevice.userCode,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 40.spDirect(),
+                                fontSize = 40.spEntry(),
                                 fontWeight = SharedFontWeightBold,
-                                letterSpacing = 4.spDirect(),
+                                letterSpacing = 4.spEntry(),
                                 color = appOnSurfaceColorEntry(),
                             )
                             SpacerH16Entry()
@@ -422,7 +422,7 @@ fun GitHubScreen(
                         ) {
                             AppPlainTextEntry("重试拉星标名单")
                         }
-                        shelf.isEmptyDirect() && unmatchedCount == 0 -> AppLargeTextEntry(
+                        shelf.isEmptyEntry() && unmatchedCount == 0 -> AppLargeTextEntry(
                             "还没星标过店里的 App。去任意 App 的" +
                                 "详情页点「给它点星标」。",
                             color = appOnSurfaceVariantColorEntry(),
@@ -602,7 +602,7 @@ fun GitHubStarButton(app: CatalogApp) {
 
     launchedEffectEntry(app.id) {
         val token = GitHubAuth.tokenGitHubAuthEntry(context) ?: return@launchedEffectEntry
-        val owner = repoParts.secondDirect()
+        val owner = repoParts.secondEntry()
         val name = repoParts.third
         try {
             starred = withIoDirect {
@@ -624,7 +624,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 }
                 if (busy) return@AppOutlinedButtonEntry
                 val target = starred != true
-                val owner = repoParts.secondDirect()
+                val owner = repoParts.secondEntry()
                 val name = repoParts.third
                 busy = true
                 note = null
@@ -728,18 +728,18 @@ private fun starRepoPartsCached(
     }
     val repo = GitHubAuth.repoOfGitHubAuthEntry(app)
     val built = repo?.letDirect { fullName ->
-        val slash = fullName.indexOfDirect('/')
-        tripleDirect(
+        val slash = fullName.indexOfEntry('/')
+        tripleEntry(
             fullName,
             if (slash < 0) {
                 fullName
             } else {
-                fullName.substringDirect(0, slash)
+                fullName.substringEntry(0, slash)
             },
             if (slash < 0) {
                 fullName
             } else {
-                fullName.substringDirect(slash + 1)
+                fullName.substringEntry(slash + 1)
             },
         )
     }

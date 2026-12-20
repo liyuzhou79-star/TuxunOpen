@@ -6,7 +6,7 @@ import com.tuxunopen.android.data.refreshAndStoreWidgetDataProviderEntry
 
 
 import com.tuxunopen.android.data.formatDateTimeEntry
-import com.tuxunopen.android.data.intentDirect
+import com.tuxunopen.android.data.intentEntry
 
 import com.tuxunopen.android.data.SharedIntentActionView
 import com.tuxunopen.android.data.SharedIntentFlagNewTask
@@ -23,9 +23,9 @@ import com.tuxunopen.android.data.WidgetDataProvider
 import com.tuxunopen.android.data.WidgetSnapshotStore
 import com.tuxunopen.android.data.WidgetSnapshot
 import com.tuxunopen.android.data.formatDateTime
-import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.joinDirect
-import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.mutableListOfDirect
@@ -122,7 +122,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         target: String,
         requestCode: Int,
     ): PendingIntent {
-        val intent = intentDirect(context, MainActivity::class.java).applyDirect {
+        val intent = intentEntry(context, MainActivity::class.java).applyDirect {
             action = SharedIntentActionView
             putExtra(MainActivity.EXTRA_SHORTCUT, target)
             flags = SharedIntentFlagNewTask or
@@ -167,7 +167,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         views.setOnClickPendingIntent(
             R.id.widget_lines, openIntent(context, "recommend", 2),
         )
-        val refresh = intentDirect(context, StoreWidgetProvider::class.java)
+        val refresh = intentEntry(context, StoreWidgetProvider::class.java)
             .applyDirect { action = ACTION_REFRESH }
         views.setOnClickPendingIntent(
             R.id.widget_refresh,
@@ -197,19 +197,19 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 return cached
             }
             val lines = mutableListOfDirect<String>()
-            snapshot.updates.takeDirect(3)
+            snapshot.updates.takeEntry(3)
                 .forEachDirect { item ->
                     lines += "↑ " + item.name + "  " +
                         item.subLabel
                 }
-            if (lines.isEmptyDirect()) {
-                snapshot.recommendations.takeDirect(3)
+            if (lines.isEmptyEntry()) {
+                snapshot.recommendations.takeEntry(3)
                     .forEachDirect { item ->
                         lines += "★ " + item.name + "  " +
                             item.subLabel
                     }
             }
-            val built = if (lines.isEmptyDirect()) {
+            val built = if (lines.isEmptyEntry()) {
                 "打开 TuxunOpen 看看开源应用"
             } else {
                 lines.joinDirect("\n")
@@ -229,7 +229,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 val ids = manager.getAppWidgetIds(
                     ComponentName(context, StoreWidgetProvider::class.java),
                 )
-                if (ids.isEmptyDirect()) return
+                if (ids.isEmptyEntry()) return
                 val snapshot = WidgetDataProvider.currentWidgetDataProviderEntry(context)
                 val provider = StoreWidgetProvider()
                 val views = provider.buildViews(context, snapshot)

@@ -12,7 +12,7 @@ import com.tuxunopen.android.data.listDownloadRecordsEntry
 import com.tuxunopen.android.data.recommendLocalRecommendationEngineEntry
 import com.tuxunopen.android.data.statsDownloadTrafficStoreEntry
 
-import com.tuxunopen.android.data.formatAgeDirect
+import com.tuxunopen.android.data.formatAgeEntry
 
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatTrafficSizeEntry
@@ -22,25 +22,25 @@ import com.tuxunopen.android.data.SharedDownloadIdle
 
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.linkedHashMapDirect
-import com.tuxunopen.android.data.linkedHashSetDirect
+import com.tuxunopen.android.data.linkedHashSetEntry
 
-import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.arrayListEntry
 
-import com.tuxunopen.android.data.dpDirect
-import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.dpEntry
+import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.sizeDirect
 
 import com.tuxunopen.android.data.SharedAppHealthSeverityUrgent
 import com.tuxunopen.android.data.SharedTrafficNetworkKindEthernet
 import com.tuxunopen.android.data.SharedTrafficNetworkKindWifi
 import com.tuxunopen.android.data.SharedIntentExtraText
-import com.tuxunopen.android.data.createChooserDirect
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.clearDirect
-import com.tuxunopen.android.data.toFloatDirect
+import com.tuxunopen.android.data.createChooserEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.clearEntry
+import com.tuxunopen.android.data.toFloatEntry
 
-import com.tuxunopen.android.data.toStringDirect
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.toStringEntry
+import com.tuxunopen.android.data.mutableStateEntry
 
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
@@ -75,21 +75,21 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatTrafficSize
 import kotlin.math.max
-import com.tuxunopen.android.data.takeCachedDirect
-import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.takeCachedEntry
+import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.firstDirectOrNull
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.takeIfDirect
 import com.tuxunopen.android.data.forEachIndexedDirect
-import com.tuxunopen.android.data.substringDirect
+import com.tuxunopen.android.data.substringEntry
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.runDirect
 
 /**
@@ -162,7 +162,7 @@ private fun shareText(
     text: String,
 ) {
     context.safeStartActivityEntry(
-        createChooserDirect(
+        createChooserEntry(
             sendIntentEntry().applyDirect {
                 type = "text/plain"
                 putExtra(SharedIntentExtraText, text)
@@ -220,7 +220,7 @@ fun AppHealthScreen(
             )
             for (entry in report.entries) {
                 if (entry.isHealthy == (filter == 2)) {
-                    out.addDirect(entry)
+                    out.addEntry(entry)
                 }
             }
             out
@@ -314,7 +314,7 @@ fun AppHealthScreen(
             }
             itemEntry(key = "health-filter", contentType = "health-filter") {
                 AppFlowRowFillSpaced8 {
-                    val labels = listOfDirect(
+                    val labels = listOfEntry(
                         "全部 ${report.checkedCount}",
                         "要处理 ${report.problemCount}",
                         "没问题 ${report.healthyCount}",
@@ -331,7 +331,7 @@ fun AppHealthScreen(
                     }
                 }
             }
-            if (shown.isEmptyDirect()) {
+            if (shown.isEmptyEntry()) {
                 itemEntry(key = "health-empty", contentType = "health-empty") {
                     EmptyStateEntry(
                         icon = IconCheckCircle,
@@ -352,7 +352,7 @@ fun AppHealthScreen(
             val shownHealth = if (showAllHealth) {
                 shown
             } else {
-                shown.takeCachedDirect(15)
+                shown.takeCachedEntry(15)
             }
             itemsEntry(shownHealth, key = { "health-" + it.app.listKey }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
@@ -519,7 +519,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     val installedIds =
         linkedHashSetDirect<String>(installedPairs.sizeDirect() * 2)
     for ((app, _) in installedPairs) {
-        installedIds.addDirect(app.id)
+        installedIds.addEntry(app.id)
     }
     return RecommendationSignals(
         favoriteIds = state.favorites,
@@ -610,7 +610,7 @@ private fun RecommendCard(
                     AppSmallTextEntry(
                         rec.app.category + " · " + rec.app.versionName +
                             " · " + formatSizeEntry(rec.app.apkSize) +
-                            " · " + formatAgeDirect(rec.app.publishedAt),
+                            " · " + formatAgeEntry(rec.app.publishedAt),
                         color = appOnSurfaceVariantColorEntry(),
                         maxLines = 2,
                         overflow = SharedOverflowEllipsis,
@@ -625,7 +625,7 @@ private fun RecommendCard(
                     )
                 }
             }
-            if (rec.app.intro.isNotBlankDirect()) {
+            if (rec.app.intro.isNotBlankEntry()) {
                 SpacerH8Entry()
                 AppBodyTextEntry(
                     rec.app.intro,
@@ -635,7 +635,7 @@ private fun RecommendCard(
                 )
             }
             SpacerH8Entry()
-            for (reason in rec.reasons.takeDirect(2)) {
+            for (reason in rec.reasons.takeEntry(2)) {
                 Row {
                     AppIconEntry(
                         IconAutoAwesome,
@@ -684,7 +684,7 @@ fun SmartRecommendSection(
         // recommendation. Same items, same order.
         recommendCachedEntry(state, limit = 8)
     }
-    if (result.items.isEmptyDirect()) return
+    if (result.items.isEmptyEntry()) return
     Column {
         AppCenterRowEntry(
             modifier = SharedFillMaxWidth,
@@ -709,7 +709,7 @@ fun SmartRecommendSection(
                     state = state,
                     rec = rec,
                     onApp = onApp,
-                    modifier = Modifier.widthInEntry(min = 240.dpDirect(), max = 300.dpDirect()),
+                    modifier = Modifier.widthInEntry(min = 240.dpEntry(), max = 300.dpEntry()),
                 )
             }
         }
@@ -738,7 +738,7 @@ fun SmartRecommendScreen(
     val shown = result.items
     AppColumnFillMaxSize {
         SubTopBarEntry("为你推荐", onBack)
-        if (result.items.isEmptyDirect()) {
+        if (result.items.isEmptyEntry()) {
             EmptyStateEntry(
                 icon = IconAutoAwesome,
                 title = "暂时没有可推荐的",
@@ -816,7 +816,7 @@ fun TrafficStatsScreen(
     val shownByApp = if (showAllTraffic) {
         stats.byApp
     } else {
-        stats.byApp.takeCachedDirect(15)
+        stats.byApp.takeCachedEntry(15)
     }
     val currentKind = rememberEntry(tick) {
         DownloadTrafficStore.currentNetworkKindDownloadTrafficStoreEntry(context)
@@ -958,7 +958,7 @@ fun TrafficStatsScreen(
                                     bucket.label,
                                     formatTrafficSizeEntry(bucket.bytes) +
                                         " · ${bucket.count} 次",
-                                    bucket.bytes.toFloatDirect() / peak,
+                                    bucket.bytes.toFloatEntry() / peak,
                                 )
                             }
                             AppSmallTextEntry(
@@ -1001,16 +1001,16 @@ fun TrafficStatsScreen(
                             )
                             for (bucket in stats.byDay) {
                                 StatBarEntry(
-                                    bucket.label.substringDirect(5),
+                                    bucket.label.substringEntry(5),
                                     formatTrafficSizeEntry(bucket.bytes),
-                                    bucket.bytes.toFloatDirect() / peak,
+                                    bucket.bytes.toFloatEntry() / peak,
                                 )
                             }
                         }
                     }
                 }
             }
-            if (stats.byApp.isNotEmptyDirect()) {
+            if (stats.byApp.isNotEmptyEntry()) {
                 itemEntry(key = "traffic-top-title", contentType = "traffic-top-title") {
                     SectionTitleEntry("最费流量的 App")
                 }
@@ -1177,7 +1177,7 @@ private fun RankingRows(
     rows: List<CategoryRankingEntry>,
     onApp: (CatalogApp) -> Unit,
 ) {
-    if (rows.isEmptyDirect()) return
+    if (rows.isEmptyEntry()) return
     AppColumnSpaced10 {
         SectionTitleEntry(title)
         for (row in rows) {
@@ -1229,7 +1229,7 @@ private fun categoryBoardCached(
     if (depthApps !== apps || depthDay != day) {
         depthApps = apps
         depthDay = day
-        depthBoards.clearDirect()
+        depthBoards.clearEntry()
     }
     if (depthBoards.containsKey(category)) {
         return depthBoards[category]
@@ -1267,14 +1267,14 @@ fun CategoryDepthScreen(
         presentCatsCached(categoryCounts)
     }
     var selected by rememberEntry {
-        mutableStateDirect(
+        mutableStateEntry(
             initialCategory?.takeIfDirect { it in present }
                 ?: present.firstDirectOrNull() ?: CATEGORIES.firstDirect(),
         )
     }
     AppColumnFillMaxSize {
         SubTopBarEntry("分类深度", onBack)
-        if (present.isEmptyDirect()) {
+        if (present.isEmptyEntry()) {
             EmptyStateEntry(
                 icon = IconInsights,
                 title = "目录还没加载出来",
@@ -1348,7 +1348,7 @@ fun CategoryDepthScreen(
                 }
             }
             val installedCount = groupCounts.firstDirect()
-            val favCount = groupCounts.secondDirect()
+            val favCount = groupCounts.secondEntry()
             AppPageList {
                 itemEntry(key = "depth-head-$cat", contentType = "depth-head-$cat") {
                     AppCardEntry(
@@ -1394,7 +1394,7 @@ fun CategoryDepthScreen(
                                     } +
                                     if (board.newestPublishedAt != null) {
                                         "\n最近一次更新 " +
-                                            formatAgeDirect(
+                                            formatAgeEntry(
                                                 board.newestPublishedAt,
                                             )
                                     } else {
@@ -1447,8 +1447,8 @@ fun CategoryDepthScreen(
                             for (bucket in board.trend.releasesPerMonth) {
                                 StatBarEntry(
                                     bucket.label,
-                                    bucket.count.toStringDirect() + " 次发版",
-                                    bucket.count.toFloatDirect() / peak,
+                                    bucket.count.toStringEntry() + " 次发版",
+                                    bucket.count.toFloatEntry() / peak,
                                 )
                             }
                         }
@@ -1462,7 +1462,7 @@ fun CategoryDepthScreen(
                         RankingRowsEntry(
                             state, "质量榜", board.qualityBoard, onApp,
                         )
-                        if (board.qualityBoard.isEmptyDirect()) {
+                        if (board.qualityBoard.isEmptyEntry()) {
                             InfoCard(
                                 title = "质量榜暂时是空的",
                                 body = "这个分类的 App 还没打质量分，" +
@@ -1591,7 +1591,7 @@ private fun recommendShownCached(
     ) {
         return cached
     }
-    val built = shown.takeDirect(15)
+    val built = shown.takeEntry(15)
     recommendShownSource = shown
     recommendShownCache = built
     return built

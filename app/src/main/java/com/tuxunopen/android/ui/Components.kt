@@ -8,17 +8,17 @@ package com.tuxunopen.android.ui
 
 import com.tuxunopen.android.data.hexStringEntry
 
-import com.tuxunopen.android.data.hasUpdateDirect
-import com.tuxunopen.android.data.formatAgeDirect
-import com.tuxunopen.android.data.isSafeHttpsAuthorityDirect
-import com.tuxunopen.android.data.publishedAgeDaysDirect
+import com.tuxunopen.android.data.hasUpdateEntry
+import com.tuxunopen.android.data.formatAgeEntry
+import com.tuxunopen.android.data.isSafeHttpsAuthorityEntry
+import com.tuxunopen.android.data.publishedAgeDaysEntry
 
 import com.tuxunopen.android.data.formatStarsEntry
 import com.tuxunopen.android.data.formatSizeEntry
-import com.tuxunopen.android.data.writeDirect
+import com.tuxunopen.android.data.writeEntry
 import com.tuxunopen.android.data.threadLocalDirect
-import com.tuxunopen.android.data.delayDirect
-import com.tuxunopen.android.data.mutexDirect
+import com.tuxunopen.android.data.delayEntry
+import com.tuxunopen.android.data.mutexEntry
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 
@@ -57,19 +57,19 @@ import androidx.compose.ui.unit.DpSize
 
 import androidx.compose.ui.unit.Dp
 
-import com.tuxunopen.android.data.fileDirect
-import com.tuxunopen.android.data.intentDirect
-import com.tuxunopen.android.data.urlDirect
+import com.tuxunopen.android.data.fileEntry
+import com.tuxunopen.android.data.intentEntry
+import com.tuxunopen.android.data.urlEntry
 
-import com.tuxunopen.android.data.dpDirect
+import com.tuxunopen.android.data.dpEntry
 import com.tuxunopen.android.data.firstDirect
-import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.synchronizedDirect
-import com.tuxunopen.android.data.indicesDirect
+import com.tuxunopen.android.data.indicesEntry
 
-import com.tuxunopen.android.data.elapsedRealtimeDirect
-import com.tuxunopen.android.data.messageDigestDirect
-import com.tuxunopen.android.data.nanoTimeDirect
+import com.tuxunopen.android.data.elapsedRealtimeEntry
+import com.tuxunopen.android.data.messageDigestEntry
+import com.tuxunopen.android.data.nanoTimeEntry
 import com.tuxunopen.android.data.SharedIntMaxValue
 import com.tuxunopen.android.data.SharedUtf8
 import com.tuxunopen.android.data.SharedIntentExtraText
@@ -77,38 +77,38 @@ import com.tuxunopen.android.data.SharedIntentExtraSubject
 import com.tuxunopen.android.data.SharedIntentActionView
 import com.tuxunopen.android.data.SharedIntentActionSend
 import com.tuxunopen.android.data.SharedIntentFlagNewTask
-import com.tuxunopen.android.data.compareToDirect
-import com.tuxunopen.android.data.isWhitespaceDirect
-import com.tuxunopen.android.data.isISOControlDirect
-import com.tuxunopen.android.data.toByteArrayDirect
-import com.tuxunopen.android.data.renameToDirect
+import com.tuxunopen.android.data.compareToEntry
+import com.tuxunopen.android.data.isWhitespaceEntry
+import com.tuxunopen.android.data.isISOControlEntry
+import com.tuxunopen.android.data.toByteArrayEntry
+import com.tuxunopen.android.data.renameToEntry
 import com.tuxunopen.android.data.existsDirect
 import com.tuxunopen.android.data.mkdirsDirect
-import com.tuxunopen.android.data.copyToDirect
-import com.tuxunopen.android.data.digestDirect
-import com.tuxunopen.android.data.addFlagsDirect
-import com.tuxunopen.android.data.getStringExtraDirect
-import com.tuxunopen.android.data.getHeaderFieldDirect
-import com.tuxunopen.android.data.openConnectionDirect
-import com.tuxunopen.android.data.disconnectDirect
-import com.tuxunopen.android.data.showDirect
-import com.tuxunopen.android.data.absolutePathDirect
-import com.tuxunopen.android.data.responseCodeDirect
-import com.tuxunopen.android.data.inputStreamDirect
-import com.tuxunopen.android.data.clearDirect
-import com.tuxunopen.android.data.removeDirect
-import com.tuxunopen.android.data.deleteDirect
+import com.tuxunopen.android.data.copyToEntry
+import com.tuxunopen.android.data.digestEntry
+import com.tuxunopen.android.data.addFlagsEntry
+import com.tuxunopen.android.data.getStringExtraEntry
+import com.tuxunopen.android.data.getHeaderFieldEntry
+import com.tuxunopen.android.data.openConnectionEntry
+import com.tuxunopen.android.data.disconnectEntry
+import com.tuxunopen.android.data.showEntry
+import com.tuxunopen.android.data.absolutePathEntry
+import com.tuxunopen.android.data.responseCodeEntry
+import com.tuxunopen.android.data.inputStreamEntry
+import com.tuxunopen.android.data.clearEntry
+import com.tuxunopen.android.data.removeEntry
+import com.tuxunopen.android.data.deleteEntry
 import com.tuxunopen.android.data.sizeDirect
-import com.tuxunopen.android.data.toIntDirect
-import com.tuxunopen.android.data.toLongDirect
-import com.tuxunopen.android.data.toFloatDirect
+import com.tuxunopen.android.data.toIntEntry
+import com.tuxunopen.android.data.toLongEntry
+import com.tuxunopen.android.data.toFloatEntry
 
-import com.tuxunopen.android.data.lengthDirect
-import com.tuxunopen.android.data.toStringDirect
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.lengthEntry
+import com.tuxunopen.android.data.toStringEntry
+import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.withIoDirect
 
-import com.tuxunopen.android.data.nowMillisDirect
+import com.tuxunopen.android.data.nowMillisEntry
 
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
@@ -369,26 +369,26 @@ import java.util.IdentityHashMap
 import java.net.HttpURLConnection
 import java.net.URL
 import com.tuxunopen.android.data.hasSchemePrefixDirect
-import com.tuxunopen.android.data.trimDirect
-import com.tuxunopen.android.data.lowercaseDirect
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.startsWithDirect
-import com.tuxunopen.android.data.containsDirect
+import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.lowercaseEntry
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.startsWithEntry
+import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.minDirect
 import com.tuxunopen.android.data.maxDirect
-import com.tuxunopen.android.data.orEmptyDirect
+import com.tuxunopen.android.data.orEmptyEntry
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.isSafeHttpsAuthority
-import com.tuxunopen.android.data.endsWithDirect
+import com.tuxunopen.android.data.endsWithEntry
 import com.tuxunopen.android.data.alsoDirect
-import com.tuxunopen.android.data.emptySetDirect
+import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.runDirect
 import com.tuxunopen.android.data.withDirect
-import com.tuxunopen.android.data.substringDirect
+import com.tuxunopen.android.data.substringEntry
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -401,8 +401,8 @@ import com.tuxunopen.android.data.substringDirect
 private val imageMemoryCache =
     object : android.util.LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap): Int =
-            (value.width.toLongDirect() * value.height.toLongDirect() * 4L)
-                .coerceInDirect(1L, SharedIntMaxValue.toLongDirect()).toIntDirect()
+            (value.width.toLongEntry() * value.height.toLongEntry() * 4L)
+                .coerceInDirect(1L, SharedIntMaxValue.toLongEntry()).toIntEntry()
     }
 
 /** One in-flight load per cache key; concurrent callers queue. */
@@ -414,7 +414,7 @@ private val imageMemoryCache =
 // under the map lock and removed only when the
 // last waiter leaves; loads still merge per key.
 private class ImageLoadGate {
-    val mutex = mutexDirect()
+    val mutex = mutexEntry()
     var refs = 0
 }
 
@@ -433,7 +433,7 @@ private val imageFailureUntil =
 
 private fun markImageFailed(url: String) {
     if (imageFailureUntil.sizeDirect() > 1024) {
-        imageFailureUntil.clearDirect()
+        imageFailureUntil.clearEntry()
     }
     // Monotonic (v10.31.0): the 3-minute
     // failure window used the wall clock, so
@@ -442,16 +442,16 @@ private fun markImageFailed(url: String) {
     // hours. elapsedRealtime only moves
     // forward; same 3 minutes.
     imageFailureUntil[url] =
-        elapsedRealtimeDirect() +
+        elapsedRealtimeEntry() +
             180_000L
 }
 
 private fun imageRecentlyFailed(url: String): Boolean {
     val until = imageFailureUntil[url] ?: return false
-    if (elapsedRealtimeDirect() <
+    if (elapsedRealtimeEntry() <
         until
     ) return true
-    imageFailureUntil.removeDirect(url, until)
+    imageFailureUntil.removeEntry(url, until)
     return false
 }
 
@@ -475,7 +475,7 @@ private val imageDiskKeyCache =
     java.util.concurrent.ConcurrentHashMap<String, String>(8192)
 
 private val SHA256 = threadLocalDirect {
-    messageDigestDirect("SHA-256")
+    messageDigestEntry("SHA-256")
 }
 
 private fun imageDiskKey(url: String): String {
@@ -483,9 +483,9 @@ private fun imageDiskKey(url: String): String {
     // Perf (v6.78.0): per-thread digest reuse; explicit
     // UTF-8 (Android's default) keeps cache keys identical.
     val key = SHA256.get()
-        .digestDirect(url.toByteArrayDirect(SharedUtf8)).hexStringEntry()
+        .digestEntry(url.toByteArrayEntry(SharedUtf8)).hexStringEntry()
     if (imageDiskKeyCache.sizeDirect() > 8192) {
-        imageDiskKeyCache.clearDirect()
+        imageDiskKeyCache.clearEntry()
     }
     imageDiskKeyCache[url] = key
     return key
@@ -503,7 +503,7 @@ private fun decodeSampled(
     // Perf (v10.48.0): the file path was
     // resolved twice (probe + decode) and
     // each stage built its own Options.
-    val path = file?.absolutePathDirect()
+    val path = file?.absolutePathEntry()
     val bounds = BitmapFactory.Options().applyDirect { inJustDecodeBounds = true }
     // Guard (v10.38.0): the bounds probe sat
     // outside the decode guard below, so a
@@ -537,8 +537,8 @@ private fun decodeSampled(
     }
     // Total-pixel cap as a second belt: ~1MP per image.
     while (sample <= 32768 &&
-        (bounds.outWidth / sample).toLongDirect() *
-        (bounds.outHeight / sample).toLongDirect() > 1_048_576L
+        (bounds.outWidth / sample).toLongEntry() *
+        (bounds.outHeight / sample).toLongEntry() > 1_048_576L
     ) {
         sample *= 2
     }
@@ -607,7 +607,7 @@ suspend fun loadImageCached(
         synchronizedDirect(imageLoadMutexes) {
             gate.refs--
             if (gate.refs <= 0) {
-                imageLoadMutexes.removeDirect(cacheKey, gate)
+                imageLoadMutexes.removeEntry(cacheKey, gate)
             }
         }
     }
@@ -627,7 +627,7 @@ private fun iconsDir(
     context: android.content.Context,
 ): java.io.File {
     cachedIconsDir?.letDirect { return it }
-    val dir = fileDirect(context.cacheDir, "icons")
+    val dir = fileEntry(context.cacheDir, "icons")
     cachedIconsDir = dir
     return dir
 }
@@ -642,8 +642,8 @@ private suspend fun loadImageFromDiskOrNetwork(
     // when bytes are actually written below, and the
     // disk key comes from the bounded cache above.
     val dir = iconsDirEntry(context)
-    val file = fileDirect(dir, imageDiskKey(url))
-    if (file.lengthDirect() > 0) {
+    val file = fileEntry(dir, imageDiskKey(url))
+    if (file.lengthEntry() > 0) {
         decodeSampled(null, file, maxDimensionPx)
             ?.letDirect { return@withIoDirect it }
     }
@@ -655,7 +655,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     // (v9.3.0; every real icon/shot is https), so a
     // file:/ftp:/plain-http URL can never make the
     // store read local files or fetch cleartext.
-    if (!url.startsWithDirect("https://", true)) {
+    if (!url.startsWithEntry("https://", true)) {
         markImageFailedEntry(url)
         return@withIoDirect null
     }
@@ -664,7 +664,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     // image host, and private/reserved hosts
     // never reach the loader; catalog icon/shot
     // URLs are <= 2048 and plain public domains.
-    if (!isSafeHttpsAuthorityDirect(url)) {
+    if (!isSafeHttpsAuthorityEntry(url)) {
         markImageFailedEntry(url)
         return@withIoDirect null
     }
@@ -678,31 +678,31 @@ private suspend fun loadImageFromDiskOrNetwork(
         // Perf (v10.41.0): parsed URL carried
         // across hops; status code kept for the
         // read below instead of asked twice.
-        var parsed = urlDirect(current)
+        var parsed = urlEntry(current)
         var hops = 0
         var code = -1
         var conn: HttpURLConnection
         while (true) {
-            conn = (parsed.openConnectionDirect()
+            conn = (parsed.openConnectionEntry()
                 as HttpURLConnection).applyDirect {
                 connectTimeout = 10_000
                 readTimeout = 20_000
                 instanceFollowRedirects = false
                 setRequestProperty("User-Agent", USER_AGENT)
             }
-            code = conn.responseCodeDirect()
+            code = conn.responseCodeEntry()
             if (code !in 300..399) break
             val location = conn
-                .getHeaderFieldDirect("Location")
-                ?.trimDirect()
-            conn.disconnectDirect()
+                .getHeaderFieldEntry("Location")
+                ?.trimEntry()
+            conn.disconnectEntry()
             if (location.isNullOrEmpty() || ++hops > 3) {
                 markImageFailedEntry(url)
                 return@withIoDirect null
             }
-            parsed = urlDirect(parsed, location)
-            current = parsed.toStringDirect()
-            if (!isSafeHttpsAuthorityDirect(current)) {
+            parsed = urlEntry(parsed, location)
+            current = parsed.toStringEntry()
+            if (!isSafeHttpsAuthorityEntry(current)) {
                 markImageFailedEntry(url)
                 return@withIoDirect null
             }
@@ -711,13 +711,13 @@ private suspend fun loadImageFromDiskOrNetwork(
             if (code in 200..299) {
                 // Bounded read: a huge/hostile image response
                 // must not OOM the store (v2.7.0 crash fix).
-                val bytes = conn.inputStreamDirect().use { input ->
+                val bytes = conn.inputStreamEntry().use { input ->
                     // Perf (v6.77.0): presize from the
                     // reported length, clamped to the same
                     // 16MB cap enforced while reading.
                     val hint = conn.contentLengthLong
                         .coerceInDirect(64L * 1024, 16L * 1024 * 1024)
-                        .toIntDirect()
+                        .toIntEntry()
                     val out = java.io.ByteArrayOutputStream(hint)
                     val buf = com.tuxunopen.android.data
                         .ioBuffer()
@@ -731,9 +731,9 @@ private suspend fun loadImageFromDiskOrNetwork(
                         ) {
                             return@use null
                         }
-                        out.writeDirect(buf, 0, n)
+                        out.writeEntry(buf, 0, n)
                     }
-                    out.toByteArrayDirect()
+                    out.toByteArrayEntry()
                 } ?: runDirect {
                     markImageFailedEntry(url)
                     return@withIoDirect null
@@ -765,21 +765,21 @@ private suspend fun loadImageFromDiskOrNetwork(
                 // other's tmp and could rename a
                 // torn file into the cache. Unique
                 // tmp per write, same target file.
-                val tmpFile = fileDirect(
+                val tmpFile = fileEntry(
                     dir,
                     file.name + "." +
-                        nanoTimeDirect() + ".tmp",
+                        nanoTimeEntry() + ".tmp",
                 )
                 // Cleanup (v10.38.0): a failed write
                 // or copy used to strand the unique
                 // tmp in the icon cache forever.
                 try {
                     tmpFile.writeBytes(bytes)
-                    if (!tmpFile.renameToDirect(file)) {
-                        tmpFile.copyToDirect(file, overwrite = true)
+                    if (!tmpFile.renameToEntry(file)) {
+                        tmpFile.copyToEntry(file, overwrite = true)
                     }
                 } finally {
-                    tmpFile.deleteDirect()
+                    tmpFile.deleteEntry()
                 }
                 decoded
             } else {
@@ -787,7 +787,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                 null
             }
         } finally {
-            conn.disconnectDirect()
+            conn.disconnectEntry()
         }
     } catch (_: Exception) {
         markImageFailedEntry(url)
@@ -811,7 +811,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     var bitmap by rememberEntry(
         app.id, app.iconUrl, maxDimensionPx,
     ) {
-        mutableStateDirect(
+        mutableStateEntry(
             app.iconUrl?.letDirect {
                 peekImageCacheEntry(it, maxDimensionPx)
             },
@@ -835,7 +835,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // inputs it is built from.
         val tileColor = appSurfaceContainerHighColorEntry()
         val iconModifier = rememberEntry(size, shape, tileColor) {
-            Modifier.sizeDirect(size.dpDirect()).clipEntry(shape)
+            Modifier.sizeDirect(size.dpEntry()).clipEntry(shape)
                 .backgroundEntry(tileColor)
         }
         Image(
@@ -864,10 +864,10 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // No official icon source for this app: honest generic placeholder,
         // never a redrawn fake brand mark.
         val tileModifier = rememberEntry(size, shape, bg) {
-            Modifier.sizeDirect(size.dpDirect()).clipEntry(shape).backgroundEntry(bg)
+            Modifier.sizeDirect(size.dpEntry()).clipEntry(shape).backgroundEntry(bg)
         }
         val glyphModifier = rememberEntry(size) {
-            Modifier.sizeDirect((size * 0.52f).dpDirect())
+            Modifier.sizeDirect((size * 0.52f).dpEntry())
         }
         AppBoxDirect(
             modifier = tileModifier,
@@ -889,13 +889,13 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
  *  freshness surface on what a valid date is. */
 fun staleDays(
     app: CatalogApp,
-    nowMillis: Long = nowMillisDirect(),
-): Long? = publishedAgeDaysDirect(app.publishedAt, nowMillis)
+    nowMillis: Long = nowMillisEntry(),
+): Long? = publishedAgeDaysEntry(app.publishedAt, nowMillis)
 
 /** Over a year without a release: possibly unmaintained. */
 fun isStale(
     app: CatalogApp,
-    nowMillis: Long = nowMillisDirect(),
+    nowMillis: Long = nowMillisEntry(),
 ): Boolean = (staleDays(app, nowMillis) ?: 0L) > 365L
 
 // ---------------------------------------------------------------------
@@ -933,17 +933,17 @@ private const val SCROLLBAR_ACTIVE_ALPHA = 0.55f
 // every value is a fixed constant. One shared
 // instance each; same dp values everywhere.
 internal val PageContentPadding = paddingValuesEntry(
-    horizontal = 16.dpDirect(), vertical = 12.dpDirect(),
+    horizontal = 16.dpEntry(), vertical = 12.dpEntry(),
 )
-internal val PageContentPadding16 = paddingValuesEntry(16.dpDirect())
+internal val PageContentPadding16 = paddingValuesEntry(16.dpEntry())
 internal val PageContentPaddingTop16 = paddingValuesEntry(
-    start = 16.dpDirect(), end = 16.dpDirect(), top = 16.dpDirect(), bottom = 12.dpDirect(),
+    start = 16.dpEntry(), end = 16.dpEntry(), top = 16.dpEntry(), bottom = 12.dpEntry(),
 )
 internal val RowContentPadding2 = paddingValuesEntry(
-    horizontal = 2.dpDirect(),
+    horizontal = 2.dpEntry(),
 )
-internal val ZeroContentPadding = paddingValuesEntry(0.dpDirect())
-internal val PageSpacedBy10 = spacedByEntry(10.dpDirect())
+internal val ZeroContentPadding = paddingValuesEntry(0.dpEntry())
+internal val PageSpacedBy10 = spacedByEntry(10.dpEntry())
 
 // Perf (v10.63.0): theme token reads
 // (colorScheme / typography / shapes) ran inline
@@ -973,7 +973,7 @@ private fun cachedThemeColor(
     val scheme = appColorSchemeEntry()
     if (cachedTokenScheme !== scheme) {
         cachedTokenScheme = scheme
-        cachedTokenColors.clearDirect()
+        cachedTokenColors.clearEntry()
     }
     val cached = cachedTokenColors[key]
     if (cached != null) return cached
@@ -991,7 +991,7 @@ private fun cachedThemeStyle(
     val typography = appTypographyEntry()
     if (cachedTokenTypography !== typography) {
         cachedTokenTypography = typography
-        cachedTokenStyles.clearDirect()
+        cachedTokenStyles.clearEntry()
     }
     val cached = cachedTokenStyles[key]
     if (cached != null) return cached
@@ -1008,7 +1008,7 @@ private fun cachedThemeShape(
     val shapes = appShapesEntry()
     if (cachedTokenShapes !== shapes) {
         cachedTokenShapes = shapes
-        cachedTokenShapesByName.clearDirect()
+        cachedTokenShapesByName.clearEntry()
     }
     val cached = cachedTokenShapesByName[key]
     if (cached != null) return cached
@@ -2094,7 +2094,7 @@ private fun <T : Any> sharedDefault(
     val scheme = appColorSchemeEntry()
     if (cachedSharedDefaultsScheme !== scheme) {
         cachedSharedDefaultsScheme = scheme
-        cachedSharedDefaults.clearDirect()
+        cachedSharedDefaults.clearEntry()
     }
     val cached = cachedSharedDefaults[key]
     if (cached != null) {
@@ -2323,19 +2323,19 @@ internal fun appTopAppBarColors(): TopAppBarColors {
 // shared instance per constant serves every
 // site via then(); sizes and chain order are
 // unchanged.
-internal val SharedHeight96: Modifier = Modifier.heightEntry(96.dpDirect())
-internal val SharedPadding14: Modifier = Modifier.paddingEntry(14.dpDirect())
-internal val SharedPaddingH14V10: Modifier = Modifier.paddingEntry(horizontal = 14.dpDirect(), vertical = 10.dpDirect())
-internal val SharedPaddingH14V12: Modifier = Modifier.paddingEntry(horizontal = 14.dpDirect(), vertical = 12.dpDirect())
-internal val SharedPaddingH16V10: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 10.dpDirect())
-internal val SharedPaddingH16V12: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 12.dpDirect())
-internal val SharedPaddingH16V14: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 14.dpDirect())
-internal val SharedPaddingH16V4: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 4.dpDirect())
-internal val SharedPaddingH16V8: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 8.dpDirect())
-internal val SharedPaddingTop10: Modifier = Modifier.paddingEntry(top = 10.dpDirect())
-internal val SharedPaddingTop4: Modifier = Modifier.paddingEntry(top = 4.dpDirect())
-internal val SharedPaddingV4: Modifier = Modifier.paddingEntry(vertical = 4.dpDirect())
-internal val SharedPaddingV8: Modifier = Modifier.paddingEntry(vertical = 8.dpDirect())
+internal val SharedHeight96: Modifier = Modifier.heightEntry(96.dpEntry())
+internal val SharedPadding14: Modifier = Modifier.paddingEntry(14.dpEntry())
+internal val SharedPaddingH14V10: Modifier = Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 10.dpEntry())
+internal val SharedPaddingH14V12: Modifier = Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 12.dpEntry())
+internal val SharedPaddingH16V10: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 10.dpEntry())
+internal val SharedPaddingH16V12: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 12.dpEntry())
+internal val SharedPaddingH16V14: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 14.dpEntry())
+internal val SharedPaddingH16V4: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 4.dpEntry())
+internal val SharedPaddingH16V8: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 8.dpEntry())
+internal val SharedPaddingTop10: Modifier = Modifier.paddingEntry(top = 10.dpEntry())
+internal val SharedPaddingTop4: Modifier = Modifier.paddingEntry(top = 4.dpEntry())
+internal val SharedPaddingV4: Modifier = Modifier.paddingEntry(vertical = 4.dpEntry())
+internal val SharedPaddingV8: Modifier = Modifier.paddingEntry(vertical = 8.dpEntry())
 
 // Perf (v10.56.0): remaining card-color sites
 // (container+content, container+disabled pair)
@@ -2358,16 +2358,16 @@ internal fun appCardColors(
     val scheme = appColorSchemeEntry()
     if (cachedCardColors2For !== scheme) {
         cachedCardColors2For = scheme
-        cachedCardColors2.clearDirect()
+        cachedCardColors2.clearEntry()
     }
     val inner = cachedCardColors2[
-        containerColor.value.toLongDirect()
+        containerColor.value.toLongEntry()
     ] ?: hashMapDirect<Long, CardColors>().alsoDirect {
         cachedCardColors2[
-            containerColor.value.toLongDirect()
+            containerColor.value.toLongEntry()
         ] = it
     }
-    val key = contentColor.value.toLongDirect()
+    val key = contentColor.value.toLongEntry()
     val cached = inner[key]
     if (cached != null) return cached
     val fresh = CardDefaults.cardColors(
@@ -2375,9 +2375,9 @@ internal fun appCardColors(
         contentColor = contentColor,
     )
     if (cachedCardColors2.sizeDirect() >= 32) {
-        cachedCardColors2.clearDirect()
+        cachedCardColors2.clearEntry()
         cachedCardColors2[
-            containerColor.value.toLongDirect()
+            containerColor.value.toLongEntry()
         ] = hashMapDirect<Long, CardColors>().alsoDirect {
             it[key] = fresh
         }
@@ -2401,23 +2401,23 @@ internal fun appCardColors(
     val scheme = appColorSchemeEntry()
     if (cachedCardColors3For !== scheme) {
         cachedCardColors3For = scheme
-        cachedCardColors3.clearDirect()
+        cachedCardColors3.clearEntry()
     }
     val mid = cachedCardColors3[
-        containerColor.value.toLongDirect()
+        containerColor.value.toLongEntry()
     ] ?: HashMap<
         Long, HashMap<Long, CardColors>,
         >().alsoDirect {
         cachedCardColors3[
-            containerColor.value.toLongDirect()
+            containerColor.value.toLongEntry()
         ] = it
     }
     val inner = mid[
-        disabledContainerColor.value.toLongDirect()
+        disabledContainerColor.value.toLongEntry()
     ] ?: hashMapDirect<Long, CardColors>().alsoDirect {
-        mid[disabledContainerColor.value.toLongDirect()] = it
+        mid[disabledContainerColor.value.toLongEntry()] = it
     }
-    val key = disabledContentColor.value.toLongDirect()
+    val key = disabledContentColor.value.toLongEntry()
     val cached = inner[key]
     if (cached != null) return cached
     val fresh = CardDefaults.cardColors(
@@ -2427,22 +2427,22 @@ internal fun appCardColors(
         disabledContentColor = disabledContentColor,
     )
     if (cachedCardColors3.sizeDirect() >= 32) {
-        cachedCardColors3.clearDirect()
+        cachedCardColors3.clearEntry()
     }
     val midAfter = cachedCardColors3[
-        containerColor.value.toLongDirect()
+        containerColor.value.toLongEntry()
     ] ?: HashMap<
         Long, HashMap<Long, CardColors>,
         >().alsoDirect {
         cachedCardColors3[
-            containerColor.value.toLongDirect()
+            containerColor.value.toLongEntry()
         ] = it
     }
     val innerAfter = midAfter[
-        disabledContainerColor.value.toLongDirect()
+        disabledContainerColor.value.toLongEntry()
     ] ?: hashMapDirect<Long, CardColors>().alsoDirect {
         midAfter[
-            disabledContainerColor.value.toLongDirect()
+            disabledContainerColor.value.toLongEntry()
         ] = it
     }
     innerAfter[key] = fresh
@@ -2468,7 +2468,7 @@ internal fun sharedTextStyle(
     val typography = appTypographyEntry()
     if (cachedTextStylesFor !== typography) {
         cachedTextStylesFor = typography
-        cachedTextStyles.clearDirect()
+        cachedTextStyles.clearEntry()
     }
     val key = slot * 1000 + weight.weight
     val cached = cachedTextStyles[key]
@@ -2493,7 +2493,7 @@ internal fun sharedTextStyle(
     }
     val fresh = base.copy(fontWeight = weight)
     if (cachedTextStyles.sizeDirect() >= 32) {
-        cachedTextStyles.clearDirect()
+        cachedTextStyles.clearEntry()
     }
     cachedTextStyles[key] = fresh
     return fresh
@@ -2516,7 +2516,7 @@ internal fun RowScope.sharedWeight(weight: Float): Modifier {
     if (cached != null) return cached
     val fresh = Modifier.weight(weight)
     if (cachedWeightModifiers.sizeDirect() >= 8) {
-        cachedWeightModifiers.clearDirect()
+        cachedWeightModifiers.clearEntry()
     }
     cachedWeightModifiers[key] = fresh
     return fresh
@@ -2528,7 +2528,7 @@ internal fun ColumnScope.sharedWeight(weight: Float): Modifier {
     if (cached != null) return cached
     val fresh = Modifier.weight(weight)
     if (cachedWeightModifiers.sizeDirect() >= 8) {
-        cachedWeightModifiers.clearDirect()
+        cachedWeightModifiers.clearEntry()
     }
     cachedWeightModifiers[key] = fresh
     return fresh
@@ -2549,7 +2549,7 @@ internal fun sharedClipModifier(shape: Shape): Modifier {
     if (cached != null) return cached
     val fresh = Modifier.clipEntry(shape)
     if (cachedClipModifiers.sizeDirect() >= 16) {
-        cachedClipModifiers.clearDirect()
+        cachedClipModifiers.clearEntry()
     }
     cachedClipModifiers[shape] = fresh
     return fresh
@@ -2573,7 +2573,7 @@ internal fun sharedThenClip(
     if (cached != null) return cached
     val fresh = base.thenDirect(sharedClipModifierEntry(shape))
     if (cachedThenClipModifiers.sizeDirect() >= 32) {
-        cachedThenClipModifiers.clearDirect()
+        cachedThenClipModifiers.clearEntry()
     }
     cachedThenClipModifiers[key] = fresh
     return fresh
@@ -2585,12 +2585,12 @@ private val cachedBackgroundModifiers =
 internal fun sharedBackgroundModifier(
     color: Color,
 ): Modifier {
-    val key = color.value.toLongDirect()
+    val key = color.value.toLongEntry()
     val cached = cachedBackgroundModifiers[key]
     if (cached != null) return cached
     val fresh = Modifier.backgroundEntry(color)
     if (cachedBackgroundModifiers.sizeDirect() >= 64) {
-        cachedBackgroundModifiers.clearDirect()
+        cachedBackgroundModifiers.clearEntry()
     }
     cachedBackgroundModifiers[key] = fresh
     return fresh
@@ -2638,7 +2638,7 @@ internal fun catalogIndexComparator(
         } else {
             val fresh = Comparator<CatalogApp> { a, b ->
                 (index[a.id] ?: SharedIntMaxValue)
-                    .compareToDirect(
+                    .compareToEntry(
                         index[b.id] ?: SharedIntMaxValue,
                     )
             }
@@ -2659,14 +2659,14 @@ internal fun queueEntryComparator(
             val fresh =
                 Comparator<Pair<CatalogApp, DownloadState>> {
                     a, b ->
-                    val rankA = queueRankEntry(a.secondDirect())
-                    val rankB = queueRankEntry(b.secondDirect())
+                    val rankA = queueRankEntry(a.secondEntry())
+                    val rankB = queueRankEntry(b.secondEntry())
                     if (rankA != rankB) {
-                        rankA.compareToDirect(rankB)
+                        rankA.compareToEntry(rankB)
                     } else {
                         (index[a.firstDirect().id]
                             ?: SharedIntMaxValue)
-                            .compareToDirect(
+                            .compareToEntry(
                                 index[b.firstDirect().id]
                                     ?: SharedIntMaxValue,
                             )
@@ -2691,11 +2691,11 @@ internal fun installedSizeComparator(
             val fresh =
                 Comparator<Pair<CatalogApp, InstalledInfo>> {
                     a, b ->
-                    if (a.secondDirect().apkBytes !=
-                        b.secondDirect().apkBytes
+                    if (a.secondEntry().apkBytes !=
+                        b.secondEntry().apkBytes
                     ) {
-                        if (a.secondDirect().apkBytes >
-                            b.secondDirect().apkBytes
+                        if (a.secondEntry().apkBytes >
+                            b.secondEntry().apkBytes
                         ) {
                             -1
                         } else {
@@ -2704,7 +2704,7 @@ internal fun installedSizeComparator(
                     } else {
                         (index[a.firstDirect().id]
                             ?: SharedIntMaxValue)
-                            .compareToDirect(
+                            .compareToEntry(
                                 index[b.firstDirect().id]
                                     ?: SharedIntMaxValue,
                             )
@@ -2730,9 +2730,9 @@ internal fun licenseCountComparator(
                 val countA = counts[a] ?: 0
                 val countB = counts[b] ?: 0
                 if (countA != countB) {
-                    countB.compareToDirect(countA)
+                    countB.compareToEntry(countA)
                 } else {
-                    a.compareToDirect(b)
+                    a.compareToEntry(b)
                 }
             }
             cachedLicenseCountFor = counts
@@ -2758,7 +2758,7 @@ internal fun updatesComparator(
                     if (ignoredA) 1 else -1
                 } else {
                     (b.publishedAt ?: "")
-                        .compareToDirect(a.publishedAt ?: "")
+                        .compareToEntry(a.publishedAt ?: "")
                 }
             }
             cachedUpdatesFor = ignored
@@ -2793,7 +2793,7 @@ internal val SharedItemPlacementSpec:
 @Composable
 internal fun rememberEmptyStringSetState() =
     rememberEntry {
-        mutableStateDirect<Set<String>>(emptySetDirect())
+        mutableStateDirect<Set<String>>(emptySetEntry())
     }
 
 // Perf (v10.54.0): shared factories for the saveable
@@ -3651,33 +3651,33 @@ internal fun AppBoldText(
 // so one shared instance per constant serves
 // every site; chained modifiers still stack on
 // top and every size value is unchanged.
-internal val SharedPaddingH18V10: Modifier = Modifier.paddingEntry(horizontal = 18.dpDirect(), vertical = 10.dpDirect())
+internal val SharedPaddingH18V10: Modifier = Modifier.paddingEntry(horizontal = 18.dpEntry(), vertical = 10.dpEntry())
 internal val SharedFillMaxWidth: Modifier = Modifier.fillMaxWidthEntry()
 internal val SharedFillMaxSize: Modifier = Modifier.fillMaxSizeEntry()
-internal val SharedPadding18: Modifier = Modifier.paddingEntry(18.dpDirect())
-internal val SharedPadding16: Modifier = Modifier.paddingEntry(16.dpDirect())
-internal val SharedPadding20: Modifier = Modifier.paddingEntry(20.dpDirect())
-internal val SharedHeight2: Modifier = Modifier.heightEntry(2.dpDirect())
-internal val SharedHeight4: Modifier = Modifier.heightEntry(4.dpDirect())
-internal val SharedHeight6: Modifier = Modifier.heightEntry(6.dpDirect())
-internal val SharedHeight8: Modifier = Modifier.heightEntry(8.dpDirect())
-internal val SharedHeight10: Modifier = Modifier.heightEntry(10.dpDirect())
-internal val SharedHeight12: Modifier = Modifier.heightEntry(12.dpDirect())
-internal val SharedHeight24: Modifier = Modifier.heightEntry(24.dpDirect())
-internal val SharedWidth4: Modifier = Modifier.widthEntry(4.dpDirect())
-internal val SharedWidth6: Modifier = Modifier.widthEntry(6.dpDirect())
-internal val SharedWidth8: Modifier = Modifier.widthEntry(8.dpDirect())
-internal val SharedWidth10: Modifier = Modifier.widthEntry(10.dpDirect())
-internal val SharedWidth12: Modifier = Modifier.widthEntry(12.dpDirect())
-internal val SharedWidth14: Modifier = Modifier.widthEntry(14.dpDirect())
-internal val SharedWidth16: Modifier = Modifier.widthEntry(16.dpDirect())
-internal val SharedSize16: Modifier = Modifier.sizeDirect(16.dpDirect())
-internal val SharedSize18: Modifier = Modifier.sizeDirect(18.dpDirect())
-internal val SharedSize20: Modifier = Modifier.sizeDirect(20.dpDirect())
-internal val SharedSize24: Modifier = Modifier.sizeDirect(24.dpDirect())
-internal val SharedSize28: Modifier = Modifier.sizeDirect(28.dpDirect())
-internal val SharedSize44: Modifier = Modifier.sizeDirect(44.dpDirect())
-internal val SharedSize48: Modifier = Modifier.sizeDirect(48.dpDirect())
+internal val SharedPadding18: Modifier = Modifier.paddingEntry(18.dpEntry())
+internal val SharedPadding16: Modifier = Modifier.paddingEntry(16.dpEntry())
+internal val SharedPadding20: Modifier = Modifier.paddingEntry(20.dpEntry())
+internal val SharedHeight2: Modifier = Modifier.heightEntry(2.dpEntry())
+internal val SharedHeight4: Modifier = Modifier.heightEntry(4.dpEntry())
+internal val SharedHeight6: Modifier = Modifier.heightEntry(6.dpEntry())
+internal val SharedHeight8: Modifier = Modifier.heightEntry(8.dpEntry())
+internal val SharedHeight10: Modifier = Modifier.heightEntry(10.dpEntry())
+internal val SharedHeight12: Modifier = Modifier.heightEntry(12.dpEntry())
+internal val SharedHeight24: Modifier = Modifier.heightEntry(24.dpEntry())
+internal val SharedWidth4: Modifier = Modifier.widthEntry(4.dpEntry())
+internal val SharedWidth6: Modifier = Modifier.widthEntry(6.dpEntry())
+internal val SharedWidth8: Modifier = Modifier.widthEntry(8.dpEntry())
+internal val SharedWidth10: Modifier = Modifier.widthEntry(10.dpEntry())
+internal val SharedWidth12: Modifier = Modifier.widthEntry(12.dpEntry())
+internal val SharedWidth14: Modifier = Modifier.widthEntry(14.dpEntry())
+internal val SharedWidth16: Modifier = Modifier.widthEntry(16.dpEntry())
+internal val SharedSize16: Modifier = Modifier.sizeDirect(16.dpEntry())
+internal val SharedSize18: Modifier = Modifier.sizeDirect(18.dpEntry())
+internal val SharedSize20: Modifier = Modifier.sizeDirect(20.dpEntry())
+internal val SharedSize24: Modifier = Modifier.sizeDirect(24.dpEntry())
+internal val SharedSize28: Modifier = Modifier.sizeDirect(28.dpEntry())
+internal val SharedSize44: Modifier = Modifier.sizeDirect(44.dpEntry())
+internal val SharedSize48: Modifier = Modifier.sizeDirect(48.dpEntry())
 
 // Perf (v10.53.0): remaining repeated standalone
 // Modifier constants (height/width/size/padding)
@@ -3686,124 +3686,124 @@ internal val SharedSize48: Modifier = Modifier.sizeDirect(48.dpDirect())
 // shared instance per constant serves every
 // site; chained modifiers still stack on top
 // and every size value is unchanged.
-internal val SharedHeight14: Modifier = Modifier.heightEntry(14.dpDirect())
-internal val SharedHeight16: Modifier = Modifier.heightEntry(16.dpDirect())
-internal val SharedHeight18: Modifier = Modifier.heightEntry(18.dpDirect())
-internal val SharedWidth28: Modifier = Modifier.widthEntry(28.dpDirect())
-internal val SharedSize40: Modifier = Modifier.sizeDirect(40.dpDirect())
-internal val SharedSize56: Modifier = Modifier.sizeDirect(56.dpDirect())
-internal val SharedPadding22: Modifier = Modifier.paddingEntry(22.dpDirect())
-internal val SharedPaddingVertical6: Modifier = Modifier.paddingEntry(vertical = 6.dpDirect())
-internal val SharedPaddingTop8: Modifier = Modifier.paddingEntry(top = 8.dpDirect())
-internal val SharedPaddingBottom6: Modifier = Modifier.paddingEntry(bottom = 6.dpDirect())
-internal val SharedPaddingHorizontal4: Modifier = Modifier.paddingEntry(horizontal = 4.dpDirect())
-internal val SharedPaddingH16V2: Modifier = Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 2.dpDirect())
-internal val SharedPaddingStart4Top8: Modifier = Modifier.paddingEntry(start = 4.dpDirect(), top = 8.dpDirect())
-internal val SharedPaddingStart8Top4: Modifier = Modifier.paddingEntry(start = 8.dpDirect(), top = 4.dpDirect())
-internal val SharedPaddingH18V12: Modifier = Modifier.paddingEntry(horizontal = 18.dpDirect(), vertical = 12.dpDirect())
-internal val SharedPaddingH18V14: Modifier = Modifier.paddingEntry(horizontal = 18.dpDirect(), vertical = 14.dpDirect())
-internal val SharedPaddingH4V6: Modifier = Modifier.paddingEntry(horizontal = 4.dpDirect(), vertical = 6.dpDirect())
+internal val SharedHeight14: Modifier = Modifier.heightEntry(14.dpEntry())
+internal val SharedHeight16: Modifier = Modifier.heightEntry(16.dpEntry())
+internal val SharedHeight18: Modifier = Modifier.heightEntry(18.dpEntry())
+internal val SharedWidth28: Modifier = Modifier.widthEntry(28.dpEntry())
+internal val SharedSize40: Modifier = Modifier.sizeDirect(40.dpEntry())
+internal val SharedSize56: Modifier = Modifier.sizeDirect(56.dpEntry())
+internal val SharedPadding22: Modifier = Modifier.paddingEntry(22.dpEntry())
+internal val SharedPaddingVertical6: Modifier = Modifier.paddingEntry(vertical = 6.dpEntry())
+internal val SharedPaddingTop8: Modifier = Modifier.paddingEntry(top = 8.dpEntry())
+internal val SharedPaddingBottom6: Modifier = Modifier.paddingEntry(bottom = 6.dpEntry())
+internal val SharedPaddingHorizontal4: Modifier = Modifier.paddingEntry(horizontal = 4.dpEntry())
+internal val SharedPaddingH16V2: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 2.dpEntry())
+internal val SharedPaddingStart4Top8: Modifier = Modifier.paddingEntry(start = 4.dpEntry(), top = 8.dpEntry())
+internal val SharedPaddingStart8Top4: Modifier = Modifier.paddingEntry(start = 8.dpEntry(), top = 4.dpEntry())
+internal val SharedPaddingH18V12: Modifier = Modifier.paddingEntry(horizontal = 18.dpEntry(), vertical = 12.dpEntry())
+internal val SharedPaddingH18V14: Modifier = Modifier.paddingEntry(horizontal = 18.dpEntry(), vertical = 14.dpEntry())
+internal val SharedPaddingH4V6: Modifier = Modifier.paddingEntry(horizontal = 4.dpEntry(), vertical = 6.dpEntry())
 
 // Perf (v10.54.0): remaining constant Modifier
 // chains (widthIn ranges and frequent two-step
 // chains on already-shared bases) were rebuilt on
 // every recomposition. One shared instance per
 // constant; every size value is unchanged.
-internal val SharedWidthIn64To96: Modifier = Modifier.widthInEntry(min = 64.dpDirect(), max = 96.dpDirect())
-internal val SharedWidthIn220To280: Modifier = Modifier.widthInEntry(min = 220.dpDirect(), max = 280.dpDirect())
-internal val SharedWidthIn104To160: Modifier = Modifier.widthInEntry(min = 104.dpDirect(), max = 160.dpDirect())
-internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.heightEntry(8.dpDirect())
-internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.paddingEntry(vertical = 5.dpDirect())
-internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.paddingEntry(14.dpDirect())
+internal val SharedWidthIn64To96: Modifier = Modifier.widthInEntry(min = 64.dpEntry(), max = 96.dpEntry())
+internal val SharedWidthIn220To280: Modifier = Modifier.widthInEntry(min = 220.dpEntry(), max = 280.dpEntry())
+internal val SharedWidthIn104To160: Modifier = Modifier.widthInEntry(min = 104.dpEntry(), max = 160.dpEntry())
+internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.heightEntry(8.dpEntry())
+internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.paddingEntry(vertical = 5.dpEntry())
+internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.paddingEntry(14.dpEntry())
 internal val SharedSize56CircleClip: Modifier = SharedSize56.thenDirect(sharedClipModifierEntry(CircleShape))
 internal val SharedFillMaxWidthHeightInMin52: Modifier =
-    SharedFillMaxWidth.heightInEntry(min = 52.dpDirect())
+    SharedFillMaxWidth.heightInEntry(min = 52.dpEntry())
 internal val SharedFillMaxWidthHeightInMin56: Modifier =
-    SharedFillMaxWidth.heightInEntry(min = 56.dpDirect())
+    SharedFillMaxWidth.heightInEntry(min = 56.dpEntry())
 internal val SharedFillMaxWidthHeightIn110To220: Modifier =
-    SharedFillMaxWidth.heightInEntry(min = 110.dpDirect(), max = 220.dpDirect())
+    SharedFillMaxWidth.heightInEntry(min = 110.dpEntry(), max = 220.dpEntry())
 internal val SharedFillMaxWidthHeightInMax760: Modifier =
-    SharedFillMaxWidth.heightInEntry(max = 760.dpDirect())
+    SharedFillMaxWidth.heightInEntry(max = 760.dpEntry())
 
 // Perf (v10.62.0): last literal Modifier constants
 // (padding/size/width/height/fillMax leftovers)
 // were rebuilt on every recomposition. One shared
 // instance per constant; every dp value unchanged.
 internal val SharedPaddingH14V9: Modifier =
-    Modifier.paddingEntry(horizontal = 14.dpDirect(), vertical = 9.dpDirect())
+    Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 9.dpEntry())
 internal val SharedPaddingTop8Bottom6: Modifier =
-    Modifier.paddingEntry(top = 8.dpDirect(), bottom = 6.dpDirect())
-internal val SharedSize22: Modifier = Modifier.sizeDirect(22.dpDirect())
-internal val SharedPadding2: Modifier = Modifier.paddingEntry(2.dpDirect())
+    Modifier.paddingEntry(top = 8.dpEntry(), bottom = 6.dpEntry())
+internal val SharedSize22: Modifier = Modifier.sizeDirect(22.dpEntry())
+internal val SharedPadding2: Modifier = Modifier.paddingEntry(2.dpEntry())
 internal val SharedPaddingH32V48: Modifier =
-    Modifier.paddingEntry(horizontal = 32.dpDirect(), vertical = 48.dpDirect())
-internal val SharedSize84: Modifier = Modifier.sizeDirect(84.dpDirect())
+    Modifier.paddingEntry(horizontal = 32.dpEntry(), vertical = 48.dpEntry())
+internal val SharedSize84: Modifier = Modifier.sizeDirect(84.dpEntry())
 internal val SharedPaddingStart4Top24Bottom12: Modifier =
-    Modifier.paddingEntry(start = 4.dpDirect(), top = 24.dpDirect(), bottom = 12.dpDirect())
+    Modifier.paddingEntry(start = 4.dpEntry(), top = 24.dpEntry(), bottom = 12.dpEntry())
 internal val SharedFillMaxHeight: Modifier = Modifier.fillMaxHeightDirect()
 internal val SharedPaddingStart16End4Top12Bottom12: Modifier =
     Modifier.paddingEntry(
-        start = 16.dpDirect(), end = 4.dpDirect(), top = 12.dpDirect(), bottom = 12.dpDirect(),
+        start = 16.dpEntry(), end = 4.dpEntry(), top = 12.dpEntry(), bottom = 12.dpEntry(),
     )
-internal val SharedWidth18: Modifier = Modifier.widthEntry(18.dpDirect())
+internal val SharedWidth18: Modifier = Modifier.widthEntry(18.dpEntry())
 internal val SharedPaddingH8V64: Modifier =
-    Modifier.paddingEntry(horizontal = 8.dpDirect(), vertical = 64.dpDirect())
+    Modifier.paddingEntry(horizontal = 8.dpEntry(), vertical = 64.dpEntry())
 internal val SharedPaddingH12V10: Modifier =
-    Modifier.paddingEntry(horizontal = 12.dpDirect(), vertical = 10.dpDirect())
+    Modifier.paddingEntry(horizontal = 12.dpEntry(), vertical = 10.dpEntry())
 internal val SharedPaddingBottom22: Modifier =
-    Modifier.paddingEntry(bottom = 22.dpDirect())
+    Modifier.paddingEntry(bottom = 22.dpEntry())
 internal val SharedPaddingH2V8: Modifier =
-    Modifier.paddingEntry(horizontal = 2.dpDirect(), vertical = 8.dpDirect())
-internal val SharedSize32: Modifier = Modifier.sizeDirect(32.dpDirect())
-internal val SharedWidth22: Modifier = Modifier.widthEntry(22.dpDirect())
-internal val SharedSize30: Modifier = Modifier.sizeDirect(30.dpDirect())
-internal val SharedSize26: Modifier = Modifier.sizeDirect(26.dpDirect())
+    Modifier.paddingEntry(horizontal = 2.dpEntry(), vertical = 8.dpEntry())
+internal val SharedSize32: Modifier = Modifier.sizeDirect(32.dpEntry())
+internal val SharedWidth22: Modifier = Modifier.widthEntry(22.dpEntry())
+internal val SharedSize30: Modifier = Modifier.sizeDirect(30.dpEntry())
+internal val SharedSize26: Modifier = Modifier.sizeDirect(26.dpEntry())
 internal val SharedPaddingStart4Top14: Modifier =
-    Modifier.paddingEntry(start = 4.dpDirect(), top = 14.dpDirect())
+    Modifier.paddingEntry(start = 4.dpEntry(), top = 14.dpEntry())
 internal val SharedPaddingH18: Modifier =
-    Modifier.paddingEntry(horizontal = 18.dpDirect())
+    Modifier.paddingEntry(horizontal = 18.dpEntry())
 internal val SharedPaddingV12: Modifier =
-    Modifier.paddingEntry(vertical = 12.dpDirect())
+    Modifier.paddingEntry(vertical = 12.dpEntry())
 internal val SharedPaddingV10: Modifier =
-    Modifier.paddingEntry(vertical = 10.dpDirect())
+    Modifier.paddingEntry(vertical = 10.dpEntry())
 internal val SharedPaddingV3: Modifier =
-    Modifier.paddingEntry(vertical = 3.dpDirect())
-internal val SharedHeight5: Modifier = Modifier.heightEntry(5.dpDirect())
-internal val SharedHeight3: Modifier = Modifier.heightEntry(3.dpDirect())
+    Modifier.paddingEntry(vertical = 3.dpEntry())
+internal val SharedHeight5: Modifier = Modifier.heightEntry(5.dpEntry())
+internal val SharedHeight3: Modifier = Modifier.heightEntry(3.dpEntry())
 internal val SharedPaddingStart4: Modifier =
-    Modifier.paddingEntry(start = 4.dpDirect())
+    Modifier.paddingEntry(start = 4.dpEntry())
 internal val SharedPaddingStart4Top4: Modifier =
-    Modifier.paddingEntry(start = 4.dpDirect(), top = 4.dpDirect())
-internal val SharedSize80: Modifier = Modifier.sizeDirect(80.dpDirect())
-internal val SharedWidth24: Modifier = Modifier.widthEntry(24.dpDirect())
-internal val SharedWidth30: Modifier = Modifier.widthEntry(30.dpDirect())
+    Modifier.paddingEntry(start = 4.dpEntry(), top = 4.dpEntry())
+internal val SharedSize80: Modifier = Modifier.sizeDirect(80.dpEntry())
+internal val SharedWidth24: Modifier = Modifier.widthEntry(24.dpEntry())
+internal val SharedWidth30: Modifier = Modifier.widthEntry(30.dpEntry())
 internal val SharedPaddingStart16End4Bottom8: Modifier =
-    Modifier.paddingEntry(start = 16.dpDirect(), end = 4.dpDirect(), bottom = 8.dpDirect())
+    Modifier.paddingEntry(start = 16.dpEntry(), end = 4.dpEntry(), bottom = 8.dpEntry())
 internal val SharedPaddingH16V6: Modifier =
-    Modifier.paddingEntry(horizontal = 16.dpDirect(), vertical = 6.dpDirect())
+    Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 6.dpEntry())
 internal val SharedPaddingTop6: Modifier =
-    Modifier.paddingEntry(top = 6.dpDirect())
+    Modifier.paddingEntry(top = 6.dpEntry())
 internal val SharedPaddingH4V8: Modifier =
-    Modifier.paddingEntry(horizontal = 4.dpDirect(), vertical = 8.dpDirect())
-internal val SharedSize52: Modifier = Modifier.sizeDirect(52.dpDirect())
+    Modifier.paddingEntry(horizontal = 4.dpEntry(), vertical = 8.dpEntry())
+internal val SharedSize52: Modifier = Modifier.sizeDirect(52.dpEntry())
 internal val SharedFillMaxWidth55Height18: Modifier =
-    Modifier.fillMaxWidthEntry(0.55f).heightEntry(18.dpDirect())
+    Modifier.fillMaxWidthEntry(0.55f).heightEntry(18.dpEntry())
 internal val SharedFillMaxWidth85Height14: Modifier =
-    Modifier.fillMaxWidthEntry(0.85f).heightEntry(14.dpDirect())
+    Modifier.fillMaxWidthEntry(0.85f).heightEntry(14.dpEntry())
 internal val SharedFillMaxWidth40Height12: Modifier =
-    Modifier.fillMaxWidthEntry(0.4f).heightEntry(12.dpDirect())
-internal val SharedHeight40: Modifier = Modifier.heightEntry(40.dpDirect())
+    Modifier.fillMaxWidthEntry(0.4f).heightEntry(12.dpEntry())
+internal val SharedHeight40: Modifier = Modifier.heightEntry(40.dpEntry())
 internal val SharedPaddingH24V16: Modifier =
-    Modifier.paddingEntry(horizontal = 24.dpDirect(), vertical = 16.dpDirect())
+    Modifier.paddingEntry(horizontal = 24.dpEntry(), vertical = 16.dpEntry())
 internal val SharedPaddingH8V12: Modifier =
-    Modifier.paddingEntry(horizontal = 8.dpDirect(), vertical = 12.dpDirect())
-internal val SharedSize120: Modifier = Modifier.sizeDirect(120.dpDirect())
-internal val SharedSize60: Modifier = Modifier.sizeDirect(60.dpDirect())
-internal val SharedHeight28: Modifier = Modifier.heightEntry(28.dpDirect())
+    Modifier.paddingEntry(horizontal = 8.dpEntry(), vertical = 12.dpEntry())
+internal val SharedSize120: Modifier = Modifier.sizeDirect(120.dpEntry())
+internal val SharedSize60: Modifier = Modifier.sizeDirect(60.dpEntry())
+internal val SharedHeight28: Modifier = Modifier.heightEntry(28.dpEntry())
 internal val SharedPaddingV16: Modifier =
-    Modifier.paddingEntry(vertical = 16.dpDirect())
-internal val SharedSize10: Modifier = Modifier.sizeDirect(10.dpDirect())
-internal val SharedSize8: Modifier = Modifier.sizeDirect(8.dpDirect())
+    Modifier.paddingEntry(vertical = 16.dpEntry())
+internal val SharedSize10: Modifier = Modifier.sizeDirect(10.dpEntry())
+internal val SharedSize8: Modifier = Modifier.sizeDirect(8.dpEntry())
 
 
 // Perf (v10.53.0): shared remember-state factories.
@@ -3819,21 +3819,21 @@ internal val SharedSize8: Modifier = Modifier.sizeDirect(8.dpDirect())
 // are unchanged at every call site.
 @Composable
 internal fun rememberFalseState(vararg keys: Any?) =
-    rememberEntry(*keys) { mutableStateDirect(false) }
+    rememberEntry(*keys) { mutableStateEntry(false) }
 
 @Composable
 internal fun rememberSaveableFalseState(
     vararg keys: Any?,
-) = rememberSaveableEntry(*keys) { mutableStateDirect(false) }
+) = rememberSaveableEntry(*keys) { mutableStateEntry(false) }
 
 @Composable
 internal fun rememberTrueState(vararg keys: Any?) =
-    rememberEntry(*keys) { mutableStateDirect(true) }
+    rememberEntry(*keys) { mutableStateEntry(true) }
 
 @Composable
 internal fun rememberSaveableTrueState(
     vararg keys: Any?,
-) = rememberSaveableEntry(*keys) { mutableStateDirect(true) }
+) = rememberSaveableEntry(*keys) { mutableStateEntry(true) }
 
 // Perf (v10.74.0): int state without boxing;
 // every call site delegates with `by`, initial
@@ -3848,11 +3848,11 @@ internal fun rememberSaveableZeroIntState() =
 
 @Composable
 internal fun rememberEmptyStringState() =
-    rememberEntry { mutableStateDirect("") }
+    rememberEntry { mutableStateEntry("") }
 
 @Composable
 internal fun rememberSaveableEmptyStringState() =
-    rememberSaveableEntry { mutableStateDirect("") }
+    rememberSaveableEntry { mutableStateEntry("") }
 
 @Composable
 internal fun <T> rememberNullState() =
@@ -3872,12 +3872,12 @@ internal fun <T> rememberSaveableNullState() =
 // One shared instance per spacing; the same
 // HorizontalOrVertical value serves rows and
 // columns, and every gap is unchanged.
-internal val SpacedBy4 = spacedByEntry(4.dpDirect())
-internal val SpacedBy6 = spacedByEntry(6.dpDirect())
-internal val SpacedBy8 = spacedByEntry(8.dpDirect())
-internal val SpacedBy12 = spacedByEntry(12.dpDirect())
-internal val SpacedBy14 = spacedByEntry(14.dpDirect())
-internal val SpacedBy16 = spacedByEntry(16.dpDirect())
+internal val SpacedBy4 = spacedByEntry(4.dpEntry())
+internal val SpacedBy6 = spacedByEntry(6.dpEntry())
+internal val SpacedBy8 = spacedByEntry(8.dpEntry())
+internal val SpacedBy12 = spacedByEntry(12.dpEntry())
+internal val SpacedBy14 = spacedByEntry(14.dpEntry())
+internal val SpacedBy16 = spacedByEntry(16.dpEntry())
 
 // Perf (v10.51.0): all 235 button sites passed
 // no arguments to ButtonDefaults.shapes(), so
@@ -3925,7 +3925,7 @@ private fun cachedChipShapes(
     val shapes = appShapesEntry()
     if (cachedChipShapesFor !== shapes) {
         cachedChipShapesFor = shapes
-        cachedChipShapes.clearDirect()
+        cachedChipShapes.clearEntry()
     }
     val hit = cachedChipShapes[key]
     if (hit != null) return hit
@@ -4059,13 +4059,13 @@ private fun <T : Any> cachedBorder(
     val scheme = appColorSchemeEntry()
     if (cachedBorderScheme !== scheme) {
         cachedBorderScheme = scheme
-        cachedBorders.clearDirect()
+        cachedBorders.clearEntry()
     }
     @Suppress("UNCHECKED_CAST")
     val hit = cachedBorders[key] as T?
     if (hit != null) return hit
     val fresh = build()
-    if (cachedBorders.sizeDirect() >= 32) cachedBorders.clearDirect()
+    if (cachedBorders.sizeDirect() >= 32) cachedBorders.clearEntry()
     cachedBorders[key] = fresh
     return fresh
 }
@@ -4141,7 +4141,7 @@ internal fun appInputChipBorder(
 @Composable
 internal fun appInfoChipBorder(): BorderStroke =
     cachedBorderEntry("infoChip") {
-        BorderStroke(1.dpDirect(), appOutlineVariantColor())
+        BorderStroke(1.dpEntry(), appOutlineVariantColor())
     }
 
 private var cachedCardColorsFor: ColorScheme? = null
@@ -4152,15 +4152,15 @@ internal fun appCardColors(containerColor: Color): CardColors {
     val scheme = appColorSchemeEntry()
     if (cachedCardColorsFor !== scheme) {
         cachedCardColorsFor = scheme
-        cachedCardColors.clearDirect()
+        cachedCardColors.clearEntry()
     }
-    val key = containerColor.value.toLongDirect()
+    val key = containerColor.value.toLongEntry()
     val cached = cachedCardColors[key]
     if (cached != null) return cached
     val fresh = CardDefaults.cardColors(
         containerColor = containerColor,
     )
-    if (cachedCardColors.sizeDirect() >= 32) cachedCardColors.clearDirect()
+    if (cachedCardColors.sizeDirect() >= 32) cachedCardColors.clearEntry()
     cachedCardColors[key] = fresh
     return fresh
 }
@@ -4212,7 +4212,7 @@ private fun ScrollbarAlphaEffect(
                     SCROLLBAR_ACTIVE_ALPHA, ScrollbarActiveTween,
                 )
             } else {
-                delayDirect(700)
+                delayEntry(700)
                 alpha.animateTo(
                     SCROLLBAR_IDLE_ALPHA, ScrollbarIdleTween,
                 )
@@ -4236,10 +4236,10 @@ fun Modifier.verticalScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
-            withDirect(density) { 28.dpDirect().toPx() },
-            withDirect(density) { 4.dpDirect().toPx() },
-            withDirect(density) { 3.dpDirect().toPx() },
-            withDirect(density) { 1.5.dpDirect().toPx() },
+            withDirect(density) { 28.dpEntry().toPx() },
+            withDirect(density) { 4.dpEntry().toPx() },
+            withDirect(density) { 3.dpEntry().toPx() },
+            withDirect(density) { 1.5.dpEntry().toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4261,7 +4261,7 @@ fun Modifier.verticalScrollbar(
         val corner = thumbMetrics[3]
         val thumbHeight = (viewport * viewport / (viewport + max))
             .coerceInDirect(minDirect(minThumb, viewport), viewport)
-        var fraction = state.value.toFloatDirect() / max.toFloatDirect()
+        var fraction = state.value.toFloatEntry() / max.toFloatEntry()
         if (reverseScrolling) fraction = 1f - fraction
         val thumbY = (viewport - thumbHeight) *
             fraction.coerceInDirect(0f, 1f)
@@ -4289,10 +4289,10 @@ fun Modifier.horizontalScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
-            withDirect(density) { 28.dpDirect().toPx() },
-            withDirect(density) { 4.dpDirect().toPx() },
-            withDirect(density) { 3.dpDirect().toPx() },
-            withDirect(density) { 1.5.dpDirect().toPx() },
+            withDirect(density) { 28.dpEntry().toPx() },
+            withDirect(density) { 4.dpEntry().toPx() },
+            withDirect(density) { 3.dpEntry().toPx() },
+            withDirect(density) { 1.5.dpEntry().toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4312,7 +4312,7 @@ fun Modifier.horizontalScrollbar(
         val corner = thumbMetrics[3]
         val thumbWidth = (viewport * viewport / (viewport + max))
             .coerceInDirect(minDirect(minThumb, viewport), viewport)
-        var fraction = state.value.toFloatDirect() / max.toFloatDirect()
+        var fraction = state.value.toFloatEntry() / max.toFloatEntry()
         if (reverseScrolling) fraction = 1f - fraction
         val thumbX = (viewport - thumbWidth) *
             fraction.coerceInDirect(0f, 1f)
@@ -4345,10 +4345,10 @@ private fun Modifier.lazyScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
-            withDirect(density) { 28.dpDirect().toPx() },
-            withDirect(density) { 4.dpDirect().toPx() },
-            withDirect(density) { 3.dpDirect().toPx() },
-            withDirect(density) { 1.5.dpDirect().toPx() },
+            withDirect(density) { 28.dpEntry().toPx() },
+            withDirect(density) { 4.dpEntry().toPx() },
+            withDirect(density) { 3.dpEntry().toPx() },
+            withDirect(density) { 1.5.dpEntry().toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4357,7 +4357,7 @@ private fun Modifier.lazyScrollbar(
         val info = state.layoutInfo
         val total = info.totalItemsCount
         val visible = info.visibleItemsInfo
-        if (total <= 0 || visible.isEmptyDirect()) {
+        if (total <= 0 || visible.isEmptyEntry()) {
             return@drawWithContent
         }
         val track = if (vertical) size.height else size.width
@@ -4366,7 +4366,7 @@ private fun Modifier.lazyScrollbar(
         // every scroll draw; add directly.
         var visibleBytes = 0
         for (item in visible) visibleBytes += item.size
-        val avgItem = visibleBytes.toFloatDirect() / visible.sizeDirect()
+        val avgItem = visibleBytes.toFloatEntry() / visible.sizeDirect()
         if (avgItem <= 0f) return@drawWithContent
         val estimatedContent = avgItem * total
         if (estimatedContent <= track) return@drawWithContent
@@ -4585,15 +4585,15 @@ fun SourceBadge(app: CatalogApp) {
  */
 
 fun android.content.Context.safeOpenUrl(rawUrl: String?) {
-    val url = rawUrl?.trimDirect().orEmptyDirect()
-    if (url.isEmptyDirect()) {
+    val url = rawUrl?.trimEntry().orEmptyEntry()
+    if (url.isEmptyEntry()) {
         // External-jump audit (v3.3.0): an empty link used to
         // fail silently; say so plainly instead.
         try {
             toastMakeTextEntry(
                 this, "这个链接是空的，已拦下",
                 SharedToastLengthShort,
-            ).showDirect()
+            ).showEntry()
         } catch (_: Exception) {
         }
         return
@@ -4601,7 +4601,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     // Only http/https ever leaves the store (v2.7.0 audit):
     // intent:/file:/javascript: style links from catalog data
     // must not reach startActivity.
-    val lower = url.lowercaseDirect()
+    val lower = url.lowercaseEntry()
     // v2.8.0 audit: also block scheme-without-slashes links
     // (intent:..., file:..., javascript:...), whitespace or
     // control characters inside, and absurdly long URLs —
@@ -4609,10 +4609,10 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     val schemeLike = hasSchemePrefixDirect(lower)
     // Perf (v6.66.0): any{} lambda pass; scan
     // directly to the hit. Same verdict.
-    var dirty = url.lengthDirect() > 8192
+    var dirty = url.lengthEntry() > 8192
     if (!dirty) {
         for (ch in url) {
-            if (ch.isWhitespaceDirect() || ch.isISOControlDirect() ||
+            if (ch.isWhitespaceEntry() || ch.isISOControlEntry() ||
                 ch == '\\'
             ) {
                 dirty = true
@@ -4626,17 +4626,17 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     // never need either, so both are blocked.
     if (!dirty) {
         val afterScheme = when {
-            lower.startsWithDirect("https://") ->
-                url.substringDirect(8)
-            lower.startsWithDirect("http://") ->
-                url.substringDirect(7)
+            lower.startsWithEntry("https://") ->
+                url.substringEntry(8)
+            lower.startsWithEntry("http://") ->
+                url.substringEntry(7)
             else -> url
         }
-        if (afterScheme.startsWithDirect("//")) {
+        if (afterScheme.startsWithEntry("//")) {
             dirty = true
         } else {
-            var authorityEnd = afterScheme.lengthDirect()
-            for (i in afterScheme.indicesDirect()) {
+            var authorityEnd = afterScheme.lengthEntry()
+            for (i in afterScheme.indicesEntry()) {
                 val ch = afterScheme[i]
                 if (ch == '/' || ch == '?' || ch == '#') {
                     authorityEnd = i
@@ -4657,7 +4657,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
             if (!dirty && (authorityEnd == 0 ||
                     afterScheme[0] == '.' ||
                     afterScheme[0] == '-' ||
-                    afterScheme.containsDirect(".."))
+                    afterScheme.containsEntry(".."))
             ) {
                 dirty = true
             }
@@ -4845,15 +4845,15 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                     // download/image guard applies.
                     if (!dirty && hostEnd > 0) {
                         val hostLower = afterScheme
-                            .substringDirect(0, hostEnd)
-                            .lowercaseDirect()
-                        if (hostLower.endsWithDirect(
+                            .substringEntry(0, hostEnd)
+                            .lowercaseEntry()
+                        if (hostLower.endsWithEntry(
                                 ".local",
                             ) ||
-                            hostLower.endsWithDirect(
+                            hostLower.endsWithEntry(
                                 ".internal",
                             ) ||
-                            hostLower.endsWithDirect(
+                            hostLower.endsWithEntry(
                                 ".home.arpa",
                             )
                         ) {
@@ -4870,26 +4870,26 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         }
     }
     if (dirty || (schemeLike &&
-        !lower.startsWithDirect("https://") &&
-        !lower.startsWithDirect("http://"))
+        !lower.startsWithEntry("https://") &&
+        !lower.startsWithEntry("http://"))
     ) {
         try {
             toastMakeTextEntry(
                 this, "这个链接不是普通网页链接，已拦下",
                 SharedToastLengthShort,
-            ).showDirect()
+            ).showEntry()
         } catch (_: Exception) {
         }
         return
     }
     val normalized = when {
-        lower.startsWithDirect("https://") ||
-            lower.startsWithDirect("http://") -> url
+        lower.startsWithEntry("https://") ||
+            lower.startsWithEntry("http://") -> url
         else -> "https://$url"
     }
     try {
         startActivity(
-            intentDirect(
+            intentEntry(
                 SharedIntentActionView,
                 uriParseEntry(normalized),
             ).applyDirect {
@@ -4905,7 +4905,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
             toastMakeTextEntry(
                 this, "打不开这个链接，可能没有浏览器可用",
                 SharedToastLengthShort,
-            ).showDirect()
+            ).showEntry()
         } catch (_: Exception) {
         }
     }
@@ -4932,7 +4932,7 @@ fun android.content.Context.safeStartActivity(
         val target = intent.getParcelableExtra(
             android.content.Intent.EXTRA_INTENT,
         ) as? android.content.Intent ?: intent
-        val shareText = target.getStringExtraDirect(
+        val shareText = target.getStringExtraEntry(
             SharedIntentExtraText,
         )
         // Subject cap (v10.30.0): the subject
@@ -4941,19 +4941,19 @@ fun android.content.Context.safeStartActivity(
         // failed the whole share with only the
         // generic copy. Same ceiling, same
         // plain words, never truncated.
-        val shareSubject = target.getStringExtraDirect(
+        val shareSubject = target.getStringExtraEntry(
             SharedIntentExtraSubject,
         )
         if ((shareText != null &&
-                shareText.lengthDirect() > 400_000) ||
+                shareText.lengthEntry() > 400_000) ||
             (shareSubject != null &&
-                shareSubject.lengthDirect() > 400_000)
+                shareSubject.lengthEntry() > 400_000)
         ) {
             toastMakeTextEntry(
                 this,
                 "内容太长，分享发不出去，改用复制或导出文件",
                 android.widget.Toast.LENGTH_LONG,
-            ).showDirect()
+            ).showEntry()
             return
         }
     } catch (_: Exception) {
@@ -4962,7 +4962,7 @@ fun android.content.Context.safeStartActivity(
     }
     try {
         if (this !is android.app.Activity) {
-            intent.addFlagsDirect(
+            intent.addFlagsEntry(
                 SharedIntentFlagNewTask,
             )
         }
@@ -4972,7 +4972,7 @@ fun android.content.Context.safeStartActivity(
             toastMakeTextEntry(
                 this, failMessage,
                 SharedToastLengthShort,
-            ).showDirect()
+            ).showEntry()
         } catch (_: Exception) {
         }
     }
@@ -4989,7 +4989,7 @@ fun uninstallIntentOrNull(
     packageName: String,
 ): android.content.Intent? =
     if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
-        intentDirect(
+        intentEntry(
             android.content.Intent.ACTION_DELETE,
             uriParseEntry("package:" + packageName),
         )
@@ -5012,13 +5012,13 @@ fun android.content.Context.safeCopyText(
     // used to hit the clipboard binder limit and
     // report only a vague copy failure. The text
     // is never silently truncated.
-    if (text.lengthDirect() > 400_000) {
+    if (text.lengthEntry() > 400_000) {
         try {
             toastMakeTextEntry(
                 this,
                 "内容太长，复制发不出去，改用导出文件",
                 android.widget.Toast.LENGTH_LONG,
-            ).showDirect()
+            ).showEntry()
         } catch (_: Exception) {
         }
         return
@@ -5030,13 +5030,13 @@ fun android.content.Context.safeCopyText(
         toastMakeTextEntry(
             this, doneMessage,
             SharedToastLengthShort,
-        ).showDirect()
+        ).showEntry()
     } catch (_: Exception) {
         try {
             toastMakeTextEntry(
                 this, "复制失败，请长按手动复制",
                 SharedToastLengthShort,
-            ).showDirect()
+            ).showEntry()
         } catch (_: Exception) {
         }
     }
@@ -5057,7 +5057,7 @@ fun tryCopyText(
     // v10.24.0: same clipboard ceiling as
     // safeCopyText; answer false up front
     // instead of throwing at the binder limit.
-    if (text.lengthDirect() > 400_000) return false
+    if (text.lengthEntry() > 400_000) return false
     return try {
         clipboard.setText(
             androidx.compose.ui.text.AnnotatedString(text),
@@ -5115,7 +5115,7 @@ fun InstallButton(
         }
         return
     }
-    val update = installed != null && hasUpdateDirect(app, installed)
+    val update = installed != null && hasUpdateEntry(app, installed)
     // Animate only on state KIND changes. Keying AnimatedContent on the
     // whole DownloadState restarted the size animation on every percent
     // tick and stretched the progress bar vertically (device report
@@ -5270,14 +5270,14 @@ fun AppRow(
             // size to show (was a meaningless 0 B). Say
             // where the download lives.
             "${app.versionName} · " +
-                formatAgeDirect(app.publishedAt) +
+                formatAgeEntry(app.publishedAt) +
                 (app.stars?.letDirect {
                     " · ★ ${formatStarsEntry(it)}"
                 } ?: "")
         } else {
             "${app.versionName} · " +
                 "${formatSizeEntry(app.apkSize)} · " +
-                formatAgeDirect(app.publishedAt) +
+                formatAgeEntry(app.publishedAt) +
                 (app.stars?.letDirect {
                     " · ★ ${formatStarsEntry(it)}"
                 } ?: "")
@@ -5346,7 +5346,7 @@ fun AppRow(
                         }
                     }
                 }
-                if (app.intro.isNotBlankDirect()) {
+                if (app.intro.isNotBlankEntry()) {
                     AppBodyTextEntry(
                         text = app.intro,
                         color = appOnSurfaceVariantColorEntry(),
@@ -5487,7 +5487,7 @@ fun RemoteImage(
     // Perf (v6.30.0): memory-cache hit shows at once, no
     // placeholder flash when scrolling back (see AppIcon).
     var bitmap by rememberEntry(url) {
-        mutableStateDirect(peekImageCacheEntry(url, 512))
+        mutableStateEntry(peekImageCacheEntry(url, 512))
     }
     val imgContext = appContextEntry()
     launchedEffectEntry(url) {
@@ -5671,7 +5671,7 @@ internal fun toastMakeTextDirect(
     android.widget.Toast.makeText(context, text, duration)
 
 internal fun sendIntentDirect(): android.content.Intent =
-    intentDirect(SharedIntentActionSend)
+    intentEntry(SharedIntentActionSend)
 
 internal fun uriParseDirect(uriString: String): android.net.Uri =
     android.net.Uri.parse(uriString)
@@ -6578,15 +6578,15 @@ internal fun paddingValuesDirect(all: Dp): PaddingValues =
     PaddingValues(all)
 
 internal fun paddingValuesDirect(
-    horizontal: Dp = 0.dpDirect(),
-    vertical: Dp = 0.dpDirect(),
+    horizontal: Dp = 0.dpEntry(),
+    vertical: Dp = 0.dpEntry(),
 ): PaddingValues = PaddingValues(horizontal, vertical)
 
 internal fun paddingValuesDirect(
-    start: Dp = 0.dpDirect(),
-    top: Dp = 0.dpDirect(),
-    end: Dp = 0.dpDirect(),
-    bottom: Dp = 0.dpDirect(),
+    start: Dp = 0.dpEntry(),
+    top: Dp = 0.dpEntry(),
+    end: Dp = 0.dpEntry(),
+    bottom: Dp = 0.dpEntry(),
 ): PaddingValues = PaddingValues(start, top, end, bottom)
 
 internal fun offsetDirect(x: Float, y: Float): Offset = Offset(x, y)
@@ -7799,7 +7799,7 @@ internal fun AppBadgeEntry(
 
 internal fun isStaleEntry(
     app: CatalogApp,
-    nowMillis: Long = nowMillisDirect(),
+    nowMillis: Long = nowMillisEntry(),
 ): Boolean =
     isStale(app = app, nowMillis = nowMillis)
 
@@ -8199,16 +8199,16 @@ internal fun paddingValuesEntry(all: Dp): PaddingValues =
     paddingValuesDirect(all = all)
 
 internal fun paddingValuesEntry(
-    horizontal: Dp = 0.dpDirect(),
-    vertical: Dp = 0.dpDirect(),
+    horizontal: Dp = 0.dpEntry(),
+    vertical: Dp = 0.dpEntry(),
 ): PaddingValues =
     paddingValuesDirect(horizontal = horizontal, vertical = vertical)
 
 internal fun paddingValuesEntry(
-    start: Dp = 0.dpDirect(),
-    top: Dp = 0.dpDirect(),
-    end: Dp = 0.dpDirect(),
-    bottom: Dp = 0.dpDirect(),
+    start: Dp = 0.dpEntry(),
+    top: Dp = 0.dpEntry(),
+    end: Dp = 0.dpEntry(),
+    bottom: Dp = 0.dpEntry(),
 ): PaddingValues =
     paddingValuesDirect(start = start, top = top, end = end, bottom = bottom)
 

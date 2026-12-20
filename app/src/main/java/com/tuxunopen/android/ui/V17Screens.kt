@@ -9,34 +9,34 @@ import com.tuxunopen.android.data.evaluateNowAutoUpdatePolicyEntry
 import com.tuxunopen.android.data.matchingPresetAutoUpdatePolicyEntry
 import com.tuxunopen.android.data.summaryAutoUpdatePolicyEntry
 
-import com.tuxunopen.android.data.distributionSliceDirect
-import com.tuxunopen.android.data.publishedAgeDaysDirect
+import com.tuxunopen.android.data.distributionSliceEntry
+import com.tuxunopen.android.data.publishedAgeDaysEntry
 
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatSizeEntry
-import com.tuxunopen.android.data.messageDirect
+import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 
 import com.tuxunopen.android.data.hashMapDirect
-import com.tuxunopen.android.data.linkedHashSetDirect
+import com.tuxunopen.android.data.linkedHashSetEntry
 
-import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.arrayListEntry
 
-import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendLineDirect
 import com.tuxunopen.android.data.sizeDirect
-import com.tuxunopen.android.data.lengthDirect
+import com.tuxunopen.android.data.lengthEntry
 
 import com.tuxunopen.android.data.SharedFavoriteImportItemStatusNew
 import com.tuxunopen.android.data.SharedIntentExtraText
-import com.tuxunopen.android.data.createChooserDirect
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.clearDirect
-import com.tuxunopen.android.data.toFloatDirect
+import com.tuxunopen.android.data.createChooserEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.clearEntry
+import com.tuxunopen.android.data.toFloatEntry
 
-import com.tuxunopen.android.data.toStringDirect
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.toStringEntry
+import com.tuxunopen.android.data.mutableStateEntry
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -67,30 +67,30 @@ import com.tuxunopen.android.data.foldOtherSlices
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.publishedAgeDays
-import com.tuxunopen.android.data.takeCachedDirect
-import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.takeCachedEntry
+import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.sortByDirect
-import com.tuxunopen.android.data.trimDirect
-import com.tuxunopen.android.data.lowercaseDirect
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isNullOrBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
-import com.tuxunopen.android.data.startsWithDirect
-import com.tuxunopen.android.data.equalsIgnoreCaseDirect
+import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.lowercaseEntry
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isNullOrBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
+import com.tuxunopen.android.data.startsWithEntry
+import com.tuxunopen.android.data.equalsIgnoreCaseEntry
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
-import com.tuxunopen.android.data.orEmptyDirect
+import com.tuxunopen.android.data.orEmptyEntry
 import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.forEachIndexedDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.emptyListDirect
-import com.tuxunopen.android.data.emptySetDirect
+import com.tuxunopen.android.data.emptyListEntry
+import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.mutableListOfDirect
-import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.buildStringDirect
 import com.tuxunopen.android.data.runDirect
 import com.tuxunopen.android.data.coerceAtMostDirect
@@ -126,7 +126,7 @@ private fun sharePlainText(
     text: String,
 ) {
     context.safeStartActivityEntry(
-        createChooserDirect(
+        createChooserEntry(
             sendIntentEntry().applyDirect {
                 type = "text/plain"
                 putExtra(SharedIntentExtraText, text)
@@ -152,7 +152,7 @@ private fun CompactAppRow(
         SpacerW12Entry()
         AppColumnEntry(modifier = sharedWeightEntry(1f)) {
             AppTitleSmallTextEntry(app.name, maxLines = 1, overflow = SharedOverflowEllipsis)
-            if (app.intro.isNotBlankDirect()) {
+            if (app.intro.isNotBlankEntry()) {
                 AppSmallTextEntry(
                     app.intro,
                     color = appOnSurfaceVariantColorEntry(),
@@ -203,12 +203,12 @@ private fun favoriteAppsCached(
     val rows = arrayListDirect<Pair<String, CatalogApp>>(apps.sizeDirect().coerceAtMostDirect(512))
     for (app in apps) {
         if (app.id in favorites) {
-            rows.addDirect(app.name.lowercaseDirect() to app)
+            rows.addEntry(app.name.lowercaseEntry() to app)
         }
     }
     rows.sortByDirect { it.firstDirect() }
     val sorted = arrayListDirect<CatalogApp>(rows.sizeDirect())
-    for (row in rows) sorted.addDirect(row.secondDirect())
+    for (row in rows) sorted.addEntry(row.secondEntry())
     favShareApps = apps
     favShareFavorites = favorites
     favShareCache = sorted
@@ -227,7 +227,7 @@ fun FavoritesShareScreen(
         favoriteAppsCached(state.apps, state.favorites)
     }
     var shareTitle by rememberSaveableEntry {
-        mutableStateDirect("我的收藏")
+        mutableStateEntry("我的收藏")
     }
     var shareNote by rememberSaveableEmptyStringStateEntry()
     var importText by rememberEmptyStringStateEntry()
@@ -260,13 +260,13 @@ fun FavoritesShareScreen(
             mutableListOfDirect<FavoriteImportPreviewItem>()
         val otherItems =
             mutableListOfDirect<FavoriteImportPreviewItem>()
-        for (item in preview?.items.orEmptyDirect()) {
+        for (item in preview?.items.orEmptyEntry()) {
             if (item.status ==
                 SharedFavoriteImportItemStatusNew
             ) {
-                newItems.addDirect(item)
+                newItems.addEntry(item)
             } else {
-                otherItems.addDirect(item)
+                otherItems.addEntry(item)
             }
         }
         val builtPartition = newItems to otherItems
@@ -292,11 +292,11 @@ fun FavoritesShareScreen(
                 context, importText, state.apps,
             )
             preview = result
-            selectedIds = linkedHashSetDirect(result.newIds)
+            selectedIds = linkedHashSetEntry(result.newIds)
             hapticsTickEntry()
         } catch (e: IllegalArgumentException) {
             preview = null
-            error = e.messageDirect() ?: "导入内容读不懂，请粘贴分享的完整文本。"
+            error = e.messageEntry() ?: "导入内容读不懂，请粘贴分享的完整文本。"
             hapticsTickEntry()
         }
     }
@@ -317,7 +317,7 @@ fun FavoritesShareScreen(
             error = null
             hapticsDoubleClickEntry()
         } catch (e: IllegalArgumentException) {
-            error = e.messageDirect() ?: "导入没成功，收藏没有被改动。"
+            error = e.messageEntry() ?: "导入没成功，收藏没有被改动。"
             hapticsTickEntry()
         }
     }
@@ -341,7 +341,7 @@ fun FavoritesShareScreen(
                     SpacerH8Entry()
                     AppBodyTextEntry(
                         "分享出去的是收藏清单（App 名字、id" +
-                            if (state.favoriteGroups.isEmptyDirect()) {
+                            if (state.favoriteGroups.isEmptyEntry()) {
                                 "），不含安装包。"
                             } else {
                                 "，加上 ${state.favoriteGroups.sizeDirect()} 个分组），" +
@@ -356,7 +356,7 @@ fun FavoritesShareScreen(
                         // field; same ceiling as the
                         // other search/title fields.
                         onValueChange = {
-                            shareTitle = it.takeDirect(100)
+                            shareTitle = it.takeEntry(100)
                         },
                         label = { AppPlainTextEntry("收藏夹标题") },
                         singleLine = true,
@@ -366,7 +366,7 @@ fun FavoritesShareScreen(
                     AppOutlinedTextFieldEntry(
                         value = shareNote,
                         onValueChange = {
-                            shareNote = it.takeDirect(500)
+                            shareNote = it.takeEntry(500)
                         },
                         label = { AppPlainTextEntry("给朋友的一句话（可不填）") },
                         modifier = SharedFillMaxWidth,
@@ -388,7 +388,7 @@ fun FavoritesShareScreen(
                                 )
                                 hapticsTickEntry()
                             },
-                            enabled = favoriteApps.isNotEmptyDirect(),
+                            enabled = favoriteApps.isNotEmptyEntry(),
                         ) {
                             AppIconEntry(IconShare)
                             SpacerW8Entry()
@@ -413,7 +413,7 @@ fun FavoritesShareScreen(
                                 }
                                 hapticsTickEntry()
                             },
-                            enabled = favoriteApps.isNotEmptyDirect(), borderEnabled = favoriteApps.isNotEmptyDirect(),
+                            enabled = favoriteApps.isNotEmptyEntry(), borderEnabled = favoriteApps.isNotEmptyEntry(),
                         ) {
                             AppIconEntry(
                                 IconContentCopy,
@@ -437,7 +437,7 @@ fun FavoritesShareScreen(
                                                     favoriteApps.sizeDirect(),
                                                 )
                                             for (app in favoriteApps) {
-                                                out.addDirect(app.id)
+                                                out.addEntry(app.id)
                                             }
                                             out
                                         },
@@ -452,8 +452,8 @@ fun FavoritesShareScreen(
                             }
                             hapticsTickEntry()
                         },
-                        enabled = favoriteApps.isNotEmptyDirect(),
-                        modifier = SharedFillMaxWidth, borderEnabled = favoriteApps.isNotEmptyDirect(),
+                        enabled = favoriteApps.isNotEmptyEntry(),
+                        modifier = SharedFillMaxWidth, borderEnabled = favoriteApps.isNotEmptyEntry(),
                     ) {
                         AppIconEntry(
                             IconContentCopy,
@@ -463,7 +463,7 @@ fun FavoritesShareScreen(
                     }
                 }
             }
-            if (state.favoriteGroups.isNotEmptyDirect()) {
+            if (state.favoriteGroups.isNotEmptyEntry()) {
                 itemEntry(key = "fav-share-groups", contentType = "fav-share-groups") {
                     V17Card {
                         AppCenterRowEntry() {
@@ -501,7 +501,7 @@ fun FavoritesShareScreen(
                                         } catch (
                                             e: IllegalArgumentException
                                         ) {
-                                            error = e.messageDirect()
+                                            error = e.messageEntry()
                                         }
                                         hapticsTickEntry()
                                     },
@@ -518,7 +518,7 @@ fun FavoritesShareScreen(
                     }
                 }
             }
-            if (favoriteApps.isEmptyDirect()) {
+            if (favoriteApps.isEmptyEntry()) {
                 itemEntry(key = "fav-share-empty", contentType = "fav-share-empty") {
                     EmptyStateEntry(
                         icon = IconFavorite,
@@ -578,7 +578,7 @@ fun FavoritesShareScreen(
                             // Paste cap (v9.8.0): same
                             // one-million-char ceiling as
                             // the other import fields.
-                            importText = it.takeDirect(1_000_000)
+                            importText = it.takeEntry(1_000_000)
                             preview = null
                             error = null
                         },
@@ -590,10 +590,10 @@ fun FavoritesShareScreen(
                         AppOutlinedButtonEntry(
                             onClick = {
                                 val pasted = clipboard.getText()?.text
-                                if (pasted.isNullOrBlankDirect()) {
+                                if (pasted.isNullOrBlankEntry()) {
                                     error = "剪贴板里没有文字，" +
                                         "先复制朋友分享的清单再回来。"
-                                } else if (pasted.lengthDirect() > 1_000_000) {
+                                } else if (pasted.lengthEntry() > 1_000_000) {
                                     error = "剪贴板里的内容太长了，" +
                                         "不像分享的收藏清单，先确认复制对了。"
                                 } else {
@@ -612,7 +612,7 @@ fun FavoritesShareScreen(
                         }
                         AppButtonEntry(
                             onClick = { buildPreview() },
-                            enabled = importText.isNotBlankDirect(),
+                            enabled = importText.isNotBlankEntry(),
                         ) {
                             AppPlainTextEntry("预览导入内容")
                         }
@@ -655,7 +655,7 @@ fun FavoritesShareScreen(
                         AppTitleBoldTextEntry(
                             currentPreview.title.ifBlankDirect { "导入预览" },
                         )
-                        if (currentPreview.note.isNotBlankDirect()) {
+                        if (currentPreview.note.isNotBlankEntry()) {
                             SpacerH4Entry()
                             AppBodyTextEntry(
                                 currentPreview.note,
@@ -675,7 +675,7 @@ fun FavoritesShareScreen(
                                 },
                             color = appOnSurfaceVariantColorEntry(),
                         )
-                        if (currentPreview.groups.isNotEmptyDirect()) {
+                        if (currentPreview.groups.isNotEmptyEntry()) {
                             SpacerH8Entry()
                             currentPreview.groups.forEachDirect { group ->
                                 AppBodyTextEntry(
@@ -686,7 +686,7 @@ fun FavoritesShareScreen(
                     }
                 }
                 val newItems = importPartition.firstDirect()
-                if (newItems.isNotEmptyDirect()) {
+                if (newItems.isNotEmptyEntry()) {
                     itemEntry(key = "fav-import-new-title", contentType = "fav-import-new-title") {
                         AppCenterRowEntry() {
                             AppTitleBoldTextEntry(
@@ -698,7 +698,7 @@ fun FavoritesShareScreen(
                                     selectedIds = if (
                                         selectedIds.sizeDirect() == newItems.sizeDirect()
                                     ) {
-                                        emptySetDirect()
+                                        emptySetEntry()
                                     } else {
                                         // Perf (v6.66.0):
                                         // map + toSet copied
@@ -709,7 +709,7 @@ fun FavoritesShareScreen(
                                                     newItems.sizeDirect() * 2,
                                                 )
                                             for (item in newItems) {
-                                                out.addDirect(item.appId)
+                                                out.addEntry(item.appId)
                                             }
                                             out
                                         }
@@ -730,7 +730,7 @@ fun FavoritesShareScreen(
                     val shownNewItems = if (showAllImportNew) {
                         newItems
                     } else {
-                        newItems.takeCachedDirect(15)
+                        newItems.takeCachedEntry(15)
                     }
                     itemsIndexedEntry(shownNewItems, key = { index, item -> "import-new-" + item.appId + "-" + index }, contentType = { _, _ -> "app" }) { _,
                         item ->
@@ -793,8 +793,8 @@ fun FavoritesShareScreen(
                         }
                     }
                 }
-                val otherItems = importPartition.secondDirect()
-                if (otherItems.isNotEmptyDirect()) {
+                val otherItems = importPartition.secondEntry()
+                if (otherItems.isNotEmptyEntry()) {
                     itemEntry(key = "fav-import-other", contentType = "fav-import-other") {
                         V17Card {
                             AppTitleBoldTextEntry(
@@ -805,7 +805,7 @@ fun FavoritesShareScreen(
                                 if (showAllImportOther) {
                                     otherItems
                                 } else {
-                                    otherItems.takeCachedDirect(10)
+                                    otherItems.takeCachedEntry(10)
                                 }
                             shownOtherItems.forEachDirect { item ->
                                 AppCenterRowEntry(
@@ -870,7 +870,7 @@ fun FavoritesShareScreen(
                         AppRowSpaced10 {
                             AppButtonEntry(
                                 onClick = { applyImport(replace = false) },
-                                enabled = selectedIds.isNotEmptyDirect(),
+                                enabled = selectedIds.isNotEmptyEntry(),
                             ) {
                                 AppPlainTextEntry("合并导入勾选的")
                             }
@@ -987,7 +987,7 @@ fun UpdatePolicyScreen(
                     SpacerH12Entry()
                     AppBodySemiBoldTextEntry(
                         "现在有 ${pending.sizeDirect()} 个更新等着" +
-                            if (pending.isEmptyDirect()) {
+                            if (pending.isEmptyEntry()) {
                                 "。"
                             } else {
                                 "，安装包合计约 ${formatSizeEntry(pendingBytes)}。"
@@ -1000,7 +1000,7 @@ fun UpdatePolicyScreen(
                                 state.queuePendingUpdatesEntry()
                                 checkTick++
                             },
-                            enabled = pending.isNotEmptyDirect(),
+                            enabled = pending.isNotEmptyEntry(),
                         ) {
                             AppIconEntry(
                                 IconSystemUpdate,
@@ -1060,7 +1060,7 @@ fun UpdatePolicyScreen(
                             " · 自动更新时段 ${decision.windowLabel}",
                         color = appOnSurfaceVariantColorEntry(),
                     )
-                    if (decision.blockReasons.isNotEmptyDirect()) {
+                    if (decision.blockReasons.isNotEmptyEntry()) {
                         SpacerH10Entry()
                         decision.blockReasons.forEachDirect { reason ->
                             AppCenterRowEntry(
@@ -1197,7 +1197,7 @@ fun UpdatePolicyScreen(
             itemEntry(key = "policy-pending-title", contentType = "policy-pending-title") {
                 SectionTitleEntry("等着更新的 App")
             }
-            if (pending.isEmptyDirect()) {
+            if (pending.isEmptyEntry()) {
                 itemEntry(key = "policy-pending-empty", contentType = "policy-pending-empty") {
                     EmptyStateEntry(
                         icon = IconCheckCircle,
@@ -1211,7 +1211,7 @@ fun UpdatePolicyScreen(
                 val shownPending = if (showAllPending) {
                     pending
                 } else {
-                    pending.takeCachedDirect(15)
+                    pending.takeCachedEntry(15)
                 }
                 itemsEntry(shownPending, key = { "pending-" + it.listKey }, contentType = { "app" }) { app ->
                     AppRowEntry(
@@ -1278,9 +1278,9 @@ private fun appsForSlice(
     for (app in apps) {
         val ok = when (dimension) {
             0 -> {
-                val raw = app.license.trimDirect()
-                val key = if (raw.isEmptyDirect() ||
-                    raw.equalsIgnoreCaseDirect(
+                val raw = app.license.trimEntry()
+                val key = if (raw.isEmptyEntry() ||
+                    raw.equalsIgnoreCaseEntry(
                         "NOASSERTION", ignoreCase = true,
                     )
                 ) {
@@ -1291,13 +1291,13 @@ private fun appsForSlice(
                 key == slice.key
             }
             1 -> licenseFamilyKey(app) == slice.key
-            2 -> app.sourceType.trimDirect().lowercaseDirect()
+            2 -> app.sourceType.trimEntry().lowercaseEntry()
                 .ifBlankDirect { "unknown" } == slice.key
-            3 -> app.origin.trimDirect().lowercaseDirect()
+            3 -> app.origin.trimEntry().lowercaseEntry()
                 .ifBlankDirect { "curated" } == slice.key
-            4 -> app.downloadPolicy.trimDirect().lowercaseDirect()
+            4 -> app.downloadPolicy.trimEntry().lowercaseEntry()
                 .ifBlankDirect { "in-store" } == slice.key
-            5 -> app.category.trimDirect()
+            5 -> app.category.trimEntry()
                 .ifBlankDirect { "未分类" } == slice.key
             6 -> bucket != null &&
                 if (bucket.key == "unknown") {
@@ -1312,18 +1312,18 @@ private fun appsForSlice(
                 slice.key
             else -> ageBucketLabelEntry(app) == slice.key
         }
-        if (ok) rows.addDirect(app.name.lowercaseDirect() to app)
+        if (ok) rows.addEntry(app.name.lowercaseEntry() to app)
     }
     rows.sortByDirect { it.firstDirect() }
     val sorted = arrayListDirect<CatalogApp>(rows.sizeDirect())
-    for (row in rows) sorted.addDirect(row.secondDirect())
+    for (row in rows) sorted.addEntry(row.secondEntry())
     return sorted
 }
 
 private fun licenseFamilyKey(app: CatalogApp): String {
-    val raw = app.license.trimDirect()
-    val key = if (raw.isEmptyDirect() ||
-        raw.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true)
+    val raw = app.license.trimEntry()
+    val key = if (raw.isEmptyEntry() ||
+        raw.equalsIgnoreCaseEntry("NOASSERTION", ignoreCase = true)
     ) {
         "unknown"
     } else {
@@ -1333,20 +1333,20 @@ private fun licenseFamilyKey(app: CatalogApp): String {
     // license instead of an uppercase copy per app.
     return when {
         key == "unknown" -> "unknown"
-        key.startsWithDirect("AGPL", ignoreCase = true) -> "agpl"
-        key.startsWithDirect("LGPL", ignoreCase = true) -> "lgpl"
-        key.startsWithDirect("GPL", ignoreCase = true) -> "gpl"
-        key.startsWithDirect("APACHE", ignoreCase = true) -> "apache"
-        key.startsWithDirect("MPL", ignoreCase = true) ||
-            key.startsWithDirect("EPL", ignoreCase = true) ||
-            key.startsWithDirect("EUPL", ignoreCase = true) ->
+        key.startsWithEntry("AGPL", ignoreCase = true) -> "agpl"
+        key.startsWithEntry("LGPL", ignoreCase = true) -> "lgpl"
+        key.startsWithEntry("GPL", ignoreCase = true) -> "gpl"
+        key.startsWithEntry("APACHE", ignoreCase = true) -> "apache"
+        key.startsWithEntry("MPL", ignoreCase = true) ||
+            key.startsWithEntry("EPL", ignoreCase = true) ||
+            key.startsWithEntry("EUPL", ignoreCase = true) ->
             "weak-copyleft"
-        key.equalsIgnoreCaseDirect("MIT", ignoreCase = true) ||
-            key.startsWithDirect("BSD", ignoreCase = true) ||
-            key.equalsIgnoreCaseDirect("ISC", ignoreCase = true) ||
-            key.equalsIgnoreCaseDirect("ZLIB", ignoreCase = true) ||
-            key.equalsIgnoreCaseDirect("UNLICENSE", ignoreCase = true) ||
-            key.startsWithDirect("CC0", ignoreCase = true) ->
+        key.equalsIgnoreCaseEntry("MIT", ignoreCase = true) ||
+            key.startsWithEntry("BSD", ignoreCase = true) ||
+            key.equalsIgnoreCaseEntry("ISC", ignoreCase = true) ||
+            key.equalsIgnoreCaseEntry("ZLIB", ignoreCase = true) ||
+            key.equalsIgnoreCaseEntry("UNLICENSE", ignoreCase = true) ||
+            key.startsWithEntry("CC0", ignoreCase = true) ->
             "permissive"
         else -> "other"
     }
@@ -1362,7 +1362,7 @@ private fun qualityBucketLabel(quality: Int): String = when {
 }
 
 private fun ageBucketLabel(app: CatalogApp): String {
-    val days = publishedAgeDaysDirect(app.publishedAt) ?: return "时间未知"
+    val days = publishedAgeDaysEntry(app.publishedAt) ?: return "时间未知"
     return when {
         days <= 30 -> "近 30 天更新"
         days <= 180 -> "近半年更新"
@@ -1379,7 +1379,7 @@ private fun localSlices(
     labelsInOrder: List<String>,
     labelOf: (CatalogApp) -> String,
 ): List<DistributionSlice> {
-    if (apps.isEmptyDirect()) return emptyListDirect()
+    if (apps.isEmptyEntry()) return emptyListEntry()
     // Slim (v6.21.0): one pass accumulates count + bytes per
     // label instead of groupBy plus a sumOf per group.
     // Perf (v6.87.0): presized by label count;
@@ -1404,8 +1404,8 @@ private fun localSlices(
     for (label in labelsInOrder) {
         val count = counts[label] ?: continue
         val bytes = byteSums[label] ?: 0L
-        out.addDirect(
-            distributionSliceDirect(
+        out.addEntry(
+            distributionSliceEntry(
                 key = label,
                 label = label,
                 count = count,
@@ -1458,7 +1458,7 @@ private fun VizSliceCard(
                     tint = appOnSurfaceVariantColorEntry(),
                 )
             }
-            if (slice.subLabel.isNotBlankDirect()) {
+            if (slice.subLabel.isNotBlankEntry()) {
                 SpacerH2Entry()
                 AppSmallTextEntry(
                     slice.subLabel,
@@ -1471,7 +1471,7 @@ private fun VizSliceCard(
                     if (maxCount <= 0) {
                         0f
                     } else {
-                        slice.count.toFloatDirect() / maxCount.toFloatDirect()
+                        slice.count.toFloatEntry() / maxCount.toFloatEntry()
                     }
                 },
                 modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry()),
@@ -1487,7 +1487,7 @@ private fun VizSliceCard(
         if (expanded) {
             SpacerH8Entry()
             HorizontalDivider(thickness = DividerDefaults.Thickness, color = appDividerColor())
-            if (apps.isEmptyDirect()) {
+            if (apps.isEmptyEntry()) {
                 AppSmallTextEntry(
                     "这一组是合并出来的「其他」，细项在完整分布里。",
                     color = appOnSurfaceVariantColorEntry(),
@@ -1501,7 +1501,7 @@ private fun VizSliceCard(
                 val shownApps = if (showAllApps) {
                     apps
                 } else {
-                    apps.takeCachedDirect(12)
+                    apps.takeCachedEntry(12)
                 }
                 shownApps.forEachDirect { app ->
                     CompactAppRowEntry(
@@ -1576,9 +1576,9 @@ private fun vizSliceAppsCached(
     ) {
         vizSliceAppsSource = apps
         vizSliceAppsDay = day
-        vizSliceAppsCache.clearDirect()
+        vizSliceAppsCache.clearEntry()
     }
-    val key = dimension.toStringDirect() + "|" + slice.key
+    val key = dimension.toStringEntry() + "|" + slice.key
     val cached = vizSliceAppsCache[key]
     if (cached != null) return cached
     val list = appsForSlice(apps, dimension, slice)
@@ -1608,7 +1608,7 @@ private fun vizQualitySlicesCached(
     if (cached != null) return cached
     val slices = localSlicesEntry(
         apps,
-        listOfDirect(
+        listOfEntry(
             "90 分以上", "75–89 分", "60–74 分",
             "40–59 分", "40 分以下", "还没打分",
         ),
@@ -1626,7 +1626,7 @@ private fun vizAgeSlicesCached(
     if (cached != null && vizAgeDay == day) return cached
     val slices = localSlicesEntry(
         apps,
-        listOfDirect(
+        listOfEntry(
             "近 30 天更新", "近半年更新", "近一年更新",
             "一到两年没更新", "两年以上没更新", "时间未知",
         ),
@@ -1648,7 +1648,7 @@ fun CatalogVizScreen(
     var expandedKey by rememberSaveableNullState<String>()
     // Slim (v6.12.0): constant list, remembered.
     val dimensions = rememberEntry {
-        listOfDirect(
+        listOfEntry(
             "许可证", "许可证家族", "来源", "收录方式",
             "下载方式", "分类", "体积", "质量分", "活跃度",
         )
@@ -1665,13 +1665,13 @@ fun CatalogVizScreen(
         vizSlicesCached(apps, stats, dimension)
     }
     val slices = vizPair.firstDirect()
-    val maxCount = vizPair.secondDirect()
+    val maxCount = vizPair.secondEntry()
     val expandedApps = rememberEntry(
         apps, dimension, expandedKey, slices,
     ) {
         val slice = slices.firstDirect { it.key == expandedKey }
         if (slice == null) {
-            emptyListDirect()
+            emptyListEntry()
         } else {
             vizSliceAppsCached(apps, dimension, slice)
         }
@@ -1679,7 +1679,7 @@ fun CatalogVizScreen(
 
     AppColumnFillMaxSize {
         SubTopBarEntry("目录分布", onBack)
-        if (apps.isEmptyDirect()) {
+        if (apps.isEmptyEntry()) {
             EmptyStateEntry(
                 icon = IconPieChart,
                 title = "目录还没加载出来",
@@ -1786,7 +1786,7 @@ fun CatalogVizScreen(
                     apps = if (expandedKey == slice.key) {
                         expandedApps
                     } else {
-                        emptyListDirect()
+                        emptyListEntry()
                     },
                     maxCount = maxCount,
                     expanded = expandedKey == slice.key,
@@ -1964,7 +1964,7 @@ private fun favShareShownCached(
     ) {
         return cached
     }
-    val built = favoriteApps.takeDirect(20)
+    val built = favoriteApps.takeEntry(20)
     favShareShownSource = favoriteApps
     favShareShownCache = built
     return built

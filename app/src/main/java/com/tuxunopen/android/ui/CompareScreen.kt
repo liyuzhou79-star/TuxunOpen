@@ -5,32 +5,32 @@
 
 package com.tuxunopen.android.ui
 
-import com.tuxunopen.android.data.hasUpdateDirect
-import com.tuxunopen.android.data.compareAppsDirect
+import com.tuxunopen.android.data.hasUpdateEntry
+import com.tuxunopen.android.data.compareAppsEntry
 
 import com.tuxunopen.android.data.formatStarsEntry
 import com.tuxunopen.android.data.formatSizeEntry
-import com.tuxunopen.android.data.writeDirect
+import com.tuxunopen.android.data.writeEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 
-import com.tuxunopen.android.data.lastIndexDirect
+import com.tuxunopen.android.data.lastIndexEntry
 
-import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.arrayListEntry
 
 import com.tuxunopen.android.data.firstDirect
-import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.sizeDirect
-import com.tuxunopen.android.data.indicesDirect
+import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.SharedUtf8
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.SharedIntentExtraSubject
-import com.tuxunopen.android.data.createChooserDirect
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.createChooserEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.appendEntry
 
-import com.tuxunopen.android.data.toStringDirect
-import com.tuxunopen.android.data.stringBuilderDirect
+import com.tuxunopen.android.data.toStringEntry
+import com.tuxunopen.android.data.stringBuilderEntry
 import androidx.compose.runtime.Immutable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -51,18 +51,18 @@ import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.compareApps
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.replaceCompareUnsafeDirect
-import com.tuxunopen.android.data.trimDirect
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
-import com.tuxunopen.android.data.containsDirect
+import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
+import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.ifBlankDirect
-import com.tuxunopen.android.data.trimCharsDirect
-import com.tuxunopen.android.data.orEmptyDirect
+import com.tuxunopen.android.data.trimCharsEntry
+import com.tuxunopen.android.data.orEmptyEntry
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.buildStringDirect
-import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.takeEntry
 
 
 /**
@@ -141,14 +141,14 @@ private fun compareCandidatesCached(
         return cached
     }
     val built: Pair<List<CatalogApp>, Int> =
-        if (q.isEmptyDirect()) {
+        if (q.isEmptyEntry()) {
             if (expanded) {
                 apps to apps.sizeDirect()
             } else {
                 val out = arrayListDirect<CatalogApp>(20)
                 for (app in apps) {
                     if (out.sizeDirect() >= 20) break
-                    out.addDirect(app)
+                    out.addEntry(app)
                 }
                 out to apps.sizeDirect()
             }
@@ -161,18 +161,18 @@ private fun compareCandidatesCached(
             )
             var total = 0
             for (app in apps) {
-                if (app.name.containsDirect(
+                if (app.name.containsEntry(
                         q, ignoreCase = true,
                     ) ||
-                    app.author.containsDirect(
+                    app.author.containsEntry(
                         q, ignoreCase = true,
                     ) ||
-                    app.category.containsDirect(q) ||
-                    app.intro.containsDirect(q)
+                    app.category.containsEntry(q) ||
+                    app.intro.containsEntry(q)
                 ) {
                     total++
                     if (expanded || out.sizeDirect() < 20) {
-                        out.addDirect(app)
+                        out.addEntry(app)
                     }
                 }
             }
@@ -194,7 +194,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     // with every match); expand shows all, changing the
     // query collapses again. Nothing is hidden for good.
     var pickerExpanded by rememberSaveableFalseStateEntry(query)
-    val q = query.trimDirect()
+    val q = query.trimEntry()
     // Perf (v10.17.0): file-local candidate cache;
     // re-entering the picker rescanned the whole
     // catalog for the same query. Same candidates,
@@ -207,18 +207,18 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         )
     }
     val candidates = candidatePair.firstDirect()
-    val candidateCount = candidatePair.secondDirect()
+    val candidateCount = candidatePair.secondEntry()
     AppPageList {
         itemEntry(key = "picker-head", contentType = "picker-head") {
             Column {
                 AppHeadlineBoldTextEntry(
-                    if (picked.isEmptyDirect()) {
+                    if (picked.isEmptyEntry()) {
                         "选两个 App 并排比一比"
                     } else {
                         "已选「${picked[0].name}」，再选一个"
                     },
                 )
-                if (picked.isNotEmptyDirect()) {
+                if (picked.isNotEmptyEntry()) {
                     SpacerH8Entry()
                     AppRowSpaced8 {
                         for (app in picked) {
@@ -248,7 +248,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     value = query,
                     // Query cap (v9.8.0): 100 chars,
                     // same as the main search field.
-                    onValueChange = { query = it.takeDirect(100) },
+                    onValueChange = { query = it.takeEntry(100) },
                     modifier = SharedFillMaxWidth,
                     singleLine = true,
                     label = { AppPlainTextEntry("搜 App 名、作者或分类") },
@@ -258,7 +258,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 )
             }
         }
-        if (candidates.isEmptyDirect()) {
+        if (candidates.isEmptyEntry()) {
             itemEntry(key = "picker-empty", contentType = "picker-empty") {
                 EmptyStateEntry(
                     icon = IconCompareArrows,
@@ -292,7 +292,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             maxLines = 2,
                             overflow = SharedOverflowEllipsis,
                         )
-                        if (app.intro.isNotBlankDirect()) {
+                        if (app.intro.isNotBlankEntry()) {
                             AppBodyTextEntry(
                                 app.intro,
                                 color = appOnSurfaceVariantColorEntry(),
@@ -367,7 +367,7 @@ private fun compareRows(
 ): List<CompareRow> {
     fun installedText(app: CatalogApp): String {
         val info = state.installedEntry(app) ?: return "没装"
-        return if (hasUpdateDirect(app, info)) {
+        return if (hasUpdateEntry(app, info)) {
             "已装 ${info.versionName ?: ""}，有新版"
         } else {
             "已装 ${info.versionName ?: ""}，是最新"
@@ -376,12 +376,12 @@ private fun compareRows(
     // Perf (v6.58.0): filter + map + two concatenations
     // built four lists; build the rows directly in one
     // pass. Same rows, same order.
-    val compared = compareAppsDirect(a, b)
+    val compared = compareAppsEntry(a, b)
     val rows = arrayListDirect<CompareRow>(compared.rows.sizeDirect() + 2)
-    rows.addDirect(compareRowEntry("一句话介绍", a.intro, b.intro))
+    rows.addEntry(compareRowEntry("一句话介绍", a.intro, b.intro))
     for (row in compared.rows) {
         if (row.key == "name") continue
-        rows.addDirect(
+        rows.addEntry(
             compareRowEntry(
                 label = row.label,
                 left = row.left,
@@ -390,7 +390,7 @@ private fun compareRows(
             ),
         )
     }
-    rows.addDirect(
+    rows.addEntry(
         compareRowEntry("你手机里", installedText(a), installedText(b)),
     )
     return rows
@@ -466,9 +466,9 @@ private fun CompareTable(
         itemEntry(key = "compare-table", contentType = "compare-table") {
             GroupCard {
                 AppColumnPaddingVertical6 {
-                    for (index in rows.indicesDirect()) {
+                    for (index in rows.indicesEntry()) {
                         CompareRowView(rows[index])
-                        if (index < rows.lastIndexDirect()) {
+                        if (index < rows.lastIndexEntry()) {
                             SpacerH2Entry()
                         }
                     }
@@ -481,8 +481,8 @@ private fun CompareTable(
         // a cache, this section did not). Cached by
         // both app identities; same permission sets.
         val comparison = compareDiffCached(a, b)
-        if (comparison.onlyLeftPermissions.isNotEmptyDirect() ||
-            comparison.onlyRightPermissions.isNotEmptyDirect()
+        if (comparison.onlyLeftPermissions.isNotEmptyEntry() ||
+            comparison.onlyRightPermissions.isNotEmptyEntry()
         ) {
             itemEntry(key = "compare-permissions", contentType = "compare-permissions") {
                 GroupCard {
@@ -576,7 +576,7 @@ private fun CompareExportCard(
                     // Perf (v6.79.0): stream instead of copying
                     // the whole export into a byte array.
                     java.io.OutputStreamWriter(out, SharedUtf8)
-                        .use { writer -> writer.writeDirect(pendingSave) }
+                        .use { writer -> writer.writeEntry(pendingSave) }
                 } != null
         } catch (_: Exception) {
             false
@@ -602,9 +602,9 @@ private fun CompareExportCard(
             // limits and fail the save. Real
             // names sit far below 60 chars.
             name.replaceCompareUnsafeDirect()
-                .trimCharsDirect('-')
-                .takeDirect(60)
-                .trimCharsDirect('-')
+                .trimCharsEntry('-')
+                .takeEntry(60)
+                .trimCharsEntry('-')
                 .ifBlankDirect { "app" }
         }
         return "对比-" + safe(a.name) + "-vs-" + safe(b.name) + ext
@@ -649,7 +649,7 @@ private fun CompareExportCard(
                 AppButtonEntry(
                     onClick = {
                         context.safeStartActivityEntry(
-                            createChooserDirect(
+                            createChooserEntry(
                                 sendIntentEntry().applyDirect {
                                     type = "text/plain"
                                     putExtra(
@@ -749,7 +749,7 @@ private fun CompareExportCard(
             if (note != null) {
                 SpacerH8Entry()
                 AppBodyTextEntry(
-                    note.orEmptyDirect(),
+                    note.orEmptyEntry(),
                     color = appPrimaryColorEntry(),
                 )
             }
@@ -883,7 +883,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
         // re-entry cache; same picks, same order.
         comparePickedCachedEntry(state)
     }
-    if (picked.isEmptyDirect()) return
+    if (picked.isEmptyEntry()) return
     CardEntry(
         modifier = SharedFillMaxWidthPaddingH16V10,
         shape = appExtraLargeShapeEntry(),
@@ -902,9 +902,9 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                     "对比：" + buildStringDirect {
                         var first = true
                         for (app in picked) {
-                            if (!first) appendDirect(" vs ")
+                            if (!first) appendEntry(" vs ")
                             first = false
-                            appendDirect(app.name)
+                            appendEntry(app.name)
                         }
                     }, maxLines = 2, overflow = SharedOverflowEllipsis)
                 AppSmallTextEntry(
@@ -982,7 +982,7 @@ private fun comparePickedCached(
     val out = arrayListDirect<CatalogApp>(2)
     for (id in state.compareIds) {
         val app = byId[id]
-        if (app != null) out.addDirect(app)
+        if (app != null) out.addEntry(app)
     }
     pickedAppsSource = state.apps
     pickedIdsSource = state.compareIds
@@ -1003,7 +1003,7 @@ private fun compareDiffCached(
     if (cached != null && diffA === a && diffB === b) {
         return cached
     }
-    val built = compareAppsDirect(a, b)
+    val built = compareAppsEntry(a, b)
     diffA = a
     diffB = b
     diffCache = built
@@ -1022,16 +1022,16 @@ private fun comparePlainNamesCached(
     }
     // Perf (v6.65.0): flatMap + joinToString
     // copied the names; join directly.
-    val sb = stringBuilderDirect(raw.sizeDirect() * 8 + 16)
+    val sb = stringBuilderEntry(raw.sizeDirect() * 8 + 16)
     for (group in groupPermissionsEntry(raw)) {
         for (name in group.items) {
-            if (sb.isNotEmptyDirect()) {
-                sb.appendDirect("、")
+            if (sb.isNotEmptyEntry()) {
+                sb.appendEntry("、")
             }
-            sb.appendDirect(name)
+            sb.appendEntry(name)
         }
     }
-    val built = sb.toStringDirect().ifBlankDirect { "无" }
+    val built = sb.toStringEntry().ifBlankDirect { "无" }
     plainRawSource = raw
     plainCache = built
     return built

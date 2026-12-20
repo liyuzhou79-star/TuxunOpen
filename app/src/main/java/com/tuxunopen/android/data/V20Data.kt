@@ -104,7 +104,7 @@ enum class FeatureAction(val id: String) {
         fun fromId(id: String?): FeatureAction? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trimDirect()?.lowercaseRootDirect()
+            val wanted = id?.trimEntry()?.lowercaseRootEntry()
             return entries.firstDirect {
                 it.id == wanted
             }
@@ -149,13 +149,13 @@ data class FeatureChecklistItem(
     private val searchHaystack: String by lazy {
         (title + '\n' + description + '\n' + entry + '\n' +
             note + '\n' + group.label + '\n' + id)
-            .lowercaseRootDirect()
+            .lowercaseRootEntry()
     }
 
     /** True when [query] hits title/description/entry/note. */
     fun matches(query: String): Boolean =
         matchesPrepared(
-            query.trimDirect().lowercaseRootDirect(),
+            query.trimEntry().lowercaseRootEntry(),
         )
 
     /**
@@ -165,8 +165,8 @@ data class FeatureChecklistItem(
      * every item checked. Same verdicts.
      */
     fun matchesPrepared(preparedQuery: String): Boolean {
-        if (preparedQuery.isEmptyDirect()) return true
-        return searchHaystack.containsDirect(preparedQuery)
+        if (preparedQuery.isEmptyEntry()) return true
+        return searchHaystack.containsEntry(preparedQuery)
     }
 }
 
@@ -176,9 +176,9 @@ object FeatureChecklist {
      * Every user-facing feature as of v2.3.0. Order inside a
      * group is roughly "most used first", not chronological.
      */
-    val items: List<FeatureChecklistItem> = listOfDirect(
+    val items: List<FeatureChecklistItem> = listOfEntry(
         // ---- 找应用 ----
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "home", group = SharedFeatureGroupDiscover,
             title = "首页推荐与分区",
             description = "精选、最近更新、大家都在用等分区，一页逛完目录",
@@ -186,21 +186,21 @@ object FeatureChecklist {
             iconId = "home", action = SharedFeatureActionTabHome,
             note = "分区可在「首页区块」里自定义显隐和顺序",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "category", group = SharedFeatureGroupDiscover,
             title = "分类浏览",
             description = "按工具系统、浏览器隐私等分类看 App，精选排前面",
             entry = "底部「分类」", sinceVersion = "0.1.0",
             iconId = "category", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "search", group = SharedFeatureGroupDiscover,
             title = "搜索",
             description = "按名称、作者、包名搜，热门词和结果数都看得见",
             entry = "首页顶部搜索入口", sinceVersion = "0.1.0",
             iconId = "search", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "search-filters", group = SharedFeatureGroupDiscover,
             title = "搜索加分类",
             description = "关键词加分类 chip 就能找，筛选条下滑自动隐藏",
@@ -208,371 +208,371 @@ object FeatureChecklist {
             iconId = "tune", action = null,
             note = "v6.19.0 起只留关键词加分类",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "external-guide", group = SharedFeatureGroupDiscover,
             title = "官方外链三步引导",
             description = "许可证不允许店内下载的 App，详情页讲清为什么、怎么去官方页下、装好怎么回来",
             entry = "官方外链 App 详情页", sinceVersion = "2.3.0",
             iconId = "open-in-new", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "safe-links", group = SharedFeatureGroupDiscover,
             title = "链接打不开不退出",
             description = "官方链接、分享、导出打不开时给大白话提示，不会闪退",
             entry = "全商店", sinceVersion = "2.3.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "category-filter", group = SharedFeatureGroupDiscover,
             title = "分类浏览",
             description = "分类 chip 点开直接看列表，「全部」是全目录",
             entry = "底部「分类」", sinceVersion = "2.4.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "search-rescue", group = SharedFeatureGroupDiscover,
             title = "搜不到也有路走",
             description = "没结果时有热门词和大家都在用，不再死胡同",
             entry = "搜索页", sinceVersion = "2.4.0",
             iconId = "search", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "screenshot-gallery", group = SharedFeatureGroupDiscover,
             title = "截图完整显示与画廊",
             description = "横屏截图不再被裁，点开全屏可滑、可点圆点和箭头；没截图明说并给官方页",
             entry = "App 详情页", sinceVersion = "2.4.0",
             iconId = "explore", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "screenshot-rich-home", group = SharedFeatureGroupDiscover,
             title = "截图齐全精选",
             description = "首页新区块：官方截图至少三张的 App，先看清长什么样再装",
             entry = "底部「首页」", sinceVersion = "2.4.0",
             iconId = "explore", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "healthy-picks-home", group = SharedFeatureGroupDiscover,
             title = "状态健康精选",
             description = "首页新区块：链接资料齐全、质量靠前且还没装过的 App",
             entry = "底部「首页」", sinceVersion = "2.5.0",
             iconId = "verified", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "not-installed-filter", group = SharedFeatureGroupDiscover,
             title = "已装标记",
             description = "已装的 App 卡片上有标记，首页精选区挑没装过的",
             entry = "各列表", sinceVersion = "2.5.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "favorite-updates", group = SharedFeatureGroupDiscover,
             title = "更新一页看完",
             description = "更新页只看可更新或全部，全部更新只算店内的",
             entry = "底部「更新」", sinceVersion = "2.5.0",
             iconId = "favorite", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "pre-install-check", group = SharedFeatureGroupDetail,
             title = "详情信息行",
             description = "详情信息：版本、大小、更新、许可证、来源、星标一次看清，技术细节折叠",
             entry = "App 详情页", sinceVersion = "2.5.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "active-picks-home", group = SharedFeatureGroupDiscover,
             title = "维护活跃精选",
             description = "首页新区块：最近还在更新、星标质量靠前的 App，停更扣分",
             entry = "底部「首页」", sinceVersion = "2.6.0",
             iconId = "explore", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "category-favorites-filter", group = SharedFeatureGroupDiscover,
             title = "收藏分组标签",
             description = "收藏过的在收藏页按分组和标签看",
             entry = "我的 → 收藏", sinceVersion = "2.6.0",
             iconId = "favorite", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "search-shots-filter", group = SharedFeatureGroupDiscover,
             title = "截图齐全精选",
             description = "首页区块挑官方截图至少三张的 App",
             entry = "底部「首页」", sinceVersion = "2.6.0",
             iconId = "search", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "wrap-rows-audit", group = SharedFeatureGroupDiscover,
             title = "按钮行全换行",
             description = "全 App 按钮行自动换行全可见，不再横滑藏字挤压",
             entry = "各页面", sinceVersion = "2.6.0",
             iconId = "tune", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "fresh-week-home", group = SharedFeatureGroupDiscover,
             title = "本周新版",
             description = "首页新区块：最近七天刚发布新版的 App，没有时自动隐藏",
             entry = "底部「首页」", sinceVersion = "2.7.0",
             iconId = "explore", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "fresh-week-filters", group = SharedFeatureGroupDiscover,
             title = "本周新版",
             description = "首页区块看最近七天发布新版的 App",
             entry = "底部「首页」", sinceVersion = "2.7.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "fresh-week-updates", group = SharedFeatureGroupDiscover,
             title = "更新逐个点",
             description = "更新页直接列全部可更新的，逐个点先更想更的",
             entry = "底部「更新」", sinceVersion = "2.7.0",
             iconId = "favorite", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "size-vs-category", group = SharedFeatureGroupDetail,
             title = "体积信息",
             description = "详情信息行写明安装包大小，外链明说去官方页面看",
             entry = "App 详情页", sinceVersion = "2.7.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "permission-light-home", group = SharedFeatureGroupDiscover,
             title = "权限克制精选",
             description = "首页新区块：权限不超过12项且无高风险权限的 App，权限未知不冒充",
             entry = "底部「首页」", sinceVersion = "2.8.0",
             iconId = "verified", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "permission-light-filters", group = SharedFeatureGroupDiscover,
             title = "权限克制精选",
             description = "首页区块挑权限不超过12项且无高风险权限的 App",
             entry = "底部「首页」", sinceVersion = "2.8.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "permission-light-updates", group = SharedFeatureGroupDiscover,
             title = "更新写清大小",
             description = "更新页每个 App 写明版本和大小，挑着逐个更",
             entry = "底部「更新」", sinceVersion = "2.8.0",
             iconId = "favorite", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "permission-light-detail", group = SharedFeatureGroupDetail,
             title = "权限克制口径",
             description = "记录权限不超过十二项且无高风险权限才算克制，未记录不冒充",
             entry = "App 详情页", sinceVersion = "2.8.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "crash-record", group = SharedFeatureGroupSettings,
             title = "上次崩溃记录",
             description = "闪退原因自动记下来，关于页可看、可复制、可清除",
             entry = "我的 → 关于 → 侦错", sinceVersion = "2.8.1",
             iconId = "verified", action = SharedFeatureActionAbout,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "parallel-crawler", group = SharedFeatureGroupDiscover,
             title = "多路并行收集新 App",
             description = "目录每小时多路并行扫 GitHub 与 F-Droid，限流预算全局共享不超速",
             entry = "目录自动更新", sinceVersion = "2.8.1",
             iconId = "search", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "permissive-home", group = SharedFeatureGroupDiscover,
             title = "许可证宽松精选",
             description = "首页新区块：MIT、Apache、BSD 等宽松许可证的 App，未标注不冒充",
             entry = "底部「首页」", sinceVersion = "2.9.0",
             iconId = "verified", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "permissive-filters", group = SharedFeatureGroupDiscover,
             title = "许可证宽松精选",
             description = "首页区块挑 MIT、Apache、BSD 等宽松许可证的 App",
             entry = "底部「首页」", sinceVersion = "2.9.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "permissive-updates", group = SharedFeatureGroupDiscover,
             title = "外链不混批量",
             description = "官方外链单独标出，不混进全部更新",
             entry = "底部「更新」", sinceVersion = "2.9.0",
             iconId = "favorite", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "permissive-detail", group = SharedFeatureGroupDetail,
             title = "许可证宽松口径",
             description = "MIT、Apache 等宽松许可证才算，未标注不冒充",
             entry = "App 详情页", sinceVersion = "2.9.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "small-home", group = SharedFeatureGroupDiscover,
             title = "轻量小应用",
             description = "首页区块：安装包不到 10 MB 的店内 App，体积未知和官方外链不冒充小体积",
             entry = "底部「首页」", sinceVersion = "3.0.0",
             iconId = "verified", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "small-filters", group = SharedFeatureGroupDiscover,
             title = "轻量小应用",
             description = "首页区块挑安装包不到 10 MB 的店内 App",
             entry = "底部「首页」", sinceVersion = "3.0.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "small-updates", group = SharedFeatureGroupDiscover,
             title = "小包先更",
             description = "更新页写明大小，流量不多时挑小的逐个更",
             entry = "底部「更新」", sinceVersion = "3.0.0",
             iconId = "favorite", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "small-detail", group = SharedFeatureGroupDetail,
             title = "小体积口径",
             description = "店内安装包不到 10 MB 才算小体积，外链或未知不冒充",
             entry = "App 详情页", sinceVersion = "3.0.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "popular-home", group = SharedFeatureGroupDiscover,
             title = "大家都在用",
             description = "首页区块：星标过万的人气 App，没记录星标的不冒充人气高",
             entry = "底部「首页」", sinceVersion = "3.1.0",
             iconId = "verified", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "popular-filters", group = SharedFeatureGroupDiscover,
             title = "大家都在用",
             description = "首页区块挑星标过万的人气 App",
             entry = "底部「首页」", sinceVersion = "3.1.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "popular-updates", group = SharedFeatureGroupDiscover,
             title = "更新不排序",
             description = "更新页不按体积星标排序，直接列全部可更新的",
             entry = "底部「更新」", sinceVersion = "3.1.0",
             iconId = "favorite", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "popular-detail", group = SharedFeatureGroupDetail,
             title = "人气高口径",
             description = "记录星标过万才算人气高，没记录不冒充",
             entry = "App 详情页", sinceVersion = "3.1.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "shotrich-home", group = SharedFeatureGroupDiscover,
             title = "截图齐全精选",
             description = "首页区块：官方截图至少三张的 App，装之前先看清长什么样",
             entry = "底部「首页」", sinceVersion = "3.2.0",
             iconId = "verified", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "shotrich-filters", group = SharedFeatureGroupDiscover,
             title = "截图齐全精选",
             description = "首页区块挑官方截图至少三张的 App",
             entry = "底部「首页」", sinceVersion = "3.2.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "shotrich-updates", group = SharedFeatureGroupDiscover,
             title = "更新看说明",
             description = "更新日志一页看完所有可更新 App 的说明",
             entry = "底部「更新」", sinceVersion = "3.2.0",
             iconId = "favorite", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "shotrich-detail", group = SharedFeatureGroupDetail,
             title = "截图齐全口径",
             description = "官方截图至少三张才算截图齐全，详情页能全屏看",
             entry = "App 详情页", sinceVersion = "3.2.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "profile-home", group = SharedFeatureGroupDiscover,
             title = "资料齐全精选",
             description = "首页区块：图标、截图、许可证和介绍四项全齐的 App",
             entry = "底部「首页」", sinceVersion = "3.3.0",
             iconId = "verified", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "profile-filters", group = SharedFeatureGroupDiscover,
             title = "资料齐全精选",
             description = "首页区块挑图标、截图、许可证、介绍四项全齐的 App",
             entry = "底部「首页」", sinceVersion = "3.3.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "profile-updates", group = SharedFeatureGroupDiscover,
             title = "只看可更新",
             description = "更新页只留只看可更新和全部两个选择",
             entry = "底部「更新」", sinceVersion = "3.3.0",
             iconId = "favorite", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "profile-detail", group = SharedFeatureGroupDetail,
             title = "资料齐全口径",
             description = "图标、截图、许可证、介绍四项全齐才算，缺一项不冒充",
             entry = "App 详情页", sinceVersion = "3.3.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "desrich-home", group = SharedFeatureGroupDiscover,
             title = "介绍清楚精选",
             description = "首页区块：介绍至少六十字的 App，装之前先了解清楚",
             entry = "底部「首页」", sinceVersion = "3.3.0",
             iconId = "verified", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "desrich-filters", group = SharedFeatureGroupDiscover,
             title = "介绍清楚精选",
             description = "首页区块挑介绍至少六十字的 App",
             entry = "底部「首页」", sinceVersion = "3.3.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "desrich-updates", group = SharedFeatureGroupDiscover,
             title = "更新占满屏",
             description = "更新页筛选条下滑自动隐藏，列表占满屏",
             entry = "底部「更新」", sinceVersion = "3.3.0",
             iconId = "favorite", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "desrich-detail", group = SharedFeatureGroupDetail,
             title = "介绍清楚口径",
             description = "介绍至少六十字才算，短介绍不冒充，短也不代表不好",
             entry = "App 详情页", sinceVersion = "3.3.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "slim-home", group = SharedFeatureGroupDiscover,
             title = "精简首页",
             description = "默认只剩精选大卡、最近更新、大家都在用、分类宫格四组，其余区块可在排首页区块打开",
             entry = "底部「首页」", sinceVersion = "3.4.0",
             iconId = "verified", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "slim-filters", group = SharedFeatureGroupDiscover,
             title = "筛选大删",
             description = "分类、搜索、更新、评分、推荐、通知只留必要筛选",
             entry = "各页面", sinceVersion = "3.4.0",
             iconId = "tune", action = SharedFeatureActionTabCategory,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "slim-detail", group = SharedFeatureGroupDetail,
             title = "精简详情页",
             description = "介绍全文、安装按钮、截图、信息、权限、更新说明在前，旁白卡全删",
             entry = "App 详情页", sinceVersion = "3.4.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "slim-about", group = SharedFeatureGroupDiscover,
             title = "干净关于页",
             description = "关于页去掉紫色渐变，改干净的 tonal 表面和正常文字色",
             entry = "我的 → 关于", sinceVersion = "3.4.0",
             iconId = "verified", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "pinyin-search", group = SharedFeatureGroupDiscover,
             title = "拼音与模糊搜索",
             description = "打拼音首字母也能搜到，拼错一点也能纠回来",
@@ -580,42 +580,42 @@ object FeatureChecklist {
             iconId = "search", action = null,
             note = "首字母搜索 v0.8.0 已有",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "search-history", group = SharedFeatureGroupDiscover,
             title = "搜索历史",
             description = "搜过的词记下来，可单删、可清空",
             entry = "搜索页", sinceVersion = "0.1.2",
             iconId = "history", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "saved-search", group = SharedFeatureGroupDiscover,
             title = "保存的搜索",
             description = "常用关键词和分类存下来，下次一键套用",
             entry = "搜索页", sinceVersion = "1.3.0",
             iconId = "bookmark", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "recently-viewed", group = SharedFeatureGroupDiscover,
             title = "最近看过",
             description = "刚看过的 App 在首页留个入口，可清空",
             entry = "底部「首页」", sinceVersion = "0.1.7",
             iconId = "history", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "random-pick", group = SharedFeatureGroupDiscover,
             title = "随便逛逛",
             description = "随机挑一个 App 打开，适合没目标时翻翻",
             entry = "底部「首页」", sinceVersion = "0.1.7",
             iconId = "explore", action = SharedFeatureActionTabHome,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "newly-added", group = SharedFeatureGroupDiscover,
             title = "新收录日志",
             description = "目录最近新进了哪些 App，一页看清",
             entry = "我的 → 新收录日志", sinceVersion = "0.7.0",
             iconId = "new-releases", action = SharedFeatureActionNewly,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "smart-recommend", group = SharedFeatureGroupDiscover,
             title = "为你推荐",
             description = "按你的收藏、评分和已装分类在本地算推荐，并写明理由",
@@ -623,14 +623,14 @@ object FeatureChecklist {
             iconId = "auto-awesome", action = SharedFeatureActionRecommend,
             note = "只在本机算，不上传任何数据",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "category-depth", group = SharedFeatureGroupDiscover,
             title = "分类深度",
             description = "每个分类的趋势、活跃榜和质量榜",
             entry = "分类页 / 我的 → 分类深度", sinceVersion = "1.6.0",
             iconId = "insights", action = SharedFeatureActionCategoryDepth,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "compare", group = SharedFeatureGroupDiscover,
             title = "应用对比",
             description = "选两个 App 并排比版本、大小、许可证等十几项",
@@ -639,14 +639,14 @@ object FeatureChecklist {
             note = "v1.8.0 起可导出文本 / Markdown / JSON",
         ),
         // ---- 详情与信任 ----
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "detail", group = SharedFeatureGroupDetail,
             title = "详情大白话",
             description = "作者、来源、许可证、版本大小和「来源靠谱吗」一次讲清",
             entry = "点任意 App 卡片", sinceVersion = "0.1.1",
             iconId = "apps", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "screenshots", group = SharedFeatureGroupDetail,
             title = "官方截图画廊",
             description = "作者官方截图横滑看，可全屏放大",
@@ -654,7 +654,7 @@ object FeatureChecklist {
             iconId = "photo-library", action = null,
             note = "截图数据 v0.1.3 起收录，没有就不显示、不造假图",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "permissions", group = SharedFeatureGroupDetail,
             title = "权限大白话",
             description = "权限按用途分组解释，风险项单独标出来",
@@ -662,28 +662,28 @@ object FeatureChecklist {
             iconId = "shield", action = null,
             note = "已装的读真实权限；未装的用目录数据，没有就明说",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "licenses", group = SharedFeatureGroupDetail,
             title = "许可证说明库",
             description = "GPL、Apache、MIT 等许可证到底啥意思，大白话版",
             entry = "我的 → 许可证说明", sinceVersion = "0.1.8",
             iconId = "gavel", action = SharedFeatureActionLicenses,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "version-history", group = SharedFeatureGroupDetail,
             title = "版本历史",
             description = "这个 App 以前的版本和每次更新了什么",
             entry = "App 详情页", sinceVersion = "0.6.0",
             iconId = "history", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "similar", group = SharedFeatureGroupDetail,
             title = "同类与同作者推荐",
             description = "详情页底部推同分类、同作者的 App，并说明理由",
             entry = "App 详情页底部", sinceVersion = "0.1.6",
             iconId = "recommend", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "personal-rating", group = SharedFeatureGroupDetail,
             title = "个人评分与笔记",
             description = "给 App 打自己的分、记一句话，只存在本机",
@@ -691,7 +691,7 @@ object FeatureChecklist {
             sinceVersion = "1.4.0",
             iconId = "star", action = SharedFeatureActionRatings,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "share-card", group = SharedFeatureGroupDetail,
             title = "分享与分享卡图片",
             description = "把 App 分享给朋友，可生成一张带图标的卡片图",
@@ -700,7 +700,7 @@ object FeatureChecklist {
             note = "文字分享 v0.1.3 已有；个人笔记默认不进分享卡",
         ),
         // ---- 下载与安装 ----
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "in-store-download", group = SharedFeatureGroupDownload,
             title = "商店内下载与校验安装",
             description = "在商店里直接下载，装之前核包名、校验值和签名",
@@ -708,28 +708,28 @@ object FeatureChecklist {
             iconId = "download", action = null,
             note = "包只从作者官方源下，本站不存包、不做镜像",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "external-link", group = SharedFeatureGroupDownload,
             title = "官方外链",
             description = "许可证不允许代下发的项目，跳官方页自己下载",
             entry = "App 详情页", sinceVersion = "0.1.1",
             iconId = "open-in-new", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "download-queue", group = SharedFeatureGroupDownload,
             title = "下载队列",
             description = "排队、进行、完成统一管理，并发数可调",
             entry = "我的 → 下载队列", sinceVersion = "0.1.4",
             iconId = "queue", action = SharedFeatureActionQueue,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "resume-retry", group = SharedFeatureGroupDownload,
             title = "断点续传与自动重试",
             description = "断网或失败后从已下的地方接着下，自动重试几次",
             entry = "下载时自动", sinceVersion = "0.6.0",
             iconId = "refresh", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "pause-cancel", group = SharedFeatureGroupDownload,
             title = "暂停 / 继续 / 取消下载",
             description = "单个和全部下载都能暂停、继续或取消",
@@ -737,56 +737,56 @@ object FeatureChecklist {
             iconId = "pause", action = SharedFeatureActionQueue,
             note = "取消下载 v0.5.0 已有，真暂停 v1.1.0 接线",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "speed-limit", group = SharedFeatureGroupDownload,
             title = "下载限速",
             description = "给下载设个速度上限，不抢别的 App 的网",
             entry = "我的 → 设置", sinceVersion = "1.2.0",
             iconId = "speed", action = SharedFeatureActionSettings,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "offline-packages", group = SharedFeatureGroupDownload,
             title = "离线安装包",
             description = "下好的安装包留着，没网也能装，可清理",
             entry = "我的 → 离线安装包", sinceVersion = "0.7.0",
             iconId = "inventory", action = SharedFeatureActionOffline,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "auto-install", group = SharedFeatureGroupDownload,
             title = "下载完成自动安装",
             description = "可选开关：校验通过后自动调起系统安装器，最后一步仍由你确认",
             entry = "我的 → 设置", sinceVersion = "0.8.0",
             iconId = "check-circle", action = SharedFeatureActionSettings,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "offline-mode", group = SharedFeatureGroupDownload,
             title = "离线模式",
             description = "开着时不拉目录、不下新包、不拉新图，缓存和离线包照常可用",
             entry = "我的 → 设置", sinceVersion = "1.2.0",
             iconId = "cloud-off", action = SharedFeatureActionSettings,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "download-records", group = SharedFeatureGroupDownload,
             title = "下载记录",
             description = "下过哪些 App、成没成、下了多大，都能查",
             entry = "我的 → 下载记录", sinceVersion = "0.1.0",
             iconId = "history", action = SharedFeatureActionRecords,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "traffic-stats", group = SharedFeatureGroupDownload,
             title = "流量统计",
             description = "下载用了多少流量，按网络类型估算并明说估算",
             entry = "我的 → 流量统计", sinceVersion = "1.6.0",
             iconId = "bar-chart", action = SharedFeatureActionTraffic,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "monthly-report", group = SharedFeatureGroupDownload,
             title = "存储与流量月报",
             description = "按月的流量和存储占用，可导出",
             entry = "我的 → 存储与流量月报", sinceVersion = "1.8.0",
             iconId = "assessment", action = SharedFeatureActionMonthly,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "storage-manager", group = SharedFeatureGroupDownload,
             title = "存储占用管理",
             description = "缓存、离线包、记录各占多少，一键清理",
@@ -794,7 +794,7 @@ object FeatureChecklist {
             iconId = "storage", action = SharedFeatureActionStorage,
         ),
         // ---- 更新与提醒 ----
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "updates", group = SharedFeatureGroupUpdates,
             title = "更新检测",
             description = "本机已装 App 和目录版本对比，有新版列出来",
@@ -802,70 +802,70 @@ object FeatureChecklist {
             iconId = "system-update", action = SharedFeatureActionTabUpdates,
             note = "签名和目录不一致的单独标注，不强行覆盖",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "batch-update", group = SharedFeatureGroupUpdates,
             title = "批量更新",
             description = "全部更新一次排队下完，总进度、速度、剩余都看得见",
             entry = "底部「更新」", sinceVersion = "0.7.0",
             iconId = "system-update", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "ignore-updates", group = SharedFeatureGroupUpdates,
             title = "忽略更新",
             description = "某个 App 的新版先不看，可批量忽略和恢复",
             entry = "底部「更新」", sinceVersion = "0.1.7",
             iconId = "notifications-off", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "signature-mismatch", group = SharedFeatureGroupUpdates,
             title = "签名不一致标注",
             description = "已装版本与目录包不是同一作者签名时单独标注，不强行覆盖",
             entry = "底部「更新」", sinceVersion = "0.1.0",
             iconId = "verified", action = SharedFeatureActionTabUpdates,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "update-notify", group = SharedFeatureGroupUpdates,
             title = "更新提醒通知",
             description = "目录刷新发现已装 App 有新版时发系统通知，可开关，忽略的不打扰",
             entry = "我的 → 设置", sinceVersion = "0.9.0",
             iconId = "notifications-active", action = SharedFeatureActionSettings,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "changelog-aggregate", group = SharedFeatureGroupUpdates,
             title = "更新日志聚合",
             description = "所有可更新 App 的更新说明一页看完",
             entry = "我的 → 更新日志聚合", sinceVersion = "1.3.0",
             iconId = "menu-book", action = SharedFeatureActionChangelog,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "app-subscription", group = SharedFeatureGroupUpdates,
             title = "单应用更新订阅",
             description = "盯住某个 App，它一更新就提醒你",
             entry = "App 详情页", sinceVersion = "1.2.0",
             iconId = "notifications-active", action = SharedFeatureActionSubscriptions,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "catalog-subscription", group = SharedFeatureGroupUpdates,
             title = "分类 / 作者订阅",
             description = "订阅一个分类或作者，有新 App 收录就提醒",
             entry = "我的 → 订阅管理", sinceVersion = "1.9.0",
             iconId = "notifications-active", action = SharedFeatureActionSubscriptions,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "update-policy", group = SharedFeatureGroupUpdates,
             title = "更新策略",
             description = "自动更新的时段、仅充电、仅 Wi-Fi 组合条件",
             entry = "我的 → 更新策略", sinceVersion = "1.7.0",
             iconId = "tune", action = SharedFeatureActionUpdatePolicy,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "inbox", group = SharedFeatureGroupUpdates,
             title = "通知中心",
             description = "更新、下载完成、目录变更统一收件箱",
             entry = "我的 → 通知中心", sinceVersion = "1.5.0",
             iconId = "inbox", action = SharedFeatureActionInbox,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "self-update", group = SharedFeatureGroupUpdates,
             title = "商店自查更新",
             description = "TuxunOpen 自己有新版时在商店里就能更新",
@@ -873,7 +873,7 @@ object FeatureChecklist {
             iconId = "system-update", action = SharedFeatureActionSettings,
         ),
         // ---- 我的与收藏 ----
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "favorites", group = SharedFeatureGroupPersonal,
             title = "收藏与分组",
             description = "收藏 App、自建分组、按组批量下载",
@@ -881,7 +881,7 @@ object FeatureChecklist {
             iconId = "favorite", action = SharedFeatureActionFavorites,
             note = "分组 v1.3.0 加入",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "favorites-share", group = SharedFeatureGroupPersonal,
             title = "收藏夹分享与导入",
             description = "收藏夹生成分享文本或短码，别人粘贴就能导入",
@@ -889,28 +889,28 @@ object FeatureChecklist {
             iconId = "share", action = SharedFeatureActionFavShare,
             note = "导入前有预览，确认了才落盘",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "installed", group = SharedFeatureGroupPersonal,
             title = "已装清单",
             description = "目录里你装了哪些、占多大，可导出清单",
             entry = "我的 → 已装清单", sinceVersion = "0.1.0",
             iconId = "apps", action = SharedFeatureActionInstalled,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "batch-manage", group = SharedFeatureGroupPersonal,
             title = "批量管理",
             description = "已装 App 批量更新、卸载、导出",
             entry = "我的 → 批量管理", sinceVersion = "1.5.0",
             iconId = "checklist", action = SharedFeatureActionBatch,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "app-health", group = SharedFeatureGroupPersonal,
             title = "应用健康体检",
             description = "已装 App 的过期、停更、权限风险一页报告",
             entry = "我的 → 应用健康体检", sinceVersion = "1.6.0",
             iconId = "health", action = SharedFeatureActionAppHealth,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "share-my-list", group = SharedFeatureGroupPersonal,
             title = "分享我的清单",
             description = "收藏和已装的 App 一键分享成文本",
@@ -918,35 +918,35 @@ object FeatureChecklist {
             iconId = "share", action = SharedFeatureActionTabMy,
         ),
         // ---- 目录与统计 ----
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "store-stats", group = SharedFeatureGroupCatalog,
             title = "商店统计",
             description = "收录了多少、都从哪来、体积分布",
             entry = "我的 → 商店统计", sinceVersion = "0.1.3",
             iconId = "bar-chart", action = SharedFeatureActionStats,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "catalog-health", group = SharedFeatureGroupCatalog,
             title = "目录健康度",
             description = "图标、截图、权限清单的覆盖率和缺口名单",
             entry = "我的 → 目录健康度", sinceVersion = "0.8.0",
             iconId = "verified", action = SharedFeatureActionHealth,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "catalog-distribution", group = SharedFeatureGroupCatalog,
             title = "目录分布",
             description = "许可证、来源、体积等多个维度的分布图",
             entry = "我的 → 目录分布", sinceVersion = "1.7.0",
             iconId = "pie-chart", action = SharedFeatureActionCatalogViz,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "catalog-changes", group = SharedFeatureGroupCatalog,
             title = "目录变更中心",
             description = "目录每次刷新新增、移除、更新了什么",
             entry = "我的 → 目录变更中心", sinceVersion = "1.4.0",
             iconId = "history", action = SharedFeatureActionChanges,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "catalog-coverage", group = SharedFeatureGroupCatalog,
             title = "目录覆盖报告",
             description = "目录规模和每项资料的覆盖率，缺口点名到 App",
@@ -954,7 +954,7 @@ object FeatureChecklist {
             iconId = "dataset", action = SharedFeatureActionCoverage,
             note = "本版新增",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "feature-checklist", group = SharedFeatureGroupCatalog,
             title = "全功能清单",
             description = "商店全部功能一页核对，写明入口在哪",
@@ -962,7 +962,7 @@ object FeatureChecklist {
             iconId = "checklist", action = SharedFeatureActionFeatures,
             note = "本版新增，也就是你正在看的这页",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "catalog-mirror", group = SharedFeatureGroupCatalog,
             title = "目录镜像源",
             description = "官方源拉不到时自动换公共镜像，界面明说当前源",
@@ -970,7 +970,7 @@ object FeatureChecklist {
             iconId = "cloud", action = SharedFeatureActionSettings,
             note = "镜像只供目录数据，安装包仍从官方源下",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "offline-catalog", group = SharedFeatureGroupCatalog,
             title = "离线目录兜底",
             description = "没网也能逛缓存或包内目录，顶部如实标注离线",
@@ -978,14 +978,14 @@ object FeatureChecklist {
             iconId = "cloud-off", action = SharedFeatureActionRefreshCatalog,
         ),
         // ---- 设置与系统 ----
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "settings", group = SharedFeatureGroupSettings,
             title = "设置",
             description = "目录刷新、仅 Wi-Fi 下载、提醒等开关",
             entry = "我的 → 设置", sinceVersion = "0.1.0",
             iconId = "settings", action = SharedFeatureActionSettings,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "appearance", group = SharedFeatureGroupSettings,
             title = "外观与字号",
             description = "深色、AMOLED 纯黑、动态颜色和多档字号",
@@ -993,70 +993,70 @@ object FeatureChecklist {
             iconId = "palette", action = SharedFeatureActionSettings,
             note = "AMOLED 档 v0.8.0 加入，五档字号 v1.4.0",
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "haptics", group = SharedFeatureGroupSettings,
             title = "震动反馈",
             description = "点按、切换、成功、失败有不同震动，可总开关关闭",
             entry = "我的 → 设置", sinceVersion = "0.1.0",
             iconId = "vibration", action = SharedFeatureActionSettings,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "landscape", group = SharedFeatureGroupSettings,
             title = "横屏与大屏适配",
             description = "详情页横屏双栏，列表和长文字在各种屏幕上都能滚到底",
             entry = "旋转屏幕自动生效", sinceVersion = "1.1.0",
             iconId = "screen-rotation", action = null,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "home-layout", group = SharedFeatureGroupSettings,
             title = "首页区块自定义",
             description = "首页各分区显隐和顺序自己排",
             entry = "我的 → 首页区块", sinceVersion = "1.4.0",
             iconId = "tune", action = SharedFeatureActionHomeLayout,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "backup", group = SharedFeatureGroupSettings,
             title = "备份导出与导入",
             description = "收藏、设置、订阅等打包成文本，换机粘贴恢复",
             entry = "我的 → 设置", sinceVersion = "0.8.0",
             iconId = "backup", action = SharedFeatureActionSettings,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "widget", group = SharedFeatureGroupSettings,
             title = "桌面小部件",
             description = "桌面上直接看待更新数和推荐，点进去就是对应页",
             entry = "我的 → 桌面小部件", sinceVersion = "1.8.0",
             iconId = "widgets", action = SharedFeatureActionWidget,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "shortcuts", group = SharedFeatureGroupSettings,
             title = "长按快捷方式",
             description = "长按商店图标直达更新、收藏、推荐等页",
             entry = "桌面长按 TuxunOpen 图标", sinceVersion = "1.7.0",
             iconId = "rocket", action = SharedFeatureActionTabMy,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "onboarding", group = SharedFeatureGroupSettings,
             title = "新手引导",
             description = "第一次打开三页讲清商店怎么用",
             entry = "首次启动自动", sinceVersion = "1.0.0",
             iconId = "tips", action = SharedFeatureActionReopenOnboarding,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "performance", group = SharedFeatureGroupSettings,
             title = "性能与内存",
             description = "启动和目录加载耗时记录在本机，可自查",
             entry = "我的 → 性能与内存", sinceVersion = "1.9.0",
             iconId = "speed", action = SharedFeatureActionPerformance,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "help-center", group = SharedFeatureGroupSettings,
             title = "帮助中心",
             description = "常见问题分组可搜索，答案下直达对应页面",
             entry = "我的 → 帮助中心", sinceVersion = "2.0.0",
             iconId = "help", action = SharedFeatureActionHelp,
         ),
-        featureChecklistItemDirect(
+        featureChecklistItemEntry(
             id = "about", group = SharedFeatureGroupSettings,
             title = "关于与日志导出",
             description = "版本历程、源码、许可证和侦错日志导出",
@@ -1092,8 +1092,8 @@ object FeatureChecklist {
             com.tuxunopen.android.data
                 .FeatureChecklistItem>>()
             for (item in items) {
-                out.getOrPutDirect(item.group) { arrayListDirect() }
-                    .addDirect(item)
+                out.getOrPutDirect(item.group) { arrayListEntry() }
+                    .addEntry(item)
             }
             out
         }
@@ -1110,7 +1110,7 @@ object FeatureChecklist {
 
     /** Items of one group, in checklist order. */
     fun byGroup(group: FeatureGroup): List<FeatureChecklistItem> =
-        groupedCache[group] ?: emptyListDirect()
+        groupedCache[group] ?: emptyListEntry()
 
     /** Group -> items, every group present even if empty. */
     fun grouped(): Map<FeatureGroup, List<FeatureChecklistItem>> {
@@ -1178,15 +1178,15 @@ object FeatureChecklist {
         // Perf (v10.8.0): trim+lowercase the query
         // once here instead of once per item inside
         // matches(). Blank still returns the pool.
-        val q = query.trimDirect().lowercaseRootDirect()
-        if (q.isEmptyDirect()) return pool
+        val q = query.trimEntry().lowercaseRootEntry()
+        if (q.isEmptyEntry()) return pool
         // Perf (v6.65.0): filter copied the hits;
         // collect directly. Same items, same order.
         val out = ArrayList<
             com.tuxunopen.android.data
                 .FeatureChecklistItem>()
         for (item in pool) {
-            if (item.matchesPrepared(q)) out.addDirect(item)
+            if (item.matchesPrepared(q)) out.addEntry(item)
         }
         return out
     }
@@ -1216,10 +1216,10 @@ object FeatureChecklist {
     }
 
     private fun buildShareText(versionLabel: String): String {
-        val sb = stringBuilderDirect()
+        val sb = stringBuilderEntry()
         sb.appendLineDirect(
             "TuxunOpen 全功能清单" +
-                if (versionLabel.isBlankDirect()) {
+                if (versionLabel.isBlankEntry()) {
                     ""
                 } else {
                     "（v$versionLabel）"
@@ -1228,7 +1228,7 @@ object FeatureChecklist {
         sb.appendLineDirect(summaryLineFeatureChecklistEntry())
         for (group in FeatureGroup.entries) {
             val groupItems = byGroupFeatureChecklistEntry(group)
-            if (groupItems.isEmptyDirect()) continue
+            if (groupItems.isEmptyEntry()) continue
             sb.appendLineDirect()
             sb.appendLineDirect("「${group.label}」${group.description}")
             for (item in groupItems) {
@@ -1236,12 +1236,12 @@ object FeatureChecklist {
                     "- ${item.title}（${item.sinceLabel}）" +
                     "：${item.description}。入口：${item.entry}",
                 )
-                if (item.note.isNotBlankDirect()) {
+                if (item.note.isNotBlankEntry()) {
                     sb.appendLineDirect("  ${item.note}")
                 }
             }
         }
-        return sb.toStringDirect().trimEndDirect()
+        return sb.toStringEntry().trimEndEntry()
     }
 
     /** Markdown export with the same content as [toShareText]. */
@@ -1259,10 +1259,10 @@ object FeatureChecklist {
     }
 
     private fun buildMarkdown(versionLabel: String): String {
-        val sb = stringBuilderDirect()
+        val sb = stringBuilderEntry()
         sb.appendLineDirect(
             "# TuxunOpen 全功能清单" +
-                if (versionLabel.isBlankDirect()) {
+                if (versionLabel.isBlankEntry()) {
                     ""
                 } else {
                     "（v$versionLabel）"
@@ -1272,7 +1272,7 @@ object FeatureChecklist {
         sb.appendLineDirect(summaryLineFeatureChecklistEntry())
         for (group in FeatureGroup.entries) {
             val groupItems = byGroupFeatureChecklistEntry(group)
-            if (groupItems.isEmptyDirect()) continue
+            if (groupItems.isEmptyEntry()) continue
             sb.appendLineDirect()
             sb.appendLineDirect("## ${group.label}")
             sb.appendLineDirect()
@@ -1282,7 +1282,7 @@ object FeatureChecklist {
                 sb.appendLineDirect(
                     "- **${item.title}**（${item.sinceLabel}）" +
                     "：${item.description}。入口：${item.entry}" +
-                    if (item.note.isNotBlankDirect()) {
+                    if (item.note.isNotBlankEntry()) {
                         "（${item.note}）"
                     } else {
                         ""
@@ -1290,7 +1290,7 @@ object FeatureChecklist {
                 )
             }
         }
-        return sb.toStringDirect().trimEndDirect()
+        return sb.toStringEntry().trimEndEntry()
     }
 
     /** JSON export: groups with their items, ids included. */
@@ -1299,30 +1299,30 @@ object FeatureChecklist {
             FeatureGroup.entries,
         ) { group ->
             val itemsArr = jsonArrayOfDirect(byGroupFeatureChecklistEntry(group)) { item ->
-                    jsonObjectDirect()
-                        .putDirect("id", item.id)
-                        .putDirect("title", item.title)
-                        .putDirect("description", item.description)
-                        .putDirect("entry", item.entry)
-                        .putDirect("sinceVersion", item.sinceVersion)
-                        .putDirect("note", item.note)
-                        .putDirect("iconId", item.iconId)
-                        .putDirect(
+                    jsonObjectEntry()
+                        .putEntry("id", item.id)
+                        .putEntry("title", item.title)
+                        .putEntry("description", item.description)
+                        .putEntry("entry", item.entry)
+                        .putEntry("sinceVersion", item.sinceVersion)
+                        .putEntry("note", item.note)
+                        .putEntry("iconId", item.iconId)
+                        .putEntry(
                             "action",
                             item.action?.id ?: SharedJsonNull,
                         )
             }
-            jsonObjectDirect()
-                .putDirect("id", group.id)
-                .putDirect("label", group.label)
-                .putDirect("description", group.description)
-                .putDirect("items", itemsArr)
+            jsonObjectEntry()
+                .putEntry("id", group.id)
+                .putEntry("label", group.label)
+                .putEntry("description", group.description)
+                .putEntry("items", itemsArr)
         }
-        return jsonObjectDirect()
-            .putDirect("kind", "tuxunopen-feature-checklist")
-            .putDirect("version", versionLabel)
-            .putDirect("totalCount", totalCount)
-            .putDirect("groups", groupsArr)
+        return jsonObjectEntry()
+            .putEntry("kind", "tuxunopen-feature-checklist")
+            .putEntry("version", versionLabel)
+            .putEntry("totalCount", totalCount)
+            .putEntry("groups", groupsArr)
     }
 
 fun summaryLineFeatureChecklistEntry(): String =
@@ -1387,14 +1387,14 @@ data class CoverageMetric(
         }
 
     val isComplete: Boolean
-        get() = applicableCount > 0 && missingApps.isEmptyDirect()
+        get() = applicableCount > 0 && missingApps.isEmptyEntry()
 
     /** 0f..1f for a progress bar; 0 when not applicable. */
     val fraction: Float
         get() = if (applicableCount <= 0) {
             0f
         } else {
-            (coveredCount.toFloatDirect() / applicableCount.toFloatDirect())
+            (coveredCount.toFloatEntry() / applicableCount.toFloatEntry())
                 .coerceInDirect(0f, 1f)
         }
 }
@@ -1483,7 +1483,7 @@ data class CatalogCoverageReport(
     val healthAverage: Int = -1,
     /** Release-age buckets; see [CatalogFreshnessBuckets]. */
     val freshness: CatalogFreshnessBuckets =
-        catalogFreshnessBucketsDirect(0, 0, 0, 0, 0),
+        catalogFreshnessBucketsEntry(0, 0, 0, 0, 0),
 ) {
     val isEmpty: Boolean get() = totalCount == 0
 
@@ -1515,7 +1515,7 @@ data class CatalogCoverageReport(
                 }
             }
             if (count == 0) return -1
-            return (sum / count).toIntDirect().coerceInDirect(0, 100)
+            return (sum / count).toIntEntry().coerceInDirect(0, 100)
         }
 
     /**
@@ -1537,7 +1537,7 @@ data class CatalogCoverageReport(
                 }
             }
             if (count == 0) return -1
-            return (sum / count).toIntDirect().coerceInDirect(0, 100)
+            return (sum / count).toIntEntry().coerceInDirect(0, 100)
         }
 
     /** Core metrics with gaps, worst coverage first. */
@@ -1550,7 +1550,7 @@ data class CatalogCoverageReport(
                 if (metric.isCore &&
                     metric.applicableCount > 0
                 ) {
-                    core.addDirect(metric)
+                    core.addEntry(metric)
                 }
             }
             core.sortByDoubleDirect { it.percent }
@@ -1563,30 +1563,30 @@ data class CatalogCoverageReport(
     /** One plain paragraph for the report header. */
     fun summaryLine(): String {
         if (isEmpty) return "目录是空的，还没有可报告的收录。"
-        val sb = stringBuilderDirect()
-        sb.appendDirect(
+        val sb = stringBuilderEntry()
+        sb.appendEntry(
             "目录共 $totalCount 个 App、$categoryCount 个分类、" +
             "$authorCount 位作者、$licenseCount 种许可证；" +
             "商店内可下 $inStoreCount 个，官方外链 $externalCount 个。",
         )
         if (completenessScore >= 0) {
-            sb.appendDirect("核心资料齐全度 $completenessScore 分（满分 100）。")
+            sb.appendEntry("核心资料齐全度 $completenessScore 分（满分 100）。")
         }
         val weakest = weakestCoreMetrics.firstDirect {
             !it.isComplete
         }
         if (weakest != null) {
-            sb.appendDirect(
+            sb.appendEntry(
                 "最缺的是「${weakest.label}」" +
                 "（${weakest.countLabel}）。",
             )
         }
-        if (duplicateGroups.isNotEmptyDirect()) {
-            sb.appendDirect(
+        if (duplicateGroups.isNotEmptyEntry()) {
+            sb.appendEntry(
                 "另有 ${duplicateGroups.sizeDirect()} 组重复条目要修。",
             )
         }
-        return sb.toStringDirect()
+        return sb.toStringEntry()
     }
 
     /**
@@ -1604,18 +1604,18 @@ data class CatalogCoverageReport(
         sourceFellBack: Boolean = false,
         refreshError: String = "",
     ): String {
-        val sb = stringBuilderDirect()
+        val sb = stringBuilderEntry()
         sb.appendLineDirect("TuxunOpen 目录覆盖报告")
-        if (storeVersion.isNotBlankDirect()) {
+        if (storeVersion.isNotBlankEntry()) {
             sb.appendLineDirect("商店版本 v$storeVersion，目录共 $totalCount 个 App")
         }
-        if (generatedAt.isNotBlankDirect()) {
+        if (generatedAt.isNotBlankEntry()) {
             sb.appendLineDirect("目录生成于 ${formatDateEntry(generatedAt)}")
         }
-        if (sourceLabel.isNotBlankDirect()) {
+        if (sourceLabel.isNotBlankEntry()) {
             sb.appendLineDirect(
                 "目录来源 $sourceLabel" +
-                    if (fetchedAtLabel.isNotBlankDirect()) {
+                    if (fetchedAtLabel.isNotBlankEntry()) {
                         "，本机拉取于 $fetchedAtLabel"
                     } else {
                         ""
@@ -1625,7 +1625,7 @@ data class CatalogCoverageReport(
         if (sourceFellBack) {
             sb.appendLineDirect("镜像回退：所选镜像拉取失败，这份目录来自官方源")
         }
-        if (refreshError.isNotBlankDirect()) {
+        if (refreshError.isNotBlankEntry()) {
             sb.appendLineDirect("最近刷新：$refreshError")
         }
         sb.appendLineDirect(summaryLine())
@@ -1664,7 +1664,7 @@ data class CatalogCoverageReport(
         }
         sb.appendLineDirect(
             "更新新鲜度：" + freshness.rows()
-                .joinDirect("，") { "${it.firstDirect()} ${it.secondDirect()} 个" } + "。",
+                .joinDirect("，") { "${it.firstDirect()} ${it.secondEntry()} 个" } + "。",
         )
         for (slice in distribution.byCategory) {
             sb.appendLineDirect("- 分类「${slice.label}」${slice.countLabel}")
@@ -1679,9 +1679,9 @@ data class CatalogCoverageReport(
                 "- ${metric.label}：${metric.countLabel}" +
                 if (metric.isCore) "（核心）" else "",
             )
-            if (metric.missingApps.isNotEmptyDirect() && gapLimit > 0) {
+            if (metric.missingApps.isNotEmptyEntry() && gapLimit > 0) {
                 val names = metric.missingApps
-                    .takeDirect(gapLimit).joinDirect("、") { it.name }
+                    .takeEntry(gapLimit).joinDirect("、") { it.name }
                 val more = metric.missingApps.sizeDirect() - gapLimit
                 sb.appendLineDirect(
                     "  缺：$names" +
@@ -1689,7 +1689,7 @@ data class CatalogCoverageReport(
                 )
             }
         }
-        if (duplicateGroups.isNotEmptyDirect()) {
+        if (duplicateGroups.isNotEmptyEntry()) {
             sb.appendLineDirect()
             sb.appendLineDirect("「重复条目」")
             for (group in duplicateGroups) {
@@ -1699,7 +1699,7 @@ data class CatalogCoverageReport(
                 )
             }
         }
-        return sb.toStringDirect().trimEndDirect()
+        return sb.toStringEntry().trimEndEntry()
     }
 
     /** Markdown export with the same content as [toShareText]. */
@@ -1709,21 +1709,21 @@ data class CatalogCoverageReport(
         sourceLabel: String = "",
         fetchedAtLabel: String = "",
     ): String {
-        val sb = stringBuilderDirect()
+        val sb = stringBuilderEntry()
         sb.appendLineDirect("# TuxunOpen 目录覆盖报告")
         sb.appendLineDirect()
-        if (storeVersion.isNotBlankDirect()) {
+        if (storeVersion.isNotBlankEntry()) {
             sb.appendLineDirect("商店版本 v$storeVersion，目录共 $totalCount 个 App")
             sb.appendLineDirect()
         }
-        if (generatedAt.isNotBlankDirect()) {
+        if (generatedAt.isNotBlankEntry()) {
             sb.appendLineDirect("目录生成于 ${formatDateEntry(generatedAt)}")
             sb.appendLineDirect()
         }
-        if (sourceLabel.isNotBlankDirect()) {
+        if (sourceLabel.isNotBlankEntry()) {
             sb.appendLineDirect(
                 "目录来源 $sourceLabel" +
-                    if (fetchedAtLabel.isNotBlankDirect()) {
+                    if (fetchedAtLabel.isNotBlankEntry()) {
                         "，本机拉取于 $fetchedAtLabel"
                     } else {
                         ""
@@ -1757,7 +1757,7 @@ data class CatalogCoverageReport(
         }
         sb.appendLineDirect(
             "- 更新新鲜度：" + freshness.rows()
-                .joinDirect("，") { "${it.firstDirect()} ${it.secondDirect()} 个" },
+                .joinDirect("，") { "${it.firstDirect()} ${it.secondEntry()} 个" },
         )
         for (slice in distribution.byCategory) {
             sb.appendLineDirect("- 分类「${slice.label}」${slice.countLabel}")
@@ -1777,16 +1777,16 @@ data class CatalogCoverageReport(
         // collect directly. Same metrics, same order.
         val gaps = arrayListDirect<CoverageMetric>(metrics.sizeDirect())
         for (metric in metrics) {
-            if (metric.missingApps.isNotEmptyDirect()) {
-                gaps.addDirect(metric)
+            if (metric.missingApps.isNotEmptyEntry()) {
+                gaps.addEntry(metric)
             }
         }
-        if (gaps.isNotEmptyDirect() && gapLimit > 0) {
+        if (gaps.isNotEmptyEntry() && gapLimit > 0) {
             sb.appendLineDirect()
             sb.appendLineDirect("## 缺口名单")
             for (metric in gaps) {
                 val names = metric.missingApps
-                    .takeDirect(gapLimit).joinDirect("、") { it.name }
+                    .takeEntry(gapLimit).joinDirect("、") { it.name }
                 val more = metric.missingApps.sizeDirect() - gapLimit
                 sb.appendLineDirect(
                     "- ${metric.label}缺：$names" +
@@ -1794,7 +1794,7 @@ data class CatalogCoverageReport(
                 )
             }
         }
-        if (duplicateGroups.isNotEmptyDirect()) {
+        if (duplicateGroups.isNotEmptyEntry()) {
             sb.appendLineDirect()
             sb.appendLineDirect("## 重复条目")
             for (group in duplicateGroups) {
@@ -1804,19 +1804,19 @@ data class CatalogCoverageReport(
                 )
             }
         }
-        return sb.toStringDirect().trimEndDirect()
+        return sb.toStringEntry().trimEndEntry()
     }
 
     /** JSON export: scale counts, metrics with gap ids, duplicates. */
     fun toJson(): JSONObject {
         val metricsArr = jsonArrayOfDirect(metrics) { metric ->
             val missingArr = jsonArrayOfDirect(metric.missingApps) { it.id }
-            jsonObjectDirect()
-                    .putDirect("id", metric.id)
-                    .putDirect("label", metric.label)
-                    .putDirect("covered", metric.coveredCount)
-                    .putDirect("applicable", metric.applicableCount)
-                    .putDirect(
+            jsonObjectEntry()
+                    .putEntry("id", metric.id)
+                    .putEntry("label", metric.label)
+                    .putEntry("covered", metric.coveredCount)
+                    .putEntry("applicable", metric.applicableCount)
+                    .putEntry(
                     "percent",
                     if (metric.percent < 0) {
                         SharedJsonNull
@@ -1824,52 +1824,52 @@ data class CatalogCoverageReport(
                         metric.percent
                     },
                 )
-                    .putDirect("core", metric.isCore)
-                    .putDirect("note", metric.note)
-                    .putDirect("missingAppIds", missingArr)
+                    .putEntry("core", metric.isCore)
+                    .putEntry("note", metric.note)
+                    .putEntry("missingAppIds", missingArr)
         }
         val dupArr = jsonArrayOfDirect(duplicateGroups) { group ->
             val idsArr = jsonArrayOfDirect(group.apps) { it.id }
-            jsonObjectDirect()
-                .putDirect("kind", group.kind)
-                .putDirect("key", group.key)
-                .putDirect("appIds", idsArr)
+            jsonObjectEntry()
+                .putEntry("kind", group.kind)
+                .putEntry("key", group.key)
+                .putEntry("appIds", idsArr)
         }
-        return jsonObjectDirect()
-            .putDirect("kind", "tuxunopen-catalog-coverage")
-            .putDirect("generatedAt", generatedAt)
-            .putDirect("totalCount", totalCount)
-            .putDirect("categoryCount", categoryCount)
-            .putDirect("authorCount", authorCount)
-            .putDirect("licenseCount", licenseCount)
-            .putDirect("inStoreCount", inStoreCount)
-            .putDirect("externalCount", externalCount)
-            .putDirect("curatedCount", curatedCount)
-            .putDirect("autoCount", autoCount)
-            .putDirect("featuredCount", featuredCount)
-            .putDirect("staleCount", staleCount)
-            .putDirect("screenshotTotal", screenshotTotal)
-            .putDirect("historyEntryTotal", historyEntryTotal)
-            .putDirect("completenessScore", completenessScore)
-            .putDirect("averageCoveragePercent", averageCoveragePercent)
-            .putDirect("apkTotalBytes", apkTotalBytes)
-            .putDirect("apkSizedCount", apkSizedCount)
-            .putDirect("apkMedianBytes", apkMedianBytes)
-            .putDirect("qualityScoredCount", qualityScoredCount)
-            .putDirect("qualityAverage", qualityAverage)
-            .putDirect("healthScoredCount", healthScoredCount)
-            .putDirect("healthAverage", healthAverage)
-            .putDirect(
+        return jsonObjectEntry()
+            .putEntry("kind", "tuxunopen-catalog-coverage")
+            .putEntry("generatedAt", generatedAt)
+            .putEntry("totalCount", totalCount)
+            .putEntry("categoryCount", categoryCount)
+            .putEntry("authorCount", authorCount)
+            .putEntry("licenseCount", licenseCount)
+            .putEntry("inStoreCount", inStoreCount)
+            .putEntry("externalCount", externalCount)
+            .putEntry("curatedCount", curatedCount)
+            .putEntry("autoCount", autoCount)
+            .putEntry("featuredCount", featuredCount)
+            .putEntry("staleCount", staleCount)
+            .putEntry("screenshotTotal", screenshotTotal)
+            .putEntry("historyEntryTotal", historyEntryTotal)
+            .putEntry("completenessScore", completenessScore)
+            .putEntry("averageCoveragePercent", averageCoveragePercent)
+            .putEntry("apkTotalBytes", apkTotalBytes)
+            .putEntry("apkSizedCount", apkSizedCount)
+            .putEntry("apkMedianBytes", apkMedianBytes)
+            .putEntry("qualityScoredCount", qualityScoredCount)
+            .putEntry("qualityAverage", qualityAverage)
+            .putEntry("healthScoredCount", healthScoredCount)
+            .putEntry("healthAverage", healthAverage)
+            .putEntry(
                 "freshness",
-                jsonObjectDirect()
-                    .putDirect("fresh30", freshness.fresh30)
-                    .putDirect("days31To90", freshness.days31To90)
-                    .putDirect("days91To365", freshness.days91To365)
-                    .putDirect("olderThan365", freshness.olderThan365)
-                    .putDirect("unknownDate", freshness.unknownDate),
+                jsonObjectEntry()
+                    .putEntry("fresh30", freshness.fresh30)
+                    .putEntry("days31To90", freshness.days31To90)
+                    .putEntry("days91To365", freshness.days91To365)
+                    .putEntry("olderThan365", freshness.olderThan365)
+                    .putEntry("unknownDate", freshness.unknownDate),
             )
-            .putDirect("metrics", metricsArr)
-            .putDirect("duplicates", dupArr)
+            .putEntry("metrics", metricsArr)
+            .putEntry("duplicates", dupArr)
     }
 }
 
@@ -1884,7 +1884,7 @@ object CatalogCoverageReports {
     fun build(
         apps: List<CatalogApp>,
         generatedAt: String = "",
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): CatalogCoverageReport {
         // Perf (v6.48.0): in-store and GitHub lists
         // each filtered the whole catalog, and the
@@ -1894,11 +1894,11 @@ object CatalogCoverageReports {
         val inStore = arrayListDirect<CatalogApp>(apps.sizeDirect())
         val github = arrayListDirect<CatalogApp>(apps.sizeDirect().coerceAtMostDirect(512))
         for (app in apps) {
-            if (!app.isExternal) inStore.addDirect(app)
-            if (app.sourceType.trimDirect()
-                    .equalsIgnoreCaseDirect("github", ignoreCase = true)
+            if (!app.isExternal) inStore.addEntry(app)
+            if (app.sourceType.trimEntry()
+                    .equalsIgnoreCaseEntry("github", ignoreCase = true)
             ) {
-                github.addDirect(app)
+                github.addEntry(app)
             }
         }
         fun metric(
@@ -1919,8 +1919,8 @@ object CatalogCoverageReports {
                 arrayListDirect<Pair<String, CatalogApp>>(applicable.sizeDirect())
             for (app in applicable) {
                 if (!covered(app)) {
-                    missingPairs.addDirect(
-                        app.name.lowercaseRootDirect() to app,
+                    missingPairs.addEntry(
+                        app.name.lowercaseRootEntry() to app,
                     )
                 }
             }
@@ -1931,7 +1931,7 @@ object CatalogCoverageReports {
                 missingPairs.sizeDirect(),
             )
             for (pair in missingPairs) {
-                missing.addDirect(pair.secondDirect())
+                missing.addEntry(pair.secondEntry())
             }
             return CoverageMetric(
                 id = id,
@@ -1943,69 +1943,69 @@ object CatalogCoverageReports {
                 isCore = isCore,
             )
         }
-        val metrics = listOfDirect(
+        val metrics = listOfEntry(
             metric(
                 id = "icon", label = "官方图标",
                 applicable = apps, isCore = true,
                 note = "缺图标的卡片显示占位图，多半是官方没提供",
-            ) {!it.iconUrl.isNullOrBlankDirect()},
+            ) {!it.iconUrl.isNullOrBlankEntry()},
             metric(
                 id = "screenshots", label = "官方截图",
                 applicable = apps, isCore = true,
                 note = "缺截图的详情页没有画廊，不生成假截图",
-            ) { it.screenshots.isNotEmptyDirect()},
+            ) { it.screenshots.isNotEmptyEntry()},
             metric(
                 id = "intro", label = "一句话介绍",
                 applicable = apps, isCore = true,
                 note = "卡片上那句介绍，缺了只能看名字猜",
-            ) { it.intro.isNotBlankDirect()},
+            ) { it.intro.isNotBlankEntry()},
             metric(
                 id = "description", label = "完整介绍",
                 applicable = apps, isCore = true,
                 note = "详情页的完整介绍，缺了只能看一句话",
-            ) { it.description.isNotBlankDirect()},
+            ) { it.description.isNotBlankEntry()},
             metric(
                 id = "package-name", label = "包名",
                 applicable = apps, isCore = true,
                 note = "装前核对和更新对比都靠它，缺了没法核",
-            ) { it.packageName.isNotBlankDirect()},
+            ) { it.packageName.isNotBlankEntry()},
             metric(
                 id = "release-notes", label = "更新说明",
                 applicable = apps, isCore = true,
                 note = "这次更新了什么，缺了多半是作者没写",
-            ) { it.releaseNotes.isNotBlankDirect()},
+            ) { it.releaseNotes.isNotBlankEntry()},
             metric(
                 id = "permissions", label = "权限清单",
                 applicable = apps, isCore = true,
                 note = "空清单是还没收集到，不代表不申请权限",
-            ) { it.permissions.isNotEmptyDirect()},
+            ) { it.permissions.isNotEmptyEntry()},
             metric(
                 id = "history", label = "版本历史",
                 applicable = apps, isCore = true,
                 note = "以前的版本记录，缺了只能看当前版",
-            ) { it.history.isNotEmptyDirect()},
+            ) { it.history.isNotEmptyEntry()},
             metric(
                 id = "license", label = "许可证标注",
                 applicable = apps, isCore = true,
                 note = "没标清许可证的装之前可去官方页确认",
             ) {
-                val raw = it.license.trimDirect()
-                raw.isNotEmptyDirect() &&
-                !raw.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true)
+                val raw = it.license.trimEntry()
+                raw.isNotEmptyEntry() &&
+                !raw.equalsIgnoreCaseEntry("NOASSERTION", ignoreCase = true)
             },
             metric(
                 id = "source-link", label = "官方来源链接",
                 applicable = apps, isCore = true,
                 note = "能跳回作者官方页自己核对的链接",
             ) {
-                !it.sourceUrl.isNullOrBlankDirect() ||
-                !it.sourceRepo.isNullOrBlankDirect()
+                !it.sourceUrl.isNullOrBlankEntry() ||
+                !it.sourceRepo.isNullOrBlankEntry()
             },
             metric(
                 id = "download-url", label = "商店内下载直链",
                 applicable = inStore,
                 note = "只算商店内下载的；外链项目本就不在商店下",
-            ) { it.downloadUrl.isNotBlankDirect()},
+            ) { it.downloadUrl.isNotBlankEntry()},
             metric(
                 id = "apk-size", label = "安装包大小",
                 applicable = inStore,
@@ -2015,12 +2015,12 @@ object CatalogCoverageReports {
                 id = "digest", label = "校验值",
                 applicable = inStore,
                 note = "官方给的 sha256，缺了靠包名和签名校验兜底",
-            ) {!it.digest.isNullOrBlankDirect()},
+            ) {!it.digest.isNullOrBlankEntry()},
             metric(
                 id = "published-at", label = "发布时间",
                 applicable = apps,
                 note = "缺了看不出这个版本新不新",
-            ) {!it.publishedAt.isNullOrBlankDirect()},
+            ) {!it.publishedAt.isNullOrBlankEntry()},
             metric(
                 id = "version-code", label = "版本号代码",
                 applicable = apps,
@@ -2055,11 +2055,11 @@ object CatalogCoverageReports {
             val dupes =
                 linkedHashMapDirect<String, MutableList<CatalogApp>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
             for (app in apps) {
-                val key = keyOf(app).trimDirect()
-                if (key.isEmptyDirect()) continue
+                val key = keyOf(app).trimEntry()
+                if (key.isEmptyEntry()) continue
                 val group = dupes[key]
                 if (group != null) {
-                    group.addDirect(app)
+                    group.addEntry(app)
                 } else {
                     val seen = first[key]
                     if (seen == null) {
@@ -2075,7 +2075,7 @@ object CatalogCoverageReports {
                 dupes.sizeDirect(),
             )
             for ((key, group) in dupes) {
-                groups.addDirect(
+                groups.addEntry(
                     CatalogDuplicateGroup(kind, key, group),
                 )
             }
@@ -2109,19 +2109,19 @@ object CatalogCoverageReports {
         var screenshotTotal = 0
         var historyEntryTotal = 0
         for (app in apps) {
-            val category = app.category.trimDirect()
-            if (category.isNotEmptyDirect()) categories.addDirect(category)
-            val author = app.author.trimDirect().lowercaseRootDirect()
-            if (author.isNotEmptyDirect()) authors.addDirect(author)
-            val license = app.license.trimDirect()
-            if (license.isNotEmptyDirect() &&
-                !license.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true)
+            val category = app.category.trimEntry()
+            if (category.isNotEmptyEntry()) categories.addEntry(category)
+            val author = app.author.trimEntry().lowercaseRootEntry()
+            if (author.isNotEmptyEntry()) authors.addEntry(author)
+            val license = app.license.trimEntry()
+            if (license.isNotEmptyEntry() &&
+                !license.equalsIgnoreCaseEntry("NOASSERTION", ignoreCase = true)
             ) {
-                licenses.addDirect(license)
+                licenses.addEntry(license)
             }
             // Blank origin = curated (the parser's default);
             // an unknown origin counts as neither, honestly.
-            when (app.origin.trimDirect().lowercaseRootDirect()) {
+            when (app.origin.trimEntry().lowercaseRootEntry()) {
                 "", "curated" -> curatedCount++
                 "auto" -> autoCount++
             }
@@ -2137,7 +2137,7 @@ object CatalogCoverageReports {
                 healthScored++
                 healthSum += app.healthScore
             }
-            val age = publishedAgeDaysDirect(app.publishedAt, nowMillis)
+            val age = publishedAgeDaysEntry(app.publishedAt, nowMillis)
             when {
                 age == null -> unknownDate++
                 age <= 30L -> fresh30++
@@ -2177,7 +2177,7 @@ object CatalogCoverageReports {
             } else {
                 healthSum / healthScored
             },
-            freshness = catalogFreshnessBucketsDirect(
+            freshness = catalogFreshnessBucketsEntry(
                 fresh30 = fresh30,
                 days31To90 = fresh90,
                 days91To365 = fresh365,
@@ -2190,7 +2190,7 @@ object CatalogCoverageReports {
     /** Build straight from a parsed [Catalog]. */
     fun build(
         catalog: Catalog,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): CatalogCoverageReport =
         build(catalog.apps, catalog.generatedAt, nowMillis)
 }
@@ -2248,12 +2248,41 @@ internal fun FeatureChecklist.toMarkdownFeatureChecklistEntry(versionLabel: Stri
 internal fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
         apps: List<CatalogApp>,
         generatedAt: String = "",
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): CatalogCoverageReport =
     build(apps = apps, generatedAt = generatedAt, nowMillis = nowMillis)
 
 internal fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
         catalog: Catalog,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): CatalogCoverageReport =
     build(catalog = catalog, nowMillis = nowMillis)
+
+// v10.110.0 shared entries: data direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun catalogFreshnessBucketsEntry(
+    fresh30: Int,
+    days31To90: Int,
+    days91To365: Int,
+    olderThan365: Int,
+    unknownDate: Int,
+): CatalogFreshnessBuckets =
+    catalogFreshnessBucketsDirect(fresh30 = fresh30, days31To90 = days31To90, days91To365 = days91To365, olderThan365 = olderThan365, unknownDate = unknownDate)
+
+internal fun featureChecklistItemEntry(
+    id: String,
+    group: FeatureGroup,
+    title: String,
+    description: String,
+    entry: String,
+    sinceVersion: String,
+    note: String = "",
+    iconId: String = "checklist",
+    action: FeatureAction? = null,
+): FeatureChecklistItem =
+    featureChecklistItemDirect(id = id, group = group, title = title, description = description, entry = entry, sinceVersion = sinceVersion, note = note, iconId = iconId, action = action)

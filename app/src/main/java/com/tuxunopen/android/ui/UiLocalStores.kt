@@ -2,18 +2,18 @@ package com.tuxunopen.android.ui
 
 import com.tuxunopen.android.data.cachedPrefsEntry
 
-import com.tuxunopen.android.data.getValueDirect
+import com.tuxunopen.android.data.getValueEntry
 
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.linkedHashMapDirect
-import com.tuxunopen.android.data.linkedHashSetDirect
-import com.tuxunopen.android.data.longArrayDirect
+import com.tuxunopen.android.data.linkedHashSetEntry
+import com.tuxunopen.android.data.longArrayEntry
 
-import com.tuxunopen.android.data.arrayListDirect
+import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.hashSetDirect
 
 import com.tuxunopen.android.data.sizeDirect
-import com.tuxunopen.android.data.indicesDirect
+import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.SharedSdkInt
 import com.tuxunopen.android.data.SharedVersionCodeO
@@ -23,75 +23,75 @@ import com.tuxunopen.android.data.SharedPendingFlagUpdateCurrent
 import com.tuxunopen.android.data.SharedPendingFlagImmutable
 import com.tuxunopen.android.data.SharedNotificationImportanceDefault
 import com.tuxunopen.android.data.SharedNotificationService
-import com.tuxunopen.android.data.listFilesDirect
-import com.tuxunopen.android.data.lastModifiedDirect
-import com.tuxunopen.android.data.getSystemServiceDirect
-import com.tuxunopen.android.data.addFlagsDirect
-import com.tuxunopen.android.data.keysDirect
-import com.tuxunopen.android.data.hasNextDirect
-import com.tuxunopen.android.data.nextDirect
-import com.tuxunopen.android.data.isFileDirect
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.appendDirect
-import com.tuxunopen.android.data.editDirect
-import com.tuxunopen.android.data.putStringDirect
-import com.tuxunopen.android.data.putBooleanDirect
-import com.tuxunopen.android.data.putIntDirect
-import com.tuxunopen.android.data.getStringDirect
-import com.tuxunopen.android.data.getBooleanDirect
-import com.tuxunopen.android.data.getIntDirect
-import com.tuxunopen.android.data.toIntDirect
-import com.tuxunopen.android.data.toLongDirect
+import com.tuxunopen.android.data.listFilesEntry
+import com.tuxunopen.android.data.lastModifiedEntry
+import com.tuxunopen.android.data.getSystemServiceEntry
+import com.tuxunopen.android.data.addFlagsEntry
+import com.tuxunopen.android.data.keysEntry
+import com.tuxunopen.android.data.hasNextEntry
+import com.tuxunopen.android.data.nextEntry
+import com.tuxunopen.android.data.isFileEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.appendEntry
+import com.tuxunopen.android.data.editEntry
+import com.tuxunopen.android.data.putStringEntry
+import com.tuxunopen.android.data.putBooleanEntry
+import com.tuxunopen.android.data.putIntEntry
+import com.tuxunopen.android.data.getStringEntry
+import com.tuxunopen.android.data.getBooleanEntry
+import com.tuxunopen.android.data.getIntEntry
+import com.tuxunopen.android.data.toIntEntry
+import com.tuxunopen.android.data.toLongEntry
 
-import com.tuxunopen.android.data.putDirect
-import com.tuxunopen.android.data.lengthDirect
-import com.tuxunopen.android.data.toStringDirect
-import com.tuxunopen.android.data.jsonObjectDirect
-import com.tuxunopen.android.data.jsonArrayDirect
-import com.tuxunopen.android.data.stringBuilderDirect
-import com.tuxunopen.android.data.fileDirect
+import com.tuxunopen.android.data.putEntry
+import com.tuxunopen.android.data.lengthEntry
+import com.tuxunopen.android.data.toStringEntry
+import com.tuxunopen.android.data.jsonObjectEntry
+import com.tuxunopen.android.data.jsonArrayEntry
+import com.tuxunopen.android.data.stringBuilderEntry
+import com.tuxunopen.android.data.fileEntry
 
-import com.tuxunopen.android.data.nowMillisDirect
-import com.tuxunopen.android.data.optStringDirect
-import com.tuxunopen.android.data.optJSONArrayDirect
+import com.tuxunopen.android.data.nowMillisEntry
+import com.tuxunopen.android.data.optStringEntry
+import com.tuxunopen.android.data.optJSONArrayEntry
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.cachedPrefs
 import com.tuxunopen.android.data.letDirect
-import com.tuxunopen.android.data.substringDirect
+import com.tuxunopen.android.data.substringEntry
 import java.io.File
-import com.tuxunopen.android.data.takeDirect
-import com.tuxunopen.android.data.takeLastDirect
-import com.tuxunopen.android.data.replaceDirect
+import com.tuxunopen.android.data.takeEntry
+import com.tuxunopen.android.data.takeLastEntry
+import com.tuxunopen.android.data.replaceEntry
 import com.tuxunopen.android.data.dropLastDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.lastDirectOrNull
 import com.tuxunopen.android.data.sortByLongDescendingDirect
-import com.tuxunopen.android.data.trimDirect
-import com.tuxunopen.android.data.splitDirect
-import com.tuxunopen.android.data.indexOfDirect
+import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.splitEntry
+import com.tuxunopen.android.data.indexOfEntry
 import com.tuxunopen.android.data.minDirect
-import com.tuxunopen.android.data.isBlankDirect
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
-import com.tuxunopen.android.data.endsWithDirect
-import com.tuxunopen.android.data.removePrefixDirect
-import com.tuxunopen.android.data.removeSuffixDirect
+import com.tuxunopen.android.data.isBlankEntry
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
+import com.tuxunopen.android.data.endsWithEntry
+import com.tuxunopen.android.data.removePrefixEntry
+import com.tuxunopen.android.data.removeSuffixEntry
 import com.tuxunopen.android.data.substringAfterLastDirect
-import com.tuxunopen.android.data.toLongOrNullDirect
+import com.tuxunopen.android.data.toLongOrNullEntry
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.firstLineDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.sortDirect
-import com.tuxunopen.android.data.emptyListDirect
-import com.tuxunopen.android.data.emptySetDirect
-import com.tuxunopen.android.data.emptyMapDirect
-import com.tuxunopen.android.data.listOfDirect
-import com.tuxunopen.android.data.mapOfDirect
+import com.tuxunopen.android.data.sortEntry
+import com.tuxunopen.android.data.emptyListEntry
+import com.tuxunopen.android.data.emptySetEntry
+import com.tuxunopen.android.data.emptyMapEntry
+import com.tuxunopen.android.data.listOfEntry
+import com.tuxunopen.android.data.mapOfEntry
 import com.tuxunopen.android.data.buildStringDirect
 
 /**
@@ -111,7 +111,7 @@ object FontScaleStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY = "fontScaleLevel"
 
-    val labels = listOfDirect("标准", "大", "特大", "超大", "巨无霸")
+    val labels = listOfEntry("标准", "大", "特大", "超大", "巨无霸")
 
     // Perf (v10.26.0): the stored level is read on
     // every StoreState build; remember it once
@@ -135,7 +135,7 @@ object FontScaleStore {
         cachedLevel?.letDirect { return it }
         val p = context.cachedPrefsEntry(PREFS)
         if (!p.contains(KEY)) return if (legacyLargeFont) 1 else 0
-        val level = p.getIntDirect(KEY, 0).coerceInDirect(0, 4)
+        val level = p.getIntEntry(KEY, 0).coerceInDirect(0, 4)
         cachedLevel = level
         return level
     }
@@ -143,8 +143,8 @@ object FontScaleStore {
     fun save(context: Context, level: Int) {
         val clamped = level.coerceInDirect(0, 4)
         cachedLevel = clamped
-        context.cachedPrefsEntry(PREFS).editDirect()
-            .putIntDirect(KEY, clamped)
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putIntEntry(KEY, clamped)
             .applyDirect()
     }
 }
@@ -223,14 +223,14 @@ object CatalogSnapshotStore {
         context: Context,
         apps: List<CatalogApp>,
     ): Pair<List<NewlyAddedEntry>, List<SnapshotPoint>> {
-        if (apps.isEmptyDirect()) return log(context) to points(context)
+        if (apps.isEmptyEntry()) return log(context) to points(context)
         val p = context.cachedPrefsEntry(PREFS)
-        val knownRaw = p.getStringDirect(KEY_IDS, null)
+        val knownRaw = p.getStringEntry(KEY_IDS, null)
         // Perf (v6.55.0): split + filter + toSet was
         // three passes; fill the set directly.
         val cachedKnown = knownCache
         val known: Set<String> = if (knownRaw == null) {
-            emptySetDirect()
+            emptySetEntry()
         } else if (cachedKnown != null &&
             cachedKnown.raw == knownRaw
         ) {
@@ -249,14 +249,14 @@ object CatalogSnapshotStore {
             // longer than any catalog id can be (they
             // can never match). Normal ids unchanged.
             var start = 0
-            while (start <= knownRaw.lengthDirect() &&
+            while (start <= knownRaw.lengthEntry() &&
                 out.sizeDirect() < 60_000
             ) {
-                val hit = knownRaw.indexOfDirect('\n', start)
-                val end = if (hit < 0) knownRaw.lengthDirect() else hit
+                val hit = knownRaw.indexOfEntry('\n', start)
+                val end = if (hit < 0) knownRaw.lengthEntry() else hit
                 if (end > start && end - start <= 200) {
-                    val id = knownRaw.substringDirect(start, end)
-                    if (id.isNotBlankDirect()) out.addDirect(id)
+                    val id = knownRaw.substringEntry(start, end)
+                    if (id.isNotBlankEntry()) out.addEntry(id)
                 }
                 if (hit < 0) break
                 start = hit + 1
@@ -264,7 +264,7 @@ object CatalogSnapshotStore {
             knownCache = KnownCache(knownRaw, out)
             out
         }
-        val now = nowMillisDirect()
+        val now = nowMillisEntry()
         // Fail-safe (v9.1.0): catalog id/name text is
         // mirror-supplied; a SEP/ROW/newline inside
         // would split log rows and known-id lines
@@ -272,11 +272,11 @@ object CatalogSnapshotStore {
         // write and compare flattened, so dedupe
         // still works. Real ids/names have none.
         fun flat(v: String): String = v
-            .replaceDirect(SEP, " ")
-            .replaceDirect(ROW, " ")
-            .replaceDirect("\n", " ")
-            .replaceDirect("\r", " ")
-        val editor = p.editDirect()
+            .replaceEntry(SEP, " ")
+            .replaceEntry(ROW, " ")
+            .replaceEntry("\n", " ")
+            .replaceEntry("\r", " ")
+        val editor = p.editEntry()
         // Perf (v10.18.0): recording a refresh used
         // to sweep the whole catalog three times
         // (new-arrival rows, the known-id text, the
@@ -287,21 +287,21 @@ object CatalogSnapshotStore {
         // 80 cap, same order), the id text and the
         // trend numbers are byte-for-byte the same.
         val trackNew = knownRaw != null &&
-            known.isNotEmptyDirect()
+            known.isNotEmptyEntry()
         // Perf (v10.34.0): rows cap at 80 and the
         // id text runs ~24 chars per app; both
         // presized, same text and rows.
         val rows = arrayListDirect<String>(80)
-        val idsText = stringBuilderDirect(apps.sizeDirect() * 24)
+        val idsText = stringBuilderEntry(apps.sizeDirect() * 24)
         var curatedCount = 0
         var autoCount = 0
         var externalCount = 0
         var firstId = true
         for (app in apps) {
             val flatId = flat(app.id)
-            if (!firstId) idsText.appendDirect("\n")
+            if (!firstId) idsText.appendEntry("\n")
             firstId = false
-            idsText.appendDirect(flatId)
+            idsText.appendEntry(flatId)
             if (app.origin == "curated") curatedCount++
             if (app.isExternal) {
                 externalCount++
@@ -311,24 +311,24 @@ object CatalogSnapshotStore {
             if (trackNew && rows.sizeDirect() < 80 &&
                 flatId !in known
             ) {
-                rows.addDirect(
+                rows.addEntry(
                     "$now$SEP$flatId$SEP" + flat(app.name),
                 )
             }
         }
-        if (rows.isNotEmptyDirect()) {
+        if (rows.isNotEmptyEntry()) {
             if (rows.sizeDirect() < 80) {
                 for (entry in log(context)) {
-                    rows.addDirect(
+                    rows.addEntry(
                         "${entry.timeMillis}$SEP" +
                             "${entry.appId}$SEP${entry.appName}",
                     )
                     if (rows.sizeDirect() >= 80) break
                 }
             }
-            editor.putStringDirect(KEY_LOG, rows.joinDirect(ROW))
+            editor.putStringEntry(KEY_LOG, rows.joinDirect(ROW))
         }
-        editor.putStringDirect(KEY_IDS, idsText.toStringDirect())
+        editor.putStringEntry(KEY_IDS, idsText.toStringEntry())
         val point = snapshotPointEntry(
             timeMillis = now,
             total = apps.sizeDirect(),
@@ -341,12 +341,12 @@ object CatalogSnapshotStore {
         val sameDay = last != null &&
             last.timeMillis / 86_400_000L == now / 86_400_000L
         val updated = when {
-            last == null -> listOfDirect(point)
+            last == null -> listOfEntry(point)
             sameDay && last.total == point.total -> existing
             sameDay -> existing.dropLastDirect(1) + point
             else -> existing + point
-        }.takeLastDirect(60)
-        editor.putStringDirect(
+        }.takeLastEntry(60)
+        editor.putStringEntry(
             KEY_POINTS,
             updated.joinDirect(ROW) {
                 "${it.timeMillis},${it.total},${it.curated}," +
@@ -359,8 +359,8 @@ object CatalogSnapshotStore {
 
     fun log(context: Context): List<NewlyAddedEntry> {
         val raw = context.cachedPrefsEntry(PREFS)
-            .getStringDirect(KEY_LOG, "") ?: ""
-        if (raw.isBlankDirect()) return emptyListDirect()
+            .getStringEntry(KEY_LOG, "") ?: ""
+        if (raw.isBlankEntry()) return emptyListEntry()
         val cached = logCache
         if (cached != null && cached.raw == raw) {
             return cached.entries
@@ -376,25 +376,25 @@ object CatalogSnapshotStore {
         // corrupt string first; id/name clamp to the
         // catalog field cap. Normal rows unchanged.
         var start = 0
-        while (start <= raw.lengthDirect() && out.sizeDirect() < 80) {
-            val hit = raw.indexOfDirect(ROW, start)
-            val end = if (hit < 0) raw.lengthDirect() else hit
-            val row = raw.substringDirect(start, end)
-            val parts = row.splitDirect(SEP)
+        while (start <= raw.lengthEntry() && out.sizeDirect() < 80) {
+            val hit = raw.indexOfEntry(ROW, start)
+            val end = if (hit < 0) raw.lengthEntry() else hit
+            val row = raw.substringEntry(start, end)
+            val parts = row.splitEntry(SEP)
             if (parts.sizeDirect() >= 3) {
-                val time = parts[0].toLongOrNullDirect()
+                val time = parts[0].toLongOrNullEntry()
                 if (time != null && time >= 0L) {
-                    out.addDirect(
+                    out.addEntry(
                         NewlyAddedEntry(
                             time,
-                            parts[1].takeDirect(200),
-                            parts[2].takeDirect(200),
+                            parts[1].takeEntry(200),
+                            parts[2].takeEntry(200),
                         ),
                     )
                 }
             }
             if (hit < 0) break
-            start = hit + ROW.lengthDirect()
+            start = hit + ROW.lengthEntry()
         }
         logCache = LogCache(raw, out)
         return out
@@ -402,8 +402,8 @@ object CatalogSnapshotStore {
 
     fun points(context: Context): List<SnapshotPoint> {
         val raw = context.cachedPrefsEntry(PREFS)
-            .getStringDirect(KEY_POINTS, "") ?: ""
-        if (raw.isBlankDirect()) return emptyListDirect()
+            .getStringEntry(KEY_POINTS, "") ?: ""
+        if (raw.isBlankEntry()) return emptyListEntry()
         val cached = pointsCache
         if (cached != null && cached.raw == raw) {
             return cached.points
@@ -416,20 +416,20 @@ object CatalogSnapshotStore {
         // the newest 60 in hand instead of collecting
         // every corrupt row then trimming.
         var segStart = 0
-        while (segStart <= raw.lengthDirect()) {
-            val segHit = raw.indexOfDirect(ROW, segStart)
-            val segEnd = if (segHit < 0) raw.lengthDirect() else segHit
-            val row = raw.substringDirect(segStart, segEnd)
-            val n = longArrayDirect(5)
+        while (segStart <= raw.lengthEntry()) {
+            val segHit = raw.indexOfEntry(ROW, segStart)
+            val segEnd = if (segHit < 0) raw.lengthEntry() else segHit
+            val row = raw.substringEntry(segStart, segEnd)
+            val n = longArrayEntry(5)
             var count = 0
-            for (field in row.splitDirect(",")) {
-                val v = field.toLongOrNullDirect() ?: continue
+            for (field in row.splitEntry(",")) {
+                val v = field.toLongOrNullEntry() ?: continue
                 if (count < 5) n[count] = v
                 count++
             }
             if (count < 5) {
                 if (segHit < 0) break
-                segStart = segHit + ROW.lengthDirect()
+                segStart = segHit + ROW.lengthEntry()
                 continue
             }
             // Fail-safe (v9.1.0): counts were Long->Int
@@ -440,13 +440,13 @@ object CatalogSnapshotStore {
             // the newest 60, same as writes.
             if (n[0] <= 0L) {
                 if (segHit < 0) break
-                segStart = segHit + ROW.lengthDirect()
+                segStart = segHit + ROW.lengthEntry()
                 continue
             }
             fun countAt(i: Int): Int = n[i]
-                .coerceInDirect(0L, SharedIntMaxValue.toLongDirect())
-                .toIntDirect()
-            out.addDirect(
+                .coerceInDirect(0L, SharedIntMaxValue.toLongEntry())
+                .toIntEntry()
+            out.addEntry(
                 snapshotPointEntry(
                     n[0], countAt(1), countAt(2),
                     countAt(3), countAt(4),
@@ -454,7 +454,7 @@ object CatalogSnapshotStore {
             )
             if (out.sizeDirect() > 60) out.removeAt(0)
             if (segHit < 0) break
-            segStart = segHit + ROW.lengthDirect()
+            segStart = segHit + ROW.lengthEntry()
         }
         pointsCache = PointsCache(raw, out)
         return out
@@ -501,7 +501,7 @@ object OfflinePackages {
             return cached
         }
         val out = hashMapDirect<String, Int>(apps.sizeDirect() * 2)
-        for (i in apps.indicesDirect()) {
+        for (i in apps.indicesEntry()) {
             val prefix = apps[i].id + "-"
             if (prefix !in out) out[prefix] = i
         }
@@ -511,12 +511,12 @@ object OfflinePackages {
     }
 
     fun dir(context: Context): File =
-        fileDirect(context.cacheDir, "downloads")
+        fileEntry(context.cacheDir, "downloads")
             .applyDirect { if (!exists()) mkdirs() }
 
     fun list(context: Context, apps: List<CatalogApp>): List<OfflinePackage> {
-        val files = dir(context).listFilesDirect()
-            ?: return emptyListDirect()
+        val files = dir(context).listFilesEntry()
+            ?: return emptyListEntry()
         // Perf (v6.48.0): every cached file used to
         // rebuild "<id>-" for all 342 apps while
         // scanning for its owner, and the list went
@@ -539,22 +539,22 @@ object OfflinePackages {
         val out = arrayListDirect<OfflinePackage>(files.sizeDirect())
         for (file in files) {
             val name = file.name
-            if (!file.isFileDirect() ||
-                (!name.endsWithDirect(".apk") &&
-                    !name.endsWithDirect(".apk.part"))
+            if (!file.isFileEntry() ||
+                (!name.endsWithEntry(".apk") &&
+                    !name.endsWithEntry(".apk.part"))
             ) {
                 continue
             }
-            val partial = name.endsWithDirect(".part")
-            val base = name.removeSuffixDirect(".part")
-                .removeSuffixDirect(".apk")
+            val partial = name.endsWithEntry(".part")
+            val base = name.removeSuffixEntry(".part")
+                .removeSuffixEntry(".apk")
             var app: CatalogApp? = null
             var version = ""
             var bestIndex = SharedIntMaxValue
             var bestPrefix: String? = null
-            for (i in base.indicesDirect()) {
+            for (i in base.indicesEntry()) {
                 if (base[i] != '-') continue
-                val prefix = base.substringDirect(0, i + 1)
+                val prefix = base.substringEntry(0, i + 1)
                 val index = prefixIndex[prefix] ?: continue
                 if (index < bestIndex) {
                     bestIndex = index
@@ -563,18 +563,18 @@ object OfflinePackages {
             }
             if (bestPrefix != null) {
                 app = apps[bestIndex]
-                version = base.removePrefixDirect(bestPrefix)
+                version = base.removePrefixEntry(bestPrefix)
             }
             if (app == null) {
                 version = base.substringAfterLastDirect("-", "")
             }
-            out.addDirect(
+            out.addEntry(
                 OfflinePackage(
                     file = file,
                     app = app,
                     versionLabel = version,
-                    sizeBytes = file.lengthDirect(),
-                    modifiedMillis = file.lastModifiedDirect(),
+                    sizeBytes = file.lengthEntry(),
+                    modifiedMillis = file.lastModifiedEntry(),
                     partial = partial,
                 ),
             )
@@ -590,20 +590,20 @@ object OfflinePackages {
     // changes the count or the byte total, which use
     // the same file filter as list().
     fun totals(context: Context): Pair<Int, Long> {
-        val files = dir(context).listFilesDirect()
+        val files = dir(context).listFilesEntry()
             ?: return 0 to 0L
         var count = 0
         var bytes = 0L
         for (file in files) {
             val name = file.name
-            if (!file.isFileDirect() ||
-                (!name.endsWithDirect(".apk") &&
-                    !name.endsWithDirect(".apk.part"))
+            if (!file.isFileEntry() ||
+                (!name.endsWithEntry(".apk") &&
+                    !name.endsWithEntry(".apk.part"))
             ) {
                 continue
             }
             count++
-            bytes += file.lengthDirect()
+            bytes += file.lengthEntry()
         }
         return count to bytes
     }
@@ -626,7 +626,7 @@ data class PermissionGroup(
 // Perf (v6.42.0): these tables used to be rebuilt on
 // every groupPermissions call (every detail-page
 // open); they are built once at file level now.
-private val PERMISSION_PLAIN = mapOfDirect(
+private val PERMISSION_PLAIN = mapOfEntry(
     "INTERNET" to "上网",
     "ACCESS_NETWORK_STATE" to "看网络状态",
     "ACCESS_WIFI_STATE" to "看 Wi-Fi 状态",
@@ -683,7 +683,7 @@ private fun permissionBucket(name: String): String = when (name) {
     "POST_NOTIFICATIONS" -> "通知"
     else -> "其他"
 }
-private val PERMISSION_EXPLANATIONS = mapOfDirect(
+private val PERMISSION_EXPLANATIONS = mapOfEntry(
     "网络" to "能上网、能看当前连的是 Wi-Fi 还是流量。" +
         "绝大多数 App 都需要这一组；没有它就没法联网更新内容。",
     "存储" to "能读或写手机里的文件，比如相册、下载目录。" +
@@ -700,7 +700,7 @@ private val PERMISSION_EXPLANATIONS = mapOfDirect(
         "读通讯录、读短信、安装应用这类比较敏感，" +
         "想想这个 App 的功能到底需不需要。",
 )
-private val PERMISSION_GROUP_ORDER = listOfDirect("网络", "存储", "相机麦克风", "位置", "通知", "其他")
+private val PERMISSION_GROUP_ORDER = listOfEntry("网络", "存储", "相机麦克风", "位置", "通知", "其他")
 
 /**
  * Group raw permission names (already stripped of the
@@ -719,10 +719,10 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     val grouped =
         hashMapDirect<String, ArrayList<String>>(16)
     for (name in raw) {
-        if (seen.addDirect(name)) {
+        if (seen.addEntry(name)) {
             grouped.getOrPutDirect(permissionBucket(name)) {
-                arrayListDirect()
-            }.addDirect(name)
+                arrayListEntry()
+            }.addEntry(name)
         }
     }
     // Perf (v6.57.0): mapNotNull + map + sorted was
@@ -733,14 +733,14 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
         val names = grouped[title] ?: continue
         val items = arrayListDirect<String>(names.sizeDirect())
         for (name in names) {
-            items.addDirect(PERMISSION_PLAIN[name] ?: name)
+            items.addEntry(PERMISSION_PLAIN[name] ?: name)
         }
-        items.sortDirect()
-        groups.addDirect(
+        items.sortEntry()
+        groups.addEntry(
             PermissionGroup(
                 title = title,
                 explanation =
-                    PERMISSION_EXPLANATIONS.getValueDirect(title),
+                    PERMISSION_EXPLANATIONS.getValueEntry(title),
                 items = items,
             ),
         )
@@ -764,11 +764,11 @@ object UiPrefsStore {
 
     fun autoInstall(context: Context): Boolean =
         context.cachedPrefsEntry(PREFS)
-            .getBooleanDirect(KEY_AUTO_INSTALL, false)
+            .getBooleanEntry(KEY_AUTO_INSTALL, false)
 
     fun saveAutoInstall(context: Context, value: Boolean) {
-        context.cachedPrefsEntry(PREFS).editDirect()
-            .putBooleanDirect(KEY_AUTO_INSTALL, value)
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putBooleanEntry(KEY_AUTO_INSTALL, value)
             .applyDirect()
     }
 
@@ -792,15 +792,15 @@ object UiPrefsStore {
     fun amoledDark(context: Context): Boolean {
         cachedAmoledDark?.letDirect { return it }
         val value = context.cachedPrefsEntry(PREFS)
-            .getBooleanDirect(KEY_AMOLED, false)
+            .getBooleanEntry(KEY_AMOLED, false)
         cachedAmoledDark = value
         return value
     }
 
     fun saveAmoledDark(context: Context, value: Boolean) {
         cachedAmoledDark = value
-        context.cachedPrefsEntry(PREFS).editDirect()
-            .putBooleanDirect(KEY_AMOLED, value)
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putBooleanEntry(KEY_AMOLED, value)
             .applyDirect()
     }
 
@@ -810,15 +810,15 @@ object UiPrefsStore {
     fun updateNotify(context: Context): Boolean {
         cachedUpdateNotify?.letDirect { return it }
         val value = context.cachedPrefsEntry(PREFS)
-            .getBooleanDirect(KEY_UPDATE_NOTIFY, true)
+            .getBooleanEntry(KEY_UPDATE_NOTIFY, true)
         cachedUpdateNotify = value
         return value
     }
 
     fun saveUpdateNotify(context: Context, value: Boolean) {
         cachedUpdateNotify = value
-        context.cachedPrefsEntry(PREFS).editDirect()
-            .putBooleanDirect(KEY_UPDATE_NOTIFY, value)
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putBooleanEntry(KEY_UPDATE_NOTIFY, value)
             .applyDirect()
     }
 
@@ -839,7 +839,7 @@ object UiPrefsStore {
         // Perf (v6.55.0): one pass, as above.
         val raw = context
             .cachedPrefsEntry(PREFS)
-            .getStringDirect(KEY_NOTIFIED_UPDATES, "") ?: return emptySetDirect()
+            .getStringEntry(KEY_NOTIFIED_UPDATES, "") ?: return emptySetEntry()
         val cached = notifiedCache
         if (cached != null && cached.raw == raw) {
             return cached.keys
@@ -851,12 +851,12 @@ object UiPrefsStore {
         // 10000 keys / 512 chars (a real key is
         // appId@version, far shorter).
         var start = 0
-        while (start <= raw.lengthDirect() && out.sizeDirect() < 10_000) {
-            val hit = raw.indexOfDirect('\n', start)
-            val end = if (hit < 0) raw.lengthDirect() else hit
+        while (start <= raw.lengthEntry() && out.sizeDirect() < 10_000) {
+            val hit = raw.indexOfEntry('\n', start)
+            val end = if (hit < 0) raw.lengthEntry() else hit
             if (end > start && end - start <= 512) {
-                val key = raw.substringDirect(start, end)
-                if (key.isNotBlankDirect()) out.addDirect(key)
+                val key = raw.substringEntry(start, end)
+                if (key.isNotBlankEntry()) out.addEntry(key)
             }
             if (hit < 0) break
             start = hit + 1
@@ -871,8 +871,8 @@ object UiPrefsStore {
     fun onboardingDone(context: Context): Boolean {
         cachedOnboardingDone?.letDirect { return it }
         val prefs = context.cachedPrefsEntry(PREFS)
-        val value = prefs.getBooleanDirect(KEY_ONBOARDING_DONE, false) ||
-            prefs.getBooleanDirect("welcomeSeen", false)
+        val value = prefs.getBooleanEntry(KEY_ONBOARDING_DONE, false) ||
+            prefs.getBooleanEntry("welcomeSeen", false)
         cachedOnboardingDone = value
         return value
     }
@@ -886,15 +886,15 @@ object UiPrefsStore {
         // before.
         cachedOnboardingDone = if (value) true else null
         context.cachedPrefsEntry(PREFS)
-            .editDirect().putBooleanDirect(KEY_ONBOARDING_DONE, value).applyDirect()
+            .editEntry().putBooleanEntry(KEY_ONBOARDING_DONE, value).applyDirect()
     }
 
     fun saveNotifiedUpdates(context: Context, keys: Set<String>) {
         // Perf (v6.66.0): sorted() + joinToString
         // copied twice; sort the copy in place and
         // build the text directly. Same text.
-        val sorted = arrayListDirect(keys)
-        sorted.sortDirect()
+        val sorted = arrayListEntry(keys)
+        sorted.sortEntry()
         val text = buildStringDirect(
             if (sorted.sizeDirect() > 10_000) 240_000
             else sorted.sizeDirect() * 24,
@@ -903,19 +903,19 @@ object UiPrefsStore {
             var written = 0
             for (key in sorted) {
                 if (written >= 10_000) break
-                if (key.isBlankDirect() ||
-                    key.lengthDirect() > 512
+                if (key.isBlankEntry() ||
+                    key.lengthEntry() > 512
                 ) {
                     continue
                 }
-                if (!first) appendDirect("\n")
+                if (!first) appendEntry("\n")
                 first = false
-                appendDirect(key)
+                appendEntry(key)
                 written++
             }
         }
-        context.cachedPrefsEntry(PREFS).editDirect()
-            .putStringDirect(KEY_NOTIFIED_UPDATES, text)
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putStringEntry(KEY_NOTIFIED_UPDATES, text)
             .applyDirect()
     }
 }
@@ -936,7 +936,7 @@ private fun notificationManager(
 ): android.app.NotificationManager {
     cachedNotificationManager?.letDirect { return it }
     val manager = context.applicationContext
-        .getSystemServiceDirect(SharedNotificationService)
+        .getSystemServiceEntry(SharedNotificationService)
         as android.app.NotificationManager
     cachedNotificationManager = manager
     return manager
@@ -953,7 +953,7 @@ object UpdateNotifier {
     private const val NOTIFICATION_ID = 9101
 
     fun notifyUpdates(context: Context, apps: List<CatalogApp>) {
-        if (apps.isEmptyDirect()) return
+        if (apps.isEmptyEntry()) return
         try {
             val manager = notificationManager(context)
             if (SharedSdkInt >=
@@ -975,7 +975,7 @@ object UpdateNotifier {
                 android.app.PendingIntent.getActivity(
                     context,
                     NOTIFICATION_ID,
-                    launch.addFlagsDirect(
+                    launch.addFlagsEntry(
                         SharedIntentFlagNewTask or
                             android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP,
                     ),
@@ -994,10 +994,10 @@ object UpdateNotifier {
                 var shown = 0
                 for (app in apps) {
                     if (shown >= 20) break
-                    if (shown > 0) appendDirect("、")
-                    appendDirect(app.name)
-                    appendDirect(" ")
-                    appendDirect(app.versionName)
+                    if (shown > 0) appendEntry("、")
+                    appendEntry(app.name)
+                    appendEntry(" ")
+                    appendEntry(app.versionName)
                     shown++
                     // Early stop (v10.30.0): the
                     // body caps at 4000 below;
@@ -1009,9 +1009,9 @@ object UpdateNotifier {
                     if (length >= 4000) break
                 }
                 if (apps.sizeDirect() > shown) {
-                    appendDirect(" 等 ${apps.sizeDirect()} 个")
+                    appendEntry(" 等 ${apps.sizeDirect()} 个")
                 }
-            }.takeDirect(4000)
+            }.takeEntry(4000)
             val builder = androidx.core.app.NotificationCompat
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(com.tuxunopen.android.R.mipmap.ic_launcher)
@@ -1052,9 +1052,9 @@ object SubscriptionNotifier {
             ArrayList<com.tuxunopen.android.data
                 .CatalogSubscriptionAlert>()
         for (alert in alerts) {
-            if (!alert.isEmpty) real.addDirect(alert)
+            if (!alert.isEmpty) real.addEntry(alert)
         }
-        if (real.isEmptyDirect()) return
+        if (real.isEmptyEntry()) return
         try {
             val manager = notificationManager(context)
             if (SharedSdkInt >=
@@ -1077,7 +1077,7 @@ object SubscriptionNotifier {
                 android.app.PendingIntent.getActivity(
                     context,
                     NOTIFICATION_ID,
-                    launch.addFlagsDirect(
+                    launch.addFlagsEntry(
                         SharedIntentFlagNewTask or
                             android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP,
                     ),
@@ -1096,10 +1096,10 @@ object SubscriptionNotifier {
                 var shown = 0
                 for (alert in real) {
                     if (shown >= 20) break
-                    if (shown > 0) appendDirect("\n")
-                    appendDirect(alert.summary())
-                    appendDirect("：")
-                    appendDirect(alert.appNamesLine())
+                    if (shown > 0) appendEntry("\n")
+                    appendEntry(alert.summary())
+                    appendEntry("：")
+                    appendEntry(alert.appNamesLine())
                     shown++
                     // Early stop (v10.30.0): same
                     // 4000 cap as below; truncated
@@ -1107,9 +1107,9 @@ object SubscriptionNotifier {
                     if (length >= 4000) break
                 }
                 if (real.sizeDirect() > shown) {
-                    appendDirect("\n等 ${real.sizeDirect()} 条订阅提醒")
+                    appendEntry("\n等 ${real.sizeDirect()} 条订阅提醒")
                 }
-            }.takeDirect(4000)
+            }.takeEntry(4000)
             val builder = androidx.core.app.NotificationCompat
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(
@@ -1152,9 +1152,9 @@ object FavoriteTagsStore {
         val out = arrayListDirect<String>(MAX_TAGS_PER_APP)
         val seen = hashSetDirect<String>(16)
         for (raw in tags) {
-            val tag = raw.trimDirect().takeDirect(MAX_TAG_LENGTH)
-            if (tag.isEmptyDirect() || !seen.addDirect(tag)) continue
-            out.addDirect(tag)
+            val tag = raw.trimEntry().takeEntry(MAX_TAG_LENGTH)
+            if (tag.isEmptyEntry() || !seen.addEntry(tag)) continue
+            out.addEntry(tag)
             if (out.sizeDirect() >= MAX_TAGS_PER_APP) break
         }
         return out
@@ -1173,62 +1173,62 @@ object FavoriteTagsStore {
 
     fun load(context: Context): Map<String, List<String>> {
         val raw = context.cachedPrefsEntry(PREFS)
-            .getStringDirect(KEY, null) ?: return emptyMapDirect()
+            .getStringEntry(KEY, null) ?: return emptyMapEntry()
         val cached = tagsCache
         if (cached != null && cached.raw == raw) {
             return cached.entries
         }
         val parsed = try {
-            val root = jsonObjectDirect(raw)
+            val root = jsonObjectEntry(raw)
             val out = linkedHashMapDirect<String, List<String>>()
-            val keys = root.keysDirect()
+            val keys = root.keysEntry()
             // Fail-safe (v10.0.0): cap keys scanned,
             // skip over-long ids, and never presize or
             // collect a corrupt giant tag array whole
             // (clean keeps at most 6). Normal tags
             // unchanged.
             var scanned = 0
-            while (keys.hasNextDirect() && scanned < 10_000) {
+            while (keys.hasNextEntry() && scanned < 10_000) {
                 scanned++
-                val id = keys.nextDirect()
-                if (id.isBlankDirect() ||
-                    id.lengthDirect() > 200
+                val id = keys.nextEntry()
+                if (id.isBlankEntry() ||
+                    id.lengthEntry() > 200
                 ) {
                     continue
                 }
-                val arr = root.optJSONArrayDirect(id) ?: continue
+                val arr = root.optJSONArrayEntry(id) ?: continue
                 val rawTags =
                     arrayListDirect<String>(MAX_TAGS_PER_APP)
-                val scan = minDirect(arr.lengthDirect(), 100)
+                val scan = minDirect(arr.lengthEntry(), 100)
                 for (i in 0 until scan) {
-                    rawTags.addDirect(arr.optStringDirect(i))
+                    rawTags.addEntry(arr.optStringEntry(i))
                 }
                 val tags = clean(rawTags)
-                if (tags.isNotEmptyDirect()) out[id] = tags
+                if (tags.isNotEmptyEntry()) out[id] = tags
             }
             out
         } catch (_: Exception) {
-            emptyMapDirect()
+            emptyMapEntry()
         }
         tagsCache = TagsCache(raw, parsed)
         return parsed
     }
 
     fun save(context: Context, tagsById: Map<String, List<String>>) {
-        val root = jsonObjectDirect()
+        val root = jsonObjectEntry()
         var written = 0
         for ((id, tags) in tagsById) {
             if (written >= 10_000) break
-            if (id.isBlankDirect() || id.lengthDirect() > 200) {
+            if (id.isBlankEntry() || id.lengthEntry() > 200) {
                 continue
             }
             val cleaned = clean(tags)
-            if (cleaned.isEmptyDirect()) continue
-            root.putDirect(id, jsonArrayDirect(cleaned))
+            if (cleaned.isEmptyEntry()) continue
+            root.putEntry(id, jsonArrayEntry(cleaned))
             written++
         }
-        context.cachedPrefsEntry(PREFS).editDirect()
-            .putStringDirect(KEY, root.toStringDirect())
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putStringEntry(KEY, root.toStringEntry())
             .applyDirect()
     }
 }
@@ -1261,7 +1261,7 @@ object V12Prefs {
         // two. Same ids in the same order.
         val raw = context
             .cachedPrefsEntry(PREFS)
-            .getStringDirect(KEY_COMPARE_IDS, "") ?: return emptyListDirect()
+            .getStringEntry(KEY_COMPARE_IDS, "") ?: return emptyListEntry()
         val cached = compareCache
         if (cached != null && cached.raw == raw) {
             return cached.ids
@@ -1272,13 +1272,13 @@ object V12Prefs {
         // string whole; over-long ids never match a
         // catalog app. Normal picks unchanged.
         var start = 0
-        while (start <= raw.lengthDirect() && out.sizeDirect() < 2) {
-            val hit = raw.indexOfDirect('\n', start)
-            val end = if (hit < 0) raw.lengthDirect() else hit
+        while (start <= raw.lengthEntry() && out.sizeDirect() < 2) {
+            val hit = raw.indexOfEntry('\n', start)
+            val end = if (hit < 0) raw.lengthEntry() else hit
             if (end > start && end - start <= 200) {
-                val id = raw.substringDirect(start, end)
-                if (id.isNotBlankDirect() && id !in out) {
-                    out.addDirect(id)
+                val id = raw.substringEntry(start, end)
+                if (id.isNotBlankEntry() && id !in out) {
+                    out.addEntry(id)
                 }
             }
             if (hit < 0) break
@@ -1295,11 +1295,11 @@ object V12Prefs {
         val out = arrayListDirect<String>(2)
         for (id in ids) {
             if (id in out) continue
-            out.addDirect(id)
+            out.addEntry(id)
             if (out.sizeDirect() >= 2) break
         }
-        context.cachedPrefsEntry(PREFS).editDirect()
-            .putStringDirect(KEY_COMPARE_IDS, out.joinDirect("\n"))
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putStringEntry(KEY_COMPARE_IDS, out.joinDirect("\n"))
             .applyDirect()
     }
 }
@@ -1342,7 +1342,7 @@ data class DownloadPlan(
 
     fun isBig(apkSizeBytes: Long): Boolean =
         thresholdMb <= 0 || apkSizeBytes <= 0 ||
-            apkSizeBytes >= thresholdMb.toLongDirect() * 1024L * 1024L
+            apkSizeBytes >= thresholdMb.toLongEntry() * 1024L * 1024L
 
     /**
      * Plain-language reason this download must wait, or null when
@@ -1382,7 +1382,7 @@ object DownloadPlanStore {
     private const val KEY_START = "downloadPlanStartHour"
     private const val KEY_END = "downloadPlanEndHour"
 
-    val thresholdPresetsMb = listOfDirect(0, 10, 50, 100, 200)
+    val thresholdPresetsMb = listOfEntry(0, 10, 50, 100, 200)
 
     // Perf (v10.26.0): the whole plan is re-read on
     // every StoreState build; remember it once
@@ -1397,12 +1397,12 @@ object DownloadPlanStore {
         cachedPlan?.letDirect { return it }
         val p = context.cachedPrefsEntry(PREFS)
         val plan = DownloadPlan(
-            enabled = p.getBooleanDirect(KEY_ENABLED, false),
-            thresholdMb = p.getIntDirect(KEY_THRESHOLD, 50)
+            enabled = p.getBooleanEntry(KEY_ENABLED, false),
+            thresholdMb = p.getIntEntry(KEY_THRESHOLD, 50)
                 .coerceInDirect(0, 10_000),
-            windowEnabled = p.getBooleanDirect(KEY_WINDOW, false),
-            startHour = p.getIntDirect(KEY_START, 0).coerceInDirect(0, 23),
-            endHour = p.getIntDirect(KEY_END, 7).coerceInDirect(0, 23),
+            windowEnabled = p.getBooleanEntry(KEY_WINDOW, false),
+            startHour = p.getIntEntry(KEY_START, 0).coerceInDirect(0, 23),
+            endHour = p.getIntEntry(KEY_END, 7).coerceInDirect(0, 23),
         )
         cachedPlan = plan
         return plan
@@ -1416,12 +1416,12 @@ object DownloadPlanStore {
             endHour = plan.endHour.coerceInDirect(0, 23),
         )
         cachedPlan = clamped
-        context.cachedPrefsEntry(PREFS).editDirect()
-            .putBooleanDirect(KEY_ENABLED, clamped.enabled)
-            .putIntDirect(KEY_THRESHOLD, clamped.thresholdMb)
-            .putBooleanDirect(KEY_WINDOW, clamped.windowEnabled)
-            .putIntDirect(KEY_START, clamped.startHour)
-            .putIntDirect(KEY_END, clamped.endHour)
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putBooleanEntry(KEY_ENABLED, clamped.enabled)
+            .putIntEntry(KEY_THRESHOLD, clamped.thresholdMb)
+            .putBooleanEntry(KEY_WINDOW, clamped.windowEnabled)
+            .putIntEntry(KEY_START, clamped.startHour)
+            .putIntEntry(KEY_END, clamped.endHour)
             .applyDirect()
     }
 }

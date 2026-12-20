@@ -1,7 +1,7 @@
 package com.tuxunopen.android.ui
 
 import com.tuxunopen.android.data.hashMapDirect
-import com.tuxunopen.android.data.intArrayDirect
+import com.tuxunopen.android.data.intArrayEntry
 
 import com.tuxunopen.android.data.sizeDirect
 
@@ -9,12 +9,12 @@ import com.tuxunopen.android.data.SharedSdkInt
 import com.tuxunopen.android.data.SharedVersionCodeS
 import com.tuxunopen.android.data.SharedVibratorManagerService
 import com.tuxunopen.android.data.SharedVibratorService
-import com.tuxunopen.android.data.getSystemServiceDirect
+import com.tuxunopen.android.data.getSystemServiceEntry
 import android.content.Context
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.alsoDirect
 
 /**
@@ -30,11 +30,11 @@ object Haptics {
     fun init(context: Context) {
         vibrator = if (SharedSdkInt >= SharedVersionCodeS) {
             val manager =
-                context.getSystemServiceDirect(SharedVibratorManagerService) as? VibratorManager
+                context.getSystemServiceEntry(SharedVibratorManagerService) as? VibratorManager
             manager?.defaultVibrator
         } else {
             @Suppress("DEPRECATION")
-            context.getSystemServiceDirect(SharedVibratorService) as? Vibrator
+            context.getSystemServiceEntry(SharedVibratorService) as? Vibrator
         }
         cachedHasVibrator = try {
             vibrator?.hasVibrator() == true
@@ -99,7 +99,7 @@ object Haptics {
 
     /** 波形震动：pattern 为 [震, 停, 震, 停…] 毫秒序列，repeat = -1 不重复 */
     fun waveform(pattern: LongArray, repeat: Int = -1) {
-        if (pattern.isEmptyDirect()) return
+        if (pattern.isEmptyEntry()) return
         // Hardening (v10.27.0): createWaveform
         // throws on negative timings and on a
         // repeat index outside the pattern; a
@@ -109,7 +109,7 @@ object Haptics {
         for (timing in pattern) {
             if (timing < 0) return
         }
-        val amps = intArrayDirect(pattern.sizeDirect()) { i ->
+        val amps = intArrayEntry(pattern.sizeDirect()) { i ->
             if (i % 2 == 0) amplitudeHapticsEntry() else 0
         }
         try {
@@ -132,7 +132,7 @@ object Haptics {
             return
         }
         val pattern = longArrayOf(0, 60, 80, 160)
-        val amps = intArrayDirect(pattern.sizeDirect()) { i ->
+        val amps = intArrayEntry(pattern.sizeDirect()) { i ->
             if (i % 2 == 0) amp else 0
         }
         val effect = VibrationEffect.createWaveform(

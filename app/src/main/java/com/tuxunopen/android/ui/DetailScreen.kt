@@ -6,7 +6,7 @@
 
 package com.tuxunopen.android.ui
 
-import com.tuxunopen.android.data.formatAgeDirect
+import com.tuxunopen.android.data.formatAgeEntry
 
 import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatStarsEntry
@@ -16,33 +16,33 @@ import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
 
 import com.tuxunopen.android.data.hashMapDirect
-import com.tuxunopen.android.data.keysDirect
-import com.tuxunopen.android.data.lastIndexDirect
+import com.tuxunopen.android.data.keysEntry
+import com.tuxunopen.android.data.lastIndexEntry
 
-import com.tuxunopen.android.data.arrayListDirect
-import com.tuxunopen.android.data.intentDirect
+import com.tuxunopen.android.data.arrayListEntry
+import com.tuxunopen.android.data.intentEntry
 
-import com.tuxunopen.android.data.dpDirect
+import com.tuxunopen.android.data.dpEntry
 import com.tuxunopen.android.data.firstDirect
-import com.tuxunopen.android.data.secondDirect
+import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendLineDirect
 import com.tuxunopen.android.data.sizeDirect
-import com.tuxunopen.android.data.lengthDirect
-import com.tuxunopen.android.data.indicesDirect
+import com.tuxunopen.android.data.lengthEntry
+import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.SharedIntentExtraText
 import com.tuxunopen.android.data.SharedIntentExtraSubject
 import com.tuxunopen.android.data.SharedIntentActionSend
-import com.tuxunopen.android.data.createChooserDirect
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.clearDirect
-import com.tuxunopen.android.data.appendDirect
-import com.tuxunopen.android.data.removeDirect
-import com.tuxunopen.android.data.toDoubleDirect
+import com.tuxunopen.android.data.createChooserEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.clearEntry
+import com.tuxunopen.android.data.appendEntry
+import com.tuxunopen.android.data.removeEntry
+import com.tuxunopen.android.data.toDoubleEntry
 
-import com.tuxunopen.android.data.toStringDirect
-import com.tuxunopen.android.data.stringBuilderDirect
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.toStringEntry
+import com.tuxunopen.android.data.stringBuilderEntry
+import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.launchDirect
 
 import androidx.compose.animation.togetherWith
@@ -75,37 +75,37 @@ import androidx.compose.ui.Modifier
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.joinDirect
-import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.CatalogSubscriptionKind
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatAge
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
-import com.tuxunopen.android.data.trimDirect
-import com.tuxunopen.android.data.trimEndDirect
+import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.trimEndEntry
 import com.tuxunopen.android.data.stripMdLinksDirect
 import com.tuxunopen.android.data.stripMdBulletDirect
-import com.tuxunopen.android.data.replaceDirect
-import com.tuxunopen.android.data.isBlankDirect
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isNullOrBlankDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
-import com.tuxunopen.android.data.startsWithDirect
-import com.tuxunopen.android.data.removePrefixDirect
-import com.tuxunopen.android.data.equalsIgnoreCaseDirect
+import com.tuxunopen.android.data.replaceEntry
+import com.tuxunopen.android.data.isBlankEntry
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isNullOrBlankEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
+import com.tuxunopen.android.data.startsWithEntry
+import com.tuxunopen.android.data.removePrefixEntry
+import com.tuxunopen.android.data.equalsIgnoreCaseEntry
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.coerceAtMostDirect
 import com.tuxunopen.android.data.minDirect
 import com.tuxunopen.android.data.maxDirect
-import com.tuxunopen.android.data.containsDirect
+import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.linesDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.getOrPutDirect
-import com.tuxunopen.android.data.removeAtDirect
+import com.tuxunopen.android.data.removeAtEntry
 import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.buildStringDirect
 import com.tuxunopen.android.data.alsoDirect
@@ -134,7 +134,7 @@ private object DetailRelatedCache {
     >? {
         if (source !== apps) {
             source = apps
-            entries.clearDirect()
+            entries.clearEntry()
             return null
         }
         return entries[id]
@@ -150,11 +150,11 @@ private object DetailRelatedCache {
     ) {
         if (source !== apps) {
             source = apps
-            entries.clearDirect()
+            entries.clearEntry()
         }
         entries[id] = value
         while (entries.sizeDirect() > 8) {
-            entries.removeDirect(entries.keysDirect().first())
+            entries.removeEntry(entries.keysEntry().first())
         }
     }
 }
@@ -204,7 +204,7 @@ fun DetailScreen(
         // pinned left, details scroll right. Portrait keeps the
         // single scroll column exactly as before.
         BoxWithConstraints(modifier = SharedFillMaxSize) {
-            val wide = maxWidth >= 720.dpDirect()
+            val wide = maxWidth >= 720.dpEntry()
             AppRowEntry(modifier = SharedFillMaxSize) {
                 if (wide) {
                     AppColumnSpaced14(modifier = sharedWeightEntry(0.38f)
@@ -349,8 +349,8 @@ fun DetailScreen(
                         AppIconButtonEntry( onClick = {
                             hapticsTickEntry()
                             shareContext.safeStartActivityEntry(
-                                createChooserDirect(
-                                    intentDirect(
+                                createChooserEntry(
+                                    intentEntry(
                                         SharedIntentActionSend,
                                     ).applyDirect {
                                         type = "text/plain"
@@ -468,7 +468,7 @@ fun DetailScreen(
                 // keyed by app identity; same text.
                 detailRestCached(app)
             }
-            if (restDescription.isNotBlankDirect()) {
+            if (restDescription.isNotBlankEntry()) {
                 SectionTitleEntry("介绍")
                 AppLargeTextEntry(
                     restDescription,
@@ -536,7 +536,7 @@ fun DetailScreen(
             if (showShareCard) {
                 ShareCardDialog(state, app) { showShareCard = false }
             }
-            if (app.screenshots.isNotEmptyDirect()) {
+            if (app.screenshots.isNotEmptyEntry()) {
                 SectionTitleEntry("截图")
                 var viewerIndex by rememberEntry(app.id) {
                     mutableStateDirect<Int?>(null)
@@ -569,8 +569,8 @@ fun DetailScreen(
                                 // screenshots were cropped into a
                                 // portrait strip; show them whole.
                                 modifier = Modifier
-                                    .widthInEntry(min = 180.dpDirect(), max = 240.dpDirect())
-                                    .heightInEntry(min = 180.dpDirect(), max = 300.dpDirect()),
+                                    .widthInEntry(min = 180.dpEntry(), max = 240.dpEntry())
+                                    .heightInEntry(min = 180.dpEntry(), max = 300.dpEntry()),
                                 contentScale = SharedContentScaleFit,
                                 contentDescription = app.name +
                                     " 截图 ${index + 1}，点按全屏看",
@@ -612,7 +612,7 @@ fun DetailScreen(
                     HelpRowEntry(
                         label = "开源许可证",
                         value = app.licenseName +
-                            if (app.license.isNotBlankDirect()) "（${app.license}）" else "",
+                            if (app.license.isNotBlankEntry()) "（${app.license}）" else "",
                         helpTitle = app.licenseName,
                         helpBody = licenseExplanationEntry(app.license),
                     )
@@ -660,7 +660,7 @@ fun DetailScreen(
                                 label = { AppPlainTextEntry("发布页面") },
                             )
                         }
-                        if (!app.isExternal && app.downloadUrl.isNotBlankDirect()) {
+                        if (!app.isExternal && app.downloadUrl.isNotBlankEntry()) {
                             AppAssistChipEntry(
                                 onClick = {
                                     linkContext.safeCopyText(
@@ -701,7 +701,7 @@ fun DetailScreen(
                             // (v4.1.0): a blank 下载文件 row and an
                             // install-time 校验值 note only mislead.
                             if (!app.isExternal &&
-                                app.apkName.isNotBlankDirect()
+                                app.apkName.isNotBlankEntry()
                             ) {
                                 InfoRowEntry("下载文件", app.apkName)
                                 InfoRowEntry(
@@ -719,12 +719,12 @@ fun DetailScreen(
             }
             // No permission data and not installed = no section
             // (v4.1.0), same rule as screenshots above.
-            if (installed != null || app.permissions.isNotEmptyDirect()) {
+            if (installed != null || app.permissions.isNotEmptyEntry()) {
             SectionTitleEntry("权限")
             GroupCard {
                 AppColumnPadding18 {
                     if (installed != null &&
-                        installed.permissions.isNotEmptyDirect()
+                        installed.permissions.isNotEmptyEntry()
                     ) {
                         val installedGroups = rememberEntry(
                             installed.permissions,
@@ -760,7 +760,7 @@ fun DetailScreen(
             }
             }
 
-            if (app.releaseNotes.isNotBlankDirect()) {
+            if (app.releaseNotes.isNotBlankEntry()) {
                 SectionTitleEntry("更新说明")
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
@@ -778,14 +778,14 @@ fun DetailScreen(
                     AppColumnPadding18 {
                         AppBodyTextEntry(
                             text = if (notesExpanded ||
-                                notes.lengthDirect() <= 600
+                                notes.lengthEntry() <= 600
                             ) {
                                 notes
                             } else {
-                                notes.takeDirect(600).trimEndDirect() + "…"
+                                notes.takeEntry(600).trimEndEntry() + "…"
                             },
                         )
-                        if (notes.lengthDirect() > 600) {
+                        if (notes.lengthEntry() > 600) {
                             AppTextButtonEntry(
                                 onClick = {
                                     notesExpanded = !notesExpanded
@@ -830,29 +830,29 @@ fun DetailScreen(
                 // keyed by history identity plus
                 // version/notes; same rows/notes.
                 historyPairCached(app) ?: runDirect {
-                val current = app.versionName.trimDirect()
-                    .removePrefixDirect("v").removePrefixDirect("V")
+                val current = app.versionName.trimEntry()
+                    .removePrefixEntry("v").removePrefixEntry("V")
                 val older =
                     ArrayList<com.tuxunopen.android.data
                         .HistoryEntry>(app.history.sizeDirect())
                 val notes = arrayListDirect<String>(app.history.sizeDirect())
                 for (entry in app.history) {
-                    if (entry.version.trimDirect().removePrefixDirect("v")
-                            .removePrefixDirect("V") == current
+                    if (entry.version.trimEntry().removePrefixEntry("v")
+                            .removePrefixEntry("V") == current
                     ) continue
-                    older.addDirect(entry)
-                    notes.addDirect(
-                        if (entry.notes.isBlankDirect() ||
-                            app.releaseNotes.containsDirect(
-                                entry.notes.takeDirect(80),
+                    older.addEntry(entry)
+                    notes.addEntry(
+                        if (entry.notes.isBlankEntry() ||
+                            app.releaseNotes.containsEntry(
+                                entry.notes.takeEntry(80),
                             )
                         ) {
                             ""
                         } else {
                             val full =
                                 cleanReleaseNotesEntry(entry.notes)
-                            if (full.lengthDirect() > 300) {
-                                full.takeDirect(300).trimEndDirect() + "…"
+                            if (full.lengthEntry() > 300) {
+                                full.takeEntry(300).trimEndEntry() + "…"
                             } else {
                                 full
                             }
@@ -865,8 +865,8 @@ fun DetailScreen(
                 }
             }
             val olderHistory = historyPair.firstDirect()
-            if (olderHistory.isNotEmptyDirect()) {
-                val historyNotes = historyPair.secondDirect()
+            if (olderHistory.isNotEmptyEntry()) {
+                val historyNotes = historyPair.secondEntry()
                 SectionTitleEntry("版本历史")
                 val historyContext =
                     appContextEntry()
@@ -887,7 +887,7 @@ fun DetailScreen(
                             )
                         }
                         for (index in
-                            shownHistory.indicesDirect()) {
+                            shownHistory.indicesEntry()) {
                             val entry =
                                 shownHistory[index]
                             if (index > 0) {
@@ -903,7 +903,7 @@ fun DetailScreen(
                                     },
                                 style = sharedTextStyleEntry(1, SharedFontWeightMedium),
                             )
-                            if (historyNotes[index].isNotBlankDirect()) {
+                            if (historyNotes[index].isNotBlankEntry()) {
                                 AppSmallTextEntry(
                                     historyNotes[index],
                                     color = appOnSurfaceVariantColorEntry(),
@@ -976,7 +976,7 @@ fun DetailScreen(
                 DetailRelatedCache.get(
                     state.apps, app.id,
                 ) ?: runDirect {
-                val authorBlank = app.author.isBlankDirect()
+                val authorBlank = app.author.isBlankEntry()
                 val appFamily = licenseFamilyEntry(app.license)
                 val sameAuthor = mutableListOfDirect<CatalogApp>()
                 // Slim (v6.89.0): only the top 4 related
@@ -996,7 +996,7 @@ fun DetailScreen(
                         rel.author == app.author
                     ) {
                         if (sameAuthor.sizeDirect() < 4) {
-                            sameAuthor.addDirect(rel)
+                            sameAuthor.addEntry(rel)
                         }
                         continue
                     }
@@ -1004,8 +1004,8 @@ fun DetailScreen(
                     if (rel.category == app.category) {
                         score += 3
                     }
-                    if (rel.license.isNotBlankDirect() &&
-                        rel.license.equalsIgnoreCaseDirect(
+                    if (rel.license.isNotBlankEntry() &&
+                        rel.license.equalsIgnoreCaseEntry(
                             app.license, ignoreCase = true,
                         )
                     ) {
@@ -1014,13 +1014,13 @@ fun DetailScreen(
                         familyCache.getOrPutDirect(rel.license) {
                             licenseFamilyEntry(rel.license)
                         } == appFamily &&
-                        app.license.isNotBlankDirect()
+                        app.license.isNotBlankEntry()
                     ) {
                         score += 1
                     }
                     if (app.apkSize > 0 && rel.apkSize > 0) {
                         val ratio = maxDirect(app.apkSize, rel.apkSize)
-                            .toDoubleDirect() /
+                            .toDoubleEntry() /
                             minDirect(app.apkSize, rel.apkSize)
                         when {
                             ratio <= 1.5 -> {
@@ -1035,8 +1035,8 @@ fun DetailScreen(
                         var pos = scored.sizeDirect()
                         while (pos > 0) {
                             val prev = scored[pos - 1]
-                            val better = score > prev.secondDirect() ||
-                                (score == prev.secondDirect() &&
+                            val better = score > prev.secondEntry() ||
+                                (score == prev.secondEntry() &&
                                     (rel.quality >
                                         prev.firstDirect().quality ||
                                         (rel.quality ==
@@ -1048,10 +1048,10 @@ fun DetailScreen(
                             pos--
                         }
                         if (pos < 4) {
-                            scored.addDirect(pos, rel to score)
+                            scored.addEntry(pos, rel to score)
                             if (scored.sizeDirect() > 4) {
-                                scored.removeAtDirect(
-                                    scored.lastIndexDirect(),
+                                scored.removeAtEntry(
+                                    scored.lastIndexEntry(),
                                 )
                             }
                         }
@@ -1065,7 +1065,7 @@ fun DetailScreen(
                 }
             }
             val sameAuthor = detailRelated.firstDirect()
-            if (sameAuthor.isNotEmptyDirect()) {
+            if (sameAuthor.isNotEmptyEntry()) {
                 SectionTitleEntry("同一作者")
                 GroupCard {
                     Column {
@@ -1092,8 +1092,8 @@ fun DetailScreen(
             // license and similar size (v3.4.0: no reason
             // narration under rows). Same-author apps are
             // already listed above, not repeated.
-            val related = detailRelated.secondDirect()
-            if (related.isNotEmptyDirect()) {
+            val related = detailRelated.secondEntry()
+            if (related.isNotEmptyEntry()) {
                 SectionTitleEntry("同类推荐")
                 GroupCard {
                     Column {
@@ -1153,7 +1153,7 @@ private fun ScreenshotGallery(
     // text in a screenshot; pan while zoomed, pager locks
     // until back at 1x, zoom resets on page change.
     var zoomScale by rememberEntry { mutableFloatStateOf(1f) }
-    var zoomOffset by rememberEntry { mutableStateDirect(SharedOffsetZero) }
+    var zoomOffset by rememberEntry { mutableStateEntry(SharedOffsetZero) }
     val transformState = rememberTransformableState {
         zoomChange, panChange, _ ->
         zoomScale = (zoomScale * zoomChange)
@@ -1259,7 +1259,7 @@ private fun ScreenshotGallery(
                         horizontalArrangement =
                             SpacedBy6,
                     ) {
-                        for (i in screenshots.indicesDirect()) {
+                        for (i in screenshots.indicesEntry()) {
                             AppBoxEntry(
                                 modifier = Modifier
                                     .clickableEntry {
@@ -1273,11 +1273,11 @@ private fun ScreenshotGallery(
                                     width = if (
                                         i == pagerState.currentPage
                                     ) {
-                                        18.dpDirect()
+                                        18.dpEntry()
                                     } else {
-                                        8.dpDirect()
+                                        8.dpEntry()
                                     },
-                                    height = 8.dpDirect(),
+                                    height = 8.dpEntry(),
                                 ).backgroundEntry(
                                     color = if (
                                         i == pagerState.currentPage
@@ -1362,7 +1362,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         if (itemsExpanded || group.items.sizeDirect() <= 6) {
             group.items.joinDirect("、")
         } else {
-            group.items.takeDirect(6).joinDirect("、") +
+            group.items.takeEntry(6).joinDirect("、") +
                 " 等 ${group.items.sizeDirect()} 项"
         }
     }
@@ -1497,10 +1497,10 @@ fun shareText(app: CatalogApp): String {
         ?: app.sourceRepo?.letDirect { "https://github.com/$it" }
     return buildStringDirect(512) {
         appendLineDirect("【" + app.name + "】" + app.intro)
-        if (app.description.isNotBlankDirect() &&
-            app.description.trimDirect() != app.intro.trimDirect()
+        if (app.description.isNotBlankEntry() &&
+            app.description.trimEntry() != app.intro.trimEntry()
         ) {
-            appendLineDirect(app.description.trimDirect().takeDirect(300))
+            appendLineDirect(app.description.trimEntry().takeEntry(300))
         }
         appendLineDirect()
         appendLineDirect("作者：" + app.author)
@@ -1514,12 +1514,12 @@ fun shareText(app: CatalogApp): String {
                 },
         )
         appendLineDirect(
-            "更新：" + formatAgeDirect(app.publishedAt) +
+            "更新：" + formatAgeEntry(app.publishedAt) +
                 "（" + formatDateEntry(app.publishedAt) + "）",
         )
         appendLineDirect(
             "许可证：" + app.licenseName +
-                if (app.license.isNotBlankDirect() &&
+                if (app.license.isNotBlankEntry() &&
                     app.license != app.licenseName
                 ) {
                     "（" + app.license + "）"
@@ -1531,7 +1531,7 @@ fun shareText(app: CatalogApp): String {
         app.stars?.letDirect {
             appendLineDirect("GitHub 星标：" + formatStarsEntry(it))
         }
-        if (app.packageName.isNotBlankDirect()) {
+        if (app.packageName.isNotBlankEntry()) {
             appendLineDirect("包名：" + app.packageName)
         }
         appendLineDirect()
@@ -1547,33 +1547,33 @@ fun shareText(app: CatalogApp): String {
             )
             appendLineDirect("官方页面：")
         }
-        if (!link.isNullOrBlankDirect()) appendLineDirect(link)
-        appendDirect("—— 来自 TuxunOpen · GitHub 与 F-Droid 开源 App 精选")
+        if (!link.isNullOrBlankEntry()) appendLineDirect(link)
+        appendEntry("—— 来自 TuxunOpen · GitHub 与 F-Droid 开源 App 精选")
     }
 }
 
 fun licenseExplanation(spdx: String): String {
     val noWarranty = "作者不提供任何担保，出了问题不能找作者索赔。"
     return when {
-        spdx.startsWithDirect("AGPL") ->
+        spdx.startsWithEntry("AGPL") ->
             "这是最严格的开源许可证之一。你可以免费使用、复制、修改，甚至拿去商用；" +
                 "但只要你把改过的版本给别人用（哪怕只是放在网上让人用），" +
                 "就必须把源代码也公开，并且继续用同一个许可证。$noWarranty"
-        spdx.startsWithDirect("GPL") ->
+        spdx.startsWithEntry("GPL") ->
             "最常见的开源许可证。你可以免费使用、复制、修改、商用；" +
                 "但如果你把改过的版本分发给别人，必须同时公开源代码，" +
                 "并继续用同一个许可证，不能改成闭源。$noWarranty"
-        spdx.startsWithDirect("LGPL") ->
+        spdx.startsWithEntry("LGPL") ->
             "GPL 的宽松版。你可以免费使用、复制、修改、商用；" +
                 "如果只是调用这个库做自己的 App，你的 App 可以闭源；" +
                 "但改了这个库本身并分发，就要公开库的源代码。$noWarranty"
-        spdx.startsWithDirect("MPL") ->
+        spdx.startsWithEntry("MPL") ->
             "你可以免费使用、复制、修改、商用。改过的文件要公开源代码并保留许可证，" +
                 "但你自己新写的文件可以闭源。$noWarranty"
-        spdx.startsWithDirect("EPL") ->
+        spdx.startsWithEntry("EPL") ->
             "你可以免费使用、复制、修改、商用。分发改过的版本时要公开源代码，" +
                 "并保留版权声明。$noWarranty"
-        spdx.startsWithDirect("EUPL") ->
+        spdx.startsWithEntry("EUPL") ->
             "欧盟的开源许可证。你可以免费使用、复制、修改、商用；" +
                 "分发改过的版本要公开源代码并用兼容的开源许可证。$noWarranty"
         spdx == "Apache-2.0" ->
@@ -1582,7 +1582,7 @@ fun licenseExplanation(spdx: String): String {
         spdx == "MIT" || spdx == "ISC" ->
             "最宽松的许可证之一。随便用、随便改、可以商用也可以闭源，" +
                 "只要保留作者的版权声明就行。$noWarranty"
-        spdx.startsWithDirect("BSD") ->
+        spdx.startsWithEntry("BSD") ->
             "很宽松的许可证。可以免费使用、复制、修改、商用、闭源；" +
                 "保留版权声明即可，不能拿作者名字给你的产品打广告。$noWarranty"
         spdx == "Zlib" ->
@@ -1591,7 +1591,7 @@ fun licenseExplanation(spdx: String): String {
         spdx == "Unlicense" || spdx == "CC0-1.0" ->
             "作者把权利基本都放弃了，等于公共领域。随便用、随便改、可以商用，" +
                 "连署名都不强制。$noWarranty"
-        spdx.isBlankDirect() ->
+        spdx.isBlankEntry() ->
             "这个 App 没有标注明确的开源许可证，所以商店不会在店内提供下载，" +
                 "只能跳到作者的官方页面，由你自己判断。"
         else ->
@@ -1607,21 +1607,21 @@ fun cleanReleaseNotes(raw: String): String {
     // Perf (v6.57.0): map + filter + take + join was
     // four passes; clean line by line straight into
     // the output and stop at 60 lines. Same output.
-    val out = stringBuilderDirect(1024)
+    val out = stringBuilderEntry(1024)
     var kept = 0
     for (line in raw.linesDirect()) {
-        val cleaned = line.trimDirect()
-            .removePrefixDirect("##").removePrefixDirect("#").trimDirect()
+        val cleaned = line.trimEntry()
+            .removePrefixEntry("##").removePrefixEntry("#").trimEntry()
             .stripMdLinksDirect()
-            .replaceDirect("**", "").replaceDirect("`", "")
+            .replaceEntry("**", "").replaceEntry("`", "")
             .stripMdBulletDirect()
-        if (cleaned.isBlankDirect()) continue
-        if (kept > 0) out.appendDirect('\n')
-        out.appendDirect(cleaned)
+        if (cleaned.isBlankEntry()) continue
+        if (kept > 0) out.appendEntry('\n')
+        out.appendEntry(cleaned)
         kept++
         if (kept >= 60) break
     }
-    return out.toStringDirect()
+    return out.toStringEntry()
 }
 
 // Perf (v10.25.0): re-entry caches for the
@@ -1741,9 +1741,9 @@ private fun detailRestCached(
     if (cached != null && restApp === app) {
         return cached
     }
-    val built = app.description.trimDirect()
-        .removePrefixDirect(app.intro.trimDirect())
-        .trimDirect()
+    val built = app.description.trimEntry()
+        .removePrefixEntry(app.intro.trimEntry())
+        .trimEntry()
     restApp = app
     restCache = built
     return built
@@ -1765,7 +1765,7 @@ private fun detailShownHistoryCached(
         com.tuxunopen.android.data.HistoryEntry>()
     for (entry in olderHistory) {
         if (out.sizeDirect() >= 3) break
-        out.addDirect(entry)
+        out.addEntry(entry)
     }
     shownHistorySource = olderHistory
     shownHistoryCache = out

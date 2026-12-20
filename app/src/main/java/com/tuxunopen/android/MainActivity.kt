@@ -25,13 +25,13 @@ import com.tuxunopen.android.ui.AppBoxEntry
 import com.tuxunopen.android.ui.AppDescribedIconEntry
 import com.tuxunopen.android.ui.AppColumnEntry
 import com.tuxunopen.android.ui.AppPlainTextEntry
-import com.tuxunopen.android.data.messageDirect
+import com.tuxunopen.android.data.messageEntry
 
 import com.tuxunopen.android.ui.AnimatedContentEntry
 import com.tuxunopen.android.ui.BadgeEntry
 import com.tuxunopen.android.ui.fillMaxSizeEntry
 
-import com.tuxunopen.android.data.intentDirect
+import com.tuxunopen.android.data.intentEntry
 
 import com.tuxunopen.android.ui.paddingEntry
 import com.tuxunopen.android.data.sizeDirect
@@ -48,9 +48,9 @@ import com.tuxunopen.android.ui.SharedMyPageRoot
 import com.tuxunopen.android.ui.SharedMyPageSettings
 import com.tuxunopen.android.ui.hapticsTickEntry
 import com.tuxunopen.android.data.SharedIntentActionView
-import com.tuxunopen.android.data.getStringExtraDirect
-import com.tuxunopen.android.data.toStringDirect
-import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.getStringExtraEntry
+import com.tuxunopen.android.data.toStringEntry
+import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.withIoDirect
 
 import com.tuxunopen.android.ui.rememberEntry
@@ -120,11 +120,11 @@ import com.tuxunopen.android.ui.appNavigationBarWindowInsets
 import com.tuxunopen.android.ui.appScaffoldContainerColor
 import com.tuxunopen.android.ui.appScaffoldContentColor
 import com.tuxunopen.android.ui.appScaffoldContentWindowInsets
-import com.tuxunopen.android.data.takeDirect
-import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.takeEntry
+import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.takeIfDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.arrayOfDirect
 
 class TuxunOpenApp : Application() {
@@ -157,7 +157,7 @@ class MainActivity : ComponentActivity() {
         // whitelist onNewIntent already had, so an
         // arbitrary extra never reaches StoreRoot.
         val shortcut = try {
-            intent?.getStringExtraDirect(EXTRA_SHORTCUT)
+            intent?.getStringExtraEntry(EXTRA_SHORTCUT)
         } catch (_: Exception) {
             null
         }
@@ -198,7 +198,7 @@ class MainActivity : ComponentActivity() {
         // StoreRoot; anything else must not recreate
         // the activity and throw away scroll/state.
         val target = try {
-            intent.getStringExtraDirect(EXTRA_SHORTCUT)
+            intent.getStringExtraEntry(EXTRA_SHORTCUT)
         } catch (_: Exception) {
             null
         }
@@ -231,12 +231,12 @@ class MainActivity : ComponentActivity() {
             // a missing/renamed entry (or a fresh
             // install) still installs as before.
             // Same four entries, same targets.
-            val wanted = listOfDirect(
+            val wanted = listOfEntry(
                 "updates" to "查看更新",
                 "favorites" to "我的收藏",
                 "recommend" to "为你推荐",
                 "fav-share" to "收藏夹分享",
-            ).takeDirect(
+            ).takeEntry(
                 manager.maxShortcutCountPerActivity,
             )
             val installed = manager.dynamicShortcuts
@@ -247,7 +247,7 @@ class MainActivity : ComponentActivity() {
                     var matched = false
                     for ((id, label) in wanted) {
                         if (info.id == id &&
-                            info.shortLabel?.toStringDirect() ==
+                            info.shortLabel?.toStringEntry() ==
                             label
                         ) {
                             matched = true
@@ -266,7 +266,7 @@ class MainActivity : ComponentActivity() {
                 label: String,
                 iconRes: Int,
             ): android.content.pm.ShortcutInfo {
-                val target = intentDirect(
+                val target = intentEntry(
                     this, MainActivity::class.java,
                 ).applyDirect {
                     action = SharedIntentActionView
@@ -282,7 +282,7 @@ class MainActivity : ComponentActivity() {
                     .setIntent(target)
                     .build()
             }
-            manager.dynamicShortcuts = listOfDirect(
+            manager.dynamicShortcuts = listOfEntry(
                 shortcut(
                     "updates", "查看更新",
                     android.R.drawable.stat_notify_sync,
@@ -299,10 +299,10 @@ class MainActivity : ComponentActivity() {
                     "fav-share", "收藏夹分享",
                     android.R.drawable.ic_menu_share,
                 ),
-            ).takeDirect(manager.maxShortcutCountPerActivity)
+            ).takeEntry(manager.maxShortcutCountPerActivity)
         } catch (e: Exception) {
             com.tuxunopen.android.data.AppLog.log(
-                this, "快捷方式设置失败：${e.messageDirect()}",
+                this, "快捷方式设置失败：${e.messageEntry()}",
             )
         }
     }
@@ -335,7 +335,7 @@ private fun StoreRoot(shortcut: String? = null) {
     // v1.7.0 dynamic-shortcut landing: open the real page the
     // long-press entry named, everything else starts at home.
     var tab by rememberEntry {
-        mutableStateDirect(
+        mutableStateEntry(
             when (shortcut) {
                 "updates" -> Tab.UPDATES
                 "favorites", "fav-share" -> Tab.MY
@@ -346,7 +346,7 @@ private fun StoreRoot(shortcut: String? = null) {
     var detailApp by rememberEntry { mutableStateDirect<CatalogApp?>(null) }
     var searching by rememberFalseStateEntry()
     var myPage by rememberEntry {
-        mutableStateDirect(
+        mutableStateEntry(
             when (shortcut) {
                 "favorites" -> SharedMyPageFavorites
                 "fav-share" -> SharedMyPageFavShare
@@ -360,7 +360,7 @@ private fun StoreRoot(shortcut: String? = null) {
     var depthOpen by rememberFalseStateEntry()
     var depthInitial by rememberEntry { mutableStateDirect<String?>(null) }
     var recommendOpen by rememberEntry {
-        mutableStateDirect(shortcut == "recommend")
+        mutableStateEntry(shortcut == "recommend")
     }
 
     launchedEffectEntry(Unit) {
@@ -386,7 +386,7 @@ private fun StoreRoot(shortcut: String? = null) {
         state.installedTick,
         state.favorites,
     ) {
-        if (state.apps.isEmptyDirect()) return@launchedEffectEntry
+        if (state.apps.isEmptyEntry()) return@launchedEffectEntry
         try {
             withIoDirect {
                 com.tuxunopen.android.data.WidgetDataProvider
@@ -395,7 +395,7 @@ private fun StoreRoot(shortcut: String? = null) {
         } catch (e: Exception) {
             com.tuxunopen.android.data.AppLog.log(
                 context,
-                "小部件数据刷新失败：${e.messageDirect()}",
+                "小部件数据刷新失败：${e.messageEntry()}",
             )
         }
     }
@@ -546,7 +546,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 BadgedBox(
                                     badge = {
                                         if (updateCount > 0) {
-                                            BadgeEntry { AppPlainTextEntry(updateCount.toStringDirect()) }
+                                            BadgeEntry { AppPlainTextEntry(updateCount.toStringEntry()) }
                                         }
                                     },
                                 ) {
@@ -571,7 +571,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                             BadgeEntry {
                                                 AppPlainTextEntry(
                                                     state.inboxUnread
-                                                        .toStringDirect(),
+                                                        .toStringEntry(),
                                                 )
                                             }
                                         }

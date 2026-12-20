@@ -92,9 +92,9 @@ installed: InstalledInfo?,
 ): String {
 if (installed == null) return "没装"
 val version = installed.versionName?.takeIfDirect {
-it.isNotBlankDirect()
+it.isNotBlankEntry()
 }?: "版本未知"
-return if (hasUpdateDirect(app, installed)) {
+return if (hasUpdateEntry(app, installed)) {
 "已装 $version，有新版 ${app.versionName}"
 } else {
 "已装 $version，是最新"
@@ -102,8 +102,8 @@ return if (hasUpdateDirect(app, installed)) {
 }
 
 private fun sourceLine(app: CatalogApp): String {
-val where = app.sourceUrl?.takeIfDirect { it.isNotBlankDirect()}
-?: app.sourceRepo?.takeIfDirect { it.isNotBlankDirect()}
+val where = app.sourceUrl?.takeIfDirect { it.isNotBlankEntry()}
+?: app.sourceRepo?.takeIfDirect { it.isNotBlankEntry()}
 return if (where == null) {
 "${app.sourceLabel}（目录里没给链接）"
 } else {
@@ -124,10 +124,10 @@ right: CatalogApp,
 installedLeft: InstalledInfo? = null,
 installedRight: InstalledInfo? = null,
 includeInstalled: Boolean = false,
-exportedAtMillis: Long = nowMillisDirect(),
+exportedAtMillis: Long = nowMillisEntry(),
 ): String {
-val comparison = compareAppsDirect(left, right)
-val sb = stringBuilderDirect()
+val comparison = compareAppsEntry(left, right)
+val sb = stringBuilderEntry()
 sb.appendLineDirect("${left.name} vs ${right.name}")
 sb.appendLineDirect("导出时间：${formatDateTimeEntry(exportedAtMillis)}")
 sb.appendLineDirect()
@@ -151,9 +151,9 @@ sb.appendLineDirect(
 " | ${installedText(right, installedRight)}",
 )
 }
-if (comparison.commonPermissions.isNotEmptyDirect() ||
-comparison.onlyLeftPermissions.isNotEmptyDirect() ||
-comparison.onlyRightPermissions.isNotEmptyDirect()
+if (comparison.commonPermissions.isNotEmptyEntry() ||
+comparison.onlyLeftPermissions.isNotEmptyEntry() ||
+comparison.onlyRightPermissions.isNotEmptyEntry()
 ) {
 sb.appendLineDirect()
 sb.appendLineDirect("权限差在哪（目录里登记的原始权限名）：")
@@ -172,8 +172,8 @@ sb.appendLineDirect(
 comparison.onlyRightPermissions
 .joinDirect("、").ifBlankDirect { "无"},
 )
-} else if (left.permissions.isEmptyDirect() ||
-right.permissions.isEmptyDirect()
+} else if (left.permissions.isEmptyEntry() ||
+right.permissions.isEmptyEntry()
 ) {
 sb.appendLineDirect()
 sb.appendLineDirect(
@@ -186,7 +186,7 @@ sb.appendLineDirect("来源：")
 sb.appendLineDirect("· ${left.name}：${sourceLine(left)}")
 sb.appendLineDirect("· ${right.name}：${sourceLine(right)}")
 sb.appendLineDirect("（✓ 表示这一项占优；来自 TuxunOpen 应用对比）")
-return sb.toStringDirect().trimEndDirect()
+return sb.toStringEntry().trimEndEntry()
 }
 
 /** Markdown table export; pipes in values are escaped. */
@@ -196,12 +196,12 @@ right: CatalogApp,
 installedLeft: InstalledInfo? = null,
 installedRight: InstalledInfo? = null,
 includeInstalled: Boolean = false,
-exportedAtMillis: Long = nowMillisDirect(),
+exportedAtMillis: Long = nowMillisEntry(),
 ): String {
-val comparison = compareAppsDirect(left, right)
+val comparison = compareAppsEntry(left, right)
 fun cell(value: String): String =
-value.replaceDirect("|", "\\|").replaceDirect("\n", " ")
-val sb = stringBuilderDirect()
+value.replaceEntry("|", "\\|").replaceEntry("\n", " ")
+val sb = stringBuilderEntry()
 sb.appendLineDirect("# 应用对比：${left.name} vs ${right.name}")
 sb.appendLineDirect()
 sb.appendLineDirect(
@@ -235,9 +235,9 @@ sb.appendLineDirect(
 "${cell(installedText(right, installedRight))} |",
 )
 }
-if (comparison.commonPermissions.isNotEmptyDirect() ||
-comparison.onlyLeftPermissions.isNotEmptyDirect() ||
-comparison.onlyRightPermissions.isNotEmptyDirect()
+if (comparison.commonPermissions.isNotEmptyEntry() ||
+comparison.onlyLeftPermissions.isNotEmptyEntry() ||
+comparison.onlyRightPermissions.isNotEmptyEntry()
 ) {
 sb.appendLineDirect()
 sb.appendLineDirect("## 权限差在哪")
@@ -264,34 +264,34 @@ sb.appendLineDirect("- ${left.name}：${sourceLine(left)}")
 sb.appendLineDirect("- ${right.name}：${sourceLine(right)}")
 sb.appendLineDirect()
 sb.appendLineDirect("✓ 表示这一项占优。$CAVEAT")
-return sb.toStringDirect().trimEndDirect()
+return sb.toStringEntry().trimEndEntry()
 }
 
 private fun appJson(app: CatalogApp): JSONObject =
-jsonObjectDirect()
-.putDirect("id", app.id)
-.putDirect("name", app.name)
-.putDirect("author", app.author)
-.putDirect("category", app.category)
-.putDirect("intro", app.intro)
-.putDirect("packageName", app.packageName)
-.putDirect("license", app.license)
-.putDirect("licenseName", licenseFullNameDirect(app.license))
-.putDirect("sourceType", app.sourceType)
-.putDirect("sourceLabel", app.sourceLabel)
-.putDirect("sourceRepo", app.sourceRepo?: SharedJsonNull)
-.putDirect("sourceUrl", app.sourceUrl?: SharedJsonNull)
-.putDirect("version", app.version)
-.putDirect("versionName", app.versionName)
-.putDirect("versionCode", app.versionCode?: SharedJsonNull)
-.putDirect("publishedAt", app.publishedAt?: SharedJsonNull)
-.putDirect("apkSize", app.apkSize)
-.putDirect("downloadPolicy", app.downloadPolicy)
-.putDirect("stars", app.stars?: SharedJsonNull)
-.putDirect("forks", app.forks?: SharedJsonNull)
-.putDirect("quality", app.quality)
-.putDirect("stale", app.stale)
-.putDirect("permissions", jsonArrayDirect(app.permissions))
+jsonObjectEntry()
+.putEntry("id", app.id)
+.putEntry("name", app.name)
+.putEntry("author", app.author)
+.putEntry("category", app.category)
+.putEntry("intro", app.intro)
+.putEntry("packageName", app.packageName)
+.putEntry("license", app.license)
+.putEntry("licenseName", licenseFullNameEntry(app.license))
+.putEntry("sourceType", app.sourceType)
+.putEntry("sourceLabel", app.sourceLabel)
+.putEntry("sourceRepo", app.sourceRepo?: SharedJsonNull)
+.putEntry("sourceUrl", app.sourceUrl?: SharedJsonNull)
+.putEntry("version", app.version)
+.putEntry("versionName", app.versionName)
+.putEntry("versionCode", app.versionCode?: SharedJsonNull)
+.putEntry("publishedAt", app.publishedAt?: SharedJsonNull)
+.putEntry("apkSize", app.apkSize)
+.putEntry("downloadPolicy", app.downloadPolicy)
+.putEntry("stars", app.stars?: SharedJsonNull)
+.putEntry("forks", app.forks?: SharedJsonNull)
+.putEntry("quality", app.quality)
+.putEntry("stale", app.stale)
+.putEntry("permissions", jsonArrayEntry(app.permissions))
 
 /** Machine-readable export; same facts as the text forms. */
 fun json(
@@ -300,56 +300,56 @@ right: CatalogApp,
 installedLeft: InstalledInfo? = null,
 installedRight: InstalledInfo? = null,
 includeInstalled: Boolean = false,
-exportedAtMillis: Long = nowMillisDirect(),
+exportedAtMillis: Long = nowMillisEntry(),
 ): String {
-val comparison = compareAppsDirect(left, right)
+val comparison = compareAppsEntry(left, right)
 val (leftWins, rightWins) = winCountsAppCompareExportEntry(comparison)
 val rows = jsonArrayOfDirect(comparison.rows) { row ->
-jsonObjectDirect()
-.putDirect("key", row.key)
-.putDirect("label", row.label)
-.putDirect("left", row.left)
-.putDirect("right", row.right)
-.putDirect("differs", row.differs)
-.putDirect("better", row.better)
+jsonObjectEntry()
+.putEntry("key", row.key)
+.putEntry("label", row.label)
+.putEntry("left", row.left)
+.putEntry("right", row.right)
+.putEntry("differs", row.differs)
+.putEntry("better", row.better)
 }
-val root = jsonObjectDirect()
-.putDirect("app", "TuxunOpen")
-.putDirect("type", "app-compare")
-.putDirect("version", 1)
-.putDirect("exportedAt", exportedAtMillis)
-.putDirect("caveat", CAVEAT)
-.putDirect("verdict", verdict(comparison))
-.putDirect("leftWins", leftWins)
-.putDirect("rightWins", rightWins)
-.putDirect("left", appJsonAppCompareExportEntry(left))
-.putDirect("right", appJsonAppCompareExportEntry(right))
-.putDirect("rows", rows)
-.putDirect(
+val root = jsonObjectEntry()
+.putEntry("app", "TuxunOpen")
+.putEntry("type", "app-compare")
+.putEntry("version", 1)
+.putEntry("exportedAt", exportedAtMillis)
+.putEntry("caveat", CAVEAT)
+.putEntry("verdict", verdict(comparison))
+.putEntry("leftWins", leftWins)
+.putEntry("rightWins", rightWins)
+.putEntry("left", appJsonAppCompareExportEntry(left))
+.putEntry("right", appJsonAppCompareExportEntry(right))
+.putEntry("rows", rows)
+.putEntry(
 "permissions",
-jsonObjectDirect()
-.putDirect(
+jsonObjectEntry()
+.putEntry(
 "common",
-jsonArrayDirect(comparison.commonPermissions),
+jsonArrayEntry(comparison.commonPermissions),
 )
-.putDirect(
+.putEntry(
 "onlyLeft",
-jsonArrayDirect(comparison.onlyLeftPermissions),
+jsonArrayEntry(comparison.onlyLeftPermissions),
 )
-.putDirect(
+.putEntry(
 "onlyRight",
-jsonArrayDirect(comparison.onlyRightPermissions),
+jsonArrayEntry(comparison.onlyRightPermissions),
 ),
 )
 if (includeInstalled) {
-root.putDirect(
+root.putEntry(
 "installed",
-jsonObjectDirect()
-.putDirect(
+jsonObjectEntry()
+.putEntry(
 "left",
 installedTextAppCompareExportEntry(left, installedLeft),
 )
-.putDirect(
+.putEntry(
 "right",
 installedTextAppCompareExportEntry(right, installedRight),
 ),
@@ -385,11 +385,11 @@ private val monthLabelCache =
     java.util.concurrent.ConcurrentHashMap<String, String>(128)
 
 fun monthLabel(monthKey: String): String {
-    if (monthKey.lengthDirect() > 16) return monthLabelRaw(monthKey)
+    if (monthKey.lengthEntry() > 16) return monthLabelRaw(monthKey)
     monthLabelCache[monthKey]?.letDirect { return it }
     val label = monthLabelRaw(monthKey)
     if (monthLabelCache.sizeDirect() > 128) {
-        monthLabelCache.clearDirect()
+        monthLabelCache.clearEntry()
     }
     monthLabelCache[monthKey] = label
     return label
@@ -397,9 +397,9 @@ fun monthLabel(monthKey: String): String {
 
 /** "2026-12" -> "2026 年 12 月"; odd keys pass through. */
 private fun monthLabelRaw(monthKey: String): String {
-    val parts = monthKey.splitDirect("-")
-    val year = parts.getOrNullDirect(0)?.toIntOrNullDirect()
-    val month = parts.getOrNullDirect(1)?.toIntOrNullDirect()
+    val parts = monthKey.splitEntry("-")
+    val year = parts.getOrNullEntry(0)?.toIntOrNullEntry()
+    val month = parts.getOrNullEntry(1)?.toIntOrNullEntry()
     return if (year != null && month in 1..12) {
         "$year 年 $month 月"
     } else {
@@ -438,9 +438,9 @@ data class MonthlyStorageSnapshot(
         /** Snapshot of a live [StorageUsage] at [nowMillis]. */
         fun fromUsage(
             usage: StorageUsage,
-            nowMillis: Long = nowMillisDirect(),
-        ): MonthlyStorageSnapshot = monthlyStorageSnapshotDirect(
-            monthKey = monthKeyOfDirect(nowMillis),
+            nowMillis: Long = nowMillisEntry(),
+        ): MonthlyStorageSnapshot = monthlyStorageSnapshotEntry(
+            monthKey = monthKeyOfEntry(nowMillis),
             recordedAtMillis = nowMillis,
             totalBytes = usage.totalBytes,
             cacheBytes = usage.cacheBytes,
@@ -487,8 +487,8 @@ object MonthlyStorageSnapshotStore {
 
     /** All snapshots, newest month first. */
     fun list(context: Context): List<MonthlyStorageSnapshot> {
-        val raw = prefs(context).getStringDirect(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return emptyListDirect()
+        val raw = prefs(context).getStringEntry(KEY, "") ?: ""
+        if (raw.isBlankEntry()) return emptyListEntry()
         val day = todayEpochDayEntry()
         val cached = snapshotsCache
         if (cached != null && cached.raw == raw &&
@@ -497,9 +497,9 @@ object MonthlyStorageSnapshotStore {
             return cached.entries
         }
         val parsed = try {
-            parseJsonArray(jsonArrayDirect(raw))
+            parseJsonArray(jsonArrayEntry(raw))
         } catch (_: Exception) {
-            emptyListDirect()
+            emptyListEntry()
         }
         snapshotsCache = SnapshotsCache(raw, day, parsed)
         return parsed
@@ -514,7 +514,7 @@ object MonthlyStorageSnapshotStore {
      */
     fun recordNow(
         context: Context,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
         liveUsage: StorageUsage? = null,
     ): MonthlyStorageSnapshot {
         // Perf (v10.18.0): the monthly report
@@ -533,54 +533,54 @@ object MonthlyStorageSnapshotStore {
         // sort in place (stable, new sample first
         // on ties as before), trim. Same months.
         val next = arrayListDirect<MonthlyStorageSnapshot>()
-        next.addDirect(snapshot)
+        next.addEntry(snapshot)
         for (old in list(context)) {
             if (old.monthKey != snapshot.monthKey) {
-                next.addDirect(old)
+                next.addEntry(old)
             }
         }
         next.sortByDescendingDirect { it.monthKey }
         if (next.sizeDirect() > MAX_MONTHS) {
-            next.clearRangeDirect(MAX_MONTHS, next.sizeDirect())
+            next.clearRangeEntry(MAX_MONTHS, next.sizeDirect())
         }
         persistMonthlyStorageSnapshotStoreEntry(context, next)
         return snapshot
     }
 
     fun clear(context: Context) {
-        prefsMonthlyStorageSnapshotStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
+        prefsMonthlyStorageSnapshotStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
     }
 
     private fun snapshotToJson(
         snapshot: MonthlyStorageSnapshot,
-    ): JSONObject = jsonObjectDirect()
-        .putDirect("monthKey", snapshot.monthKey)
-        .putDirect("recordedAtMillis", snapshot.recordedAtMillis)
-        .putDirect("totalBytes", snapshot.totalBytes)
-        .putDirect("cacheBytes", snapshot.cacheBytes)
-        .putDirect("offlineBytes", snapshot.offlineBytes)
-        .putDirect("catalogCacheBytes", snapshot.catalogCacheBytes)
-        .putDirect("logBytes", snapshot.logBytes)
-        .putDirect("recordsBytes", snapshot.recordsBytes)
-        .putDirect("cleanableBytes", snapshot.cleanableBytes)
-        .putDirect("iconCacheCount", snapshot.iconCacheCount)
-        .putDirect(
+    ): JSONObject = jsonObjectEntry()
+        .putEntry("monthKey", snapshot.monthKey)
+        .putEntry("recordedAtMillis", snapshot.recordedAtMillis)
+        .putEntry("totalBytes", snapshot.totalBytes)
+        .putEntry("cacheBytes", snapshot.cacheBytes)
+        .putEntry("offlineBytes", snapshot.offlineBytes)
+        .putEntry("catalogCacheBytes", snapshot.catalogCacheBytes)
+        .putEntry("logBytes", snapshot.logBytes)
+        .putEntry("recordsBytes", snapshot.recordsBytes)
+        .putEntry("cleanableBytes", snapshot.cleanableBytes)
+        .putEntry("iconCacheCount", snapshot.iconCacheCount)
+        .putEntry(
             "offlinePackageCount",
             snapshot.offlinePackageCount,
         )
-        .putDirect("partialCount", snapshot.partialCount)
-        .putDirect("downloadRecordCount", snapshot.downloadRecordCount)
+        .putEntry("partialCount", snapshot.partialCount)
+        .putEntry("downloadRecordCount", snapshot.downloadRecordCount)
 
     private fun persist(
         context: Context,
         snapshots: List<MonthlyStorageSnapshot>,
     ) {
-        if (snapshots.isEmptyDirect()) {
+        if (snapshots.isEmptyEntry()) {
             clear(context)
             return
         }
         val arr = jsonArrayOfDirect(snapshots) { snapshotToJsonMonthlyStorageSnapshotStoreEntry(it) }
-        prefsMonthlyStorageSnapshotStoreEntry(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
+        prefsMonthlyStorageSnapshotStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyDirect()
     }
 
     fun exportJsonArray(context: Context): JSONArray {
@@ -592,25 +592,25 @@ object MonthlyStorageSnapshotStore {
     fun parseJsonArray(
         arr: JSONArray?,
     ): List<MonthlyStorageSnapshot> {
-        if (arr == null) return emptyListDirect()
+        if (arr == null) return emptyListEntry()
         val cap = 64L * 1024 * 1024 * 1024
         fun bytes(obj: JSONObject, key: String): Long =
-            obj.optLongDirect(key).coerceInDirect(0L, cap)
+            obj.optLongEntry(key).coerceInDirect(0L, cap)
         val byMonth = linkedHashMapDirect<String, MonthlyStorageSnapshot>()
         // Fail-safe (v10.1.0): newest sample wins per
         // month, so a far-future recordedAt would
         // block every real sample forever; drop it.
-        val maxTime = nowMillisDirect() + 172_800_000L
-        for (i in 0 until minDirect(arr.lengthDirect(), MAX_IMPORT)) {
-            val obj = arr.optJSONObjectDirect(i) ?: continue
-            val monthKey = obj.optStringDirect("monthKey").trimDirect()
-            val recordedAt = obj.optLongDirect("recordedAtMillis")
+        val maxTime = nowMillisEntry() + 172_800_000L
+        for (i in 0 until minDirect(arr.lengthEntry(), MAX_IMPORT)) {
+            val obj = arr.optJSONObjectEntry(i) ?: continue
+            val monthKey = obj.optStringEntry("monthKey").trimEntry()
+            val recordedAt = obj.optLongEntry("recordedAtMillis")
             if (!isMonthKeyDirect(monthKey) ||
                 recordedAt <= 0 || recordedAt > maxTime
             ) {
                 continue
             }
-            val snapshot = monthlyStorageSnapshotDirect(
+            val snapshot = monthlyStorageSnapshotEntry(
                 monthKey = monthKey,
                 recordedAtMillis = recordedAt,
                 totalBytes = bytes(obj, "totalBytes"),
@@ -620,15 +620,15 @@ object MonthlyStorageSnapshotStore {
                 logBytes = bytes(obj, "logBytes"),
                 recordsBytes = bytes(obj, "recordsBytes"),
                 cleanableBytes = bytes(obj, "cleanableBytes"),
-                iconCacheCount = obj.optIntDirect("iconCacheCount")
+                iconCacheCount = obj.optIntEntry("iconCacheCount")
                     .coerceInDirect(0, 1_000_000),
                 offlinePackageCount =
-                    obj.optIntDirect("offlinePackageCount")
+                    obj.optIntEntry("offlinePackageCount")
                         .coerceInDirect(0, 1_000_000),
-                partialCount = obj.optIntDirect("partialCount")
+                partialCount = obj.optIntEntry("partialCount")
                     .coerceInDirect(0, 1_000_000),
                 downloadRecordCount =
-                    obj.optIntDirect("downloadRecordCount")
+                    obj.optIntEntry("downloadRecordCount")
                         .coerceInDirect(0, 1_000_000),
             )
             val existing = byMonth[monthKey]
@@ -640,10 +640,10 @@ object MonthlyStorageSnapshotStore {
             }
         }
         // Perf (v6.61.0): collect, sort in place, trim.
-        val months = arrayListDirect(byMonth.valuesDirect())
+        val months = arrayListEntry(byMonth.valuesEntry())
         months.sortByDescendingDirect { it.monthKey }
         if (months.sizeDirect() > MAX_MONTHS) {
-            months.clearRangeDirect(MAX_MONTHS, months.sizeDirect())
+            months.clearRangeEntry(MAX_MONTHS, months.sizeDirect())
         }
         return months
     }
@@ -657,7 +657,7 @@ object MonthlyStorageSnapshotStore {
         context: Context,
         imported: List<MonthlyStorageSnapshot>,
     ): Int {
-        if (imported.isEmptyDirect()) return 0
+        if (imported.isEmptyEntry()) return 0
         // Perf (v6.65.0): associateBy + toMutableMap
         // copied twice; fill the map directly (later
         // duplicate month still wins).
@@ -679,10 +679,10 @@ object MonthlyStorageSnapshotStore {
         }
         if (changed == 0) return 0
         // Perf (v6.61.0): collect, sort in place, trim.
-        val months = arrayListDirect(byMonth.valuesDirect())
+        val months = arrayListEntry(byMonth.valuesEntry())
         months.sortByDescendingDirect { it.monthKey }
         if (months.sizeDirect() > MAX_MONTHS) {
-            months.clearRangeDirect(MAX_MONTHS, months.sizeDirect())
+            months.clearRangeEntry(MAX_MONTHS, months.sizeDirect())
         }
         persistMonthlyStorageSnapshotStoreEntry(context, months)
         return changed
@@ -856,37 +856,37 @@ data class MonthlyUsageReport(
     /** One plain summary paragraph for the report header. */
     val summary: String
         get() {
-            val sb = stringBuilderDirect()
-            sb.appendDirect(label)
-            if (isCurrentMonth) sb.appendDirect("（还没过完）")
+            val sb = stringBuilderEntry()
+            sb.appendEntry(label)
+            if (isCurrentMonth) sb.appendEntry("（还没过完）")
             if (trafficCount == 0) {
-                sb.appendDirect("没有下载流量记录")
+                sb.appendEntry("没有下载流量记录")
             } else {
-                sb.appendDirect(
+                sb.appendEntry(
                     "一共下载了 $trafficCount 次、" +
                         formatTrafficSizeEntry(trafficBytes),
                 )
-                sb.appendDirect(deltaText(trafficDeltaBytes))
-                sb.appendDirect(
+                sb.appendEntry(deltaText(trafficDeltaBytes))
+                sb.appendEntry(
                     "（Wi-Fi ${formatTrafficSizeEntry(wifiBytes)}，" +
                         "移动数据 " +
                         "${formatTrafficSizeEntry(mobileBytes)}）",
                 )
             }
-            sb.appendDirect("。")
+            sb.appendEntry("。")
             val storage = storageBytes
             if (storage != null) {
-                sb.appendDirect(
+                sb.appendEntry(
                     "商店占了 ${formatTrafficSizeEntry(storage)}" +
                         deltaText(storageDeltaBytes) + "。",
                 )
             } else {
-                sb.appendDirect("这个月没留存储快照，占多少没法回看。")
+                sb.appendEntry("这个月没留存储快照，占多少没法回看。")
             }
             if (trafficCount > 0) {
-                sb.appendDirect(DownloadTrafficStore.ESTIMATE_NOTICE)
+                sb.appendEntry(DownloadTrafficStore.ESTIMATE_NOTICE)
             }
-            return sb.toStringDirect()
+            return sb.toStringEntry()
         }
 }
 
@@ -903,18 +903,18 @@ object MonthlyUsageReports {
         // Same strict parser as every other catalog date
         // (CatalogDate.kt): "2026-12" -> local midnight on
         // the 1st, anything malformed -> null.
-        parseCatalogDateMillisEntry(monthKey.trimDirect() + "-01")
+        parseCatalogDateMillisEntry(monthKey.trimEntry() + "-01")
 
     /** Month key [monthsAgo] months before [nowMillis]'s month. */
     fun monthKeyMonthsAgo(
         monthsAgo: Int,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): String {
-        val cal = sharedCalendarDirect()
+        val cal = sharedCalendarEntry()
         cal.timeInMillis = nowMillis
         cal.set(SharedCalendarDayOfMonth, 1)
-        cal.addDirect(SharedCalendarMonth, -monthsAgo.coerceAtLeastDirect(0))
-        return monthKeyOfDirect(cal.timeInMillis)
+        cal.addEntry(SharedCalendarMonth, -monthsAgo.coerceAtLeastDirect(0))
+        return monthKeyOfEntry(cal.timeInMillis)
     }
 
     /**
@@ -925,30 +925,30 @@ object MonthlyUsageReports {
     fun report(
         monthKey: String,
         traffic: List<DownloadTrafficEntry>,
-        downloadRecords: List<DownloadRecord> = emptyListDirect(),
-        snapshots: List<MonthlyStorageSnapshot> = emptyListDirect(),
+        downloadRecords: List<DownloadRecord> = emptyListEntry(),
+        snapshots: List<MonthlyStorageSnapshot> = emptyListEntry(),
         liveStorage: StorageUsage? = null,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
         topApps: Int = 10,
     ): MonthlyUsageReport {
         val start = monthStartMillis(monthKey)
-            ?: throw illegalArgumentDirect(
-                "月份不对：" + monthKey.takeDirect(40),
+            ?: throw illegalArgumentEntry(
+                "月份不对：" + monthKey.takeEntry(40),
             )
-        val cal = sharedCalendarDirect()
+        val cal = sharedCalendarEntry()
         cal.timeInMillis = start
         val daysInMonth = cal.getActualMaximum(SharedCalendarDayOfMonth)
-        cal.addDirect(SharedCalendarMonth, 1)
+        cal.addEntry(SharedCalendarMonth, 1)
         val end = cal.timeInMillis
         cal.timeInMillis = start
-        cal.addDirect(SharedCalendarMonth, -1)
+        cal.addEntry(SharedCalendarMonth, -1)
         val prevStart = cal.timeInMillis
-        val prevKey = monthKeyOfDirect(prevStart)
+        val prevKey = monthKeyOfEntry(prevStart)
 
         val byDayMap = linkedHashMapDirect<String, TrafficBucket>()
         for (day in 1..daysInMonth) {
             val label = monthKey + "-" + formatPad2Entry(day)
-            byDayMap[label] = trafficBucketDirect(label, 0L, 0)
+            byDayMap[label] = trafficBucketEntry(label, 0L, 0)
         }
         // Perf (v6.42.0): traffic used to be filtered twice
         // (this month + last month) and this month's entries
@@ -967,9 +967,9 @@ object MonthlyUsageReports {
         var prevBytes = 0L
         var largestDownload: DownloadTrafficEntry? = null
         val networkBytes =
-            longArrayDirect(TrafficNetworkKind.entries.sizeDirect())
+            longArrayEntry(TrafficNetworkKind.entries.sizeDirect())
         val networkCounts =
-            intArrayDirect(TrafficNetworkKind.entries.sizeDirect())
+            intArrayEntry(TrafficNetworkKind.entries.sizeDirect())
         val appBuckets =
             linkedHashMapDirect<String, TrafficBucket>((traffic.sizeDirect() * 2).coerceAtMostDirect(512))
         for (entry in traffic) {
@@ -994,7 +994,7 @@ object MonthlyUsageReports {
             networkCounts[entry.networkKind.ordinalDirect()]++
             val appName = entry.appName.ifBlankDirect { entry.appId }
             val appBucket = appBuckets[appName]
-            appBuckets[appName] = trafficBucketDirect(
+            appBuckets[appName] = trafficBucketEntry(
                 appName,
                 (appBucket?.bytes ?: 0L) + entry.bytes,
                 (appBucket?.count ?: 0) + 1,
@@ -1004,7 +1004,7 @@ object MonthlyUsageReports {
             ) {
                 largestDownload = entry
             }
-            val label = formatCatalogDayDirect(entry.timeMillis)
+            val label = formatCatalogDayEntry(entry.timeMillis)
             val bucket = byDayMap[label] ?: continue
             byDayMap[label] = bucket.copy(
                 bytes = bucket.bytes + entry.bytes,
@@ -1023,7 +1023,7 @@ object MonthlyUsageReports {
             .firstDirect { it.monthKey == monthKey }
         val prevSnapshot = snapshots
             .firstDirect { it.monthKey == prevKey }
-        val isCurrent = monthKey == monthKeyOfDirect(nowMillis)
+        val isCurrent = monthKey == monthKeyOfEntry(nowMillis)
         // Perf (v6.65.0): values.toList() + count{}
         // walked the day buckets twice; build the list
         // and count active days in one pass.
@@ -1031,8 +1031,8 @@ object MonthlyUsageReports {
             byDayMap.sizeDirect(),
         )
         var activeDayCount = 0
-        for (bucket in byDayMap.valuesDirect()) {
-            byDayList.addDirect(bucket)
+        for (bucket in byDayMap.valuesEntry()) {
+            byDayList.addEntry(bucket)
             if (bucket.count > 0) activeDayCount++
         }
         return MonthlyUsageReport(
@@ -1063,8 +1063,8 @@ object MonthlyUsageReports {
                 for (kind in TrafficNetworkKind.entries) {
                     val count = networkCounts[kind.ordinalDirect()]
                     if (count > 0) {
-                        buckets.addDirect(
-                            trafficBucketDirect(
+                        buckets.addEntry(
+                            trafficBucketEntry(
                                 label = kind.label,
                                 bytes = networkBytes[
                                     kind.ordinalDirect()
@@ -1080,13 +1080,13 @@ object MonthlyUsageReports {
             // Perf (v6.61.0): collect, sort in place,
             // trim. Same buckets.
             byApp = runDirect {
-                val buckets = arrayListDirect(appBuckets.valuesDirect())
-                buckets.sortWithDirect(
+                val buckets = arrayListEntry(appBuckets.valuesEntry())
+                buckets.sortWithEntry(
                     trafficBucketComparator,
                 )
                 val cap = topApps.coerceAtLeastDirect(0)
                 if (buckets.sizeDirect() > cap) {
-                    buckets.clearRangeDirect(cap, buckets.sizeDirect())
+                    buckets.clearRangeEntry(cap, buckets.sizeDirect())
                 }
                 buckets
             },
@@ -1117,7 +1117,7 @@ object MonthlyUsageReports {
     fun report(
         context: Context,
         monthsAgo: Int = 0,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): MonthlyUsageReport {
         val live = StorageManager.usageStorageManagerEntry(context)
         MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
@@ -1141,7 +1141,7 @@ object MonthlyUsageReports {
     fun reports(
         context: Context,
         months: Int = 6,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): List<MonthlyUsageReport> {
         val count = months.coerceInDirect(1, 24)
         val live = StorageManager.usageStorageManagerEntry(context)
@@ -1155,7 +1155,7 @@ object MonthlyUsageReports {
         // the month reports directly. Same months.
         val out = arrayListDirect<MonthlyUsageReport>(count)
         for (ago in 0 until count) {
-            out.addDirect(
+            out.addEntry(
                 report(
                     monthKey = monthKeyMonthsAgoMonthlyUsageReportsEntry(
                         ago, nowMillis,
@@ -1173,7 +1173,7 @@ object MonthlyUsageReports {
 
     /** Plain-text monthly report for the share sheet. */
     fun exportText(report: MonthlyUsageReport): String {
-        val sb = stringBuilderDirect()
+        val sb = stringBuilderEntry()
         sb.appendLineDirect("TuxunOpen 月报 · ${report.label}")
         sb.appendLineDirect(report.summary)
         sb.appendLineDirect()
@@ -1205,7 +1205,7 @@ object MonthlyUsageReports {
                         formatTrafficSizeEntry(largest.bytes),
                 )
             }
-            if (report.byApp.isNotEmptyDirect()) {
+            if (report.byApp.isNotEmptyEntry()) {
                 sb.appendLineDirect("  下载最多的应用：")
                 for (bucket in report.byApp) {
                     sb.appendLineDirect(
@@ -1260,109 +1260,109 @@ object MonthlyUsageReports {
                 "  这个月没留存储快照，占多少没法回看。",
             )
         }
-        return sb.toStringDirect().trimEndDirect()
+        return sb.toStringEntry().trimEndEntry()
     }
 
     /** Machine-readable monthly report; same facts as text. */
     fun exportJson(report: MonthlyUsageReport): String {
         fun buckets(list: List<TrafficBucket>): JSONArray {
             val arr = jsonArrayOfDirect(list) { bucket ->
-                    jsonObjectDirect()
-                        .putDirect("label", bucket.label)
-                        .putDirect("bytes", bucket.bytes)
-                        .putDirect("count", bucket.count)
+                    jsonObjectEntry()
+                        .putEntry("label", bucket.label)
+                        .putEntry("bytes", bucket.bytes)
+                        .putEntry("count", bucket.count)
             }
             return arr
         }
-        val storage = jsonObjectDirect()
+        val storage = jsonObjectEntry()
         report.liveStorage?.letDirect { live ->
-            storage.putDirect("liveTotalBytes", live.totalBytes)
-            storage.putDirect("cleanableBytes", live.cleanableBytes)
+            storage.putEntry("liveTotalBytes", live.totalBytes)
+            storage.putEntry("cleanableBytes", live.cleanableBytes)
             val slices = jsonArrayOfDirect(storageSlicesEntry(live)) { slice ->
-                    jsonObjectDirect()
-                        .putDirect("key", slice.key)
-                        .putDirect("label", slice.label)
-                        .putDirect("bytes", slice.bytes)
-                        .putDirect("count", slice.count)
-                        .putDirect("percent", slice.percent)
+                    jsonObjectEntry()
+                        .putEntry("key", slice.key)
+                        .putEntry("label", slice.label)
+                        .putEntry("bytes", slice.bytes)
+                        .putEntry("count", slice.count)
+                        .putEntry("percent", slice.percent)
             }
-            storage.putDirect("slices", slices)
+            storage.putEntry("slices", slices)
         }
         report.storageSnapshot?.letDirect { snapshot ->
-            storage.putDirect(
+            storage.putEntry(
                 "snapshot",
-                jsonObjectDirect()
-                    .putDirect("monthKey", snapshot.monthKey)
-                    .putDirect(
+                jsonObjectEntry()
+                    .putEntry("monthKey", snapshot.monthKey)
+                    .putEntry(
                         "recordedAtMillis",
                         snapshot.recordedAtMillis,
                     )
-                    .putDirect("totalBytes", snapshot.totalBytes)
-                    .putDirect("cacheBytes", snapshot.cacheBytes)
-                    .putDirect("offlineBytes", snapshot.offlineBytes)
-                    .putDirect(
+                    .putEntry("totalBytes", snapshot.totalBytes)
+                    .putEntry("cacheBytes", snapshot.cacheBytes)
+                    .putEntry("offlineBytes", snapshot.offlineBytes)
+                    .putEntry(
                         "catalogCacheBytes",
                         snapshot.catalogCacheBytes,
                     )
-                    .putDirect("logBytes", snapshot.logBytes)
-                    .putDirect("recordsBytes", snapshot.recordsBytes)
-                    .putDirect("cleanableBytes", snapshot.cleanableBytes),
+                    .putEntry("logBytes", snapshot.logBytes)
+                    .putEntry("recordsBytes", snapshot.recordsBytes)
+                    .putEntry("cleanableBytes", snapshot.cleanableBytes),
             )
         }
-        return jsonObjectDirect()
-            .putDirect("app", "TuxunOpen")
-            .putDirect("type", "monthly-usage-report")
-            .putDirect("version", 1)
-            .putDirect("monthKey", report.monthKey)
-            .putDirect("label", report.label)
-            .putDirect("isCurrentMonth", report.isCurrentMonth)
-            .putDirect("summary", report.summary)
-            .putDirect(
+        return jsonObjectEntry()
+            .putEntry("app", "TuxunOpen")
+            .putEntry("type", "monthly-usage-report")
+            .putEntry("version", 1)
+            .putEntry("monthKey", report.monthKey)
+            .putEntry("label", report.label)
+            .putEntry("isCurrentMonth", report.isCurrentMonth)
+            .putEntry("summary", report.summary)
+            .putEntry(
                 "estimateNotice",
                 DownloadTrafficStore.ESTIMATE_NOTICE,
             )
-            .putDirect(
+            .putEntry(
                 "traffic",
-                jsonObjectDirect()
-                    .putDirect("totalBytes", report.trafficBytes)
-                    .putDirect("count", report.trafficCount)
-                    .putDirect("successCount", report.trafficSuccessCount)
-                    .putDirect("successBytes", report.trafficSuccessBytes)
-                    .putDirect("failedBytes", report.trafficFailedBytes)
-                    .putDirect("wifiBytes", report.wifiBytes)
-                    .putDirect("mobileBytes", report.mobileBytes)
-                    .putDirect("ethernetBytes", report.ethernetBytes)
-                    .putDirect("vpnBytes", report.vpnBytes)
-                    .putDirect(
+                jsonObjectEntry()
+                    .putEntry("totalBytes", report.trafficBytes)
+                    .putEntry("count", report.trafficCount)
+                    .putEntry("successCount", report.trafficSuccessCount)
+                    .putEntry("successBytes", report.trafficSuccessBytes)
+                    .putEntry("failedBytes", report.trafficFailedBytes)
+                    .putEntry("wifiBytes", report.wifiBytes)
+                    .putEntry("mobileBytes", report.mobileBytes)
+                    .putEntry("ethernetBytes", report.ethernetBytes)
+                    .putEntry("vpnBytes", report.vpnBytes)
+                    .putEntry(
                         "unknownNetworkBytes",
                         report.unknownNetworkBytes,
                     )
-                    .putDirect("activeDays", report.activeDays)
-                    .putDirect(
+                    .putEntry("activeDays", report.activeDays)
+                    .putEntry(
                         "previousTrafficBytes",
                         report.previousTrafficBytes
                             ?: SharedJsonNull,
                     )
-                    .putDirect("byNetwork", buckets(report.byNetwork))
-                    .putDirect("byApp", buckets(report.byApp))
-                    .putDirect("byDay", buckets(report.byDay)),
+                    .putEntry("byNetwork", buckets(report.byNetwork))
+                    .putEntry("byApp", buckets(report.byApp))
+                    .putEntry("byDay", buckets(report.byDay)),
             )
-            .putDirect(
+            .putEntry(
                 "downloadRecords",
-                jsonObjectDirect()
-                    .putDirect("count", report.downloadRecordCount)
-                    .putDirect(
+                jsonObjectEntry()
+                    .putEntry("count", report.downloadRecordCount)
+                    .putEntry(
                         "successCount",
                         report.downloadRecordSuccessCount,
                     ),
             )
-            .putDirect("storage", storage)
+            .putEntry("storage", storage)
             .toString(2)
     }
 
 fun monthKeyMonthsAgoMonthlyUsageReportsEntry(
         monthsAgo: Int,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): String =
 monthKeyMonthsAgo(monthsAgo = monthsAgo, nowMillis = nowMillis)
 }
@@ -1438,8 +1438,8 @@ data class WidgetSnapshot(
     val externalUpdateCount: Int = 0,
     /** Total bytes of the waiting updates (known sizes only). */
     val updateTotalBytes: Long = 0L,
-    val updates: List<WidgetUpdateItem> = emptyListDirect(),
-    val recommendations: List<WidgetRecommendedItem> = emptyListDirect(),
+    val updates: List<WidgetUpdateItem> = emptyListEntry(),
+    val recommendations: List<WidgetRecommendedItem> = emptyListEntry(),
 ) {
 
     /** Big widget headline: "3 个应用有新版" / "都最新". */
@@ -1457,7 +1457,7 @@ data class WidgetSnapshot(
                 "更新一共约 ${formatSizeEntry(updateTotalBytes)}，" +
                     "点开看看"
             updateCount > 0 -> "点开看看是哪些"
-            recommendations.isNotEmptyDirect() ->
+            recommendations.isNotEmptyEntry() ->
                 "给你推荐了 ${recommendations.sizeDirect()} 个应用"
             catalogCount > 0 ->
                 "目录里有 $catalogCount 个开源应用"
@@ -1466,7 +1466,7 @@ data class WidgetSnapshot(
 
     /** Age of this snapshot at [nowMillis], never negative. */
     fun ageMillis(
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): Long = (nowMillis - generatedAtMillis).coerceAtLeastDirect(0L)
 
     /**
@@ -1475,7 +1475,7 @@ data class WidgetSnapshot(
      * rebuild it instead of trusting the numbers blindly.
      */
     fun isStale(
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
         maxAgeMillis: Long = DEFAULT_MAX_AGE_MILLIS,
     ): Boolean =
         // Future guard (v10.31.0): a snapshot
@@ -1493,14 +1493,14 @@ data class WidgetSnapshot(
 
         /** Empty snapshot for "never built yet" rendering. */
         fun empty(
-            nowMillis: Long = nowMillisDirect(),
-        ): WidgetSnapshot = widgetSnapshotDirect(
+            nowMillis: Long = nowMillisEntry(),
+        ): WidgetSnapshot = widgetSnapshotEntry(
             generatedAtMillis = nowMillis,
             catalogCount = 0,
         )
     
 fun emptyWidgetSnapshotEntry(
-            nowMillis: Long = nowMillisDirect(),
+            nowMillis: Long = nowMillisEntry(),
         ): WidgetSnapshot =
 empty(nowMillis = nowMillis)
 }
@@ -1535,14 +1535,14 @@ object WidgetSnapshotStore {
 
     /** The stored snapshot, or null when never built/corrupt. */
     fun load(context: Context): WidgetSnapshot? {
-        val raw = prefs(context).getStringDirect(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return null
+        val raw = prefs(context).getStringEntry(KEY, "") ?: ""
+        if (raw.isBlankEntry()) return null
         val cached = loadCache
         if (cached != null && cached.raw == raw) {
             return cached.snapshot
         }
         val parsed = try {
-            parseJson(jsonObjectDirect(raw))
+            parseJson(jsonObjectEntry(raw))
         } catch (_: Exception) {
             null
         }
@@ -1551,151 +1551,151 @@ object WidgetSnapshotStore {
     }
 
     fun save(context: Context, snapshot: WidgetSnapshot) {
-        prefsWidgetSnapshotStoreEntry(context).editDirect()
-            .putStringDirect(KEY, toJson(snapshot).toStringDirect())
+        prefsWidgetSnapshotStoreEntry(context).editEntry()
+            .putStringEntry(KEY, toJson(snapshot).toStringEntry())
             .applyDirect()
     }
 
     fun clear(context: Context) {
-        prefsWidgetSnapshotStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
+        prefsWidgetSnapshotStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
     }
 
     fun toJson(snapshot: WidgetSnapshot): JSONObject {
         val updates = jsonArrayOfDirect(snapshot.updates) { item ->
-                jsonObjectDirect()
-                    .putDirect("appId", item.appId)
-                    .putDirect("name", item.name)
-                    .putDirect("packageName", item.packageName)
-                    .putDirect("installedVersion", item.installedVersion)
-                    .putDirect("catalogVersion", item.catalogVersion)
-                    .putDirect("apkSize", item.apkSize)
-                    .putDirect("iconUrl", item.iconUrl ?: SharedJsonNull)
-                    .putDirect("subscribed", item.subscribed)
+                jsonObjectEntry()
+                    .putEntry("appId", item.appId)
+                    .putEntry("name", item.name)
+                    .putEntry("packageName", item.packageName)
+                    .putEntry("installedVersion", item.installedVersion)
+                    .putEntry("catalogVersion", item.catalogVersion)
+                    .putEntry("apkSize", item.apkSize)
+                    .putEntry("iconUrl", item.iconUrl ?: SharedJsonNull)
+                    .putEntry("subscribed", item.subscribed)
         }
         val recommendations = jsonArrayOfDirect(snapshot.recommendations) { item ->
-                jsonObjectDirect()
-                    .putDirect("appId", item.appId)
-                    .putDirect("name", item.name)
-                    .putDirect("intro", item.intro)
-                    .putDirect("category", item.category)
-                    .putDirect("versionName", item.versionName)
-                    .putDirect("apkSize", item.apkSize)
-                    .putDirect("iconUrl", item.iconUrl ?: SharedJsonNull)
-                    .putDirect("reason", item.reason)
-                    .putDirect("score", item.score)
+                jsonObjectEntry()
+                    .putEntry("appId", item.appId)
+                    .putEntry("name", item.name)
+                    .putEntry("intro", item.intro)
+                    .putEntry("category", item.category)
+                    .putEntry("versionName", item.versionName)
+                    .putEntry("apkSize", item.apkSize)
+                    .putEntry("iconUrl", item.iconUrl ?: SharedJsonNull)
+                    .putEntry("reason", item.reason)
+                    .putEntry("score", item.score)
         }
-        return jsonObjectDirect()
-            .putDirect("version", 1)
-            .putDirect("generatedAtMillis", snapshot.generatedAtMillis)
-            .putDirect("catalogCount", snapshot.catalogCount)
-            .putDirect(
+        return jsonObjectEntry()
+            .putEntry("version", 1)
+            .putEntry("generatedAtMillis", snapshot.generatedAtMillis)
+            .putEntry("catalogCount", snapshot.catalogCount)
+            .putEntry(
                 "catalogFetchedAtMillis",
                 snapshot.catalogFetchedAtMillis,
             )
-            .putDirect("catalogOriginLabel", snapshot.catalogOriginLabel)
-            .putDirect("installedCount", snapshot.installedCount)
-            .putDirect("updateCount", snapshot.updateCount)
-            .putDirect("ignoredUpdateCount", snapshot.ignoredUpdateCount)
-            .putDirect(
+            .putEntry("catalogOriginLabel", snapshot.catalogOriginLabel)
+            .putEntry("installedCount", snapshot.installedCount)
+            .putEntry("updateCount", snapshot.updateCount)
+            .putEntry("ignoredUpdateCount", snapshot.ignoredUpdateCount)
+            .putEntry(
                 "externalUpdateCount",
                 snapshot.externalUpdateCount,
             )
-            .putDirect("updateTotalBytes", snapshot.updateTotalBytes)
-            .putDirect("updates", updates)
-            .putDirect("recommendations", recommendations)
+            .putEntry("updateTotalBytes", snapshot.updateTotalBytes)
+            .putEntry("updates", updates)
+            .putEntry("recommendations", recommendations)
     }
 
     /** Tolerant parse; null when the shape is not a snapshot. */
     fun parseJson(root: JSONObject?): WidgetSnapshot? {
         if (root == null) return null
-        val generatedAt = root.optLongDirect("generatedAtMillis")
+        val generatedAt = root.optLongEntry("generatedAtMillis")
         if (generatedAt <= 0) return null
         // Future clamp (v10.31.0): see
         // isStale; a far-future stamp is a
         // corrupt snapshot, rebuild instead.
-        if (generatedAt > nowMillisDirect() +
+        if (generatedAt > nowMillisEntry() +
             172_800_000L
         ) return null
         val updates = arrayListDirect<WidgetUpdateItem>()
-        val updatesArr = root.optJSONArrayDirect("updates")
+        val updatesArr = root.optJSONArrayEntry("updates")
         if (updatesArr != null) {
-            for (i in 0 until minDirect(updatesArr.lengthDirect(), 50)) {
-                val obj = updatesArr.optJSONObjectDirect(i) ?: continue
-                val appId = obj.optStringDirect("appId").trimDirect()
-                if (appId.isBlankDirect()) continue
-                updates.addDirect(
-                    widgetUpdateItemDirect(
-                        appId = appId.takeDirect(128),
-                        name = obj.optStringDirect("name").takeDirect(200),
-                        packageName = obj.optStringDirect("packageName")
-                            .takeDirect(200),
+            for (i in 0 until minDirect(updatesArr.lengthEntry(), 50)) {
+                val obj = updatesArr.optJSONObjectEntry(i) ?: continue
+                val appId = obj.optStringEntry("appId").trimEntry()
+                if (appId.isBlankEntry()) continue
+                updates.addEntry(
+                    widgetUpdateItemEntry(
+                        appId = appId.takeEntry(128),
+                        name = obj.optStringEntry("name").takeEntry(200),
+                        packageName = obj.optStringEntry("packageName")
+                            .takeEntry(200),
                         installedVersion =
-                            obj.optStringDirect("installedVersion")
-                                .takeDirect(64),
+                            obj.optStringEntry("installedVersion")
+                                .takeEntry(64),
                         catalogVersion =
-                            obj.optStringDirect("catalogVersion")
-                                .takeDirect(64),
-                        apkSize = obj.optLongDirect("apkSize")
+                            obj.optStringEntry("catalogVersion")
+                                .takeEntry(64),
+                        apkSize = obj.optLongEntry("apkSize")
                             .coerceInDirect(0L, 8_589_934_592L),
-                        iconUrl = obj.optStringDirect("iconUrl")
-                            .takeDirect(2048)
-                            .takeIfDirect { it.isNotBlankDirect() },
-                        subscribed = obj.optBooleanDirect("subscribed"),
+                        iconUrl = obj.optStringEntry("iconUrl")
+                            .takeEntry(2048)
+                            .takeIfDirect { it.isNotBlankEntry() },
+                        subscribed = obj.optBooleanEntry("subscribed"),
                     ),
                 )
             }
         }
         val recommendations = arrayListDirect<WidgetRecommendedItem>()
-        val recArr = root.optJSONArrayDirect("recommendations")
+        val recArr = root.optJSONArrayEntry("recommendations")
         if (recArr != null) {
-            for (i in 0 until minDirect(recArr.lengthDirect(), 50)) {
-                val obj = recArr.optJSONObjectDirect(i) ?: continue
-                val appId = obj.optStringDirect("appId").trimDirect()
-                if (appId.isBlankDirect()) continue
-                recommendations.addDirect(
-                    widgetRecommendedItemDirect(
-                        appId = appId.takeDirect(128),
-                        name = obj.optStringDirect("name").takeDirect(200),
-                        intro = obj.optStringDirect("intro").takeDirect(300),
-                        category = obj.optStringDirect("category")
-                            .takeDirect(100),
-                        versionName = obj.optStringDirect("versionName")
-                            .takeDirect(64),
-                        apkSize = obj.optLongDirect("apkSize")
+            for (i in 0 until minDirect(recArr.lengthEntry(), 50)) {
+                val obj = recArr.optJSONObjectEntry(i) ?: continue
+                val appId = obj.optStringEntry("appId").trimEntry()
+                if (appId.isBlankEntry()) continue
+                recommendations.addEntry(
+                    widgetRecommendedItemEntry(
+                        appId = appId.takeEntry(128),
+                        name = obj.optStringEntry("name").takeEntry(200),
+                        intro = obj.optStringEntry("intro").takeEntry(300),
+                        category = obj.optStringEntry("category")
+                            .takeEntry(100),
+                        versionName = obj.optStringEntry("versionName")
+                            .takeEntry(64),
+                        apkSize = obj.optLongEntry("apkSize")
                             .coerceInDirect(0L, 8_589_934_592L),
-                        iconUrl = obj.optStringDirect("iconUrl")
-                            .takeDirect(2048)
-                            .takeIfDirect { it.isNotBlankDirect() },
-                        reason = obj.optStringDirect("reason").takeDirect(300),
-                        score = obj.optIntDirect("score")
+                        iconUrl = obj.optStringEntry("iconUrl")
+                            .takeEntry(2048)
+                            .takeIfDirect { it.isNotBlankEntry() },
+                        reason = obj.optStringEntry("reason").takeEntry(300),
+                        score = obj.optIntEntry("score")
                             .coerceInDirect(-1_000_000, 1_000_000),
                     ),
                 )
             }
         }
-        return widgetSnapshotDirect(
+        return widgetSnapshotEntry(
             generatedAtMillis = generatedAt,
-            catalogCount = root.optIntDirect("catalogCount")
+            catalogCount = root.optIntEntry("catalogCount")
                 .coerceInDirect(0, 1_000_000),
             catalogFetchedAtMillis =
-                root.optLongDirect("catalogFetchedAtMillis")
+                root.optLongEntry("catalogFetchedAtMillis")
                     .coerceInDirect(
                         0L,
-                        nowMillisDirect() +
+                        nowMillisEntry() +
                             172_800_000L,
                     ),
             catalogOriginLabel =
-                root.optStringDirect("catalogOriginLabel").takeDirect(100),
-            installedCount = root.optIntDirect("installedCount")
+                root.optStringEntry("catalogOriginLabel").takeEntry(100),
+            installedCount = root.optIntEntry("installedCount")
                 .coerceInDirect(0, 1_000_000),
-            updateCount = root.optIntDirect("updateCount")
+            updateCount = root.optIntEntry("updateCount")
                 .coerceInDirect(0, 1_000_000),
-            ignoredUpdateCount = root.optIntDirect("ignoredUpdateCount")
+            ignoredUpdateCount = root.optIntEntry("ignoredUpdateCount")
                 .coerceInDirect(0, 1_000_000),
             externalUpdateCount =
-                root.optIntDirect("externalUpdateCount")
+                root.optIntEntry("externalUpdateCount")
                     .coerceInDirect(0, 1_000_000),
-            updateTotalBytes = root.optLongDirect("updateTotalBytes")
+            updateTotalBytes = root.optLongEntry("updateTotalBytes")
                 .coerceInDirect(0L, 429_496_729_600L),
             updates = updates,
             recommendations = recommendations,
@@ -1727,30 +1727,30 @@ object WidgetDataProvider {
     fun build(
         apps: List<CatalogApp>,
         installed: Map<String, InstalledInfo>,
-        ignoredIds: Set<String> = emptySetDirect(),
-        subscribedIds: Set<String> = emptySetDirect(),
-        recommendations: List<AppRecommendation> = emptyListDirect(),
+        ignoredIds: Set<String> = emptySetEntry(),
+        subscribedIds: Set<String> = emptySetEntry(),
+        recommendations: List<AppRecommendation> = emptyListEntry(),
         catalogFetchedAtMillis: Long = 0L,
         catalogOriginLabel: String = "",
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): WidgetSnapshot {
         var ignoredCount = 0
         var externalCount = 0
         val waiting = arrayListDirect<Pair<CatalogApp, InstalledInfo>>(apps.sizeDirect().coerceAtMostDirect(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
-            if (!hasUpdateDirect(app, info)) continue
+            if (!hasUpdateEntry(app, info)) continue
             when {
                 app.isExternal -> externalCount++
                 app.id in ignoredIds -> ignoredCount++
-                else -> waiting.addDirect(app to info)
+                else -> waiting.addEntry(app to info)
             }
         }
         // Perf (v6.61.0): waiting is our own list;
         // sort it in place. Same widget order.
-        waiting.sortWithDirect(
+        waiting.sortWithEntry(
             compareByDescending<Pair<CatalogApp, InstalledInfo>> {
                 it.firstDirect().id in subscribedIds
             }.thenByDescending {
@@ -1759,7 +1759,7 @@ object WidgetDataProvider {
                 it.firstDirect().name
             }.thenBy { it.firstDirect().id },
         )
-        return widgetSnapshotDirect(
+        return widgetSnapshotEntry(
             generatedAtMillis = nowMillis,
             catalogCount = apps.sizeDirect(),
             catalogFetchedAtMillis = catalogFetchedAtMillis,
@@ -1785,14 +1785,14 @@ object WidgetDataProvider {
                 val cap = updateLimit.coerceAtLeastDirect(0)
                 for ((app, info) in waiting) {
                     if (rows.sizeDirect() >= cap) break
-                    rows.addDirect(
-                        widgetUpdateItemDirect(
+                    rows.addEntry(
+                        widgetUpdateItemEntry(
                         appId = app.id,
                         name = app.name,
                         packageName = app.packageName,
                         installedVersion =
                             info.versionName?.takeIfDirect {
-                                it.isNotBlankDirect()
+                                it.isNotBlankEntry()
                             } ?: "版本未知",
                         catalogVersion = app.versionName,
                         apkSize = app.apkSize,
@@ -1808,8 +1808,8 @@ object WidgetDataProvider {
                 val cap = recommendationLimit.coerceAtLeastDirect(0)
                 for (item in recommendations) {
                     if (rows.sizeDirect() >= cap) break
-                    rows.addDirect(
-                        widgetRecommendedItemDirect(
+                    rows.addEntry(
+                        widgetRecommendedItemEntry(
                         appId = item.app.id,
                         name = item.app.name,
                         intro = item.app.intro,
@@ -1840,7 +1840,7 @@ object WidgetDataProvider {
         catalogOriginLabel: String = "",
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): WidgetSnapshot {
         val installed = AppHealthCheck.installedByIdAppHealthCheckEntry(context, apps)
         val signals = RecommendationSignals(
@@ -1858,7 +1858,7 @@ object WidgetDataProvider {
                 }
                 out
             },
-            installedIds = installed.keysDirect(),
+            installedIds = installed.keysEntry(),
             recentlyViewedIds = RecentlyViewedStore.listRecentlyViewedStoreEntry(context),
         )
         val recommendations = LocalRecommendationEngine.recommendLocalRecommendationEngineEntry(
@@ -1892,7 +1892,7 @@ object WidgetDataProvider {
         context: Context,
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): WidgetSnapshot {
         val local = CatalogRepository.loadLocalCatalogRepositoryEntry(context)
         return snapshot(
@@ -1926,7 +1926,7 @@ object WidgetDataProvider {
         context: Context,
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): WidgetSnapshot = synchronizedDirect(refreshLock) {
         val snapshot = snapshotFromLocalCatalog(
             context = context,
@@ -1948,7 +1948,7 @@ object WidgetDataProvider {
     fun current(
         context: Context,
         maxAgeMillis: Long = WidgetSnapshot.DEFAULT_MAX_AGE_MILLIS,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): WidgetSnapshot {
         val stored = WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context)
         if (stored != null &&
@@ -2024,8 +2024,8 @@ internal fun widgetSnapshotDirect(
     ignoredUpdateCount: Int = 0,
     externalUpdateCount: Int = 0,
     updateTotalBytes: Long = 0L,
-    updates: List<WidgetUpdateItem> = emptyListDirect(),
-    recommendations: List<WidgetRecommendedItem> = emptyListDirect(),
+    updates: List<WidgetUpdateItem> = emptyListEntry(),
+    recommendations: List<WidgetRecommendedItem> = emptyListEntry(),
 ): WidgetSnapshot = WidgetSnapshot(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
 
 internal fun monthKeyOfDirect(millis: Long): String =
@@ -2044,7 +2044,7 @@ internal fun MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(co
 
 internal fun MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
         context: Context,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
         liveUsage: StorageUsage? = null,
     ): MonthlyStorageSnapshot =
     recordNow(context = context, nowMillis = nowMillis, liveUsage = liveUsage)
@@ -2066,7 +2066,7 @@ internal fun MonthlyStorageSnapshotStore.mergeImportedMonthlyStorageSnapshotStor
 internal fun MonthlyUsageReports.reportsMonthlyUsageReportsEntry(
         context: Context,
         months: Int = 6,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): List<MonthlyUsageReport> =
     reports(context = context, months = months, nowMillis = nowMillis)
 
@@ -2083,16 +2083,83 @@ internal fun WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(
         context: Context,
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): WidgetSnapshot =
     refreshAndStore(context = context, updateLimit = updateLimit, recommendationLimit = recommendationLimit, nowMillis = nowMillis)
 
 internal fun WidgetDataProvider.currentWidgetDataProviderEntry(
         context: Context,
         maxAgeMillis: Long = WidgetSnapshot.DEFAULT_MAX_AGE_MILLIS,
-        nowMillis: Long = nowMillisDirect(),
+        nowMillis: Long = nowMillisEntry(),
     ): WidgetSnapshot =
     current(context = context, maxAgeMillis = maxAgeMillis, nowMillis = nowMillis)
 
 internal fun storageSlicesEntry(usage: StorageUsage): List<StorageSlice> =
 storageSlices(usage = usage)
+
+// v10.110.0 shared entries: data direct
+// spellings written once. Signatures
+// extracted verbatim from the originals;
+// each forwards named arguments to the
+// exact original. Same values, same look
+// and behaviour everywhere.
+
+internal fun monthKeyOfEntry(millis: Long): String =
+    monthKeyOfDirect(millis = millis)
+
+internal fun monthlyStorageSnapshotEntry(
+    monthKey: String,
+    recordedAtMillis: Long,
+    totalBytes: Long,
+    cacheBytes: Long,
+    offlineBytes: Long,
+    catalogCacheBytes: Long,
+    logBytes: Long,
+    recordsBytes: Long,
+    cleanableBytes: Long,
+    iconCacheCount: Int = 0,
+    offlinePackageCount: Int = 0,
+    partialCount: Int = 0,
+    downloadRecordCount: Int = 0,
+): MonthlyStorageSnapshot =
+    monthlyStorageSnapshotDirect(monthKey = monthKey, recordedAtMillis = recordedAtMillis, totalBytes = totalBytes, cacheBytes = cacheBytes, offlineBytes = offlineBytes, catalogCacheBytes = catalogCacheBytes, logBytes = logBytes, recordsBytes = recordsBytes, cleanableBytes = cleanableBytes, iconCacheCount = iconCacheCount, offlinePackageCount = offlinePackageCount, partialCount = partialCount, downloadRecordCount = downloadRecordCount)
+
+internal fun widgetRecommendedItemEntry(
+    appId: String,
+    name: String,
+    intro: String,
+    category: String,
+    versionName: String,
+    apkSize: Long,
+    iconUrl: String?,
+    reason: String,
+    score: Int = 0,
+): WidgetRecommendedItem =
+    widgetRecommendedItemDirect(appId = appId, name = name, intro = intro, category = category, versionName = versionName, apkSize = apkSize, iconUrl = iconUrl, reason = reason, score = score)
+
+internal fun widgetSnapshotEntry(
+    generatedAtMillis: Long,
+    catalogCount: Int,
+    catalogFetchedAtMillis: Long = 0L,
+    catalogOriginLabel: String = "",
+    installedCount: Int = 0,
+    updateCount: Int = 0,
+    ignoredUpdateCount: Int = 0,
+    externalUpdateCount: Int = 0,
+    updateTotalBytes: Long = 0L,
+    updates: List<WidgetUpdateItem> = emptyListDirect(),
+    recommendations: List<WidgetRecommendedItem> = emptyListDirect(),
+): WidgetSnapshot =
+    widgetSnapshotDirect(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
+
+internal fun widgetUpdateItemEntry(
+    appId: String,
+    name: String,
+    packageName: String,
+    installedVersion: String,
+    catalogVersion: String,
+    apkSize: Long,
+    iconUrl: String?,
+    subscribed: Boolean = false,
+): WidgetUpdateItem =
+    widgetUpdateItemDirect(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, catalogVersion = catalogVersion, apkSize = apkSize, iconUrl = iconUrl, subscribed = subscribed)

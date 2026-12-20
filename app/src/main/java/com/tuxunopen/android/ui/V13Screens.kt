@@ -16,18 +16,18 @@ import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 
-import com.tuxunopen.android.data.linkedHashSetDirect
+import com.tuxunopen.android.data.linkedHashSetEntry
 
-import com.tuxunopen.android.data.arrayListDirect
-import com.tuxunopen.android.data.tripleDirect
+import com.tuxunopen.android.data.arrayListEntry
+import com.tuxunopen.android.data.tripleEntry
 
 import com.tuxunopen.android.data.firstDirect
-import com.tuxunopen.android.data.secondDirect
-import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.secondEntry
+import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.sizeDirect
 
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.toFloatDirect
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.toFloatEntry
 
 import androidx.compose.runtime.Immutable
 import com.tuxunopen.android.data.alsoDirect
@@ -49,14 +49,14 @@ import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatRetentionDays
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.offlineRetentionDayPresets
-import com.tuxunopen.android.data.takeCachedDirect
-import com.tuxunopen.android.data.isBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.takeCachedEntry
+import com.tuxunopen.android.data.isBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.forEachDirect
-import com.tuxunopen.android.data.emptySetDirect
-import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.emptySetEntry
+import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.buildStringDirect
 import com.tuxunopen.android.data.runDirect
 
@@ -244,23 +244,23 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             "$what 没有可清理的，已经是干净的。"
         } else {
             buildStringDirect {
-                appendDirect(what)
-                appendDirect("完成，释放 ")
-                appendDirect(formatSizeEntry(result.freedBytes))
+                appendEntry(what)
+                appendEntry("完成，释放 ")
+                appendEntry(formatSizeEntry(result.freedBytes))
                 if (result.offlinePackagesDeleted > 0) {
-                    appendDirect(
+                    appendEntry(
                         "，删了 ${result.offlinePackagesDeleted} 个离线包",
                     )
                 }
                 if (result.partialsDeleted > 0) {
-                    appendDirect("，删了 ${result.partialsDeleted} 个半成品")
+                    appendEntry("，删了 ${result.partialsDeleted} 个半成品")
                 }
                 if (result.downloadRecordsCleared > 0) {
-                    appendDirect(
+                    appendEntry(
                         "，清了 ${result.downloadRecordsCleared} 条下载记录",
                     )
                 }
-                appendDirect("。")
+                appendEntry("。")
             }
         }
         tick++
@@ -275,7 +275,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     // rows rebuild once. Same rows, same text.
     val rows = rememberEntry(usage) {
         storageRowsCached(usage) ?: runDirect {
-    listOfDirect(
+    listOfEntry(
         storageRowSpecEntry(
             "icons", IconRefresh, "图标与截图缓存",
             "${usage.iconCacheCount} 个文件，删了下次打开重新加载",
@@ -370,7 +370,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            AppFadeVisibilityEntry(feedback.isNotEmptyDirect()) {
+            AppFadeVisibilityEntry(feedback.isNotEmptyEntry()) {
                 AppBodySemiBoldTextEntry(
                     feedback,
                     color = appPrimaryColorEntry(),
@@ -401,8 +401,8 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         AppLinearProgressEntry(
                             progress = {
                                 if (usage.totalBytes > 0) {
-                                    (row.bytes.toFloatDirect() /
-                                        usage.totalBytes.toFloatDirect())
+                                    (row.bytes.toFloatEntry() /
+                                        usage.totalBytes.toFloatEntry())
                                         .coerceInDirect(0f, 1f)
                                 } else {
                                     0f
@@ -488,7 +488,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     val confirmKind = confirm
     if (confirmKind != null) {
         val (title, body, action) = when (confirmKind) {
-            "all" -> tripleDirect(
+            "all" -> tripleEntry(
                 "一键清理？",
                 "会删掉图标缓存、其他缓存、离线安装包、" +
                     "没下完的半成品和日志，约释放 " +
@@ -497,21 +497,21 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     "离线包删了需要时重新下载。",
                 "清理",
             )
-            "offline" -> tripleDirect(
+            "offline" -> tripleEntry(
                 "清理离线安装包？",
                 "删掉 ${usage.offlinePackageCount} 个缓存安装包（" +
                     formatSizeEntry(usage.offlinePackageBytes) +
                     "）。已装的 App 不受影响，需要时重新下载。",
                 "清理",
             )
-            "partials" -> tripleDirect(
+            "partials" -> tripleEntry(
                 "清理没下完的半成品？",
                 "删掉 ${usage.partialCount} 个半成品（" +
                     formatSizeEntry(usage.partialBytes) +
                     "），之后不能断点续传，下次从头下。",
                 "清理",
             )
-            "catalog" -> tripleDirect(
+            "catalog" -> tripleEntry(
                 "清理目录缓存？",
                 "删掉上次拉到的目录（" +
                     formatSizeEntry(usage.catalogCacheBytes) +
@@ -519,7 +519,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     "恢复最新目录。",
                 "清理",
             )
-            else -> tripleDirect(
+            else -> tripleEntry(
                 "清历史记录？",
                 "清掉下载记录、搜索记录和最近看过。" +
                     "收藏、分组、保存的搜索和设置不动。",
@@ -613,7 +613,7 @@ fun ChangelogScreen(
         )
     }
     val active = activePair.firstDirect()
-    val activeBytes = activePair.secondDirect()
+    val activeBytes = activePair.secondEntry()
     var expanded by rememberEmptyStringSetStateEntry()
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
@@ -621,7 +621,7 @@ fun ChangelogScreen(
 
     AppColumnFillMaxSize {
         SubTopBarEntry("更新日志聚合", onBack)
-        if (updates.isEmptyDirect()) {
+        if (updates.isEmptyEntry()) {
             EmptyStateEntry(
                 icon = IconCheckCircle,
                 title = "没有可更新的 App",
@@ -656,7 +656,7 @@ fun ChangelogScreen(
                                     formatSizeEntry(activeBytes),
                                 modifier = sharedWeightEntry(1f),
                             )
-                            if (active.isNotEmptyDirect()) {
+                            if (active.isNotEmptyEntry()) {
                                 AppButtonEntry(
                                     onClick = {
                                         active.forEachDirect {
@@ -675,14 +675,14 @@ fun ChangelogScreen(
                                     val out =
                                         linkedHashSetDirect<String>(updates.sizeDirect() * 2)
                                     for (app in updates) {
-                                        out.addDirect(app.id)
+                                        out.addEntry(app.id)
                                     }
                                     out
                                 }
                                 hapticsTickEntry()
                             }) { AppPlainTextEntry("全部展开") }
                             AppTextButtonEntry( onClick = {
-                                expanded = emptySetDirect()
+                                expanded = emptySetEntry()
                                 hapticsTickEntry()
                             }) { AppPlainTextEntry("全部收起") }
                         }
@@ -691,7 +691,7 @@ fun ChangelogScreen(
                 val shownUpdates = if (showAllChangelog) {
                     updates
                 } else {
-                    updates.takeCachedDirect(15)
+                    updates.takeCachedEntry(15)
                 }
                 itemsEntry(shownUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                     val info = state.installedEntry(app)
@@ -758,7 +758,7 @@ fun ChangelogScreen(
                             ) {
                                 AppColumnPadding16 {
                                     AppBodyTextEntry(
-                                        if (app.releaseNotes.isBlankDirect()) {
+                                        if (app.releaseNotes.isBlankEntry()) {
                                             "作者这次没有写更新说明。" +
                                                 "点上面的卡片进详情，" +
                                                 "能看版本历史和官方发布页。"
@@ -839,7 +839,7 @@ private fun changelogActiveCached(
     var bytes = 0L
     for (app in updates) {
         if (app.id !in ignored) {
-            list.addDirect(app)
+            list.addEntry(app)
             bytes += app.apkSize
         }
     }

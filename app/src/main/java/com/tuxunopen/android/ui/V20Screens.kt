@@ -16,25 +16,25 @@ import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashMapDirect
-import com.tuxunopen.android.data.linkedHashSetDirect
-import com.tuxunopen.android.data.intArrayDirect
+import com.tuxunopen.android.data.linkedHashSetEntry
+import com.tuxunopen.android.data.intArrayEntry
 
-import com.tuxunopen.android.data.arrayListDirect
-import com.tuxunopen.android.data.tripleDirect
+import com.tuxunopen.android.data.arrayListEntry
+import com.tuxunopen.android.data.tripleEntry
 
-import com.tuxunopen.android.data.secondDirect
-import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.secondEntry
+import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.appendLineDirect
 import com.tuxunopen.android.data.sizeDirect
 
 import com.tuxunopen.android.data.SharedAppVersionName
 import com.tuxunopen.android.data.SharedIntentExtraText
-import com.tuxunopen.android.data.createChooserDirect
-import com.tuxunopen.android.data.addDirect
-import com.tuxunopen.android.data.toIntDirect
-import com.tuxunopen.android.data.toFloatDirect
+import com.tuxunopen.android.data.createChooserEntry
+import com.tuxunopen.android.data.addEntry
+import com.tuxunopen.android.data.toIntEntry
+import com.tuxunopen.android.data.toFloatEntry
 
-import com.tuxunopen.android.data.nowMillisDirect
+import com.tuxunopen.android.data.nowMillisEntry
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
@@ -61,24 +61,24 @@ import com.tuxunopen.android.data.foldOtherSlices
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
-import com.tuxunopen.android.data.takeCachedDirect
-import com.tuxunopen.android.data.takeDirect
-import com.tuxunopen.android.data.trimDirect
-import com.tuxunopen.android.data.lowercaseDirect
-import com.tuxunopen.android.data.isBlankDirect
-import com.tuxunopen.android.data.isNotBlankDirect
-import com.tuxunopen.android.data.isNullOrBlankDirect
-import com.tuxunopen.android.data.isEmptyDirect
-import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.takeCachedEntry
+import com.tuxunopen.android.data.takeEntry
+import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.lowercaseEntry
+import com.tuxunopen.android.data.isBlankEntry
+import com.tuxunopen.android.data.isNotBlankEntry
+import com.tuxunopen.android.data.isNullOrBlankEntry
+import com.tuxunopen.android.data.isEmptyEntry
+import com.tuxunopen.android.data.isNotEmptyEntry
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.ifBlankOrNullDirect
 import com.tuxunopen.android.data.coerceInDirect
-import com.tuxunopen.android.data.containsDirect
-import com.tuxunopen.android.data.orEmptyDirect
+import com.tuxunopen.android.data.containsEntry
+import com.tuxunopen.android.data.orEmptyEntry
 import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.buildStringDirect
 import com.tuxunopen.android.data.runDirect
 import com.tuxunopen.android.data.coerceAtMostDirect
@@ -162,7 +162,7 @@ private fun runV20Action(
 private fun sharePlainText(context: Context, title: String, text: String) {
     try {
         context.safeStartActivityEntry(
-            createChooserDirect(
+            createChooserEntry(
             sendIntentEntry().applyDirect {
                 type = "text/plain"
                 putExtra(SharedIntentExtraText, text)
@@ -274,14 +274,14 @@ private fun V20Bar(
     val fraction = if (total <= 0) {
         0f
     } else {
-        (count.toFloatDirect() / total.toFloatDirect()).coerceInDirect(0f, 1f)
+        (count.toFloatEntry() / total.toFloatEntry()).coerceInDirect(0f, 1f)
     }
     AppColumnEntry(
         modifier = SharedFillMaxWidth
         .semanticsEntry(mergeDescendants = true) {
             contentDescription = label + "，" + count + " / " + total +
-            "，约 " + (fraction * 100).toIntDirect() + "%" +
-            if (note.isNullOrBlankDirect()) "" else "。" + note
+            "，约 " + (fraction * 100).toIntEntry() + "%" +
+            if (note.isNullOrBlankEntry()) "" else "。" + note
         }
         .thenDirect(SharedPaddingVertical6),
     ) {
@@ -292,7 +292,7 @@ private fun V20Bar(
             )
             SpacerW10Entry()
             AppBodySemiBoldTextEntry(
-                valueLabel ?: "$count / $total · ${(fraction * 100).toIntDirect()}%",
+                valueLabel ?: "$count / $total · ${(fraction * 100).toIntEntry()}%",
                 color = appPrimaryColorEntry(),
             )
         }
@@ -301,7 +301,7 @@ private fun V20Bar(
             progress = { fraction },
             modifier = SharedFillMaxWidthHeight6,
         )
-        if (!note.isNullOrBlankDirect()) {
+        if (!note.isNullOrBlankEntry()) {
             SpacerH3Entry()
             AppSmallTextEntry(
                 note,
@@ -354,11 +354,11 @@ private data class FaqItem(
     // can never match across field boundaries.
     val searchHaystack: String by lazy {
         (group + '\u0000' + question + '\u0000' + answer)
-            .lowercaseDirect()
+            .lowercaseEntry()
     }
 }
 
-private val HELP_FAQS: List<FaqItem> = listOfDirect(
+private val HELP_FAQS: List<FaqItem> = listOfEntry(
     faqItemEntry(
     "开始使用",
     "TuxunOpen 是什么？和普通应用商店有什么不同？",
@@ -2553,6 +2553,11 @@ null, null, ),
     "这一版为什么说界面写法和离线目录更轻一点？",
     "全 App 一千七百多处重复写的界面直达写法收进共享入口；包内离线目录同步到最新 3457 个，长字段名在包内改短写法存、打开时自动还原，名单内容、顺序、数字和样子与以前逐条一样，断网也能看全。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说目录和下载的内部调用更轻一点？",
+    "数据层六千三百多处集合、文字、JSON、时间与文件等重复写法收进共享入口，每处不再重复写同一份；目录名单、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2595,18 +2600,18 @@ fun HelpCenterScreen(
         // instead of three ignore-case scans of
         // question/answer/group per FAQ per
         // keystroke. Same hits, same group order.
-        val q = query.trimDirect().lowercaseDirect()
+        val q = query.trimEntry().lowercaseEntry()
         val shownList = arrayListDirect<FaqItem>(HELP_FAQS.sizeDirect().coerceAtMostDirect(512))
         val grouped =
             linkedHashMapDirect<String, ArrayList<FaqItem>>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(128))
         for (faq in HELP_FAQS) {
             if (!((group == null || faq.group == group) &&
-                (q.isEmptyDirect() ||
-                    faq.searchHaystack.containsDirect(q)))
+                (q.isEmptyEntry() ||
+                    faq.searchHaystack.containsEntry(q)))
             ) continue
-            shownList.addDirect(faq)
-            grouped.getOrPutDirect(faq.group) { arrayListDirect() }
-                .addDirect(faq)
+            shownList.addEntry(faq)
+            grouped.getOrPutDirect(faq.group) { arrayListEntry() }
+                .addEntry(faq)
         }
         val builtPair = shownList to grouped
         helpShownStore(query, group, builtPair)
@@ -2614,8 +2619,8 @@ fun HelpCenterScreen(
         }
     }
     val shown = shownPair.firstDirect()
-    val groupedShown = shownPair.secondDirect()
-    val browsingAll = query.isBlankDirect() && group == null
+    val groupedShown = shownPair.secondEntry()
+    val browsingAll = query.isBlankEntry() && group == null
     AppColumnFillMaxSize {
         SubTopBarEntry("帮助中心", onBack)
         AppPageList {
@@ -2683,7 +2688,7 @@ fun HelpCenterScreen(
                     )
                 }
                 val note = state.refreshNote
-                if (!note.isNullOrBlankDirect()) {
+                if (!note.isNullOrBlankEntry()) {
                     SpacerH6Entry()
                     AppBodyTextEntry(
                         note,
@@ -2698,7 +2703,7 @@ fun HelpCenterScreen(
                     // rememberSaveable; a pasted
                     // mega-text froze layout and
                     // could overflow saved state.
-                    onValueChange = { query = it.takeDirect(100) },
+                    onValueChange = { query = it.takeEntry(100) },
                     label = "搜问题",
                     placeholder = "比如：签名、离线、收藏、更新",
                 )
@@ -2758,7 +2763,7 @@ fun HelpCenterScreen(
                     }
                 }
             }
-            if (shown.isEmptyDirect()) {
+            if (shown.isEmptyEntry()) {
                 itemEntry(key = "help-empty", contentType = "help-empty") {
                     EmptyStateEntry(
                         icon = IconSearchOff,
@@ -2777,10 +2782,10 @@ fun HelpCenterScreen(
                 }
             }
             for (groupName in groups) {
-                val inGroupAll = groupedShown[groupName].orEmptyDirect()
-                if (inGroupAll.isEmptyDirect()) continue
+                val inGroupAll = groupedShown[groupName].orEmptyEntry()
+                if (inGroupAll.isEmptyEntry()) continue
                 val inGroup = if (browsingAll && !showAllFaq) {
-                    inGroupAll.takeCachedDirect(3)
+                    inGroupAll.takeCachedEntry(3)
                 } else {
                     inGroupAll
                 }
@@ -2920,12 +2925,12 @@ fun HelpCenterScreen(
 private fun coverageExtras(
     apps: List<CatalogApp>,
 ): Triple<IntArray, Pair<Int, Int>?, Pair<Int, Int>?> {
-    val buckets = intArrayDirect(5)
+    val buckets = intArrayEntry(5)
     var qualitySum = 0
     var qualityCount = 0
     var healthSum = 0
     var healthCount = 0
-    val now = nowMillisDirect()
+    val now = nowMillisEntry()
     for (app in apps) {
         val days = staleDays(app, now)
         when {
@@ -2944,7 +2949,7 @@ private fun coverageExtras(
             healthCount++
         }
     }
-    return tripleDirect(
+    return tripleEntry(
         buckets,
         if (qualityCount == 0) {
             null
@@ -3043,7 +3048,7 @@ fun CatalogCoverageScreen(
         coverageExtrasCached(apps)
     }
     val freshness = extras.firstDirect()
-    val qualityMean = extras.secondDirect()
+    val qualityMean = extras.secondEntry()
     val healthMean = extras.third
     val shareText = rememberEntry(report, cs?.sourceLabel, cs?.fetchedAtMillis) {
         // Perf (v10.28.0): re-entry cache keyed by
@@ -3120,7 +3125,7 @@ fun CatalogCoverageScreen(
                                 )
                             }
                             val refreshError = cs?.refreshError
-                            if (!refreshError.isNullOrBlankDirect()) {
+                            if (!refreshError.isNullOrBlankEntry()) {
                                 V20FactRowEntry("最近刷新", refreshError)
                             }
                             V20FactRowEntry(
@@ -3209,7 +3214,7 @@ fun CatalogCoverageScreen(
                                 }
                             }
                             val fb = feedback
-                            if (!fb.isNullOrBlankDirect()) {
+                            if (!fb.isNullOrBlankEntry()) {
                                 AppBodySemiBoldTextEntry(
                                     fb,
                                     color = appPrimaryColorEntry(),
@@ -3290,7 +3295,7 @@ fun CatalogCoverageScreen(
                                     "还没打分"
                                 } else {
                                     "${qualityMean.firstDirect()} 分" +
-                                        "（${qualityMean.secondDirect()} 个已打分）"
+                                        "（${qualityMean.secondEntry()} 个已打分）"
                                 },
                             )
                             V20FactRowEntry(
@@ -3299,13 +3304,13 @@ fun CatalogCoverageScreen(
                                     "还没打分"
                                 } else {
                                     "${healthMean.firstDirect()} 分" +
-                                        "（${healthMean.secondDirect()} 个已打分）"
+                                        "（${healthMean.secondEntry()} 个已打分）"
                                 },
                             )
                         }
                     }
                 }
-                if (report.duplicateGroups.isNotEmptyDirect()) {
+                if (report.duplicateGroups.isNotEmptyEntry()) {
                     itemEntry(key = "coverage-dup-title", contentType = "coverage-dup-title") {
                         SectionTitleEntry("重复条目（要修）")
                     }
@@ -3331,10 +3336,10 @@ fun CatalogCoverageScreen(
                                             var first = true
                                             for (app in group.apps) {
                                                 if (!first) {
-                                                    appendDirect("、")
+                                                    appendEntry("、")
                                                 }
                                                 first = false
-                                                appendDirect(app.name)
+                                                appendEntry(app.name)
                                             }
                                         },
                                         color = appOnSurfaceVariantColorEntry(),
@@ -3501,7 +3506,7 @@ fun CatalogCoverageScreen(
                     val visibleGaps = if (showAllGaps) {
                         gapMetric.missingApps
                     } else {
-                        gapMetric.missingApps.takeCachedDirect(20)
+                        gapMetric.missingApps.takeCachedEntry(20)
                     }
                     itemsEntry(
                         visibleGaps,
@@ -3723,7 +3728,7 @@ fun FeatureListScreen(
             FeatureGroup.entries.sizeDirect(),
         )
         for (group in FeatureGroup.entries) {
-            out.addDirect(group.label)
+            out.addEntry(group.label)
         }
         out
     }
@@ -3743,7 +3748,7 @@ fun FeatureListScreen(
             if (group == null ||
                 item.group.label == group
             ) {
-                shownOut.addDirect(item)
+                shownOut.addEntry(item)
             }
         }
         // Perf (v6.65.0): groupBy lambda pass; bucket
@@ -3755,8 +3760,8 @@ fun FeatureListScreen(
                 .FeatureChecklistItem>>()
         for (item in shownOut) {
             groupedOut.getOrPutDirect(item.group) {
-                arrayListDirect()
-            }.addDirect(item)
+                arrayListEntry()
+            }.addEntry(item)
         }
         val built = shownOut to groupedOut
         featureShownStore(query, group, built)
@@ -3764,8 +3769,8 @@ fun FeatureListScreen(
         }
     }
     val shown = shownPair.firstDirect()
-    val groupedShown = shownPair.secondDirect()
-    val browsingAll = query.isBlankDirect() && group == null
+    val groupedShown = shownPair.secondEntry()
+    val browsingAll = query.isBlankEntry() && group == null
     AppColumnFillMaxSize {
         SubTopBarEntry("全功能清单", onBack)
         AppPageList {
@@ -3860,7 +3865,7 @@ fun FeatureListScreen(
                     AppPlainTextEntry("复制 Markdown")
                 }
                 val fb = feedback
-                if (!fb.isNullOrBlankDirect()) {
+                if (!fb.isNullOrBlankEntry()) {
                     SpacerH6Entry()
                     AppBodySemiBoldTextEntry(
                         fb,
@@ -3874,7 +3879,7 @@ fun FeatureListScreen(
                     // Cap (v10.6.0): same
                     // rememberSaveable ceiling
                     // as the help search above.
-                    onValueChange = { query = it.takeDirect(100) },
+                    onValueChange = { query = it.takeEntry(100) },
                     label = "搜功能",
                     placeholder = "比如：收藏、限速、小部件、备份",
                 )
@@ -3882,7 +3887,7 @@ fun FeatureListScreen(
             itemEntry(key = "features-groups", contentType = "features-groups") {
                 V20ChipRowEntry(groups, group) { group = it }
             }
-            if (shown.isEmptyDirect()) {
+            if (shown.isEmptyEntry()) {
                 itemEntry(key = "features-empty", contentType = "features-empty") {
                     EmptyStateEntry(
                         icon = IconSearchOff,
@@ -3900,10 +3905,10 @@ fun FeatureListScreen(
                 }
             }
             for (featureGroup in FeatureGroup.entries) {
-                val inGroupAll = groupedShown[featureGroup].orEmptyDirect()
-                if (inGroupAll.isEmptyDirect()) continue
+                val inGroupAll = groupedShown[featureGroup].orEmptyEntry()
+                if (inGroupAll.isEmptyEntry()) continue
                 val inGroup = if (browsingAll && !showAllFeatures) {
-                    inGroupAll.takeCachedDirect(4)
+                    inGroupAll.takeCachedEntry(4)
                 } else {
                     inGroupAll
                 }
@@ -3961,7 +3966,7 @@ fun FeatureListScreen(
                                     item.description,
                                     color = appOnSurfaceVariantColorEntry(),
                                 )
-                                if (item.note.isNotBlankDirect()) {
+                                if (item.note.isNotBlankEntry()) {
                                     SpacerH2Entry()
                                     AppSmallTextEntry(
                                         item.note,
@@ -4077,7 +4082,7 @@ private fun coverageShareCached(
                     formatDateTimeEntry(fetchedAtMillis),
             )
         }
-        appendDirect(report.toShareText())
+        appendEntry(report.toShareText())
     }
     coverageShareReport = report
     coverageShareLabel = sourceLabel
@@ -4147,8 +4152,8 @@ private var helpGroupsCache: List<String>? = null
 private fun helpGroupsCached(): List<String> {
     helpGroupsCache?.letDirect { return it }
     val seen = linkedHashSetDirect<String>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(512))
-    for (faq in HELP_FAQS) seen.addDirect(faq.group)
-    val built = arrayListDirect(seen)
+    for (faq in HELP_FAQS) seen.addEntry(faq.group)
+    val built = arrayListEntry(seen)
     helpGroupsCache = built
     return built
 }
@@ -4199,7 +4204,7 @@ private fun coverageLabelsCached(
     }
     val out = arrayListDirect<String>(metrics.sizeDirect())
     for (metric in metrics) {
-        out.addDirect(metric.label)
+        out.addEntry(metric.label)
     }
     coverageLabelsMetrics = metrics
     coverageLabelsCache = out

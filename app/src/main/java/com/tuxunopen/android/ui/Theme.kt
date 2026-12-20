@@ -5,7 +5,7 @@
 
 package com.tuxunopen.android.ui
 
-import com.tuxunopen.android.data.dpDirect
+import com.tuxunopen.android.data.dpEntry
 import com.tuxunopen.android.data.SharedSdkInt
 import com.tuxunopen.android.data.SharedVersionCodeS
 import androidx.compose.runtime.Immutable
@@ -100,14 +100,14 @@ private fun darkScheme(p: Palette): ColorScheme = darkColorScheme(
 
 /** Expressive 形状档：只用 shapes token，UI 代码里不手写圆角（Beta 样板）。 */
 val AppShapes = Shapes(
-    extraSmall = roundedCornerShapeEntry(4.dpDirect()),
-    small = roundedCornerShapeEntry(8.dpDirect()),
-    medium = roundedCornerShapeEntry(12.dpDirect()),
-    large = roundedCornerShapeEntry(20.dpDirect()),
-    largeIncreased = roundedCornerShapeEntry(24.dpDirect()),
-    extraLarge = roundedCornerShapeEntry(28.dpDirect()),
-    extraLargeIncreased = roundedCornerShapeEntry(36.dpDirect()),
-    extraExtraLarge = roundedCornerShapeEntry(44.dpDirect()),
+    extraSmall = roundedCornerShapeEntry(4.dpEntry()),
+    small = roundedCornerShapeEntry(8.dpEntry()),
+    medium = roundedCornerShapeEntry(12.dpEntry()),
+    large = roundedCornerShapeEntry(20.dpEntry()),
+    largeIncreased = roundedCornerShapeEntry(24.dpEntry()),
+    extraLarge = roundedCornerShapeEntry(28.dpEntry()),
+    extraLargeIncreased = roundedCornerShapeEntry(36.dpEntry()),
+    extraExtraLarge = roundedCornerShapeEntry(44.dpEntry()),
 )
 
 @Composable
