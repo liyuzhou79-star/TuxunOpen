@@ -317,6 +317,25 @@ suspend fun loadImageCached(
     }
 }
 
+// Perf (v10.29.0): the icons directory path
+// never moves within a process; it was rebuilt
+// (cacheDir lookup + path join) on every image
+// load. Remember the File itself; existence is
+// still checked where it was checked before,
+// so a cleaned-away directory is recreated
+// exactly as before.
+@Volatile
+private var cachedIconsDir: java.io.File? = null
+
+private fun iconsDir(
+    context: android.content.Context,
+): java.io.File {
+    cachedIconsDir?.letDirect { return it }
+    val dir = java.io.File(context.cacheDir, "icons")
+    cachedIconsDir = dir
+    return dir
+}
+
 private suspend fun loadImageFromDiskOrNetwork(
     context: android.content.Context,
     url: String,
@@ -326,7 +345,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     // re-hash per load; the directory is created only
     // when bytes are actually written below, and the
     // disk key comes from the bounded cache above.
-    val dir = java.io.File(context.cacheDir, "icons")
+    val dir = iconsDir(context)
     val file = java.io.File(dir, imageDiskKey(url))
     if (file.length() > 0) {
         decodeSampled(null, file, maxDimensionPx)

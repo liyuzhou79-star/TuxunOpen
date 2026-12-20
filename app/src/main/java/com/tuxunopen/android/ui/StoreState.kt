@@ -1714,7 +1714,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // like the updates page's own build.
         val list = ArrayList<CatalogApp>(64)
         for (app in current) {
-            val info = installed(app)
+            val info = installedVersion(app)
             if (info != null && hasUpdate(app, info)) {
                 list.add(app)
             }
@@ -1763,7 +1763,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val ignored = ArrayList<CatalogApp>()
         val upToDate = ArrayList<CatalogApp>()
         for (app in current) {
-            val info = installed(app) ?: continue
+            val info = installedVersion(app) ?: continue
             installedApps.add(app)
             if (hasUpdate(app, info)) {
                 if (app.id in ignoredSet) {
@@ -2334,7 +2334,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         var count = 0
         for (app in current) {
-            val info = installed(app)
+            val info = installedVersion(app)
             if (info != null && hasUpdate(app, info) &&
                 app.id !in ignored
             ) {
@@ -2371,6 +2371,35 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         CatalogOrigin.NETWORK -> "最新"
         CatalogOrigin.CACHE -> "上次缓存的"
         CatalogOrigin.BUNDLED -> "包内自带的"
+    }
+
+    // Perf (v10.29.0): update count/list/partition
+    // only compare versions, but installed() paid
+    // the heavy query (permissions + signing cert
+    // hash + APK stat) for every catalog app and
+    // filled the heavy cache with ~3000 entries
+    // nobody read. Reuse a warm heavy entry when
+    // present, otherwise ask version-only; the
+    // light result is NEVER stored in the heavy
+    // cache, so detail surfaces still get full
+    // permissions/cert/size from installed().
+    // Same verdicts, same lists, same count.
+    private fun installedVersion(
+        app: CatalogApp,
+    ): InstalledInfo? {
+        if (!app.packageName.isNotBlankDirect()) {
+            return null
+        }
+        if (installedCacheTick != installedTick) {
+            installedCache.clear()
+            installedCacheTick = installedTick
+        }
+        if (app.packageName in installedCache) {
+            return installedCache[app.packageName]
+        }
+        return InstalledApps.versionInfo(
+            context, app.packageName,
+        )
     }
 
     fun installed(app: CatalogApp): InstalledInfo? {

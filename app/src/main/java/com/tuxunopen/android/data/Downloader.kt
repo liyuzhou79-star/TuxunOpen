@@ -2072,6 +2072,10 @@ object OfflinePackages {
         catalog: List<CatalogApp> = emptyListDirect(),
     ): List<CachedApk> {
         val files = downloadDir(context).listFiles() ?: return emptyListDirect()
+        // Perf (v10.29.0): no cached files means no
+        // listing; skip building the whole-catalog
+        // id set just to return empty.
+        if (files.isEmpty()) return emptyListDirect()
         // Perf (v6.44.0): known ids built once for the
         // whole listing; files collected in one pass and
         // sorted in place (stable, same order) instead
@@ -2269,12 +2273,18 @@ object IconPreloader {
     // run per list row and per preload candidate, and SHA-256
     // + hex formatting per call added up on scroll/startup.
     // Bounded; a catalog's icon+screenshot URLs fit easily.
+    // Perf (v10.29.0): the 1024 cap thrashed on a
+    // 3001-app catalog - preload/count passes
+    // re-hashed most names every pass. 8192 holds
+    // the whole catalog's icons plus screenshots
+    // (same bound as the UI disk-key cache);
+    // names are identical either way.
     private val nameMemo = object : LinkedHashMap<String, String>(
-        128, 0.75f, true,
+        4096, 0.75f, true,
     ) {
         override fun removeEldestEntry(
             eldest: MutableMap.MutableEntry<String, String>?,
-        ): Boolean = size > 1024
+        ): Boolean = size > 8192
     }
 
     private fun cacheName(url: String): String =
@@ -2362,6 +2372,10 @@ object IconPreloader {
     ): Int {
         val files = iconsDir(context)
             .listFiles() ?: return 0
+        // Perf (v10.29.0): an empty icons dir used
+        // to still build the whole catalog name
+        // table just to count zero hits.
+        if (files.isEmpty()) return 0
         val names = HashSet<String>(files.size * 2)
         for (file in files) {
             if (file.length() > 0) names.add(file.name)
@@ -2468,7 +2482,10 @@ object IconPreloader {
         if (limit <= 0) return emptyListDirect()
         val ordered = qualityOrder(apps)
         val urls = ArrayList<String>(limit)
-        val seen = HashSet<String>()
+        // Perf (v10.29.0): seen can grow past the
+        // limit (cached/dup offers still enter it);
+        // presize for a full pass, same offers.
+        val seen = HashSet<String>(limit * 2)
         // Stop as soon as the pass is full: every offer() is a
         // cache-file stat, and the old code stat'ed the whole
         // catalog (icons + every screenshot) only to take the
@@ -2626,7 +2643,7 @@ object IconPreloader {
         }
         withContext(Dispatchers.IO) {
             var downloaded = 0
-            val seen = HashSet<String>()
+            val seen = HashSet<String>(urls.size * 2)
             for (url in urls) {
                 if (downloaded >= maxCount) break
                 val clean = url.trimDirect()

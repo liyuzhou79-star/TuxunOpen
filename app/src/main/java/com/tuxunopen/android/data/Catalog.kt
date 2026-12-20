@@ -3936,8 +3936,10 @@ object InstalledApps {
         // Perf (v6.58.0): map + sorted was two lists;
         // collect stripped names and sort in place.
         // Same permissions, same order.
-        val perms = ArrayList<String>()
-        for (perm in pkg.requestedPermissions ?: emptyArray()) {
+        val rawPerms =
+            pkg.requestedPermissions ?: emptyArray()
+        val perms = ArrayList<String>(rawPerms.size)
+        for (perm in rawPerms) {
             perms.add(perm.removePrefixDirect("android.permission."))
         }
         perms.sortDirect()
@@ -4176,14 +4178,30 @@ fun formatFixed(value: Double, decimals: Int): String {
 fun formatPad2(value: Int): String =
     if (value in 0..9) "0$value" else value.toString()
 
+// Perf (v10.29.0): size labels render per row
+// and per recomposition across the whole
+// catalog; the same byte counts repeat all
+// session. Remember each label once computed,
+// bounded with a clear past 4096 (a racing
+// clear only costs a recompute). Labels are
+// byte-for-byte identical.
+private val formatSizeCache =
+    java.util.concurrent.ConcurrentHashMap<Long, String>(4096)
+
 fun formatSize(bytes: Long): String {
     if (bytes <= 0) return "大小未知"
+    formatSizeCache[bytes]?.letDirect { return it }
     val mb = bytes / (1024.0 * 1024.0)
-    return if (mb >= 1024) {
+    val label = if (mb >= 1024) {
         "${formatFixed(mb / 1024.0, 1)} GB"
     } else if (mb >= 100) "${formatFixed(mb, 0)} MB"
     else if (mb >= 1) "${formatFixed(mb, 1)} MB"
     else "${formatFixed(bytes / 1024.0, 0)} KB"
+    if (formatSizeCache.size > 4096) {
+        formatSizeCache.clear()
+    }
+    formatSizeCache[bytes] = label
+    return label
 }
 
 /** Speed-cap choices for the settings UI; 0 = unlimited. */
@@ -7867,8 +7885,16 @@ object SearchMatch {
         // index merge sort below applies the exact
         // same keys in the same order, stable on
         // ties, so results are identical.
-        val hits = ArrayList<CatalogApp>(2048)
-        var hitScores = IntArray(2048)
+        // Perf (v10.29.0): searching inside one
+        // category (a few hundred apps) still
+        // preallocated the full-catalog tables on
+        // every keystroke. Size them by the list
+        // actually searched, capped as before;
+        // scores/order/limit unchanged.
+        val hitCap = minDirect(apps.size, 2048)
+            .coerceAtLeastDirect(1)
+        val hits = ArrayList<CatalogApp>(hitCap)
+        var hitScores = IntArray(hitCap)
         for (app in apps) {
             val s = scoreWords(words, app)
             if (s > 0) {
@@ -7937,7 +7963,11 @@ object SearchMatch {
         // name and full-sorting. Strict comparison with
         // the same keys (distance, quality, name) keeps
         // the stable-sort tie order (catalog order).
-        val near = ArrayList<Pair<CatalogApp, Int>>(limit)
+        // Perf (v10.29.0): parallel tables instead
+        // of a Pair per candidate; same bounded
+        // insertion, same keys, same order.
+        val near = ArrayList<CatalogApp>(limit)
+        val nearDist = ArrayList<Int>(limit)
         // Perf (v7.9.0): strong-match check and the
         // bounded near list share one catalog pass
         // (was two full 2690-app scans); a strong
@@ -7953,30 +7983,35 @@ object SearchMatch {
                 var pos = near.size
                 while (pos > 0) {
                     val prev = near[pos - 1]
-                    val better = d < prev.second ||
-                        (d == prev.second &&
-                            (app.quality > prev.first.quality ||
+                    val prevDist = nearDist[pos - 1]
+                    val better = d < prevDist ||
+                        (d == prevDist &&
+                            (app.quality > prev.quality ||
                                 (app.quality ==
-                                    prev.first.quality &&
+                                    prev.quality &&
                                     String.CASE_INSENSITIVE_ORDER
                                         .compare(
                                             app.name,
-                                            prev.first.name,
+                                            prev.name,
                                         ) < 0)))
                     if (!better) break
                     pos--
                 }
                 if (pos < limit) {
-                    near.add(pos, app to d)
+                    near.add(pos, app)
+                    nearDist.add(pos, d)
                     if (near.size > limit) {
                         near.removeAtDirect(near.lastIndex)
+                        nearDist.removeAtDirect(
+                            nearDist.lastIndex,
+                        )
                     }
                 }
             }
         }
         val out = ArrayList<CatalogApp>(near.size)
         for (i in 0 until near.size) {
-            out.add(near[i].first)
+            out.add(near[i])
         }
         return out
     }
