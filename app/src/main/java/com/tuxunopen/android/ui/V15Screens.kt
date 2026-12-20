@@ -168,25 +168,11 @@ fun BatchManageScreen(
     // key is computed in the same pass (v6.12.0), and
     // both views derive from the same pairs. Order
     // unchanged.
-    val installedPairs = remember(
-        state.apps, state.installedTick,
-    ) {
-        val keyed =
-            ArrayList<Pair<String, Pair<CatalogApp, InstalledInfo>>>()
-        for (app in state.apps) {
-            val info = state.installed(app) ?: continue
-            keyed.add(app.name.lowercaseDirect() to (app to info))
-        }
-        keyed.sortByDirect { it.first }
-        // Perf (v6.65.0): map copied the pairs;
-        // collect directly. Same pairs, same order.
-        val pairs =
-            ArrayList<Pair<CatalogApp, InstalledInfo>>(
-                keyed.size,
-            )
-        for (entry in keyed) pairs.add(entry.second)
-        pairs
-    }
+    // Perf (v10.12.0): central cache; entering the
+    // batch page re-swept installed() over the
+    // whole catalog every time. Same pairs, same
+    // order.
+    val installedPairs = state.installedPairs()
     val installedApps = remember(installedPairs) {
         // Perf (v6.65.0): map copied the apps;
         // collect directly. Same apps, same order.

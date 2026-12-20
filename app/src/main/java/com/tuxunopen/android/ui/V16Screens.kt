@@ -819,16 +819,10 @@ fun TrafficStatsScreen(
     tick
     val stats = remember(tick) { DownloadTrafficStore.stats(context) }
     val records = remember(tick) { DownloadRecords.list(context) }
-    val byName = remember(state.apps) {
-        // Perf (v6.66.0): associateBy lambda pass;
-        // fill the name index directly (later
-        // duplicate name still wins).
-        val byName = LinkedHashMap<String, CatalogApp>(
-            state.apps.size * 2,
-        )
-        for (app in state.apps) byName[app.name] = app
-        byName
-    }
+    // Perf (v10.12.0): central name index; the
+    // traffic page rebuilt it on every entry.
+    // Same lookups.
+    val byName = state.appsByName()
     val shownByApp = if (showAllTraffic) {
         stats.byApp
     } else {

@@ -3478,6 +3478,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.12.0 · 3001" to "首页货架/分类名单/详情推荐/已装与更新名单中央缓存，切页回来不重算。",
                         "v10.11.0 · 3001" to "更新数与分类计数中央缓存、订阅命中索引只建一次、星标匹配挪后台。",
                         "v10.10.0 · 3001" to "目录索引中央缓存、离线包与图标计数直读、网络状态一趟快照。",
                         "v10.9.0 · 2927" to "令牌不跟重定向、下载通知不串号、文件分享收窄、备份排除登录态、超长分享说人话。",
@@ -6697,13 +6698,10 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     // others each built extra lists; count in one pass,
     // sort in place, check a set, join directly. Same
     // licenses, counts and order.
-    val counts = remember(state.apps) {
-        val map = HashMap<String, Int>()
-        for (app in state.apps) {
-            map[app.license] = (map[app.license] ?: 0) + 1
-        }
-        map
-    }
+    // Perf (v10.12.0): central license counts; the
+    // licenses page recounted the whole catalog on
+    // every entry. Same counts.
+    val counts = state.licenseCounts()
     val present = remember(counts) {
         val keys = ArrayList(counts.keys)
         keys.sortWithDirect(

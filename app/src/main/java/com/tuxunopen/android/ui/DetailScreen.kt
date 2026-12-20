@@ -117,6 +117,55 @@ import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.removeAtDirect
 import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.alsoDirect
+
+// Perf (v10.12.0): same-author + related scanned
+// the whole catalog on every detail open, so
+// backing out and re-entering (or hopping between
+// recommendations and back) paid it again. The
+// last eight details are kept, keyed by the
+// catalog list's identity; a refresh clears them.
+// Same rows, same order, same caps.
+private object DetailRelatedCache {
+    private var source: List<CatalogApp>? = null
+    private val entries = LinkedHashMap<
+        String,
+        Pair<List<CatalogApp>, List<Pair<CatalogApp, Int>>>,
+    >()
+
+    fun get(
+        apps: List<CatalogApp>,
+        id: String,
+    ): Pair<
+        List<CatalogApp>,
+        List<Pair<CatalogApp, Int>>,
+    >? {
+        if (source !== apps) {
+            source = apps
+            entries.clear()
+            return null
+        }
+        return entries[id]
+    }
+
+    fun put(
+        apps: List<CatalogApp>,
+        id: String,
+        value: Pair<
+            List<CatalogApp>,
+            List<Pair<CatalogApp, Int>>,
+        >,
+    ) {
+        if (source !== apps) {
+            source = apps
+            entries.clear()
+        }
+        entries[id] = value
+        while (entries.size > 8) {
+            entries.remove(entries.keys.first())
+        }
+    }
+}
 
 /**
  * Detail page, written for people who have never heard of GitHub:
@@ -1012,6 +1061,9 @@ exit = androidx.compose.animation.fadeOut(),
             // both; scoring, order and the 4-row caps
             // (v4.4.0) are unchanged.
             val detailRelated = remember(state.apps, app.id) {
+                DetailRelatedCache.get(
+                    state.apps, app.id,
+                ) ?: run {
                 val authorBlank = app.author.isBlankDirect()
                 val appFamily = licenseFamily(app.license)
                 val sameAuthor = mutableListOfDirect<CatalogApp>()
@@ -1093,7 +1145,12 @@ exit = androidx.compose.animation.fadeOut(),
                         }
                     }
                 }
-                sameAuthor to scored
+                (sameAuthor to scored).alsoDirect { built ->
+                    DetailRelatedCache.put(
+                        state.apps, app.id, built,
+                    )
+                }
+                }
             }
             val sameAuthor = detailRelated.first
             if (sameAuthor.isNotEmptyDirect()) {

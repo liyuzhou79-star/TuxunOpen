@@ -157,6 +157,7 @@ import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.mapOfDirect
 import com.tuxunopen.android.data.repeatDirect
+import com.tuxunopen.android.data.alsoDirect
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -231,6 +232,50 @@ private data class HomeLists(
     val externalCount: Int,
     val categoryCounts: Map<String, Int>,
 )
+
+// Perf (v10.12.0): the home shelves were only
+// remembered inside the page, so leaving the tab
+// and coming back (or returning from a detail)
+// re-bucketed and re-sorted the whole catalog.
+// One central copy keyed by the catalog list's
+// identity plus the visible-section list; a
+// catalog refresh or a layout change rebuilds
+// once. Same sections, same apps, same order.
+private object HomeListsCache {
+    private var source: List<CatalogApp>? = null
+    private var sections:
+        List<com.tuxunopen.android.data.HomeSection>? =
+        null
+    private var lists: HomeLists? = null
+
+    fun get(
+        apps: List<CatalogApp>,
+        visible: List<
+            com.tuxunopen.android.data.HomeSection,
+        >,
+    ): HomeLists? {
+        val cached = lists
+        return if (cached != null &&
+            source === apps && sections == visible
+        ) {
+            cached
+        } else {
+            null
+        }
+    }
+
+    fun put(
+        apps: List<CatalogApp>,
+        visible: List<
+            com.tuxunopen.android.data.HomeSection,
+        >,
+        built: HomeLists,
+    ) {
+        source = apps
+        sections = visible
+        lists = built
+    }
+}
 
 /**
  * Top filter area visibility (v6.19.0, user feedback: filter
@@ -596,6 +641,9 @@ fun HomeScreen(
                 // recomputes. Visible content is unchanged.
                 val visibleSections = state.visibleHomeSections
                 val homeLists = remember(apps, visibleSections) {
+                    HomeListsCache.get(
+                        apps, visibleSections,
+                    ) ?: run {
                     val visible = visibleSections.toSetDirect()
                     fun shown(
                         section: com.tuxunopen.android.data
@@ -1063,7 +1111,12 @@ fun HomeScreen(
                             }
                             counts
                         },
-                    )
+                    ).alsoDirect { built ->
+                        HomeListsCache.put(
+                            apps, visibleSections, built,
+                        )
+                    }
+                    }
                 }
                 val preloadUrls = homeLists.preloadUrls
                 androidx.compose.runtime.LaunchedEffect(preloadUrls) {
@@ -2543,12 +2596,11 @@ fun CategoryScreen(
             var showAllCat by rememberSaveable(category) {
                 mutableStateOf(false)
             }
-            val group = remember(category, state.apps) {
-                // Perf (v6.45.0): filter + curated partition
-                // in one pass; no intermediate category
-                // list. Same apps, same order.
-                pinCuratedFirst(state.apps, category)
-            }
+            // Perf (v10.12.0): central per-category
+            // cache; switching chips away and back
+            // used to rebuild (and for 全部 re-sort)
+            // the whole list. Same apps, same order.
+            val group = state.categoryGroup(category)
             // Perf (v6.37.0): take(20) copied on every
             // recomposition (download ticks included).
             val shownGroup = remember(group, showAllCat) {
@@ -2557,9 +2609,8 @@ fun CategoryScreen(
             // Slim (v5.8.0): featured sort cached on the
             // group instead of re-sorting on every
             // recomposition (download ticks included).
-            val featured = remember(group) {
-                categoryFeatured(group)
-            }
+            val featured =
+                state.categoryFeaturedApps(category)
             if (group.isEmptyDirect()) {
                 EmptyState(
                     icon = Icons.Filled.SearchOff,
@@ -3549,29 +3600,11 @@ exit = androidx.compose.animation.fadeOut(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
-                // Perf (v6.32.0): bounded top-5 in one pass
-                // instead of filter + full sort + take(5).
-                // No-star apps stay out; ties keep catalog
-                // order like the stable sort did.
-                val popular = remember(state.apps) {
-                    val top = ArrayList<CatalogApp>(5)
-                    for (app in state.apps) {
-                        val stars = app.stars ?: continue
-                        var pos = top.size
-                        while (pos > 0 &&
-                            (top[pos - 1].stars ?: 0L) < stars
-                        ) {
-                            pos--
-                        }
-                        if (pos < 5) {
-                            top.add(pos, app)
-                            if (top.size > 5) {
-                                top.removeAtDirect(top.lastIndex)
-                            }
-                        }
-                    }
-                    top
-                }
+                // Perf (v10.12.0): central top-five
+                // cache; the search page rescanned the
+                // whole catalog on every entry. Same
+                // five, same order.
+                val popular = state.popularApps()
                 for (app in popular) {
                     AppRow(
                         app = app,

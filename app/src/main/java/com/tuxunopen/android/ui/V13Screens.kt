@@ -668,26 +668,11 @@ fun ChangelogScreen(
     state.installedTick
     // Slim (v5.4.0): filter+sort used to re-run over the
     // whole catalog on every recomposition; cache it.
-    val updates = remember(
-        state.apps, state.installedTick, state.ignoredUpdates,
-    ) {
-        // Perf (v6.61.0): filter + sortedWith copied
-        // the update list; collect once, sort in place
-        // (stable). Same updates, same order.
-        val list = ArrayList<CatalogApp>(64)
-        for (app in state.apps) {
-            val info = state.installed(app)
-            if (info != null && hasUpdate(app, info)) {
-                list.add(app)
-            }
-        }
-        list.sortWithDirect(
-            compareBy<CatalogApp> {
-                it.id in state.ignoredUpdates
-            }.thenByDescending { it.publishedAt ?: "" },
-        )
-        list
-    }
+    // Perf (v10.12.0): central cache; entering the
+    // updates page re-swept installed() over the
+    // whole catalog every time. Same updates, same
+    // order.
+    val updates = state.updatesList()
     // Perf (v6.61.0): the active list and its byte
     // total were two passes; one pass builds both.
     val activePair = remember(updates, state.ignoredUpdates) {

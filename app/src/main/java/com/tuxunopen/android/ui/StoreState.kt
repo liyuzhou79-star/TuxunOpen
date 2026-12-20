@@ -81,6 +81,10 @@ import com.tuxunopen.android.data.mutableMapOfDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
 import com.tuxunopen.android.data.containsDirect
+import com.tuxunopen.android.data.lowercaseDirect
+import com.tuxunopen.android.data.removeAtDirect
+import com.tuxunopen.android.data.sortByDirect
+import com.tuxunopen.android.data.sortWithDirect
 
 /** Single UI state holder for the whole store. */
 class StoreState(private val context: Context, private val scope: CoroutineScope) {
@@ -1415,6 +1419,214 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         appsByIdSource = current
         appsByIdCache = byId
         return byId
+    }
+
+    // Perf (v10.12.0): the same re-entry rebuild the
+    // id index had, one level up. The traffic page
+    // rebuilt a name index, the licenses page
+    // recounted licenses, the search page rescanned
+    // for its popular top five, the category page
+    // rebuilt (and for 全部 re-sorted) every
+    // category list on each chip switch back, and
+    // the batch/updates pages re-swept installed()
+    // over the whole catalog on every entry.
+    // Central caches keyed by the catalog list's
+    // identity (plus installed tick / ignored set
+    // where they matter) serve every reader; a
+    // catalog refresh swaps the list and each
+    // rebuilds once. Same lists, order and numbers.
+    // UI-thread callers only (composition).
+    private var appsByNameSource: List<CatalogApp>? = null
+    private var appsByNameCache: Map<String, CatalogApp>? =
+        null
+
+    fun appsByName(): Map<String, CatalogApp> {
+        val current = apps
+        val cached = appsByNameCache
+        if (cached != null &&
+            appsByNameSource === current
+        ) {
+            return cached
+        }
+        // Later duplicate name still wins, exactly
+        // like the per-screen build.
+        val byName = LinkedHashMap<String, CatalogApp>(
+            current.size * 2,
+        )
+        for (app in current) byName[app.name] = app
+        appsByNameSource = current
+        appsByNameCache = byName
+        return byName
+    }
+
+    private var licenseCountsSource: List<CatalogApp>? =
+        null
+    private var licenseCountsCache: Map<String, Int>? =
+        null
+
+    fun licenseCounts(): Map<String, Int> {
+        val current = apps
+        val cached = licenseCountsCache
+        if (cached != null &&
+            licenseCountsSource === current
+        ) {
+            return cached
+        }
+        val map = HashMap<String, Int>()
+        for (app in current) {
+            map[app.license] =
+                (map[app.license] ?: 0) + 1
+        }
+        licenseCountsSource = current
+        licenseCountsCache = map
+        return map
+    }
+
+    private var popularSource: List<CatalogApp>? = null
+    private var popularCache: List<CatalogApp>? = null
+
+    fun popularApps(): List<CatalogApp> {
+        val current = apps
+        val cached = popularCache
+        if (cached != null && popularSource === current) {
+            return cached
+        }
+        // Bounded top five in one pass; no-star apps
+        // stay out, ties keep catalog order, exactly
+        // like the search page's own scan.
+        val top = ArrayList<CatalogApp>(5)
+        for (app in current) {
+            val stars = app.stars ?: continue
+            var pos = top.size
+            while (pos > 0 &&
+                (top[pos - 1].stars ?: 0L) < stars
+            ) {
+                pos--
+            }
+            if (pos < 5) {
+                top.add(pos, app)
+                if (top.size > 5) {
+                    top.removeAtDirect(top.lastIndex)
+                }
+            }
+        }
+        popularSource = current
+        popularCache = top
+        return top
+    }
+
+    private var categoryGroupSource: List<CatalogApp>? =
+        null
+    private val categoryGroupCache =
+        HashMap<String, List<CatalogApp>>()
+    private val categoryFeaturedCache =
+        HashMap<String, List<CatalogApp>>()
+
+    fun categoryGroup(
+        category: String,
+    ): List<CatalogApp> {
+        val current = apps
+        if (categoryGroupSource !== current) {
+            categoryGroupSource = current
+            categoryGroupCache.clear()
+            categoryFeaturedCache.clear()
+        }
+        val cached = categoryGroupCache[category]
+        if (cached != null) return cached
+        val group = pinCuratedFirst(current, category)
+        categoryGroupCache[category] = group
+        return group
+    }
+
+    fun categoryFeaturedApps(
+        category: String,
+    ): List<CatalogApp> {
+        val group = categoryGroup(category)
+        val cached = categoryFeaturedCache[category]
+        if (cached != null) return cached
+        val featured = categoryFeatured(group)
+        categoryFeaturedCache[category] = featured
+        return featured
+    }
+
+    private var installedPairsApps: List<CatalogApp>? =
+        null
+    private var installedPairsTick = -1
+    private var installedPairsCache:
+        List<Pair<CatalogApp, InstalledInfo>>? = null
+
+    fun installedPairs():
+        List<Pair<CatalogApp, InstalledInfo>> {
+        val current = apps
+        val tick = installedTick
+        val cached = installedPairsCache
+        if (cached != null &&
+            installedPairsApps === current &&
+            installedPairsTick == tick
+        ) {
+            return cached
+        }
+        // One snapshot pass: installed() once per
+        // app, lowercase sort key in the same pass,
+        // exactly like the batch page's own build.
+        val keyed = ArrayList<
+            Pair<String, Pair<CatalogApp, InstalledInfo>>,
+        >()
+        for (app in current) {
+            val info = installed(app) ?: continue
+            keyed.add(
+                app.name.lowercaseDirect() to (app to info),
+            )
+        }
+        keyed.sortByDirect { it.first }
+        val pairs =
+            ArrayList<Pair<CatalogApp, InstalledInfo>>(
+                keyed.size,
+            )
+        for (entry in keyed) pairs.add(entry.second)
+        installedPairsApps = current
+        installedPairsTick = tick
+        installedPairsCache = pairs
+        return pairs
+    }
+
+    private var updatesApps: List<CatalogApp>? = null
+    private var updatesTick = -1
+    private var updatesIgnored: Set<String>? = null
+    private var updatesCache: List<CatalogApp>? = null
+
+    fun updatesList(): List<CatalogApp> {
+        val current = apps
+        val tick = installedTick
+        val ignored = ignoredUpdates
+        val cached = updatesCache
+        if (cached != null &&
+            updatesApps === current &&
+            updatesTick == tick &&
+            updatesIgnored === ignored
+        ) {
+            return cached
+        }
+        // Collect once, sort in place (stable):
+        // ignored last, then newest first, exactly
+        // like the updates page's own build.
+        val list = ArrayList<CatalogApp>(64)
+        for (app in current) {
+            val info = installed(app)
+            if (info != null && hasUpdate(app, info)) {
+                list.add(app)
+            }
+        }
+        list.sortWithDirect(
+            compareBy<CatalogApp> {
+                it.id in ignored
+            }.thenByDescending { it.publishedAt ?: "" },
+        )
+        updatesApps = current
+        updatesTick = tick
+        updatesIgnored = ignored
+        updatesCache = list
+        return list
     }
 
     fun start() {
