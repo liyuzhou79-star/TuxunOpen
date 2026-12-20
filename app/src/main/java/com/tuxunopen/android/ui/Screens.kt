@@ -1398,7 +1398,7 @@ fun HomeScreen(
                                 if (download is
                                     DownloadState.Downloading ||
                                     download is
-                                    SharedDownloadVerifying ||
+                                    DownloadState.Verifying ||
                                     download ==
                                     SharedDownloadQueued
                                 ) {

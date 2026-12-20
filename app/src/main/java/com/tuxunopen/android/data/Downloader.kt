@@ -1580,7 +1580,7 @@ object Downloader {
 
     /** HTTP failure carrying its status code for the retry decision. */
     private class HttpStatusException(val code: Int) :
-        ioExceptionDirect("服务器返回 $code")
+        java.io.IOException("服务器返回 $code")
 
     /** Start byte of a Content-Range header, or null when absent/odd. */
     private fun contentRangeStart(header: String?): Long? {
