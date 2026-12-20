@@ -4364,6 +4364,30 @@ object FavoritesStore {
 }
 
 /** Recent search queries, newest first, capped. */
+// Fail-safe (v10.3.0): segment scan over a stored
+// separator-joined list, stopping after
+// [maxSegments] segments instead of splitting the
+// whole (possibly corrupted multi-MB) raw text
+// into a list first. Segments arrive in split
+// order, including a trailing empty segment;
+// return false from [block] to stop early.
+internal fun String.scanSegmentsDirect(
+    sep: Char,
+    maxSegments: Int,
+    block: (String) -> Boolean,
+) {
+    var start = 0
+    var scanned = 0
+    while (scanned < maxSegments) {
+        val hit = indexOfDirect(sep, start)
+        val end = if (hit < 0) length else hit
+        scanned++
+        if (!block(substringDirect(start, end))) return
+        if (hit < 0) return
+        start = hit + 1
+    }
+}
+
 object SearchHistoryStore {
     private const val PREFS = "tuxunopen-search"
     fun load(context: Context): List<String> {
@@ -4378,16 +4402,34 @@ object SearchHistoryStore {
             .cachedPrefs(PREFS)
             .getString("queries", "") ?: ""
         if (raw.isEmptyDirect()) return out
-        for (q in raw.splitDirect("\n")) {
-            if (q.isNotBlankDirect() && q !in out) {
+        // Fail-safe (v10.3.0): segment scan, at most
+        // 1000 segments; oversized queries skipped.
+        raw.scanSegmentsDirect('\n', 1000) { q ->
+            if (q.isNotBlankDirect() &&
+                q.length <= 200 && q !in out
+            ) {
                 out.add(q)
-                if (out.size >= 12) break
             }
+            out.size < 12
         }
         return out
     }
     fun add(context: Context, query: String): List<String> {
-        val q = query.trimDirect()
+        val trimmed = query.trimDirect()
+        // Fail-safe (v10.3.0): cap stored queries at
+        // 200 chars, never splitting a surrogate pair.
+        val q = if (trimmed.length <= 200) {
+            trimmed
+        } else {
+            trimmed.substringDirect(
+                0,
+                if (trimmed[199].isHighSurrogate()) {
+                    199
+                } else {
+                    200
+                },
+            )
+        }
         if (q.isEmptyDirect()) return load(context)
         // Perf (v6.51.0): listOf + filter + take built
         // three lists; collect once, stop at the cap.
@@ -4416,7 +4458,19 @@ object SearchHistoryStore {
         val next = ArrayList<String>(12)
         val seen = HashSet<String>()
         for (query in queries) {
-            val clean = query.trimDirect()
+            val trimmed = query.trimDirect()
+            val clean = if (trimmed.length <= 200) {
+                trimmed
+            } else {
+                trimmed.substringDirect(
+                    0,
+                    if (trimmed[199].isHighSurrogate()) {
+                        199
+                    } else {
+                        200
+                    },
+                )
+            }
             if (clean.isNotEmptyDirect() && seen.add(clean)) {
                 next.add(clean)
                 if (next.size >= 12) break
@@ -4448,13 +4502,24 @@ object RecentlyViewedStore {
             .cachedPrefs(PREFS)
             .getString("ids", "") ?: ""
         if (raw.isEmptyDirect()) return out
-        for (id in raw.splitDirect(",")) {
-            if (id.isNotBlankDirect()) out.add(id)
+        // Fail-safe (v10.3.0): segment scan with the
+        // same dedupe + 10 cap add()/replace()
+        // enforce; oversized ids skipped.
+        raw.scanSegmentsDirect(',', 1000) { id ->
+            if (id.isNotBlankDirect() &&
+                id.length <= 200 && id !in out
+            ) {
+                out.add(id)
+            }
+            out.size < 10
         }
         return out
     }
 
     fun add(context: Context, id: String): List<String> {
+        if (id.isBlankDirect() || id.length > 200) {
+            return list(context)
+        }
         // Perf (v6.51.0): one pass, cap-stopped, as above.
         val next = ArrayList<String>(10)
         next.add(id)
@@ -4480,7 +4545,9 @@ object RecentlyViewedStore {
         val seen = HashSet<String>()
         for (id in ids) {
             val clean = id.trimDirect()
-            if (clean.isNotEmptyDirect() && seen.add(clean)) {
+            if (clean.isNotEmptyDirect() &&
+                clean.length <= 200 && seen.add(clean)
+            ) {
                 next.add(clean)
                 if (next.size >= 10) break
             }
@@ -4502,17 +4569,38 @@ object IgnoredUpdatesStore {
             .cachedPrefs(PREFS)
             .getString("ids", "") ?: ""
         if (raw.isEmptyDirect()) return out
-        for (id in raw.splitDirect(",")) {
-            if (id.isNotBlankDirect()) out.add(id)
+        // Fail-safe (v10.3.0): segment scan capped
+        // at 10000, oversized ids skipped.
+        raw.scanSegmentsDirect(',', 10000) { id ->
+            if (id.isNotBlankDirect() &&
+                id.length <= 200
+            ) {
+                out.add(id)
+            }
+            true
         }
         return out
     }
 
     fun save(context: Context, ids: Set<String>) {
+        // Fail-safe (v10.3.0): same caps as list().
+        val clean = ArrayList<String>()
+        for (id in ids) {
+            if (id.isNotBlankDirect() &&
+                id.length <= 200
+            ) {
+                clean.add(id)
+                if (clean.size >= 10000) break
+            }
+        }
         context.cachedPrefs(PREFS)
-            .edit().putString("ids", ids.joinDirect(",")).apply()
+            .edit().putString("ids", clean.joinDirect(","))
+            .apply()
     }
     fun toggle(context: Context, id: String): Set<String> {
+        if (id.isBlankDirect() || id.length > 200) {
+            return list(context)
+        }
         val cur = LinkedHashSet(list(context))
         if (!cur.add(id)) cur.remove(id)
         context.cachedPrefs(PREFS)
@@ -4540,13 +4628,26 @@ object UpdateSubscriptionStore {
         // (duplicate id still last-wins, order kept).
         val out = LinkedHashMap<String, Long>()
         val raw = prefs(context).getString("entries", "") ?: ""
-        for (row in raw.splitDirect("\n")) {
-            if (row.isBlankDirect()) continue
-            val parts = row.splitDirect("\t")
-            val id = parts[0].trimDirect()
-            if (id.isNotEmptyDirect()) {
-                out[id] = parts.getOrNullDirect(1)?.toLongOrNullDirect() ?: 0L
+        // Fail-safe (v10.3.0): segment scan capped
+        // at 10000 rows; oversized rows/ids skipped,
+        // subscribe time clamped to today + 2 days.
+        val futureCap = System.currentTimeMillis() + 172_800_000L
+        raw.scanSegmentsDirect('\n', 10000) { row ->
+            if (row.isNotBlankDirect() &&
+                row.length <= 512
+            ) {
+                val parts = row.splitDirect("\t")
+                val id = parts[0].trimDirect()
+                if (id.isNotEmptyDirect() &&
+                    id.length <= 200
+                ) {
+                    out[id] = (
+                        parts.getOrNullDirect(1)
+                            ?.toLongOrNullDirect() ?: 0L
+                        ).coerceInDirect(0L, futureCap)
+                }
             }
+            true
         }
         return out
     }
@@ -4585,7 +4686,11 @@ object UpdateSubscriptionStore {
         nowMillis: Long = System.currentTimeMillis(),
     ): Set<String> {
         val clean = id.trimDirect()
-        if (clean.isEmptyDirect()) return list(context)
+        if (clean.isEmptyDirect() ||
+            clean.length > 200
+        ) {
+            return list(context)
+        }
         val cur = entries(context)
         if (clean !in cur) persist(context, cur + (clean to nowMillis))
         return list(context)
@@ -4615,9 +4720,15 @@ object UpdateSubscriptionStore {
         val cur = entries(context).toMutableMap()
         val before = cur.size
         val now = System.currentTimeMillis()
+        var scanned = 0
         for (id in ids) {
+            if (++scanned > 10000) break
             val clean = id.trimDirect()
-            if (clean.isNotEmptyDirect() && clean !in cur) cur[clean] = now
+            if (clean.isNotEmptyDirect() &&
+                clean.length <= 200 && clean !in cur
+            ) {
+                cur[clean] = now
+            }
         }
         persist(context, cur)
         return cur.size - before
@@ -4631,9 +4742,13 @@ object UpdateSubscriptionStore {
         // of map+filter+distinct+associateWith chains;
         // first occurrence and order unchanged.
         val next = LinkedHashMap<String, Long>()
+        var scanned = 0
         for (id in ids) {
+            if (++scanned > 10000) break
             val clean = id.trimDirect()
-            if (clean.isNotEmptyDirect() && clean !in next) {
+            if (clean.isNotEmptyDirect() &&
+                clean.length <= 200 && clean !in next
+            ) {
                 next[clean] = cur[clean] ?: now
             }
         }
@@ -5006,10 +5121,19 @@ object CatalogSnapshotStore {
         // of rehashing up from the default table on
         // every refresh record.
         val out = LinkedHashSet<String>(
-            (raw.length / 8).coerceAtLeastDirect(16),
+            (raw.length / 8).coerceInDirect(16, 8192),
         )
-        for (id in raw.splitDirect("\n")) {
-            if (id.isNotBlankDirect()) out.add(id)
+        // Fail-safe (v10.3.0): segment scan capped
+        // at 60000, oversized ids skipped, presize
+        // capped so corrupt text cannot force a
+        // giant table.
+        raw.scanSegmentsDirect('\n', 60000) { id ->
+            if (id.isNotBlankDirect() &&
+                id.length <= 200
+            ) {
+                out.add(id)
+            }
+            true
         }
         return out
     }
@@ -5026,8 +5150,13 @@ object CatalogSnapshotStore {
             val out = ArrayList<String>()
             val raw = prefs(context)
                 .getString("lastNewlyAddedIds", "") ?: ""
-            for (id in raw.splitDirect("\n")) {
-                if (id.isNotBlankDirect() && seen.add(id)) out.add(id)
+            raw.scanSegmentsDirect('\n', 10000) { id ->
+                if (id.isNotBlankDirect() &&
+                    id.length <= 200 && seen.add(id)
+                ) {
+                    out.add(id)
+                }
+                true
             }
             out
         }
@@ -5039,13 +5168,38 @@ object CatalogSnapshotStore {
         val out = ArrayList<CatalogCountSnapshot>()
         val raw = prefs(context)
             .getString("countSnapshots", "") ?: ""
-        for (row in raw.splitDirect("\n")) {
-            if (row.isBlankDirect()) continue
-            val parts = row.splitDirect(":")
-            if (parts.size != 2) continue
-            val date = parts[0].toLongOrNullDirect() ?: continue
-            val count = parts[1].toIntOrNullDirect() ?: continue
-            out.add(CatalogCountSnapshot(date, count))
+        // Fail-safe (v10.3.0): segment scan capped
+        // at 1000 rows, future dates and oversized
+        // counts dropped, only the newest 60 kept.
+        val futureCap = System.currentTimeMillis() + 172_800_000L
+        raw.scanSegmentsDirect('\n', 1000) { row ->
+            if (row.isNotBlankDirect() &&
+                row.length <= 64
+            ) {
+                val parts = row.splitDirect(":")
+                if (parts.size == 2) {
+                    val date = parts[0]
+                        .toLongOrNullDirect()
+                    val count = parts[1]
+                        .toIntOrNullDirect()
+                    if (date != null && count != null &&
+                        date in 1..futureCap &&
+                        count in 0..1_000_000
+                    ) {
+                        out.add(
+                            CatalogCountSnapshot(
+                                date, count,
+                            ),
+                        )
+                    }
+                }
+            }
+            true
+        }
+        if (out.size > MAX_SNAPSHOTS) {
+            out.clearRangeDirect(
+                0, out.size - MAX_SNAPSHOTS,
+            )
         }
         return out
     }
@@ -5060,12 +5214,28 @@ object CatalogSnapshotStore {
             // presize instead of rehashing ~2690
             // entries up from the default table.
             val result = LinkedHashMap<String, String>(
-                obj.length() * 2,
+                if (obj.length() > 4096) {
+                    8192
+                } else {
+                    obj.length() * 2
+                },
             )
+            // Fail-safe (v10.3.0): scan capped at
+            // 60000 keys, oversized ids/signatures
+            // skipped, presize cannot overflow.
             val keys = obj.keys()
-            while (keys.hasNext()) {
+            var scanned = 0
+            while (keys.hasNext() && scanned < 60000) {
+                scanned++
                 val id = keys.next()
-                if (id.isNotBlankDirect()) result[id] = obj.optString(id)
+                if (id.isNotBlankDirect() &&
+                    id.length <= 200
+                ) {
+                    val sig = obj.optString(id)
+                    if (sig.length <= 200) {
+                        result[id] = sig
+                    }
+                }
             }
             result
         } catch (_: Exception) {
@@ -5076,6 +5246,7 @@ object CatalogSnapshotStore {
     /** Catalog timestamp of the last recorded snapshot, if stated. */
     fun lastSeenGeneratedAt(context: Context): String? =
         prefs(context).getString("lastSeenGeneratedAt", null)
+            ?.takeIfDirect { it.length <= 64 }
             ?.ifBlankOrNullDirect()
 
     private fun entryToJson(entry: CatalogChangeEntry): JSONObject =
@@ -5099,7 +5270,9 @@ object CatalogSnapshotStore {
             // map/filter lists; same ids, same order.
             val out = ArrayList<String>()
             val seen = HashSet<String>()
-            for (i in 0 until arr.length()) {
+            // Fail-safe (v10.3.0): scan capped.
+            val scan = arr.length().coerceAtMostDirect(10000)
+            for (i in 0 until scan) {
                 val id = arr.optString(i).trimDirect()
                 if (id.length in 1..128 &&
                     isValidIdDirect(id) && seen.add(id)
@@ -5110,17 +5283,29 @@ object CatalogSnapshotStore {
             return out
         }
         val time = obj.optLong("timeMillis")
-        if (time <= 0) return null
+        // Fail-safe (v10.3.0): a future-dated entry
+        // would pin itself atop the history forever.
+        if (time <= 0 ||
+            time > System.currentTimeMillis() + 172_800_000L
+        ) {
+            return null
+        }
         val entry = CatalogChangeEntry(
             timeMillis = time,
             addedIds = ids("addedIds"),
             removedIds = ids("removedIds"),
             updatedIds = ids("updatedIds"),
-            previousCount = obj.optInt("previousCount").coerceAtLeastDirect(0),
-            currentCount = obj.optInt("currentCount").coerceAtLeastDirect(0),
-            generatedAt = obj.optString("generatedAt").ifBlankOrNullDirect(),
-            previousGeneratedAt = obj.optString("previousGeneratedAt")
-                .ifBlankOrNullDirect(),
+            previousCount = obj.optInt("previousCount")
+                .coerceInDirect(0, 1_000_000),
+            currentCount = obj.optInt("currentCount")
+                .coerceInDirect(0, 1_000_000),
+            generatedAt = obj.optString("generatedAt")
+                .takeIfDirect { it.length <= 64 }
+                ?.ifBlankOrNullDirect(),
+            previousGeneratedAt =
+                obj.optString("previousGeneratedAt")
+                    .takeIfDirect { it.length <= 64 }
+                    ?.ifBlankOrNullDirect(),
         )
         return if (entry.isEmpty) null else entry
     }
@@ -5142,7 +5327,10 @@ object CatalogSnapshotStore {
             // lists; collect once, sort in place
             // (stable), trim. Same history.
             val list = ArrayList<CatalogChangeEntry>()
-            for (i in 0 until arr.length()) {
+            // Fail-safe (v10.3.0): scan capped before
+            // the sort-trim to the newest 50.
+            val scan = arr.length().coerceAtMostDirect(1000)
+            for (i in 0 until scan) {
                 val entry = arr.optJSONObject(i)
                     ?.letDirect { entryFromJson(it) }
                 if (entry != null) list.add(entry)
@@ -5185,7 +5373,8 @@ object CatalogSnapshotStore {
         // Perf (v6.62.0): range + mapNotNull copied the
         // entries; collect directly. Same entries.
         val out = ArrayList<CatalogChangeEntry>()
-        for (i in 0 until arr.length()) {
+        val scan = arr.length().coerceAtMostDirect(1000)
+        for (i in 0 until scan) {
             val obj = arr.optJSONObject(i) ?: continue
             val entry = entryFromJson(obj) ?: continue
             out.add(entry)
@@ -5215,7 +5404,9 @@ object CatalogSnapshotStore {
         val known = HashSet<String>()
         for (entry in current) known.add(key(entry))
         val fresh = ArrayList<CatalogChangeEntry>()
+        var scanned = 0
         for (entry in imported) {
+            if (++scanned > 1000) break
             if (!entry.isEmpty && known.add(key(entry))) {
                 fresh.add(entry)
             }

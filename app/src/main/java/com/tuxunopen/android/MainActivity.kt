@@ -97,8 +97,24 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Guard (v10.3.0): MainActivity is exported;
+        // cold start applies the same shortcut
+        // whitelist onNewIntent already had, so an
+        // arbitrary extra never reaches StoreRoot.
+        val shortcut = try {
+            intent?.getStringExtra(EXTRA_SHORTCUT)
+        } catch (_: Exception) {
+            null
+        }
         setContent {
-            StoreRoot(intent?.getStringExtra(EXTRA_SHORTCUT))
+            StoreRoot(
+                shortcut?.takeIf {
+                    it == "updates" ||
+                        it == "favorites" ||
+                        it == "recommend" ||
+                        it == "fav-share"
+                },
+            )
         }
         // Slim (v6.22.0): shortcut install (IPC) and the
         // notification permission ask used to run before
