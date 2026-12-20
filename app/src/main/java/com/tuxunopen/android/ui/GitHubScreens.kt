@@ -297,8 +297,8 @@ fun GitHubScreen(
                 currentDevice != null -> {
                     Card(
                         modifier = SharedFillMaxWidth,
-                        shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                        shape = appExtraLargeShape(),
+                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                     ) {
                         Column(
                             modifier = SharedPadding22,
@@ -382,8 +382,8 @@ fun GitHubScreen(
                 signedIn -> {
                     Card(
                         modifier = SharedFillMaxWidth,
-                        shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                        shape = appExtraLargeShape(),
+                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                     ) {
                         Row(
                             modifier = SharedPadding18,
@@ -432,7 +432,7 @@ fun GitHubScreen(
                         shelf.isEmpty() && unmatchedCount == 0 -> Text(
                             "还没星标过店里的 App。去任意 App 的" +
                                 "详情页点「给它点星标」。",
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = appBodyLargeStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -525,8 +525,8 @@ fun GitHubScreen(
                 else -> {
                     Card(
                         modifier = SharedFillMaxWidth,
-                        shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                        shape = appExtraLargeShape(),
+                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                     ) {
                         Column(modifier = SharedPadding22) {
                             Text(
@@ -571,8 +571,8 @@ fun GitHubScreen(
             if (shownMessage != null) {
                 Text(
                     shownMessage,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodyMediumStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
         }
@@ -606,13 +606,13 @@ private fun GitHubAvatar(url: String?) {
     } else {
         Box(
             modifier = SharedSize56CircleClip
-                .then(sharedBackgroundModifier(MaterialTheme.colorScheme.primaryContainer)),
+                .then(sharedBackgroundModifier(appPrimaryContainerColor())),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 Icons.Filled.Star,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = appOnPrimaryContainerColor(),
                 modifier = SharedSize28,
             )
         }
@@ -710,7 +710,7 @@ fun GitHubStarButton(app: CatalogApp) {
                     Icons.Filled.StarBorder
                 },
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = appPrimaryColor(),
             )
             Spacer(SharedWidth8)
             Text(
@@ -726,8 +726,8 @@ fun GitHubStarButton(app: CatalogApp) {
             Spacer(SharedHeight6)
             Text(
                 shownNote,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodyMediumStyle(),
+                color = appOnSurfaceVariantColor(),
             )
         }
     }

@@ -101,13 +101,13 @@ fun CatalogSourceCard(state: StoreState) {
             Icon(
                 Icons.Filled.CloudSync,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "目录镜像源",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = appTitleMediumStyle(),
                 )
                 Text(
                     "现在选的是「${selected.label}」。" +
@@ -121,8 +121,8 @@ fun CatalogSourceCard(state: StoreState) {
                         } else {
                             "目录还没加载完。"
                         },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodyMediumStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
             if (state.refreshing) {
@@ -136,8 +136,8 @@ fun CatalogSourceCard(state: StoreState) {
             "镜像只镜像目录文件本身，慢或拉不到时自动回退官方源；" +
                 "安装包永远直连每个 App 的官方渠道，不走镜像。" +
                 "选官方源时不会偷偷绕道第三方镜像。",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appBodySmallStyle(),
+            color = appOnSurfaceVariantColor(),
         )
         Spacer(SharedHeight8)
         for (source in CatalogRepository.sourceOptions) {
@@ -159,7 +159,7 @@ fun CatalogSourceCard(state: StoreState) {
                     Text(
                         source.label +
                             if (source == selected) "（当前选择）" else "",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = appTitleSmallStyle(),
                         fontWeight = if (source == selected) {
                             FontWeight.SemiBold
                         } else {
@@ -168,13 +168,13 @@ fun CatalogSourceCard(state: StoreState) {
                     )
                     Text(
                         source.description,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = appBodySmallStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
                     Text(
                         source.url,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = appBodySmallStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
@@ -184,8 +184,8 @@ fun CatalogSourceCard(state: StoreState) {
         if (state.offlineMode) {
             Text(
                 "离线模式开着：换源会先记下来，关掉离线模式刷新时才生效。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                style = appBodySmallStyle(),
+                color = appErrorColor(),
             )
         }
     }
@@ -210,13 +210,13 @@ fun StoragePolicyRows(state: StoreState) {
             Icon(
                 Icons.Filled.History,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "离线包保留多久",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = appTitleMediumStyle(),
                 )
                 Text(
                     "现在选的是「" +
@@ -225,8 +225,8 @@ fun StoragePolicyRows(state: StoreState) {
                         ) +
                         "」。超过这个天数的缓存安装包和没下完的" +
                         "半成品会被自动清掉；选一直保留就永不自动删。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodyMediumStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
         }
@@ -364,8 +364,8 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         ) {
             Card(
                 modifier = SharedFillMaxWidth,
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
+                shape = appExtraLargeShape(),
+                colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
             ) {
                 Column(modifier = SharedPadding18) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -394,7 +394,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             formatSize(usage.cleanableBytes) +
                             "（缓存、离线包、半成品和日志；" +
                             "目录缓存和历史记录不动）。",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                         color = MaterialTheme.colorScheme
                             .onPrimaryContainer,
                     )
@@ -426,7 +426,7 @@ exit = SharedFadeExit,
                 Text(
                     feedback,
                     style = sharedTextStyle(1, FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = appPrimaryColor(),
                 )
             }
             SectionTitle("分项占用")
@@ -439,7 +439,7 @@ exit = SharedFadeExit,
                             Icon(
                                 row.icon,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth14)
                             Column(modifier = Modifier.weight(1f)) {
@@ -558,8 +558,8 @@ exit = SharedFadeExit,
                 "说明：这里只管 TuxunOpen 自己占的空间，不动你装好的" +
                     " App，也不删收藏、分组和保存的搜索。" +
                     "系统设置里清掉本应用数据会把这些一起删，慎用。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodySmallStyle(),
+                color = appOnSurfaceVariantColor(),
             )
             Spacer(SharedHeight24)
         }
@@ -738,7 +738,7 @@ fun ChangelogScreen(
                             Icon(
                                 Icons.Filled.Newspaper,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth8)
                             Text(
@@ -869,8 +869,8 @@ exit = SharedFadeExit,
                             Card(
                                 modifier = SharedFillMaxWidth
                                     .then(SharedPaddingTop4),
-                                shape = MaterialTheme.shapes.large,
-                                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                                shape = appLargeShape(),
+                                colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                             ) {
                                 Column(
                                     modifier = SharedPadding16,

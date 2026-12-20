@@ -150,7 +150,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 Icon(
                     Icons.Filled.EditNote,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = appPrimaryColor(),
                 )
                 Spacer(SharedWidth16)
                 Column(modifier = Modifier.weight(1f)) {
@@ -160,8 +160,8 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     )
                     Text(
                         PersonalNotesStore.LOCAL_ONLY_NOTICE,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = appBodyMediumStyle(),
+                        color = appOnSurfaceVariantColor(),
                     )
                 }
             }
@@ -199,9 +199,9 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                             },
                             contentDescription = null,
                             tint = if (stars >= value) {
-                                MaterialTheme.colorScheme.primary
+                                appPrimaryColor()
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                appOnSurfaceVariantColor()
                             },
                             modifier = SharedSize32,
                         )
@@ -285,7 +285,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     if (status.isNotEmptyDirect()) {
                         Text(
                             status,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -296,8 +296,8 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 Spacer(SharedHeight8)
                 Text(
                     saveError ?: "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
+                    style = appBodyMediumStyle(),
+                    color = appErrorColor(),
                 )
             }
         }
@@ -402,8 +402,8 @@ fun RatingsScreen(
             item(key = "summary") {
                 Card(
                     modifier = SharedFillMaxWidth,
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
+                    shape = appExtraLargeShape(),
+                    colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -431,7 +431,7 @@ fun RatingsScreen(
                                     ) +
                                     " 星。评分和笔记只存在这台手机上。"
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
@@ -454,8 +454,8 @@ fun RatingsScreen(
                     onClick = { app?.letDirect(onApp) },
                     enabled = app != null,
                     modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
-                    shape = MaterialTheme.shapes.large,
-                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                    shape = appLargeShape(),
+                    colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                 ) {
                     Row(
                         modifier = SharedFillMaxWidth
@@ -483,8 +483,8 @@ fun RatingsScreen(
                                     "没打分，只写了笔记"
                                 } + " · " +
                                     formatDateTime(entry.updatedAtMillis),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                style = appBodyMediumStyle(),
+                                color = appPrimaryColor(),
                                 modifier = Modifier.semantics {
                                     contentDescription =
                                         if (entry.hasRating) {
@@ -626,19 +626,19 @@ fun DownloadPlanCard(state: StoreState) {
             Icon(
                 Icons.Filled.Schedule,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "下载计划",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = appTitleMediumStyle(),
                 )
                 Text(
                     "大安装包只在 Wi-Fi 下，还可以限定每天的时段。" +
                         "被计划拦下的下载会写明原因，不会偷偷用流量。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodyMediumStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
             Switch(
@@ -660,7 +660,7 @@ fun DownloadPlanCard(state: StoreState) {
             Icon(
                 Icons.Filled.Wifi,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = appPrimaryColor(),
                 modifier = SharedSize20,
             )
             Spacer(SharedWidth8)
@@ -670,7 +670,7 @@ fun DownloadPlanCard(state: StoreState) {
                     isOnline -> "现在用的是移动数据（或非 Wi-Fi 网络）。"
                     else -> "现在没网。"
                 },
-                style = MaterialTheme.typography.bodyMedium,
+                style = appBodyMediumStyle(),
                 modifier = Modifier.weight(1f),
             )
             TextButton(
@@ -686,8 +686,8 @@ fun DownloadPlanCard(state: StoreState) {
         Spacer(SharedHeight6)
         Text(
             "多大的包算大包（大小不明的也按大包算）",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appBodyMediumStyle(),
+            color = appOnSurfaceVariantColor(),
         )
         Spacer(SharedHeight6)
         FlowRow(
@@ -717,7 +717,7 @@ fun DownloadPlanCard(state: StoreState) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "只在每天某个时段下载大包",
-                    style = MaterialTheme.typography.titleSmall,
+                    style = appTitleSmallStyle(),
                 )
                 Text(
                     if (plan.windowEnabled) {
@@ -727,8 +727,8 @@ fun DownloadPlanCard(state: StoreState) {
                     } else {
                         "比如夜里流量便宜时再下大包。"
                     },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodyMediumStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
             Switch(
@@ -749,8 +749,8 @@ fun DownloadPlanCard(state: StoreState) {
             Spacer(SharedHeight8)
             Text(
                 "开始时间",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodyMediumStyle(),
+                color = appOnSurfaceVariantColor(),
             )
             FlowRow(
                 modifier = SharedFillMaxWidth,
@@ -775,8 +775,8 @@ fun DownloadPlanCard(state: StoreState) {
             Spacer(SharedHeight6)
             Text(
                 "结束时间",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodyMediumStyle(),
+                color = appOnSurfaceVariantColor(),
             )
             FlowRow(
                 modifier = SharedFillMaxWidth,
@@ -816,8 +816,8 @@ fun DownloadPlanCard(state: StoreState) {
                         "。"
                     } +
                     "小包和已经下好的安装包不受影响。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
+                style = appBodyMediumStyle(),
+                color = appPrimaryColor(),
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -834,8 +834,8 @@ private fun ChangeAppRow(
     Card(
         onClick = { onApp(app) },
         modifier = SharedFillMaxWidth,
-        shape = MaterialTheme.shapes.large,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+        shape = appLargeShape(),
+        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
     ) {
         Row(
             modifier = SharedFillMaxWidth
@@ -852,14 +852,14 @@ private fun ChangeAppRow(
                 Text(
                     "${app.versionName} · ${formatSize(app.apkSize)} · " +
                         app.category,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodyMediumStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
             Text(
                 badge,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                style = appLabelLargeStyle(),
+                color = appPrimaryColor(),
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -907,8 +907,8 @@ fun CatalogChangesScreen(
             item(key = "summary") {
                 Card(
                     modifier = SharedFillMaxWidth,
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
+                    shape = appExtraLargeShape(),
+                    colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -941,7 +941,7 @@ fun CatalogChangesScreen(
                                         " · 更新 ${changelog.updatedIds.size} 个" +
                                         " · 下架 ${changelog.removedIds.size} 个。"
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
@@ -993,7 +993,7 @@ fun CatalogChangesScreen(
                         } else {
                             Text(
                                 "$id（新增，但当前目录里找不到它）",
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = appBodyMediumStyle(),
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                                 modifier = SharedPaddingH4V6,
@@ -1043,7 +1043,7 @@ fun CatalogChangesScreen(
                         } else {
                             Text(
                                 "$id（已更新，但当前目录里找不到它）",
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = appBodyMediumStyle(),
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                                 modifier = SharedPaddingH4V6,
@@ -1188,8 +1188,8 @@ fun CatalogChangesScreen(
                 val expanded = expandedHistory == recordKey
                 Card(
                     modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
-                    shape = MaterialTheme.shapes.large,
-                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                    shape = appLargeShape(),
+                    colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                 ) {
                     Column(modifier = SharedPadding16) {
                         Row(
@@ -1216,7 +1216,7 @@ fun CatalogChangesScreen(
                             Icon(
                                 Icons.Filled.NewReleases,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth12)
                             Column(modifier = Modifier.weight(1f)) {
@@ -1334,7 +1334,7 @@ fun CatalogChangesScreen(
                     } else {
                         Text(
                             "$id（已不在目录里）",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                             modifier = SharedPaddingH4V6,
@@ -1368,7 +1368,7 @@ fun CatalogChangesScreen(
                                 "最近 ${points.size} 个记录点，" +
                                     "目录从 ${points.firstDirect().count} 个" +
                                     "变到 ${points.lastDirect().count} 个 App。",
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = appBodyMediumStyle(),
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                             )
@@ -1497,8 +1497,8 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
             item(key = "intro") {
                 Card(
                     modifier = SharedFillMaxWidth,
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
+                    shape = appExtraLargeShape(),
+                    colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -1513,7 +1513,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 "改完回首页立刻生效。目录状态、" +
                                 "离线提示和页脚是固定项，藏不掉，" +
                                 "免得把重要状态藏没了。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
@@ -1523,7 +1523,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 "注意：区块全藏起来了，首页只剩目录状态。" +
                                     "打开任意一个开关就能恢复。",
                                 style = sharedTextStyle(1, FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.error,
+                                color = appErrorColor(),
                             )
                         }
                         Spacer(SharedHeight10)
@@ -1550,11 +1550,11 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                 val hidden = !setting.visible
                 Card(
                     modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
-                    shape = MaterialTheme.shapes.large,
+                    shape = appLargeShape(),
                     colors = appCardColors(if (hidden) {
-                            MaterialTheme.colorScheme.surfaceContainerLowest
+                            appSurfaceContainerLowestColor()
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
+                            appSurfaceContainerLowColor()
                         }), elevation = appCardElevation(),
                 ) {
                     Row(
@@ -1565,7 +1565,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         Text(
                             "${index + 1}",
                             style = sharedTextStyle(0, FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary,
+                            color = appPrimaryColor(),
                             modifier = SharedWidth28,
                         )
                         Column(modifier = Modifier.weight(1f)) {
@@ -1577,12 +1577,12 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                     MaterialTheme.colorScheme
                                         .onSurfaceVariant
                                 } else {
-                                    MaterialTheme.colorScheme.onSurface
+                                    appOnSurfaceColor()
                                 },
                             )
                             Text(
                                 section.description,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = appBodyMediumStyle(),
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                             )
@@ -1652,13 +1652,13 @@ fun AccessibilityFontCard(state: StoreState) {
             Icon(
                 Icons.Filled.FormatSize,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "字体大小",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = appTitleMediumStyle(),
                 )
                 Text(
                     "整个商店的字一起变大，立即生效。" +
@@ -1667,8 +1667,8 @@ fun AccessibilityFontCard(state: StoreState) {
                         "${(factor * 100).toInt()}%），" +
                         "叠加在系统字体（约 " +
                         "${(systemScale * 100).toInt()}%）之上。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodyMediumStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
         }
@@ -1694,8 +1694,8 @@ fun AccessibilityFontCard(state: StoreState) {
         Spacer(SharedHeight12)
         Card(
             modifier = SharedFillMaxWidth,
-            shape = MaterialTheme.shapes.large,
-            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+            shape = appLargeShape(),
+            colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
         ) {
             Column(
                 modifier = SharedPadding16,
@@ -1709,13 +1709,13 @@ fun AccessibilityFontCard(state: StoreState) {
                     "预览正文：下载直连作者官方渠道，安装前核对" +
                         "包名和校验值。长文字会自动换行，" +
                         "不会被截断，也不用横着滑才能读完。",
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = appBodyLargeStyle(),
                 )
                 Text(
                     "预览小字：版本、大小、更新时间这类信息" +
                         "也会跟着一起变大。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodySmallStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
         }
@@ -1724,8 +1724,8 @@ fun AccessibilityFontCard(state: StoreState) {
             "字调到最大时，列表名称和介绍会换行显示，" +
                 "按钮和开关保持至少 48dp 的可点范围；" +
                 "如果某一页还是挤，把字调小一档或横屏看。",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appBodyMediumStyle(),
+            color = appOnSurfaceVariantColor(),
         )
     }
 }
@@ -1744,27 +1744,27 @@ fun DownloadRetryCard(state: StoreState) {
             Icon(
                 Icons.Filled.Refresh,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "下载失败自动重试",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = appTitleMediumStyle(),
                 )
                 Text(
                     downloadRetrySummary(settings) +
                         "已下载的部分会保留，重试是接着下，不是重头来。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodyMediumStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
         }
         Spacer(SharedHeight8)
         Text(
             "自动重试几次",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appBodyMediumStyle(),
+            color = appOnSurfaceVariantColor(),
         )
         Spacer(SharedHeight6)
         FlowRow(
@@ -1792,8 +1792,8 @@ fun DownloadRetryCard(state: StoreState) {
         Spacer(SharedHeight8)
         Text(
             "第一次重试前等多久（之后每次翻倍，最多 60 秒）",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appBodyMediumStyle(),
+            color = appOnSurfaceVariantColor(),
         )
         Spacer(SharedHeight6)
         FlowRow(

@@ -105,7 +105,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
         ) {
             Text(
                 label,
-                style = MaterialTheme.typography.bodyMedium,
+                style = appBodyMediumStyle(),
                 modifier = Modifier.weight(1f),
             )
             Spacer(SharedWidth12)
@@ -126,7 +126,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
             },
             modifier = SharedFillMaxWidth
                 .then(SharedHeight6)
-                .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                .then(sharedClipModifier(appExtraSmallShape())),
                 color = appLinearProgressColor(),
                 trackColor = appLinearProgressTrackColor(),
                 strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -139,8 +139,8 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
 private fun ReportCard(content: @Composable () -> Unit) {
     Card(
         modifier = SharedFillMaxWidth,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+        shape = appExtraLargeShape(),
+        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
     ) {
         Column(modifier = SharedPadding18) { content() }
     }
@@ -284,7 +284,7 @@ fun MonthlyReportScreen(
                         "按月看下载流量和商店占用。" +
                             "打开这页会自动给本月留一份" +
                             "存储快照，以后回看才有数。",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
@@ -322,8 +322,8 @@ fun MonthlyReportScreen(
             item(key = "month-summary") {
                 Card(
                     modifier = SharedFillMaxWidth,
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
+                    shape = appExtraLargeShape(),
+                    colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Row(
@@ -352,7 +352,7 @@ fun MonthlyReportScreen(
                         Spacer(SharedHeight6)
                         Text(
                             report.summary,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
@@ -383,7 +383,7 @@ fun MonthlyReportScreen(
                     Spacer(SharedHeight4)
                     Text(
                         "点任意一个月看它的月报。",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
@@ -461,12 +461,12 @@ fun MonthlyReportScreen(
                                     "，最大的一次是 ${it.appName} " +
                                         formatTrafficSize(it.bytes)
                                 } ?: "") + "。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                         )
                         Spacer(SharedHeight6)
                         Text(
                             DownloadTrafficStore.ESTIMATE_NOTICE,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = appBodySmallStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -527,7 +527,7 @@ fun MonthlyReportScreen(
                         Icon(
                             Icons.Filled.Storage,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = appPrimaryColor(),
                         )
                         Spacer(SharedWidth10)
                         Text(
@@ -824,7 +824,7 @@ fun MonthlyReportScreen(
                         "把 " + report.label +
                             " 的流量和存储占用发给朋友、" +
                             "复制成文本，或存成文件。",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
@@ -947,8 +947,8 @@ fun MonthlyReportScreen(
                         Spacer(SharedHeight8)
                         Text(
                             note.orEmptyDirect(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = appBodyMediumStyle(),
+                            color = appPrimaryColor(),
                         )
                     }
                 }
@@ -1025,15 +1025,15 @@ fun WidgetScreen(
                         "把更新数和推荐放到桌面上，" +
                             "不用打开商店就知道有没有新版。" +
                             "下面是小部件现在显示的样子。",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
                     Spacer(SharedHeight12)
                     Card(
                         modifier = SharedFillMaxWidth,
-                        shape = MaterialTheme.shapes.extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
+                        shape = appExtraLargeShape(),
+                        colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                     ) {
                         Column(
                             modifier = SharedPadding20,
@@ -1146,7 +1146,7 @@ fun WidgetScreen(
                                     "选「小部件」，找到 TuxunOpen " +
                                     "拖出来就行。"
                         },
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
@@ -1256,8 +1256,8 @@ fun WidgetScreen(
                     Spacer(SharedHeight8)
                     Text(
                         note.orEmptyDirect(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = appBodyMediumStyle(),
+                        color = appPrimaryColor(),
                     )
                 }
             }

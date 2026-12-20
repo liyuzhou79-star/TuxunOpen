@@ -74,6 +74,7 @@ import com.tuxunopen.android.ui.appNavigationBarContentColor
 import com.tuxunopen.android.ui.appNavigationBarWindowInsets
 import com.tuxunopen.android.ui.appScaffoldContainerColor
 import com.tuxunopen.android.ui.appScaffoldContentColor
+import com.tuxunopen.android.ui.appScaffoldContentWindowInsets
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.takeIfDirect
@@ -457,6 +458,8 @@ private fun StoreRoot(shortcut: String? = null) {
         Scaffold(
             containerColor = appScaffoldContainerColor(),
             contentColor = appScaffoldContentColor(),
+            contentWindowInsets =
+                appScaffoldContentWindowInsets(),
             bottomBar = {
                 if (detailApp == null && !searching && !comparing &&
                     !depthOpen && !recommendOpen

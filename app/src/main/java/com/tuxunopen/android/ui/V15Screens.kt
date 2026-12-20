@@ -738,7 +738,7 @@ exit = SharedFadeExit,
                 Card(
                     onClick = { state.toggleBatchSelection(app) },
                     modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
-                    shape = MaterialTheme.shapes.large,
+                    shape = appLargeShape(),
                     colors = appCardColors(if (checked) {
                             MaterialTheme.colorScheme
                                 .secondaryContainer
@@ -901,7 +901,7 @@ exit = SharedFadeExit,
                             } else {
                                 ""
                             },
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                     )
                 }
             },
@@ -979,7 +979,7 @@ exit = SharedFadeExit,
                             "后面的还会继续问，取消的会记成" +
                             "「已跳过」。数据会一起删掉，" +
                             "想装回来随时能在商店里重新下载。",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                     )
                 }
             },
@@ -1086,7 +1086,7 @@ exit = SharedFadeExit,
                         }) + summary.summaryText() +
                             "。文本版适合发给人看，JSON 版" +
                             "适合存档或换手机对照。",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                     )
                     Button(
                         colors = appButtonColors(),
@@ -1407,6 +1407,7 @@ exit = SharedFadeExit,
                     appsById[id]
                 }
                 Card(
+                    shape = appCardShape(),
                     onClick = {
                         state.markInboxRead(entry)
                         if (app != null) {
@@ -1424,7 +1425,7 @@ exit = SharedFadeExit,
                         Haptics.tick()
                     },
                     modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
-                    shape = MaterialTheme.shapes.large,
+                    shape = appLargeShape(),
                     colors = appCardColors(if (entry.read) {
                             MaterialTheme.colorScheme
                                 .surfaceContainerLow
@@ -1447,7 +1448,7 @@ exit = SharedFadeExit,
                                     Icons.Filled.NewReleases
                             },
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = appPrimaryColor(),
                             modifier = SharedSize24,
                         )
                         Spacer(SharedWidth12)
@@ -1628,13 +1629,13 @@ fun PreloadSettingsCard(state: StoreState) {
             Icon(
                 Icons.Filled.Speed,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "图片预加载",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = appTitleMediumStyle(),
                 )
                 Text(
                     IconPreloader.policySummary(
@@ -1644,7 +1645,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     ) +
                         "提前拉好图标，滑列表时不用等图片" +
                         "一张张出来；关掉最省流量。",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = appBodyMediumStyle(),
                     color = MaterialTheme.colorScheme
                         .onSurfaceVariant,
                 )
@@ -1671,8 +1672,8 @@ fun PreloadSettingsCard(state: StoreState) {
         Text(
             policy.description + "。离线模式开着时，" +
                 "不管这里选什么都不预加载。",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appBodySmallStyle(),
+            color = appOnSurfaceVariantColor(),
             modifier = Modifier.then(SharedPaddingTop4),
         )
         Spacer(SharedHeight10)
@@ -1729,12 +1730,12 @@ fun PreloadSettingsCard(state: StoreState) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "连截图一起预加载",
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = appBodyLargeStyle(),
                 )
                 Text(
                     "详情页的截图也提前拉好。截图比图标大，" +
                         "流量贵时别开。",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = appBodyMediumStyle(),
                     color = MaterialTheme.colorScheme
                         .onSurfaceVariant,
                 )
@@ -1754,8 +1755,8 @@ fun PreloadSettingsCard(state: StoreState) {
                 formatSize(iconCacheBytes) +
                 "。启动时先用上次缓存的目录立刻显示，" +
                 "再在后台拉最新目录，所以打开商店不用干等。",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appBodyMediumStyle(),
+            color = appOnSurfaceVariantColor(),
         )
         if (totalIcons > 0) {
             Spacer(SharedHeight6)
@@ -1768,7 +1769,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 progress = { share },
                 modifier = SharedFillMaxWidth
                     .then(SharedHeight8)
-                    .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                    .then(sharedClipModifier(appExtraSmallShape())),
                     color = appLinearProgressColor(),
                     trackColor = appLinearProgressTrackColor(),
                     strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -1839,7 +1840,7 @@ exit = SharedFadeExit,
             Text(
                 state.preloadNote ?: "",
                 style = sharedTextStyle(1, FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
+                color = appPrimaryColor(),
                 modifier = SharedPaddingTop8,
             )
         }

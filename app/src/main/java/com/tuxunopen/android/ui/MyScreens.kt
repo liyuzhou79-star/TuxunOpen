@@ -370,8 +370,8 @@ private fun MyRoot(
             // real counts, official M3E tokens only.
             Card(
                 modifier = SharedFillMaxWidth,
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = appCardColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer), elevation = appCardElevation(),
+                shape = appExtraLargeShape(),
+                colors = appCardColors(appPrimaryContainerColor(), appOnPrimaryContainerColor()), elevation = appCardElevation(),
             ) {
                 Column(
                     modifier = SharedPadding20,
@@ -387,7 +387,7 @@ private fun MyRoot(
                     // hero no longer repeats them.
                     Text(
                         "收藏、下载、记录和设置都在这里。",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                     )
                 }
             }
@@ -855,8 +855,8 @@ private fun MyRoot(
 fun GroupCard(content: @Composable () -> Unit) {
     Card(
         modifier = SharedFillMaxWidth,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+        shape = appExtraLargeShape(),
+        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
     ) {
         Column(modifier = SharedPaddingVertical6) { content() }
     }
@@ -875,9 +875,9 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
     ) {
         Box(
             modifier = SharedSize44
-                .then(sharedClipModifier(MaterialTheme.shapes.large))
+                .then(sharedClipModifier(appLargeShape()))
                 .then(sharedBackgroundModifier(
-                    MaterialTheme.colorScheme.secondaryContainer)),
+                    appSecondaryContainerColor())),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -891,14 +891,14 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleMedium,
+                style = appTitleMediumStyle(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodyMediumStyle(),
+                color = appOnSurfaceVariantColor(),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -906,7 +906,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = appOnSurfaceVariantColor(),
         )
     }
 }
@@ -1046,8 +1046,8 @@ private fun OfflineScreen(
                     Card(
                         modifier = SharedFillMaxWidth
                             .animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
-                        shape = MaterialTheme.shapes.large,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                        shape = appLargeShape(),
+                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(
@@ -1741,7 +1741,7 @@ private fun DownloadQueueScreen(
                         modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
                         shape = MaterialTheme.shapes
                             .extraLarge,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
+                        colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(
@@ -1798,7 +1798,7 @@ private fun DownloadQueueScreen(
                                 color = if (download is
                                     DownloadState.Failed
                                 ) {
-                                    MaterialTheme.colorScheme.error
+                                    appErrorColor()
                                 } else {
                                     MaterialTheme.colorScheme
                                         .onSurfaceVariant
@@ -2005,8 +2005,8 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 "一共下载过 ${records.size} 次，成功 " +
                     "$okCount 次，没下成 " +
                     "${records.size - okCount} 次",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodyMediumStyle(),
+                color = appOnSurfaceVariantColor(),
                 modifier = SharedPaddingH16V2,
             )
         }
@@ -2036,8 +2036,8 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     Card(
                         onClick = { recordApp?.letDirect(onApp) },
                         modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
-                        shape = MaterialTheme.shapes.large,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                        shape = appLargeShape(),
+                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2063,16 +2063,16 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                             Text(
                                 formatDateTime(record.timeMillis) +
                                     if (record.ok) " · 已校验" else " · 没下成",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = appBodyMediumStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                             Text(
                                 record.note,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = appBodyMediumStyle(),
                                 color = if (record.ok) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                    appOnSurfaceVariantColor()
                                 } else {
-                                    MaterialTheme.colorScheme.error
+                                    appErrorColor()
                                 },
                             )
                         }
@@ -2407,6 +2407,7 @@ private fun InstalledScreen(
                         },
                     )
                     Card(
+                        shape = appCardShape(),
                         onClick = {
                             if (selecting) {
                                 selectedIds =
@@ -2421,7 +2422,7 @@ private fun InstalledScreen(
                             }
                         },
                         modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
-                        shape = MaterialTheme.shapes.large,
+                        shape = appLargeShape(),
                         colors = appCardColors(if (selecting &&
                                 app.id in selectedIds
                             ) {
@@ -2506,7 +2507,7 @@ private fun InstalledScreen(
                                 progress = { animatedShare },
                                 modifier = SharedFillMaxWidth
                                     .then(SharedHeight8)
-                                    .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                                    .then(sharedClipModifier(appExtraSmallShape())),
                                     color = appLinearProgressColor(),
                                     trackColor = appLinearProgressTrackColor(),
                                     strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -2743,9 +2744,9 @@ fun SwitchRow(
     ) {
         Box(
             modifier = SharedSize44
-                .then(sharedClipModifier(MaterialTheme.shapes.large))
+                .then(sharedClipModifier(appLargeShape()))
                 .then(sharedBackgroundModifier(
-                    MaterialTheme.colorScheme.secondaryContainer)),
+                    appSecondaryContainerColor())),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -2759,14 +2760,14 @@ fun SwitchRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleMedium,
+                style = appTitleMediumStyle(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodyMediumStyle(),
+                color = appOnSurfaceVariantColor(),
             )
         }
         Switch(
@@ -2832,18 +2833,18 @@ private fun SettingsScreen(
                         Icon(
                             Icons.Filled.Download,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = appPrimaryColor(),
                         )
                         Spacer(SharedWidth16)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 "同时下载几个",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = appTitleMediumStyle(),
                             )
                             Text(
                                 "一次最多同时下几个 App，其余排队。" +
                                     "网速慢或流量贵时选 1。",
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = appBodyMediumStyle(),
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                             )
@@ -2880,7 +2881,7 @@ private fun SettingsScreen(
                         Icon(
                             Icons.Filled.Speed,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = appPrimaryColor(),
                         )
                         Spacer(SharedWidth16)
                         Column(modifier = Modifier.weight(1f)) {
@@ -2973,13 +2974,13 @@ private fun SettingsScreen(
                     Icon(
                         Icons.Filled.NotificationsActive,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = appPrimaryColor(),
                     )
                     Spacer(SharedWidth16)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "单应用更新订阅",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = appTitleMediumStyle(),
                         )
                         // Slim (v6.11.0): filter+map reran on
                         // every recomposition; remembered on
@@ -3041,7 +3042,7 @@ private fun SettingsScreen(
                                     "上面的总开关关着也提醒；" +
                                     "忽略了更新的不提醒。"
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -3064,13 +3065,13 @@ private fun SettingsScreen(
                     Icon(
                         Icons.Filled.Notifications,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = appPrimaryColor(),
                     )
                     Spacer(SharedWidth16)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "系统通知权限",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = appTitleMediumStyle(),
                         )
                         Text(
                             if (notifGranted) {
@@ -3079,7 +3080,7 @@ private fun SettingsScreen(
                                 "没开启，提醒发不出来。" +
                                     "点右边去系统设置打开。"
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -3146,11 +3147,11 @@ private fun SettingsScreen(
                         Icon(Icons.Filled.DarkMode, contentDescription = null)
                         Spacer(SharedWidth12)
                         Column {
-                            Text("深色模式", style = MaterialTheme.typography.bodyLarge)
+                            Text("深色模式", style = appBodyLargeStyle())
                             Text(
                                 "跟随系统、一直浅色或一直深色",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = appBodyMediumStyle(),
+                                color = appOnSurfaceVariantColor(),
                             )
                         }
                     }
@@ -3336,7 +3337,7 @@ exit = SharedFadeExit,
             Text(
                 feedback,
                 style = sharedTextStyle(1, FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
+                color = appPrimaryColor(),
                 modifier = Modifier.then(SharedPaddingH18V10),
             )
         }
@@ -3448,14 +3449,14 @@ private fun AboutScreen(
             // gradient, normal text colors.
             Card(
                 modifier = SharedFillMaxWidth,
-                shape = MaterialTheme.shapes.extraLarge,
+                shape = appExtraLargeShape(),
                 colors = // Wave5 (v6.95.0): same primaryContainer // hero family as home/my pages.
 appCardColors(MaterialTheme.colorScheme
                         .primaryContainer), elevation = appCardElevation(),
             ) {
               Box(
                 modifier = SharedFillMaxWidth
-                    .then(sharedClipModifier(MaterialTheme.shapes.extraLarge)),
+                    .then(sharedClipModifier(appExtraLargeShape())),
               ) {
                 Row(
                     modifier = SharedPadding20,
@@ -3465,7 +3466,7 @@ appCardColors(MaterialTheme.colorScheme
                         painter = painterResource(R.drawable.app_icon),
                         contentDescription = "TuxunOpen 图标",
                         modifier = SharedSize80
-                            .then(sharedClipModifier(MaterialTheme.shapes.extraLarge)),
+                            .then(sharedClipModifier(appExtraLargeShape())),
                     )
                     Spacer(SharedWidth16)
                     Column {
@@ -3477,14 +3478,14 @@ appCardColors(MaterialTheme.colorScheme
                         )
                         Text(
                             "图寻开源商店 · 版本 ${BuildConfig.VERSION_NAME}",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
                         Text(
                             "GitHub 与 F-Droid 开源 App 精选。本店不托管安装包，" +
                                 "全部直接从作者官方渠道下载。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -3633,6 +3634,7 @@ appCardColors(MaterialTheme.colorScheme
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.63.0 · 3130" to "主题颜色字形圆角只记一份，卡片与脚手架默认补齐。",
                         "v10.62.0 · 3130" to "最后一批写死尺寸改共享，列表卡片不再现建。",
                         "v10.61.0 · 3130" to "弹窗、进度条、顶栏与底栏默认参数只建一份共享。",
                         "v10.60.0 · 3130" to "芯片与图标按钮补上官方形状变形，漏网默认颜色与形状补齐。",
@@ -4490,7 +4492,7 @@ appCardColors(MaterialTheme.colorScheme
                     Spacer(SharedHeight6)
                     Text(
                         "完整更新说明在发布页。",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = appBodySmallStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
@@ -4950,7 +4952,7 @@ exit = SharedFadeExit,
             Text(
                 text = favFeedback ?: "",
                 style = sharedTextStyle(1, FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
+                color = appPrimaryColor(),
                 modifier = SharedPaddingH16V2,
             )
         }
@@ -4965,7 +4967,7 @@ exit = SharedFadeExit,
                         Text(
                             "把之前导出的那段文本粘贴进来。导入是合并，" +
                                 "不会删掉你现在的收藏；目录里没有的会跳过并告诉你。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                         )
                         Spacer(SharedHeight10)
                         OutlinedTextField(
@@ -4984,7 +4986,7 @@ exit = SharedFadeExit,
                             // Paste cap (v9.8.0) below.
                             minLines = 4,
                             maxLines = 8,
-                            shape = MaterialTheme.shapes.large,
+                            shape = appLargeShape(),
                             modifier = SharedFillMaxWidth,
                         )
                         TextButton(colors = appTextButtonColors(), onClick = {
@@ -5005,8 +5007,8 @@ exit = SharedFadeExit,
 ) {
                             Text(
                                 text = importError ?: "",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
+                                style = appBodyMediumStyle(),
+                                color = appErrorColor(),
                             )
                         }
                     }
@@ -5142,7 +5144,7 @@ exit = SharedFadeExit,
                             "未分组里 ${notInstalled.size} 个还没装"
                         else -> "${notInstalled.size} 个收藏还没装"
                     },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = appBodyMediumStyle(),
                     modifier = Modifier.weight(1f),
                 )
                 Button(
@@ -5169,7 +5171,7 @@ exit = SharedFadeExit,
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
-            Text("分组", style = MaterialTheme.typography.labelLarge)
+            Text("分组", style = appLabelLargeStyle())
             FilterChip(
                 colors = appFilterChipColors(),
                 selected = groupFilter == null,
@@ -5243,7 +5245,7 @@ exit = SharedFadeExit,
                 Text(
                     "「${selectedGroup.name}」组共 " +
                         "${groupCounts[selectedGroup.id] ?: 0} 个",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = appBodyMediumStyle(),
                 )
                 TextButton(colors = appTextButtonColors(), onClick = {
                     groupNameText = selectedGroup.name
@@ -5283,7 +5285,7 @@ exit = SharedFadeExit,
                                     "收藏下面点「移动分组」把 App 放进来，" +
                                     "一个 App 只能在一个组里。"
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                         )
                         Spacer(SharedHeight10)
                         OutlinedTextField(
@@ -5300,7 +5302,7 @@ exit = SharedFadeExit,
                             },
                             placeholder = { Text("分组名字") },
                             singleLine = true,
-                            shape = MaterialTheme.shapes.large,
+                            shape = appLargeShape(),
                             modifier = SharedFillMaxWidth,
                         )
                         AnimatedVisibility(
@@ -5312,7 +5314,7 @@ exit = SharedFadeExit,
                                 groupError ?: "",
                                 style = MaterialTheme.typography
                                     .bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
+                                color = appErrorColor(),
                                 modifier = SharedPaddingTop8,
                             )
                         }
@@ -5425,7 +5427,7 @@ exit = SharedFadeExit,
                                 } +
                                 "。一个 App 只能在一个组里，" +
                                 "移动不会取消收藏。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                         )
                         Spacer(SharedHeight8)
                         Row(
@@ -5537,7 +5539,7 @@ exit = SharedFadeExit,
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
-                Text("标签", style = MaterialTheme.typography.labelLarge)
+                Text("标签", style = appLabelLargeStyle())
                 FilterChip(
                     colors = appFilterChipColors(),
                     selected = tagFilter == null,
@@ -5605,7 +5607,7 @@ exit = SharedFadeExit,
                         Text(
                             "用逗号或空格分开，最多 6 个。" +
                                 "比如：常用、待试、影音。清空就是去掉全部标签。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                         )
                         Spacer(SharedHeight10)
                         OutlinedTextField(
@@ -5621,7 +5623,7 @@ exit = SharedFadeExit,
                             },
                             placeholder = { Text("常用，待试") },
                             singleLine = true,
-                            shape = MaterialTheme.shapes.large,
+                            shape = appLargeShape(),
                             modifier = SharedFillMaxWidth,
                         )
                         Spacer(SharedHeight8)
@@ -6145,15 +6147,15 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         "人工精选 $curatedCount 个 · " +
                             "自动发现 $autoCount 个 · " +
                             "官方外链 $externalCount 个",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = appBodyMediumStyle(),
+                        color = appOnSurfaceVariantColor(),
                     )
                     if (totalStars > 0) {
                         Text(
                             "这些项目在 GitHub 上一共被点了 " +
                                 com.tuxunopen.android.data
                                     .formatStars(totalStars) + " 颗星",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -6161,7 +6163,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     Text(
                         "有官方截图的 $screenshotCount 个，" +
                             "有官方图标的 $iconCount 个",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
@@ -6169,7 +6171,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         Text(
                             "平均安装包 " + com.tuxunopen.android.data
                                 .formatSize(avgSize),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -6192,7 +6194,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "还没下载记录。在商店里下过 App 之后，" +
                                 "这里会分析成功率、常下哪些、" +
                                 "最近哪天下的多。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -6245,7 +6247,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 "最近 30 天下了 $last30 次。" +
                                 "记录只保留最近 50 条，更早的" +
                                 "不在分析里。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -6544,7 +6546,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "最大的 App：" + biggest.name + "（" +
                                 com.tuxunopen.android.data
                                     .formatSize(biggest.apkSize) + "）",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -6554,7 +6556,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "最小的 App：" + smallest.name + "（" +
                                 com.tuxunopen.android.data
                                     .formatSize(smallest.apkSize) + "）",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -6564,7 +6566,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "最近更新的 App：" + newest.name + "（" +
                                 com.tuxunopen.android.data
                                     .formatAge(newest.publishedAt) + "）",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -6580,7 +6582,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "趋势从现在开始记：每次目录有变化就记一个点，" +
                                 "攒够两个点就能看收录涨跌。现在共收录 " +
                                 "${apps.size} 个 App。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -6722,7 +6724,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "保留声明就行）· 传染性 $copyleft 个" +
                             "（改了再分发也要开源）· " +
                             "弱传染性 $weakCopyleft 个。",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
@@ -6786,7 +6788,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         Text(
                             "代表：" + summary.representatives,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = appBodySmallStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                             modifier = SharedPaddingBottom6,
@@ -6906,7 +6908,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             } else {
                                 ""
                             },
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
@@ -6933,7 +6935,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 } else {
                                     ""
                                 },
-                            style = MaterialTheme.typography.bodySmall,
+                            style = appBodySmallStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                             modifier = SharedPaddingBottom6,
@@ -7069,8 +7071,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 com.tuxunopen.android.data.formatSize(
                                     sizedStats.second,
                                 ) + "。",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = appBodyMediumStyle(),
+                            color = appOnSurfaceVariantColor(),
                         )
                     }
                 }
@@ -7111,7 +7113,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
         ) {
             Text(
                 label,
-                style = MaterialTheme.typography.bodyMedium,
+                style = appBodyMediumStyle(),
                 modifier = Modifier.weight(1f),
             )
             Spacer(SharedWidth10)
@@ -7124,7 +7126,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
         androidx.compose.material3.LinearProgressIndicator(
             progress = { animatedFraction },
             modifier = SharedFillMaxWidthHeight8
-                .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                .then(sharedClipModifier(appExtraSmallShape())),
         )
     }
 }
@@ -7187,8 +7189,8 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                 "TuxunOpen 只在店内提供 OSI 认可的开源许可证 App；" +
                     "许可证不允许的只给官方外链。下面每种都用大白话讲清：" +
                     "能干啥、必须干啥、不能干啥。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodyMediumStyle(),
+                color = appOnSurfaceVariantColor(),
             )
             for (spdx in shown) {
                 val count = counts[spdx] ?: 0
@@ -7200,13 +7202,13 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         Text(
                             spdx + if (count > 0) " · 目录里 $count 个 App" else "",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = appBodySmallStyle(),
+                            color = appOnSurfaceVariantColor(),
                         )
                         Spacer(SharedHeight6)
                         Text(
                             licenseExplanation(spdx),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                         )
                     }
                 }
@@ -7365,8 +7367,8 @@ private fun CatalogHealthScreen(
                             "三项覆盖率的平均，满分 100。" +
                             "缺口多半是作者官方没提供，" +
                             "或爬虫还没抓到，不影响下载安装。",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = appBodyMediumStyle(),
+                        color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight10)
                     StatRow("有官方图标", withIcon, total)
@@ -7421,12 +7423,12 @@ private fun HealthGapSection(
                 Icon(
                     Icons.Filled.VerifiedUser,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = appPrimaryColor(),
                 )
                 Spacer(SharedWidth12)
                 Text(
                     "这一项全齐了，没有缺口。",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = appBodyMediumStyle(),
                 )
             }
         }
@@ -7434,8 +7436,8 @@ private fun HealthGapSection(
     }
     Text(
         note,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = appBodyMediumStyle(),
+        color = appOnSurfaceVariantColor(),
         modifier = SharedPaddingHorizontal4,
     )
     val shown = if (expanded) gap else gap.takeCachedDirect(8)
@@ -7463,7 +7465,7 @@ private fun HealthGapSection(
                         )
                         Text(
                             "${app.author} · ${app.category}",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = appBodySmallStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -7471,7 +7473,7 @@ private fun HealthGapSection(
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = appOnSurfaceVariantColor(),
                     )
                 }
             }
@@ -7524,8 +7526,8 @@ private fun SettingsBackupCard(state: StoreState) {
             Text(
                 "把全部设置、收藏、标签、分组、保存的搜索和忽略的更新打包成" +
                     "一段文本。换手机或重装后粘贴回来就能恢复。",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodyMediumStyle(),
+                color = appOnSurfaceVariantColor(),
             )
             Spacer(SharedHeight12)
             FlowRow(
@@ -7592,7 +7594,7 @@ exit = SharedFadeExit,
                 Text(
                     text = feedback ?: "",
                     style = sharedTextStyle(1, FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = appPrimaryColor(),
                     modifier = Modifier.then(SharedPaddingTop10),
                 )
             }
@@ -7609,7 +7611,7 @@ exit = SharedFadeExit,
                     Text(
                         "把之前导出的备份文本粘贴进来。设置按备份" +
                             "恢复；收藏和标签是合并，不会删掉现有的。",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                     )
                     Spacer(SharedHeight10)
                     OutlinedTextField(
@@ -7624,7 +7626,7 @@ exit = SharedFadeExit,
                         placeholder = { Text("粘贴导出的备份文本") },
                         minLines = 4,
                         maxLines = 8,
-                        shape = MaterialTheme.shapes.large,
+                        shape = appLargeShape(),
                         modifier = SharedFillMaxWidth,
                     )
                     TextButton(colors = appTextButtonColors(), onClick = {
@@ -7647,8 +7649,8 @@ exit = SharedFadeExit,
 ) {
                         Text(
                             text = importError ?: "",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error,
+                            style = appBodyMediumStyle(),
+                            color = appErrorColor(),
                         )
                     }
                 }

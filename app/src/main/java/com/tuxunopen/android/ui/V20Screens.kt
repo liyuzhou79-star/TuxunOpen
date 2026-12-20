@@ -242,8 +242,8 @@ private fun V20Hero(
 ) {
     Card(
         modifier = SharedFillMaxWidth,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
+        shape = appExtraLargeShape(),
+        colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
     ) {
         Row(
             modifier = SharedPadding20,
@@ -256,7 +256,7 @@ private fun V20Hero(
                 Icon(
                     icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = appOnPrimaryContainerColor(),
                     modifier = SharedSize40,
                 )
             }
@@ -265,13 +265,13 @@ private fun V20Hero(
                 Text(
                     title,
                     style = sharedTextStyle(2, FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = appOnPrimaryContainerColor(),
                 )
                 Spacer(SharedHeight4)
                 Text(
                     body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = appBodyMediumStyle(),
+                    color = appOnPrimaryContainerColor(),
                 )
             }
         }
@@ -361,14 +361,14 @@ private fun V20Bar(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 label,
-                style = MaterialTheme.typography.bodyLarge,
+                style = appBodyLargeStyle(),
                 modifier = Modifier.weight(1f),
             )
             Spacer(SharedWidth10)
             Text(
                 valueLabel ?: "$count / $total · ${(fraction * 100).toInt()}%",
                 style = sharedTextStyle(1, FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
+                color = appPrimaryColor(),
             )
         }
         Spacer(SharedHeight5)
@@ -384,8 +384,8 @@ private fun V20Bar(
             Spacer(SharedHeight3)
             Text(
                 note,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodySmallStyle(),
+                color = appOnSurfaceVariantColor(),
             )
         }
     }
@@ -399,8 +399,8 @@ private fun V20FactRow(label: String, value: String) {
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appBodyMediumStyle(),
+            color = appOnSurfaceVariantColor(),
             modifier = Modifier.weight(1f),
         )
         Spacer(SharedWidth12)
@@ -2631,6 +2631,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "最后一批写死尺寸这版动了什么？",
     "样子都没动。全 App 还剩 58 处写死的内边距、尺寸和撑满原先每次刷新都现建，这版全部改用共享的一份，包括每个列表卡片。间距和大小逐条不变，滚动少做重复活。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "主题颜色字形这版动了什么？",
+    "样子都没动。全 App 624 处主题颜色、字号和圆角原先每处每次刷新都现读主题表，这一版改成按主题只记一份共用，颜色字号圆角逐条不变。没写圆角的卡片也补上官方默认圆角，滚动少做重复活。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2774,8 +2779,8 @@ fun HelpCenterScreen(
                     Text(
                         "离线模式开着：目录不会刷新、新下载会被拦下。" +
                         "去设置里关掉就能恢复。",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
+                        style = appBodyMediumStyle(),
+                        color = appErrorColor(),
                     )
                 }
                 val note = state.refreshNote
@@ -2783,8 +2788,8 @@ fun HelpCenterScreen(
                     Spacer(SharedHeight6)
                     Text(
                         note,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = appBodyMediumStyle(),
+                        color = appPrimaryColor(),
                     )
                 }
             }
@@ -2888,8 +2893,8 @@ fun HelpCenterScreen(
                     val open = faq.question in expanded
                     Card(
                         modifier = SharedFillMaxWidth,
-                        shape = MaterialTheme.shapes.large,
-                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                        shape = appLargeShape(),
+                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(
@@ -2915,7 +2920,7 @@ fun HelpCenterScreen(
                                 Icon(
                                     Icons.AutoMirrored.Filled.HelpOutline,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = appPrimaryColor(),
                                 )
                                 Spacer(SharedWidth12)
                                 Text(
@@ -3359,7 +3364,7 @@ fun CatalogCoverageScreen(
                                     fb,
                                     style = MaterialTheme.typography
                                         .bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = appPrimaryColor(),
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
@@ -3463,7 +3468,7 @@ fun CatalogCoverageScreen(
                                 Text(
                                     "下面这些条目共用了同一个包名或 id，" +
                                         "是目录数据的问题，不是你的手机的问题。",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = appBodyMediumStyle(),
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
                                 )
@@ -3474,7 +3479,7 @@ fun CatalogCoverageScreen(
                                         style = MaterialTheme.typography
                                             .titleMedium,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.error,
+                                        color = appErrorColor(),
                                     )
                                     Text(
                                         // Perf (v6.66.0):
@@ -3512,7 +3517,7 @@ fun CatalogCoverageScreen(
                                     "安装包大小只算店内下载。" +
                                     "「没覆盖」只说明目录里没记录到，" +
                                     "不等于 App 本身没有。",
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = appBodyMediumStyle(),
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                             )
@@ -3604,8 +3609,8 @@ fun CatalogCoverageScreen(
                         Text(
                             "选一项资料，下面列出适用的 App 里还没" +
                                 "记录到这一项的，点任意一行进详情核对。",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = appBodyMediumStyle(),
+                            color = appOnSurfaceVariantColor(),
                         )
                         Spacer(SharedHeight10)
                         V20ChipRow(
@@ -3673,8 +3678,8 @@ fun CatalogCoverageScreen(
                         Card(
                             onClick = { onApp(app) },
                             modifier = SharedFillMaxWidth,
-                            shape = MaterialTheme.shapes.large,
-                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                            shape = appLargeShape(),
+                            colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                         ) {
                             Row(
                                 modifier = SharedFillMaxWidth
@@ -3978,8 +3983,8 @@ fun FeatureListScreen(
                         Spacer(SharedWidth10)
                         Text(
                             "正在刷新目录…",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = appBodyMediumStyle(),
+                            color = appPrimaryColor(),
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
@@ -4065,8 +4070,8 @@ fun FeatureListScreen(
                     Spacer(SharedHeight6)
                     Text(
                         fb,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = appBodyMediumStyle(),
+                        color = appPrimaryColor(),
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -4117,7 +4122,7 @@ fun FeatureListScreen(
                         )
                         Text(
                             featureGroup.description,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                             modifier = SharedPaddingStart4,
@@ -4131,6 +4136,7 @@ fun FeatureListScreen(
                 ) { item ->
                     val action = featureAction(item.action)
                     Card(
+                        shape = appCardShape(),
                         onClick = {
                             if (action != null) {
                                 runV20Action(
@@ -4141,7 +4147,7 @@ fun FeatureListScreen(
                         },
                         enabled = action != null,
                         modifier = SharedFillMaxWidth,
-                        shape = MaterialTheme.shapes.large,
+                        shape = appLargeShape(),
                         colors = appCardColors(MaterialTheme.colorScheme
                                 .surfaceContainerLow, MaterialTheme
                                 .colorScheme.surfaceContainerLow, MaterialTheme
@@ -4250,8 +4256,8 @@ fun FeatureListScreen(
                 Spacer(SharedHeight6)
                 Text(
                     "目录里现在共 ${state.apps.size} 个 App。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodyMediumStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
                 Spacer(SharedHeight10)
                 OutlinedButton(

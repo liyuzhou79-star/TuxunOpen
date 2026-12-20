@@ -125,8 +125,8 @@ import com.tuxunopen.android.data.buildStringDirect
 private fun V17Card(content: @Composable () -> Unit) {
     Card(
         modifier = SharedFillMaxWidth,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+        shape = appExtraLargeShape(),
+        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
     ) {
         Column(modifier = SharedPadding18) { content() }
     }
@@ -166,14 +166,14 @@ private fun CompactAppRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 app.name,
-                style = MaterialTheme.typography.titleSmall,
+                style = appTitleSmallStyle(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (app.intro.isNotBlankDirect()) {
                 Text(
                     app.intro,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = appBodySmallStyle(),
                     color = MaterialTheme.colorScheme
                         .onSurfaceVariant,
                     maxLines = 2,
@@ -184,8 +184,8 @@ private fun CompactAppRow(
         Spacer(SharedWidth8)
         Text(
             trailing,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appBodySmallStyle(),
+            color = appOnSurfaceVariantColor(),
         )
     }
 }
@@ -358,7 +358,7 @@ fun FavoritesShareScreen(
                         Icon(
                             Icons.Filled.Favorite,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = appPrimaryColor(),
                             modifier = SharedSize28,
                         )
                         Spacer(SharedWidth10)
@@ -376,8 +376,8 @@ fun FavoritesShareScreen(
                                 "，加上 ${state.favoriteGroups.size} 个分组），" +
                                     "不含安装包。"
                             },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = appBodyMediumStyle(),
+                        color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight12)
                     OutlinedTextField(
@@ -515,7 +515,7 @@ fun FavoritesShareScreen(
                             Icon(
                                 Icons.Filled.Folder,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth10)
                             Text(
@@ -628,8 +628,8 @@ fun FavoritesShareScreen(
                         "把朋友分享的整段文字粘贴进来，先预览再决定" +
                             "导入哪些。合并导入不会动你现在的收藏；" +
                             "目录里没有的 App 会单独列出来并跳过。",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = appBodyMediumStyle(),
+                        color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight12)
                     OutlinedTextField(
@@ -693,13 +693,13 @@ fun FavoritesShareScreen(
                             Icon(
                                 Icons.Filled.ErrorOutline,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = appErrorColor(),
                             )
                             Spacer(SharedWidth8)
                             Text(
                                 currentError,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
+                                style = appBodyMediumStyle(),
+                                color = appErrorColor(),
                             )
                         }
                     }
@@ -710,12 +710,12 @@ fun FavoritesShareScreen(
                             Icon(
                                 Icons.Filled.CheckCircle,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth8)
                             Text(
                                 currentNote,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = appBodyMediumStyle(),
                             )
                         }
                     }
@@ -733,7 +733,7 @@ fun FavoritesShareScreen(
                             Spacer(SharedHeight4)
                             Text(
                                 currentPreview.note,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = appBodyMediumStyle(),
                             )
                         }
                         Spacer(SharedHeight6)
@@ -748,8 +748,8 @@ fun FavoritesShareScreen(
                                 } else {
                                     "。"
                                 },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = appBodyMediumStyle(),
+                            color = appOnSurfaceVariantColor(),
                         )
                         if (currentPreview.groups.isNotEmptyDirect()) {
                             Spacer(SharedHeight8)
@@ -935,7 +935,7 @@ fun FavoritesShareScreen(
                                             FavoriteImportItemStatus
                                                 .UNKNOWN_IN_CATALOG
                                         ) {
-                                            MaterialTheme.colorScheme.error
+                                            appErrorColor()
                                         } else {
                                             MaterialTheme.colorScheme
                                                 .onSurfaceVariant
@@ -975,8 +975,8 @@ fun FavoritesShareScreen(
                             "合并导入只加勾选的 ${selectedIds.size} 个，" +
                                 "分组随勾选的成员一起进来，" +
                                 "不动现在的收藏。",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = appBodyMediumStyle(),
+                            color = appOnSurfaceVariantColor(),
                         )
                         Spacer(SharedHeight12)
                         Row(horizontalArrangement = PageSpacedBy10) {
@@ -1104,7 +1104,7 @@ fun UpdatePolicyScreen(
                         Icon(
                             Icons.Filled.SystemUpdate,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = appPrimaryColor(),
                             modifier = SharedSize28,
                         )
                         Spacer(SharedWidth10)
@@ -1116,8 +1116,8 @@ fun UpdatePolicyScreen(
                     Spacer(SharedHeight8)
                     Text(
                         AutoUpdatePolicy.summary(settings),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = appBodyMediumStyle(),
+                        color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight12)
                     Text(
@@ -1170,8 +1170,8 @@ fun UpdatePolicyScreen(
                         Spacer(SharedHeight10)
                         Text(
                             policyNote,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = appBodyMediumStyle(),
+                            color = appPrimaryColor(),
                         )
                     }
                 }
@@ -1188,9 +1188,9 @@ fun UpdatePolicyScreen(
                             },
                             contentDescription = null,
                             tint = if (decision.allowed) {
-                                MaterialTheme.colorScheme.primary
+                                appPrimaryColor()
                             } else {
-                                MaterialTheme.colorScheme.error
+                                appErrorColor()
                             },
                             modifier = SharedSize26,
                         )
@@ -1205,8 +1205,8 @@ fun UpdatePolicyScreen(
                     Text(
                         decision.conditions.summary +
                             " · 自动更新时段 ${decision.windowLabel}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = appBodyMediumStyle(),
+                        color = appOnSurfaceVariantColor(),
                     )
                     if (decision.blockReasons.isNotEmptyDirect()) {
                         Spacer(SharedHeight10)
@@ -1220,7 +1220,7 @@ fun UpdatePolicyScreen(
                                 Icon(
                                     Icons.Filled.ErrorOutline,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = appErrorColor(),
                                     modifier = SharedSize20,
                                 )
                                 Spacer(SharedWidth8)
@@ -1248,7 +1248,7 @@ fun UpdatePolicyScreen(
                                 formatDateTime(
                                     decision.nextWindowStartMillis,
                                 ) + " 开始（到时还要看充电和 Wi-Fi 条件）。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                         )
                     }
                 }
@@ -1282,7 +1282,7 @@ fun UpdatePolicyScreen(
                         Icon(
                             Icons.Filled.Schedule,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = appPrimaryColor(),
                         )
                         Spacer(SharedWidth10)
                         Text(
@@ -1321,7 +1321,7 @@ fun UpdatePolicyScreen(
                         Spacer(SharedHeight8)
                         Text(
                             matchingPreset.description,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = appBodySmallStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -1329,7 +1329,7 @@ fun UpdatePolicyScreen(
                     Spacer(SharedHeight14)
                     Text(
                         "自己定开始时间",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = appTitleSmallStyle(),
                     )
                     Spacer(SharedHeight6)
                     FlowRow(
@@ -1356,7 +1356,7 @@ fun UpdatePolicyScreen(
                     Spacer(SharedHeight12)
                     Text(
                         "自己定结束时间（和开始一样就是全天）",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = appTitleSmallStyle(),
                     )
                     Spacer(SharedHeight6)
                     FlowRow(
@@ -1639,7 +1639,7 @@ private fun VizSliceCard(
                 Text(
                     slice.countLabel,
                     style = sharedTextStyle(1, FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = appPrimaryColor(),
                 )
                 Spacer(SharedWidth4)
                 Icon(
@@ -1649,15 +1649,15 @@ private fun VizSliceCard(
                         Icons.Filled.ExpandMore
                     },
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = appOnSurfaceVariantColor(),
                 )
             }
             if (slice.subLabel.isNotBlankDirect()) {
                 Spacer(SharedHeight2)
                 Text(
                     slice.subLabel,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodySmallStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
             Spacer(SharedHeight6)
@@ -1670,7 +1670,7 @@ private fun VizSliceCard(
                     }
                 },
                 modifier = SharedFillMaxWidthHeight8
-                    .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                    .then(sharedClipModifier(appExtraSmallShape())),
                     color = appLinearProgressColor(),
                     trackColor = appLinearProgressTrackColor(),
                     strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -1681,8 +1681,8 @@ private fun VizSliceCard(
                 "安装包合计 ${formatSize(slice.totalBytes)}，" +
                     "平均每个 ${formatSize(slice.averageBytes)}。" +
                     "点开看是哪些 App。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodySmallStyle(),
+                color = appOnSurfaceVariantColor(),
             )
         }
         if (expanded) {
@@ -1691,8 +1691,8 @@ private fun VizSliceCard(
             if (apps.isEmptyDirect()) {
                 Text(
                     "这一组是合并出来的「其他」，细项在完整分布里。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodySmallStyle(),
+                    color = appOnSurfaceVariantColor(),
                     modifier = SharedPaddingVertical6,
                 )
             } else {
@@ -1909,7 +1909,7 @@ fun CatalogVizScreen(
                         Icon(
                             Icons.Filled.PieChart,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = appPrimaryColor(),
                             modifier = SharedSize28,
                         )
                         Spacer(SharedWidth10)
@@ -1935,8 +1935,8 @@ fun CatalogVizScreen(
                             (stats.smallestApp?.letDirect {
                                 "最小的是 ${it.name}（${formatSize(it.apkSize)}）。"
                             } ?: ""),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = appBodyMediumStyle(),
+                        color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight12)
                     OutlinedButton(

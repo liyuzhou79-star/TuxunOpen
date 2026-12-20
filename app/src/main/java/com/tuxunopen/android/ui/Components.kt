@@ -117,6 +117,7 @@ import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.Composable
@@ -618,7 +619,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         val url = app.iconUrl ?: return@LaunchedEffect
         bitmap = loadImageCached(iconContext, url, maxDimensionPx = maxDimensionPx)
     }
-    val shape = MaterialTheme.shapes.large
+    val shape = appLargeShape()
     val bmp = bitmap
     if (bmp != null) {
         // No squeeze/stretch (v7.9.0): Crop cut the
@@ -740,6 +741,301 @@ internal val RowContentPadding2 = PaddingValues(
 internal val ZeroContentPadding = PaddingValues(0.dp)
 internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
 
+// Perf (v10.63.0): theme token reads
+// (colorScheme / typography / shapes) ran inline
+// at ~600 sites on every recomposition. Each
+// accessor below returns the exact same object
+// MaterialTheme would return, cached once per
+// scheme / typography / shape-table identity;
+// a theme change rebuilds the cached value.
+// Composition runs on the main thread, so no
+// locking is needed.
+private var cachedTokenScheme: ColorScheme? = null
+private val cachedTokenColors = HashMap<String, Color>()
+private var cachedTokenTypography:
+    androidx.compose.material3.Typography? = null
+private val cachedTokenStyles =
+    HashMap<String, androidx.compose.ui.text.TextStyle>()
+private var cachedTokenShapes:
+    androidx.compose.material3.Shapes? = null
+private val cachedTokenShapesByName =
+    HashMap<String, Shape>()
+
+@Composable
+private fun cachedThemeColor(
+    key: String,
+    build: @Composable () -> Color,
+): Color {
+    val scheme = MaterialTheme.colorScheme
+    if (cachedTokenScheme !== scheme) {
+        cachedTokenScheme = scheme
+        cachedTokenColors.clear()
+    }
+    val cached = cachedTokenColors[key]
+    if (cached != null) return cached
+    val fresh = build()
+    cachedTokenColors[key] = fresh
+    return fresh
+}
+
+@Composable
+private fun cachedThemeStyle(
+    key: String,
+    build: @Composable () ->
+        androidx.compose.ui.text.TextStyle,
+): androidx.compose.ui.text.TextStyle {
+    val typography = MaterialTheme.typography
+    if (cachedTokenTypography !== typography) {
+        cachedTokenTypography = typography
+        cachedTokenStyles.clear()
+    }
+    val cached = cachedTokenStyles[key]
+    if (cached != null) return cached
+    val fresh = build()
+    cachedTokenStyles[key] = fresh
+    return fresh
+}
+
+@Composable
+private fun cachedThemeShape(
+    key: String,
+    build: @Composable () -> Shape,
+): Shape {
+    val shapes = MaterialTheme.shapes
+    if (cachedTokenShapes !== shapes) {
+        cachedTokenShapes = shapes
+        cachedTokenShapesByName.clear()
+    }
+    val cached = cachedTokenShapesByName[key]
+    if (cached != null) return cached
+    val fresh = build()
+    cachedTokenShapesByName[key] = fresh
+    return fresh
+}
+
+@Composable
+internal fun appBackgroundColor(): Color =
+    cachedThemeColor("background") {
+        MaterialTheme.colorScheme.background
+    }
+
+@Composable
+internal fun appErrorColor(): Color =
+    cachedThemeColor("error") {
+        MaterialTheme.colorScheme.error
+    }
+
+@Composable
+internal fun appErrorContainerColor(): Color =
+    cachedThemeColor("errorContainer") {
+        MaterialTheme.colorScheme.errorContainer
+    }
+
+@Composable
+internal fun appInverseOnSurfaceColor(): Color =
+    cachedThemeColor("inverseOnSurface") {
+        MaterialTheme.colorScheme.inverseOnSurface
+    }
+
+@Composable
+internal fun appInverseSurfaceColor(): Color =
+    cachedThemeColor("inverseSurface") {
+        MaterialTheme.colorScheme.inverseSurface
+    }
+
+@Composable
+internal fun appOnErrorContainerColor(): Color =
+    cachedThemeColor("onErrorContainer") {
+        MaterialTheme.colorScheme.onErrorContainer
+    }
+
+@Composable
+internal fun appOnPrimaryContainerColor(): Color =
+    cachedThemeColor("onPrimaryContainer") {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    }
+
+@Composable
+internal fun appOnSecondaryContainerColor(): Color =
+    cachedThemeColor("onSecondaryContainer") {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+
+@Composable
+internal fun appOnSurfaceColor(): Color =
+    cachedThemeColor("onSurface") {
+        MaterialTheme.colorScheme.onSurface
+    }
+
+@Composable
+internal fun appOnSurfaceVariantColor(): Color =
+    cachedThemeColor("onSurfaceVariant") {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+@Composable
+internal fun appOutlineVariantColor(): Color =
+    cachedThemeColor("outlineVariant") {
+        MaterialTheme.colorScheme.outlineVariant
+    }
+
+@Composable
+internal fun appPrimaryColor(): Color =
+    cachedThemeColor("primary") {
+        MaterialTheme.colorScheme.primary
+    }
+
+@Composable
+internal fun appPrimaryContainerColor(): Color =
+    cachedThemeColor("primaryContainer") {
+        MaterialTheme.colorScheme.primaryContainer
+    }
+
+@Composable
+internal fun appSecondaryContainerColor(): Color =
+    cachedThemeColor("secondaryContainer") {
+        MaterialTheme.colorScheme.secondaryContainer
+    }
+
+@Composable
+internal fun appSurfaceColor(): Color =
+    cachedThemeColor("surface") {
+        MaterialTheme.colorScheme.surface
+    }
+
+@Composable
+internal fun appSurfaceContainerColor(): Color =
+    cachedThemeColor("surfaceContainer") {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+
+@Composable
+internal fun appSurfaceContainerHighColor(): Color =
+    cachedThemeColor("surfaceContainerHigh") {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+
+@Composable
+internal fun appSurfaceContainerLowColor(): Color =
+    cachedThemeColor("surfaceContainerLow") {
+        MaterialTheme.colorScheme.surfaceContainerLow
+    }
+
+@Composable
+internal fun appSurfaceContainerLowestColor(): Color =
+    cachedThemeColor("surfaceContainerLowest") {
+        MaterialTheme.colorScheme.surfaceContainerLowest
+    }
+
+@Composable
+internal fun appBodyLargeStyle():
+    androidx.compose.ui.text.TextStyle =
+    cachedThemeStyle("bodyLarge") {
+        MaterialTheme.typography.bodyLarge
+    }
+
+@Composable
+internal fun appBodyMediumStyle():
+    androidx.compose.ui.text.TextStyle =
+    cachedThemeStyle("bodyMedium") {
+        MaterialTheme.typography.bodyMedium
+    }
+
+@Composable
+internal fun appBodySmallStyle():
+    androidx.compose.ui.text.TextStyle =
+    cachedThemeStyle("bodySmall") {
+        MaterialTheme.typography.bodySmall
+    }
+
+@Composable
+internal fun appLabelLargeStyle():
+    androidx.compose.ui.text.TextStyle =
+    cachedThemeStyle("labelLarge") {
+        MaterialTheme.typography.labelLarge
+    }
+
+@Composable
+internal fun appLabelMediumStyle():
+    androidx.compose.ui.text.TextStyle =
+    cachedThemeStyle("labelMedium") {
+        MaterialTheme.typography.labelMedium
+    }
+
+@Composable
+internal fun appTitleMediumStyle():
+    androidx.compose.ui.text.TextStyle =
+    cachedThemeStyle("titleMedium") {
+        MaterialTheme.typography.titleMedium
+    }
+
+@Composable
+internal fun appTitleSmallStyle():
+    androidx.compose.ui.text.TextStyle =
+    cachedThemeStyle("titleSmall") {
+        MaterialTheme.typography.titleSmall
+    }
+
+@Composable
+internal fun appExtraLargeShape(): Shape =
+    cachedThemeShape("extraLarge") {
+        MaterialTheme.shapes.extraLarge
+    }
+
+@Composable
+internal fun appExtraSmallShape(): Shape =
+    cachedThemeShape("extraSmall") {
+        MaterialTheme.shapes.extraSmall
+    }
+
+@Composable
+internal fun appLargeShape(): Shape =
+    cachedThemeShape("large") {
+        MaterialTheme.shapes.large
+    }
+
+@Composable
+internal fun appMediumShape(): Shape =
+    cachedThemeShape("medium") {
+        MaterialTheme.shapes.medium
+    }
+
+@Composable
+internal fun appSmallShape(): Shape =
+    cachedThemeShape("small") {
+        MaterialTheme.shapes.small
+    }
+
+// Perf (v10.63.0): Card sites that passed no
+// shape evaluated CardDefaults.shape (a theme
+// shape-table read) on every recomposition.
+// Pass the exact same default cached once per
+// shape-table identity; corner radius unchanged.
+@Composable
+internal fun appCardShape(): Shape =
+    cachedThemeShape("cardDefaultShape") {
+        CardDefaults.shape
+    }
+
+// Perf (v10.63.0): the Scaffold passed no
+// contentWindowInsets, so ScaffoldDefaults
+// built its insets wrapper on every
+// recomposition. Cache one wrapper; it reads
+// live insets values, so padding is unchanged.
+private var cachedScaffoldInsets:
+    androidx.compose.foundation.layout.WindowInsets? = null
+
+@Composable
+internal fun appScaffoldContentWindowInsets():
+    androidx.compose.foundation.layout.WindowInsets {
+    val cached = cachedScaffoldInsets
+    if (cached != null) return cached
+    val fresh = ScaffoldDefaults.contentWindowInsets
+    cachedScaffoldInsets = fresh
+    return fresh
+}
+
+
 // Perf (v10.61.0): dialog / progress / top-bar /
 // bottom-bar / scaffold / divider sites passed no
 // shape, colors or window insets, so the Material3
@@ -836,14 +1132,14 @@ internal fun appNavigationBarWindowInsets(): WindowInsets =
 @Composable
 internal fun appScaffoldContainerColor(): Color =
     sharedDefault("scaffoldContainerColor") {
-        MaterialTheme.colorScheme.background
+        appBackgroundColor()
     }
 
 @Composable
 internal fun appScaffoldContentColor(): Color =
     sharedDefault("scaffoldContentColor") {
         contentColorFor(
-            MaterialTheme.colorScheme.background)
+            appBackgroundColor())
     }
 
 @Composable
@@ -1864,7 +2160,7 @@ fun Modifier.verticalScrollbar(
     state: ScrollState,
     reverseScrolling: Boolean = false,
 ): Modifier {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = appOnSurfaceVariantColor()
     val alpha = rememberScrollbarAlpha()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
@@ -1917,7 +2213,7 @@ fun Modifier.horizontalScrollbar(
     state: ScrollState,
     reverseScrolling: Boolean = false,
 ): Modifier {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = appOnSurfaceVariantColor()
     val alpha = rememberScrollbarAlpha()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
@@ -1973,7 +2269,7 @@ private fun Modifier.lazyScrollbar(
     state: LazyListState,
     vertical: Boolean,
 ): Modifier {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = appOnSurfaceVariantColor()
     val alpha = rememberScrollbarAlpha()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
@@ -2160,12 +2456,12 @@ fun Modifier.horizontalScrollWithScrollbar(
 fun InfoChip(label: String, icon: ImageVector? = null) {
     // 大换新 (v6.98.0, Play data strip chips).
     Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        shape = appMediumShape(),
+        color = appSurfaceContainerColor(),
+        contentColor = appOnSurfaceVariantColor(),
         border = BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.outlineVariant,
+            appOutlineVariantColor(),
         ),
     ) {
         Row(
@@ -2178,12 +2474,12 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
                     icon,
                     contentDescription = null,
                     modifier = SharedSize18,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = appPrimaryColor(),
                 )
             }
             Text(
                 label,
-                style = MaterialTheme.typography.labelLarge,
+                style = appLabelLargeStyle(),
                 softWrap = true,
             )
         }
@@ -2806,7 +3102,7 @@ fun InstallButton(
                         progress = { state.percent / 100f },
                         modifier = SharedFillMaxWidth
                             .then(SharedHeight6)
-                            .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                            .then(sharedClipModifier(appExtraSmallShape())),
                             color = appLinearProgressColor(),
                             trackColor = appLinearProgressTrackColor(),
                             strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -2824,8 +3120,8 @@ fun InstallButton(
                         Spacer(SharedHeight4)
                         Text(
                             text = retryNote,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = appBodySmallStyle(),
+                            color = appPrimaryColor(),
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
@@ -2975,8 +3271,8 @@ fun AppRow(
         } else {
             modifier.then(SharedFillMaxWidth)
         },
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
+        shape = appExtraLargeShape(),
+        colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
     ) {
         // Button sits BELOW the text (device screenshot
         // 2026-12-19): a wide "前往官方 GitHub" button in the
@@ -3037,7 +3333,7 @@ fun AppRow(
                             Icon(
                                 Icons.Filled.Favorite,
                                 contentDescription = "已收藏",
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = appErrorColor(),
                                 modifier = SharedSize16,
                             )
                         }
@@ -3046,7 +3342,7 @@ fun AppRow(
                 if (app.intro.isNotBlankDirect()) {
                     Text(
                         text = app.intro,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                         maxLines = 2,
@@ -3056,8 +3352,8 @@ fun AppRow(
                 }
                 Text(
                     text = metaLine,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appLabelMediumStyle(),
+                    color = appOnSurfaceVariantColor(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -3067,14 +3363,14 @@ fun AppRow(
                         Icon(
                             Icons.Filled.ErrorOutline,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
+                            tint = appErrorColor(),
                             modifier = SharedSize16,
                         )
                         Spacer(SharedWidth4)
                         Text(
                             text = download.reason,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
+                            style = appBodySmallStyle(),
+                            color = appErrorColor(),
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -3090,7 +3386,7 @@ fun AppRow(
                             "把 ${app.name} 加入对比"
                         },
                         tint = if (compareSelected) {
-                            MaterialTheme.colorScheme.primary
+                            appPrimaryColor()
                         } else {
                             MaterialTheme.colorScheme
                                 .onSurfaceVariant
@@ -3104,7 +3400,7 @@ fun AppRow(
                                     MaterialTheme.colorScheme
                                         .surfaceContainerHigh
                                 },
-                                MaterialTheme.shapes.small,
+                                appSmallShape(),
                             )
                             .then(SharedPadding2),
                     )
@@ -3142,15 +3438,15 @@ fun EmptyState(
     ) {
         Box(
             modifier = SharedSize84
-                .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
-                .then(sharedBackgroundModifier(MaterialTheme.colorScheme.surfaceContainerHigh)),
+                .then(sharedClipModifier(appExtraLargeShape()))
+                .then(sharedBackgroundModifier(appSurfaceContainerHighColor())),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 icon,
                 contentDescription = null,
                 modifier = SharedSize40,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = appOnSurfaceVariantColor(),
             )
         }
         Spacer(SharedHeight16)
@@ -3161,8 +3457,8 @@ fun EmptyState(
         Spacer(SharedHeight6)
         Text(
             text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appBodyMediumStyle(),
+            color = appOnSurfaceVariantColor(),
         )
         if (actionLabel != null && onAction != null) {
             Spacer(SharedHeight18)
@@ -3216,6 +3512,6 @@ fun RemoteImage(
             contentScale = contentScale,
         )
     } else {
-        Box(modifier = modifier.then(sharedBackgroundModifier(MaterialTheme.colorScheme.surfaceContainerHigh)))
+        Box(modifier = modifier.then(sharedBackgroundModifier(appSurfaceContainerHighColor())))
     }
 }

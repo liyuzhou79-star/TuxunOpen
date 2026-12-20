@@ -231,8 +231,8 @@ fun DetailScreen(
                     ) {
                         Card(
                             modifier = SharedFillMaxWidth,
-                            shape = MaterialTheme.shapes.extraLarge,
-                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
+                            shape = appExtraLargeShape(),
+                            colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
                         ) {
                             Column(
                                 modifier = SharedPadding22,
@@ -360,8 +360,8 @@ fun DetailScreen(
             // Hero: who this app is, at a glance.
             Card(
                 modifier = SharedFillMaxWidth,
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
+                shape = appExtraLargeShape(),
+                colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
             ) {
                 Column(modifier = SharedPadding22) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -371,13 +371,13 @@ fun DetailScreen(
                             Text(
                                 app.name,
                                 style = sharedTextStyle(5, FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = appOnSurfaceColor(),
                             )
                             Spacer(SharedHeight2)
                             Text(
                                 "作者：${app.author}",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                style = appBodyLargeStyle(),
+                                color = appOnSurfaceColor(),
                             )
                             SourceBadge(app)
                         }
@@ -385,8 +385,8 @@ fun DetailScreen(
                     Spacer(SharedHeight14)
                     Text(
                         app.intro.ifBlankDirect { app.description },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = appBodyLargeStyle(),
+                        color = appOnSurfaceColor(),
                     )
                     Spacer(SharedHeight18)
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -427,7 +427,7 @@ fun DetailScreen(
                             Icon(
                                 Icons.Filled.Share,
                                 contentDescription = "分享 ${app.name}",
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = appPrimaryColor(),
                             )
                         }
                         IconButton(colors = appIconButtonColors(), onClick = { state.toggleFavorite(app) }, shapes = appIconButtonShapes()) {
@@ -447,7 +447,7 @@ fun DetailScreen(
                                     } else {
                                         "收藏"
                                     },
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = appPrimaryColor(),
                                 )
                             }
                         }
@@ -458,13 +458,13 @@ fun DetailScreen(
                             Icon(
                                 Icons.Filled.ErrorOutline,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = appErrorColor(),
                             )
                             Spacer(SharedWidth6)
                             Text(
                                 download.reason,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
+                                style = appBodyMediumStyle(),
+                                color = appErrorColor(),
                             )
                         }
                     }
@@ -476,7 +476,7 @@ fun DetailScreen(
                             } else {
                                 "许可证不允许店内下载，去官方页面获取"
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -537,7 +537,7 @@ fun DetailScreen(
                 SectionTitle("介绍")
                 Text(
                     restDescription,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = appBodyLargeStyle(),
                 )
             }
             // Compact actions (v3.4.0 redesign): compare and
@@ -638,8 +638,8 @@ fun DetailScreen(
                                 viewerIndex = index
                                 Haptics.tick()
                             },
-                            shape = MaterialTheme.shapes.extraLarge,
-                            colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
+                            shape = appExtraLargeShape(),
+                            colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
                         ) {
                             RemoteImage(
                                 url = shot,
@@ -672,15 +672,15 @@ fun DetailScreen(
             // Source & license in plain words; technical details expandable.
             Card(
                 modifier = SharedFillMaxWidth,
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
+                shape = appExtraLargeShape(),
+                colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
             ) {
                 Column(modifier = SharedPadding18) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Filled.VerifiedUser,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = appPrimaryColor(),
                         )
                         Spacer(SharedWidth8)
                         Text(
@@ -835,7 +835,7 @@ exit = SharedFadeExit,
                     } else if (installed != null) {
                         Text(
                             "已装版本没有声明任何权限。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                         )
                     } else {
                         val catalogGroups = remember(
@@ -859,8 +859,8 @@ exit = SharedFadeExit,
                 SectionTitle("更新说明")
                 Card(
                     modifier = SharedFillMaxWidth,
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow), elevation = appCardElevation(),
+                    shape = appExtraLargeShape(),
+                    colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
                 ) {
                     // Long notes fold (v4.2.0): up to ~1500 chars
                     // used to stretch the whole detail page.
@@ -881,7 +881,7 @@ exit = SharedFadeExit,
                             } else {
                                 notes.takeDirect(600).trimEndDirect() + "…"
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                         )
                         if (notes.length > 600) {
                             TextButton(
@@ -1296,7 +1296,7 @@ private fun ScreenshotGallery(
     ) {
         Box(
             modifier = SharedFillMaxSize
-                .then(sharedBackgroundModifier(MaterialTheme.colorScheme.background)),
+                .then(sharedBackgroundModifier(appBackgroundColor())),
         ) {
             androidx.compose.foundation.pager.HorizontalPager(
                 state = pagerState,
@@ -1356,7 +1356,7 @@ private fun ScreenshotGallery(
                 Text(
                     text = appName,
                     style = sharedTextStyle(0, FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = appOnSurfaceColor(),
                     maxLines = 2,
                     overflow = androidx.compose.ui.text.style
                         .TextOverflow.Ellipsis,
@@ -1404,7 +1404,7 @@ private fun ScreenshotGallery(
                                     color = if (
                                         i == pagerState.currentPage
                                     ) {
-                                        MaterialTheme.colorScheme.primary
+                                        appPrimaryColor()
                                     } else {
                                         MaterialTheme.colorScheme
                                             .onSurfaceVariant
@@ -1478,7 +1478,7 @@ private fun ScreenshotGallery(
                     text = "${pagerState.currentPage + 1} / " +
                         "${screenshots.size}",
                     style = sharedTextStyle(7, FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = appOnSurfaceVariantColor(),
                 )
             }
         }
@@ -1511,8 +1511,8 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             )
             Text(
                 text = itemsText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appBodyMediumStyle(),
+                color = appOnSurfaceVariantColor(),
             )
             if (group.items.size > 6) {
                 TextButton(
@@ -1538,7 +1538,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             Icon(
                 Icons.Filled.HelpOutline,
                 contentDescription = group.title + "权限是什么？",
-                tint = MaterialTheme.colorScheme.primary,
+                tint = appPrimaryColor(),
             )
         }
     }
@@ -1552,7 +1552,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 ) {
                     Text(
                         group.explanation,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = appBodyMediumStyle(),
                     )
                 }
             },
@@ -1581,12 +1581,12 @@ private fun InfoRow(label: String, value: String) {
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appLabelLargeStyle(),
+            color = appOnSurfaceVariantColor(),
         )
         Text(
             value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = appBodyMediumStyle(),
             modifier = SharedFillMaxWidth,
         )
     }
@@ -1607,15 +1607,15 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 label,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = appLabelLargeStyle(),
+                color = appOnSurfaceVariantColor(),
                 modifier = Modifier.weight(1f),
             )
             IconButton(colors = appIconButtonColors(), onClick = { show = true }, shapes = appIconButtonShapes()) {
                 Icon(
                     Icons.Filled.HelpOutline,
                     contentDescription = label + "是什么？",
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = appPrimaryColor(),
                     modifier = SharedSize20,
                 )
             }
@@ -1633,7 +1633,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
             text = {
                 Column(
                     modifier = Modifier.verticalScrollWithScrollbar(),
-                ) { Text(helpBody, style = MaterialTheme.typography.bodyMedium) }
+                ) { Text(helpBody, style = appBodyMediumStyle()) }
             },
             confirmButton = {
                 TextButton(colors = appTextButtonColors(), onClick = { show = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("知道了") }

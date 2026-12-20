@@ -489,8 +489,8 @@ fun CatalogFreshness(state: StoreState) {
     // with a tonal icon container, M3E tokens only.
     Card(
         modifier = SharedFillMaxWidth,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer), elevation = appCardElevation(),
+        shape = appExtraLargeShape(),
+        colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
     ) {
         Column {
         Row(
@@ -499,12 +499,12 @@ fun CatalogFreshness(state: StoreState) {
         ) {
             Box(
                 modifier = SharedSize44
-                    .then(sharedClipModifier(MaterialTheme.shapes.large))
+                    .then(sharedClipModifier(appLargeShape()))
                     .then(sharedBackgroundModifier(
                         if (cs.refreshError != null) {
-                            MaterialTheme.colorScheme.errorContainer
+                            appErrorContainerColor()
                         } else {
-                            MaterialTheme.colorScheme.primaryContainer
+                            appPrimaryContainerColor()
                         })),
                 contentAlignment = Alignment.Center,
             ) {
@@ -512,9 +512,9 @@ fun CatalogFreshness(state: StoreState) {
                     if (cs.refreshError != null) Icons.Filled.CloudOff else Icons.Filled.Storefront,
                     contentDescription = null,
                     tint = if (cs.refreshError != null) {
-                        MaterialTheme.colorScheme.onErrorContainer
+                        appOnErrorContainerColor()
                     } else {
-                        MaterialTheme.colorScheme.onPrimaryContainer
+                        appOnPrimaryContainerColor()
                     },
                 )
             }
@@ -533,8 +533,8 @@ fun CatalogFreshness(state: StoreState) {
                             } else {
                                 "（包内自带，联网后自动更新）"
                             }),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodySmallStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
             if (state.refreshing) {
@@ -561,14 +561,14 @@ exit = SharedFadeExit,
                 Icon(
                     Icons.Filled.NewReleases,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = appPrimaryColor(),
                     modifier = SharedSize18,
                 )
                 Spacer(SharedWidth8)
                 Text(
                     text = state.refreshNote ?: "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = appBodyMediumStyle(),
+                    color = appPrimaryColor(),
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
@@ -596,7 +596,7 @@ private fun HomeStat(value: String, label: String) {
         )
         Text(
             label,
-            style = MaterialTheme.typography.labelMedium,
+            style = appLabelMediumStyle(),
         )
     }
 }
@@ -1299,7 +1299,7 @@ fun HomeScreen(
                             homeLists.externalCount
                         Card(
                             modifier = SharedFillMaxWidth,
-                            shape = MaterialTheme.shapes.extraLarge,
+                            shape = appExtraLargeShape(),
                             colors = appCardColors(MaterialTheme
                                     .colorScheme.primaryContainer, MaterialTheme
                                     .colorScheme.onPrimaryContainer), elevation = appCardElevation(),
@@ -1364,8 +1364,8 @@ fun HomeScreen(
                         item(key = "offline-banner") {
                             Card(
                                 modifier = SharedFillMaxWidth,
-                                shape = MaterialTheme.shapes.extraLarge,
-                                colors = appCardColors(MaterialTheme.colorScheme.errorContainer), elevation = appCardElevation(),
+                                shape = appExtraLargeShape(),
+                                colors = appCardColors(appErrorContainerColor()), elevation = appCardElevation(),
                             ) {
                                 Column(
                                     modifier = SharedPadding16,
@@ -1546,7 +1546,7 @@ fun HomeScreen(
                                     },
                                     shape = MaterialTheme.shapes
                                         .extraLarge,
-                                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                                    colors = appCardColors(appSurfaceContainerLowColor()),
                                     modifier = SharedWidthIn104To160, elevation = appCardElevation(),
                                 ) {
                                     Column(
@@ -1600,8 +1600,8 @@ fun HomeScreen(
                                     Haptics.tick()
                                     pickRandomHome()
                                 },
-                                shape = MaterialTheme.shapes.extraLarge,
-                                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                                shape = appExtraLargeShape(),
+                                colors = appCardColors(appSurfaceContainerLowColor()),
                                 modifier = SharedWidthIn104To160, elevation = appCardElevation(),
                             ) {
                                 Column(
@@ -1610,7 +1610,7 @@ fun HomeScreen(
                                     Box(
                                         modifier = SharedSize44
                                             .then(sharedClipModifier(
-                                                MaterialTheme.shapes.large))
+                                                appLargeShape()))
                                             .then(sharedBackgroundModifier(
                                                 MaterialTheme.colorScheme
                                                     .secondaryContainer)),
@@ -1788,7 +1788,7 @@ fun HomeScreen(
                                         onClick = { onApp(app) },
                                         shape = MaterialTheme.shapes
                                             .extraLarge,
-                                        colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                                        colors = appCardColors(appSurfaceContainerLowColor()),
                                         modifier = SharedWidthIn220To280, elevation = appCardElevation(),
                                     ) {
                                         Column(
@@ -1907,8 +1907,8 @@ fun HomeScreen(
                         item(key = "featured") {
                             Card(
                                 onClick = { onApp(featured) },
-                                shape = MaterialTheme.shapes.extraLarge,
-                                colors = appCardColors(MaterialTheme.colorScheme.primaryContainer),
+                                shape = appExtraLargeShape(),
+                                colors = appCardColors(appPrimaryContainerColor()),
                                 modifier = SharedFillMaxWidth, elevation = appCardElevation(),
                             ) {
                                 Row(
@@ -2766,12 +2766,12 @@ private fun CategoryStat(value: String, label: String) {
         Text(
             value,
             style = sharedTextStyle(5, FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = appOnPrimaryContainerColor(),
         )
         Text(
             label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            style = appLabelMediumStyle(),
+            color = appOnPrimaryContainerColor(),
         )
     }
 }
@@ -2829,14 +2829,14 @@ private fun CategoryHeaderStats(
     val updateCount = headerCounts[2]
     Card(
         modifier = SharedFillMaxWidth,
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
+        shape = appExtraLargeShape(),
+        colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
     ) {
         Column(modifier = SharedPadding18) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = SharedSize48
-                        .then(sharedClipModifier(MaterialTheme.shapes.large))
+                        .then(sharedClipModifier(appLargeShape()))
                         .then(sharedBackgroundModifier(
                             MaterialTheme.colorScheme
                                 .surfaceContainerLowest)),
@@ -2854,7 +2854,7 @@ private fun CategoryHeaderStats(
                 Text(
                     category + " · " + group.size + " 个 App",
                     style = sharedTextStyle(2, FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = appOnPrimaryContainerColor(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -2942,8 +2942,8 @@ private fun CategoryFeaturedRow(
             items(apps, key = { "cat-card-" + it.listKey }, contentType = { "app" }) { app ->
                 Card(
                     onClick = { onApp(app) },
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = appCardColors(MaterialTheme.colorScheme.surfaceContainer),
+                    shape = appExtraLargeShape(),
+                    colors = appCardColors(appSurfaceContainerColor()),
                     modifier = SharedWidthIn220To280, elevation = appCardElevation(),
                 ) {
                     Column(modifier = SharedPadding16) {
@@ -2973,7 +2973,7 @@ private fun CategoryFeaturedRow(
                         Spacer(SharedHeight10)
                         Text(
                             app.intro,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                             maxLines = 2,
@@ -2986,7 +2986,7 @@ private fun CategoryFeaturedRow(
                                 (app.stars?.letDirect {
                                     " · ★ " + formatStars(it)
                                 } ?: ""),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = appLabelMediumStyle(),
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
@@ -3052,7 +3052,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 null
             },
             singleLine = true,
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = appExtraLargeShape(),
         )
         if (query.isEmptyDirect() && history.isNotEmptyDirect()) {
             FlowRow(
@@ -3234,7 +3234,7 @@ exit = SharedFadeExit,
             Text(
                 savedFeedback ?: "",
                 style = sharedTextStyle(1, FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
+                color = appPrimaryColor(),
                 modifier = Modifier.then(SharedPaddingH16V2),
             )
         }
@@ -3249,7 +3249,7 @@ exit = SharedFadeExit,
                         Text(
                             "会保存关键词和分类，下次点一下" +
                                 "就套用。",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = appBodyMediumStyle(),
                         )
                         Spacer(SharedHeight10)
                         OutlinedTextField(
@@ -3267,7 +3267,7 @@ exit = SharedFadeExit,
                                 Text("起个名字，留空自动按条件生成")
                             },
                             singleLine = true,
-                            shape = MaterialTheme.shapes.large,
+                            shape = appLargeShape(),
                             modifier = SharedFillMaxWidth,
                         )
                         Row(
@@ -3297,7 +3297,7 @@ exit = SharedFadeExit,
                                 saveSearchError ?: "",
                                 style = MaterialTheme.typography
                                     .bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
+                                color = appErrorColor(),
                             )
                         }
                     }
@@ -3576,8 +3576,8 @@ exit = SharedFadeExit,
         Text(
             "找到 ${results.size} 个" +
                 (categoryFilter?.letDirect { "（分类：$it）" } ?: ""),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = appLabelLargeStyle(),
+            color = appOnSurfaceVariantColor(),
             modifier = SharedPaddingH16V2,
         )
         if (suggestions.isNotEmptyDirect()) {
@@ -3847,8 +3847,8 @@ fun BatchProgressCard(state: StoreState) {
     Card(
         modifier = SharedFillMaxWidth
             .then(SharedPaddingH16V6),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = appCardColors(MaterialTheme.colorScheme.primaryContainer), elevation = appCardElevation(),
+        shape = appExtraLargeShape(),
+        colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
     ) {
         Column(modifier = SharedPadding18) {
             // Modern (v7.1.0): pause/cancel used to sit
@@ -3889,7 +3889,7 @@ fun BatchProgressCard(state: StoreState) {
                         ""
                     } +
                     " · " + etaText,
-                style = MaterialTheme.typography.bodyMedium,
+                style = appBodyMediumStyle(),
                 color = MaterialTheme.colorScheme
                     .onPrimaryContainer,
             )
@@ -3991,7 +3991,7 @@ fun BatchProgressCard(state: StoreState) {
             LinearProgressIndicator(
                 progress = { fraction },
                 modifier = SharedFillMaxWidth.height(10.dp)
-                    .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                    .then(sharedClipModifier(appExtraSmallShape())),
                     color = appLinearProgressColor(),
                     trackColor = appLinearProgressTrackColor(),
                     strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
@@ -3999,8 +3999,8 @@ fun BatchProgressCard(state: StoreState) {
             )
             Text(
                 text = "总进度 ${(fraction * 100).toInt()}%",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                style = appLabelMediumStyle(),
+                color = appOnPrimaryContainerColor(),
                 modifier = SharedPaddingTop6,
             )
         }
@@ -4408,8 +4408,8 @@ fun UpdatesScreen(
                             if (info != null) {
                                 Text(
                                     text = "已装 ${info.versionName ?: "未知版本"} → 新版 ${app.versionName}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = appBodySmallStyle(),
+                                    color = appOnSurfaceVariantColor(),
                                     modifier = SharedPaddingStart8Top4,
                                 )
                             }
@@ -4593,7 +4593,7 @@ fun HomeSkeleton() {
         animationSpec = SharedSkeletonPulse,
         label = "skeleton-alpha",
     )
-    val block = MaterialTheme.colorScheme.surfaceContainerHigh
+    val block = appSurfaceContainerHighColor()
         .copy(alpha = alpha)
     Column(
         modifier = SharedFillMaxSize
@@ -4604,28 +4604,28 @@ fun HomeSkeleton() {
         Text(
             "正在加载目录…",
             style = sharedTextStyle(0, FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = appOnSurfaceVariantColor(),
         )
         Box(
             modifier = SharedFillMaxWidth.height(72.dp)
-                .then(sharedClipModifier(MaterialTheme.shapes.large)).then(sharedBackgroundModifier(block)),
+                .then(sharedClipModifier(appLargeShape())).then(sharedBackgroundModifier(block)),
         )
         Row(horizontalArrangement = PageSpacedBy10) {
             Box(
                 modifier = Modifier.weight(1f).then(SharedHeight96)
-                    .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
+                    .then(sharedClipModifier(appExtraLargeShape()))
                     .then(sharedBackgroundModifier(block)),
             )
             Box(
                 modifier = Modifier.weight(1f).then(SharedHeight96)
-                    .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
+                    .then(sharedClipModifier(appExtraLargeShape()))
                     .then(sharedBackgroundModifier(block)),
             )
         }
         repeatDirect(6) {
             Card(
-                shape = MaterialTheme.shapes.large,
-                colors = appCardColors(MaterialTheme.colorScheme.surfaceContainerLow),
+                shape = appLargeShape(),
+                colors = appCardColors(appSurfaceContainerLowColor()),
                 modifier = SharedFillMaxWidth, elevation = appCardElevation(),
             ) {
                 Row(
@@ -4634,33 +4634,33 @@ fun HomeSkeleton() {
                 ) {
                     Box(
                         modifier = SharedSize52
-                            .then(sharedClipModifier(MaterialTheme.shapes.large))
+                            .then(sharedClipModifier(appLargeShape()))
                             .then(sharedBackgroundModifier(block)),
                     )
                     Spacer(SharedWidth14)
                     Column(modifier = Modifier.weight(1f)) {
                         Box(
                             modifier = SharedFillMaxWidth55Height18
-                                .then(sharedClipModifier(MaterialTheme.shapes.small))
+                                .then(sharedClipModifier(appSmallShape()))
                                 .then(sharedBackgroundModifier(block)),
                         )
                         Spacer(SharedHeight8)
                         Box(
                             modifier = SharedFillMaxWidth85Height14
-                                .then(sharedClipModifier(MaterialTheme.shapes.small))
+                                .then(sharedClipModifier(appSmallShape()))
                                 .then(sharedBackgroundModifier(block)),
                         )
                         Spacer(SharedHeight8)
                         Box(
                             modifier = SharedFillMaxWidth40Height12
-                                .then(sharedClipModifier(MaterialTheme.shapes.small))
+                                .then(sharedClipModifier(appSmallShape()))
                                 .then(sharedBackgroundModifier(block)),
                         )
                     }
                     Spacer(SharedWidth10)
                     Box(
                         modifier = SharedWidthIn64To96.then(SharedHeight40)
-                            .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
+                            .then(sharedClipModifier(appExtraLargeShape()))
                             .then(sharedBackgroundModifier(block)),
                     )
                 }
@@ -4741,9 +4741,9 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             ) {
                 Box(
                     modifier = SharedSize120
-                        .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
+                        .then(sharedClipModifier(appExtraLargeShape()))
                         .then(sharedBackgroundModifier(
-                            MaterialTheme.colorScheme.primaryContainer)),
+                            appPrimaryContainerColor())),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -4762,8 +4762,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 Spacer(SharedHeight12)
                 Text(
                     body,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = appBodyLargeStyle(),
+                    color = appOnSurfaceVariantColor(),
                 )
             }
         }
@@ -4779,7 +4779,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         .then(sharedClipModifier(CircleShape))
                         .then(sharedBackgroundModifier(
                             if (i == page) {
-                                MaterialTheme.colorScheme.primary
+                                appPrimaryColor()
                             } else {
                                 MaterialTheme.colorScheme
                                     .surfaceContainerHigh
@@ -4805,7 +4805,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         ) {
             Text(
                 if (page >= pages.lastIndex) "开始逛商店" else "下一页",
-                style = MaterialTheme.typography.titleMedium,
+                style = appTitleMediumStyle(),
             )
         }
     }
