@@ -22,12 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -161,7 +159,7 @@ fun AppHealthScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     var filter by rememberSaveableZeroIntState() // 0 全部 1 要处理 2 没问题
@@ -171,7 +169,7 @@ fun AppHealthScreen(
     var recheckTick by rememberZeroIntState()
     // Installed map comes from StoreState's live read; the
     // report itself is the data layer's AppHealthCheck.
-    val report = remember(
+    val report = rememberDirect(
         state.apps, state.installedTick, recheckTick,
     ) {
         // Perf (v10.14.0): installed map from the
@@ -186,7 +184,7 @@ fun AppHealthScreen(
         }
         AppHealthCheck.check(state.apps, installed)
     }
-    val shown = remember(report, filter) {
+    val shown = rememberDirect(report, filter) {
         // Perf (v10.25.0): re-entry cache keyed
         // by report identity + filter; same rows.
         healthShownCached(report, filter) ?: runDirect {
@@ -661,7 +659,7 @@ fun SmartRecommendSection(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val result = remember(
+    val result = rememberDirect(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
     ) {
@@ -713,7 +711,7 @@ fun SmartRecommendScreen(
     // Slim (v6.21.0): sort chips deleted, fixed overall
     // order; default to first 15 of up to 30 cards.
     var showAllRec by rememberSaveableFalseState()
-    val result = remember(
+    val result = rememberDirect(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
     ) {
@@ -784,7 +782,7 @@ fun TrafficStatsScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = LocalClipboardManager.current
     var tick by rememberZeroIntState()
     var note by rememberNullState<String>()
@@ -793,8 +791,8 @@ fun TrafficStatsScreen(
     var showAllTraffic by rememberFalseState(tick)
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val stats = remember(tick) { DownloadTrafficStore.stats(context) }
-    val records = remember(tick) { DownloadRecords.list(context) }
+    val stats = rememberDirect(tick) { DownloadTrafficStore.stats(context) }
+    val records = rememberDirect(tick) { DownloadRecords.list(context) }
     // Perf (v10.12.0): central name index; the
     // traffic page rebuilt it on every entry.
     // Same lookups.
@@ -804,12 +802,12 @@ fun TrafficStatsScreen(
     } else {
         stats.byApp.takeCachedDirect(15)
     }
-    val currentKind = remember(tick) {
+    val currentKind = rememberDirect(tick) {
         DownloadTrafficStore.currentNetworkKind(context)
     }
     // Perf (v10.10.0): remembered until the page
     // refreshes (tick), not re-asked per recomposition.
-    val online = remember(tick) {
+    val online = rememberDirect(tick) {
         NetworkCheck.isOnline(context)
     }
 
@@ -1251,18 +1249,18 @@ fun CategoryDepthScreen(
     // counts each scanned the whole catalog per category
     // on every recomposition; one remembered count table
     // now serves both.
-    val categoryCounts = remember(state.apps) {
+    val categoryCounts = rememberDirect(state.apps) {
         // Perf (v10.11.0): central cache shared
         // with the category + search pages.
         state.categoryCounts()
     }
     // Slim (v6.11.0): remembered on the count table.
-    val present = remember(categoryCounts) {
+    val present = rememberDirect(categoryCounts) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the count table identity; same order.
         presentCatsCached(categoryCounts)
     }
-    var selected by remember {
+    var selected by rememberDirect {
         mutableStateOf(
             initialCategory?.takeIfDirect { it in present }
                 ?: present.firstDirectOrNull() ?: CATEGORIES.firstDirect(),
@@ -1302,7 +1300,7 @@ fun CategoryDepthScreen(
             }
         }
         AnimatedContent(targetState = selected, label = "category-depth", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { cat ->
-            val board = remember(state.apps, cat) {
+            val board = rememberDirect(state.apps, cat) {
                 categoryBoardCached(state.apps, cat)
             }
             if (board == null) {
@@ -1319,7 +1317,7 @@ fun CategoryDepthScreen(
             // counts ran uncached on every recomposition;
             // one remembered pass counts installed and
             // favourites in this category.
-            val groupCounts = remember(
+            val groupCounts = rememberDirect(
                 state.apps, cat, state.installedTick,
                 state.favorites,
             ) {

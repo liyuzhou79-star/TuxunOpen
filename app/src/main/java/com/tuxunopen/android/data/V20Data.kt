@@ -1878,7 +1878,7 @@ object CatalogCoverageReports {
     fun build(
         apps: List<CatalogApp>,
         generatedAt: String = "",
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): CatalogCoverageReport {
         // Perf (v6.48.0): in-store and GitHub lists
         // each filtered the whole catalog, and the
@@ -2184,7 +2184,7 @@ object CatalogCoverageReports {
     /** Build straight from a parsed [Catalog]. */
     fun build(
         catalog: Catalog,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): CatalogCoverageReport =
         build(catalog.apps, catalog.generatedAt, nowMillis)
 }

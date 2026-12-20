@@ -23,12 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -102,10 +100,10 @@ fun starsText(stars: Int): String =
 @Composable
 fun RatingNoteCard(state: StoreState, app: CatalogApp) {
     val saved = state.ratingNoteOf(app)
-    var stars by remember(app.id, saved?.updatedAtMillis) {
+    var stars by rememberDirect(app.id, saved?.updatedAtMillis) {
         mutableIntStateOf(saved?.rating ?: 0)
     }
-    var draft by remember(app.id, saved?.updatedAtMillis) {
+    var draft by rememberDirect(app.id, saved?.updatedAtMillis) {
         mutableStateOf(saved?.note ?: "")
     }
     var confirmClear by rememberFalseState()
@@ -304,14 +302,14 @@ fun RatingsScreen(
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsById()
-    val sorted = remember(state.ratingNotes) {
+    val sorted = rememberDirect(state.ratingNotes) {
         // Perf (v10.22.0): re-entry cache keyed
         // by the notes list identity; leaving
         // and returning no longer re-sorts.
         // Same order.
         ratingsSortedCached(state.ratingNotes)
     }
-    val shownRatings = remember(sorted, ratingsExpanded) {
+    val shownRatings = rememberDirect(sorted, ratingsExpanded) {
         if (ratingsExpanded || sorted.size <= 15) {
             sorted
         } else {
@@ -323,7 +321,7 @@ fun RatingsScreen(
     // over the notes on every recomposition. One
     // remembered pass now serves all three; wording
     // and the average are unchanged.
-    val ratingSummary = remember(state.ratingNotes) {
+    val ratingSummary = rememberDirect(state.ratingNotes) {
         // Perf (v10.22.0): same re-entry cache
         // family as the sorted list above.
         // Same three numbers.
@@ -385,7 +383,7 @@ fun RatingsScreen(
                 AppCard(
                     onClick = { app?.letDirect(onApp) },
                     enabled = app != null,
-                    modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                    modifier = sharedFillAnimateItem(),
                     shape = appLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
@@ -518,12 +516,12 @@ fun RatingsScreen(
 @Composable
 fun DownloadPlanCard(state: StoreState) {
     val plan = state.downloadPlan
-    val context = LocalContext.current
-    var networkTick by remember { mutableIntStateOf(0) }
+    val context = appContext()
+    var networkTick by rememberDirect { mutableIntStateOf(0) }
     // Perf (v10.10.0): one network snapshot,
     // remembered until 重新检测; before this every
     // recomposition asked the system twice.
-    val (isOnline, isWifi) = remember(networkTick) {
+    val (isOnline, isWifi) = rememberDirect(networkTick) {
         NetworkCheck.snapshot(context)
     }
     AppColumnPaddingH18V10 {
@@ -1017,7 +1015,7 @@ fun CatalogChangesScreen(
                     "-" + record.removedIds.joinDirect(",")
                 val expanded = expandedHistory == recordKey
                 AppCard(
-                    modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                    modifier = sharedFillAnimateItem(),
                     shape = appLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
@@ -1155,7 +1153,7 @@ fun CatalogChangesScreen(
                 item(key = "title-trend", contentType = "title-trend") { SectionTitle("目录规模趋势") }
                 item(key = "trend", contentType = "trend") {
                     // Slim (v6.12.0): remembered.
-                    val points = remember(
+                    val points = rememberDirect(
                         state.catalogCountSnapshots,
                     ) {
                         // Perf (v10.28.0): re-entry
@@ -1164,7 +1162,7 @@ fun CatalogChangesScreen(
                             state.catalogCountSnapshots,
                         )
                     }
-                    val maxTotal = remember(points) {
+                    val maxTotal = rememberDirect(points) {
                         // Perf (v10.28.0): same cache
                         // family; same peak.
                         trendMaxCached(points)
@@ -1261,7 +1259,7 @@ fun CatalogChangesScreen(
 fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val layout = state.homeLayout
     // Slim (v6.11.0): counted on every recomposition.
-    val visibleCount = remember(layout) {
+    val visibleCount = rememberDirect(layout) {
         // Perf (v10.33.0): re-entry cache keyed by
         // the layout identity; same number.
         layoutVisibleCached(layout) ?: runDirect {
@@ -1326,7 +1324,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                 val index = layout.indexOfDirect(setting)
                 val hidden = !setting.visible
                 AppCard(
-                    modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                    modifier = sharedFillAnimateItem(),
                     shape = appLargeShape(),
                     containerColor = if (hidden) { appSurfaceContainerLowestColor() } else { appSurfaceContainerLowColor() },
                 ) {

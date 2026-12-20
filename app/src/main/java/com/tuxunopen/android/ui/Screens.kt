@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.nowMillisDirect
+
 import androidx.compose.runtime.Immutable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
@@ -43,12 +45,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -238,7 +237,7 @@ private object HomeListsCache {
 @Composable
 fun rememberTopBarVisible(listState: LazyListState): Boolean {
     var visible by rememberTrueState()
-    LaunchedEffect(listState) {
+    launchedEffectDirect(listState) {
         var prevIndex = 0
         var prevOffset = 0
         // Perf (v10.8.0): the scroll position was
@@ -568,7 +567,7 @@ fun HomeScreen(
     // Slim (v5.6.0): home category lists expanded every
     // category in full; each now defaults to first 5 like
     // the other home sections, expandable per category.
-    var expandedHomeCats by remember {
+    var expandedHomeCats by rememberDirect {
         mutableStateOf<Set<String>>(emptySetDirect())
     }
     // Random no-repeat (v7.3.0): shared by the top
@@ -633,10 +632,10 @@ fun HomeScreen(
                 // Warm the icon cache for the cards below so the
                 // first scroll does not pop icons in.
                 val preloadContext =
-                    androidx.compose.ui.platform.LocalContext.current
+                    appContext()
                 // Slim (v6.5.0): the seventeen apps-only home
                 // sections each filtered/sorted the whole
-                // catalog in their own remember (activity score
+                // catalog in their own rememberDirect (activity score
                 // computed twice per app, featured picks twice).
                 // One bucketing pass now fills every section;
                 // bucket order is catalog order and every sort
@@ -648,7 +647,7 @@ fun HomeScreen(
                 // sections compute now; unhiding one
                 // recomputes. Visible content is unchanged.
                 val visibleSections = state.visibleHomeSections
-                val homeLists = remember(apps, visibleSections) {
+                val homeLists = rememberDirect(apps, visibleSections) {
                     HomeListsCache.get(
                         apps, visibleSections,
                     ) ?: runDirect {
@@ -860,7 +859,7 @@ fun HomeScreen(
                     // now for the whole pass, same
                     // scores and sections.
                     val homeNow =
-                        System.currentTimeMillis()
+                        nowMillisDirect()
                     for (app in apps) {
                         if (needById) byId[app.id] = app
                         if (app.isExternal) {
@@ -1133,7 +1132,7 @@ fun HomeScreen(
                     }
                 }
                 val preloadUrls = homeLists.preloadUrls
-                androidx.compose.runtime.LaunchedEffect(preloadUrls) {
+                launchedEffectDirect(preloadUrls) {
                     for (url in preloadUrls) {
                         loadImageCached(preloadContext, url)
                     }
@@ -1146,7 +1145,7 @@ fun HomeScreen(
                 // catalog scan per remembered id.
                 // Slim (v6.17.0): reuse the home pass id
                 // index instead of rebuilding it per section.
-                val homeRecentViewed = remember(
+                val homeRecentViewed = rememberDirect(
                     homeLists, state.recentlyViewed,
                 ) {
                     // Perf (v10.28.0): re-entry cache
@@ -1174,7 +1173,7 @@ fun HomeScreen(
                 // Slim (v6.13.0): remembered; the newly-added
                 // log used to scan the catalog per entry and
                 // dedupe on every home recomposition.
-                val homeNewlyAdded = remember(
+                val homeNewlyAdded = rememberDirect(
                     homeLists, state.newlyAddedLog,
                 ) {
                     // Perf (v10.28.0): re-entry cache
@@ -1208,7 +1207,7 @@ fun HomeScreen(
                 val homeShotRich = homeLists.shotRich
                 val homeDescRich = homeLists.descRich
                 val homeProfileComplete = homeLists.profileComplete
-                val homeHealthy = remember(
+                val homeHealthy = rememberDirect(
                     apps, state.installedTick, visibleSections,
                 ) {
                     // Perf (v10.16.0): central cache in
@@ -1352,10 +1351,8 @@ fun HomeScreen(
                     // shortcuts with live counts, horizontally
                     // scrollable so small screens never squeeze.
                     item(key = "quick-entries", contentType = "quick-entries") {
-                        val quickContext =
-                            androidx.compose.ui.platform
-                                .LocalContext.current
-                        val updateCount = remember(
+                        val quickContext = appContext()
+                        val updateCount = rememberDirect(
                             apps, state.installedTick,
                             state.ignoredUpdates,
                         ) {
@@ -1368,7 +1365,7 @@ fun HomeScreen(
                         // Slim (v6.10.0): counted on every
                         // recomposition; remembered on the
                         // downloads map now.
-                        val queueActive = remember(state.downloads) {
+                        val queueActive = rememberDirect(state.downloads) {
                             // Perf (v10.33.0): re-entry
                             // cache; same number.
                             queueActiveCached(state.downloads)
@@ -1394,7 +1391,7 @@ fun HomeScreen(
                             count
                                 }
                         }
-                        val offlineCount = remember(apps) {
+                        val offlineCount = rememberDirect(apps) {
                             // Perf (v10.10.0): count the
                             // files directly; list() built
                             // a catalog id set, parsed
@@ -1718,7 +1715,7 @@ fun HomeScreen(
                             key = { "new-" + it.second.listKey },
                             contentType = { "app" },
                         ) { (entry, app) ->
-                            Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
+                            Column(modifier = sharedAnimateItem()) {
                                 AppRow(
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -1828,7 +1825,7 @@ fun HomeScreen(
                         }
                         items(recentViewed, key = { "viewed-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -1853,7 +1850,7 @@ fun HomeScreen(
                         }
                         items(curatedTop, key = { "cur-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -1878,7 +1875,7 @@ fun HomeScreen(
                         }
                         items(externalApps, key = { "ext-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -1918,7 +1915,7 @@ fun HomeScreen(
                         }
                         items(newAuto, key = { "auto-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -1951,7 +1948,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                    modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -1984,7 +1981,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                    modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2017,7 +2014,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                    modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2049,7 +2046,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                    modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2082,7 +2079,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                    modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2114,7 +2111,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                    modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2146,7 +2143,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                    modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2178,7 +2175,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                    modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2210,7 +2207,7 @@ fun HomeScreen(
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
-                                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                    modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -2233,7 +2230,7 @@ fun HomeScreen(
                         item(key = "title-recent", contentType = "title-recent") { SectionTitle("最近更新") }
                         items(recent, key = { "recent-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -2259,7 +2256,7 @@ fun HomeScreen(
                         item(key = "title-popular", contentType = "title-popular") { SectionTitle("大家都在用") }
                         items(popular, key = { "pop-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -2287,7 +2284,7 @@ fun HomeScreen(
                             }
                         items(shownCatGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
-                                modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                                modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -2383,7 +2380,7 @@ fun CategoryScreen(
     }
     // Home shortcut grid jump: honor a changed target even if this
     // screen was already composed once.
-    androidx.compose.runtime.LaunchedEffect(initialCategory) {
+    launchedEffectDirect(initialCategory) {
         if (!initialCategory.isNullOrBlankDirect()) {
             selected = initialCategory
         }
@@ -2399,12 +2396,12 @@ fun CategoryScreen(
     // again recounted all 2919 apps. Hoisted
     // out, they live as long as the page does.
     // Chip order and counts unchanged.
-    val categoryCounts = remember(state.apps) {
+    val categoryCounts = rememberDirect(state.apps) {
         // Perf (v10.11.0): central cache shared
         // with search + category overview.
         state.categoryCounts()
     }
-    val orderedCategories = remember(categoryCounts) {
+    val orderedCategories = rememberDirect(categoryCounts) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the count table identity; same chip order.
         orderedCatsCached(categoryCounts) ?: runDirect {
@@ -2473,7 +2470,7 @@ fun CategoryScreen(
             val group = state.categoryGroup(category)
             // Perf (v6.37.0): take(20) copied on every
             // recomposition (download ticks included).
-            val shownGroup = remember(group, showAllCat) {
+            val shownGroup = rememberDirect(group, showAllCat) {
                 if (showAllCat) group else group.takeCachedDirect(20)
             }
             // Slim (v5.8.0): featured sort cached on the
@@ -2514,7 +2511,7 @@ fun CategoryScreen(
                     }
                     items(shownGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                         AppRow(
-                            modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                            modifier = sharedAnimateItem(),
                             app = app,
                             pinned = app.origin == "curated",
                                 favorite = app.id in state.favorites,
@@ -2619,7 +2616,7 @@ private fun CategoryHeaderStats(
     // Simpler (v7.6.0): one pass also counts in-store
     // apps; header title + chip already show the total,
     // so the old 收录 stat only repeated it.
-    val headerCounts = remember(
+    val headerCounts = rememberDirect(
         group, state.installedTick, state.ignoredUpdates,
     ) {
         // Perf (v10.28.0): re-entry cache keyed by
@@ -2813,8 +2810,8 @@ private fun CategoryFeaturedRow(
 @Composable
 fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     var query by rememberSaveableEmptyStringState()
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var history by remember {
+    val context = appContext()
+    var history by rememberDirect {
         mutableStateOf(
             com.tuxunopen.android.data.SearchHistoryStore.load(context),
         )
@@ -2921,11 +2918,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var showSaveSearch by rememberFalseState()
         var saveSearchName by rememberEmptyStringState()
         var saveSearchPinned by rememberFalseState()
-        var saveSearchError by remember {
+        var saveSearchError by rememberDirect {
             mutableStateOf<String?>(null)
         }
         var showSavedManager by rememberFalseState()
-        var savedFeedback by remember {
+        var savedFeedback by rememberDirect {
             mutableStateOf<String?>(null)
         }
         val anyFilter = categoryFilter != null
@@ -3173,13 +3170,13 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // longer throws the count away and recounts
         // all 2919 apps on the way back up. Chip
         // order and counts unchanged.
-        val searchCatCounts = remember(state.apps) {
+        val searchCatCounts = rememberDirect(state.apps) {
             // Perf (v10.11.0): central cache, same
             // counts and chip order.
             state.categoryCounts()
         }
         val searchCategories =
-            remember(searchCatCounts) {
+            rememberDirect(searchCatCounts) {
                 orderedCategories(searchCatCounts, true)
             }
         AppExpandVisibility(searchTopVisible) {
@@ -3218,7 +3215,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // once in a matches() filter and again inside
         // search() for ordering. Category first, then one
         // scoring pass; same results, same order.
-        val results = remember(
+        val results = rememberDirect(
             state.apps, query, categoryFilter,
         ) {
             // Perf (v10.17.0): file-local cache;
@@ -3240,7 +3237,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var showAllResults by rememberSaveableFalseState(query, categoryFilter)
         // Perf (v6.37.0): take(30) copied on every
         // recomposition; cache it on its inputs.
-        val shownResults = remember(results, showAllResults) {
+        val shownResults = rememberDirect(results, showAllResults) {
             if (showAllResults) {
                 results
             } else {
@@ -3260,7 +3257,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         // "Did you mean" for typo'd queries with no/weak hits.
-        val suggestions = remember(results, query, state.apps) {
+        val suggestions = rememberDirect(results, query, state.apps) {
             if (results.isEmptyDirect() && query.isNotBlankDirect()) {
                 // Perf (v10.17.0): same re-entry
                 // cache as the results; the edit-
@@ -3384,7 +3381,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             ) {
                 items(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
                     AppRow(
-                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                        modifier = sharedAnimateItem(),
                         app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -3473,7 +3470,7 @@ fun BatchProgressCard(state: StoreState) {
             else -> Unit
         }
     }
-    val queuedBytes = remember(state.apps, queuedIds) {
+    val queuedBytes = rememberDirect(state.apps, queuedIds) {
         if (queuedIds.isEmptyDirect()) {
             0L
         } else {
@@ -3756,7 +3753,7 @@ fun UpdatesScreen(
         // their first 10 on every recomposition,
         // download ticks included; cached on their
         // inputs now, same lists and order.
-        val shownIgnored = remember(
+        val shownIgnored = rememberDirect(
             ignored, ignoredExpanded,
         ) {
             if (ignoredExpanded) {
@@ -3775,7 +3772,7 @@ fun UpdatesScreen(
                 }
             }
         }
-        val shownUpToDate = remember(
+        val shownUpToDate = rememberDirect(
             upToDate, upToDateExpanded,
         ) {
             if (upToDateExpanded) {
@@ -3800,7 +3797,7 @@ fun UpdatesScreen(
         // summary sumOf on every recomposition; one partition
         // plus a remembered byte total now, numbers unchanged.
         val (inStoreUpdates, externalUpdates) =
-            remember(updates) {
+            rememberDirect(updates) {
                 // Perf (v10.33.0): re-entry cache
                 // keyed by the updates identity.
                 updatesPartitionCached(updates) ?: runDirect {
@@ -3820,7 +3817,7 @@ fun UpdatesScreen(
                 built
                 }
             }
-        val inStoreUpdateBytes = remember(inStoreUpdates) {
+        val inStoreUpdateBytes = rememberDirect(inStoreUpdates) {
             // Perf (v10.33.0): re-entry cache; same total.
             inStoreBytesCached(inStoreUpdates) ?: runDirect {
             // Perf (v6.65.0): sumOf lambda pass; add
@@ -3835,7 +3832,7 @@ fun UpdatesScreen(
         }
         // Perf (v9.5.0): same caching for the main
         // list head; same first 15, same order.
-        val visibleUpdates = remember(
+        val visibleUpdates = rememberDirect(
             shownUpdates, showAllUpdates,
         ) {
             if (showAllUpdates) {
@@ -4026,7 +4023,7 @@ fun UpdatesScreen(
                     }
                     items(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                         val info = state.installed(app)
-                        Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
+                        Column(modifier = sharedAnimateItem()) {
                             AppRow(
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -4090,7 +4087,7 @@ fun UpdatesScreen(
                             }
                         }
                         items(shownIgnored, key = { "ig-" + it.listKey }, contentType = { "app" }) { app ->
-                            Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
+                            Column(modifier = sharedAnimateItem()) {
                                 AppRow(
                                     app = app,
                                 favorite = app.id in state.favorites,
@@ -4151,7 +4148,7 @@ fun UpdatesScreen(
                             // lookup shared by the row and
                             // the caption below it.
                             val info = state.installed(app)
-                            Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
+                            Column(modifier = sharedAnimateItem()) {
                                 AppRow(
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -4334,7 +4331,7 @@ private val ONBOARDING_PAGES = listOfDirect(
 fun OnboardingScreen(onFinish: () -> Unit) {
     val pages = ONBOARDING_PAGES
     val pagerState = rememberPagerState(pageCount = { pages.size })
-    val scope = rememberCoroutineScope()
+    val scope = appCoroutineScope()
     val page = pagerState.currentPage
     Column(
         modifier = SharedFillMaxSize

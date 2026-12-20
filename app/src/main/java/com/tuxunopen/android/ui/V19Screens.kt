@@ -38,11 +38,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -50,7 +47,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
@@ -288,7 +284,7 @@ fun SubscriptionManageScreen(
     // Slim (v6.5.0): two uncached filters re-ran on every
     // recompose; one remembered partition pass now, same
     // lists in the same order.
-    val (categorySubs, authorSubs) = remember(subs) {
+    val (categorySubs, authorSubs) = rememberDirect(subs) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the subscription list identity; same
         // two lists in the same order.
@@ -315,7 +311,7 @@ fun SubscriptionManageScreen(
     // state (100+ author rows when expanded); lowercase
     // sets are built once, rows just look up. Matching
     // stays case-insensitive, exactly as before.
-    val checkedCategories = remember(categorySubs) {
+    val checkedCategories = rememberDirect(categorySubs) {
         // Perf (v10.28.0): re-entry cache; same set.
         checkedCatsCached(categorySubs) ?: runDirect {
         // Perf (v6.66.0): mapTo lambda pass; fill
@@ -328,7 +324,7 @@ fun SubscriptionManageScreen(
         out
         }
     }
-    val checkedAuthors = remember(authorSubs) {
+    val checkedAuthors = rememberDirect(authorSubs) {
         // Perf (v10.28.0): re-entry cache; same set.
         checkedAuthorsCached(authorSubs) ?: runDirect {
         val out = HashSet<String>(authorSubs.size * 2)
@@ -339,7 +335,7 @@ fun SubscriptionManageScreen(
         out
         }
     }
-    val singleApps = remember(state.apps, state.subscriptions) {
+    val singleApps = rememberDirect(state.apps, state.subscriptions) {
         singleAppsCached(state.apps, state.subscriptions)
     }
     // Slim (v6.5.0): category counts, the category table and
@@ -347,7 +343,7 @@ fun SubscriptionManageScreen(
     // in their own remember. One pass now builds all three;
     // first-appearance order is kept exactly as groupBy /
     // distinct produced it.
-    val subIndex = remember(state.apps) {
+    val subIndex = rememberDirect(state.apps) {
         subIndexCached(state.apps)
     }
     val categoryCounts = subIndex.first
@@ -359,7 +355,7 @@ fun SubscriptionManageScreen(
 
     val categories = subIndex.second
     val authors = subIndex.third
-    val matchedAuthors = remember(authors, authorQuery) {
+    val matchedAuthors = rememberDirect(authors, authorQuery) {
         // Perf (v10.28.0): re-entry cache keyed by
         // author table identity + query; same hits.
         matchedAuthorsCached(authors, authorQuery)
@@ -395,7 +391,7 @@ fun SubscriptionManageScreen(
     // searching always shows every match.
     // Perf (v6.37.0): take(12) copied on every
     // recomposition; cache it on its inputs.
-    val shownAuthors = remember(
+    val shownAuthors = rememberDirect(
         matchedAuthors, authorQuery, authorsExpanded,
     ) {
         // Perf (v10.34.0): first-twelve cached by
@@ -411,7 +407,7 @@ fun SubscriptionManageScreen(
     // Recent hits: replay stored change-history entries through
     // the data detector, only entries after each subscription
     // was created count (same guard as the notifier).
-    val recentHits = remember(subs, state.changeHistory, state.apps) {
+    val recentHits = rememberDirect(subs, state.changeHistory, state.apps) {
         // Perf (v10.28.0): re-entry cache keyed by
         // subscriptions + history + catalog
         // identities; same hits, same order.
@@ -900,7 +896,7 @@ private fun SubscriptionRow(
     onApp: (CatalogApp) -> Unit,
     onNote: (String) -> Unit,
 ) {
-    val matching = remember(state.apps, sub.key) {
+    val matching = rememberDirect(state.apps, sub.key) {
         subMatchingCached(state.apps, sub)
     }
     // Slim (v4.8.0): default 12, expandable to every match
@@ -1239,7 +1235,7 @@ fun PerformanceScreen(
     state: StoreState,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = LocalClipboardManager.current
     var tick by rememberZeroIntState()
     var note by rememberNullState<String>()
@@ -1247,13 +1243,13 @@ fun PerformanceScreen(
     var confirmCleanIcons by rememberFalseState()
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val report = remember(tick) { PerfAuditStore.report(context) }
-    val usage = remember(tick) { StorageManager.usage(context) }
-    val memory = remember(tick) { readMemorySnapshot(context) }
-    var iconCoverage by remember {
+    val report = rememberDirect(tick) { PerfAuditStore.report(context) }
+    val usage = rememberDirect(tick) { StorageManager.usage(context) }
+    val memory = rememberDirect(tick) { readMemorySnapshot(context) }
+    var iconCoverage by rememberDirect {
         mutableStateOf<Pair<Int, Int>?>(null)
     }
-    LaunchedEffect(state.apps, tick) {
+    launchedEffectDirect(state.apps, tick) {
         val apps = state.apps
         iconCoverage = withContext(Dispatchers.IO) {
             // Slim (v6.21.0): one pass instead of map+filter+count.
@@ -2224,16 +2220,16 @@ fun ShareCardDialog(
     app: CatalogApp,
     onDismiss: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = LocalClipboardManager.current
-    val scope = rememberCoroutineScope()
+    val scope = appCoroutineScope()
     val personal = state.ratingNoteOf(app)
     val hasPersonal = personal != null && !personal.isEmpty
     var includePersonal by rememberFalseState(app.id)
     var bitmap by rememberNullState<Bitmap>(app.id)
     var busy by rememberTrueState(app.id)
     var note by rememberNullState<String>(app.id)
-    val card = remember(app, includePersonal, state.installedTick) {
+    val card = rememberDirect(app, includePersonal, state.installedTick) {
         AppShareCards.build(
             app = app,
             context = context,
@@ -2246,7 +2242,7 @@ fun ShareCardDialog(
     // and the colors object were rebuilt on
     // every recomposition; remembered by
     // scheme identity, same values.
-    val colors = remember(scheme) {
+    val colors = rememberDirect(scheme) {
         ShareCardColors(
         surface = scheme.surface.toArgb(),
         header = scheme.primaryContainer.toArgb(),
@@ -2260,7 +2256,7 @@ fun ShareCardDialog(
         onPersonalBox = scheme.onTertiaryContainer.toArgb(),
         )
     }
-    LaunchedEffect(card) {
+    launchedEffectDirect(card) {
         busy = true
         note = null
         bitmap = try {

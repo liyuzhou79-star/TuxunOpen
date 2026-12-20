@@ -16,16 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -94,17 +90,17 @@ fun GitHubScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = LocalClipboardManager.current
-    val scope = rememberCoroutineScope()
-    var user by remember { mutableStateOf(GitHubAuth.cachedUser(context)) }
-    var signedIn by remember {
+    val scope = appCoroutineScope()
+    var user by rememberDirect { mutableStateOf(GitHubAuth.cachedUser(context)) }
+    var signedIn by rememberDirect {
         mutableStateOf(GitHubAuth.token(context) != null)
     }
     var device by rememberNullState<GitHubAuth.DeviceCode>()
     var busy by rememberFalseState()
     var message by rememberNullState<String>()
-    var starredApps by remember { mutableStateOf<List<CatalogApp>?>(null) }
+    var starredApps by rememberDirect { mutableStateOf<List<CatalogApp>?>(null) }
     var unmatchedCount by rememberZeroIntState()
     var pollJob by rememberNullState<Job>()
 
@@ -263,7 +259,7 @@ fun GitHubScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
+    launchedEffectDirect(Unit) {
         if (signedIn) {
             refreshUser()
             loadStarred()
@@ -509,16 +505,16 @@ fun GitHubScreen(
 
 @Composable
 private fun GitHubAvatar(url: String?) {
-    val context = LocalContext.current
+    val context = appContext()
     // Perf (v10.7.0): memory-cache hit shows at
     // once instead of flashing the placeholder
     // while the effect re-checks the same cache.
-    var bitmap by remember(url) {
+    var bitmap by rememberDirect(url) {
         mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(
             if (url == null) null else peekImageCache(url, 256),
         )
     }
-    LaunchedEffect(url) {
+    launchedEffectDirect(url) {
         if (url != null) {
             bitmap = loadImageCached(context, url, maxDimensionPx = 256)
         }
@@ -557,19 +553,19 @@ fun GitHubStarButton(app: CatalogApp) {
     // split cached by app identity instead of
     // re-trimming/re-validating on every
     // recomposition of the detail page. Same repo.
-    val repoParts = remember(app) {
+    val repoParts = rememberDirect(app) {
         starRepoPartsCached(app)
     }
     val repo = repoParts?.first ?: return
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val context = appContext()
+    val scope = appCoroutineScope()
     var starred by rememberNullState<Boolean>(app.id)
     var busy by rememberFalseState(app.id)
     var note by rememberNullState<String>(app.id)
     var showLoginPrompt by rememberFalseState(app.id)
 
-    LaunchedEffect(app.id) {
-        val token = GitHubAuth.token(context) ?: return@LaunchedEffect
+    launchedEffectDirect(app.id) {
+        val token = GitHubAuth.token(context) ?: return@launchedEffectDirect
         val owner = repoParts.second
         val name = repoParts.third
         try {

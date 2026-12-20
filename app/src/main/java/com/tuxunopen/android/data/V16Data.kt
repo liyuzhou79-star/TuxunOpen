@@ -30,7 +30,7 @@ import java.util.Calendar
  */
 fun publishedAgeDays(
     iso: String?,
-    nowMillis: Long = System.currentTimeMillis(),
+    nowMillis: Long = nowMillisDirect(),
 ): Long? {
     val localMidnight = parseCatalogDateMillis(iso)
         ?: return null
@@ -455,7 +455,7 @@ object AppHealthCheck {
     fun check(
         apps: List<CatalogApp>,
         installed: Map<String, InstalledInfo>,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): AppHealthReport {
         // Perf (v6.42.0): one pass collects the positive
         // sizes overall and per category (the median only
@@ -878,7 +878,7 @@ object LocalRecommendationEngine {
         apps: List<CatalogApp>,
         signals: RecommendationSignals,
         limit: Int = 10,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): RecommendationResult {
         val profile = tasteProfile(apps, signals)
         if (limit <= 0 || apps.isEmptyDirect()) {
@@ -1286,7 +1286,7 @@ fun formatTrafficSize(bytes: Long): String =
 /** Pure aggregation over traffic entries; [nowMillis] for windows. */
 fun downloadTrafficStats(
     entries: List<DownloadTrafficEntry>,
-    nowMillis: Long = System.currentTimeMillis(),
+    nowMillis: Long = nowMillisDirect(),
     topApps: Int = 10,
     dayBuckets: Int = 14,
 ): DownloadTrafficStats {
@@ -1505,7 +1505,7 @@ object DownloadTrafficStore {
         app: CatalogApp,
         bytes: Long,
         ok: Boolean,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ) {
         if (bytes <= 0) return
         add(
@@ -1528,7 +1528,7 @@ object DownloadTrafficStore {
 
     fun stats(
         context: Context,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): DownloadTrafficStats = downloadTrafficStats(list(context), nowMillis)
 
     /** Network kind right now; UNKNOWN when offline/unreadable. */
@@ -1586,25 +1586,25 @@ object DownloadTrafficStore {
         // would pin the row atop the newest-first
         // list forever; drop it like the catalog
         // generated-at guard (today + 2 days).
-        val maxTime = System.currentTimeMillis() + 172_800_000L
+        val maxTime = nowMillisDirect() + 172_800_000L
         for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
-            val obj = arr.optJSONObject(i) ?: continue
-            val appId = obj.optString("appId").trimDirect()
-            val bytes = obj.optLong("bytes")
-            val time = obj.optLong("timeMillis")
+            val obj = arr.optJSONObjectDirect(i) ?: continue
+            val appId = obj.optStringDirect("appId").trimDirect()
+            val bytes = obj.optLongDirect("bytes")
+            val time = obj.optLongDirect("timeMillis")
             if (appId.isBlankDirect() || bytes <= 0 ||
                 time <= 0 || time > maxTime
             ) continue
             result.add(
                 DownloadTrafficEntry(
                     appId = appId.takeDirect(128),
-                    appName = obj.optString("appName").takeDirect(200),
-                    version = obj.optString("version").takeDirect(64),
+                    appName = obj.optStringDirect("appName").takeDirect(200),
+                    version = obj.optStringDirect("version").takeDirect(64),
                     timeMillis = time,
                     bytes = bytes.coerceAtMostDirect(64L * 1024 * 1024 * 1024),
                     networkKind = TrafficNetworkKind
-                        .fromId(obj.optString("network")),
-                    ok = obj.optBoolean("ok"),
+                        .fromId(obj.optStringDirect("network")),
+                    ok = obj.optBooleanDirect("ok"),
                 ),
             )
         }
@@ -1661,7 +1661,7 @@ object DownloadTrafficStore {
 object DownloadHistoryExport {
     fun exportJson(
         context: Context,
-        exportedAtMillis: Long = System.currentTimeMillis(),
+        exportedAtMillis: Long = nowMillisDirect(),
     ): String {
         val records = jsonArrayOfDirect(DownloadRecords.list(context)) { r ->
                 JSONObject()
@@ -1721,7 +1721,7 @@ object DownloadHistoryExport {
     /** Plain-text history + traffic summary for the share sheet. */
     fun exportText(
         context: Context,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): String {
         val records = DownloadRecords.list(context)
         val stats = DownloadTrafficStore.stats(context, nowMillis)
@@ -1963,7 +1963,7 @@ fun categoryBoard(
     apps: List<CatalogApp>,
     category: String,
     limitPerBoard: Int = 5,
-    nowMillis: Long = System.currentTimeMillis(),
+    nowMillis: Long = nowMillisDirect(),
     trendMonths: Int = 6,
 ): CategoryBoard? {
     val group = if (category == "全部") {

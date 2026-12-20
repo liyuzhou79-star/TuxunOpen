@@ -123,7 +123,7 @@ right: CatalogApp,
 installedLeft: InstalledInfo? = null,
 installedRight: InstalledInfo? = null,
 includeInstalled: Boolean = false,
-exportedAtMillis: Long = System.currentTimeMillis(),
+exportedAtMillis: Long = nowMillisDirect(),
 ): String {
 val comparison = compareApps(left, right)
 val sb = StringBuilder()
@@ -195,7 +195,7 @@ right: CatalogApp,
 installedLeft: InstalledInfo? = null,
 installedRight: InstalledInfo? = null,
 includeInstalled: Boolean = false,
-exportedAtMillis: Long = System.currentTimeMillis(),
+exportedAtMillis: Long = nowMillisDirect(),
 ): String {
 val comparison = compareApps(left, right)
 fun cell(value: String): String =
@@ -299,7 +299,7 @@ right: CatalogApp,
 installedLeft: InstalledInfo? = null,
 installedRight: InstalledInfo? = null,
 includeInstalled: Boolean = false,
-exportedAtMillis: Long = System.currentTimeMillis(),
+exportedAtMillis: Long = nowMillisDirect(),
 ): String {
 val comparison = compareApps(left, right)
 val (leftWins, rightWins) = winCounts(comparison)
@@ -425,7 +425,7 @@ data class MonthlyStorageSnapshot(
         /** Snapshot of a live [StorageUsage] at [nowMillis]. */
         fun fromUsage(
             usage: StorageUsage,
-            nowMillis: Long = System.currentTimeMillis(),
+            nowMillis: Long = nowMillisDirect(),
         ): MonthlyStorageSnapshot = MonthlyStorageSnapshot(
             monthKey = monthKeyOf(nowMillis),
             recordedAtMillis = nowMillis,
@@ -501,7 +501,7 @@ object MonthlyStorageSnapshotStore {
      */
     fun recordNow(
         context: Context,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
         liveUsage: StorageUsage? = null,
     ): MonthlyStorageSnapshot {
         // Perf (v10.18.0): the monthly report
@@ -582,16 +582,16 @@ object MonthlyStorageSnapshotStore {
         if (arr == null) return emptyListDirect()
         val cap = 64L * 1024 * 1024 * 1024
         fun bytes(obj: JSONObject, key: String): Long =
-            obj.optLong(key).coerceInDirect(0L, cap)
+            obj.optLongDirect(key).coerceInDirect(0L, cap)
         val byMonth = LinkedHashMap<String, MonthlyStorageSnapshot>()
         // Fail-safe (v10.1.0): newest sample wins per
         // month, so a far-future recordedAt would
         // block every real sample forever; drop it.
-        val maxTime = System.currentTimeMillis() + 172_800_000L
+        val maxTime = nowMillisDirect() + 172_800_000L
         for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
-            val obj = arr.optJSONObject(i) ?: continue
-            val monthKey = obj.optString("monthKey").trimDirect()
-            val recordedAt = obj.optLong("recordedAtMillis")
+            val obj = arr.optJSONObjectDirect(i) ?: continue
+            val monthKey = obj.optStringDirect("monthKey").trimDirect()
+            val recordedAt = obj.optLongDirect("recordedAtMillis")
             if (!isMonthKeyDirect(monthKey) ||
                 recordedAt <= 0 || recordedAt > maxTime
             ) {
@@ -607,15 +607,15 @@ object MonthlyStorageSnapshotStore {
                 logBytes = bytes(obj, "logBytes"),
                 recordsBytes = bytes(obj, "recordsBytes"),
                 cleanableBytes = bytes(obj, "cleanableBytes"),
-                iconCacheCount = obj.optInt("iconCacheCount")
+                iconCacheCount = obj.optIntDirect("iconCacheCount")
                     .coerceInDirect(0, 1_000_000),
                 offlinePackageCount =
-                    obj.optInt("offlinePackageCount")
+                    obj.optIntDirect("offlinePackageCount")
                         .coerceInDirect(0, 1_000_000),
-                partialCount = obj.optInt("partialCount")
+                partialCount = obj.optIntDirect("partialCount")
                     .coerceInDirect(0, 1_000_000),
                 downloadRecordCount =
-                    obj.optInt("downloadRecordCount")
+                    obj.optIntDirect("downloadRecordCount")
                         .coerceInDirect(0, 1_000_000),
             )
             val existing = byMonth[monthKey]
@@ -881,7 +881,7 @@ object MonthlyUsageReports {
     /** Month key [monthsAgo] months before [nowMillis]'s month. */
     fun monthKeyMonthsAgo(
         monthsAgo: Int,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): String {
         val cal = sharedCalendar()
         cal.timeInMillis = nowMillis
@@ -901,7 +901,7 @@ object MonthlyUsageReports {
         downloadRecords: List<DownloadRecord> = emptyListDirect(),
         snapshots: List<MonthlyStorageSnapshot> = emptyListDirect(),
         liveStorage: StorageUsage? = null,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
         topApps: Int = 10,
     ): MonthlyUsageReport {
         val start = monthStartMillis(monthKey)
@@ -1090,7 +1090,7 @@ object MonthlyUsageReports {
     fun report(
         context: Context,
         monthsAgo: Int = 0,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): MonthlyUsageReport {
         val live = StorageManager.usage(context)
         MonthlyStorageSnapshotStore.recordNow(
@@ -1114,7 +1114,7 @@ object MonthlyUsageReports {
     fun reports(
         context: Context,
         months: Int = 6,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): List<MonthlyUsageReport> {
         val count = months.coerceInDirect(1, 24)
         val live = StorageManager.usage(context)
@@ -1433,7 +1433,7 @@ data class WidgetSnapshot(
 
     /** Age of this snapshot at [nowMillis], never negative. */
     fun ageMillis(
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): Long = (nowMillis - generatedAtMillis).coerceAtLeastDirect(0L)
 
     /**
@@ -1442,7 +1442,7 @@ data class WidgetSnapshot(
      * rebuild it instead of trusting the numbers blindly.
      */
     fun isStale(
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
         maxAgeMillis: Long = DEFAULT_MAX_AGE_MILLIS,
     ): Boolean =
         // Future guard (v10.31.0): a snapshot
@@ -1460,7 +1460,7 @@ data class WidgetSnapshot(
 
         /** Empty snapshot for "never built yet" rendering. */
         fun empty(
-            nowMillis: Long = System.currentTimeMillis(),
+            nowMillis: Long = nowMillisDirect(),
         ): WidgetSnapshot = WidgetSnapshot(
             generatedAtMillis = nowMillis,
             catalogCount = 0,
@@ -1570,66 +1570,66 @@ object WidgetSnapshotStore {
     /** Tolerant parse; null when the shape is not a snapshot. */
     fun parseJson(root: JSONObject?): WidgetSnapshot? {
         if (root == null) return null
-        val generatedAt = root.optLong("generatedAtMillis")
+        val generatedAt = root.optLongDirect("generatedAtMillis")
         if (generatedAt <= 0) return null
         // Future clamp (v10.31.0): see
         // isStale; a far-future stamp is a
         // corrupt snapshot, rebuild instead.
-        if (generatedAt > System.currentTimeMillis() +
+        if (generatedAt > nowMillisDirect() +
             172_800_000L
         ) return null
         val updates = ArrayList<WidgetUpdateItem>()
-        val updatesArr = root.optJSONArray("updates")
+        val updatesArr = root.optJSONArrayDirect("updates")
         if (updatesArr != null) {
             for (i in 0 until minDirect(updatesArr.length(), 50)) {
-                val obj = updatesArr.optJSONObject(i) ?: continue
-                val appId = obj.optString("appId").trimDirect()
+                val obj = updatesArr.optJSONObjectDirect(i) ?: continue
+                val appId = obj.optStringDirect("appId").trimDirect()
                 if (appId.isBlankDirect()) continue
                 updates.add(
                     WidgetUpdateItem(
                         appId = appId.takeDirect(128),
-                        name = obj.optString("name").takeDirect(200),
-                        packageName = obj.optString("packageName")
+                        name = obj.optStringDirect("name").takeDirect(200),
+                        packageName = obj.optStringDirect("packageName")
                             .takeDirect(200),
                         installedVersion =
-                            obj.optString("installedVersion")
+                            obj.optStringDirect("installedVersion")
                                 .takeDirect(64),
                         catalogVersion =
-                            obj.optString("catalogVersion")
+                            obj.optStringDirect("catalogVersion")
                                 .takeDirect(64),
-                        apkSize = obj.optLong("apkSize")
+                        apkSize = obj.optLongDirect("apkSize")
                             .coerceInDirect(0L, 8_589_934_592L),
-                        iconUrl = obj.optString("iconUrl")
+                        iconUrl = obj.optStringDirect("iconUrl")
                             .takeDirect(2048)
                             .takeIfDirect { it.isNotBlankDirect() },
-                        subscribed = obj.optBoolean("subscribed"),
+                        subscribed = obj.optBooleanDirect("subscribed"),
                     ),
                 )
             }
         }
         val recommendations = ArrayList<WidgetRecommendedItem>()
-        val recArr = root.optJSONArray("recommendations")
+        val recArr = root.optJSONArrayDirect("recommendations")
         if (recArr != null) {
             for (i in 0 until minDirect(recArr.length(), 50)) {
-                val obj = recArr.optJSONObject(i) ?: continue
-                val appId = obj.optString("appId").trimDirect()
+                val obj = recArr.optJSONObjectDirect(i) ?: continue
+                val appId = obj.optStringDirect("appId").trimDirect()
                 if (appId.isBlankDirect()) continue
                 recommendations.add(
                     WidgetRecommendedItem(
                         appId = appId.takeDirect(128),
-                        name = obj.optString("name").takeDirect(200),
-                        intro = obj.optString("intro").takeDirect(300),
-                        category = obj.optString("category")
+                        name = obj.optStringDirect("name").takeDirect(200),
+                        intro = obj.optStringDirect("intro").takeDirect(300),
+                        category = obj.optStringDirect("category")
                             .takeDirect(100),
-                        versionName = obj.optString("versionName")
+                        versionName = obj.optStringDirect("versionName")
                             .takeDirect(64),
-                        apkSize = obj.optLong("apkSize")
+                        apkSize = obj.optLongDirect("apkSize")
                             .coerceInDirect(0L, 8_589_934_592L),
-                        iconUrl = obj.optString("iconUrl")
+                        iconUrl = obj.optStringDirect("iconUrl")
                             .takeDirect(2048)
                             .takeIfDirect { it.isNotBlankDirect() },
-                        reason = obj.optString("reason").takeDirect(300),
-                        score = obj.optInt("score")
+                        reason = obj.optStringDirect("reason").takeDirect(300),
+                        score = obj.optIntDirect("score")
                             .coerceInDirect(-1_000_000, 1_000_000),
                     ),
                 )
@@ -1637,27 +1637,27 @@ object WidgetSnapshotStore {
         }
         return WidgetSnapshot(
             generatedAtMillis = generatedAt,
-            catalogCount = root.optInt("catalogCount")
+            catalogCount = root.optIntDirect("catalogCount")
                 .coerceInDirect(0, 1_000_000),
             catalogFetchedAtMillis =
-                root.optLong("catalogFetchedAtMillis")
+                root.optLongDirect("catalogFetchedAtMillis")
                     .coerceInDirect(
                         0L,
-                        System.currentTimeMillis() +
+                        nowMillisDirect() +
                             172_800_000L,
                     ),
             catalogOriginLabel =
-                root.optString("catalogOriginLabel").takeDirect(100),
-            installedCount = root.optInt("installedCount")
+                root.optStringDirect("catalogOriginLabel").takeDirect(100),
+            installedCount = root.optIntDirect("installedCount")
                 .coerceInDirect(0, 1_000_000),
-            updateCount = root.optInt("updateCount")
+            updateCount = root.optIntDirect("updateCount")
                 .coerceInDirect(0, 1_000_000),
-            ignoredUpdateCount = root.optInt("ignoredUpdateCount")
+            ignoredUpdateCount = root.optIntDirect("ignoredUpdateCount")
                 .coerceInDirect(0, 1_000_000),
             externalUpdateCount =
-                root.optInt("externalUpdateCount")
+                root.optIntDirect("externalUpdateCount")
                     .coerceInDirect(0, 1_000_000),
-            updateTotalBytes = root.optLong("updateTotalBytes")
+            updateTotalBytes = root.optLongDirect("updateTotalBytes")
                 .coerceInDirect(0L, 429_496_729_600L),
             updates = updates,
             recommendations = recommendations,
@@ -1693,7 +1693,7 @@ object WidgetDataProvider {
         catalogOriginLabel: String = "",
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): WidgetSnapshot {
         var ignoredCount = 0
         var externalCount = 0
@@ -1799,7 +1799,7 @@ object WidgetDataProvider {
         catalogOriginLabel: String = "",
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): WidgetSnapshot {
         val installed = AppHealthCheck.installedById(context, apps)
         val signals = RecommendationSignals(
@@ -1851,7 +1851,7 @@ object WidgetDataProvider {
         context: Context,
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): WidgetSnapshot {
         val local = CatalogRepository.loadLocal(context)
         return snapshot(
@@ -1885,7 +1885,7 @@ object WidgetDataProvider {
         context: Context,
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): WidgetSnapshot = synchronized(refreshLock) {
         val snapshot = snapshotFromLocalCatalog(
             context = context,
@@ -1907,7 +1907,7 @@ object WidgetDataProvider {
     fun current(
         context: Context,
         maxAgeMillis: Long = WidgetSnapshot.DEFAULT_MAX_AGE_MILLIS,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): WidgetSnapshot {
         val stored = WidgetSnapshotStore.load(context)
         if (stored != null &&

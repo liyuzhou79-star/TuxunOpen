@@ -306,7 +306,7 @@ object AutoUpdatePolicy {
      */
     fun nextWindowStartMillis(
         settings: StoreSettings,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): Long? {
         val cal = sharedCalendar()
         cal.timeInMillis = nowMillis
@@ -333,7 +333,7 @@ object AutoUpdatePolicy {
     fun evaluate(
         settings: StoreSettings,
         conditions: AutoUpdateConditions,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): AutoUpdateDecision {
         val reasons = ArrayList<AutoUpdateBlockReason>()
         if (!settings.autoUpdateEnabled) {
@@ -376,7 +376,7 @@ object AutoUpdatePolicy {
      */
     fun conditionsNow(
         context: Context,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): AutoUpdateConditions {
         // Perf (v10.74.0): shared per-thread
         // calendar; minuteOfDay is read up front
@@ -435,7 +435,7 @@ object AutoUpdatePolicy {
     fun evaluateNow(
         context: Context,
         settings: StoreSettings = SettingsStore.load(context),
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): AutoUpdateDecision = evaluate(
         settings = settings,
         conditions = conditionsNow(context, nowMillis),
@@ -692,7 +692,7 @@ groups: List<FavoriteGroup> = emptyListDirect(),
 catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "",
 note: String = "",
-exportedAtMillis: Long = System.currentTimeMillis(),
+exportedAtMillis: Long = nowMillisDirect(),
 ): String {
 // Perf (v6.61.0): map + filter + distinct + toSet
 // built several lists; one pass trims, checks and
@@ -756,7 +756,7 @@ context: Context,
 catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "我的收藏",
 note: String = "",
-exportedAtMillis: Long = System.currentTimeMillis(),
+exportedAtMillis: Long = nowMillisDirect(),
 ): String = exportCollectionJson(
 ids = FavoritesStore.load(context).sortedDirect(),
 groups = FavoriteGroups.list(context),
@@ -778,7 +778,7 @@ groups: List<FavoriteGroup> = emptyListDirect(),
 catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "我的收藏",
 note: String = "",
-exportedAtMillis: Long = System.currentTimeMillis(),
+exportedAtMillis: Long = nowMillisDirect(),
 ): String {
 // Perf (v6.61.0): map + filter + distinct + toSet
 // built several lists; one pass trims, checks and
@@ -1010,7 +1010,7 @@ throw IllegalArgumentException(
 "导入内容读不懂，请粘贴分享的完整文本。",
 )
 }
-val type = root.optString("type").trimDirect()
+val type = root.optStringDirect("type").trimDirect()
 if (type.isNotBlankDirect() && type!= "favorites" &&
 type!= "favorite-collection" &&
 type!= "settings-backup"
@@ -1020,37 +1020,37 @@ throw IllegalArgumentException(
 )
 }
 val maxVersion = if (type == "settings-backup") 2 else 1
-val shareVersion = root.optInt("version", 1)
+val shareVersion = root.optIntDirect("version", 1)
 if (shareVersion < 1 || shareVersion > maxVersion) {
 throw IllegalArgumentException(
 "这份收藏是更新版本导出的，当前版本读不了。",
 )
 }
-val array = root.optJSONArray("favorites")
-?: root.optJSONArray("ids")
+val array = root.optJSONArrayDirect("favorites")
+?: root.optJSONArrayDirect("ids")
 ?: throw IllegalArgumentException(
 "导入内容里找不到收藏列表。",
 )
 val groups = FavoriteGroups.parseJsonArray(
-root.optJSONArray("groups")
-?: root.optJSONArray("favoriteGroups"),
+root.optJSONArrayDirect("groups")
+?: root.optJSONArrayDirect("favoriteGroups"),
 )
-val collection = root.optJSONObject("collection")
-val title = collection?.optString("title")?.trimDirect()
+val collection = root.optJSONObjectDirect("collection")
+val title = collection?.optStringDirect("title")?.trimDirect()
 ?.takeIfDirect { it.isNotEmptyDirect()}
-?: root.optString("title").trimDirect()
+?: root.optStringDirect("title").trimDirect()
 .takeIfDirect { it.isNotEmptyDirect()}
 ?: if (type == "settings-backup") {
 "设置备份里的收藏"
 } else {
 "收藏夹分享"
 }
-val note = collection?.optString("note")?.trimDirect()
-?: root.optString("note").trimDirect()
-val exportedAt = root.optLong("exportedAt")
+val note = collection?.optStringDirect("note")?.trimDirect()
+?: root.optStringDirect("note").trimDirect()
+val exportedAt = root.optLongDirect("exportedAt")
 // Fail-safe (v10.1.0): a far-future export time
 // is not shown as if it were real.
-.takeIfDirect { it > 0 && it <= System.currentTimeMillis() + 172_800_000L}
+.takeIfDirect { it > 0 && it <= nowMillisDirect() + 172_800_000L}
 return ParsedShare(
 title = title.takeDirect(60),
 note = note.takeDirect(300),
@@ -1080,8 +1080,8 @@ id = entry.trimDirect()
 name = null
 }
 is JSONObject -> {
-id = entry.optString("id").trimDirect()
-name = entry.optString("name").trimDirect()
+id = entry.optStringDirect("id").trimDirect()
+name = entry.optStringDirect("name").trimDirect()
 .takeDirect(200)
 .takeIfDirect { it.isNotEmptyDirect()}
 }

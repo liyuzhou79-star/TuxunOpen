@@ -274,9 +274,9 @@ object GitHubAuth {
         // interval slept past the deadline. Real
         // GitHub values (900s / 5s / github.com URI)
         // pass through unchanged.
-        val userCode = json.optString("user_code")
+        val userCode = json.optStringDirect("user_code")
             .trimDirect()
-        val deviceCode = json.optString("device_code")
+        val deviceCode = json.optStringDirect("device_code")
             .trimDirect()
         if (userCode.isBlankDirect() ||
             deviceCode.isBlankDirect() ||
@@ -285,7 +285,7 @@ object GitHubAuth {
         ) {
             throw HttpError(code)
         }
-        val uri = json.optString("verification_uri")
+        val uri = json.optStringDirect("verification_uri")
             .trimDirect()
         return DeviceCode(
             userCode = userCode,
@@ -300,9 +300,9 @@ object GitHubAuth {
             } else {
                 "https://github.com/login/device"
             },
-            expiresInSeconds = json.optInt("expires_in", 900)
+            expiresInSeconds = json.optIntDirect("expires_in", 900)
                 .coerceInDirect(60, 3600),
-            intervalSeconds = json.optInt("interval", 5)
+            intervalSeconds = json.optIntDirect("interval", 5)
                 .coerceInDirect(1, 60),
         )
     }
@@ -330,7 +330,7 @@ object GitHubAuth {
         } catch (_: Exception) {
             return PollResult.Failed("GitHub 回了看不懂的东西，再试一次")
         }
-        val token = json.optString("access_token")
+        val token = json.optStringDirect("access_token")
             .trimDirect()
         if (token.isNotBlankDirect()) {
             // Oversized token (v9.4.0) is a broken
@@ -342,7 +342,7 @@ object GitHubAuth {
                 PollResult.Granted(token)
             }
         }
-        return when (json.optString("error")) {
+        return when (json.optStringDirect("error")) {
             "authorization_pending" -> PollResult.Pending
             "slow_down" -> PollResult.SlowDown
             "expired_token" -> PollResult.Expired
@@ -359,7 +359,7 @@ object GitHubAuth {
         )
         if (code != 200) throw HttpError(code)
         val json = JSONObject(body)
-        val login = json.optString("login").trimDirect()
+        val login = json.optStringDirect("login").trimDirect()
         // Fail-safe (v9.4.0): a 200 with no login
         // is not a signed-in user; cap the name
         // (GitHub logins are at most 39 chars).
@@ -367,7 +367,7 @@ object GitHubAuth {
         return User(
             login = login.takeDirect(100),
             avatarUrl = httpsOrNull(
-                json.optString("avatar_url"),
+                json.optStringDirect("avatar_url"),
             ),
         )
     }
@@ -491,8 +491,8 @@ object GitHubAuth {
                     array.length()
                 }
             for (i in 0 until pageCount) {
-                val name = array.optJSONObject(i)
-                    ?.optString("full_name")?.trimDirect()
+                val name = array.optJSONObjectDirect(i)
+                    ?.optStringDirect("full_name")?.trimDirect()
                     ?.lowercaseDirect()
                 // Dedupe + total cap (v9.4.0): a
                 // shifting page boundary can repeat

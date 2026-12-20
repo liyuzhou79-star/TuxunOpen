@@ -18,14 +18,12 @@ import androidx.compose.material3.DividerDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -206,9 +204,9 @@ fun FavoritesShareScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = LocalClipboardManager.current
-    val favoriteApps = remember(state.apps, state.favorites) {
+    val favoriteApps = rememberDirect(state.apps, state.favorites) {
         favoriteAppsCached(state.apps, state.favorites)
     }
     var shareTitle by rememberSaveable {
@@ -216,7 +214,7 @@ fun FavoritesShareScreen(
     }
     var shareNote by rememberSaveableEmptyStringState()
     var importText by rememberEmptyStringState()
-    var preview by remember {
+    var preview by rememberDirect {
         mutableStateOf<FavoriteImportPreview?>(null)
     }
     var selectedIds by rememberEmptyStringSetState()
@@ -237,7 +235,7 @@ fun FavoritesShareScreen(
     // scanned the whole catalog for its app. One
     // remembered partition plus an id index now serve
     // both; selection and wording unchanged.
-    val importPartition = remember(preview) {
+    val importPartition = rememberDirect(preview) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the preview identity; same two lists.
         importPartitionCached(preview) ?: runDirect {
@@ -915,20 +913,20 @@ fun UpdatePolicyScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val settings = state.settings
     var checkTick by rememberZeroIntState()
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val decision = remember(settings, checkTick) {
+    val decision = rememberDirect(settings, checkTick) {
         AutoUpdatePolicy.evaluateNow(context, settings)
     }
-    val pending = remember(state.apps, state.installedTick, checkTick) {
+    val pending = rememberDirect(state.apps, state.installedTick, checkTick) {
         state.pendingUpdateApps()
     }
     // Perf (v6.51.0): re-summed on every recomposition;
     // pending is already remembered, cache on it.
-    val pendingBytes = remember(pending) {
+    val pendingBytes = rememberDirect(pending) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the pending list identity; same total.
         pendingBytesCached(pending) ?: runDirect {
@@ -945,7 +943,7 @@ fun UpdatePolicyScreen(
     // Slim (v5.4.0): pending list defaults to first 15;
     // count and total size still cover every pending app.
     var showAllPending by rememberSaveableFalseState()
-    val matchingPreset = remember(settings) {
+    val matchingPreset = rememberDirect(settings) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the settings identity; same preset.
         matchingPresetCached(settings)
@@ -1639,18 +1637,18 @@ fun CatalogVizScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val apps = state.apps
     var dimension by rememberSaveableZeroIntState()
     var expandedKey by rememberSaveableNullState<String>()
     // Slim (v6.12.0): constant list, remembered.
-    val dimensions = remember {
+    val dimensions = rememberDirect {
         listOfDirect(
             "许可证", "许可证家族", "来源", "收录方式",
             "下载方式", "分类", "体积", "质量分", "活跃度",
         )
     }
-    val stats = remember(apps) { vizStatsCached(apps) }
+    val stats = rememberDirect(apps) { vizStatsCached(apps) }
     // Perf (v10.34.0): slices + max are cached by
     // stats identity + dimension (+ day, so the
     // age dimension still rolls at midnight);
@@ -1658,12 +1656,12 @@ fun CatalogVizScreen(
     // the license/category slices. Same slices,
     // same max. The expanded slice's apps keep
     // their own cache below.
-    val vizPair = remember(apps, dimension, stats) {
+    val vizPair = rememberDirect(apps, dimension, stats) {
         vizSlicesCached(apps, stats, dimension)
     }
     val slices = vizPair.first
     val maxCount = vizPair.second
-    val expandedApps = remember(
+    val expandedApps = rememberDirect(
         apps, dimension, expandedKey, slices,
     ) {
         val slice = slices.firstDirect { it.key == expandedKey }

@@ -4,6 +4,13 @@
 )
 
 package com.tuxunopen.android.ui
+
+import com.tuxunopen.android.data.nowMillisDirect
+import com.tuxunopen.android.data.optStringDirect
+import com.tuxunopen.android.data.optIntDirect
+import com.tuxunopen.android.data.optBooleanDirect
+import com.tuxunopen.android.data.optJSONArrayDirect
+import com.tuxunopen.android.data.optJSONObjectDirect
 import androidx.compose.runtime.Immutable
 import android.Manifest
 import android.content.Intent
@@ -45,12 +52,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -132,6 +137,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.88.0 · 3240" to "精简性能：七百多处取时间、记住状态、副作用、条目动画与数据读取收进共享入口；目录与样子不变。",
     "v10.87.0 · 3240" to "爬虫第二波扩张：星标门槛更低、每轮查询更多、搜索翻得更深，离线目录同步到最新；输入框共用颜色形状收进共享入口，样子不变。",
     "v10.86.0 · 3140" to "精简性能：标签流式排版、整页列表、淡入展开与加载圈的共用参数收进共享入口，一百多处少重复规格；目录与样子不变。",
     "v10.85.0 · 3140" to "大包：六百多处空白间距与整页排版收进共享入口，尺寸只写一份；目录与样子不变。",
@@ -1185,8 +1191,8 @@ private fun MyRoot(
                 }
                 // History count (v7.2.0): real record
                 // count on the row, cheap count() scan.
-                val recordsContext = LocalContext.current
-                val recordsCount = remember {
+                val recordsContext = appContext()
+                val recordsCount = rememberDirect {
                     DownloadRecords.count(recordsContext)
                 }
                 MenuRow(
@@ -1237,11 +1243,11 @@ private fun MyRoot(
                 ) {
                     onPage(MyPage.FAVORITES)
                 }
-                val ghContext = LocalContext.current
-                val ghUser = remember {
+                val ghContext = appContext()
+                val ghUser = rememberDirect {
                     GitHubAuth.cachedUser(ghContext)
                 }
-                val ghSignedIn = remember {
+                val ghSignedIn = rememberDirect {
                     GitHubAuth.token(ghContext) != null
                 }
                 MenuRow(
@@ -1336,13 +1342,13 @@ private fun MyRoot(
                 ) {
                     onCompare()
                 }
-                val offlineContext = LocalContext.current
+                val offlineContext = appContext()
                 // Perf (v10.15.0): this row shows only
                 // the count and total size; totals()
                 // skips the whole-catalog prefix table,
                 // owner matching and sort list() does.
                 // Same two numbers.
-                val offlineTotals = remember(state.apps) {
+                val offlineTotals = rememberDirect(state.apps) {
                     OfflinePackages.totals(offlineContext)
                 }
                 MenuRow(
@@ -1420,8 +1426,8 @@ private fun MyRoot(
                 }
             }
             GroupCard {
-                val cleanContext = LocalContext.current
-                val storageUsage = remember(state.apps) {
+                val cleanContext = appContext()
+                val storageUsage = rememberDirect(state.apps) {
                     com.tuxunopen.android.data.StorageManager
                         .usage(cleanContext)
                 }
@@ -1676,7 +1682,7 @@ private fun OfflineScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     var tick by rememberZeroIntState()
     var confirmClean by rememberFalseState()
     var note by rememberNullState<String>()
@@ -1704,7 +1710,7 @@ private fun OfflineScreen(
             else -> Unit
         }
     }
-    val packages = remember(tick, state.apps, readyCount) {
+    val packages = rememberDirect(tick, state.apps, readyCount) {
         OfflinePackages.list(context, state.apps)
     }
     val shownPackages = if (offlineExpanded) {
@@ -1725,7 +1731,7 @@ private fun OfflineScreen(
         } else {
             AppPageList {
                 item(key = "offline-summary", contentType = "offline-summary") {
-                    val packagesBytes = remember(packages) {
+                    val packagesBytes = rememberDirect(packages) {
                         // Perf (v6.65.0): sumOf lambda
                         // pass; add directly.
                         var total = 0L
@@ -1769,8 +1775,7 @@ private fun OfflineScreen(
                 items(shownPackages, key = { it.file.absolutePath }, contentType = { "app" }) { pkg ->
                     val isActive = pkg.app?.id in activeIds
                     AppCard(
-                        modifier = SharedFillMaxWidth
-                            .animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                        modifier = sharedFillAnimateItem(),
                         shape = appLargeShape(),
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
@@ -2034,7 +2039,7 @@ private fun NewlyScreen(
                 ) { _, entry ->
                     val app = appById[entry.appId]
                     if (app != null) {
-                        Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
+                        Column(modifier = sharedAnimateItem()) {
                             AppRow(
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -2168,7 +2173,7 @@ private fun DownloadQueueScreen(
     // Slim (v6.12.0): filter+sort reran on every
     // recomposition (progress ticks are frequent);
     // remembered on the catalog and download table.
-    val entries = remember(state.apps, state.downloads) {
+    val entries = rememberDirect(state.apps, state.downloads) {
         // Perf (v10.25.0): re-entry cache keyed by
         // catalog + downloads table identity; any
         // progress tick swaps the table and it
@@ -2383,7 +2388,7 @@ private fun DownloadQueueScreen(
                 items(shownEntries, key = { it.first.listKey }, contentType = { "app" }) { (app, download) ->
                     AppCard(
                         onClick = { onApp(app) },
-                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
+                        modifier = sharedAnimateItem().then(SharedFillMaxWidth),
                         shape = appExtraLargeShape(),
                         containerColor = appSurfaceContainerColor(),
                     ) {
@@ -2571,13 +2576,13 @@ private fun DownloadQueueScreen(
 
 @Composable
 private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack: () -> Unit) {
-    val context = LocalContext.current
+    val context = appContext()
     var recordsTick by rememberZeroIntState()
-    val records = remember(recordsTick) { DownloadRecords.list(context) }
+    val records = rememberDirect(recordsTick) { DownloadRecords.list(context) }
     // Slim (v4.7.0): up to 50 record cards fully expanded made
     // recent downloads hard to reach; show the newest 15 first.
     var recordsExpanded by rememberSaveableFalseState()
-    val okCount = remember(records) {
+    val okCount = rememberDirect(records) {
         // Perf (v10.33.0): re-entry cache keyed by
         // the records identity; same number.
         recordsOkCached(records) ?: runDirect {
@@ -2598,7 +2603,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     val appById = state.appsById()
     AppColumnFillMaxSize {
         SubTopBar("下载记录", onBack)
-        val recordsContext = LocalContext.current
+        val recordsContext = appContext()
         Row(
             modifier = SharedFillMaxWidthPaddingH16V2,
             horizontalArrangement = Arrangement.End,
@@ -2639,7 +2644,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     val recordApp = appById[record.appId]
                     AppCard(
                         onClick = { recordApp?.letDirect(onApp) },
-                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
+                        modifier = sharedAnimateItem().then(SharedFillMaxWidth),
                         shape = appLargeShape(),
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
@@ -2724,7 +2729,7 @@ private fun InstalledScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val context = LocalContext.current
+    val context = appContext()
     var uninstallTarget by rememberNullState<CatalogApp>()
     // Batch uninstall multi-select (v1.0.0). Android only ever
     // uninstalls one app per system confirmation, so the batch
@@ -2736,7 +2741,7 @@ private fun InstalledScreen(
     // shown in full; default to first 15. Select-all and
     // batch uninstall still cover everything.
     var showAllInstalled by rememberSaveableFalseState()
-    var uninstallQueue by remember {
+    var uninstallQueue by rememberDirect {
         mutableStateOf<List<CatalogApp>>(emptyListDirect())
     }
     var uninstallLauncher:
@@ -2766,7 +2771,7 @@ private fun InstalledScreen(
     // per recomposition; compute once and cache on the
     // catalog, installed tick and ignored set. The list
     // itself stays full (batch uninstall needs it).
-    val (installed, total, updateCount) = remember(
+    val (installed, total, updateCount) = rememberDirect(
         state.apps, state.installedTick, state.ignoredUpdates,
     ) {
         // Perf (v10.25.0): re-entry cache keyed by
@@ -2962,7 +2967,7 @@ private fun InstalledScreen(
                     val animatedShare by animateFloatAsState(
                         targetValue = share,
                         animationSpec = SharedFloatSpring,
-                        label = remember(app.id) {
+                        label = rememberDirect(app.id) {
                             "installed-share-" + app.id
                         },
                     )
@@ -2980,7 +2985,7 @@ private fun InstalledScreen(
                                 onApp(app)
                             }
                         },
-                        modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
+                        modifier = sharedAnimateItem().then(SharedFillMaxWidth),
                         shape = appLargeShape(),
                         containerColor = if (selecting && app.id in selectedIds ) { appSecondaryContainerColor() } else { appSurfaceContainerLowColor() },
                     ) {
@@ -3101,7 +3106,7 @@ private fun InstalledScreen(
     }
     if (showBatchConfirm) {
         // Slim (v6.11.0): remembered on its real inputs.
-        val targets = remember(installed, selectedIds) {
+        val targets = rememberDirect(installed, selectedIds) {
             // Perf (v10.33.0): dialog re-entry cache;
             // same targets, same order.
             batchTargetsCached(installed, selectedIds)
@@ -3451,7 +3456,7 @@ private fun SettingsScreen(
                         // Perf (v6.63.0): filter+map built
                         // every name; only count + first 5
                         // show. Count and cap in one pass.
-                        val subscribed = remember(
+                        val subscribed = rememberDirect(
                             state.apps, state.subscriptions,
                         ) {
                             // Perf (v10.16.0): the
@@ -3508,7 +3513,7 @@ private fun SettingsScreen(
                 }
                 // System permission honesty: switches above do
                 // nothing if Android notifications are off.
-                val notifContext = LocalContext.current
+                val notifContext = appContext()
                 val notifGranted =
                     Build.VERSION.SDK_INT <
                         Build.VERSION_CODES.TIRAMISU ||
@@ -3660,21 +3665,21 @@ private fun SettingsScreen(
  */
 @Composable
 private fun DataManagementCard(state: StoreState) {
-    val context = LocalContext.current
+    val context = appContext()
     var tick by rememberZeroIntState()
     var feedback by rememberEmptyStringState()
     var confirm by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val cacheBytes = remember(tick) {
+    val cacheBytes = rememberDirect(tick) {
         com.tuxunopen.android.data.StorageCleaner.cacheBytes(context)
     }
-    val recordCount = remember(tick) {
+    val recordCount = rememberDirect(tick) {
         // Perf (v10.10.0): count() answers without
         // building every record; same number.
         DownloadRecords.count(context)
     }
-    val searchCount = remember(tick) {
+    val searchCount = rememberDirect(tick) {
         com.tuxunopen.android.data.SearchHistoryStore.load(context).size
     }
     GroupCard {
@@ -3856,7 +3861,7 @@ private fun AboutScreen(
     onPage: (MyPage) -> Unit = {},
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val s = state.settings
     var showCrash by rememberFalseState()
     var crashTick by rememberZeroIntState()
@@ -3920,10 +3925,10 @@ private fun AboutScreen(
                         "https://github.com/liyuzhou79-star/TuxunOpen/blob/main/LICENSE",
                     )
                 }
-                var updateText by remember {
+                var updateText by rememberDirect {
                     mutableStateOf("看商店自己的新版")
                 }
-                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                val scope = appCoroutineScope()
                 MenuRow(IconSystemUpdate, "取得更新", updateText) {
                     updateText = "正在检查…"
                     scope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -4008,7 +4013,7 @@ private fun AboutScreen(
                                 )
                             }
                             val tag = org.json.JSONObject(body)
-                                .optString("tag_name")
+                                .optStringDirect("tag_name")
                                 .removePrefixDirect("v")
                                 .trimDirect().takeDirect(32)
                             if (tag.isNotBlankDirect() &&
@@ -4171,7 +4176,7 @@ private fun AboutScreen(
                 // can see/copy it without a computer.
                 @Suppress("UNUSED_EXPRESSION")
                 crashTick
-                val crashText = remember(crashTick) {
+                val crashText = rememberDirect(crashTick) {
                     AppLog.lastCrash(context)
                 }
                 MenuRow(
@@ -4325,10 +4330,10 @@ private fun FavoritesScreen(
     var showCreateGroup by rememberFalseState()
     var groupNameText by rememberSaveableEmptyStringState()
     var groupError by rememberNullState<String>()
-    var renameGroupTarget by remember {
+    var renameGroupTarget by rememberDirect {
         mutableStateOf<com.tuxunopen.android.data.FavoriteGroup?>(null)
     }
-    var deleteGroupTarget by remember {
+    var deleteGroupTarget by rememberDirect {
         mutableStateOf<com.tuxunopen.android.data.FavoriteGroup?>(null)
     }
     var moveGroupApp by rememberNullState<CatalogApp>()
@@ -4338,12 +4343,12 @@ private fun FavoritesScreen(
     var importText by rememberEmptyStringState()
     var importError by rememberNullState<String>()
     var favFeedback by rememberNullState<String>()
-    val favContext = LocalContext.current
+    val favContext = appContext()
     val favClipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     // Slim (v5.2.0): filter/sort/tag summary used to re-run
     // over the whole list on every recomposition; cache them
     // and only recompute when favorites/tags/groups change.
-    val favoritesRaw = remember(state.apps, state.favorites) {
+    val favoritesRaw = rememberDirect(state.apps, state.favorites) {
         favoritesRawCached(state.apps, state.favorites)
     }
     val favoritesSorted = favoritesRaw
@@ -4355,7 +4360,7 @@ private fun FavoritesScreen(
     // still two flatMap passes, and the untagged chip
     // recounted uncached; one pass now builds the sorted
     // tag table, the counts and the untagged number.
-    val tagIndex = remember(favoritesRaw, state.favoriteTags) {
+    val tagIndex = rememberDirect(favoritesRaw, state.favoriteTags) {
         // Perf (v10.33.0): re-entry cache keyed by
         // favorites + tags identity; same table,
         // same counts, same untagged number.
@@ -4385,7 +4390,7 @@ private fun FavoritesScreen(
     // favorite and each group chip counted its own members
     // on every recomposition; one remembered pass (first
     // group wins, as groupOf did) counts both.
-    val groupIndex = remember(
+    val groupIndex = rememberDirect(
         favoritesRaw, state.favoriteGroups, state.favorites,
     ) {
         // Perf (v10.33.0): re-entry cache; same
@@ -4436,7 +4441,7 @@ private fun FavoritesScreen(
             head
         }
     }
-    val favorites = remember(
+    val favorites = rememberDirect(
         favoritesSorted, tagFilter, groupFilter,
         state.favoriteTags, state.favoriteGroups,
     ) {
@@ -4674,7 +4679,7 @@ private fun FavoritesScreen(
         // Slim (v6.6.0): this filter with an installed()
         // lookup per favorite re-ran uncached on every
         // recomposition; remember it on its real inputs.
-        val notInstalled = remember(
+        val notInstalled = rememberDirect(
             favorites, state.installedTick,
         ) {
             // Perf (v6.62.0): filter copied the list;
@@ -5103,7 +5108,7 @@ private fun FavoritesScreen(
                             // Perf (v6.34.0): split once per
                             // text change, not per preset
                             // chip per recomposition.
-                            val tagParts = remember(tagEditText) {
+                            val tagParts = rememberDirect(tagEditText) {
                                 tagEditText.splitTagDirect()
                             }
                             for (preset in TAG_PRESETS) {
@@ -5207,7 +5212,7 @@ private fun FavoritesScreen(
         } else {
             AppPageList16 {
                 items(shownFavorites, key = { it.listKey }, contentType = { "app" }) { app ->
-                    Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
+                    Column(modifier = sharedAnimateItem()) {
                         AppRow(
                             app = app,
                             favorite = app.id in state.favorites,
@@ -5334,7 +5339,7 @@ private fun favoritesExportText(
         com.tuxunopen.android.data.FavoritesStore
             .exportJson(context, state.apps),
     )
-    val favorites = root.optJSONArray("favorites")
+    val favorites = root.optJSONArrayDirect("favorites")
     if (favorites != null) {
         // Fail-safe (v10.43.0): scan cap at the
         // favorites ceiling; normal exports are
@@ -5342,8 +5347,8 @@ private fun favoritesExportText(
         val favScan = favorites.length()
             .coerceInDirect(0, 20_000)
         for (i in 0 until favScan) {
-            val entry = favorites.optJSONObject(i) ?: continue
-            val tags = state.favoriteTags[entry.optString("id")]
+            val entry = favorites.optJSONObjectDirect(i) ?: continue
+            val tags = state.favoriteTags[entry.optStringDirect("id")]
             if (!tags.isNullOrEmptyDirect()) {
                 entry.put("tags", JSONArray(tags))
             }
@@ -5473,7 +5478,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
     // Slim (v6.1.0): header/distribution numbers used to be
     // about fifteen separate remembers, each scanning the
     // whole catalog; one pass now computes them all.
-    val statsCounts = remember(apps) {
+    val statsCounts = rememberDirect(apps) {
         statsPiece(apps, "counts") {
         val mb = 1024L * 1024L
         var curated = 0
@@ -5492,7 +5497,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
         // Perf (v10.5.0): one shared now for the
         // stale count instead of a clock read per
         // app; same count.
-        val statsNow = System.currentTimeMillis()
+        val statsNow = nowMillisDirect()
         for (app in apps) {
             if (app.origin == "curated") curated++
             if (app.origin == "auto" && !app.isExternal) auto++
@@ -5621,8 +5626,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("下载记录分析")
             GroupCard {
                 AppColumnPadding18 {
-                    val recordsContext = LocalContext.current
-                    val records = remember(apps) {
+                    val recordsContext = appContext()
+                    val records = rememberDirect(apps) {
                         DownloadRecords.list(recordsContext)
                     }
                     if (records.isEmptyDirect()) {
@@ -5637,8 +5642,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // four remembers each rescanning the
                         // records; one remembered pass now
                         // computes them all.
-                        val now = System.currentTimeMillis()
-                        val recordCounts = remember(records) {
+                        val now = nowMillisDirect()
+                        val recordCounts = rememberDirect(records) {
                             var ok = 0
                             var recent7 = 0
                             var recent30 = 0
@@ -5683,7 +5688,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             color = appOnSurfaceVariantColor(),
                         )
                         val estimatedBytes =
-                            remember(records, apps) {
+                            rememberDirect(records, apps) {
                                 // Perf (v10.33.0): re-entry
                                 // cache; same estimate.
                                 estimatedBytesCached(
@@ -5727,7 +5732,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // Slim (v5.9.0): cached on the
                         // records; download ticks no longer
                         // re-group everything each recompose.
-                        val topApps = remember(records) {
+                        val topApps = rememberDirect(records) {
                             // Perf (v10.33.0): re-entry
                             // cache; same rows, same order.
                             topAppsCached(records) ?: runDirect {
@@ -5748,7 +5753,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 StatRow(name, count, records.size)
                             }
                         }
-                        val failNotes = remember(records) {
+                        val failNotes = rememberDirect(records) {
                             // Perf (v10.33.0): re-entry
                             // cache; same rows, same order.
                             failNotesCached(records) ?: runDirect {
@@ -5785,7 +5790,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // Slim (v6.3.0): fourteen count
                         // passes over the records became one
                         // bucketing pass (same day windows).
-                        val perDay = remember(records) {
+                        val perDay = rememberDirect(records) {
                             val dayMs = 86_400_000L
                             val todayStart =
                                 now - now % dayMs
@@ -5820,7 +5825,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             }
                         }
                         // Slim (v6.12.0): remembered.
-                        val maxPerDay = remember(perDay) {
+                        val maxPerDay = rememberDirect(perDay) {
                             perDay.maxOfDirect { it.second }
                                 .coerceAtLeastDirect(1)
                         }
@@ -5837,7 +5842,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 val animated by animateFloatAsState(
                                     targetValue = frac,
                                     animationSpec = SharedFloatSpring,
-                                    label = remember(dayStart) {
+                                    label = rememberDirect(dayStart) {
                                         "dl-day-$dayStart"
                                     },
                                 )
@@ -5884,7 +5889,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // uncached full scans per recomposition;
                     // one remembered pass computes them all
                     // (ties keep the first app, as before).
-                    val makeup = remember(apps) {
+                    val makeup = rememberDirect(apps) {
                         statsPiece(apps, "makeup") {
                         var curated = 0
                         var auto = 0
@@ -6003,7 +6008,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         SpacerH12()
                         // Slim (v6.12.0): remembered.
-                        val maxTotal = remember(points) {
+                        val maxTotal = rememberDirect(points) {
                             points.maxOfDirect { it.total }
                                 .coerceAtLeastDirect(1)
                         }
@@ -6020,7 +6025,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 val animated by animateFloatAsState(
                                     targetValue = frac,
                                     animationSpec = SharedFloatSpring,
-                                    label = remember(
+                                    label = rememberDirect(
                                         point.timeMillis,
                                     ) {
                                         "trend-" + point.timeMillis
@@ -6062,7 +6067,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("来源分布")
             GroupCard {
                 AppColumnPadding18 {
-                    val sourceSpread = remember(apps) {
+                    val sourceSpread = rememberDirect(apps) {
                         statsPiece(apps, "source") {
                             countDesc(apps, Int.MAX_VALUE) {
                                 it.sourceLabel
@@ -6077,7 +6082,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("分类分布")
             GroupCard {
                 AppColumnPadding18 {
-                    val categorySpread = remember(apps) {
+                    val categorySpread = rememberDirect(apps) {
                         statsPiece(apps, "category") {
                             countDesc(apps, Int.MAX_VALUE) {
                                 it.category
@@ -6095,7 +6100,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // Slim (v6.0.0): cached single grouping;
                     // licenseFamily used to run three times
                     // per app on every recomposition.
-                    val familyCounts = remember(apps) {
+                    val familyCounts = rememberDirect(apps) {
                         statsPiece(apps, "family") {
                         // Perf (v6.61.0): groupingBy +
                         // eachCount built extra tables;
@@ -6128,7 +6133,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // First-appearance order feeds the same
                     // stable sort, so ranking and
                     // representatives are unchanged.
-                    val licenseGroups = remember(apps) {
+                    val licenseGroups = rememberDirect(apps) {
                         statsPiece(apps, "licenses") {
                         val order = ArrayList<String>(apps.size.coerceAtMostDirect(512))
                         val counts = HashMap<String, Int>((apps.size * 2).coerceAtMostDirect(128))
@@ -6169,7 +6174,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                     // Perf (v6.51.0): take(5) copied on
                     // every recomposition; cache it.
-                    val shownLicenses = remember(
+                    val shownLicenses = rememberDirect(
                         licenseGroups, licensesExpanded,
                     ) {
                         if (licensesExpanded) licenseGroups
@@ -6187,7 +6192,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                     // Slim (v6.10.0): tail sum recomputed on
                     // every recomposition; remembered now.
-                    val otherLicenses = remember(
+                    val otherLicenses = rememberDirect(
                         licenseGroups, licensesExpanded,
                     ) {
                         if (licensesExpanded) {
@@ -6241,7 +6246,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // a star re-sum per author. Same
                     // first-appearance order into the same
                     // stable ranking sort.
-                    val authorGroups = remember(apps) {
+                    val authorGroups = rememberDirect(apps) {
                         statsPiece(apps, "authors") {
                         val order = ArrayList<String>(apps.size.coerceAtMostDirect(512))
                         val counts = HashMap<String, Int>((apps.size * 2).coerceAtMostDirect(128))
@@ -6298,7 +6303,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         color = appOnSurfaceVariantColor(),
                     )
                     SpacerH8()
-                    val shownAuthors = remember(
+                    val shownAuthors = rememberDirect(
                         authorGroups, authorsExpanded,
                     ) {
                         if (authorsExpanded) authorGroups
@@ -6324,7 +6329,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             modifier = SharedPaddingBottom6,
                         )
                     }
-                    val otherAuthors = remember(
+                    val otherAuthors = rememberDirect(
                         authorGroups, authorsExpanded,
                     ) {
                         if (authorsExpanded) {
@@ -6373,7 +6378,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // every recomposition; remembered count and
                     // total now, average unchanged.
                     val (scoredCount, scoredTotal) =
-                        remember(apps) {
+                        rememberDirect(apps) {
                             statsPiece(apps, "scored") {
                             var count = 0
                             var total = 0
@@ -6473,7 +6478,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
     val animatedFraction by animateFloatAsState(
         targetValue = fraction,
         animationSpec = SharedFloatSpring,
-        label = remember(label) { "stat-bar-$label" },
+        label = rememberDirect(label) { "stat-bar-$label" },
     )
     Column(modifier = Modifier.padding(vertical = 5.dp)) {
         AppCenterRow(
@@ -6513,14 +6518,14 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     // licenses page recounted the whole catalog on
     // every entry. Same counts.
     val counts = state.licenseCounts()
-    val present = remember(counts) {
+    val present = rememberDirect(counts) {
         val keys = ArrayList(counts.keys)
         keys.sortWithDirect(
             licenseCountComparator(counts),
         )
         keys
     }
-    val others = remember(present) {
+    val others = rememberDirect(present) {
         val presentSet = HashSet(present)
         val rest = ArrayList<String>(KNOWN_SPDX.size)
         for (spdx in KNOWN_SPDX) {
@@ -6529,7 +6534,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
         rest
     }
     var showOthers by rememberFalseState()
-    val shown = remember(present, others, showOthers) {
+    val shown = rememberDirect(present, others, showOthers) {
         if (showOthers) {
             val all = ArrayList<String>(
                 present.size + others.size,
@@ -6647,7 +6652,7 @@ private fun CatalogHealthScreen(
     // Slim (v6.2.0): coverage counts and gap lists were
     // eleven remembers each rescanning the directory; one
     // remembered pass computes them all (gap order kept).
-    val health = remember(apps) {
+    val health = rememberDirect(apps) {
         statsPiece(apps, "health") {
         var icon = 0
         var shots = 0
@@ -6857,7 +6862,7 @@ private fun HealthGapSection(
  */
 @Composable
 private fun SettingsBackupCard(state: StoreState) {
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     var showImport by rememberFalseState()
     var importText by rememberEmptyStringState()
@@ -7125,14 +7130,14 @@ private fun applySettingsBackup(
     } catch (_: Exception) {
         return null
     }
-    val type = root.optString("type")
+    val type = root.optStringDirect("type")
     if (type.isNotEmptyDirect() && type != "settings-backup") return null
     var applied = 0
-    val settings = root.optJSONObject("settings")
+    val settings = root.optJSONObjectDirect("settings")
     if (settings != null) {
         val cur = state.settings
         fun bool(key: String, fallback: Boolean): Boolean =
-            if (settings.has(key)) settings.optBoolean(key, fallback)
+            if (settings.has(key)) settings.optBooleanDirect(key, fallback)
             else fallback
         state.updateSettings(
             cur.copy(
@@ -7143,14 +7148,14 @@ private fun applySettingsBackup(
                 haptics = bool("haptics", cur.haptics),
                 dynamicColor = bool("dynamicColor", cur.dynamicColor),
                 themeMode = if (settings.has("themeMode")) {
-                    settings.optInt("themeMode", cur.themeMode)
+                    settings.optIntDirect("themeMode", cur.themeMode)
                         .coerceInDirect(0, 2)
                 } else {
                     cur.themeMode
                 },
                 downloadConcurrency =
                     if (settings.has("downloadConcurrency")) {
-                        settings.optInt(
+                        settings.optIntDirect(
                             "downloadConcurrency",
                             cur.downloadConcurrency,
                         ).coerceInDirect(1, 3)
@@ -7160,7 +7165,7 @@ private fun applySettingsBackup(
                 offlineMode = bool("offlineMode", cur.offlineMode),
                 downloadSpeedLimitKbps =
                     if (settings.has("downloadSpeedLimitKbps")) {
-                        settings.optInt(
+                        settings.optIntDirect(
                             "downloadSpeedLimitKbps",
                             cur.downloadSpeedLimitKbps,
                         ).coerceAtLeastDirect(0)
@@ -7169,7 +7174,7 @@ private fun applySettingsBackup(
                     },
                 catalogSource = if (settings.has("catalogSource")) {
                     com.tuxunopen.android.data.CatalogSource
-                        .fromId(settings.optString("catalogSource"))
+                        .fromId(settings.optStringDirect("catalogSource"))
                         .id
                 } else {
                     cur.catalogSource
@@ -7180,7 +7185,7 @@ private fun applySettingsBackup(
                 ),
                 offlineRetentionDays =
                     if (settings.has("offlineRetentionDays")) {
-                        settings.optInt(
+                        settings.optIntDirect(
                             "offlineRetentionDays",
                             cur.offlineRetentionDays,
                         ).coerceAtLeastDirect(0)
@@ -7189,7 +7194,7 @@ private fun applySettingsBackup(
                     },
                 downloadRetryCount =
                     if (settings.has("downloadRetryCount")) {
-                        settings.optInt(
+                        settings.optIntDirect(
                             "downloadRetryCount",
                             cur.downloadRetryCount,
                         ).coerceInDirect(0, 5)
@@ -7198,7 +7203,7 @@ private fun applySettingsBackup(
                     },
                 downloadRetryBackoffSeconds =
                     if (settings.has("downloadRetryBackoffSeconds")) {
-                        settings.optInt(
+                        settings.optIntDirect(
                             "downloadRetryBackoffSeconds",
                             cur.downloadRetryBackoffSeconds,
                         ).coerceInDirect(1, 30)
@@ -7209,7 +7214,7 @@ private fun applySettingsBackup(
                     if (settings.has("imagePreloadPolicy")) {
                         com.tuxunopen.android.data
                             .ImagePreloadPolicy.fromId(
-                                settings.optString(
+                                settings.optStringDirect(
                                     "imagePreloadPolicy",
                                 ),
                             ).id
@@ -7218,7 +7223,7 @@ private fun applySettingsBackup(
                     },
                 imagePreloadCount =
                     if (settings.has("imagePreloadCount")) {
-                        settings.optInt(
+                        settings.optIntDirect(
                             "imagePreloadCount",
                             cur.imagePreloadCount,
                         ).coerceInDirect(0, 1000)
@@ -7236,22 +7241,22 @@ private fun applySettingsBackup(
         )
         if (settings.has("fontScaleLevel")) {
             state.updateFontScaleLevel(
-                settings.optInt("fontScaleLevel", 0).coerceInDirect(0, 4),
+                settings.optIntDirect("fontScaleLevel", 0).coerceInDirect(0, 4),
             )
         }
         if (settings.has("autoInstall")) {
             state.updateAutoInstall(
-                settings.optBoolean("autoInstall", false),
+                settings.optBooleanDirect("autoInstall", false),
             )
         }
         if (settings.has("amoledDark")) {
             state.updateAmoledDark(
-                settings.optBoolean("amoledDark", false),
+                settings.optBooleanDirect("amoledDark", false),
             )
         }
         if (settings.has("updateNotify")) {
             state.updateUpdateNotify(
-                settings.optBoolean("updateNotify", true),
+                settings.optBooleanDirect("updateNotify", true),
             )
         }
         applied++
@@ -7266,7 +7271,7 @@ private fun applySettingsBackup(
         state.appsById().keys
     }
     var addedFavorites = 0
-    val favorites = root.optJSONArray("favorites")
+    val favorites = root.optJSONArrayDirect("favorites")
     if (favorites != null) {
         val known = knownIds
         // Perf (v6.58.0): map + filter + toSet was
@@ -7278,7 +7283,7 @@ private fun applySettingsBackup(
         val favScan = favorites.length()
             .coerceInDirect(0, 20_000)
         for (i in 0 until favScan) {
-            val id = favorites.optString(i)
+            val id = favorites.optStringDirect(i)
             if (id in known) ids.add(id)
         }
         if (ids.isNotEmptyDirect()) {
@@ -7286,7 +7291,7 @@ private fun applySettingsBackup(
             applied++
         }
     }
-    val tags = root.optJSONObject("favoriteTags")
+    val tags = root.optJSONObjectDirect("favoriteTags")
     if (tags != null) {
         val incoming = LinkedHashMap<String, List<String>>()
         val keys = tags.keys()
@@ -7301,13 +7306,13 @@ private fun applySettingsBackup(
             if (id.isBlankDirect() || id.length > 200) {
                 continue
             }
-            val arr = tags.optJSONArray(id) ?: continue
+            val arr = tags.optJSONArrayDirect(id) ?: continue
             // Perf (v6.59.0): direct list fill, same tags.
             val tagScan = arr.length()
                 .coerceInDirect(0, 100)
             val tagList = ArrayList<String>(tagScan)
             for (i in 0 until tagScan) {
-                tagList.add(arr.optString(i))
+                tagList.add(arr.optStringDirect(i))
             }
             incoming[id] = tagList
         }
@@ -7316,7 +7321,7 @@ private fun applySettingsBackup(
             applied++
         }
     }
-    val ignored = root.optJSONArray("ignoredUpdates")
+    val ignored = root.optJSONArrayDirect("ignoredUpdates")
     if (ignored != null) {
         // Perf (v6.58.0): direct set fill, same ids.
         val ids = LinkedHashSet<String>()
@@ -7324,7 +7329,7 @@ private fun applySettingsBackup(
         val ignoredScan = ignored.length()
             .coerceInDirect(0, 10_000)
         for (i in 0 until ignoredScan) {
-            val id = ignored.optString(i)
+            val id = ignored.optStringDirect(i)
             if (id.isNotBlankDirect()) ids.add(id)
         }
         if (ids.isNotEmptyDirect()) {
@@ -7332,7 +7337,7 @@ private fun applySettingsBackup(
             applied++
         }
     }
-    val subscriptions = root.optJSONArray("subscriptions")
+    val subscriptions = root.optJSONArrayDirect("subscriptions")
     if (subscriptions != null) {
         // Perf (v6.58.0): direct list fill, same ids.
         val ids = ArrayList<String>()
@@ -7340,7 +7345,7 @@ private fun applySettingsBackup(
         val subScan = subscriptions.length()
             .coerceInDirect(0, 10_000)
         for (i in 0 until subScan) {
-            val id = subscriptions.optString(i)
+            val id = subscriptions.optStringDirect(i)
             if (id.isNotBlankDirect()) ids.add(id)
         }
         if (ids.isNotEmptyDirect() &&
@@ -7350,7 +7355,7 @@ private fun applySettingsBackup(
         }
     }
     val groups = com.tuxunopen.android.data.FavoriteGroups
-        .parseJsonArray(root.optJSONArray("favoriteGroups"))
+        .parseJsonArray(root.optJSONArrayDirect("favoriteGroups"))
     var addedGroups = 0
     if (groups.isNotEmptyDirect()) {
         val result = com.tuxunopen.android.data.FavoriteGroups
@@ -7363,7 +7368,7 @@ private fun applySettingsBackup(
     }
     val catalogSubs = com.tuxunopen.android.data
         .CatalogSubscriptionStore
-        .parseJsonArray(root.optJSONArray("catalogSubscriptions"))
+        .parseJsonArray(root.optJSONArrayDirect("catalogSubscriptions"))
     var addedCatalogSubs = 0
     if (catalogSubs.isNotEmptyDirect()) {
         addedCatalogSubs = com.tuxunopen.android.data
@@ -7373,7 +7378,7 @@ private fun applySettingsBackup(
         applied++
     }
     val searches = com.tuxunopen.android.data.SavedSearches
-        .parseJsonArray(root.optJSONArray("savedSearches"))
+        .parseJsonArray(root.optJSONArrayDirect("savedSearches"))
     var addedSearches = 0
     if (searches.isNotEmptyDirect()) {
         addedSearches = com.tuxunopen.android.data.SavedSearches
@@ -7382,7 +7387,7 @@ private fun applySettingsBackup(
         applied++
     }
     val personalNotes = com.tuxunopen.android.data.PersonalNotesStore
-        .parseJsonArray(root.optJSONArray("personalNotes"))
+        .parseJsonArray(root.optJSONArrayDirect("personalNotes"))
     var addedNotes = 0
     if (personalNotes.isNotEmptyDirect()) {
         val result = com.tuxunopen.android.data.PersonalNotesStore
@@ -7397,7 +7402,7 @@ private fun applySettingsBackup(
         applied++
     }
     val homeSections = com.tuxunopen.android.data.HomeSectionsStore
-        .parseJsonArray(root.optJSONArray("homeSections"))
+        .parseJsonArray(root.optJSONArrayDirect("homeSections"))
     if (homeSections.isNotEmptyDirect() &&
         com.tuxunopen.android.data.HomeSectionsStore
             .replaceAll(context, homeSections)
@@ -7408,7 +7413,7 @@ private fun applySettingsBackup(
     val changeHistory = com.tuxunopen.android.data
         .CatalogSnapshotStore
         .parseHistoryJsonArray(
-            root.optJSONArray("catalogChangeHistory"),
+            root.optJSONArrayDirect("catalogChangeHistory"),
         )
     if (changeHistory.isNotEmptyDirect()) {
         com.tuxunopen.android.data.CatalogSnapshotStore
@@ -7418,7 +7423,7 @@ private fun applySettingsBackup(
     }
     val inboxEntries = com.tuxunopen.android.data
         .NotificationInboxStore.parseJsonArray(
-            root.optJSONArray("notificationInbox"),
+            root.optJSONArrayDirect("notificationInbox"),
         )
     var addedInbox = 0
     if (inboxEntries.isNotEmptyDirect()) {
@@ -7429,7 +7434,7 @@ private fun applySettingsBackup(
         applied++
     }
     var addedBatchSelection = 0
-    val batchSelection = root.optJSONArray("batchSelection")
+    val batchSelection = root.optJSONArrayDirect("batchSelection")
     if (batchSelection != null) {
         // Perf (v6.58.0): direct set fill, same ids.
         val ids = LinkedHashSet<String>()
@@ -7437,7 +7442,7 @@ private fun applySettingsBackup(
         val batchScan = batchSelection.length()
             .coerceInDirect(0, 10_000)
         for (i in 0 until batchScan) {
-            val id = batchSelection.optString(i)
+            val id = batchSelection.optStringDirect(i)
             if (id.isNotBlankDirect()) ids.add(id)
         }
         if (ids.isNotEmptyDirect()) {
@@ -7451,7 +7456,7 @@ private fun applySettingsBackup(
     }
     val batchOperation = com.tuxunopen.android.data
         .BatchOperationStore.parseJsonObject(
-            root.optJSONObject("batchOperation"),
+            root.optJSONObjectDirect("batchOperation"),
         )
     var batchOperationApplied = false
     if (batchOperation != null) {

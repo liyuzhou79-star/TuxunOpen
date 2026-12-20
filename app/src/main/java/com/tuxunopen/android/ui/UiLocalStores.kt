@@ -1,5 +1,9 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.nowMillisDirect
+import com.tuxunopen.android.data.optStringDirect
+import com.tuxunopen.android.data.optJSONArrayDirect
+
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.tuxunopen.android.data.CatalogApp
@@ -211,7 +215,7 @@ object CatalogSnapshotStore {
             knownCache = KnownCache(knownRaw, out)
             out
         }
-        val now = System.currentTimeMillis()
+        val now = nowMillisDirect()
         // Fail-safe (v9.1.0): catalog id/name text is
         // mirror-supplied; a SEP/ROW/newline inside
         // would split log rows and known-id lines
@@ -720,7 +724,7 @@ object UiPrefsStore {
     }
 
     // Perf (v10.26.0): these three switches are
-    // re-read on every StoreState build; remember
+    // re-read on every StoreState build; rememberDirect
     // each once read/saved. Writes only happen
     // through the save functions below (backup
     // restore included), so the remembered value
@@ -1143,12 +1147,12 @@ object FavoriteTagsStore {
                 ) {
                     continue
                 }
-                val arr = root.optJSONArray(id) ?: continue
+                val arr = root.optJSONArrayDirect(id) ?: continue
                 val rawTags =
                     ArrayList<String>(MAX_TAGS_PER_APP)
                 val scan = minDirect(arr.length(), 100)
                 for (i in 0 until scan) {
-                    rawTags.add(arr.optString(i))
+                    rawTags.add(arr.optStringDirect(i))
                 }
                 val tags = clean(rawTags)
                 if (tags.isNotEmptyDirect()) out[id] = tags

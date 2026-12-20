@@ -5,6 +5,11 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.ui.rememberDirect
+import com.tuxunopen.android.ui.launchedEffectDirect
+import com.tuxunopen.android.ui.appCoroutineScope
+import com.tuxunopen.android.ui.appContext
+
 import androidx.compose.runtime.Immutable
 import android.Manifest
 import android.app.Application
@@ -37,15 +42,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.ui.CategoryDepthScreen
@@ -285,12 +286,12 @@ private data class NavTarget(
 
 @Composable
 private fun StoreRoot(shortcut: String? = null) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val state = remember { StoreState(context.applicationContext, scope) }
+    val context = appContext()
+    val scope = appCoroutineScope()
+    val state = rememberDirect { StoreState(context.applicationContext, scope) }
     // v1.7.0 dynamic-shortcut landing: open the real page the
     // long-press entry named, everything else starts at home.
-    var tab by remember {
+    var tab by rememberDirect {
         mutableStateOf(
             when (shortcut) {
                 "updates" -> Tab.UPDATES
@@ -299,9 +300,9 @@ private fun StoreRoot(shortcut: String? = null) {
             },
         )
     }
-    var detailApp by remember { mutableStateOf<CatalogApp?>(null) }
+    var detailApp by rememberDirect { mutableStateOf<CatalogApp?>(null) }
     var searching by rememberFalseState()
-    var myPage by remember {
+    var myPage by rememberDirect {
         mutableStateOf(
             when (shortcut) {
                 "favorites" -> MyPage.FAVORITES
@@ -311,15 +312,15 @@ private fun StoreRoot(shortcut: String? = null) {
         )
     }
     var comparing by rememberFalseState()
-    var categoryJump by remember { mutableStateOf<String?>(null) }
+    var categoryJump by rememberDirect { mutableStateOf<String?>(null) }
     // v1.6.0 overlays: category depth + smart recommendations.
     var depthOpen by rememberFalseState()
-    var depthInitial by remember { mutableStateOf<String?>(null) }
-    var recommendOpen by remember {
+    var depthInitial by rememberDirect { mutableStateOf<String?>(null) }
+    var recommendOpen by rememberDirect {
         mutableStateOf(shortcut == "recommend")
     }
 
-    LaunchedEffect(Unit) {
+    launchedEffectDirect(Unit) {
         Haptics.enabled = state.settings.haptics
         state.start()
         // First frame on screen: record the startup sample once
@@ -337,12 +338,12 @@ private fun StoreRoot(shortcut: String? = null) {
     // installed set or favorites change, so the home-screen
     // widget provider only ever reads a ready snapshot.
     // Local catalog only, no network, off the main thread.
-    LaunchedEffect(
+    launchedEffectDirect(
         state.catalogState?.fetchedAtMillis,
         state.installedTick,
         state.favorites,
     ) {
-        if (state.apps.isEmptyDirect()) return@LaunchedEffect
+        if (state.apps.isEmptyDirect()) return@launchedEffectDirect
         try {
             kotlinx.coroutines.withContext(
                 kotlinx.coroutines.Dispatchers.IO,
@@ -387,7 +388,7 @@ private fun StoreRoot(shortcut: String? = null) {
     // Badge count only changes with the catalog, the installed
     // set or the ignore list; do not recount on every recompose
     // (download ticks, tab switches) of the root.
-    val updateCount = remember(
+    val updateCount = rememberDirect(
         state.apps, state.installedTick, state.ignoredUpdates,
     ) {
         // Perf (v10.11.0): central cache shared with
@@ -415,10 +416,10 @@ private fun StoreRoot(shortcut: String? = null) {
         // 256KB) used to be read synchronously during the
         // first composition; read it on IO and let the
         // dialog appear a beat later, same content.
-        var crashNotice by remember {
+        var crashNotice by rememberDirect {
             mutableStateOf<String?>(null)
         }
-        LaunchedEffect(Unit) {
+        launchedEffectDirect(Unit) {
             crashNotice = kotlinx.coroutines.withContext(
                 kotlinx.coroutines.Dispatchers.IO,
             ) {
@@ -606,7 +607,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             },
                         ) { comparing = false }
                         app != null -> {
-                            androidx.compose.runtime.LaunchedEffect(app.id) {
+                            launchedEffectDirect(app.id) {
                                 state.markViewed(app)
                             }
                             DetailScreen(

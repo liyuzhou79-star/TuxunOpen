@@ -18,12 +18,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.tuxunopen.android.data.CatalogApp
@@ -217,13 +215,13 @@ private data class StorageRowSpec(
  */
 @Composable
 fun StorageScreen(state: StoreState, onBack: () -> Unit) {
-    val context = LocalContext.current
+    val context = appContext()
     var tick by rememberZeroIntState()
     var feedback by rememberEmptyStringState()
     var confirm by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val usage = remember(tick) { StorageManager.usage(context) }
+    val usage = rememberDirect(tick) { StorageManager.usage(context) }
 
     fun report(result: StorageCleanResult, what: String) {
         feedback = if (result.isEmpty) {
@@ -259,7 +257,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     // recomposition; cached by the usage object
     // identity, a clean/refresh swaps it and the
     // rows rebuild once. Same rows, same text.
-    val rows = remember(usage) {
+    val rows = rememberDirect(usage) {
         storageRowsCached(usage) ?: runDirect {
     listOfDirect(
         StorageRowSpec(
@@ -600,7 +598,7 @@ fun ChangelogScreen(
     val updates = state.updatesList()
     // Perf (v6.61.0): the active list and its byte
     // total were two passes; one pass builds both.
-    val activePair = remember(updates, state.ignoredUpdates) {
+    val activePair = rememberDirect(updates, state.ignoredUpdates) {
         // Perf (v10.22.0): re-entry cache keyed
         // by both list identities; same active
         // list and byte total.
@@ -693,7 +691,7 @@ fun ChangelogScreen(
                     val info = state.installed(app)
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded
-                    Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
+                    Column(modifier = sharedAnimateItem()) {
                         AppRow(
                             app = app,
                             favorite = app.id in state.favorites,

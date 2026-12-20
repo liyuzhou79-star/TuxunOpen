@@ -738,7 +738,7 @@ object StorageManager {
     fun applyRetentionPolicy(
         context: Context,
         keep: File? = null,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): StorageCleanResult = applyRetentionPolicy(
         context, keep, nowMillis, null,
     )
@@ -802,7 +802,7 @@ object StorageManager {
         appId: String?,
         keep: File?,
         force: Boolean = false,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): StorageCleanResult {
         if (!force && !SettingsStore.autoCleanAfterDownload(context)) {
             return StorageCleanResult()
@@ -1510,7 +1510,7 @@ object Downloader {
                 context,
                 DownloadRecord(
                     app.id, app.name, app.version,
-                    System.currentTimeMillis(), true, "已校验，待安装",
+                    nowMillisDirect(), true, "已校验，待安装",
                 ),
             )
             DownloadTrafficStore.record(
@@ -1529,7 +1529,7 @@ object Downloader {
                 context,
                 DownloadRecord(
                     app.id, app.name, app.version,
-                    System.currentTimeMillis(), false, "你取消了下载",
+                    nowMillisDirect(), false, "你取消了下载",
                 ),
             )
             DownloadTrafficStore.record(
@@ -1573,7 +1573,7 @@ object Downloader {
             context,
             DownloadRecord(
                 app.id, app.name, app.version,
-                System.currentTimeMillis(), false, reason,
+                nowMillisDirect(), false, reason,
             ),
         )
         val state = DownloadState.Failed(reason)

@@ -20,13 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.tuxunopen.android.data.CatalogApp
@@ -155,7 +152,7 @@ fun MonthlyReportScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = LocalClipboardManager.current
     var note by rememberNullState<String>()
     var pendingSave by rememberEmptyStringState()
@@ -185,15 +182,15 @@ fun MonthlyReportScreen(
     }
     // Last 12 months, newest first; sampling the current
     // month's storage snapshot is part of the data call.
-    val reports = remember(state.apps) {
+    val reports = rememberDirect(state.apps) {
         MonthlyUsageReports.reports(context, months = 12)
     }
-    var selectedKey by remember {
+    var selectedKey by rememberDirect {
         mutableStateOf(reports.firstDirectOrNull()?.monthKey ?: "")
     }
     val report = reports.firstDirect { it.monthKey == selectedKey }
         ?: reports.firstDirect()
-    val entries = remember(state.apps, report.monthKey) {
+    val entries = rememberDirect(state.apps, report.monthKey) {
         // Perf (v10.16.0): file-local cache keyed by
         // the traffic list identity; month switches
         // and re-entries no longer re-filter the log.
@@ -204,7 +201,7 @@ fun MonthlyReportScreen(
     // default to first 15, reset on month change. The
     // export still covers the whole month.
     var showAllEntries by rememberFalseState(selectedKey)
-    val packages = remember(state.apps) {
+    val packages = rememberDirect(state.apps) {
         OfflinePackages.list(context, state.apps)
     }
     // Slim (v6.13.0): id index remembered; each list row
@@ -217,12 +214,12 @@ fun MonthlyReportScreen(
     // filter+sort plus its max re-ran inside the list
     // scope. Remember both on the report; wording and
     // order unchanged.
-    val exportText = remember(report) {
+    val exportText = rememberDirect(report) {
         // Perf (v10.25.0): month switch back and
         // re-entry cache; same export text.
         monthExportCached(report)
     }
-    val activeDays = remember(report) {
+    val activeDays = rememberDirect(report) {
         monthActiveDaysCached(report) ?: runDirect {
         // Perf (v6.60.0): filter + sortedByDescending +
         // take built three lists; copy once, drop empty
@@ -496,7 +493,7 @@ fun MonthlyReportScreen(
                             // re-entry reuse them.
                             // Same rows, same max.
                             val (slices, maxBytes) =
-                                remember(live) {
+                                rememberDirect(live) {
                                     monthLiveSlicesCached(
                                         live,
                                     )
@@ -836,14 +833,14 @@ fun WidgetScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val context = appContext()
+    val scope = appCoroutineScope()
     var tick by rememberZeroIntState()
     var note by rememberNullState<String>()
     var refreshing by rememberFalseState()
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val snapshot = remember(state.apps, tick) {
+    val snapshot = rememberDirect(state.apps, tick) {
         WidgetSnapshotStore.load(context)
             ?: WidgetSnapshot.empty()
     }
@@ -852,7 +849,7 @@ fun WidgetScreen(
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsById()
-    val placedCount = remember(tick) {
+    val placedCount = rememberDirect(tick) {
         try {
             android.appwidget.AppWidgetManager
                 .getInstance(context)
@@ -867,7 +864,7 @@ fun WidgetScreen(
             0
         }
     }
-    val pinSupported = remember {
+    val pinSupported = rememberDirect {
         try {
             android.appwidget.AppWidgetManager
                 .getInstance(context)

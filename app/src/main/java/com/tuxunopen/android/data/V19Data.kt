@@ -1,4 +1,5 @@
 package com.tuxunopen.android.data
+
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.os.SystemClock
@@ -370,9 +371,9 @@ object CatalogSubscriptionStore {
         obj: JSONObject,
     ): CatalogSubscription? {
         val kind = CatalogSubscriptionKind.fromId(
-            obj.optString("kind"),
+            obj.optStringDirect("kind"),
         ) ?: return null
-        val value = cleanValue(obj.optString("value"))
+        val value = cleanValue(obj.optStringDirect("value"))
         if (value.isEmptyDirect()) return null
         return CatalogSubscription(
             kind = kind,
@@ -380,11 +381,11 @@ object CatalogSubscriptionStore {
             // Fail-safe (v10.1.0): a far-future
             // lastAlert would silence update alerts
             // for good; clamp both times to today+2d.
-            createdAtMillis = obj.optLong("createdAtMillis")
-                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
-            notifyUpdates = obj.optBoolean("notifyUpdates"),
-            lastAlertAtMillis = obj.optLong("lastAlertAtMillis")
-                .coerceInDirect(0L, System.currentTimeMillis() + 172_800_000L),
+            createdAtMillis = obj.optLongDirect("createdAtMillis")
+                .coerceInDirect(0L, nowMillisDirect() + 172_800_000L),
+            notifyUpdates = obj.optBooleanDirect("notifyUpdates"),
+            lastAlertAtMillis = obj.optLongDirect("lastAlertAtMillis")
+                .coerceInDirect(0L, nowMillisDirect() + 172_800_000L),
         )
     }
 
@@ -532,7 +533,7 @@ object CatalogSubscriptionStore {
         kind: CatalogSubscriptionKind,
         value: String,
         notifyUpdates: Boolean = false,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): CatalogSubscription? {
         val clean = cleanValue(value)
         if (clean.isEmptyDirect()) return null
@@ -634,7 +635,7 @@ object CatalogSubscriptionStore {
     fun recordAlerts(
         context: Context,
         alerts: List<CatalogSubscriptionAlert>,
-        nowMillis: Long = System.currentTimeMillis(),
+        nowMillis: Long = nowMillisDirect(),
     ): Int {
         // Perf (v6.61.0): collect real alerts and the
         // alerted keys in the same pass; ids collect
@@ -699,7 +700,7 @@ object CatalogSubscriptionStore {
         if (arr == null) return emptyListDirect()
         val parsed = ArrayList<CatalogSubscription>()
         for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
-            val obj = arr.optJSONObject(i) ?: continue
+            val obj = arr.optJSONObjectDirect(i) ?: continue
             subscriptionFromJson(obj)?.letDirect { parsed.add(it) }
         }
         return deduped(parsed)
@@ -1006,24 +1007,24 @@ JSONObject()
 .put("ok", sample.ok)
 
 private fun sampleFromJson(obj: JSONObject): PerfSample? {
-val kind = PerfEventKind.fromId(obj.optString("kind"))
+val kind = PerfEventKind.fromId(obj.optStringDirect("kind"))
 ?: return null
-val duration = obj.optLong("durationMillis", -1L)
-val time = obj.optLong("timeMillis")
+val duration = obj.optLongDirect("durationMillis", -1L)
+val time = obj.optLongDirect("timeMillis")
 // Fail-safe (v10.1.0): far-future samples would
 // pin atop the newest-first list forever.
 if (duration!in 0..MAX_DURATION_MILLIS || time <= 0 ||
-time > System.currentTimeMillis() + 172_800_000L) {
+time > nowMillisDirect() + 172_800_000L) {
 return null
 }
 return PerfSample(
 kind = kind,
 durationMillis = duration,
 timeMillis = time,
-detail = obj.optString("detail").trimDirect().takeDirect(MAX_DETAIL),
-appCount = obj.optInt("appCount", -1)
+detail = obj.optStringDirect("detail").trimDirect().takeDirect(MAX_DETAIL),
+appCount = obj.optIntDirect("appCount", -1)
 .coerceInDirect(-1, 1_000_000),
-ok = obj.optBoolean("ok", true),
+ok = obj.optBooleanDirect("ok", true),
 )
 }
 
@@ -1059,7 +1060,7 @@ val list = ArrayList<PerfSample>()
 // scan at most 1000 instead of sorting a
 // corrupt giant array whole.
 for (i in 0 until minDirect(arr.length(), 1000)) {
-val sample = arr.optJSONObject(i)
+val sample = arr.optJSONObjectDirect(i)
 ?.letDirect { sampleFromJson(it)}
 if (sample != null) list.add(sample)
 }
@@ -1102,7 +1103,7 @@ durationMillis: Long,
 detail: String = "",
 appCount: Int = -1,
 ok: Boolean = true,
-nowMillis: Long = System.currentTimeMillis(),
+nowMillis: Long = nowMillisDirect(),
 ): PerfSample? {
 if (durationMillis!in 0..MAX_DURATION_MILLIS) return null
 val sample = PerfSample(
@@ -1283,7 +1284,7 @@ return out
 fun report(
 context: Context,
 recentLimit: Int = 10,
-nowMillis: Long = System.currentTimeMillis(),
+nowMillis: Long = nowMillisDirect(),
 ): PerfAuditReport {
 val samples = loadRaw(context)
 return PerfAuditReport(

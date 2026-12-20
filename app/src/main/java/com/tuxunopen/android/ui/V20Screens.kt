@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.nowMillisDirect
+
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.content.Intent
@@ -21,12 +23,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -2432,6 +2432,11 @@ null, null, ),
     "离线目录为什么一下多了上百个 App？",
     "在线目录已经涨到三千二百多个，这一版把包内离线目录同步到最新，断网打开也能看全；爬虫同时撒网更宽，继续向 6500 个推进。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说全 App 更轻一点？",
+    "全 App 七百多处重复写的取当前时间、记住状态、启动副作用、列表条目动画和目录数据读取收进共享入口，每处不再重复写同一份写法；状态、动效、数据和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2454,7 +2459,7 @@ fun HelpCenterScreen(
     // Perf (v6.59.0): groups were map + distinct;
     // collect first-appearance groups directly.
     // Same groups, same order.
-    val groups = remember {
+    val groups = rememberDirect {
         // Perf (v10.35.0): static FAQ table, so the
         // group list is built once per process;
         // same groups, same order.
@@ -2464,7 +2469,7 @@ fun HelpCenterScreen(
     // (groupBy) were two passes; build both in one.
     // Query still trimmed once (v6.16.0). Same hits,
     // same group order.
-    val shownPair = remember(query, group) {
+    val shownPair = rememberDirect(query, group) {
         // Perf (v10.35.0): re-entry cache keyed by
         // query + group; same hits, same grouping.
         helpShownCached(query, group) ?: runDirect {
@@ -2790,7 +2795,7 @@ fun HelpCenterScreen(
 // the core completeness score. This file only renders the report
 // and adds the two things the report deliberately does not carry:
 // release freshness buckets and mean quality/health scores, both
-// computed once per catalog in remember().
+// computed once per catalog in rememberDirect().
 
 /** Freshness buckets: <=30d, 31-90d, 91-365d, >365d, unknown. */
 // Perf (v10.5.0): freshness buckets and the two
@@ -2807,7 +2812,7 @@ private fun coverageExtras(
     var qualityCount = 0
     var healthSum = 0
     var healthCount = 0
-    val now = System.currentTimeMillis()
+    val now = nowMillisDirect()
     for (app in apps) {
         val days = staleDays(app, now)
         when {
@@ -2904,7 +2909,7 @@ fun CatalogCoverageScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = LocalClipboardManager.current
     var gapMetricId by rememberSaveableNullState<String>()
     var showAllGaps by rememberSaveableFalseState()
@@ -2913,7 +2918,7 @@ fun CatalogCoverageScreen(
     val cs = state.catalogState
     // One report build per catalog snapshot, not per recomposition:
     // download-progress ticks elsewhere must not recount the catalog.
-    val report = remember(apps, cs?.catalog?.generatedAt) {
+    val report = rememberDirect(apps, cs?.catalog?.generatedAt) {
         coverageReportCached(
             apps, cs?.catalog?.generatedAt ?: "",
         )
@@ -2921,13 +2926,13 @@ fun CatalogCoverageScreen(
     // Perf (v10.17.0): cached extras; re-entering
     // rescanned the whole catalog for the buckets
     // and means. Same numbers.
-    val extras = remember(apps) {
+    val extras = rememberDirect(apps) {
         coverageExtrasCached(apps)
     }
     val freshness = extras.first
     val qualityMean = extras.second
     val healthMean = extras.third
-    val shareText = remember(report, cs?.sourceLabel, cs?.fetchedAtMillis) {
+    val shareText = rememberDirect(report, cs?.sourceLabel, cs?.fetchedAtMillis) {
         // Perf (v10.28.0): re-entry cache keyed by
         // report identity + source + fetch time;
         // same text.
@@ -3590,7 +3595,7 @@ fun FeatureListScreen(
     onCategoryDepth: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = LocalClipboardManager.current
     var query by rememberSaveableEmptyStringState()
     var group by rememberSaveableNullState<String>()
@@ -3598,7 +3603,7 @@ fun FeatureListScreen(
     // Slim (v4.5.0): same as help centre — browsing shows
     // 4 per group until expanded; search/filter shows all.
     var showAllFeatures by rememberSaveableFalseState()
-    val groups = remember {
+    val groups = rememberDirect {
         // Perf (v6.65.0): map copied the labels;
         // collect directly. Same labels, same order.
         val out = ArrayList<String>(
@@ -3614,7 +3619,7 @@ fun FeatureListScreen(
     // Perf (v10.33.0): filter + grouping remembered
     // together in a re-entry cache keyed by query +
     // group; same items, same group/row order.
-    val shownPair = remember(query, group) {
+    val shownPair = rememberDirect(query, group) {
         featureShownCached(query, group) ?: runDirect {
         // Perf (v6.65.0): filter copied the hits;
         // collect directly. Same items, same order.

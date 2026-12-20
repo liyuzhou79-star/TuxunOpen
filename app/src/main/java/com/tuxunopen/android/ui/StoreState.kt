@@ -1,5 +1,7 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.nowMillisDirect
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -2577,7 +2579,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             apkSizeBytes = app.apkSize,
             isWifi = NetworkCheck.isWifi(context),
             hourOfDay = sharedCalendar().applyDirect {
-                timeInMillis = System.currentTimeMillis()
+                timeInMillis = nowMillisDirect()
             }.get(java.util.Calendar.HOUR_OF_DAY),
         )
         if (planReason != null && !app.isExternal) {
@@ -2633,7 +2635,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     if (state is DownloadState.Downloading &&
                         state.note == null
                     ) {
-                        val now = System.currentTimeMillis()
+                        val now = nowMillisDirect()
                         if (state.percent ==
                             lastProgressPercent &&
                             state.attempt ==

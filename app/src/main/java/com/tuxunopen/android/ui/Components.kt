@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.nowMillisDirect
+
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.FlowRowScope
@@ -705,7 +707,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     // the identity; without it in the keys the same
     // app shown at a different size kept the old
     // tier's bitmap and never reloaded.
-    var bitmap by remember(
+    var bitmap by rememberDirect(
         app.id, app.iconUrl, maxDimensionPx,
     ) {
         mutableStateOf(
@@ -714,10 +716,10 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
             },
         )
     }
-    val iconContext = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(app.iconUrl, maxDimensionPx) {
-        if (bitmap != null) return@LaunchedEffect
-        val url = app.iconUrl ?: return@LaunchedEffect
+    val iconContext = appContext()
+    launchedEffectDirect(app.iconUrl, maxDimensionPx) {
+        if (bitmap != null) return@launchedEffectDirect
+        val url = app.iconUrl ?: return@launchedEffectDirect
         bitmap = loadImageCached(iconContext, url, maxDimensionPx = maxDimensionPx)
     }
     val shape = appLargeShape()
@@ -731,7 +733,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // of every row; remember it by the
         // inputs it is built from.
         val tileColor = appSurfaceContainerHighColor()
-        val iconModifier = remember(size, shape, tileColor) {
+        val iconModifier = rememberDirect(size, shape, tileColor) {
             Modifier.size(size.dp).clip(shape)
                 .background(tileColor)
         }
@@ -760,10 +762,10 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         }
         // No official icon source for this app: honest generic placeholder,
         // never a redrawn fake brand mark.
-        val tileModifier = remember(size, shape, bg) {
+        val tileModifier = rememberDirect(size, shape, bg) {
             Modifier.size(size.dp).clip(shape).background(bg)
         }
-        val glyphModifier = remember(size) {
+        val glyphModifier = rememberDirect(size) {
             Modifier.size((size * 0.52f).dp)
         }
         Box(
@@ -786,13 +788,13 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
  *  freshness surface on what a valid date is. */
 fun staleDays(
     app: CatalogApp,
-    nowMillis: Long = System.currentTimeMillis(),
+    nowMillis: Long = nowMillisDirect(),
 ): Long? = publishedAgeDays(app.publishedAt, nowMillis)
 
 /** Over a year without a release: possibly unmaintained. */
 fun isStale(
     app: CatalogApp,
-    nowMillis: Long = System.currentTimeMillis(),
+    nowMillis: Long = nowMillisDirect(),
 ): Boolean = (staleDays(app, nowMillis) ?: 0L) > 365L
 
 // ---------------------------------------------------------------------
@@ -2689,7 +2691,7 @@ internal val SharedItemPlacementSpec:
 // state with the same initial value.
 @Composable
 internal fun rememberEmptyStringSetState() =
-    remember {
+    rememberDirect {
         mutableStateOf<Set<String>>(emptySetDirect())
     }
 
@@ -2713,7 +2715,7 @@ internal fun rememberSaveableScrollState() =
 
 @Composable
 internal fun rememberScrollbarAlpha() =
-    remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    rememberDirect { Animatable(SCROLLBAR_IDLE_ALPHA) }
 
 // Perf (v10.72.0): every material icon access
 // went through the material-icons extension-
@@ -3277,7 +3279,7 @@ internal val SharedSize8: Modifier = Modifier.size(8.dp)
 // are unchanged at every call site.
 @Composable
 internal fun rememberFalseState(vararg keys: Any?) =
-    remember(*keys) { mutableStateOf(false) }
+    rememberDirect(*keys) { mutableStateOf(false) }
 
 @Composable
 internal fun rememberSaveableFalseState(
@@ -3286,7 +3288,7 @@ internal fun rememberSaveableFalseState(
 
 @Composable
 internal fun rememberTrueState(vararg keys: Any?) =
-    remember(*keys) { mutableStateOf(true) }
+    rememberDirect(*keys) { mutableStateOf(true) }
 
 @Composable
 internal fun rememberSaveableTrueState(
@@ -3298,7 +3300,7 @@ internal fun rememberSaveableTrueState(
 // value and saveable behaviour are unchanged.
 @Composable
 internal fun rememberZeroIntState() =
-    remember { mutableIntStateOf(0) }
+    rememberDirect { mutableIntStateOf(0) }
 
 @Composable
 internal fun rememberSaveableZeroIntState() =
@@ -3306,7 +3308,7 @@ internal fun rememberSaveableZeroIntState() =
 
 @Composable
 internal fun rememberEmptyStringState() =
-    remember { mutableStateOf("") }
+    rememberDirect { mutableStateOf("") }
 
 @Composable
 internal fun rememberSaveableEmptyStringState() =
@@ -3314,11 +3316,11 @@ internal fun rememberSaveableEmptyStringState() =
 
 @Composable
 internal fun <T> rememberNullState() =
-    remember { mutableStateOf<T?>(null) }
+    rememberDirect { mutableStateOf<T?>(null) }
 
 @Composable
 internal fun <T> rememberNullState(key: Any?) =
-    remember(key) { mutableStateOf<T?>(null) }
+    rememberDirect(key) { mutableStateOf<T?>(null) }
 
 @Composable
 internal fun <T> rememberSaveableNullState() =
@@ -3663,7 +3665,7 @@ private fun ScrollbarAlphaEffect(
     alpha: Animatable<Float, AnimationVector1D>,
     isScrolling: () -> Boolean,
 ) {
-    LaunchedEffect(alpha) {
+    launchedEffectDirect(alpha) {
         snapshotFlow(isScrolling).collectLatest { scrolling ->
             if (scrolling) {
                 alpha.animateTo(
@@ -3692,7 +3694,7 @@ fun Modifier.verticalScrollbar(
     // convert once per density instead.
     val density =
         androidx.compose.ui.platform.LocalDensity.current
-    val thumbMetrics = remember(density) {
+    val thumbMetrics = rememberDirect(density) {
         floatArrayOf(
             withDirect(density) { 28.dp.toPx() },
             withDirect(density) { 4.dp.toPx() },
@@ -3745,7 +3747,7 @@ fun Modifier.horizontalScrollbar(
     // convert once per density instead.
     val density =
         androidx.compose.ui.platform.LocalDensity.current
-    val thumbMetrics = remember(density) {
+    val thumbMetrics = rememberDirect(density) {
         floatArrayOf(
             withDirect(density) { 28.dp.toPx() },
             withDirect(density) { 4.dp.toPx() },
@@ -3801,7 +3803,7 @@ private fun Modifier.lazyScrollbar(
     // convert once per density instead.
     val density =
         androidx.compose.ui.platform.LocalDensity.current
-    val thumbMetrics = remember(density) {
+    val thumbMetrics = rememberDirect(density) {
         floatArrayOf(
             withDirect(density) { 28.dp.toPx() },
             withDirect(density) { 4.dp.toPx() },
@@ -4024,7 +4026,7 @@ fun SourceBadge(app: CatalogApp) {
     // Perf (v10.5.0): pure function of the entry;
     // remember it instead of re-judging on every
     // recomposition of the detail header.
-    val stale = remember(app) { isStale(app) }
+    val stale = rememberDirect(app) { isStale(app) }
     if (originLabel == null && !stale) return
     // FlowRow, not a horizontal scroll: long labels wrap to the
     // next line instead of hiding off the right edge (v1.8.0).
@@ -4547,7 +4549,7 @@ fun InstallButton(
 ) {
     if (app.isExternal) {
         // License does not allow in-store download: jump to official page.
-        val context = androidx.compose.ui.platform.LocalContext.current
+        val context = appContext()
         if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) {
             // Offline mode (v1.2.0): do not jump out to the
             // browser either; say why the button is inert.
@@ -4725,8 +4727,8 @@ fun AppRow(
     // the meta line re-formatted on every recomposition
     // (download progress recomposes rows often). Both are
     // pure functions of the catalog entry; compute once.
-    val stale = remember(app) { isStale(app) }
-    val metaLine = remember(app) {
+    val stale = rememberDirect(app) { isStale(app) }
+    val metaLine = rememberDirect(app) {
         if (app.isExternal) {
             // External-only: no in-store package, so no
             // size to show (was a meaningless 0 B). Say
@@ -4957,12 +4959,12 @@ fun RemoteImage(
 ) {
     // Perf (v6.30.0): memory-cache hit shows at once, no
     // placeholder flash when scrolling back (see AppIcon).
-    var bitmap by remember(url) {
+    var bitmap by rememberDirect(url) {
         mutableStateOf(peekImageCache(url, 512))
     }
-    val imgContext = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(url) {
-        if (bitmap != null) return@LaunchedEffect
+    val imgContext = appContext()
+    launchedEffectDirect(url) {
+        if (bitmap != null) return@launchedEffectDirect
         // Thumbnails never need 1024px; 512 halves peak
         // bitmap memory on screenshot-heavy detail pages.
         bitmap = loadImageCached(imgContext, url, maxDimensionPx = 512)
@@ -5032,3 +5034,48 @@ internal val SharedWidthIn64To96Height40: Modifier =
     SharedWidthIn64To96.then(SharedHeight40)
 internal val SharedWidthIn64To96PaddingHorizontal4: Modifier =
     SharedWidthIn64To96.then(SharedPaddingHorizontal4)
+
+
+// Perf (v10.88.0): shared entries for the remaining
+// repeated spellings. Each remembers / launches /
+// reads in the caller's own slot exactly like the
+// inline form, so state, effect keys, animation
+// curves and values are unchanged at every site.
+@Composable
+internal fun <T> rememberDirect(
+    vararg keys: Any?,
+    calculation: () -> T,
+): T = remember(*keys, calculation = calculation)
+
+@Composable
+internal fun launchedEffectDirect(
+    vararg keys: Any?,
+    block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit,
+) {
+    LaunchedEffect(*keys, block = block)
+}
+
+@Composable
+internal fun appCoroutineScope():
+    kotlinx.coroutines.CoroutineScope =
+    androidx.compose.runtime.rememberCoroutineScope()
+
+@Composable
+internal fun appContext(): android.content.Context =
+    androidx.compose.ui.platform.LocalContext.current
+
+internal fun androidx.compose.foundation.lazy.LazyItemScope
+    .sharedAnimateItem(): Modifier =
+    Modifier.animateItem(
+        SharedItemFadeSpec,
+        SharedItemPlacementSpec,
+        SharedItemFadeSpec,
+    )
+
+internal fun androidx.compose.foundation.lazy.LazyItemScope
+    .sharedFillAnimateItem(): Modifier =
+    SharedFillMaxWidth.animateItem(
+        SharedItemFadeSpec,
+        SharedItemPlacementSpec,
+        SharedItemFadeSpec,
+    )

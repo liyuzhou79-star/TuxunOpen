@@ -21,13 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -75,7 +73,7 @@ fun CompareScreen(
     // answers directly; catalog ids are deduped at
     // parse, so the hit is the same app. Same picks,
     // same order.
-    val picked = remember(state.apps, state.compareIds) {
+    val picked = rememberDirect(state.apps, state.compareIds) {
         // Perf (v10.32.0): screen and tray share one
         // re-entry cache; same picks, same order.
         comparePickedCached(state)
@@ -187,7 +185,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     // re-entering the picker rescanned the whole
     // catalog for the same query. Same candidates,
     // same order, same total.
-    val candidatePair = remember(
+    val candidatePair = rememberDirect(
         state.apps, q, pickerExpanded,
     ) {
         compareCandidatesCached(
@@ -265,7 +263,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             val selected = app.id in state.compareIds
             AppCard(
                 onClick = { state.toggleCompare(app) },
-                modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
+                modifier = sharedFillAnimateItem(),
                 shape = appLargeShape(),
                 containerColor = if (selected) { appPrimaryContainerColor() } else { appSurfaceContainerLowColor() },
             ) {
@@ -395,7 +393,7 @@ private fun CompareTable(
     // lookups) rebuilt uncached on every
     // recomposition; remember them on the two apps and
     // the installed state, verdict unchanged.
-    val rows = remember(a, b, state.installedTick) {
+    val rows = rememberDirect(a, b, state.installedTick) {
         // Perf (v10.25.0): re-entry cache keyed
         // by both apps + installed tick; same
         // rows. Wins counted from the same rows.
@@ -546,7 +544,7 @@ private fun CompareExportCard(
     a: CatalogApp,
     b: CatalogApp,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = LocalClipboardManager.current
     var note by rememberNullState<String>()
     var includeInstalled by rememberSaveableFalseState()
@@ -869,7 +867,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     // the compare page; the tray recomposes over
     // every tab, so it must not rescan the catalog
     // per pick. Same picks, same order.
-    val picked = remember(state.apps, state.compareIds) {
+    val picked = rememberDirect(state.apps, state.compareIds) {
         // Perf (v10.32.0): screen and tray share one
         // re-entry cache; same picks, same order.
         comparePickedCached(state)

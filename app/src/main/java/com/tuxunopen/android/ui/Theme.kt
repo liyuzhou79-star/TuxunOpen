@@ -18,9 +18,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 /**
@@ -125,7 +123,7 @@ fun TuxunOpenTheme(
     amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = appContext()
     // Perf (v10.24.0): the root recomposes on
     // download ticks and tab switches, and every
     // pass rebuilt the whole color scheme
@@ -136,7 +134,7 @@ fun TuxunOpenTheme(
     // activity (wallpaper/config change) starts
     // with an empty composition anyway. Same
     // colors, shapes, motion and font factor.
-    val colorScheme: ColorScheme = remember(
+    val colorScheme: ColorScheme = rememberDirect(
         dynamicColor, darkTheme, amoled,
     ) {
         val baseScheme: ColorScheme = when {
@@ -175,7 +173,7 @@ fun TuxunOpenTheme(
             baseScheme
         }
     }
-    val motionScheme = remember {
+    val motionScheme = rememberDirect {
         MotionScheme.expressive()
     }
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -184,7 +182,7 @@ fun TuxunOpenTheme(
         largeFont -> 1.18f
         else -> 1f
     }
-    val scaled = remember(density, factor) {
+    val scaled = rememberDirect(density, factor) {
         androidx.compose.ui.unit.Density(
             density = density.density,
             fontScale = density.fontScale * factor,

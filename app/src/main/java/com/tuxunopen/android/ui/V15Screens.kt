@@ -20,15 +20,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -95,7 +92,7 @@ fun BatchManageScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val context = LocalContext.current
+    val context = appContext()
     val clipboard = androidx.compose.ui.platform
         .LocalClipboardManager.current
     var filter by rememberSaveable { mutableStateOf("全部") }
@@ -127,7 +124,7 @@ fun BatchManageScreen(
     // whole catalog every time. Same pairs, same
     // order.
     val installedPairs = state.installedPairs()
-    val installedApps = remember(installedPairs) {
+    val installedApps = rememberDirect(installedPairs) {
         // Perf (v10.25.0): re-entry caches keyed
         // by the installed-pairs identity (and
         // filter/selection below); same lists.
@@ -142,7 +139,7 @@ fun BatchManageScreen(
         out
         }
     }
-    val installedById = remember(installedPairs) {
+    val installedById = rememberDirect(installedPairs) {
         batchInstalledByIdCached(installedPairs) ?: runDirect {
         // Perf (v6.65.0): toMap lambda pass; fill the
         // table directly (later duplicate still wins).
@@ -162,7 +159,7 @@ fun BatchManageScreen(
     // remembered updatable id set (from the already-cached
     // installed table) and one remembered partition pass
     // now serve all of them; order and wording unchanged.
-    val updatableIds = remember(installedById) {
+    val updatableIds = rememberDirect(installedById) {
         batchUpdatableCached(installedById) ?: runDirect {
         val ids = HashSet<String>(installedById.size * 2)
         for ((app, info) in installedById) {
@@ -176,7 +173,7 @@ fun BatchManageScreen(
     }
     fun updatable(app: CatalogApp): Boolean =
         app.id in updatableIds
-    val batchLists = remember(
+    val batchLists = rememberDirect(
         installedApps, updatableIds, filter,
         state.batchSelection,
     ) {
@@ -217,7 +214,7 @@ fun BatchManageScreen(
 
     // Drop stale picks (uninstalled / left the catalog) once,
     // so the persisted selection never points at ghosts.
-    LaunchedEffect(installedApps.size) {
+    launchedEffectDirect(installedApps.size) {
         // Perf (v6.65.0): map + toSet copied twice;
         // fill the id set directly.
         val installedIds =
@@ -235,7 +232,7 @@ fun BatchManageScreen(
     // time; each return records done/skipped from reality
     // (still installed = the user cancelled that one) and
     // launches the next.
-    var uninstallQueue by remember {
+    var uninstallQueue by rememberDirect {
         mutableStateOf<List<CatalogApp>>(emptyListDirect())
     }
     var uninstallLauncher:
@@ -605,7 +602,7 @@ fun BatchManageScreen(
                 val checked = app.id in state.batchSelection
                 AppCard(
                     onClick = { state.toggleBatchSelection(app) },
-                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
+                    modifier = sharedAnimateItem().then(SharedFillMaxWidth),
                     shape = appLargeShape(),
                     containerColor = if (checked) { appSecondaryContainerColor() } else { appSurfaceContainerLowColor() },
                 ) {
@@ -712,7 +709,7 @@ fun BatchManageScreen(
         // Perf (v10.32.0): re-entry cache keyed by
         // both list/set identities; same total,
         // same ignored count, same names line.
-        val batchConfirm = remember(
+        val batchConfirm = rememberDirect(
             selectedUpdatable, state.ignoredUpdates,
         ) {
             batchConfirmCached(
@@ -1015,7 +1012,7 @@ fun NotificationCenterScreen(
     var feedback by rememberNullState<String>()
     var showClearConfirm by rememberFalseState()
 
-    LaunchedEffect(Unit) { state.refreshInbox() }
+    launchedEffectDirect(Unit) { state.refreshInbox() }
 
     val all = state.inbox
     // Slim (v6.14.0): each inbox row scanned the whole
@@ -1034,7 +1031,7 @@ fun NotificationCenterScreen(
     // returning no longer re-filters/re-counts.
     // Marking read swaps the list and it
     // rebuilds once. Same rows, same number.
-    val inboxPair = remember(all, unreadOnly) {
+    val inboxPair = rememberDirect(all, unreadOnly) {
         inboxCached(all, unreadOnly)
     }
     val visible = inboxPair.first
@@ -1186,7 +1183,7 @@ fun NotificationCenterScreen(
                         }
                         Haptics.tick()
                     },
-                    modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
+                    modifier = sharedAnimateItem().then(SharedFillMaxWidth),
                     shape = appLargeShape(),
                     containerColor = if (entry.read) { appSurfaceContainerLowColor() } else { appPrimaryContainerColor() },
                 ) {
@@ -1319,7 +1316,7 @@ fun NotificationCenterScreen(
 
 @Composable
 fun PreloadSettingsCard(state: StoreState) {
-    val context = LocalContext.current
+    val context = appContext()
     val settings = state.settings
     val policy = settings.imagePreloadPolicyOption
     var cacheTick by rememberZeroIntState()
@@ -1327,7 +1324,7 @@ fun PreloadSettingsCard(state: StoreState) {
     // and the total count re-ran uncached on every
     // recomposition; one remembered pass counts both,
     // numbers unchanged.
-    val iconCounts = remember(state.apps, cacheTick) {
+    val iconCounts = rememberDirect(state.apps, cacheTick) {
         // Perf (v10.14.0): central total; entering
         // settings rescanned the catalog to count
         // icon-bearing apps. Same total.
@@ -1342,7 +1339,7 @@ fun PreloadSettingsCard(state: StoreState) {
     }
     val cachedIcons = iconCounts.first
     val totalIcons = iconCounts.second
-    val iconCacheBytes = remember(cacheTick, state.apps) {
+    val iconCacheBytes = rememberDirect(cacheTick, state.apps) {
         // Perf (v10.10.0): icons dir only, not the
         // whole storage usage walk. Same bytes.
         StorageManager.iconCacheBytes(context)

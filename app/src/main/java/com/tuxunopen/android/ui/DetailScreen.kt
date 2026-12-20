@@ -36,7 +36,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -338,7 +337,7 @@ fun DetailScreen(
                         )
                         SpacerW4()
                         val shareContext =
-                            androidx.compose.ui.platform.LocalContext.current
+                            appContext()
                         AppIconButton( onClick = {
                             Haptics.tick()
                             shareContext.safeStartActivity(
@@ -421,7 +420,7 @@ fun DetailScreen(
             // instead of re-formatting on every
             // recomposition (download progress recomposes
             // this page often). Text unchanged.
-            val dateChip = remember(app) {
+            val dateChip = rememberDirect(app) {
                 // Perf (v10.32.0): re-entry cache
                 // keyed by app identity + day bucket
                 // (the age text rolls at midnight);
@@ -456,7 +455,7 @@ fun DetailScreen(
             // re-trimmed and re-compared on every
             // recomposition; pure function of the entry,
             // compute once. Text unchanged.
-            val restDescription = remember(app) {
+            val restDescription = rememberDirect(app) {
                 // Perf (v10.32.0): re-entry cache
                 // keyed by app identity; same text.
                 detailRestCached(app)
@@ -531,7 +530,7 @@ fun DetailScreen(
             }
             if (app.screenshots.isNotEmptyDirect()) {
                 SectionTitle("截图")
-                var viewerIndex by remember(app.id) {
+                var viewerIndex by rememberDirect(app.id) {
                     mutableStateOf<Int?>(null)
                 }
                 // Slim (v5.9.0): lazy row instead of an eager
@@ -631,7 +630,7 @@ fun DetailScreen(
                     )
                     SpacerH6()
                     val linkContext =
-                        androidx.compose.ui.platform.LocalContext.current
+                        appContext()
                     val linkClipboard = androidx.compose.ui.platform
                         .LocalClipboardManager.current
                     AppFlowRowSpaced8 {
@@ -719,7 +718,7 @@ fun DetailScreen(
                     if (installed != null &&
                         installed.permissions.isNotEmptyDirect()
                     ) {
-                        val installedGroups = remember(
+                        val installedGroups = rememberDirect(
                             installed.permissions,
                         ) {
                             // Perf (v10.25.0): re-entry
@@ -736,7 +735,7 @@ fun DetailScreen(
                             "已装版本没有声明任何权限。",
                         )
                     } else {
-                        val catalogGroups = remember(
+                        val catalogGroups = rememberDirect(
                             app.permissions,
                         ) {
                             // Perf (v10.25.0): re-entry
@@ -762,7 +761,7 @@ fun DetailScreen(
                 ) {
                     // Long notes fold (v4.2.0): up to ~1500 chars
                     // used to stretch the whole detail page.
-                    val notes = remember(app.releaseNotes) {
+                    val notes = rememberDirect(app.releaseNotes) {
                         // Perf (v10.25.0): re-entry
                         // cache; same cleaned text.
                         cleanNotesCached(app.releaseNotes)
@@ -816,7 +815,7 @@ fun DetailScreen(
             // notes were two passes in two remembers;
             // collect both in one pass. Same rows, same
             // notes, same order.
-            val historyPair = remember(
+            val historyPair = rememberDirect(
                 app.history, app.versionName, app.releaseNotes,
             ) {
                 // Perf (v10.25.0): re-entry cache
@@ -862,7 +861,7 @@ fun DetailScreen(
                 val historyNotes = historyPair.second
                 SectionTitle("版本历史")
                 val historyContext =
-                    androidx.compose.ui.platform.LocalContext.current
+                    appContext()
                 GroupCard {
                     AppColumnPadding18 {
                         // Slim (v4.9.0): default the three
@@ -965,7 +964,7 @@ fun DetailScreen(
             // candidate. One remembered pass now splits
             // both; scoring, order and the 4-row caps
             // (v4.4.0) are unchanged.
-            val detailRelated = remember(state.apps, app.id) {
+            val detailRelated = rememberDirect(state.apps, app.id) {
                 DetailRelatedCache.get(
                     state.apps, app.id,
                 ) ?: runDirect {
@@ -1145,8 +1144,8 @@ private fun ScreenshotGallery(
     // Zoom (v8.2.0): pinch or double-tap to read small
     // text in a screenshot; pan while zoomed, pager locks
     // until back at 1x, zoom resets on page change.
-    var zoomScale by remember { mutableFloatStateOf(1f) }
-    var zoomOffset by remember { mutableStateOf(Offset.Zero) }
+    var zoomScale by rememberDirect { mutableFloatStateOf(1f) }
+    var zoomOffset by rememberDirect { mutableStateOf(Offset.Zero) }
     val transformState = rememberTransformableState {
         zoomChange, panChange, _ ->
         zoomScale = (zoomScale * zoomChange)
@@ -1162,12 +1161,12 @@ private fun ScreenshotGallery(
             )
         }
     }
-    androidx.compose.runtime.LaunchedEffect(pagerState.currentPage) {
+    launchedEffectDirect(pagerState.currentPage) {
         Haptics.tick()
         zoomScale = 1f
         zoomOffset = Offset.Zero
     }
-    val galleryScope = androidx.compose.runtime.rememberCoroutineScope()
+    val galleryScope = appCoroutineScope()
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(
@@ -1356,7 +1355,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
     // the first six plus a count until expanded. The title
     // count and the help dialog are unchanged.
     var itemsExpanded by rememberFalseState(group)
-    val itemsText = remember(group, itemsExpanded) {
+    val itemsText = rememberDirect(group, itemsExpanded) {
         if (itemsExpanded || group.items.size <= 6) {
             group.items.joinDirect("、")
         } else {
