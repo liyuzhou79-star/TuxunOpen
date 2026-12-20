@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -233,8 +232,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     }
                 }
                 SpacerH12()
-                OutlinedTextField(
-                    colors = appOutlinedTextFieldColors(),
+                AppOutlinedTextField(
                     value = query,
                     // Query cap (v9.8.0): 100 chars,
                     // same as the main search field.
@@ -245,7 +243,6 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     leadingIcon = {
                         AppIcon(IconSearch)
                     },
-                    shape = appOutlinedTextFieldShape(),
                 )
             }
         }

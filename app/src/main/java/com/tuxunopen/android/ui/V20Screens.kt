@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -208,8 +207,7 @@ private fun V20SearchField(
     label: String,
     placeholder: String,
 ) {
-    OutlinedTextField(
-        colors = appOutlinedTextFieldColors(),
+    AppOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
@@ -219,7 +217,6 @@ private fun V20SearchField(
         },
         singleLine = true,
         modifier = SharedFillMaxWidth,
-        shape = appOutlinedTextFieldShape(),
     )
 }
 
@@ -2429,6 +2426,11 @@ null, null, ),
     "性能",
     "这一版为什么说标签排和整页列表更轻一点？",
     "全 App 一百多处标签流式排版、整页列表、淡入展开和加载圈的共用参数收进共享入口，每处不再重复写同一份规格；间距、边距、动效和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "目录",
+    "离线目录为什么一下多了上百个 App？",
+    "在线目录已经涨到三千二百多个，这一版把包内离线目录同步到最新，断网打开也能看全；爬虫同时撒网更宽，继续向 6500 个推进。",
     "打开我的", V20Action.TAB_MY,
 ),
 )

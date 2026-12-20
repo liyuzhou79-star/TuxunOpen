@@ -39,7 +39,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -133,6 +132,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.87.0 · 3240" to "爬虫第二波扩张：星标门槛更低、每轮查询更多、搜索翻得更深，离线目录同步到最新；输入框共用颜色形状收进共享入口，样子不变。",
     "v10.86.0 · 3140" to "精简性能：标签流式排版、整页列表、淡入展开与加载圈的共用参数收进共享入口，一百多处少重复规格；目录与样子不变。",
     "v10.85.0 · 3140" to "大包：六百多处空白间距与整页排版收进共享入口，尺寸只写一份；目录与样子不变。",
     "v10.84.0 · 3140" to "大包：爬虫撒网更宽，星标门槛放宽、搜索翻页更深、每轮多扫十二个角落，目录向 6500 个加速；硬门槛一条没松。",
@@ -4546,8 +4546,7 @@ private fun FavoritesScreen(
                                 "不会删掉你现在的收藏；目录里没有的会跳过并告诉你。",
                         )
                         SpacerH10()
-                        OutlinedTextField(
-                            colors = appOutlinedTextFieldColors(),
+                        AppOutlinedTextField(
                             value = importText,
                             onValueChange = {
                                 // Paste cap (v9.8.0): a
@@ -4821,8 +4820,7 @@ private fun FavoritesScreen(
                             },
                         )
                         SpacerH10()
-                        OutlinedTextField(
-                            colors = appOutlinedTextFieldColors(),
+                        AppOutlinedTextField(
                             value = groupNameText,
                             onValueChange = {
                                 // Cap (v10.6.0): the
@@ -5085,8 +5083,7 @@ private fun FavoritesScreen(
                                 "比如：常用、待试、影音。清空就是去掉全部标签。",
                         )
                         SpacerH10()
-                        OutlinedTextField(
-                            colors = appOutlinedTextFieldColors(),
+                        AppOutlinedTextField(
                             value = tagEditText,
                             // Cap (v10.6.0): at most
                             // 6 tags of 12 chars are
@@ -6943,8 +6940,7 @@ private fun SettingsBackupCard(state: StoreState) {
                             "恢复；收藏和标签是合并，不会删掉现有的。",
                     )
                     SpacerH10()
-                    OutlinedTextField(
-                        colors = appOutlinedTextFieldColors(),
+                    AppOutlinedTextField(
                         value = importText,
                         onValueChange = {
                             // Paste cap (v9.8.0): same

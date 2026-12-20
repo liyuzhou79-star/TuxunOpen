@@ -185,6 +185,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.RadioButtonColors
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
@@ -3448,6 +3449,42 @@ internal fun appOutlinedTextFieldShape(): Shape {
     cachedTextFieldShapeFor = shapes
     cachedTextFieldShape = fresh
     return fresh
+}
+
+// Shared entry (v10.87.0): every input field passed the same
+// shared colors (and shape, where written); write them once
+// here. appOutlinedTextFieldShape() is exactly the official
+// default shape, so fields that omitted shape are unchanged.
+// Defaults mirror the official component exactly.
+@Composable
+internal fun AppOutlinedTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    label: @Composable (() -> Unit)? = null,
+    placeholder: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
+    singleLine: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    minLines: Int = 1,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        label = label,
+        placeholder = placeholder,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        supportingText = supportingText,
+        singleLine = singleLine,
+        maxLines = maxLines,
+        minLines = minLines,
+        colors = appOutlinedTextFieldColors(),
+        shape = appOutlinedTextFieldShape(),
+    )
 }
 
 // Perf (v10.51.0): 53 card sites passed only a

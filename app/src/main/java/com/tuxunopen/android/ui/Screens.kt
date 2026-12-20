@@ -38,7 +38,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -2825,8 +2824,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             title = { Text("搜索", fontWeight = FontWeight.Bold) },
             windowInsets = appTopAppBarWindowInsets(),
         )
-        OutlinedTextField(
-            colors = appOutlinedTextFieldColors(),
+        AppOutlinedTextField(
             value = query,
             // Hardening (v6.95.0): a pasted mega-text
             // query re-scored the whole 2000+ catalog
@@ -3011,8 +3009,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 "就套用。",
                         )
                         SpacerH10()
-                        OutlinedTextField(
-                            colors = appOutlinedTextFieldColors(),
+                        AppOutlinedTextField(
                             value = saveSearchName,
                             onValueChange = {
                                 // Cap (v10.6.0): stored

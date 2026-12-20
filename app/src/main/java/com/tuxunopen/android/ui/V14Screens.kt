@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -182,8 +181,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 )
             }
             SpacerH10()
-            OutlinedTextField(
-                colors = appOutlinedTextFieldColors(),
+            AppOutlinedTextField(
                 value = draft,
                 onValueChange = {
                     draft = it.takeDirect(MAX_NOTE_LENGTH)
@@ -207,7 +205,6 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     2
                 },
                 modifier = SharedFillMaxWidth,
-                shape = appOutlinedTextFieldShape(),
             )
             SpacerH10()
             FlowRow(

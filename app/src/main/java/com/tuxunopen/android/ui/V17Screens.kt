@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.runtime.Composable
@@ -336,8 +335,7 @@ fun FavoritesShareScreen(
                         color = appOnSurfaceVariantColor(),
                     )
                     SpacerH12()
-                    OutlinedTextField(
-                        colors = appOutlinedTextFieldColors(),
+                    AppOutlinedTextField(
                         value = shareTitle,
                         // Cap (v10.6.0): rememberSaveable
                         // field; same ceiling as the
@@ -348,18 +346,15 @@ fun FavoritesShareScreen(
                         label = { Text("收藏夹标题") },
                         singleLine = true,
                         modifier = SharedFillMaxWidth,
-                        shape = appOutlinedTextFieldShape(),
                     )
                     SpacerH10()
-                    OutlinedTextField(
-                        colors = appOutlinedTextFieldColors(),
+                    AppOutlinedTextField(
                         value = shareNote,
                         onValueChange = {
                             shareNote = it.takeDirect(500)
                         },
                         label = { Text("给朋友的一句话（可不填）") },
                         modifier = SharedFillMaxWidth,
-                        shape = appOutlinedTextFieldShape(),
                     )
                     SpacerH12()
                     AppRowSpaced10 {
@@ -562,8 +557,7 @@ fun FavoritesShareScreen(
                         color = appOnSurfaceVariantColor(),
                     )
                     SpacerH12()
-                    OutlinedTextField(
-                        colors = appOutlinedTextFieldColors(),
+                    AppOutlinedTextField(
                         value = importText,
                         onValueChange = {
                             // Paste cap (v9.8.0): same
@@ -575,7 +569,6 @@ fun FavoritesShareScreen(
                         },
                         label = { Text("粘贴收藏夹分享文本") },
                         modifier = SharedFillMaxWidthHeightIn110To220,
-                        shape = appOutlinedTextFieldShape(),
                     )
                     SpacerH10()
                     AppRowSpaced10 {

@@ -36,7 +36,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -661,8 +660,7 @@ fun SubscriptionManageScreen(
             }
             item(key = "sub-author-search", contentType = "sub-author-search") {
                 Column {
-                    OutlinedTextField(
-                        colors = appOutlinedTextFieldColors(),
+                    AppOutlinedTextField(
                         value = authorQuery,
                         // Query cap (v9.8.0): 100 chars,
                         // same as the main search field.
