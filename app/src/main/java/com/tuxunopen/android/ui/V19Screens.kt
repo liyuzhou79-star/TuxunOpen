@@ -349,8 +349,10 @@ fun SubscriptionManageScreen(
         // the subscription list identity; same
         // two lists in the same order.
         subsPartitionCached(subs) ?: run {
-        val byCategory = ArrayList<CatalogSubscription>()
-        val byAuthor = ArrayList<CatalogSubscription>()
+        val byCategory =
+            ArrayList<CatalogSubscription>(subs.size)
+        val byAuthor =
+            ArrayList<CatalogSubscription>(subs.size)
         for (sub in subs) {
             when (sub.kind) {
                 CatalogSubscriptionKind.CATEGORY ->
@@ -374,7 +376,7 @@ fun SubscriptionManageScreen(
         checkedCatsCached(categorySubs) ?: run {
         // Perf (v6.66.0): mapTo lambda pass; fill
         // the checked set directly. Same values.
-        val out = HashSet<String>()
+        val out = HashSet<String>(categorySubs.size * 2)
         for (sub in categorySubs) {
             out.add(sub.value.lowercaseDirect())
         }
@@ -385,7 +387,7 @@ fun SubscriptionManageScreen(
     val checkedAuthors = remember(authorSubs) {
         // Perf (v10.28.0): re-entry cache; same set.
         checkedAuthorsCached(authorSubs) ?: run {
-        val out = HashSet<String>()
+        val out = HashSet<String>(authorSubs.size * 2)
         for (sub in authorSubs) {
             out.add(sub.value.lowercaseDirect())
         }
@@ -1142,7 +1144,7 @@ exit = androidx.compose.animation.fadeOut(),
                     } else {
                         // Perf (v6.63.0): take copied per
                         // recomposition; cap-stop collect.
-                        val out = ArrayList<CatalogApp>()
+                        val out = ArrayList<CatalogApp>(12)
                         for (app in matching) {
                             if (out.size >= 12) break
                             out.add(app)
@@ -2971,15 +2973,16 @@ private fun recentHitsCached(
     ) {
         return cached
     }
-    val seen = HashSet<String>()
-    val hits = ArrayList<Pair<CatalogApp, Long>>()
+    val seen = HashSet<String>(40)
+    val hits = ArrayList<Pair<CatalogApp, Long>>(20)
     val earliestSub =
         subs.minOfDirectOrNull { it.createdAtMillis }
     if (earliestSub != null) {
         val byId = state.appsById()
         for (entry in state.changeHistory) {
             if (entry.timeMillis <= earliestSub) continue
-            val eligible = ArrayList<CatalogSubscription>()
+            val eligible =
+                ArrayList<CatalogSubscription>(subs.size)
             for (sub in subs) {
                 if (entry.timeMillis > sub.createdAtMillis) {
                     eligible.add(sub)

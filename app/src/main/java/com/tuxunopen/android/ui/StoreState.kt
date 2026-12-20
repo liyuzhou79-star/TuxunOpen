@@ -76,7 +76,6 @@ import com.tuxunopen.android.data.alsoDirect
 import com.tuxunopen.android.data.emptyListDirect
 import com.tuxunopen.android.data.emptySetDirect
 import com.tuxunopen.android.data.emptyMapDirect
-import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.mutableMapOfDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
@@ -2186,7 +2185,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             sourceNote.ifBlankOrNullDirect()
                         else -> buildStringDirect {
                             append("目录刚更新：")
-                            val parts = mutableListOfDirect<String>()
+                            val parts = ArrayList<String>(3)
                             if (added > 0) parts += "新增 $added 个"
                             if (updated > 0) parts += "更新 $updated 个"
                             if (removed > 0) parts += "下架 $removed 个"

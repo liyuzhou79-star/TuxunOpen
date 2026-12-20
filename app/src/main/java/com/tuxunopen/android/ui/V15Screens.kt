@@ -103,7 +103,6 @@ import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.emptyListDirect
-import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
 
@@ -211,7 +210,7 @@ fun BatchManageScreen(
     // now serve all of them; order and wording unchanged.
     val updatableIds = remember(installedById) {
         batchUpdatableCached(installedById) ?: run {
-        val ids = HashSet<String>()
+        val ids = HashSet<String>(installedById.size * 2)
         for ((app, info) in installedById) {
             if (!app.isExternal && hasUpdate(app, info)) {
                 ids.add(app.id)
@@ -231,9 +230,10 @@ fun BatchManageScreen(
             installedApps, updatableIds, filter,
             state.batchSelection,
         ) ?: run {
-        val visible = mutableListOfDirect<CatalogApp>()
-        val selected = mutableListOfDirect<CatalogApp>()
-        val selectedUpdatable = mutableListOfDirect<CatalogApp>()
+        val visible = ArrayList<CatalogApp>(installedApps.size)
+        val selected = ArrayList<CatalogApp>(installedApps.size)
+        val selectedUpdatable =
+            ArrayList<CatalogApp>(installedApps.size)
         for (app in installedApps) {
             val canUpdate = app.id in updatableIds
             val shown = when (filter) {
@@ -266,7 +266,8 @@ fun BatchManageScreen(
     LaunchedEffect(installedApps.size) {
         // Perf (v6.65.0): map + toSet copied twice;
         // fill the id set directly.
-        val installedIds = LinkedHashSet<String>()
+        val installedIds =
+            LinkedHashSet<String>(installedApps.size * 2)
         for (app in installedApps) {
             installedIds.add(app.id)
         }

@@ -154,7 +154,6 @@ import com.tuxunopen.android.data.sortWithDirect
 import com.tuxunopen.android.data.removeAtDirect
 import com.tuxunopen.android.data.emptyListDirect
 import com.tuxunopen.android.data.emptySetDirect
-import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.mapOfDirect
 import com.tuxunopen.android.data.repeatDirect
@@ -1073,7 +1072,9 @@ fun HomeScreen(
                         // copied the preload urls;
                         // collect directly. Same urls.
                         preloadUrls = run {
-                            val out = ArrayList<String>()
+                            val out = ArrayList<String>(
+                                preloadTop.size,
+                            )
                             for (app in preloadTop) {
                                 val url = app.iconUrl
                                 if (url != null) out.add(url)
@@ -1096,7 +1097,9 @@ fun HomeScreen(
                                 // branch instead of keeping
                                 // the whole table around.
                                 val fresh =
-                                    ArrayList<CatalogApp>()
+                                    ArrayList<CatalogApp>(
+                                        apps.size,
+                                    )
                                 for (app in apps) {
                                     if (!app.isExternal &&
                                         !app.stale
@@ -1130,7 +1133,9 @@ fun HomeScreen(
                         // the grid categories; collect
                         // directly. Same categories.
                         gridCategories = run {
-                            val out = ArrayList<String>()
+                            val out = ArrayList<String>(
+                                categoryGroups.size,
+                            )
                             for (group in categoryGroups) {
                                 out.add(group.first)
                             }
@@ -1144,7 +1149,7 @@ fun HomeScreen(
                         // the active list; collect
                         // directly. Same list.
                         active = run {
-                            val out = ArrayList<CatalogApp>()
+                            val out = ArrayList<CatalogApp>(5)
                             val top = topBounded(
                                 active, 5,
                             ) { a, b -> a.second > b.second }
@@ -1163,7 +1168,7 @@ fun HomeScreen(
                         curatedTop = if (picks.isNotEmptyDirect()) {
                             // Perf (v6.62.0): take(5)
                             // copied; collect to the cap.
-                            val out = ArrayList<CatalogApp>()
+                            val out = ArrayList<CatalogApp>(5)
                             for (app in picks) {
                                 if (out.size >= 5) break
                                 out.add(app)
@@ -3779,8 +3784,10 @@ fun BatchProgressCard(state: StoreState) {
     // like the old table. Cached on the queued
     // list, so progress ticks do not rescan.
     val downloading =
-        mutableListOfDirect<Pair<String, DownloadState.Downloading>>()
-    val queuedIds = mutableListOfDirect<String>()
+        ArrayList<Pair<String, DownloadState.Downloading>>(
+            state.downloads.size,
+        )
+    val queuedIds = ArrayList<String>(state.downloads.size)
     var verifying = 0
     var ready = 0
     var doneBytes = 0L
@@ -4686,9 +4693,10 @@ fun HomeSkeleton() {
  * flag lives in UiPrefsStore (existing users who already saw the
  * old welcome card are not shown it again).
  */
-@Composable
-fun OnboardingScreen(onFinish: () -> Unit) {
-    val pages = listOfDirect(
+// Perf (v10.37.0): the four onboarding pages are
+// static; build the table once instead of on
+// every recomposition. Same pages, same order.
+private val ONBOARDING_PAGES = listOfDirect(
         Triple(
             Icons.Filled.Storefront,
             "欢迎来到 TuxunOpen",
@@ -4714,7 +4722,10 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 "每个功能在哪、干什么的一页看清，点条目直达。" +
                 "目录收了多少、资料齐不齐，看目录覆盖报告。",
         ),
-    )
+)
+@Composable
+fun OnboardingScreen(onFinish: () -> Unit) {
+    val pages = ONBOARDING_PAGES
     val pagerState = rememberPagerState(pageCount = { pages.size })
     val scope = rememberCoroutineScope()
     val page = pagerState.currentPage

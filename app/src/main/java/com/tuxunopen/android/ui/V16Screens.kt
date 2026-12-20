@@ -575,7 +575,8 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // Perf (v6.57.0): filter + associate and filter +
     // map + toSet were multi-pass; fill the map and
     // set directly (later rating still wins).
-    val ratings = LinkedHashMap<String, Int>()
+    val ratings =
+        LinkedHashMap<String, Int>(state.ratingNotes.size * 2)
     for (note in state.ratingNotes) {
         if (note.hasRating) ratings[note.appId] = note.rating
     }
@@ -583,8 +584,10 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // the signals only count installed ids per
     // category/author, so set order never showed.
     // Same ids, same recommendations.
-    val installedIds = LinkedHashSet<String>()
-    for ((app, _) in state.installedPairs()) {
+    val installedPairs = state.installedPairs()
+    val installedIds =
+        LinkedHashSet<String>(installedPairs.size * 2)
+    for ((app, _) in installedPairs) {
         installedIds.add(app.id)
     }
     return RecommendationSignals(

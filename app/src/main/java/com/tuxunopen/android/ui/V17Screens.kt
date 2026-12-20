@@ -776,7 +776,9 @@ fun FavoritesShareScreen(
                                         // twice; fill directly.
                                         run {
                                             val out =
-                                                LinkedHashSet<String>()
+                                                LinkedHashSet<String>(
+                                                    newItems.size * 2,
+                                                )
                                             for (item in newItems) {
                                                 out.add(item.appId)
                                             }

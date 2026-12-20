@@ -934,8 +934,8 @@ exit = androidx.compose.animation.fadeOut(),
                     .removePrefixDirect("v").removePrefixDirect("V")
                 val older =
                     ArrayList<com.tuxunopen.android.data
-                        .HistoryEntry>()
-                val notes = ArrayList<String>()
+                        .HistoryEntry>(app.history.size)
+                val notes = ArrayList<String>(app.history.size)
                 for (entry in app.history) {
                     if (entry.version.trimDirect().removePrefixDirect("v")
                             .removePrefixDirect("V") == current

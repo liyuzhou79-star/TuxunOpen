@@ -1079,7 +1079,7 @@ fun WidgetScreen(
                             // copied the preview lines;
                             // build capped lines directly.
                             val lines = run {
-                                val out = ArrayList<String>()
+                                val out = ArrayList<String>(3)
                                 if (snapshot.updates
                                         .isNotEmptyDirect()
                                 ) {

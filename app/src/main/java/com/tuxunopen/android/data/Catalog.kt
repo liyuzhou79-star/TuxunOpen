@@ -2701,7 +2701,7 @@ object CatalogRepository {
     /** Delete every catalog-cache file; returns bytes freed. */
     fun clearCatalogCacheFiles(context: Context): Long {
         var freed = 0L
-        val files = ArrayList<File>()
+        val files = ArrayList<File>(8)
         files.add(cacheGzFile(context))
         files.add(cacheFile(context))
         files.add(cacheMetaFile(context))
@@ -4623,7 +4623,7 @@ object FavoritesStore {
         if (array.length() > MAX_IMPORT) {
             throw IllegalArgumentException("导入的收藏太多了，最多 $MAX_IMPORT 个。")
         }
-        val ids = LinkedHashSet<String>()
+        val ids = LinkedHashSet<String>(array.length() * 2)
         for (i in 0 until array.length()) {
             val entry = array.opt(i)
             val id = when (entry) {
@@ -5527,7 +5527,7 @@ data class CatalogChangeEntry(
 
     /** One plain-language line, e.g. "新收录 2 个，更新 5 个". */
     fun summary(): String {
-        val parts = ArrayList<String>()
+        val parts = ArrayList<String>(3)
         if (addedIds.isNotEmptyDirect()) parts.add("新收录 ${addedIds.size} 个")
         if (updatedIds.isNotEmptyDirect()) parts.add("更新 ${updatedIds.size} 个")
         if (removedIds.isNotEmptyDirect()) parts.add("下架 ${removedIds.size} 个")
@@ -5697,7 +5697,7 @@ object CatalogSnapshotStore {
         ) {
             return cached.points
         }
-        val out = ArrayList<CatalogCountSnapshot>()
+        val out = ArrayList<CatalogCountSnapshot>(60)
         // Fail-safe (v10.3.0): segment scan capped
         // at 1000 rows, future dates and oversized
         // counts dropped, only the newest 60 kept.

@@ -243,7 +243,7 @@ private fun <T> countDesc(
     limit: Int,
     key: (T) -> String?,
 ): List<Map.Entry<String, Int>> {
-    val counts = LinkedHashMap<String, Int>()
+    val counts = LinkedHashMap<String, Int>(64)
     for (item in items) {
         val label = key(item) ?: continue
         counts[label] = (counts[label] ?: 0) + 1
@@ -967,7 +967,7 @@ private fun OfflineScreen(
     // below were two uncached passes over the downloads on
     // every progress tick; one loop gathers both.
     var readyCount = 0
-    val activeIdSet = HashSet<String>()
+    val activeIdSet = HashSet<String>(state.downloads.size * 2)
     for ((id, download) in state.downloads) {
         when (download) {
             is DownloadState.ReadyToInstall -> readyCount++
@@ -2551,7 +2551,7 @@ private fun InstalledScreen(
             batchTargetsCached(installed, selectedIds)
                 ?: run {
             // Perf (v6.63.0): filter copied; collect direct.
-            val out = ArrayList<CatalogApp>()
+            val out = ArrayList<CatalogApp>(selectedIds.size)
             for (app in installed) {
                 if (app.id in selectedIds) out.add(app)
             }
@@ -3565,6 +3565,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.37.0 · 3001" to "引导页静态表只建一次，三十余处集合按来源/上限预设容量。",
                         "v10.36.0 · 3001" to "星标/日期/许可证/月份/耗时标签记一份，本地午夜与日月标签算术直出。",
                         "v10.35.0 · 3001" to "三十多处前几条名单再进页缓存，问答筛选与覆盖缺口记一份。",
                         "v10.34.0 · 3001" to "目录分布/收藏分享/订阅作者/推荐/月报再进页缓存，集合预设容量。",
@@ -4598,7 +4599,7 @@ private fun favoritesRawCached(
     ) {
         return cached
     }
-    val out = ArrayList<CatalogApp>()
+    val out = ArrayList<CatalogApp>(favorites.size)
     for (app in apps) {
         if (app.id in favorites) out.add(app)
     }
@@ -4661,7 +4662,7 @@ private fun FavoritesScreen(
         // favorites + tags identity; same table,
         // same counts, same untagged number.
         tagIndexCached(state, favoritesRaw) ?: run {
-        val counts = HashMap<String, Int>()
+        val counts = HashMap<String, Int>(favoritesRaw.size * 2)
         var untagged = 0
         for (app in favoritesRaw) {
             val tags = state.tagsOf(app)
@@ -4692,7 +4693,8 @@ private fun FavoritesScreen(
         // Perf (v10.33.0): re-entry cache; same
         // ungrouped number and per-group counts.
         groupIndexCached(state, favoritesRaw) ?: run {
-        val groupOfApp = HashMap<String, String>()
+        val groupOfApp =
+            HashMap<String, String>(state.favorites.size * 2)
         for (group in state.favoriteGroups) {
             for (id in group.appIds) {
                 if (id !in groupOfApp) groupOfApp[id] = group.id
@@ -4706,7 +4708,8 @@ private fun FavoritesScreen(
         // meaning (group appIds that are still favourited,
         // counted per group), just cached instead of
         // recounted on every recomposition.
-        val counts = HashMap<String, Int>()
+        val counts =
+            HashMap<String, Int>(state.favoriteGroups.size * 2)
         for (group in state.favoriteGroups) {
             var members = 0
             for (id in group.appIds) {
@@ -4746,7 +4749,7 @@ private fun FavoritesScreen(
         if (tagFilter == null && groupFilter == null) {
             favoritesSorted
         } else {
-            val out = ArrayList<CatalogApp>()
+            val out = ArrayList<CatalogApp>(favoritesSorted.size)
             for (app in favoritesSorted) {
                 val tagOk = when (val filter = tagFilter) {
                     null -> true
@@ -5001,7 +5004,7 @@ exit = androidx.compose.animation.fadeOut(),
         ) {
             // Perf (v6.62.0): filter copied the list;
             // collect directly. Same list.
-            val out = ArrayList<CatalogApp>()
+            val out = ArrayList<CatalogApp>(favorites.size)
             for (app in favorites) {
                 if (state.installed(app) == null &&
                     !app.isExternal
@@ -5764,8 +5767,8 @@ private fun parseFavoritesImport(
         }
         out
     }
-    val seen = HashSet<String>()
-    val found = LinkedHashSet<String>()
+    val seen = HashSet<String>(entries.size * 2)
+    val found = LinkedHashSet<String>(entries.size * 2)
     var unknown = 0
     var distinctCount = 0
     for (entry in entries) {

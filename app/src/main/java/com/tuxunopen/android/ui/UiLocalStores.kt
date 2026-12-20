@@ -1084,7 +1084,7 @@ object FavoriteTagsStore {
         // + take was five passes; collect once, dedupe
         // after truncating, stop at the cap. Same tags.
         val out = ArrayList<String>(MAX_TAGS_PER_APP)
-        val seen = HashSet<String>()
+        val seen = HashSet<String>(16)
         for (raw in tags) {
             val tag = raw.trimDirect().takeDirect(MAX_TAG_LENGTH)
             if (tag.isEmptyDirect() || !seen.add(tag)) continue

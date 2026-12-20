@@ -416,9 +416,10 @@ private fun compareRows(
     // Perf (v6.58.0): filter + map + two concatenations
     // built four lists; build the rows directly in one
     // pass. Same rows, same order.
-    val rows = ArrayList<CompareRow>()
+    val compared = compareApps(a, b)
+    val rows = ArrayList<CompareRow>(compared.rows.size + 2)
     rows.add(CompareRow("一句话介绍", a.intro, b.intro))
-    for (row in compareApps(a, b).rows) {
+    for (row in compared.rows) {
         if (row.key == "name") continue
         rows.add(
             CompareRow(
