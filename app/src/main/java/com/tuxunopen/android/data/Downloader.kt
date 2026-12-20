@@ -1752,24 +1752,15 @@ object Downloader {
                             }
                             val read = input.read(buffer, 0, want)
                             if (read < 0) break
-                            output.write(buffer, 0, read)
-                            done += read
-                            sessionBytes += read
-                            // Early abort (v9.3.0): bytes
-                            // beyond the catalog size can
-                            // never be this package. Stop
-                            // now and drop the bad .part
-                            // instead of writing until the
-                            // disk fills (unknown total
-                            // used to stream unbounded).
-                            // Non-transient: no retries.
-                            // Absolute cap (v9.6.0): with
-                            // no catalog size (39 real
-                            // entries) the stream was
-                            // unbounded and could fill
-                            // the disk. 8GB is far above
-                            // the real 530MB maximum.
-                            if (done >
+                            // Judge the caps before the
+                            // disk write (v10.38.0): the
+                            // over-cap chunk used to land
+                            // in the .part first and only
+                            // then get deleted with it.
+                            // Same verdicts and wording
+                            // below, one chunk less I/O.
+                            val nextDone = done + read
+                            if (nextDone >
                                 8L * 1024 * 1024 * 1024
                             ) {
                                 tmp.delete()
@@ -1782,7 +1773,7 @@ object Downloader {
                                 )
                             }
                             if (expectedTotal > 0 &&
-                                done > expectedTotal
+                                nextDone > expectedTotal
                             ) {
                                 tmp.delete()
                                 throw IllegalStateException(
@@ -1793,6 +1784,16 @@ object Downloader {
                                         "下载。",
                                 )
                             }
+                            output.write(buffer, 0, read)
+                            done = nextDone
+                            sessionBytes += read
+                            // Early abort (v9.3.0, judged
+                            // before the write since
+                            // v10.38.0): bytes beyond the
+                            // catalog size can never be
+                            // this package; the absolute
+                            // 8GB cap (v9.6.0) covers the
+                            // no-catalog-size entries.
                             progress(done, total, sessionBytes)
                             // After progress, so time spent paused
                             // inside it earns no pacing credit. The
@@ -1924,7 +1925,10 @@ object Downloader {
 
     fun sha256(file: File): String {
         val digest = SHA256.get()
-        file.inputStream().use { input ->
+        // Buffered (v10.38.0): hashing a several
+        // hundred MB package read the raw stream;
+        // same bytes, same hash.
+        file.inputStream().buffered().use { input ->
             val buffer = ByteArray(64 * 1024)
             while (true) {
                 val read = input.read(buffer)
@@ -2599,8 +2603,12 @@ object IconPreloader {
                 while (true) {
                     val read = input.read(buffer)
                     if (read < 0) break
+                    // Early stop (v10.38.0): same
+                    // cap, judged before the write.
+                    if (out.size() + read > MAX_ICON_BYTES) {
+                        return false
+                    }
                     out.write(buffer, 0, read)
-                    if (out.size() > MAX_ICON_BYTES) return false
                 }
                 out.toByteArray()
             }
@@ -2615,9 +2623,14 @@ object IconPreloader {
                 target.parentFile,
                 target.name + "." + System.nanoTime() + ".tmp",
             )
-            tmp.writeBytes(bytes)
-            if (!tmp.renameTo(target)) {
-                tmp.copyTo(target, overwrite = true)
+            // Cleanup (v10.38.0): same stranded-tmp
+            // guard as the UI image loader.
+            try {
+                tmp.writeBytes(bytes)
+                if (!tmp.renameTo(target)) {
+                    tmp.copyTo(target, overwrite = true)
+                }
+            } finally {
                 tmp.delete()
             }
             return true

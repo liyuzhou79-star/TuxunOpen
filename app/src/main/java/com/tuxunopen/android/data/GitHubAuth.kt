@@ -593,10 +593,12 @@ object GitHubAuth {
                 while (true) {
                     val n = input.read(buf)
                     if (n < 0) break
-                    out.write(buf, 0, n)
-                    if (out.size() > 2 * 1024 * 1024) {
+                    // Early stop (v10.38.0): same
+                    // cap, judged before the write.
+                    if (out.size() + n > 2 * 1024 * 1024) {
                         throw java.io.IOException("response too large")
                     }
+                    out.write(buf, 0, n)
                 }
                 out.toString(Charsets.UTF_8.name())
             } ?: ""

@@ -235,10 +235,23 @@ private fun decodeSampled(
     val capPx = maxDimensionPx.coerceInDirect(64, 4096)
     if (bytes == null && file == null) return null
     val bounds = BitmapFactory.Options().applyDirect { inJustDecodeBounds = true }
-    if (bytes != null) {
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-    } else if (file != null) {
-        BitmapFactory.decodeFile(file.absolutePath, bounds)
+    // Guard (v10.38.0): the bounds probe sat
+    // outside the decode guard below, so a
+    // hostile image throwing (or OOMing) in the
+    // probe escaped loadImageCached entirely.
+    // Same verdict as a failed decode: null,
+    // and OOM still evicts the memory cache.
+    try {
+        if (bytes != null) {
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        } else if (file != null) {
+            BitmapFactory.decodeFile(file.absolutePath, bounds)
+        }
+    } catch (_: OutOfMemoryError) {
+        imageMemoryCache.evictAll()
+        return null
+    } catch (_: Exception) {
+        return null
     }
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
     // Crash fix (v2.7.0): sample by LONG edge. The old AND
@@ -431,10 +444,14 @@ private suspend fun loadImageFromDiskOrNetwork(
                     while (true) {
                         val n = input.read(buf)
                         if (n < 0) break
-                        out.write(buf, 0, n)
-                        if (out.size() > 16 * 1024 * 1024) {
+                        // Early stop (v10.38.0): same
+                        // cap, judged before the write.
+                        if (out.size() + n >
+                            16 * 1024 * 1024
+                        ) {
                             return@use null
                         }
+                        out.write(buf, 0, n)
                     }
                     out.toByteArray()
                 } ?: run {
@@ -473,9 +490,15 @@ private suspend fun loadImageFromDiskOrNetwork(
                     file.name + "." +
                         System.nanoTime() + ".tmp",
                 )
-                tmpFile.writeBytes(bytes)
-                if (!tmpFile.renameTo(file)) {
-                    tmpFile.copyTo(file, overwrite = true)
+                // Cleanup (v10.38.0): a failed write
+                // or copy used to strand the unique
+                // tmp in the icon cache forever.
+                try {
+                    tmpFile.writeBytes(bytes)
+                    if (!tmpFile.renameTo(file)) {
+                        tmpFile.copyTo(file, overwrite = true)
+                    }
+                } finally {
                     tmpFile.delete()
                 }
                 decoded

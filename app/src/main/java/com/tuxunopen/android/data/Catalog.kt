@@ -2753,12 +2753,17 @@ object CatalogRepository {
             while (true) {
                 val n = stream.read(buf)
                 if (n < 0) break
-                out.write(buf, 0, n)
-                if (out.size() > MAX_CATALOG_BYTES) {
+                // Early stop (v10.38.0): judge the
+                // cap before writing the chunk, so
+                // an over-cap catalog never parks
+                // one more 64KB in memory. Exactly
+                // at the cap still reads, as before.
+                if (out.size() + n > MAX_CATALOG_BYTES) {
                     throw java.io.IOException(
                         "目录文件超过 64MB 上限，已拒绝",
                     )
                 }
+                out.write(buf, 0, n)
             }
         }
         return out.toString(Charsets.UTF_8.name())
@@ -4137,6 +4142,14 @@ fun hasUpdate(app: CatalogApp, installed: InstalledInfo): Boolean {
     return compareVersions(app.version, installed.versionName ?: "") > 0
 }
 
+// Perf (v10.38.0): see parseCached inside
+// compareVersions; bounded like the label
+// memos, a racing clear only costs a re-parse.
+private val versionParseCache =
+    java.util.concurrent.ConcurrentHashMap<
+        String, Triple<List<Int>, Int, List<Int>>,
+    >(4096)
+
 fun compareVersions(a: String, b: String): Int {
     // Manual digit-run scan: this runs per installed app on
     // the updates page, and compiling a Regex per call (the
@@ -4159,8 +4172,17 @@ fun compareVersions(a: String, b: String): Int {
             var value = 0L
             var overflow = false
             while (i < s.length && s[i] in '0'..'9') {
-                value = value * 10 + (s[i] - '0')
-                if (value > Int.MAX_VALUE) overflow = true
+                // Stop accumulating once over the
+                // cap (v10.38.0): a pathological
+                // digit run kept multiplying and
+                // could wrap the Long around; the
+                // overflow verdict is unchanged.
+                if (!overflow) {
+                    value = value * 10 + (s[i] - '0')
+                    if (value > Int.MAX_VALUE) {
+                        overflow = true
+                    }
+                }
                 i++
             }
             if (!overflow) out.add(value.toInt())
@@ -4217,8 +4239,28 @@ fun compareVersions(a: String, b: String): Int {
         }
         return 0
     }
-    val (coreA, rankA, suffixA) = parse(a)
-    val (coreB, rankB, suffixB) = parse(b)
+    // Perf (v10.38.0): the same catalog and
+    // installed version strings are compared
+    // over and over (updates page, sorting,
+    // subscriptions); each call re-split both
+    // sides and re-scanned the prerelease tag.
+    // Remember the parse by raw string, bounded
+    // with a clear past 4096, overlong junk
+    // never becomes a key. Same comparisons.
+    fun parseCached(
+        v: String,
+    ): Triple<List<Int>, Int, List<Int>> {
+        if (v.length > 128) return parse(v)
+        versionParseCache[v]?.letDirect { return it }
+        val parsed = parse(v)
+        if (versionParseCache.size > 4096) {
+            versionParseCache.clear()
+        }
+        versionParseCache[v] = parsed
+        return parsed
+    }
+    val (coreA, rankA, suffixA) = parseCached(a)
+    val (coreB, rankB, suffixB) = parseCached(b)
     val core = cmpParts(coreA, coreB)
     if (core != 0) return core
     if (rankA >= 0 || rankB >= 0) {

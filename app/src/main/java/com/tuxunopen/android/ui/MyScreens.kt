@@ -3495,14 +3495,18 @@ private fun AboutScreen(
                                     while (true) {
                                         val n = input.read(buf)
                                         if (n < 0) break
-                                        out.write(buf, 0, n)
-                                        if (out.size() >
+                                        // Early stop
+                                        // (v10.38.0): same
+                                        // cap, judged
+                                        // before the write.
+                                        if (out.size() + n >
                                             512 * 1024
                                         ) {
                                             throw java.io.IOException(
                                                 "response too large",
                                             )
                                         }
+                                        out.write(buf, 0, n)
                                     }
                                     out.toString(
                                         Charsets.UTF_8.name(),
@@ -3565,6 +3569,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.38.0 · 3001" to "版本解析记一份、有界读取早停、下载超限写前拦、图片解码与临时文件设防。",
                         "v10.37.0 · 3001" to "引导页静态表只建一次，三十余处集合按来源/上限预设容量。",
                         "v10.36.0 · 3001" to "星标/日期/许可证/月份/耗时标签记一份，本地午夜与日月标签算术直出。",
                         "v10.35.0 · 3001" to "三十多处前几条名单再进页缓存，问答筛选与覆盖缺口记一份。",
