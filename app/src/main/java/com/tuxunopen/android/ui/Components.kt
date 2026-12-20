@@ -3469,6 +3469,7 @@ internal fun AppOutlinedTextField(
     singleLine: Boolean = false,
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     minLines: Int = 1,
+    shape: Shape = appOutlinedTextFieldShape(),
 ) {
     OutlinedTextField(
         value = value,
@@ -3483,7 +3484,7 @@ internal fun AppOutlinedTextField(
         maxLines = maxLines,
         minLines = minLines,
         colors = appOutlinedTextFieldColors(),
-        shape = appOutlinedTextFieldShape(),
+        shape = shape,
     )
 }
 
