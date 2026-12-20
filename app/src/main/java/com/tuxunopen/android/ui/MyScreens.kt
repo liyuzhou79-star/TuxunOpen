@@ -124,6 +124,8 @@ import com.tuxunopen.android.data.emptySetDirect
 import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.coerceAtMostDirect
 
 
 /**
@@ -138,6 +140,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.82.0 · 3140" to "大包：四百多处拼文字、算大小、切网址、转小写改走直接写法，少绕圈少复制；目录与样子不变。",
     "v10.81.0 · 3140" to "大包：离线目录第七次瘦身，重复图标地址、包名开头的权限名、校验值和历史空位不再重复存，包更小；目录内容与下载不变。",
     "v10.80.0 · 3140" to "精简性能：按钮、芯片、卡片、图标按钮、弹窗和进度条的共用参数收进共享入口，几百处调用只留各自不同的部分；当天日期走共享入口，帮助中心常见跳转改默认。样子、文字、顺序不变，目录继续向 6500 推进。",
     "v10.79.0 · 3130" to "大包：离线目录第六次瘦身，能推出来的安装包名、下载地址和日期不再重复存，包更小；目录内容与下载不变。",
@@ -2214,7 +2217,7 @@ private fun DownloadQueueScreen(
         // catalog + downloads table identity; any
         // progress tick swaps the table and it
         // rebuilds once. Same rows, same order.
-        queueEntriesCached(state) ?: run {
+        queueEntriesCached(state) ?: runDirect {
         // Perf (v10.15.0): progress ticks recompose
         // this screen constantly, and each tick used
         // to scan the whole ~3000-app catalog looking
@@ -2646,7 +2649,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     val okCount = remember(records) {
         // Perf (v10.33.0): re-entry cache keyed by
         // the records identity; same number.
-        recordsOkCached(records) ?: run {
+        recordsOkCached(records) ?: runDirect {
         // Perf (v6.65.0): count{} lambda pass; count
         // directly. Same number.
         var count = 0
@@ -2849,7 +2852,7 @@ private fun InstalledScreen(
         // the ignored set; install/uninstall swaps
         // the pairs and it rebuilds once. Same
         // list, total and update count.
-        installedTripleCached(state) ?: run {
+        installedTripleCached(state) ?: runDirect {
         // Perf (v6.52.0): mapNotNull + sorted copy,
         // then map + sumOf + count was five passes;
         // collect once, sort in place (stable), then
@@ -2977,7 +2980,7 @@ private fun InstalledScreen(
                                                     // map + toSet
                                                     // copied twice;
                                                     // fill directly.
-                                                    run {
+                                                    runDirect {
                                                         val out =
                                                             LinkedHashSet<String>(installed.size * 2)
                                                         for (app in installed) {
@@ -3201,7 +3204,7 @@ private fun InstalledScreen(
             // Perf (v10.33.0): dialog re-entry cache;
             // same targets, same order.
             batchTargetsCached(installed, selectedIds)
-                ?: run {
+                ?: runDirect {
             // Perf (v6.63.0): filter copied; collect direct.
             val out = ArrayList<CatalogApp>(selectedIds.size)
             for (app in installed) {
@@ -4505,7 +4508,7 @@ private fun FavoritesScreen(
         // Perf (v10.33.0): re-entry cache keyed by
         // favorites + tags identity; same table,
         // same counts, same untagged number.
-        tagIndexCached(state, favoritesRaw) ?: run {
+        tagIndexCached(state, favoritesRaw) ?: runDirect {
         val counts = HashMap<String, Int>(favoritesRaw.size * 2)
         var untagged = 0
         for (app in favoritesRaw) {
@@ -4536,7 +4539,7 @@ private fun FavoritesScreen(
     ) {
         // Perf (v10.33.0): re-entry cache; same
         // ungrouped number and per-group counts.
-        groupIndexCached(state, favoritesRaw) ?: run {
+        groupIndexCached(state, favoritesRaw) ?: runDirect {
         val groupOfApp =
             HashMap<String, String>(state.favorites.size * 2)
         for (group in state.favoriteGroups) {
@@ -5902,7 +5905,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 // cache; same estimate.
                                 estimatedBytesCached(
                                     records, apps,
-                                ) ?: run {
+                                ) ?: runDirect {
                                 // Perf (v10.15.0): a
                                 // whole-catalog size table
                                 // was built to price at
@@ -5945,7 +5948,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         val topApps = remember(records) {
                             // Perf (v10.33.0): re-entry
                             // cache; same rows, same order.
-                            topAppsCached(records) ?: run {
+                            topAppsCached(records) ?: runDirect {
                             val built = countDesc(
                                 records, 5,
                             ) { it.appName }
@@ -5966,7 +5969,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         val failNotes = remember(records) {
                             // Perf (v10.33.0): re-entry
                             // cache; same rows, same order.
-                            failNotesCached(records) ?: run {
+                            failNotesCached(records) ?: runDirect {
                             val built = countDesc(records, 3) {
                                 if (!it.ok && it.note.isNotBlankDirect()) {
                                     it.note
@@ -6022,7 +6025,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             // Perf (v6.66.0): range +
                             // map copied; collect the
                             // 14 day rows directly.
-                            run {
+                            runDirect {
                                 val out =
                                     ArrayList<Pair<Long, Int>>(14)
                                 for (back in 13 downTo 0) {
@@ -6321,7 +6324,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // Perf (v6.61.0): groupingBy +
                         // eachCount built extra tables;
                         // count in one pass. Same numbers.
-                        val counts = HashMap<String, Int>((apps.size * 2).coerceAtMost(128))
+                        val counts = HashMap<String, Int>((apps.size * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             val family =
                                 licenseFamily(app.license)
@@ -6352,10 +6355,10 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // representatives are unchanged.
                     val licenseGroups = remember(apps) {
                         statsPiece(apps, "licenses") {
-                        val order = ArrayList<String>(apps.size.coerceAtMost(512))
-                        val counts = HashMap<String, Int>((apps.size * 2).coerceAtMost(128))
+                        val order = ArrayList<String>(apps.size.coerceAtMostDirect(512))
+                        val counts = HashMap<String, Int>((apps.size * 2).coerceAtMostDirect(128))
                         val reps =
-                            HashMap<String, ArrayList<String>>((apps.size * 2).coerceAtMost(128))
+                            HashMap<String, ArrayList<String>>((apps.size * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             val key = app.licenseName
                             if (key !in counts) {
@@ -6467,11 +6470,11 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // stable ranking sort.
                     val authorGroups = remember(apps) {
                         statsPiece(apps, "authors") {
-                        val order = ArrayList<String>(apps.size.coerceAtMost(512))
-                        val counts = HashMap<String, Int>((apps.size * 2).coerceAtMost(128))
-                        val starSums = HashMap<String, Long>((apps.size * 2).coerceAtMost(128))
+                        val order = ArrayList<String>(apps.size.coerceAtMostDirect(512))
+                        val counts = HashMap<String, Int>((apps.size * 2).coerceAtMostDirect(128))
+                        val starSums = HashMap<String, Long>((apps.size * 2).coerceAtMostDirect(128))
                         val reps =
-                            HashMap<String, ArrayList<String>>((apps.size * 2).coerceAtMost(128))
+                            HashMap<String, ArrayList<String>>((apps.size * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             if (app.author.isBlankDirect()) continue
                             val key = app.author

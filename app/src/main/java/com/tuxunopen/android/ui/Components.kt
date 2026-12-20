@@ -279,6 +279,9 @@ import com.tuxunopen.android.data.isSafeHttpsAuthority
 import com.tuxunopen.android.data.endsWithDirect
 import com.tuxunopen.android.data.alsoDirect
 import com.tuxunopen.android.data.emptySetDirect
+import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.withDirect
+import com.tuxunopen.android.data.substringDirect
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -624,7 +627,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                         out.write(buf, 0, n)
                     }
                     out.toByteArray()
-                } ?: run {
+                } ?: runDirect {
                     markImageFailed(url)
                     return@withContext null
                 }
@@ -1755,9 +1758,13 @@ internal fun appCardColors(
         cachedCardColors2For = scheme
         cachedCardColors2.clear()
     }
-    val inner = cachedCardColors2.getOrPut(
-        containerColor.value.toLong(),
-    ) { HashMap() }
+    val inner = cachedCardColors2[
+        containerColor.value.toLong()
+    ] ?: HashMap<Long, CardColors>().alsoDirect {
+        cachedCardColors2[
+            containerColor.value.toLong()
+        ] = it
+    }
     val key = contentColor.value.toLong()
     val cached = inner[key]
     if (cached != null) return cached
@@ -1769,7 +1776,7 @@ internal fun appCardColors(
         cachedCardColors2.clear()
         cachedCardColors2[
             containerColor.value.toLong()
-        ] = HashMap<Long, CardColors>().also {
+        ] = HashMap<Long, CardColors>().alsoDirect {
             it[key] = fresh
         }
         return fresh
@@ -1794,12 +1801,20 @@ internal fun appCardColors(
         cachedCardColors3For = scheme
         cachedCardColors3.clear()
     }
-    val mid = cachedCardColors3.getOrPut(
-        containerColor.value.toLong(),
-    ) { HashMap() }
-    val inner = mid.getOrPut(
-        disabledContainerColor.value.toLong(),
-    ) { HashMap() }
+    val mid = cachedCardColors3[
+        containerColor.value.toLong()
+    ] ?: HashMap<
+        Long, HashMap<Long, CardColors>,
+        >().alsoDirect {
+        cachedCardColors3[
+            containerColor.value.toLong()
+        ] = it
+    }
+    val inner = mid[
+        disabledContainerColor.value.toLong()
+    ] ?: HashMap<Long, CardColors>().alsoDirect {
+        mid[disabledContainerColor.value.toLong()] = it
+    }
     val key = disabledContentColor.value.toLong()
     val cached = inner[key]
     if (cached != null) return cached
@@ -1812,11 +1827,23 @@ internal fun appCardColors(
     if (cachedCardColors3.size >= 32) {
         cachedCardColors3.clear()
     }
-    cachedCardColors3.getOrPut(
-        containerColor.value.toLong(),
-    ) { HashMap() }.getOrPut(
-        disabledContainerColor.value.toLong(),
-    ) { HashMap() }[key] = fresh
+    val midAfter = cachedCardColors3[
+        containerColor.value.toLong()
+    ] ?: HashMap<
+        Long, HashMap<Long, CardColors>,
+        >().alsoDirect {
+        cachedCardColors3[
+            containerColor.value.toLong()
+        ] = it
+    }
+    val innerAfter = midAfter[
+        disabledContainerColor.value.toLong()
+    ] ?: HashMap<Long, CardColors>().alsoDirect {
+        midAfter[
+            disabledContainerColor.value.toLong()
+        ] = it
+    }
+    innerAfter[key] = fresh
     return fresh
 }
 
@@ -2848,10 +2875,10 @@ fun Modifier.verticalScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = remember(density) {
         floatArrayOf(
-            with(density) { 28.dp.toPx() },
-            with(density) { 4.dp.toPx() },
-            with(density) { 3.dp.toPx() },
-            with(density) { 1.5.dp.toPx() },
+            withDirect(density) { 28.dp.toPx() },
+            withDirect(density) { 4.dp.toPx() },
+            withDirect(density) { 3.dp.toPx() },
+            withDirect(density) { 1.5.dp.toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -2901,10 +2928,10 @@ fun Modifier.horizontalScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = remember(density) {
         floatArrayOf(
-            with(density) { 28.dp.toPx() },
-            with(density) { 4.dp.toPx() },
-            with(density) { 3.dp.toPx() },
-            with(density) { 1.5.dp.toPx() },
+            withDirect(density) { 28.dp.toPx() },
+            withDirect(density) { 4.dp.toPx() },
+            withDirect(density) { 3.dp.toPx() },
+            withDirect(density) { 1.5.dp.toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -2957,10 +2984,10 @@ private fun Modifier.lazyScrollbar(
         androidx.compose.ui.platform.LocalDensity.current
     val thumbMetrics = remember(density) {
         floatArrayOf(
-            with(density) { 28.dp.toPx() },
-            with(density) { 4.dp.toPx() },
-            with(density) { 3.dp.toPx() },
-            with(density) { 1.5.dp.toPx() },
+            withDirect(density) { 28.dp.toPx() },
+            withDirect(density) { 4.dp.toPx() },
+            withDirect(density) { 3.dp.toPx() },
+            withDirect(density) { 1.5.dp.toPx() },
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -3245,9 +3272,9 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     if (!dirty) {
         val afterScheme = when {
             lower.startsWithDirect("https://") ->
-                url.substring(8)
+                url.substringDirect(8)
             lower.startsWithDirect("http://") ->
-                url.substring(7)
+                url.substringDirect(7)
             else -> url
         }
         if (afterScheme.startsWithDirect("//")) {
@@ -3463,7 +3490,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                     // download/image guard applies.
                     if (!dirty && hostEnd > 0) {
                         val hostLower = afterScheme
-                            .substring(0, hostEnd)
+                            .substringDirect(0, hostEnd)
                             .lowercaseDirect()
                         if (hostLower.endsWithDirect(
                                 ".local",

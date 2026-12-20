@@ -86,6 +86,8 @@ import com.tuxunopen.android.data.lowercaseDirect
 import com.tuxunopen.android.data.removeAtDirect
 import com.tuxunopen.android.data.sortByDirect
 import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.coerceAtMostDirect
 
 /** Single UI state holder for the whole store. */
 class StoreState(private val context: Context, private val scope: CoroutineScope) {
@@ -457,7 +459,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         } else {
             // Perf (v6.66.0): firstOrNull lambda
             // pass; scan directly to the hit.
-            run {
+            runDirect {
                 var found: FavoriteGroup? = null
                 for (group in favoriteGroups) {
                     if (app.id in group.appIds) {
@@ -577,7 +579,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Merge imported tags (backup restore); never wipes existing. */
     fun mergeFavoriteTags(incoming: Map<String, List<String>>) {
         if (incoming.isEmptyDirect()) return
-        val merged = favoriteTags.toMutableMap()
+        val merged = LinkedHashMap<
+            String, List<String>>(
+            (favoriteTags.size * 2)
+                .coerceAtMostDirect(512),
+        )
+        merged.putAll(favoriteTags)
         for ((id, tags) in incoming) {
             val union = FavoriteTagsStore.clean(
                 (merged[id] ?: emptyListDirect()) + tags,
@@ -601,7 +608,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     ): com.tuxunopen.android.data.PersonalAppNote? =
         // Perf (v6.66.0): firstOrNull lambda pass;
         // scan directly to the hit.
-        run {
+        runDirect {
             var found:
                 com.tuxunopen.android.data.PersonalAppNote? =
                 null
@@ -2092,7 +2099,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     // pass; fill the version table
                     // directly (later duplicate still
                     // wins).
-                    val oldVersions = run {
+                    val oldVersions = runDirect {
                         val oldApps = oldCatalog?.apps
                         val out =
                             LinkedHashMap<String, String>(
@@ -2280,7 +2287,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val ignored = ignoredUpdates
         val subbed = subscriptions
         val globalNotify = settings.notifyUpdates
-        val updates = ArrayList<Pair<CatalogApp, InstalledInfo>>(apps.size.coerceAtMost(512))
+        val updates = ArrayList<Pair<CatalogApp, InstalledInfo>>(apps.size.coerceAtMostDirect(512))
         for (app in apps) {
             if (app.id in ignored) continue
             if (app.id !in subbed && !globalNotify) continue

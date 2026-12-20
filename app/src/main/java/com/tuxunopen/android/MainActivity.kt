@@ -119,7 +119,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             StoreRoot(
-                shortcut?.takeIf {
+                shortcut?.takeIfDirect {
                     it == "updates" ||
                         it == "favorites" ||
                         it == "recommend" ||

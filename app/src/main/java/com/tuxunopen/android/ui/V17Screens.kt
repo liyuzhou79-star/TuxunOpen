@@ -78,6 +78,8 @@ import com.tuxunopen.android.data.emptySetDirect
 import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.coerceAtMostDirect
 
 /**
  * v1.7.0 UI: favorites share page with import preview,
@@ -192,7 +194,7 @@ private fun favoriteAppsCached(
     // was four passes; collect (lowercase name to
     // app) in one, sort in place (stable), then
     // take the apps. Same list and order.
-    val rows = ArrayList<Pair<String, CatalogApp>>(apps.size.coerceAtMost(512))
+    val rows = ArrayList<Pair<String, CatalogApp>>(apps.size.coerceAtMostDirect(512))
     for (app in apps) {
         if (app.id in favorites) {
             rows.add(app.name.lowercaseDirect() to app)
@@ -247,7 +249,7 @@ fun FavoritesShareScreen(
     val importPartition = remember(preview) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the preview identity; same two lists.
-        importPartitionCached(preview) ?: run {
+        importPartitionCached(preview) ?: runDirect {
         val newItems =
             mutableListOfDirect<FavoriteImportPreviewItem>()
         val otherItems =
@@ -435,7 +437,7 @@ fun FavoritesShareScreen(
                                         // Perf (v6.66.0):
                                         // map copied; collect
                                         // ids directly.
-                                        run {
+                                        runDirect {
                                             val out =
                                                 ArrayList<String>(
                                                     favoriteApps.size,
@@ -727,7 +729,7 @@ fun FavoritesShareScreen(
                                         // Perf (v6.66.0):
                                         // map + toSet copied
                                         // twice; fill directly.
-                                        run {
+                                        runDirect {
                                             val out =
                                                 LinkedHashSet<String>(
                                                     newItems.size * 2,
@@ -979,7 +981,7 @@ fun UpdatePolicyScreen(
     val pendingBytes = remember(pending) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the pending list identity; same total.
-        pendingBytesCached(pending) ?: run {
+        pendingBytesCached(pending) ?: runDirect {
         // Perf (v6.66.0): sumOf lambda pass; add
         // directly. Same total.
         var total = 0L
@@ -1353,7 +1355,7 @@ private fun appsForSlice(
     } else {
         null
     }
-    val rows = ArrayList<Pair<String, CatalogApp>>(apps.size.coerceAtMost(512))
+    val rows = ArrayList<Pair<String, CatalogApp>>(apps.size.coerceAtMostDirect(512))
     for (app in apps) {
         val ok = when (dimension) {
             0 -> {

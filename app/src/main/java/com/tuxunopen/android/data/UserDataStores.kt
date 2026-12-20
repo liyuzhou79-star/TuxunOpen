@@ -475,7 +475,7 @@ object FavoriteGroups {
         // copied the catalog; collect directly in
         // catalog order (ungrouped) or moved-in order
         // (group). Same apps, same order.
-        val out = ArrayList<CatalogApp>(catalog.size.coerceAtMost(512))
+        val out = ArrayList<CatalogApp>(catalog.size.coerceAtMostDirect(512))
         if (groupId == null) {
             for (app in catalog) {
                 if (app.id in ids) out.add(app)
@@ -505,7 +505,7 @@ object FavoriteGroups {
         val favorites = FavoritesStore.load(context)
         val groups = list(context)
         val grouped = HashSet<String>(groups.size * 2)
-        val result = LinkedHashMap<String?, Int>((groups.size * 2).coerceAtMost(512))
+        val result = LinkedHashMap<String?, Int>((groups.size * 2).coerceAtMostDirect(512))
         for (group in groups) {
             // Perf (v6.64.0): filter copied the members
             // just to count and mark them; count and
@@ -533,7 +533,7 @@ object FavoriteGroups {
         // Perf (v6.64.0): withIndex + associate + map
         // copied the order and the groups; build both
         // directly. Same order, same sort orders.
-        val order = HashMap<String, Int>((orderedGroupIds.size * 2).coerceAtMost(512))
+        val order = HashMap<String, Int>((orderedGroupIds.size * 2).coerceAtMostDirect(512))
         for (index in orderedGroupIds.indices) {
             order[orderedGroupIds[index]] = index
         }
@@ -660,7 +660,7 @@ object FavoriteGroups {
                 // Perf (v6.56.0): concat + distinct + take
                 // was three passes; collect once, dedupe
                 // inline, stop at the cap. Same members.
-                val union = run {
+                val union = runDirect {
                     val seen = HashSet<String>(current.appIds.size * 2)
                     val out = ArrayList<String>(current.appIds.size)
                     for (id in current.appIds) {
@@ -2095,7 +2095,7 @@ object HomeSectionsStore {
             // mapIndexed copied the layout three
             // times; index and build directly, sort
             // orders stamped as rows are added.
-            val bySection = HashMap<HomeSection, HomeSectionSetting>((HomeSection.defaultOrder.size * 2).coerceAtMost(512))
+            val bySection = HashMap<HomeSection, HomeSectionSetting>((HomeSection.defaultOrder.size * 2).coerceAtMostDirect(512))
             for (setting in normalizeHomeSections(stored)) {
                 bySection[setting.section] = setting
             }
@@ -2186,7 +2186,7 @@ object HomeSectionsStore {
         val current = load(context)
         // Perf (v6.64.0): associateBy lambda pass;
         // fill the index directly. Same index.
-        val bySection = HashMap<HomeSection, HomeSectionSetting>((current.size * 2).coerceAtMost(512))
+        val bySection = HashMap<HomeSection, HomeSectionSetting>((current.size * 2).coerceAtMostDirect(512))
         for (setting in current) bySection[setting.section] = setting
         val seen = HashSet<HomeSection>(orderedIds.size * 2)
         val next = ArrayList<HomeSectionSetting>(orderedIds.size)
@@ -2464,7 +2464,7 @@ object NotificationInboxStore {
         // per kind rescanned the inbox; one pass
         // counts everything. Same summary.
         var unread = 0
-        val byKind = LinkedHashMap<InboxKind, Int>((InboxKind.entries.size * 2).coerceAtMost(512))
+        val byKind = LinkedHashMap<InboxKind, Int>((InboxKind.entries.size * 2).coerceAtMostDirect(512))
         for (kind in InboxKind.entries) byKind[kind] = 0
         for (entry in entries) {
             if (!entry.read) {
@@ -2857,7 +2857,7 @@ object InstalledListExport {
     ): List<InstalledListEntry> {
         // Perf (v6.64.0): mapNotNull copied the rows;
         // collect directly. Same rows, catalog order.
-        val out = ArrayList<InstalledListEntry>(apps.size.coerceAtMost(512))
+        val out = ArrayList<InstalledListEntry>(apps.size.coerceAtMostDirect(512))
         for (app in apps) {
             val installed = installedByAppId[app.id] ?: continue
             out.add(entryOf(app, installed))
@@ -2904,17 +2904,17 @@ object InstalledListExport {
         exportedAtMillis: Long = System.currentTimeMillis(),
     ): String {
         val out = StringBuilder()
-        out.appendLine("TuxunOpen 已装应用清单")
-        out.appendLine("导出于 ${formatDateTime(exportedAtMillis)}")
-        out.appendLine(summarize(entries).summaryText())
-        out.appendLine()
+        out.appendLineDirect("TuxunOpen 已装应用清单")
+        out.appendLineDirect("导出于 ${formatDateTime(exportedAtMillis)}")
+        out.appendLineDirect(summarize(entries).summaryText())
+        out.appendLineDirect()
         for (entry in entries) {
             out.append("- ${entry.name} ${entry.installedVersion ?: "版本未知"}")
             if (entry.hasUpdate) {
                 out.append("（目录有新版 ${entry.catalogVersion}）")
             }
-            out.appendLine()
-            out.appendLine(
+            out.appendLineDirect()
+            out.appendLineDirect(
                 "  ${entry.packageName} · ${formatSize(entry.apkBytes)}",
             )
         }
@@ -3307,7 +3307,7 @@ object BatchOperationStore {
         }
         if (appIds.isEmptyDirect()) return null
         val rawStatuses = obj.optJSONObject("statuses")
-        val statuses = LinkedHashMap<String, BatchItemStatus>((appIds.size * 2).coerceAtMost(512))
+        val statuses = LinkedHashMap<String, BatchItemStatus>((appIds.size * 2).coerceAtMostDirect(512))
         if (rawStatuses != null) {
             for (id in appIds) {
                 BatchItemStatus.fromId(rawStatuses.optString(id))

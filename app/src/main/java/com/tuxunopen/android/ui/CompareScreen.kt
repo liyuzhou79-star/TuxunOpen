@@ -484,8 +484,8 @@ private fun CompareTable(
         item(key = "compare-table", contentType = "compare-table") {
             GroupCard {
                 Column(modifier = SharedPaddingVertical6) {
-                    for ((index, row) in rows.withIndex()) {
-                        CompareRowView(row)
+                    for (index in rows.indices) {
+                        CompareRowView(rows[index])
                         if (index < rows.lastIndex) {
                             Spacer(SharedHeight2)
                         }

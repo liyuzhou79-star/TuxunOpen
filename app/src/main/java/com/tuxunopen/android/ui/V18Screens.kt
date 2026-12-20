@@ -61,6 +61,7 @@ import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.clearRangeDirect
 import com.tuxunopen.android.data.arrayOfDirect
+import com.tuxunopen.android.data.runDirect
 
 /**
  * Storage & traffic monthly report (v1.8.0).
@@ -228,12 +229,23 @@ fun MonthlyReportScreen(
         monthExportCached(report)
     }
     val activeDays = remember(report) {
-        monthActiveDaysCached(report) ?: run {
+        monthActiveDaysCached(report) ?: runDirect {
         // Perf (v6.60.0): filter + sortedByDescending +
         // take built three lists; copy once, drop empty
         // days and sort in place, trim to five. Same days.
         val days = ArrayList(report.byDay)
-        days.removeAll { it.bytes <= 0L }
+        var writeIndex = 0
+        for (readIndex in days.indices) {
+            val day = days[readIndex]
+            if (day.bytes > 0L) {
+                days[writeIndex++] = day
+            }
+        }
+        if (writeIndex < days.size) {
+            days.clearRangeDirect(
+                writeIndex, days.size,
+            )
+        }
         days.sortByLongDescendingDirect { it.bytes }
         if (days.size > 5) days.clearRangeDirect(5, days.size)
         monthActiveDaysStore(report, days)
@@ -976,7 +988,7 @@ fun WidgetScreen(
                             // Perf (v6.65.0): take + map
                             // copied the preview lines;
                             // build capped lines directly.
-                            val lines = run {
+                            val lines = runDirect {
                                 val out = ArrayList<String>(3)
                                 if (snapshot.updates
                                         .isNotEmptyDirect()

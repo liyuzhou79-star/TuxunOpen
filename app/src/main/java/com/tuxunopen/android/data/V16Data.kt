@@ -225,32 +225,32 @@ data class AppHealthReport(
     /** Shareable plain-text report; derived data, safe to export. */
     fun toShareText(): String {
         val sb = StringBuilder()
-        sb.appendLine("TuxunOpen 应用健康体检")
-        sb.appendLine("体检时间：${formatDateTime(checkedAtMillis)}")
-        sb.appendLine(verdict)
-        sb.appendLine(
+        sb.appendLineDirect("TuxunOpen 应用健康体检")
+        sb.appendLineDirect("体检时间：${formatDateTime(checkedAtMillis)}")
+        sb.appendLineDirect(verdict)
+        sb.appendLineDirect(
             "平均健康分 $averageScore，已装安装包合计 " +
                 formatSize(totalInstalledBytes) + "。",
         )
         for (entry in entries) {
-            sb.appendLine()
-            sb.appendLine(
+            sb.appendLineDirect()
+            sb.appendLineDirect(
                 "${entry.app.name} ${entry.installed.versionName ?: ""}" +
                     "（${entry.score} 分，${entry.gradeLabel}）",
             )
             if (entry.isHealthy) {
-                sb.appendLine("  没发现问题。")
+                sb.appendLineDirect("  没发现问题。")
             } else {
                 for (issue in entry.issues) {
-                    sb.appendLine(
+                    sb.appendLineDirect(
                         "  [${issue.severity.label}] ${issue.title}：" +
                             issue.detail,
                     )
                 }
             }
         }
-        sb.appendLine()
-        sb.appendLine("说明：体检只看目录信息和本机已装状态，不上传任何数据。")
+        sb.appendLineDirect()
+        sb.appendLineDirect("说明：体检只看目录信息和本机已装状态，不上传任何数据。")
         return sb.toString().trimEndDirect()
     }
 }
@@ -499,7 +499,7 @@ object AppHealthCheck {
         // Perf (v6.61.0): mapNotNull + sortedWith
         // built two lists; collect once, sort in
         // place. Same report order.
-        val entries = ArrayList<AppHealthEntry>(apps.size.coerceAtMost(512))
+        val entries = ArrayList<AppHealthEntry>(apps.size.coerceAtMostDirect(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
             entries.add(
@@ -523,7 +523,7 @@ object AppHealthCheck {
         context: Context,
         apps: List<CatalogApp>,
     ): Map<String, InstalledInfo> {
-        val result = LinkedHashMap<String, InstalledInfo>((apps.size * 2).coerceAtMost(128))
+        val result = LinkedHashMap<String, InstalledInfo>((apps.size * 2).coerceAtMostDirect(128))
         for (app in apps) {
             val info = InstalledApps.info(context, app.packageName)
             if (info != null) result[app.id] = info
@@ -893,7 +893,7 @@ object LocalRecommendationEngine {
         val categoryHighRated = HashMap<String, Int>()
         val authorWeight = HashMap<String, Int>()
         val authorLiked = HashMap<String, Int>()
-        val licenseWeight = HashMap<String, Int>((signals.favoriteIds.size * 2).coerceAtMost(512))
+        val licenseWeight = HashMap<String, Int>((signals.favoriteIds.size * 2).coerceAtMostDirect(512))
 
         fun bump(map: HashMap<String, Int>, key: String, by: Int) {
             if (key.isNotBlankDirect()) map[key] = (map[key] ?: 0) + by
@@ -942,7 +942,7 @@ object LocalRecommendationEngine {
             }
         }
 
-        val scored = ArrayList<AppRecommendation>(apps.size.coerceAtMost(512))
+        val scored = ArrayList<AppRecommendation>(apps.size.coerceAtMostDirect(512))
         for (app in apps) {
             if (app.id in signals.installedIds) continue
             if (app.id in signals.favoriteIds) continue
@@ -1100,7 +1100,7 @@ object LocalRecommendationEngine {
         // Diversity cap, then fill from the leftovers in rank order.
         val perCategoryCap = maxDirect(2, (limit + 2) / 3)
         val picked = ArrayList<AppRecommendation>(ranked.size)
-        val perCategory = HashMap<String, Int>((ranked.size * 2).coerceAtMost(512))
+        val perCategory = HashMap<String, Int>((ranked.size * 2).coerceAtMostDirect(512))
         for (item in ranked) {
             if (picked.size >= limit) break
             val used = perCategory[item.app.category] ?: 0
@@ -1320,7 +1320,7 @@ fun downloadTrafficStats(
         IntArray(TrafficNetworkKind.entries.size)
     // Perf (v6.42.0): byApp rides along in this pass
     // instead of a groupBy over every entry afterwards.
-    val appBuckets = LinkedHashMap<String, TrafficBucket>((entries.size * 2).coerceAtMost(512))
+    val appBuckets = LinkedHashMap<String, TrafficBucket>((entries.size * 2).coerceAtMostDirect(512))
     for (entry in entries) {
         val appName = entry.appName.ifBlankDirect { entry.appId }
         val appBucket = appBuckets[appName]
@@ -1698,11 +1698,11 @@ object DownloadHistoryExport {
         fun cell(value: String): String =
             "\"" + value.replaceDirect("\"", "\"\"") + "\""
         val sb = StringBuilder()
-        sb.appendLine(
+        sb.appendLineDirect(
             "time,appId,appName,version,bytes,size,network,ok",
         )
         for (e in DownloadTrafficStore.list(context)) {
-            sb.appendLine(
+            sb.appendLineDirect(
                 listOfDirect(
                     cell(formatDateTime(e.timeMillis)),
                     cell(e.appId),
@@ -1726,37 +1726,37 @@ object DownloadHistoryExport {
         val records = DownloadRecords.list(context)
         val stats = DownloadTrafficStore.stats(context, nowMillis)
         val sb = StringBuilder()
-        sb.appendLine("TuxunOpen 下载历史")
-        sb.appendLine("导出时间：${formatDateTime(nowMillis)}")
-        sb.appendLine(stats.summary)
-        sb.appendLine()
-        sb.appendLine("流量统计（估算，见上）")
-        sb.appendLine("  今天：${formatTrafficSize(stats.todayBytes)}")
-        sb.appendLine("  最近 7 天：${formatTrafficSize(stats.last7DaysBytes)}")
-        sb.appendLine("  最近 30 天：${formatTrafficSize(stats.last30DaysBytes)}")
+        sb.appendLineDirect("TuxunOpen 下载历史")
+        sb.appendLineDirect("导出时间：${formatDateTime(nowMillis)}")
+        sb.appendLineDirect(stats.summary)
+        sb.appendLineDirect()
+        sb.appendLineDirect("流量统计（估算，见上）")
+        sb.appendLineDirect("  今天：${formatTrafficSize(stats.todayBytes)}")
+        sb.appendLineDirect("  最近 7 天：${formatTrafficSize(stats.last7DaysBytes)}")
+        sb.appendLineDirect("  最近 30 天：${formatTrafficSize(stats.last30DaysBytes)}")
         for (bucket in stats.byNetwork) {
-            sb.appendLine(
+            sb.appendLineDirect(
                 "  ${bucket.label}：${formatTrafficSize(bucket.bytes)}" +
                     "（${bucket.count} 次）",
             )
         }
         if (stats.byApp.isNotEmptyDirect()) {
-            sb.appendLine()
-            sb.appendLine("下载最多的应用")
+            sb.appendLineDirect()
+            sb.appendLineDirect("下载最多的应用")
             for (bucket in stats.byApp) {
-                sb.appendLine(
+                sb.appendLineDirect(
                     "  ${bucket.label}：${formatTrafficSize(bucket.bytes)}" +
                         "（${bucket.count} 次）",
                 )
             }
         }
-        sb.appendLine()
-        sb.appendLine("下载记录（${records.size} 条）")
+        sb.appendLineDirect()
+        sb.appendLineDirect("下载记录（${records.size} 条）")
         if (records.isEmptyDirect()) {
-            sb.appendLine("  还没有下载记录。")
+            sb.appendLineDirect("  还没有下载记录。")
         }
         for (r in records) {
-            sb.appendLine(
+            sb.appendLineDirect(
                 "  ${formatDateTime(r.timeMillis)} ${r.appName} " +
                     "${r.version} ${if (r.ok) "成功" else "失败"}：" +
                     r.note,
@@ -1852,7 +1852,8 @@ private fun rankingEntries(
     // Perf (v6.61.0): build rows directly instead
     // of mapIndexed copying. Same ranks and labels.
     val rows = ArrayList<CategoryRankingEntry>(apps.size)
-    for ((index, app) in apps.withIndex()) {
+    for (index in apps.indices) {
+        val app = apps[index]
         rows.add(
             CategoryRankingEntry(
                 rank = index + 1,
@@ -1938,7 +1939,7 @@ private fun categoryTrend(
         unknownDate = unknown,
         // Perf (v6.61.0): build the month buckets
         // directly instead of map-copying.
-        releasesPerMonth = run {
+        releasesPerMonth = runDirect {
             val months = ArrayList<TrafficBucket>(
                 buckets.size,
             )
@@ -1970,7 +1971,7 @@ fun categoryBoard(
     } else {
         // Perf (v6.65.0): filter copied the group;
         // collect directly. Same apps, same order.
-        val out = ArrayList<CatalogApp>(apps.size.coerceAtMost(512))
+        val out = ArrayList<CatalogApp>(apps.size.coerceAtMostDirect(512))
         for (app in apps) {
             if (app.category == category) out.add(app)
         }
@@ -2009,7 +2010,7 @@ fun categoryBoard(
         // Perf (v10.45.0): into a LongArray, not
         // a boxed list; same median.
         medianBytes = medianPositive(
-            run {
+            runDirect {
                 val sizes = LongArray(group.size)
                 var index = 0
                 for (app in group) {
@@ -2038,7 +2039,7 @@ fun categoryBoard(
         activityBoard = rankingEntries(
             // Perf (v6.61.0): boards copy once, sort
             // in place, trim; group itself untouched.
-            run {
+            runDirect {
                 val board = ArrayList(group)
                 board.sortWithDirect(
                     compareByDescending<CatalogApp> {
@@ -2059,7 +2060,7 @@ fun categoryBoard(
             },
         ),
         qualityBoard = rankingEntries(
-            run {
+            runDirect {
                 val board = ArrayList(scored)
                 board.sortWithDirect(catalogQualityComparator)
                 if (board.size > limit) {
@@ -2071,7 +2072,7 @@ fun categoryBoard(
             labelOf = { "质量分 ${it.quality}" },
         ),
         starsBoard = rankingEntries(
-            run {
+            runDirect {
                 val board = ArrayList<CatalogApp>(group.size)
                 for (app in group) {
                     if ((app.stars ?: 0L) > 0) board.add(app)
@@ -2088,7 +2089,7 @@ fun categoryBoard(
             labelOf = { "${formatStars(it.stars ?: 0L)} 星" },
         ),
         smallestBoard = rankingEntries(
-            run {
+            runDirect {
                 val board = ArrayList<CatalogApp>(group.size)
                 for (app in group) {
                     if (app.apkSize > 0) board.add(app)

@@ -527,7 +527,7 @@ object StorageManager {
     ) {
         val stack = ArrayList<File>(16)
         stack.add(root)
-        while (stack.isNotEmpty()) {
+        while (stack.isNotEmptyDirect()) {
             val dir = stack.removeAt(stack.size - 1)
             val children = dir.listFiles() ?: continue
             for (child in children) {
@@ -865,7 +865,7 @@ object StorageCleaner {
     ) {
         val stack = ArrayList<File>(16)
         stack.add(root)
-        while (stack.isNotEmpty()) {
+        while (stack.isNotEmptyDirect()) {
             val dir = stack.removeAt(stack.size - 1)
             val children = dir.listFiles() ?: continue
             for (child in children) {
@@ -957,7 +957,7 @@ internal fun isSafeHttpsAuthority(url: String): Boolean {
         }
     }
     if (authorityEnd <= 8) return false
-    val authority = url.substring(8, authorityEnd)
+    val authority = url.substringDirect(8, authorityEnd)
     var hostEnd = authority.length
     var seenColon = false
     for (i in authority.indices) {
@@ -976,7 +976,7 @@ internal fun isSafeHttpsAuthority(url: String): Boolean {
             if (port == 0) return false
         }
     }
-    val host = authority.substring(0, hostEnd)
+    val host = authority.substringDirect(0, hostEnd)
         .lowercaseDirect()
     if (host.length !in 4..253 || '.' !in host) return false
     if (host.startsWithDirect(".") ||
@@ -2152,7 +2152,7 @@ object OfflinePackages {
         // Perf (v10.29.0): no cached files means no
         // listing; skip building the whole-catalog
         // id set just to return empty.
-        if (files.isEmpty()) return emptyListDirect()
+        if (files.isEmptyDirect()) return emptyListDirect()
         // Perf (v6.44.0): known ids built once for the
         // whole listing; files collected in one pass and
         // sorted in place (stable, same order) instead
@@ -2452,7 +2452,7 @@ object IconPreloader {
         // Perf (v10.29.0): an empty icons dir used
         // to still build the whole catalog name
         // table just to count zero hits.
-        if (files.isEmpty()) return 0
+        if (files.isEmptyDirect()) return 0
         val names = HashSet<String>(files.size * 2)
         for (file in files) {
             if (file.length() > 0) names.add(file.name)
@@ -2921,7 +2921,7 @@ fun downloadQueueSnapshot(
     // are collected instead of the whole catalog
     // (later duplicate id still wins). Same
     // queued bytes, same snapshot numbers.
-    run {
+    runDirect {
         val sizes = LinkedHashMap<String, Long>(
             states.size * 2,
         )

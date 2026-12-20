@@ -48,6 +48,7 @@ import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.emptySetDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.runDirect
 
 /**
  * v1.3.0 screens: catalog mirror source picker, storage usage
@@ -279,7 +280,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     // identity, a clean/refresh swaps it and the
     // rows rebuild once. Same rows, same text.
     val rows = remember(usage) {
-        storageRowsCached(usage) ?: run {
+        storageRowsCached(usage) ?: runDirect {
     listOfDirect(
         StorageRowSpec(
             "icons", IconRefresh, "图标与截图缓存",
@@ -712,7 +713,7 @@ fun ChangelogScreen(
                                 // Perf (v6.66.0): map +
                                 // toSet copied twice;
                                 // fill the set directly.
-                                expanded = run {
+                                expanded = runDirect {
                                     val out =
                                         LinkedHashSet<String>(updates.size * 2)
                                     for (app in updates) {

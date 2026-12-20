@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Locale
 import kotlin.math.ceil
 
 
@@ -105,7 +104,7 @@ data class CatalogSubscription(
 
 /** Trim + lowercase; the one normalization matching/backup share. */
 fun normalizeSubscriptionValue(value: String): String =
-    value.trimDirect().lowercase(Locale.ROOT)
+    value.trimDirect().lowercaseRootDirect()
 
 /**
  * One subscription hit from one catalog refresh: the subscription,
@@ -403,7 +402,7 @@ object CatalogSubscriptionStore {
     private fun deduped(
         subs: List<CatalogSubscription>,
     ): List<CatalogSubscription> {
-        val byKey = LinkedHashMap<String, CatalogSubscription>((subs.size * 2).coerceAtMost(512))
+        val byKey = LinkedHashMap<String, CatalogSubscription>((subs.size * 2).coerceAtMostDirect(512))
         for (sub in subs) {
             val existing = byKey[sub.key]
             byKey[sub.key] = if (existing == null) {
@@ -417,7 +416,7 @@ object CatalogSubscriptionStore {
                     // lists for two numbers; pick
                     // the earliest positive
                     // directly. Same time.
-                    createdAtMillis = run {
+                    createdAtMillis = runDirect {
                         val a = existing.createdAtMillis
                         val b = sub.createdAtMillis
                         when {
@@ -608,7 +607,7 @@ object CatalogSubscriptionStore {
             context,
             // Perf (v6.61.0): collect + append directly
             // instead of filter + concat copies.
-            run {
+            runDirect {
                 val kept = ArrayList<CatalogSubscription>()
                 for (sub in loadRaw(context)) {
                     if (sub.key != updated.key) kept.add(sub)
@@ -831,7 +830,7 @@ private val formatPerfMillisCache =
     java.util.concurrent.ConcurrentHashMap<Long, String>(2048)
 
 fun formatPerfMillis(millis: Long): String {
-    formatPerfMillisCache[millis]?.let { return it }
+    formatPerfMillisCache[millis]?.letDirect { return it }
     val label = formatPerfMillisRaw(millis)
     if (formatPerfMillisCache.size > 2048) {
         formatPerfMillisCache.clear()
@@ -935,12 +934,12 @@ val isEmpty: Boolean get() = totalSamples == 0 && totalFailures == 0
 */
 fun toShareText(): String {
 val sb = StringBuilder()
-sb.appendLine("TuxunOpen 性能审计（${formatDateTime(generatedAtMillis)}）")
+sb.appendLineDirect("TuxunOpen 性能审计（${formatDateTime(generatedAtMillis)}）")
 if (isEmpty) {
-sb.appendLine("还没有耗时记录。用几次商店、刷新几次目录后再看。")
+sb.appendLineDirect("还没有耗时记录。用几次商店、刷新几次目录后再看。")
 return sb.toString().trimEndDirect()
 }
-sb.appendLine(
+sb.appendLineDirect(
 "共 $totalSamples 条成功记录" +
 if (totalFailures > 0) {
 "，$totalFailures 条失败记录"
@@ -949,11 +948,11 @@ if (totalFailures > 0) {
 } + "。参考线只是同机对比的尺子，不是承诺。",
 )
 for (summary in summaries) {
-sb.appendLine()
-sb.appendLine("${summary.kind.description}")
-sb.appendLine(summary.verdict())
+sb.appendLineDirect()
+sb.appendLineDirect("${summary.kind.description}")
+sb.appendLineDirect(summary.verdict())
 if (summary.sampleCount > 0) {
-sb.appendLine(
+sb.appendLineDirect(
 "样本 ${summary.sampleCount} 条 · " +
 "最近 ${formatPerfMillis(summary.lastMillis?: -1)} · " +
 "平均 ${formatPerfMillis(summary.averageMillis?: -1)} · " +
@@ -963,10 +962,10 @@ sb.appendLine(
 }
 }
 if (recentSamples.isNotEmptyDirect()) {
-sb.appendLine()
-sb.appendLine("最近记录：")
+sb.appendLineDirect()
+sb.appendLineDirect("最近记录：")
 for (sample in recentSamples) {
-sb.appendLine(
+sb.appendLineDirect(
 "- ${formatDateTime(sample.timeMillis)} " +
 sample.summaryLine(),
 )
@@ -1291,7 +1290,7 @@ return PerfAuditReport(
 generatedAtMillis = nowMillis,
 // Perf (v6.66.0): map lambda pass; collect
 // the summaries directly. Same list.
-summaries = run {
+summaries = runDirect {
 val out = ArrayList<PerfKindSummary>(PerfEventKind.entries.size)
 for (kind in PerfEventKind.entries) {
 out.add(summarize(kind, samples))
@@ -1407,22 +1406,22 @@ appId.replaceFileUnsafeDirect('-')
 */
 fun shareText(): String {
 val sb = StringBuilder()
-sb.appendLine("$intro")
-sb.appendLine("作者：$author · 分类：$category")
+sb.appendLineDirect("$intro")
+sb.appendLineDirect("作者：$author · 分类：$category")
 for (fact in facts) {
-sb.appendLine("${fact.label}：${fact.value}")
+sb.appendLineDirect("${fact.label}：${fact.value}")
 }
-personalLine?.letDirect { sb.appendLine(it)}
-sb.appendLine()
+personalLine?.letDirect { sb.appendLineDirect(it)}
+sb.appendLineDirect()
 if (isExternal) {
-sb.appendLine(
+sb.appendLineDirect(
 "这个应用在 TuxunOpen 里是官方外链收录，" +
 "点官方链接自己下载。",
 )
 } else {
-sb.appendLine("在 TuxunOpen 图寻开源商店里可以直接下载。")
+sb.appendLineDirect("在 TuxunOpen 图寻开源商店里可以直接下载。")
 }
-officialUrl?.letDirect { sb.appendLine("官方链接：$it")}
+officialUrl?.letDirect { sb.appendLineDirect("官方链接：$it")}
 sb.append(footer)
 return sb.toString()
 }
@@ -1430,18 +1429,18 @@ return sb.toString()
 /** Markdown variant for notes/blogs; image stays separate. */
 fun markdown(): String {
 val sb = StringBuilder()
-sb.appendLine("## $title")
-sb.appendLine()
-sb.appendLine(intro)
-sb.appendLine()
-sb.appendLine("- 作者：$author")
-sb.appendLine("- 分类：$category")
+sb.appendLineDirect("## $title")
+sb.appendLineDirect()
+sb.appendLineDirect(intro)
+sb.appendLineDirect()
+sb.appendLineDirect("- 作者：$author")
+sb.appendLineDirect("- 分类：$category")
 for (fact in facts) {
-sb.appendLine("- ${fact.label}：${fact.value}")
+sb.appendLineDirect("- ${fact.label}：${fact.value}")
 }
-personalLine?.letDirect { sb.appendLine("- $it")}
-officialUrl?.letDirect { sb.appendLine("- 官方链接：$it")}
-sb.appendLine()
+personalLine?.letDirect { sb.appendLineDirect("- $it")}
+officialUrl?.letDirect { sb.appendLineDirect("- 官方链接：$it")}
+sb.appendLineDirect()
 sb.append(footer)
 return sb.toString()
 }

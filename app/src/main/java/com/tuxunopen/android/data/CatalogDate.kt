@@ -109,7 +109,7 @@ fun parseCatalogDateMillis(raw: String?): Long? {
             }
         }
     }
-    localMidnightCache[epochDay]?.let { return it }
+    localMidnightCache[epochDay]?.letDirect { return it }
     val built = localMidnightOf(epochDay)
     if (localMidnightCache.size > 4096) {
         localMidnightCache.clear()
@@ -232,7 +232,7 @@ private fun civilPacked(epochDay: Long): Long {
 /** Local `yyyy-MM-dd` label for [millis] (a day-bucket key). */
 fun formatCatalogDay(millis: Long): String {
     val epochDay = localEpochDay(millis)
-    catalogDayLabelCache[epochDay]?.let { return it }
+    catalogDayLabelCache[epochDay]?.letDirect { return it }
     val packed = civilPacked(epochDay)
     val year = packed shr 9
     val month = ((packed shr 5) and 0xFL).toInt()
@@ -272,7 +272,7 @@ fun formatCatalogMonth(millis: Long): String {
         )
     }
     val key = year * 100L + month
-    catalogMonthLabelCache[key]?.let { return it }
+    catalogMonthLabelCache[key]?.letDirect { return it }
     val label = year.toString().padStartDirect(4, '0') +
         "-" + pad2(month)
     if (catalogMonthLabelCache.size > 512) {

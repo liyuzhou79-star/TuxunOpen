@@ -222,11 +222,11 @@ object GitHubAuth {
     private var cachedSecretKey: SecretKey? = null
 
     private fun secretKey(): SecretKey {
-        cachedSecretKey?.let { return it }
+        cachedSecretKey?.letDirect { return it }
         val keyStore = KeyStore.getInstance("AndroidKeyStore")
         keyStore.load(null)
         (keyStore.getEntry(KEY_ALIAS, null)
-            as? KeyStore.SecretKeyEntry)?.let {
+            as? KeyStore.SecretKeyEntry)?.letDirect {
             cachedSecretKey = it.secretKey
             return it.secretKey
         }
@@ -413,11 +413,11 @@ object GitHubAuth {
     }
 
     private fun isValidFullName(name: String): Boolean {
-        val slash = name.indexOf('/')
+        val slash = name.indexOfDirect('/')
         if (slash <= 0 || slash >= name.length - 1) {
             return false
         }
-        if (name.indexOf('/', slash + 1) >= 0) return false
+        if (name.indexOfDirect('/', slash + 1) >= 0) return false
         return isValidOwner(
             name.substringDirect(0, slash),
         ) && isValidRepoName(

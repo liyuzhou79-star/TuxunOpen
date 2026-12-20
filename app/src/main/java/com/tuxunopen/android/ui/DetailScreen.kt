@@ -86,6 +86,7 @@ import com.tuxunopen.android.data.removeAtDirect
 import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.buildStringDirect
 import com.tuxunopen.android.data.alsoDirect
+import com.tuxunopen.android.data.runDirect
 
 // Perf (v10.12.0): same-author + related scanned
 // the whole catalog on every detail open, so
@@ -868,7 +869,7 @@ exit = SharedFadeExit,
                 // Perf (v10.25.0): re-entry cache
                 // keyed by history identity plus
                 // version/notes; same rows/notes.
-                historyPairCached(app) ?: run {
+                historyPairCached(app) ?: runDirect {
                 val current = app.versionName.trimDirect()
                     .removePrefixDirect("v").removePrefixDirect("V")
                 val older =
@@ -925,8 +926,10 @@ exit = SharedFadeExit,
                                 olderHistory,
                             )
                         }
-                        for ((index, entry) in
-                            shownHistory.withIndex()) {
+                        for (index in
+                            shownHistory.indices) {
+                            val entry =
+                                shownHistory[index]
                             if (index > 0) {
                                 Spacer(SharedHeight10)
                             }
@@ -1015,7 +1018,7 @@ exit = SharedFadeExit,
             val detailRelated = remember(state.apps, app.id) {
                 DetailRelatedCache.get(
                     state.apps, app.id,
-                ) ?: run {
+                ) ?: runDirect {
                 val authorBlank = app.author.isBlankDirect()
                 val appFamily = licenseFamily(app.license)
                 val sameAuthor = mutableListOfDirect<CatalogApp>()

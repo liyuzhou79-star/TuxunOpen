@@ -104,6 +104,7 @@ import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.sortWithDirect
 import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.runDirect
 
 /**
  * v1.9.0 screens: catalog subscription management (category /
@@ -298,7 +299,7 @@ fun SubscriptionManageScreen(
         // Perf (v10.28.0): re-entry cache keyed by
         // the subscription list identity; same
         // two lists in the same order.
-        subsPartitionCached(subs) ?: run {
+        subsPartitionCached(subs) ?: runDirect {
         val byCategory =
             ArrayList<CatalogSubscription>(subs.size)
         val byAuthor =
@@ -323,7 +324,7 @@ fun SubscriptionManageScreen(
     // stays case-insensitive, exactly as before.
     val checkedCategories = remember(categorySubs) {
         // Perf (v10.28.0): re-entry cache; same set.
-        checkedCatsCached(categorySubs) ?: run {
+        checkedCatsCached(categorySubs) ?: runDirect {
         // Perf (v6.66.0): mapTo lambda pass; fill
         // the checked set directly. Same values.
         val out = HashSet<String>(categorySubs.size * 2)
@@ -336,7 +337,7 @@ fun SubscriptionManageScreen(
     }
     val checkedAuthors = remember(authorSubs) {
         // Perf (v10.28.0): re-entry cache; same set.
-        checkedAuthorsCached(authorSubs) ?: run {
+        checkedAuthorsCached(authorSubs) ?: runDirect {
         val out = HashSet<String>(authorSubs.size * 2)
         for (sub in authorSubs) {
             out.add(sub.value.lowercaseDirect())
@@ -369,7 +370,7 @@ fun SubscriptionManageScreen(
         // Perf (v10.28.0): re-entry cache keyed by
         // author table identity + query; same hits.
         matchedAuthorsCached(authors, authorQuery)
-            ?: run {
+            ?: runDirect {
         val builtMatched =
         if (authorQuery.isBlankDirect()) {
             authors

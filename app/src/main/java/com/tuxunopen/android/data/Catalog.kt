@@ -141,9 +141,9 @@ internal fun ByteArray.hexString(
 ): String {
     val digits = if (upper) HEX_UPPER else HEX_LOWER
     val sb = StringBuilder(size * (2 + separator.length))
-    for ((index, byte) in withIndex()) {
+    for (index in indices) {
         if (index > 0) sb.append(separator)
-        val v = byte.toInt() and 0xFF
+        val v = this[index].toInt() and 0xFF
         sb.append(digits[v ushr 4]).append(digits[v and 0x0F])
     }
     return sb.toString()
@@ -704,6 +704,62 @@ internal fun String.uppercaseDirect(): String {
     return this
 }
 
+// Perf (v10.82.0): ROOT-locale lowercase with the
+// same already-lowercase fast path as
+// lowercaseDirect: no uppercase/titlecase letter
+// (and no dotted capital I) means the ROOT mapping
+// is the identity, so the same string is returned
+// instead of a fresh copy. Anything else goes
+// through lowercase(Locale.ROOT) exactly as before.
+internal fun String.lowercaseRootDirect(): String {
+    for (index in indices) {
+        val ch = this[index]
+        if (ch.isUpperCase() || ch.isTitleCase() ||
+            ch == 'İ'
+        ) {
+            return lowercase(java.util.Locale.ROOT)
+        }
+    }
+    return this
+}
+
+// Perf (v10.82.0): appendLine/run/with call sites go
+// through inline helpers with identical results:
+// appendLineDirect(x) appends x then '\n', runDirect
+// and withDirect just run the block. Export/report
+// text stays byte-for-byte the same.
+internal inline fun StringBuilder.appendLineDirect(
+): StringBuilder = append('\n')
+
+internal inline fun StringBuilder.appendLineDirect(
+    value: String,
+): StringBuilder {
+    append(value)
+    return append('\n')
+}
+
+internal inline fun StringBuilder.appendLineDirect(
+    value: CharSequence,
+): StringBuilder {
+    append(value)
+    return append('\n')
+}
+
+internal inline fun StringBuilder.appendLineDirect(
+    value: Any?,
+): StringBuilder {
+    append(value)
+    return append('\n')
+}
+
+internal inline fun <R> runDirect(block: () -> R): R =
+    block()
+
+internal inline fun <T, R> withDirect(
+    receiver: T,
+    block: T.() -> R,
+): R = receiver.block()
+
 // Perf (v6.71.0): blank/empty checks, prefix/suffix and
 // substring scans, ignore-case compare/contains and
 // number parsing scan directly and return the same
@@ -881,7 +937,7 @@ internal fun String.containsDirect(
     other: String,
     ignoreCase: Boolean = false,
 ): Boolean {
-    if (other.isEmpty()) return true
+    if (other.isEmptyDirect()) return true
     if (other.length > length) return false
     if (ignoreCase &&
         (hasNonAscii(this) || hasNonAscii(other))
@@ -925,7 +981,7 @@ internal fun String.indexOfDirect(
     other: String,
     startIndex: Int = 0,
 ): Int {
-    if (other.isEmpty()) {
+    if (other.isEmptyDirect()) {
         return when {
             startIndex < 0 -> 0
             startIndex > length -> length
@@ -1021,7 +1077,7 @@ internal fun String.substringBeforeLastDirect(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String {
-    if (delimiter.isEmpty()) return this
+    if (delimiter.isEmptyDirect()) return this
     var hit = -1
     var from = 0
     while (true) {
@@ -1053,7 +1109,7 @@ internal fun String.substringAfterLastDirect(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String {
-    if (delimiter.isEmpty()) return ""
+    if (delimiter.isEmptyDirect()) return ""
     var hit = -1
     var from = 0
     while (true) {
@@ -1460,11 +1516,11 @@ internal fun <K, V> mutableMapOfDirect(
 }
 
 internal fun <T> listOfDirect(vararg elements: T): List<T> =
-    if (elements.isEmpty()) emptyList()
+    if (elements.isEmptyDirect()) emptyListDirect()
     else java.util.Arrays.asList(*elements)
 
 internal fun <T> setOfDirect(vararg elements: T): Set<T> {
-    if (elements.isEmpty()) return emptySet()
+    if (elements.isEmptyDirect()) return emptySetDirect()
     val out = LinkedHashSet<T>(elements.size * 2)
     for (element in elements) out.add(element)
     return out
@@ -1473,7 +1529,7 @@ internal fun <T> setOfDirect(vararg elements: T): Set<T> {
 internal fun <K, V> mapOfDirect(
     vararg pairs: Pair<K, V>,
 ): Map<K, V> {
-    if (pairs.isEmpty()) return emptyMap()
+    if (pairs.isEmptyDirect()) return emptyMapDirect()
     val out = LinkedHashMap<K, V>(pairs.size * 2)
     for (pair in pairs) out[pair.first] = pair.second
     return out
@@ -2064,7 +2120,7 @@ object CatalogParser {
                 return when (val v = a.opt(k)) {
                     is Boolean -> v
                     is Number -> v.toInt() != 0
-                    is String -> when (v.trimDirect().lowercase(Locale.ROOT)) {
+                    is String -> when (v.trimDirect().lowercaseRootDirect()) {
                         "true", "yes", "1" -> true
                         "false", "no", "0", "" -> false
                         else -> fallback
@@ -2097,7 +2153,7 @@ object CatalogParser {
         ) {
             return value
         }
-        val body = value.substring(7)
+        val body = value.substringDirect(7)
         // 44-char base64 of 32 bytes ends with one pad.
         if (!body.endsWithDirect("=") ||
             body.endsWithDirect("==")
@@ -2138,14 +2194,14 @@ object CatalogParser {
 
     private fun expandUrl(value: String): String = when {
         value.startsWithDirect("~/f/") ->
-            "https://f-droid.org/repo/" + value.substring(4)
+            "https://f-droid.org/repo/" + value.substringDirect(4)
         value.startsWithDirect("~/p/") ->
-            "https://f-droid.org/packages/" + value.substring(4)
+            "https://f-droid.org/packages/" + value.substringDirect(4)
         value.startsWithDirect("~/r/") ->
             "https://raw.githubusercontent.com/" +
-                value.substring(4)
+                value.substringDirect(4)
         value.startsWithDirect("~/g/") ->
-            "https://github.com/" + value.substring(4)
+            "https://github.com/" + value.substringDirect(4)
         else -> value
     }
 
@@ -2173,12 +2229,12 @@ object CatalogParser {
 
     private fun isSafeRepo(value: String?): Boolean {
         if (value == null) return false
-        val slash = value.indexOf('/')
-        if (slash <= 0 || slash != value.lastIndexOf('/')) {
+        val slash = value.indexOfDirect('/')
+        if (slash <= 0 || slash != value.lastIndexOfDirect('/')) {
             return false
         }
-        return isSafeToken(value.substring(0, slash)) &&
-            isSafeToken(value.substring(slash + 1))
+        return isSafeToken(value.substringDirect(0, slash)) &&
+            isSafeToken(value.substringDirect(slash + 1))
     }
 
     private fun isSafePackageName(value: String): Boolean {
@@ -2255,7 +2311,7 @@ object CatalogParser {
                 value == "@" ->
                     expandUrl("~/g/" + sourceRepo)
                 value.startsWithDirect("@/") -> {
-                    val rest = value.substring(2)
+                    val rest = value.substringDirect(2)
                     if (rest.isEmptyDirect() ||
                         rest.containsDirect("..") ||
                         rest.containsDirect(" ") ||
@@ -2270,7 +2326,7 @@ object CatalogParser {
                     }
                 }
                 else -> {
-                    val tag = value.substring(1)
+                    val tag = value.substringDirect(1)
                     if (!isSafeToken(tag)) {
                         ""
                     } else {
@@ -2294,7 +2350,7 @@ object CatalogParser {
                 "https://f-droid.org/packages/" +
                     packageName + "/"
             else -> {
-                val file = value.substring(4)
+                val file = value.substringDirect(4)
                 if (file.isEmptyDirect() ||
                     file.containsDirect("/") ||
                     file.containsDirect("..")
@@ -2357,9 +2413,9 @@ object CatalogParser {
         } else if (value.length <= max) {
             value
         } else if (value[max - 1].isHighSurrogate()) {
-            value.substring(0, max - 1)
+            value.substringDirect(0, max - 1)
         } else {
-            value.substring(0, max)
+            value.substringDirect(0, max)
         }
 
     fun parse(text: String): Catalog {
@@ -2702,7 +2758,7 @@ object CatalogParser {
                 apkDerivedName.isNotEmptyDirect() ->
                     "~/f/" + apkDerivedName
                 apkUrlRaw.startsWithDirect("@") -> {
-                    val tag = apkUrlRaw.substring(1)
+                    val tag = apkUrlRaw.substringDirect(1)
                     if (isSafeRepo(sourceRepoRaw) &&
                         isSafeToken(tag) &&
                         isSafeToken(apkNameRaw.trimDirect())
@@ -3323,7 +3379,7 @@ object CatalogParser {
                     if (len in 2L..20000L &&
                         topNotes.length >= len - 1
                     ) {
-                        topNotes.substring(
+                        topNotes.substringDirect(
                             0, (len - 1).toInt(),
                         ) + "…"
                     } else {
@@ -3394,7 +3450,7 @@ object CatalogParser {
                 is String -> if (
                     entry.startsWithDirect("@/")
                 ) {
-                    val suffix = entry.substring(2)
+                    val suffix = entry.substringDirect(2)
                     var safe = suffix.isNotEmptyDirect() &&
                         suffix.length <= 100 &&
                         suffix[0] != '.' &&
@@ -3867,7 +3923,7 @@ object CatalogRepository {
             val stamp = cacheStamp(f)
             val catalog = synchronized(memoLock) {
                 cacheMemo?.takeIfDirect { cacheMemoStamp == stamp }
-            } ?: run {
+            } ?: runDirect {
                 val text = readCacheText(f)
                 val parsed = CatalogParser.parse(text)
                 // One-time migration: a legacy plain cache that
@@ -4823,9 +4879,9 @@ object AppLog {
             val capped = if (message.length <= 4000) {
                 message
             } else if (message[3999].isHighSurrogate()) {
-                message.substring(0, 3999)
+                message.substringDirect(0, 3999)
             } else {
-                message.substring(0, 4000)
+                message.substringDirect(0, 4000)
             }
             f.appendText("[$stamp] $capped\n")
             // Keep the log bounded.
@@ -6122,7 +6178,7 @@ object IgnoredUpdatesStore {
 
     fun save(context: Context, ids: Set<String>) {
         // Fail-safe (v10.3.0): same caps as list().
-        val clean = ArrayList<String>(ids.size.coerceAtMost(10000))
+        val clean = ArrayList<String>(ids.size.coerceAtMostDirect(10000))
         for (id in ids) {
             if (id.isNotBlankDirect() &&
                 id.length <= 200
@@ -6277,7 +6333,11 @@ object UpdateSubscriptionStore {
 
     /** Merge ids in (backup import); returns how many were new. */
     fun merge(context: Context, ids: Collection<String>): Int {
-        val cur = entries(context).toMutableMap()
+        val source = entries(context)
+        val cur = LinkedHashMap<String, Long>(
+            (source.size * 2).coerceAtMostDirect(512),
+        )
+        cur.putAll(source)
         val before = cur.size
         val now = System.currentTimeMillis()
         var scanned = 0
@@ -6301,7 +6361,7 @@ object UpdateSubscriptionStore {
         // Perf (v6.47.0): one pass into the map instead
         // of map+filter+distinct+associateWith chains;
         // first occurrence and order unchanged.
-        val next = LinkedHashMap<String, Long>((ids.size * 2).coerceAtMost(512))
+        val next = LinkedHashMap<String, Long>((ids.size * 2).coerceAtMostDirect(512))
         var scanned = 0
         for (id in ids) {
             if (++scanned > 10000) break
@@ -7270,7 +7330,7 @@ object CatalogSnapshotStore {
                 "countSnapshots",
                 // Perf (v6.61.0): trim in place instead
                 // of takeLast copying. Same stored text.
-                run {
+                runDirect {
                     if (snapshots.size > MAX_SNAPSHOTS) {
                         snapshots.clearRangeDirect(
                             0, snapshots.size - MAX_SNAPSHOTS,
@@ -7743,7 +7803,7 @@ object SettingsBackup {
                         // trim/lowercase per entry;
                         // normalize once, scan
                         // directly. Same verdict.
-                        if (run {
+                        if (runDirect {
                                 val normalized =
                                     wanted.trimDirect().lowercaseDirect()
                                 var found = false
@@ -7804,7 +7864,7 @@ object SettingsBackup {
                         if (settingsObj.has("imagePreloadPolicy")) {
                             val wanted = settingsObj
                                 .optString("imagePreloadPolicy")
-                            if (run {
+                            if (runDirect {
                                     val normalized = wanted
                                         .trimDirect().lowercaseDirect()
                                     var found = false
@@ -8132,9 +8192,13 @@ object CatalogChangelogParser {
                 all.addAll(keys)
                 for (key in keys) {
                     all.add(
-                        "changelog" + key.replaceFirstChar {
-                            c -> c.uppercase()
-                        },
+                        "changelog" +
+                            if (key.isEmptyDirect()) {
+                                key
+                            } else {
+                                key[0].uppercase() +
+                                    key.substringDirect(1)
+                            },
                     )
                 }
                 return all
@@ -8780,7 +8844,7 @@ object SearchMatch {
             compact(
                 // Perf (v6.65.0): filter copied the text;
                 // drop the CJK range while building.
-                run {
+                runDirect {
                     val sb = StringBuilder(text.length)
                     for (ch in text) {
                         if (ch.code !in 0x4E00..0x9FFF) {
@@ -9133,7 +9197,7 @@ object SearchMatch {
                 out.size < 12
             ) {
                 val word = if (part.length > 128) {
-                    part.substring(0, 128)
+                    part.substringDirect(0, 128)
                 } else {
                     part
                 }

@@ -71,6 +71,7 @@ import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.sortWithDirect
 import com.tuxunopen.android.data.subListDirect
 import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.runDirect
 
 /**
  * v1.4.0 screens: personal rating notes (detail card + list),
@@ -1339,7 +1340,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val visibleCount = remember(layout) {
         // Perf (v10.33.0): re-entry cache keyed by
         // the layout identity; same number.
-        layoutVisibleCached(layout) ?: run {
+        layoutVisibleCached(layout) ?: runDirect {
         // Perf (v6.66.0): count{} lambda pass;
         // count directly. Same number.
         var count = 0
@@ -1525,7 +1526,9 @@ fun AccessibilityFontCard(state: StoreState) {
             horizontalArrangement = SpacedBy8,
             verticalArrangement = SpacedBy8,
         ) {
-            for ((level, label) in FontScaleStore.labels.withIndex()) {
+            for (level in FontScaleStore.labels.indices) {
+                val label =
+                    FontScaleStore.labels[level]
                 AppFilterChip(
                     selected = state.fontScaleLevel == level,
                     onClick = { state.updateFontScaleLevel(level) },

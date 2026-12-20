@@ -728,7 +728,7 @@ entry
 val groupsArray = jsonArrayOfDirect(groups) { group ->
 // Perf (v6.64.0): filter copied the members;
 // collect directly. Same members.
-val members = run {
+val members = runDirect {
 val out = ArrayList<String>(group.appIds.size)
 for (id in group.appIds) if (id in idSet) out.add(id)
 out
@@ -804,9 +804,9 @@ if (app.id in idSet) byId[app.id] = app
 }
 val grouped = HashSet<String>()
 val sb = StringBuilder()
-sb.appendLine("${title.trimDirect().ifBlankDirect { "我的收藏"}}")
-if (note.isNotBlankDirect()) sb.appendLine(note.trimDirect())
-sb.appendLine("共 ${cleanIds.size} 个开源 App：")
+sb.appendLineDirect("${title.trimDirect().ifBlankDirect { "我的收藏"}}")
+if (note.isNotBlankDirect()) sb.appendLineDirect(note.trimDirect())
+sb.appendLineDirect("共 ${cleanIds.size} 个开源 App：")
 fun line(id: String): String {
 val app = byId[id]
 return if (app == null) {
@@ -819,37 +819,37 @@ return if (app == null) {
 for (group in groups) {
 // Perf (v6.64.0): filter copied the members;
 // collect directly. Same members.
-val members = run {
+val members = runDirect {
 val out = ArrayList<String>(group.appIds.size)
 for (id in group.appIds) if (id in idSet) out.add(id)
 out
 }
 if (members.isEmptyDirect()) continue
 grouped.addAll(members)
-sb.appendLine()
-sb.appendLine("「${group.name}」${members.size} 个")
-for (id in members) sb.appendLine(line(id))
+sb.appendLineDirect()
+sb.appendLineDirect("「${group.name}」${members.size} 个")
+for (id in members) sb.appendLineDirect(line(id))
 }
 // Perf (v6.64.0): filter copied the ungrouped
 // list and any{} rescanned every group; grouped
 // already holds exactly the grouped members.
-val ungrouped = run {
+val ungrouped = runDirect {
 val out = ArrayList<String>(cleanIds.size)
 for (id in cleanIds) if (id !in grouped) out.add(id)
 out
 }
 if (ungrouped.isNotEmptyDirect()) {
 if (grouped.isNotEmptyDirect()) {
-sb.appendLine()
-sb.appendLine("「未分组」${ungrouped.size} 个")
+sb.appendLineDirect()
+sb.appendLineDirect("「未分组」${ungrouped.size} 个")
 }
-for (id in ungrouped) sb.appendLine(line(id))
+for (id in ungrouped) sb.appendLineDirect(line(id))
 }
-sb.appendLine()
-sb.appendLine("短码（只含名单，粘贴到收藏分享页也能导入）：")
-sb.appendLine(compactCode(cleanIds))
-sb.appendLine()
-sb.appendLine(SHARE_DATA_MARKER)
+sb.appendLineDirect()
+sb.appendLineDirect("短码（只含名单，粘贴到收藏分享页也能导入）：")
+sb.appendLineDirect(compactCode(cleanIds))
+sb.appendLineDirect()
+sb.appendLineDirect(SHARE_DATA_MARKER)
 sb.append(
 exportCollectionJson(
 ids = cleanIds,
@@ -951,7 +951,7 @@ val tail = text.substringDirect(compactAt + COMPACT_PREFIX.length)
 // Perf (v6.55.0): split + map + filter + distinct +
 // take was five passes; collect once, dedupe inline,
 // stop at the cap. Same ids in the same order.
-val ids = run {
+val ids = runDirect {
 val seen = HashSet<String>()
 val out = ArrayList<String>()
 for (part in tail.splitCharsDirect(',', ' ', '\n', '\t', ';', maxParts = 10_000)) {
@@ -972,7 +972,7 @@ title = "收藏短码",
 note = "",
 exportedAtMillis = null,
 sourceType = "favorites",
-entries = run {
+entries = runDirect {
 // Perf (v6.64.0): map copied the entries;
 // build directly. Same entries.
 val out = ArrayList<Pair<String, String?>>(ids.size)
@@ -1139,13 +1139,13 @@ if (app.id in wanted) byId[app.id] = app
 }
 // First group to claim an app owns it in the preview,
 // matching the one-group rule the import enforces.
-val groupOf = HashMap<String, String>((parsed.groups.size * 2).coerceAtMost(512))
+val groupOf = HashMap<String, String>((parsed.groups.size * 2).coerceAtMostDirect(512))
 for (group in parsed.groups) {
 for (id in group.appIds) {
 if (id!in groupOf) groupOf[id] = group.name
 }
 }
-val entries = LinkedHashMap<String, String?>((parsed.entries.size * 2).coerceAtMost(512))
+val entries = LinkedHashMap<String, String?>((parsed.entries.size * 2).coerceAtMostDirect(512))
 for ((id, name) in parsed.entries) entries[id] = name
 for (group in parsed.groups) {
 for (id in group.appIds) {
@@ -1162,7 +1162,7 @@ throw IllegalArgumentException(
 // the index, names and members; build all of
 // them directly in the same passes.
 val items = ArrayList<FavoriteImportPreviewItem>(entries.size)
-val itemById = HashMap<String, FavoriteImportPreviewItem>((entries.size * 2).coerceAtMost(512))
+val itemById = HashMap<String, FavoriteImportPreviewItem>((entries.size * 2).coerceAtMostDirect(512))
 for ((id, exportedName) in entries) {
 val inCatalog = if (catalog.isEmptyDirect()) {
 null
@@ -1240,7 +1240,7 @@ catalog: List<CatalogApp> = emptyListDirect(),
 text = text,
 catalog = catalog,
 currentFavoriteIds = FavoritesStore.load(context),
-currentGroupNames = run {
+currentGroupNames = runDirect {
 // Perf (v6.64.0): map + toSet copied twice;
 // collect directly. Same names.
 val out = HashSet<String>()
@@ -1615,10 +1615,10 @@ private fun distributionSlices(
     // re-scan per group. First-appearance order, counts,
     // bytes and the sort below are unchanged; labelOf
     // only ever read the group's first app.
-    val order = ArrayList<String>(apps.size.coerceAtMost(512))
-    val counts = HashMap<String, Int>((apps.size * 2).coerceAtMost(128))
-    val byteSums = HashMap<String, Long>((apps.size * 2).coerceAtMost(128))
-    val firsts = HashMap<String, CatalogApp>((apps.size * 2).coerceAtMost(128))
+    val order = ArrayList<String>(apps.size.coerceAtMostDirect(512))
+    val counts = HashMap<String, Int>((apps.size * 2).coerceAtMostDirect(128))
+    val byteSums = HashMap<String, Long>((apps.size * 2).coerceAtMostDirect(128))
+    val firsts = HashMap<String, CatalogApp>((apps.size * 2).coerceAtMostDirect(128))
     for (app in apps) {
         val key = keyOf(app)
         if (key !in counts) {
@@ -1673,7 +1673,7 @@ fun catalogDistributionStats(
     // Perf (v6.61.0): filter + map + sorted + sum
     // walked the catalog four times; collect sizes
     // and the total in one pass, sort in place.
-    val knownSizes = ArrayList<Long>(apps.size.coerceAtMost(512))
+    val knownSizes = ArrayList<Long>(apps.size.coerceAtMostDirect(512))
     var totalKnownBytes = 0L
     // Smallest/largest ride along in the same pass
     // (first one wins ties, as minBy/maxBy did).

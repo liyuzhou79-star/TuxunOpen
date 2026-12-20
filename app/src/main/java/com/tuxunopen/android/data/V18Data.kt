@@ -127,25 +127,25 @@ exportedAtMillis: Long = System.currentTimeMillis(),
 ): String {
 val comparison = compareApps(left, right)
 val sb = StringBuilder()
-sb.appendLine("${left.name} vs ${right.name}")
-sb.appendLine("导出时间：${formatDateTime(exportedAtMillis)}")
-sb.appendLine()
-sb.appendLine("小结：${verdict(comparison)}$CAVEAT")
-sb.appendLine()
-sb.appendLine("· ${left.name}：${left.intro}")
-sb.appendLine("· ${right.name}：${right.intro}")
-sb.appendLine()
+sb.appendLineDirect("${left.name} vs ${right.name}")
+sb.appendLineDirect("导出时间：${formatDateTime(exportedAtMillis)}")
+sb.appendLineDirect()
+sb.appendLineDirect("小结：${verdict(comparison)}$CAVEAT")
+sb.appendLineDirect()
+sb.appendLineDirect("· ${left.name}：${left.intro}")
+sb.appendLineDirect("· ${right.name}：${right.intro}")
+sb.appendLineDirect()
 for (row in comparison.rows) {
 if (row.key == "name") continue
 val leftMark = if (row.better == 1) " ✓" else ""
 val rightMark = if (row.better == -1) " ✓" else ""
-sb.appendLine(
+sb.appendLineDirect(
 "${row.label}：${row.left}$leftMark" +
 " | ${row.right}$rightMark",
 )
 }
 if (includeInstalled) {
-sb.appendLine(
+sb.appendLineDirect(
 "你手机里：${installedText(left, installedLeft)}" +
 " | ${installedText(right, installedRight)}",
 )
@@ -154,19 +154,19 @@ if (comparison.commonPermissions.isNotEmptyDirect() ||
 comparison.onlyLeftPermissions.isNotEmptyDirect() ||
 comparison.onlyRightPermissions.isNotEmptyDirect()
 ) {
-sb.appendLine()
-sb.appendLine("权限差在哪（目录里登记的原始权限名）：")
-sb.appendLine(
+sb.appendLineDirect()
+sb.appendLineDirect("权限差在哪（目录里登记的原始权限名）：")
+sb.appendLineDirect(
 "· 两边都要：" +
 comparison.commonPermissions
 .joinDirect("、").ifBlankDirect { "无"},
 )
-sb.appendLine(
+sb.appendLineDirect(
 "· 只有 ${left.name} 要：" +
 comparison.onlyLeftPermissions
 .joinDirect("、").ifBlankDirect { "无"},
 )
-sb.appendLine(
+sb.appendLineDirect(
 "· 只有 ${right.name} 要：" +
 comparison.onlyRightPermissions
 .joinDirect("、").ifBlankDirect { "无"},
@@ -174,17 +174,17 @@ comparison.onlyRightPermissions
 } else if (left.permissions.isEmptyDirect() ||
 right.permissions.isEmptyDirect()
 ) {
-sb.appendLine()
-sb.appendLine(
+sb.appendLineDirect()
+sb.appendLineDirect(
 "权限：有一边目录里还没登记，比不了" +
 "（没登记不等于不要权限）。",
 )
 }
-sb.appendLine()
-sb.appendLine("来源：")
-sb.appendLine("· ${left.name}：${sourceLine(left)}")
-sb.appendLine("· ${right.name}：${sourceLine(right)}")
-sb.appendLine("（✓ 表示这一项占优；来自 TuxunOpen 应用对比）")
+sb.appendLineDirect()
+sb.appendLineDirect("来源：")
+sb.appendLineDirect("· ${left.name}：${sourceLine(left)}")
+sb.appendLineDirect("· ${right.name}：${sourceLine(right)}")
+sb.appendLineDirect("（✓ 表示这一项占优；来自 TuxunOpen 应用对比）")
 return sb.toString().trimEndDirect()
 }
 
@@ -201,34 +201,34 @@ val comparison = compareApps(left, right)
 fun cell(value: String): String =
 value.replaceDirect("|", "\\|").replaceDirect("\n", " ")
 val sb = StringBuilder()
-sb.appendLine("# 应用对比：${left.name} vs ${right.name}")
-sb.appendLine()
-sb.appendLine(
+sb.appendLineDirect("# 应用对比：${left.name} vs ${right.name}")
+sb.appendLineDirect()
+sb.appendLineDirect(
 "导出时间：${formatDateTime(exportedAtMillis)}" +
 "（TuxunOpen）",
 )
-sb.appendLine()
-sb.appendLine("**小结**：${verdict(comparison)}$CAVEAT")
-sb.appendLine()
-sb.appendLine("- **${left.name}**：${left.intro}")
-sb.appendLine("- **${right.name}**：${right.intro}")
-sb.appendLine()
-sb.appendLine(
+sb.appendLineDirect()
+sb.appendLineDirect("**小结**：${verdict(comparison)}$CAVEAT")
+sb.appendLineDirect()
+sb.appendLineDirect("- **${left.name}**：${left.intro}")
+sb.appendLineDirect("- **${right.name}**：${right.intro}")
+sb.appendLineDirect()
+sb.appendLineDirect(
 "| 项目 | ${cell(left.name)} | ${cell(right.name)} |",
 )
-sb.appendLine("| --- | --- | --- |")
+sb.appendLineDirect("| --- | --- | --- |")
 for (row in comparison.rows) {
 if (row.key == "name") continue
 val leftCell = cell(row.left) +
 if (row.better == 1) " ✓" else ""
 val rightCell = cell(row.right) +
 if (row.better == -1) " ✓" else ""
-sb.appendLine(
+sb.appendLineDirect(
 "| ${cell(row.label)} | $leftCell | $rightCell |",
 )
 }
 if (includeInstalled) {
-sb.appendLine(
+sb.appendLineDirect(
 "| 你手机里 | " +
 "${cell(installedText(left, installedLeft))} | " +
 "${cell(installedText(right, installedRight))} |",
@@ -238,31 +238,31 @@ if (comparison.commonPermissions.isNotEmptyDirect() ||
 comparison.onlyLeftPermissions.isNotEmptyDirect() ||
 comparison.onlyRightPermissions.isNotEmptyDirect()
 ) {
-sb.appendLine()
-sb.appendLine("## 权限差在哪")
-sb.appendLine()
-sb.appendLine(
+sb.appendLineDirect()
+sb.appendLineDirect("## 权限差在哪")
+sb.appendLineDirect()
+sb.appendLineDirect(
 "- 两边都要：" + comparison.commonPermissions
 .joinDirect("、").ifBlankDirect { "无"},
 )
-sb.appendLine(
+sb.appendLineDirect(
 "- 只有 ${left.name} 要：" +
 comparison.onlyLeftPermissions
 .joinDirect("、").ifBlankDirect { "无"},
 )
-sb.appendLine(
+sb.appendLineDirect(
 "- 只有 ${right.name} 要：" +
 comparison.onlyRightPermissions
 .joinDirect("、").ifBlankDirect { "无"},
 )
 }
-sb.appendLine()
-sb.appendLine("## 来源")
-sb.appendLine()
-sb.appendLine("- ${left.name}：${sourceLine(left)}")
-sb.appendLine("- ${right.name}：${sourceLine(right)}")
-sb.appendLine()
-sb.appendLine("✓ 表示这一项占优。$CAVEAT")
+sb.appendLineDirect()
+sb.appendLineDirect("## 来源")
+sb.appendLineDirect()
+sb.appendLineDirect("- ${left.name}：${sourceLine(left)}")
+sb.appendLineDirect("- ${right.name}：${sourceLine(right)}")
+sb.appendLineDirect()
+sb.appendLineDirect("✓ 表示这一项占优。$CAVEAT")
 return sb.toString().trimEndDirect()
 }
 
@@ -373,7 +373,7 @@ private val monthLabelCache =
 
 fun monthLabel(monthKey: String): String {
     if (monthKey.length > 16) return monthLabelRaw(monthKey)
-    monthLabelCache[monthKey]?.let { return it }
+    monthLabelCache[monthKey]?.letDirect { return it }
     val label = monthLabelRaw(monthKey)
     if (monthLabelCache.size > 128) {
         monthLabelCache.clear()
@@ -649,7 +649,7 @@ object MonthlyStorageSnapshotStore {
         // copied twice; fill the map directly (later
         // duplicate month still wins).
         val byMonth =
-            LinkedHashMap<String, MonthlyStorageSnapshot>((imported.size * 2).coerceAtMost(512))
+            LinkedHashMap<String, MonthlyStorageSnapshot>((imported.size * 2).coerceAtMostDirect(512))
         for (snapshot in list(context)) {
             byMonth[snapshot.monthKey] = snapshot
         }
@@ -944,7 +944,7 @@ object MonthlyUsageReports {
         val networkCounts =
             IntArray(TrafficNetworkKind.entries.size)
         val appBuckets =
-            LinkedHashMap<String, TrafficBucket>((traffic.size * 2).coerceAtMost(512))
+            LinkedHashMap<String, TrafficBucket>((traffic.size * 2).coerceAtMostDirect(512))
         for (entry in traffic) {
             if (entry.timeMillis in prevStart until start) {
                 prevCount++
@@ -1031,7 +1031,7 @@ object MonthlyUsageReports {
             // Perf (v6.49.0): only used kinds are
             // collected, sorted in place (stable);
             // same buckets, same order.
-            byNetwork = run {
+            byNetwork = runDirect {
                 val buckets = ArrayList<TrafficBucket>(TrafficNetworkKind.entries.size)
                 for (kind in TrafficNetworkKind.entries) {
                     val count = networkCounts[kind.ordinal]
@@ -1052,7 +1052,7 @@ object MonthlyUsageReports {
             },
             // Perf (v6.61.0): collect, sort in place,
             // trim. Same buckets.
-            byApp = run {
+            byApp = runDirect {
                 val buckets = ArrayList(appBuckets.values)
                 buckets.sortWithDirect(
                     trafficBucketComparator,
@@ -1147,14 +1147,14 @@ object MonthlyUsageReports {
     /** Plain-text monthly report for the share sheet. */
     fun exportText(report: MonthlyUsageReport): String {
         val sb = StringBuilder()
-        sb.appendLine("TuxunOpen 月报 · ${report.label}")
-        sb.appendLine(report.summary)
-        sb.appendLine()
-        sb.appendLine("流量（下载包的实际字节，按网络分是估算）")
+        sb.appendLineDirect("TuxunOpen 月报 · ${report.label}")
+        sb.appendLineDirect(report.summary)
+        sb.appendLineDirect()
+        sb.appendLineDirect("流量（下载包的实际字节，按网络分是估算）")
         if (report.trafficCount == 0) {
-            sb.appendLine("  这个月没有下载记录。")
+            sb.appendLineDirect("  这个月没有下载记录。")
         } else {
-            sb.appendLine(
+            sb.appendLineDirect(
                 "  合计：${formatTrafficSize(report.trafficBytes)}" +
                     "（${report.trafficCount} 次，成功 " +
                     "${report.trafficSuccessCount} 次，" +
@@ -1162,26 +1162,26 @@ object MonthlyUsageReports {
                     "${formatTrafficSize(report.averageTrafficBytes)}）",
             )
             for (bucket in report.byNetwork) {
-                sb.appendLine(
+                sb.appendLineDirect(
                     "  ${bucket.label}：" +
                         "${formatTrafficSize(bucket.bytes)}" +
                         "（${bucket.count} 次）",
                 )
             }
-            sb.appendLine(
+            sb.appendLineDirect(
                 "  有下载的日子：${report.activeDays} 天",
             )
             report.largestDownload?.letDirect { largest ->
-                sb.appendLine(
+                sb.appendLineDirect(
                     "  最大的一次：${largest.appName} " +
                         "${largest.version}，" +
                         formatTrafficSize(largest.bytes),
                 )
             }
             if (report.byApp.isNotEmptyDirect()) {
-                sb.appendLine("  下载最多的应用：")
+                sb.appendLineDirect("  下载最多的应用：")
                 for (bucket in report.byApp) {
-                    sb.appendLine(
+                    sb.appendLineDirect(
                         "    ${bucket.label}：" +
                             "${formatTrafficSize(bucket.bytes)}" +
                             "（${bucket.count} 次）",
@@ -1189,13 +1189,13 @@ object MonthlyUsageReports {
                 }
             }
         }
-        sb.appendLine()
-        sb.appendLine("存储")
+        sb.appendLineDirect()
+        sb.appendLineDirect("存储")
         val live = report.liveStorage
         val snapshot = report.storageSnapshot
         when {
             live != null -> {
-                sb.appendLine(
+                sb.appendLineDirect(
                     "  现在合计：" +
                         formatTrafficSize(live.totalBytes) +
                         "，一键能清 " +
@@ -1203,7 +1203,7 @@ object MonthlyUsageReports {
                 )
                 for (slice in storageSlices(live)) {
                     if (slice.bytes <= 0) continue
-                    sb.appendLine(
+                    sb.appendLineDirect(
                         "  ${slice.label}：" +
                             "${formatTrafficSize(slice.bytes)}" +
                             "（${slice.percentLabel}）",
@@ -1211,13 +1211,13 @@ object MonthlyUsageReports {
                 }
             }
             snapshot != null -> {
-                sb.appendLine(
+                sb.appendLineDirect(
                     "  月内快照合计：" +
                         formatTrafficSize(snapshot.totalBytes) +
                         "（${formatDateTime(snapshot.recordedAtMillis)}" +
                         " 采样）",
                 )
-                sb.appendLine(
+                sb.appendLineDirect(
                     "  缓存 ${formatTrafficSize(snapshot.cacheBytes)}" +
                         "，离线包 " +
                         "${formatTrafficSize(snapshot.offlineBytes)}" +
@@ -1229,7 +1229,7 @@ object MonthlyUsageReports {
                         formatTrafficSize(snapshot.recordsBytes),
                 )
             }
-            else -> sb.appendLine(
+            else -> sb.appendLineDirect(
                 "  这个月没留存储快照，占多少没法回看。",
             )
         }
@@ -1697,7 +1697,7 @@ object WidgetDataProvider {
     ): WidgetSnapshot {
         var ignoredCount = 0
         var externalCount = 0
-        val waiting = ArrayList<Pair<CatalogApp, InstalledInfo>>(apps.size.coerceAtMost(512))
+        val waiting = ArrayList<Pair<CatalogApp, InstalledInfo>>(apps.size.coerceAtMostDirect(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
             if (!hasUpdate(app, info)) continue
@@ -1727,7 +1727,7 @@ object WidgetDataProvider {
             updateCount = waiting.size,
             ignoredUpdateCount = ignoredCount,
             externalUpdateCount = externalCount,
-            updateTotalBytes = run {
+            updateTotalBytes = runDirect {
                 // Perf (v6.65.0): sumOf lambda pass; add
                 // directly. Same total.
                 var total = 0L
@@ -1739,7 +1739,7 @@ object WidgetDataProvider {
             },
             // Perf (v6.61.0): take + map copied the
             // widget rows; build capped rows directly.
-            updates = run {
+            updates = runDirect {
                 val rows = ArrayList<WidgetUpdateItem>(waiting.size)
                 val cap = updateLimit.coerceAtLeastDirect(0)
                 for ((app, info) in waiting) {
@@ -1762,7 +1762,7 @@ object WidgetDataProvider {
                 }
                 rows
             },
-            recommendations = run {
+            recommendations = runDirect {
                 val rows = ArrayList<WidgetRecommendedItem>(recommendations.size)
                 val cap = recommendationLimit.coerceAtLeastDirect(0)
                 for (item in recommendations) {
@@ -1804,7 +1804,7 @@ object WidgetDataProvider {
         val installed = AppHealthCheck.installedById(context, apps)
         val signals = RecommendationSignals(
             favoriteIds = FavoritesStore.load(context),
-            ratings = run {
+            ratings = runDirect {
                 // Perf (v6.65.0): filter + associate
                 // copied twice; fill the map directly
                 // (later duplicate id still wins).

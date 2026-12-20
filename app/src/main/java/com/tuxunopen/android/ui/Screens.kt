@@ -114,6 +114,7 @@ import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.mapOfDirect
 import com.tuxunopen.android.data.repeatDirect
 import com.tuxunopen.android.data.alsoDirect
+import com.tuxunopen.android.data.runDirect
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -668,7 +669,7 @@ fun HomeScreen(
                 val homeLists = remember(apps, visibleSections) {
                     HomeListsCache.get(
                         apps, visibleSections,
-                    ) ?: run {
+                    ) ?: runDirect {
                     val visible = visibleSections.toSetDirect()
                     fun shown(
                         section: com.tuxunopen.android.data
@@ -1021,7 +1022,7 @@ fun HomeScreen(
                         // Perf (v6.62.0): mapNotNull
                         // copied the preload urls;
                         // collect directly. Same urls.
-                        preloadUrls = run {
+                        preloadUrls = runDirect {
                             val out = ArrayList<String>(
                                 preloadTop.size,
                             )
@@ -1039,7 +1040,7 @@ fun HomeScreen(
                             // Perf (v6.62.0): filter
                             // copied the fresh pool;
                             // collect directly first.
-                            run {
+                            runDirect {
                                 // Perf (v9.2.0): same pool
                                 // (non-external, not stale,
                                 // catalog order), collected
@@ -1082,7 +1083,7 @@ fun HomeScreen(
                         // Perf (v6.62.0): map copied
                         // the grid categories; collect
                         // directly. Same categories.
-                        gridCategories = run {
+                        gridCategories = runDirect {
                             val out = ArrayList<String>(
                                 categoryGroups.size,
                             )
@@ -1098,7 +1099,7 @@ fun HomeScreen(
                         // Perf (v6.62.0): map copied
                         // the active list; collect
                         // directly. Same list.
-                        active = run {
+                        active = runDirect {
                             val out = ArrayList<CatalogApp>(5)
                             val top = topBounded(
                                 active, 5,
@@ -1171,7 +1172,7 @@ fun HomeScreen(
                     // list identity; same five apps.
                     homeRecentCached(
                         homeLists, state.recentlyViewed,
-                    ) ?: run {
+                    ) ?: runDirect {
                     val byId = homeLists.byId
                     // Perf (v6.53.0): mapNotNull + take
                     // built two lists; collect once,
@@ -1199,7 +1200,7 @@ fun HomeScreen(
                     // identity; same five entries.
                     homeNewlyCached(
                         homeLists, state.newlyAddedLog,
-                    ) ?: run {
+                    ) ?: runDirect {
                     val byId = homeLists.byId
                     // Perf (v6.53.0): mapNotNull +
                     // distinctBy + take built three
@@ -1398,7 +1399,7 @@ fun HomeScreen(
                             // Perf (v10.33.0): re-entry
                             // cache; same number.
                             queueActiveCached(state.downloads)
-                                ?: run {
+                                ?: runDirect {
                             // Perf (v6.65.0): count{}
                             // lambda pass; count directly.
                             var count = 0
@@ -2456,7 +2457,7 @@ fun CategoryScreen(
     val orderedCategories = remember(categoryCounts) {
         // Perf (v10.28.0): re-entry cache keyed by
         // the count table identity; same chip order.
-        orderedCatsCached(categoryCounts) ?: run {
+        orderedCatsCached(categoryCounts) ?: runDirect {
         val pairs = ArrayList<Pair<String, Int>>()
         for (category in orderedCategories(
             categoryCounts, true,
@@ -2679,7 +2680,7 @@ private fun CategoryHeaderStats(
         // Perf (v10.28.0): re-entry cache keyed by
         // group identity + tick + ignored set;
         // same three numbers.
-        headerCountsCached(state, group) ?: run {
+        headerCountsCached(state, group) ?: runDirect {
         var installed = 0
         var updates = 0
         var inStore = 0
@@ -3362,7 +3363,7 @@ exit = SharedFadeExit,
                 // Perf (v10.33.0): re-entry cache
                 // keyed by the results identity;
                 // same first 30, same order.
-                shownResultsCached(results) ?: run {
+                shownResultsCached(results) ?: runDirect {
                 // Perf (v6.63.0): take copied; cap-stop.
                 val out = ArrayList<CatalogApp>(30)
                 for (app in results) {
@@ -3902,7 +3903,7 @@ fun UpdatesScreen(
             } else {
                 // Perf (v10.33.0): re-entry cache;
                 // same first 10, same order.
-                shownIgnoredCached(ignored) ?: run {
+                shownIgnoredCached(ignored) ?: runDirect {
                 val out = ArrayList<CatalogApp>(10)
                 for (app in ignored) {
                     if (out.size >= 10) break
@@ -3921,7 +3922,7 @@ fun UpdatesScreen(
             } else {
                 // Perf (v10.33.0): re-entry cache;
                 // same first 10, same order.
-                shownUpToDateCached(upToDate) ?: run {
+                shownUpToDateCached(upToDate) ?: runDirect {
                 val out = ArrayList<CatalogApp>(10)
                 for (app in upToDate) {
                     if (out.size >= 10) break
@@ -3941,7 +3942,7 @@ fun UpdatesScreen(
             remember(updates) {
                 // Perf (v10.33.0): re-entry cache
                 // keyed by the updates identity.
-                updatesPartitionCached(updates) ?: run {
+                updatesPartitionCached(updates) ?: runDirect {
                 // Perf (v6.63.0): partition chain -> one
                 // direct split pass, same lists/order.
                 val inStore = ArrayList<CatalogApp>(updates.size)
@@ -3960,7 +3961,7 @@ fun UpdatesScreen(
             }
         val inStoreUpdateBytes = remember(inStoreUpdates) {
             // Perf (v10.33.0): re-entry cache; same total.
-            inStoreBytesCached(inStoreUpdates) ?: run {
+            inStoreBytesCached(inStoreUpdates) ?: runDirect {
             // Perf (v6.65.0): sumOf lambda pass; add
             // directly. Same total.
             var total = 0L
@@ -3981,7 +3982,7 @@ fun UpdatesScreen(
             } else {
                 // Perf (v10.33.0): re-entry cache;
                 // same first 15, same order.
-                visibleUpdatesCached(shownUpdates) ?: run {
+                visibleUpdatesCached(shownUpdates) ?: runDirect {
                 val out = ArrayList<CatalogApp>(15)
                 for (app in shownUpdates) {
                     if (out.size >= 15) break
@@ -4116,7 +4117,7 @@ fun UpdatesScreen(
                                                 state.setIgnored(
                                                     state
                                                         .ignoredUpdates +
-                                                        run {
+                                                        runDirect {
                                                             val ids =
                                                                 LinkedHashSet<
                                                                     String>()

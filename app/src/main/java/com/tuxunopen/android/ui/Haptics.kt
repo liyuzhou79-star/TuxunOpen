@@ -5,6 +5,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.alsoDirect
 
 /**
  * 全 App 唯一震动入口（标准写法，见 DESIGN.md §5b）。
@@ -70,7 +71,7 @@ object Haptics {
         try {
             val effect = predefinedCache[id]
                 ?: VibrationEffect.createPredefined(id)
-                    .also { predefinedCache[id] = it }
+                    .alsoDirect { predefinedCache[id] = it }
             vibrate(effect)
         } catch (_: Exception) {
             vibrate(VibrationEffect.createOneShot(fallbackMs, amplitude()))

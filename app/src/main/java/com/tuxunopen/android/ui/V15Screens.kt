@@ -65,6 +65,7 @@ import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.emptyListDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.runDirect
 
 /**
  * v1.5.0 screens: batch management for installed apps,
@@ -135,7 +136,7 @@ fun BatchManageScreen(
         // Perf (v10.25.0): re-entry caches keyed
         // by the installed-pairs identity (and
         // filter/selection below); same lists.
-        batchInstalledAppsCached(installedPairs) ?: run {
+        batchInstalledAppsCached(installedPairs) ?: runDirect {
         // Perf (v6.65.0): map copied the apps;
         // collect directly. Same apps, same order.
         val out = ArrayList<CatalogApp>(
@@ -147,7 +148,7 @@ fun BatchManageScreen(
         }
     }
     val installedById = remember(installedPairs) {
-        batchInstalledByIdCached(installedPairs) ?: run {
+        batchInstalledByIdCached(installedPairs) ?: runDirect {
         // Perf (v6.65.0): toMap lambda pass; fill the
         // table directly (later duplicate still wins).
         val out = LinkedHashMap<
@@ -167,7 +168,7 @@ fun BatchManageScreen(
     // installed table) and one remembered partition pass
     // now serve all of them; order and wording unchanged.
     val updatableIds = remember(installedById) {
-        batchUpdatableCached(installedById) ?: run {
+        batchUpdatableCached(installedById) ?: runDirect {
         val ids = HashSet<String>(installedById.size * 2)
         for ((app, info) in installedById) {
             if (!app.isExternal && hasUpdate(app, info)) {
@@ -187,7 +188,7 @@ fun BatchManageScreen(
         batchListsCached(
             installedApps, updatableIds, filter,
             state.batchSelection,
-        ) ?: run {
+        ) ?: runDirect {
         val visible = ArrayList<CatalogApp>(installedApps.size)
         val selected = ArrayList<CatalogApp>(installedApps.size)
         val selectedUpdatable =
@@ -340,7 +341,7 @@ fun BatchManageScreen(
                                         // Perf (v6.66.0):
                                         // map copied; collect
                                         // ids directly.
-                                        run {
+                                        runDirect {
                                             val out =
                                                 ArrayList<String>(
                                                     visible.size,
@@ -360,7 +361,7 @@ fun BatchManageScreen(
                                 selected = false,
                                 onClick = {
                                     state.invertBatchSelection(
-                                        run {
+                                        runDirect {
                                             val out =
                                                 ArrayList<String>(
                                                     visible.size,
@@ -564,7 +565,7 @@ exit = SharedFadeExit,
                                             // updatable remainder
                                             // directly (id index
                                             // from v6.16.0).
-                                            val remaining = run {
+                                            val remaining = runDirect {
                                                 val out =
                                                     ArrayList<
                                                         CatalogApp>()
@@ -806,7 +807,7 @@ exit = SharedFadeExit,
                             BatchOperation.UPDATE,
                             // Perf (v6.66.0): map copied;
                             // collect ids directly.
-                            run {
+                            runDirect {
                                 val out = ArrayList<String>(
                                     selectedUpdatable.size,
                                 )
@@ -869,7 +870,7 @@ exit = SharedFadeExit,
                         showUninstallConfirm = false
                         state.startBatch(
                             BatchOperation.UNINSTALL,
-                            run {
+                            runDirect {
                                 val out = ArrayList<String>(
                                     selected.size,
                                 )
@@ -963,7 +964,7 @@ exit = SharedFadeExit,
                                 BatchOperation.EXPORT,
                                 // Perf (v6.66.0): map
                                 // copied; collect directly.
-                                run {
+                                runDirect {
                                     val out =
                                         ArrayList<String>(
                                             entries.size,

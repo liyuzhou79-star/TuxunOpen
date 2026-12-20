@@ -70,6 +70,7 @@ import com.tuxunopen.android.data.substringDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.runDirect
 
 /**
  * v1.6.0 UI: installed-app health check, local smart
@@ -193,7 +194,7 @@ fun AppHealthScreen(
     val shown = remember(report, filter) {
         // Perf (v10.25.0): re-entry cache keyed
         // by report identity + filter; same rows.
-        healthShownCached(report, filter) ?: run {
+        healthShownCached(report, filter) ?: runDirect {
         val built = if (filter == 1 || filter == 2) {
             // Perf (v10.34.0): presized to the
             // report; the filtered list cannot
@@ -1382,7 +1383,7 @@ fun CategoryDepthScreen(
                 // Perf (v10.28.0): re-entry cache
                 // keyed by catalog + category + tick
                 // + favorites; same two numbers.
-                groupCountsCached(state, cat) ?: run {
+                groupCountsCached(state, cat) ?: runDirect {
                 // Perf (v10.14.0): count over the
                 // category's own central list, not
                 // the whole catalog; the app set is

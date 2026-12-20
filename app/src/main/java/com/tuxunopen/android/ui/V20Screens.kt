@@ -70,6 +70,8 @@ import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.runDirect
+import com.tuxunopen.android.data.coerceAtMostDirect
 
 /**
 * v2.0.0 milestone pages: expanded help centre, catalog scale /
@@ -2419,6 +2421,11 @@ null, null, ),
     "这一版安装包为什么又小了一点？",
     "很多图标地址、权限名和历史空位本来就能从已有信息推出或只存一份，这一版不再重复存，断网打开看到的目录和以前一模一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说打开和导出都更顺一点？",
+    "全 App 四百多处小活改走更直接的写法：拼导出文字、算名单大小、切网址、转小写都不再绕一圈，看到的内容和以前逐字一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2454,7 +2461,7 @@ fun HelpCenterScreen(
     val shownPair = remember(query, group) {
         // Perf (v10.35.0): re-entry cache keyed by
         // query + group; same hits, same grouping.
-        helpShownCached(query, group) ?: run {
+        helpShownCached(query, group) ?: runDirect {
         // Perf (v10.8.0): query lowercased once and
         // matched against each FAQ's precomputed
         // haystack (see FaqItem.searchHaystack)
@@ -2462,9 +2469,9 @@ fun HelpCenterScreen(
         // question/answer/group per FAQ per
         // keystroke. Same hits, same group order.
         val q = query.trimDirect().lowercaseDirect()
-        val shownList = ArrayList<FaqItem>(HELP_FAQS.size.coerceAtMost(512))
+        val shownList = ArrayList<FaqItem>(HELP_FAQS.size.coerceAtMostDirect(512))
         val grouped =
-            LinkedHashMap<String, ArrayList<FaqItem>>((HELP_FAQS.size * 2).coerceAtMost(128))
+            LinkedHashMap<String, ArrayList<FaqItem>>((HELP_FAQS.size * 2).coerceAtMostDirect(128))
         for (faq in HELP_FAQS) {
             if (!((group == null || faq.group == group) &&
                 (q.isEmptyDirect() ||
@@ -3649,7 +3656,7 @@ fun FeatureListScreen(
     // together in a re-entry cache keyed by query +
     // group; same items, same group/row order.
     val shownPair = remember(query, group) {
-        featureShownCached(query, group) ?: run {
+        featureShownCached(query, group) ?: runDirect {
         // Perf (v6.65.0): filter copied the hits;
         // collect directly. Same items, same order.
         val shownOut = ArrayList<
@@ -4086,8 +4093,8 @@ private fun featureShownStore(
 private var helpGroupsCache: List<String>? = null
 
 private fun helpGroupsCached(): List<String> {
-    helpGroupsCache?.let { return it }
-    val seen = LinkedHashSet<String>((HELP_FAQS.size * 2).coerceAtMost(512))
+    helpGroupsCache?.letDirect { return it }
+    val seen = LinkedHashSet<String>((HELP_FAQS.size * 2).coerceAtMostDirect(512))
     for (faq in HELP_FAQS) seen.add(faq.group)
     val built = ArrayList(seen)
     helpGroupsCache = built

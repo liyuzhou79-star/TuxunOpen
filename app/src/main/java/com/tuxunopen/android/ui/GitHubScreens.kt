@@ -37,6 +37,10 @@ import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.GitHubAuth
 import com.tuxunopen.android.data.lowercaseDirect
+import com.tuxunopen.android.data.substringDirect
+import com.tuxunopen.android.data.indexOfDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotBlankDirect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -173,7 +177,7 @@ fun GitHubScreen(
                 val fresh = withContext(Dispatchers.IO) {
                     GitHubAuth.fetchUser(token)
                 }
-                if (fresh.login.isNotBlank()) {
+                if (fresh.login.isNotBlankDirect()) {
                     user = fresh
                     GitHubAuth.saveUser(context, fresh)
                 }
@@ -370,7 +374,7 @@ fun GitHubScreen(
                             Spacer(SharedWidth14)
                             Column(modifier = sharedWeight(1f)) {
                                 Text(
-                                    user?.login?.let { "@$it" }
+                                    user?.login?.letDirect { "@$it" }
                                         ?: "已登录 GitHub",
                                     style = sharedTextStyle(2, FontWeight.Bold),
                                 )
@@ -399,7 +403,7 @@ fun GitHubScreen(
                         ) {
                             Text("重试拉星标名单")
                         }
-                        shelf.isEmpty() && unmatchedCount == 0 -> Text(
+                        shelf.isEmptyDirect() && unmatchedCount == 0 -> Text(
                             "还没星标过店里的 App。去任意 App 的" +
                                 "详情页点「给它点星标」。",
                             style = appBodyLargeStyle(),
@@ -716,11 +720,20 @@ private fun starRepoPartsCached(
         return starPartsCache
     }
     val repo = GitHubAuth.repoOf(app)
-    val built = repo?.letDirect {
+    val built = repo?.letDirect { fullName ->
+        val slash = fullName.indexOfDirect('/')
         Triple(
-            it,
-            it.substringBefore('/'),
-            it.substringAfter('/'),
+            fullName,
+            if (slash < 0) {
+                fullName
+            } else {
+                fullName.substringDirect(0, slash)
+            },
+            if (slash < 0) {
+                fullName
+            } else {
+                fullName.substringDirect(slash + 1)
+            },
         )
     }
     starApp = app
