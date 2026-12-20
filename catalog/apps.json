@@ -1,1 +1,797 @@
-{"apps": [{"author": "ImranR98", "category": "工具系统", "description": "直接从 GitHub 等来源追踪并更新 App，不用等商店上架。", "iconUrl": "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/assets/graphics/icon-512x512.png", "id": "obtainium", "license": "GPL-3.0", "name": "Obtainium", "packageName": "dev.imranr.obtainium", "source": {"assetExclude": "fdroid", "assetInclude": "^app-arm64-v8a-release\\.apk$", "repo": "ImranR98/Obtainium", "type": "github"}}, {"author": "Aurora OSS", "category": "工具系统", "description": "开源的 Play 商店客户端，可匿名下载免费 App。", "iconUrl": "https://f-droid.org/repo/com.aurora.store/en-US/icon.png", "id": "aurora-store", "license": "GPL-3.0", "name": "Aurora Store", "packageName": "com.aurora.store", "source": {"package": "com.aurora.store", "type": "fdroid"}}, {"author": "Muntashir Akon", "category": "工具系统", "description": "查看和管理已装 App 的权限、组件与数据，玩机必备。", "iconUrl": "https://f-droid.org/repo/io.github.muntashirakon.AppManager/en-US/icon.png", "id": "app-manager", "license": "GPL-3.0-only", "name": "App Manager", "packageName": "io.github.muntashirakon.AppManager", "source": {"assetInclude": "^AppManager_v.+\\.apk$", "repo": "MuntashirAkon/AppManager", "type": "github"}}, {"author": "RikkaApps", "category": "工具系统", "description": "让普通 App 直接调用系统 API，免 root 玩转高级功能。", "iconUrl": "https://raw.githubusercontent.com/RikkaApps/Shizuku/master/manager/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "id": "shizuku", "license": "Apache-2.0", "name": "Shizuku", "packageName": "moe.shizuku.privileged.api", "source": {"assetInclude": "-release\\.apk$", "repo": "RikkaApps/Shizuku", "type": "github"}}, {"author": "Termux", "category": "工具系统", "description": "手机上的 Linux 终端，包管理器齐全，能跑真正的命令行。", "iconUrl": "https://f-droid.org/repo/com.termux/en-US/icon.png", "id": "termux", "license": "GPL-3.0-only", "name": "Termux", "packageName": "com.termux", "source": {"package": "com.termux", "type": "fdroid"}}, {"author": "LocalSend", "category": "工具系统", "description": "局域网内跨平台传文件，不用注册、不用云端。", "iconUrl": "https://f-droid.org/repo/org.localsend.localsend_app/en-US/icon.png", "id": "localsend", "license": "Apache-2.0", "name": "LocalSend", "packageName": "org.localsend.localsend_app", "source": {"assetExclude": "google-play", "assetInclude": "android-arm64v8\\.apk$", "repo": "localsend/localsend", "type": "github"}}, {"author": "KDE", "category": "工具系统", "description": "手机与电脑互联：共享剪贴板、传文件、同步通知。", "iconUrl": "https://f-droid.org/repo/org.kde.kdeconnect_tp/en-US/icon.png", "id": "kde-connect", "license": "GPL-3.0-only", "name": "KDE Connect", "packageName": "org.kde.kdeconnect_tp", "source": {"package": "org.kde.kdeconnect_tp", "type": "fdroid"}}, {"author": "researchxxl", "category": "工具系统", "description": "设备间自动同步文件夹，数据不经第三方服务器。（官方安卓版已停更，此为社区续作）", "iconUrl": "https://f-droid.org/repo/com.github.catfriend1.syncthingfork/en-US/icon.png", "id": "syncthing-fork", "license": "MPL-2.0", "name": "Syncthing-Fork", "packageName": "com.github.catfriend1.syncthingfork", "source": {"assetInclude": "_arm64-v8a\\.apk$", "repo": "researchxxl/syncthing-android", "type": "github"}}, {"author": "uazo", "category": "浏览器隐私", "description": "注重隐私的 Chromium 浏览器，内置广告拦截。", "iconUrl": "https://www.cromite.org/app_icon.png", "id": "cromite", "license": "GPL-3.0", "name": "Cromite", "packageName": "org.cromite.cromite", "source": {"assetInclude": "^arm64_ChromePublic\\.apk$", "repo": "uazo/cromite", "type": "github"}}, {"author": "Tor Project", "category": "浏览器隐私", "description": "通过 Tor 网络匿名上网的官方浏览器。", "iconUrl": "https://guardianproject.info/fdroid/repo/org.torproject.torbrowser/en-US/icon.png", "id": "tor-browser", "license": "MPL-2.0", "name": "Tor Browser", "packageName": "org.torproject.torbrowser", "source": {"package": "org.torproject.torbrowser", "type": "tor"}}, {"author": "Guardian Project", "category": "浏览器隐私", "description": "把手机流量接入 Tor 网络的代理工具。", "iconUrl": "https://raw.githubusercontent.com/guardianproject/orbot/HEAD/fastlane/metadata/android/en-US/images/icon.png", "id": "orbot", "license": "BSD-3-Clause", "name": "Orbot", "packageName": "org.torproject.android", "source": {"assetInclude": "fullperm.*arm64-v8a.*\\.apk$", "repo": "guardianproject/orbot", "type": "github"}}, {"author": "M66B", "category": "浏览器隐私", "description": "免 root 防火墙，逐个 App 控制能不能联网。", "iconUrl": "https://f-droid.org/repo/eu.faircode.netguard/en-US/icon.png", "id": "netguard", "license": "GPL-3.0", "name": "NetGuard", "packageName": "eu.faircode.netguard", "source": {"assetInclude": "-release\\.apk$", "repo": "M66B/NetGuard", "type": "github"}}, {"author": "Team NewPipe", "category": "影音阅读", "description": "轻量开源的 YouTube 客户端，无广告、可后台播放。", "iconUrl": "https://f-droid.org/repo/org.schabi.newpipe/en-US/icon.png", "id": "newpipe", "license": "GPL-3.0", "name": "NewPipe", "packageName": "org.schabi.newpipe", "source": {"assetInclude": "^NewPipe_v[0-9.]+\\.apk$", "repo": "TeamNewPipe/NewPipe", "type": "github"}}, {"author": "mpv-android", "category": "影音阅读", "description": "mpv 播放器的安卓版，格式通吃、硬解流畅。", "iconUrl": "https://f-droid.org/repo/is.xyz.mpv/en-US/icon.png", "id": "mpv-android", "license": "MIT", "name": "mpv-android", "packageName": "is.xyz.mpv", "source": {"assetInclude": "^app-default-arm64-v8a-release\\.apk$", "repo": "mpv-android/mpv-android", "type": "github"}}, {"author": "VideoLAN", "category": "影音阅读", "description": "什么格式都能播的老牌播放器。", "iconUrl": "https://f-droid.org/repo/org.videolan.vlc/en-US/icon.png", "id": "vlc", "license": "GPL-3.0-only", "name": "VLC", "packageName": "org.videolan.vlc", "source": {"fdroidAbiSuffix": "6", "package": "org.videolan.vlc", "type": "fdroid"}}, {"author": "AntennaPod", "category": "影音阅读", "description": "开源播客客户端，订阅、下载、倍速都齐全。", "iconUrl": "https://f-droid.org/repo/de.danoeh.antennapod/en-US/icon.png", "id": "antennapod", "license": "GPL-3.0-only", "name": "AntennaPod", "packageName": "de.danoeh.antennapod", "source": {"package": "de.danoeh.antennapod", "type": "fdroid"}}, {"author": "KOReader", "category": "影音阅读", "description": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。", "iconUrl": "https://raw.githubusercontent.com/koreader/koreader/HEAD/metadata/en-US/images/icon.png", "id": "koreader", "license": "AGPL-3.0", "name": "KOReader", "packageName": "org.koreader.launcher", "source": {"assetInclude": "^koreader-android-arm64-v.+\\.apk$", "repo": "koreader/koreader", "type": "github"}}, {"author": "Mihon", "category": "影音阅读", "description": "开源漫画阅读器，图源扩展生态丰富。", "iconUrl": "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/icon.png", "id": "mihon", "license": "Apache-2.0", "name": "Mihon", "packageName": "app.mihon", "source": {"assetInclude": "^mihon-arm64-v8a-v.+\\.apk$", "repo": "mihonapp/mihon", "type": "github"}}, {"author": "Organic Maps", "category": "生活安全", "description": "离线地图与导航，不追踪、不用账号。", "iconUrl": "https://f-droid.org/repo/app.organicmaps/en-US/icon.png", "id": "organic-maps", "license": "Apache-2.0", "name": "Organic Maps", "packageName": "app.organicmaps.web", "source": {"assetInclude": "^OrganicMaps-[0-9]+-web-release\\.apk$", "repo": "organicmaps/organicmaps", "type": "github"}}, {"author": "Bitwarden", "category": "生活安全", "description": "开源密码管理器，跨设备同步。", "iconUrl": "https://raw.githubusercontent.com/bitwarden/f-droid/main/fdroid/repo/com.x8bit.bitwarden/en-US/icon.png", "id": "bitwarden", "license": "GPL-3.0", "name": "Bitwarden", "packageName": "com.x8bit.bitwarden", "source": {"assetInclude": "^com\\.x8bit\\.bitwarden-fdroid\\.apk$", "releaseTagSuffix": "-bwpm", "repo": "bitwarden/android", "type": "github"}}, {"author": "Kunzisoft", "category": "生活安全", "description": "本地密码保险库，兼容 KeePass 数据库格式。", "iconUrl": "https://f-droid.org/repo/com.kunzisoft.keepass.libre/en-US/icon.png", "id": "keepassdx", "license": "GPL-3.0-or-later", "name": "KeePassDX", "packageName": "com.kunzisoft.keepass.libre", "source": {"assetInclude": "-libre\\.apk$", "repo": "Kunzisoft/KeePassDX", "type": "github"}}, {"author": "beemdevelopment", "category": "生活安全", "description": "两步验证器，加密备份、指纹解锁。", "iconUrl": "https://f-droid.org/repo/com.beemdevelopment.aegis/en-US/icon.png", "id": "aegis", "license": "GPL-3.0", "name": "Aegis", "packageName": "com.beemdevelopment.aegis", "source": {"assetInclude": "^aegis-v.+\\.apk$", "repo": "beemdevelopment/Aegis", "type": "github"}}, {"author": "HeliBorg", "category": "生活安全", "description": "注重隐私的开源键盘，不联网、不收集输入。", "iconUrl": "https://f-droid.org/repo/helium314.keyboard/en-US/icon.png", "id": "heliboard", "license": "GPL-3.0", "name": "HeliBoard", "packageName": "helium314.keyboard", "source": {"assetExclude": "debug|nouserlib", "assetInclude": "^HeliBoard_.+-release\\.apk$", "repo": "HeliBorg/HeliBoard", "type": "github"}}, {"author": "deniscerri", "category": "生活安全", "description": "基于 yt-dlp 的音视频下载器，站点支持广。（替代已停更的 Seal）", "iconUrl": "https://f-droid.org/repo/com.deniscerri.ytdl/en-US/icon.png", "id": "ytdlnis", "license": "GPL-3.0", "name": "YTDLnis", "packageName": "com.deniscerri.ytdl", "source": {"assetInclude": "-foss-arm64-v8a-release\\.apk$", "repo": "deniscerri/ytdlnis", "type": "github"}}, {"author": "Anuken", "category": "游戏", "description": "塔防加工厂建造的策略游戏，内容量惊人。", "iconUrl": "https://f-droid.org/repo/io.anuke.mindustry/en-US/icon.png", "id": "mindustry", "license": "GPL-3.0-or-later", "name": "Mindustry", "packageName": "io.anuke.mindustry", "source": {"package": "io.anuke.mindustry", "type": "fdroid"}}, {"author": "00-Evan", "category": "游戏", "description": "经典地牢 Roguelike，每局都是新地图。", "iconUrl": "https://f-droid.org/repo/com.shatteredpixel.shatteredpixeldungeon/en-US/icon.png", "id": "shattered-pixel-dungeon", "license": "GPL-3.0", "name": "Shattered Pixel Dungeon", "packageName": "com.shatteredpixel.shatteredpixeldungeon", "source": {"assetInclude": "^ShatteredPD-v.+-Android\\.apk$", "repo": "00-Evan/shattered-pixel-dungeon", "type": "github"}}, {"author": "Lichess", "category": "游戏", "description": "免费开源的国际象棋平台客户端。", "iconUrl": "https://f-droid.org/repo/org.lichess.mobileV2/en-US/icon.png", "id": "lichess", "license": "GPL-3.0-or-later", "name": "Lichess", "packageName": "org.lichess.mobileV2", "source": {"assetInclude": "\\.apk$", "repo": "lichess-org/mobile", "type": "github"}}, {"author": "liyuzhou79-star", "category": "工具系统", "description": "同屏协助工具：同一局域网内，经双方明确同意后共享屏幕并远程协助操作。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunAssist/HEAD/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "id": "tuxunassist", "license": "GPL-3.0", "name": "TuxunAssist", "packageName": "com.tuxunassist.android", "source": {"repo": "liyuzhou79-star/TuxunAssist", "type": "github"}}, {"author": "liyuzhou79-star", "category": "浏览器隐私", "description": "指纹浏览器：火狐 GeckoView 与系统 WebView 双内核可切换，指纹模式可换地区、换机型。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunBrowse/HEAD/app/src/main/res/drawable-nodpi/app_icon.png", "id": "tuxunbrowse", "license": "GPL-3.0", "name": "TuxunBrowse", "packageName": "com.tuxunbrowse.android", "source": {"repo": "liyuzhou79-star/TuxunBrowse", "type": "github"}}, {"author": "liyuzhou79-star", "category": "生活安全", "description": "小圈子聊天 App，消息端到端加密。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunChat/HEAD/app/src/twin/res/mipmap-xxxhdpi/ic_launcher.png", "id": "tuxunchat", "license": "GPL-3.0", "name": "TuxunChat", "packageName": "com.tuxunchat.android", "source": {"assetExclude": "twin", "assetInclude": "arm64", "repo": "liyuzhou79-star/TuxunChat", "type": "github"}}, {"author": "liyuzhou79-star", "category": "浏览器隐私", "description": "把自定义做到骨子里的代理客户端，mihomo 核心驱动。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunDL/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "id": "tuxundl", "license": "GPL-3.0", "name": "TuxunDL", "packageName": "com.tuxundl.android", "source": {"assetInclude": "arm64", "repo": "liyuzhou79-star/TuxunDL", "type": "github"}}, {"author": "liyuzhou79-star", "category": "工具系统", "description": "极速多线程下载器：分片并下、断点续传、资源嗅探，安装包不到 1.5 MB。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunDown/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "id": "tuxundown", "license": "GPL-3.0", "name": "TuxunDown", "packageName": "com.tuxundown.android", "source": {"repo": "liyuzhou79-star/TuxunDown", "type": "github"}}, {"author": "liyuzhou79-star", "category": "游戏", "description": "围棋 App，KataGo 引擎：人机对弈、AI 对 AI、本地双人，胜率与形势分析。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunGo/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "id": "tuxungo", "license": "GPL-3.0", "name": "TuxunGo", "packageName": "com.tuxungo.android", "source": {"repo": "liyuzhou79-star/TuxunGo", "type": "github"}}, {"author": "liyuzhou79-star", "category": "工具系统", "description": "开源安卓键盘，基于 HeliBoardPlus，拼音输入。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunKeyboard/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "id": "tuxunkeyboard", "license": "GPL-3.0", "name": "鲸鱼键盘", "packageName": "com.tuxun.keyboard", "source": {"assetInclude": "-debug\\.apk$", "repo": "liyuzhou79-star/TuxunKeyboard", "type": "github"}}, {"author": "liyuzhou79-star", "category": "工具系统", "description": "极简手电筒 App，无广告、无联网、无账号。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunLED/HEAD/legacy/src/main/res/mipmap-xxxhdpi/ic_launcher.webp", "id": "tuxunled", "license": "GPL-3.0", "name": "TuxunLED", "packageName": "com.tuxunled.android", "source": {"assetInclude": "modern", "repo": "liyuzhou79-star/TuxunLED", "type": "github"}}, {"author": "liyuzhou79-star", "category": "工具系统", "description": "图寻开源商店：GitHub 与 F-Droid 开源 App 精选目录，店内直接下载安装。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunOpen/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "id": "tuxunopen", "license": "GPL-3.0", "name": "TuxunOpen", "packageName": "com.tuxunopen.android", "source": {"repo": "liyuzhou79-star/TuxunOpen", "type": "github"}}, {"author": "liyuzhou79-star", "category": "工具系统", "description": "QR 码与条码扫描器：本地识别不联网，无广告无追踪。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunQR/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "id": "tuxunqr", "license": "GPL-3.0", "name": "TuxunQR", "packageName": "com.tuxunqr.android", "source": {"assetInclude": "arm64", "repo": "liyuzhou79-star/TuxunQR", "type": "github"}}, {"author": "liyuzhou79-star", "category": "浏览器隐私", "description": "每次插 USB 先过这道门：只充电直接放行，传数据必须你确认，伪装设备标红警告。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunSentry/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "id": "tuxunsentry", "license": "GPL-3.0", "name": "USB哨兵", "packageName": "com.tuxunsentry.android", "source": {"repo": "liyuzhou79-star/TuxunSentry", "type": "github"}}, {"author": "liyuzhou79-star", "category": "游戏", "description": "图寻世界：方块沙盒手游，程序生成海岛，挖矿盖房看昼夜。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunWorld/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "id": "tuxunworld", "license": "GPL-3.0", "name": "TuxunWorld", "packageName": "com.tuxunworld.android", "source": {"repo": "liyuzhou79-star/TuxunWorld", "type": "github"}}, {"author": "liyuzhou79-star", "category": "游戏", "description": "中国象棋 App：Pikafish 引擎、AI 一选推荐与形势判断。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunXiangqi/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp", "id": "tuxunxiangqi", "license": "GPL-3.0", "name": "将！", "packageName": "com.tuxunxiangqi.android", "source": {"repo": "liyuzhou79-star/TuxunXiangqi", "type": "github"}}, {"author": "liyuzhou79-star", "category": "工具系统", "description": "安卓文件管理器：双栏浏览、APK 查看。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TXManager/HEAD/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png", "id": "txmanager", "license": "GPL-3.0", "name": "TX管理器", "packageName": "com.tuxunmanager.android", "source": {"repo": "liyuzhou79-star/TXManager", "type": "github"}}, {"author": "liyuzhou79-star", "category": "生活安全", "description": "假定位工具：在地图上选一个点，手机就报告那个位置，基于 OpenStreetMap。", "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TXSpot/HEAD/docs/icon.webp", "id": "txspot", "license": "GPL-3.0", "name": "TXSpot", "packageName": "com.txspot.android", "source": {"repo": "liyuzhou79-star/TXSpot", "type": "github"}}], "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."}
+{
+ "apps": [
+  {
+   "author": "ImranR98",
+   "category": "工具系统",
+   "description": "直接从 GitHub 等来源追踪并更新 App，不用等商店上架。",
+   "iconUrl": "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/assets/graphics/icon-512x512.png",
+   "id": "obtainium",
+   "license": "GPL-3.0",
+   "name": "Obtainium",
+   "packageName": "dev.imranr.obtainium",
+   "source": {
+    "assetExclude": "fdroid",
+    "assetInclude": "^app-arm64-v8a-release\\.apk$",
+    "repo": "ImranR98/Obtainium",
+    "type": "github"
+   }
+  },
+  {
+   "author": "Aurora OSS",
+   "category": "工具系统",
+   "description": "开源的 Play 商店客户端，可匿名下载免费 App。",
+   "iconUrl": "https://f-droid.org/repo/com.aurora.store/en-US/icon.png",
+   "id": "aurora-store",
+   "license": "GPL-3.0",
+   "name": "Aurora Store",
+   "packageName": "com.aurora.store",
+   "source": {
+    "package": "com.aurora.store",
+    "type": "fdroid"
+   }
+  },
+  {
+   "author": "Muntashir Akon",
+   "category": "工具系统",
+   "description": "查看和管理已装 App 的权限、组件与数据，玩机必备。",
+   "iconUrl": "https://f-droid.org/repo/io.github.muntashirakon.AppManager/en-US/icon.png",
+   "id": "app-manager",
+   "license": "GPL-3.0-only",
+   "name": "App Manager",
+   "packageName": "io.github.muntashirakon.AppManager",
+   "source": {
+    "assetInclude": "^AppManager_v.+\\.apk$",
+    "repo": "MuntashirAkon/AppManager",
+    "type": "github"
+   }
+  },
+  {
+   "author": "RikkaApps",
+   "category": "工具系统",
+   "description": "让普通 App 直接调用系统 API，免 root 玩转高级功能。",
+   "iconUrl": "https://raw.githubusercontent.com/RikkaApps/Shizuku/master/manager/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "shizuku",
+   "license": "Apache-2.0",
+   "name": "Shizuku",
+   "packageName": "moe.shizuku.privileged.api",
+   "source": {
+    "assetInclude": "-release\\.apk$",
+    "repo": "RikkaApps/Shizuku",
+    "type": "github"
+   }
+  },
+  {
+   "author": "Termux",
+   "category": "工具系统",
+   "description": "手机上的 Linux 终端，包管理器齐全，能跑真正的命令行。",
+   "iconUrl": "https://f-droid.org/repo/com.termux/en-US/icon.png",
+   "id": "termux",
+   "license": "GPL-3.0-only",
+   "name": "Termux",
+   "packageName": "com.termux",
+   "source": {
+    "package": "com.termux",
+    "type": "fdroid"
+   }
+  },
+  {
+   "author": "LocalSend",
+   "category": "工具系统",
+   "description": "局域网内跨平台传文件，不用注册、不用云端。",
+   "iconUrl": "https://f-droid.org/repo/org.localsend.localsend_app/en-US/icon.png",
+   "id": "localsend",
+   "license": "Apache-2.0",
+   "name": "LocalSend",
+   "packageName": "org.localsend.localsend_app",
+   "source": {
+    "assetExclude": "google-play",
+    "assetInclude": "android-arm64v8\\.apk$",
+    "repo": "localsend/localsend",
+    "type": "github"
+   }
+  },
+  {
+   "author": "KDE",
+   "category": "工具系统",
+   "description": "手机与电脑互联：共享剪贴板、传文件、同步通知。",
+   "iconUrl": "https://f-droid.org/repo/org.kde.kdeconnect_tp/en-US/icon.png",
+   "id": "kde-connect",
+   "license": "GPL-3.0-only",
+   "name": "KDE Connect",
+   "packageName": "org.kde.kdeconnect_tp",
+   "source": {
+    "package": "org.kde.kdeconnect_tp",
+    "type": "fdroid"
+   }
+  },
+  {
+   "author": "researchxxl",
+   "category": "工具系统",
+   "description": "设备间自动同步文件夹，数据不经第三方服务器。（官方安卓版已停更，此为社区续作）",
+   "iconUrl": "https://f-droid.org/repo/com.github.catfriend1.syncthingfork/en-US/icon.png",
+   "id": "syncthing-fork",
+   "license": "MPL-2.0",
+   "name": "Syncthing-Fork",
+   "packageName": "com.github.catfriend1.syncthingfork",
+   "source": {
+    "assetInclude": "_arm64-v8a\\.apk$",
+    "repo": "researchxxl/syncthing-android",
+    "type": "github"
+   }
+  },
+  {
+   "author": "uazo",
+   "category": "浏览器隐私",
+   "description": "注重隐私的 Chromium 浏览器，内置广告拦截。",
+   "iconUrl": "https://www.cromite.org/app_icon.png",
+   "id": "cromite",
+   "license": "GPL-3.0",
+   "name": "Cromite",
+   "packageName": "org.cromite.cromite",
+   "source": {
+    "assetInclude": "^arm64_ChromePublic\\.apk$",
+    "repo": "uazo/cromite",
+    "type": "github"
+   }
+  },
+  {
+   "author": "Tor Project",
+   "category": "浏览器隐私",
+   "description": "通过 Tor 网络匿名上网的官方浏览器。",
+   "iconUrl": "https://guardianproject.info/fdroid/repo/org.torproject.torbrowser/en-US/icon.png",
+   "id": "tor-browser",
+   "license": "MPL-2.0",
+   "name": "Tor Browser",
+   "packageName": "org.torproject.torbrowser",
+   "source": {
+    "package": "org.torproject.torbrowser",
+    "type": "tor"
+   }
+  },
+  {
+   "author": "Guardian Project",
+   "category": "浏览器隐私",
+   "description": "把手机流量接入 Tor 网络的代理工具。",
+   "iconUrl": "https://raw.githubusercontent.com/guardianproject/orbot/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "orbot",
+   "license": "BSD-3-Clause",
+   "name": "Orbot",
+   "packageName": "org.torproject.android",
+   "source": {
+    "assetInclude": "fullperm.*arm64-v8a.*\\.apk$",
+    "repo": "guardianproject/orbot",
+    "type": "github"
+   }
+  },
+  {
+   "author": "M66B",
+   "category": "浏览器隐私",
+   "description": "免 root 防火墙，逐个 App 控制能不能联网。",
+   "iconUrl": "https://f-droid.org/repo/eu.faircode.netguard/en-US/icon.png",
+   "id": "netguard",
+   "license": "GPL-3.0",
+   "name": "NetGuard",
+   "packageName": "eu.faircode.netguard",
+   "source": {
+    "assetInclude": "-release\\.apk$",
+    "repo": "M66B/NetGuard",
+    "type": "github"
+   }
+  },
+  {
+   "author": "Team NewPipe",
+   "category": "影音阅读",
+   "description": "轻量开源的 YouTube 客户端，无广告、可后台播放。",
+   "iconUrl": "https://f-droid.org/repo/org.schabi.newpipe/en-US/icon.png",
+   "id": "newpipe",
+   "license": "GPL-3.0",
+   "name": "NewPipe",
+   "packageName": "org.schabi.newpipe",
+   "source": {
+    "assetInclude": "^NewPipe_v[0-9.]+\\.apk$",
+    "repo": "TeamNewPipe/NewPipe",
+    "type": "github"
+   }
+  },
+  {
+   "author": "mpv-android",
+   "category": "影音阅读",
+   "description": "mpv 播放器的安卓版，格式通吃、硬解流畅。",
+   "iconUrl": "https://f-droid.org/repo/is.xyz.mpv/en-US/icon.png",
+   "id": "mpv-android",
+   "license": "MIT",
+   "name": "mpv-android",
+   "packageName": "is.xyz.mpv",
+   "source": {
+    "assetInclude": "^app-default-arm64-v8a-release\\.apk$",
+    "repo": "mpv-android/mpv-android",
+    "type": "github"
+   }
+  },
+  {
+   "author": "VideoLAN",
+   "category": "影音阅读",
+   "description": "什么格式都能播的老牌播放器。",
+   "iconUrl": "https://f-droid.org/repo/org.videolan.vlc/en-US/icon.png",
+   "id": "vlc",
+   "license": "GPL-3.0-only",
+   "name": "VLC",
+   "packageName": "org.videolan.vlc",
+   "source": {
+    "fdroidAbiSuffix": "6",
+    "package": "org.videolan.vlc",
+    "type": "fdroid"
+   }
+  },
+  {
+   "author": "AntennaPod",
+   "category": "影音阅读",
+   "description": "开源播客客户端，订阅、下载、倍速都齐全。",
+   "iconUrl": "https://f-droid.org/repo/de.danoeh.antennapod/en-US/icon.png",
+   "id": "antennapod",
+   "license": "GPL-3.0-only",
+   "name": "AntennaPod",
+   "packageName": "de.danoeh.antennapod",
+   "source": {
+    "package": "de.danoeh.antennapod",
+    "type": "fdroid"
+   }
+  },
+  {
+   "author": "KOReader",
+   "category": "影音阅读",
+   "description": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。",
+   "iconUrl": "https://raw.githubusercontent.com/koreader/koreader/HEAD/metadata/en-US/images/icon.png",
+   "id": "koreader",
+   "license": "AGPL-3.0",
+   "name": "KOReader",
+   "packageName": "org.koreader.launcher",
+   "source": {
+    "assetInclude": "^koreader-android-arm64-v.+\\.apk$",
+    "repo": "koreader/koreader",
+    "type": "github"
+   }
+  },
+  {
+   "author": "Mihon",
+   "category": "影音阅读",
+   "description": "开源漫画阅读器，图源扩展生态丰富。",
+   "iconUrl": "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "mihon",
+   "license": "Apache-2.0",
+   "name": "Mihon",
+   "packageName": "app.mihon",
+   "source": {
+    "assetInclude": "^mihon-arm64-v8a-v.+\\.apk$",
+    "repo": "mihonapp/mihon",
+    "type": "github"
+   }
+  },
+  {
+   "author": "Organic Maps",
+   "category": "生活安全",
+   "description": "离线地图与导航，不追踪、不用账号。",
+   "iconUrl": "https://f-droid.org/repo/app.organicmaps/en-US/icon.png",
+   "id": "organic-maps",
+   "license": "Apache-2.0",
+   "name": "Organic Maps",
+   "packageName": "app.organicmaps.web",
+   "source": {
+    "assetInclude": "^OrganicMaps-[0-9]+-web-release\\.apk$",
+    "repo": "organicmaps/organicmaps",
+    "type": "github"
+   }
+  },
+  {
+   "author": "Bitwarden",
+   "category": "生活安全",
+   "description": "开源密码管理器，跨设备同步。",
+   "iconUrl": "https://raw.githubusercontent.com/bitwarden/f-droid/main/fdroid/repo/com.x8bit.bitwarden/en-US/icon.png",
+   "id": "bitwarden",
+   "license": "GPL-3.0",
+   "name": "Bitwarden",
+   "packageName": "com.x8bit.bitwarden",
+   "source": {
+    "assetInclude": "^com\\.x8bit\\.bitwarden-fdroid\\.apk$",
+    "releaseTagSuffix": "-bwpm",
+    "repo": "bitwarden/android",
+    "type": "github"
+   }
+  },
+  {
+   "author": "Kunzisoft",
+   "category": "生活安全",
+   "description": "本地密码保险库，兼容 KeePass 数据库格式。",
+   "iconUrl": "https://f-droid.org/repo/com.kunzisoft.keepass.libre/en-US/icon.png",
+   "id": "keepassdx",
+   "license": "GPL-3.0-or-later",
+   "name": "KeePassDX",
+   "packageName": "com.kunzisoft.keepass.libre",
+   "source": {
+    "assetInclude": "-libre\\.apk$",
+    "repo": "Kunzisoft/KeePassDX",
+    "type": "github"
+   }
+  },
+  {
+   "author": "beemdevelopment",
+   "category": "生活安全",
+   "description": "两步验证器，加密备份、指纹解锁。",
+   "iconUrl": "https://f-droid.org/repo/com.beemdevelopment.aegis/en-US/icon.png",
+   "id": "aegis",
+   "license": "GPL-3.0",
+   "name": "Aegis",
+   "packageName": "com.beemdevelopment.aegis",
+   "source": {
+    "assetInclude": "^aegis-v.+\\.apk$",
+    "repo": "beemdevelopment/Aegis",
+    "type": "github"
+   }
+  },
+  {
+   "author": "HeliBorg",
+   "category": "生活安全",
+   "description": "注重隐私的开源键盘，不联网、不收集输入。",
+   "iconUrl": "https://f-droid.org/repo/helium314.keyboard/en-US/icon.png",
+   "id": "heliboard",
+   "license": "GPL-3.0",
+   "name": "HeliBoard",
+   "packageName": "helium314.keyboard",
+   "source": {
+    "assetExclude": "debug|nouserlib",
+    "assetInclude": "^HeliBoard_.+-release\\.apk$",
+    "repo": "HeliBorg/HeliBoard",
+    "type": "github"
+   }
+  },
+  {
+   "author": "deniscerri",
+   "category": "生活安全",
+   "description": "基于 yt-dlp 的音视频下载器，站点支持广。（替代已停更的 Seal）",
+   "iconUrl": "https://f-droid.org/repo/com.deniscerri.ytdl/en-US/icon.png",
+   "id": "ytdlnis",
+   "license": "GPL-3.0",
+   "name": "YTDLnis",
+   "packageName": "com.deniscerri.ytdl",
+   "source": {
+    "assetInclude": "-foss-arm64-v8a-release\\.apk$",
+    "repo": "deniscerri/ytdlnis",
+    "type": "github"
+   }
+  },
+  {
+   "author": "Anuken",
+   "category": "游戏",
+   "description": "塔防加工厂建造的策略游戏，内容量惊人。",
+   "iconUrl": "https://f-droid.org/repo/io.anuke.mindustry/en-US/icon.png",
+   "id": "mindustry",
+   "license": "GPL-3.0-or-later",
+   "name": "Mindustry",
+   "packageName": "io.anuke.mindustry",
+   "source": {
+    "package": "io.anuke.mindustry",
+    "type": "fdroid"
+   }
+  },
+  {
+   "author": "00-Evan",
+   "category": "游戏",
+   "description": "经典地牢 Roguelike，每局都是新地图。",
+   "iconUrl": "https://f-droid.org/repo/com.shatteredpixel.shatteredpixeldungeon/en-US/icon.png",
+   "id": "shattered-pixel-dungeon",
+   "license": "GPL-3.0",
+   "name": "Shattered Pixel Dungeon",
+   "packageName": "com.shatteredpixel.shatteredpixeldungeon",
+   "source": {
+    "assetInclude": "^ShatteredPD-v.+-Android\\.apk$",
+    "repo": "00-Evan/shattered-pixel-dungeon",
+    "type": "github"
+   }
+  },
+  {
+   "author": "Lichess",
+   "category": "游戏",
+   "description": "免费开源的国际象棋平台客户端。",
+   "iconUrl": "https://f-droid.org/repo/org.lichess.mobileV2/en-US/icon.png",
+   "id": "lichess",
+   "license": "GPL-3.0-or-later",
+   "name": "Lichess",
+   "packageName": "org.lichess.mobileV2",
+   "source": {
+    "assetInclude": "\\.apk$",
+    "repo": "lichess-org/mobile",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "工具系统",
+   "description": "同屏协助工具：同一局域网内，经双方明确同意后共享屏幕并远程协助操作。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunAssist/HEAD/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "tuxunassist",
+   "license": "GPL-3.0",
+   "name": "TuxunAssist",
+   "packageName": "com.tuxunassist.android",
+   "source": {
+    "repo": "liyuzhou79-star/TuxunAssist",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "浏览器隐私",
+   "description": "指纹浏览器：火狐 GeckoView 与系统 WebView 双内核可切换，指纹模式可换地区、换机型。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunBrowse/HEAD/app/src/main/res/drawable-nodpi/app_icon.png",
+   "id": "tuxunbrowse",
+   "license": "GPL-3.0",
+   "name": "TuxunBrowse",
+   "packageName": "com.tuxunbrowse.android",
+   "source": {
+    "repo": "liyuzhou79-star/TuxunBrowse",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "生活安全",
+   "description": "小圈子聊天 App，消息端到端加密。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunChat/HEAD/app/src/twin/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "tuxunchat",
+   "license": "GPL-3.0",
+   "name": "TuxunChat",
+   "packageName": "com.tuxunchat.android",
+   "source": {
+    "assetExclude": "twin",
+    "assetInclude": "arm64",
+    "repo": "liyuzhou79-star/TuxunChat",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "浏览器隐私",
+   "description": "把自定义做到骨子里的代理客户端，mihomo 核心驱动。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunDL/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "tuxundl",
+   "license": "GPL-3.0",
+   "name": "TuxunDL",
+   "packageName": "com.tuxundl.android",
+   "source": {
+    "assetInclude": "arm64",
+    "repo": "liyuzhou79-star/TuxunDL",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "工具系统",
+   "description": "极速多线程下载器：分片并下、断点续传、资源嗅探，安装包不到 1.5 MB。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunDown/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "tuxundown",
+   "license": "GPL-3.0",
+   "name": "TuxunDown",
+   "packageName": "com.tuxundown.android",
+   "source": {
+    "repo": "liyuzhou79-star/TuxunDown",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "游戏",
+   "description": "围棋 App，KataGo 引擎：人机对弈、AI 对 AI、本地双人，胜率与形势分析。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunGo/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "tuxungo",
+   "license": "GPL-3.0",
+   "name": "TuxunGo",
+   "packageName": "com.tuxungo.android",
+   "source": {
+    "repo": "liyuzhou79-star/TuxunGo",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "工具系统",
+   "description": "开源安卓键盘，基于 HeliBoardPlus，拼音输入。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunKeyboard/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "tuxunkeyboard",
+   "license": "GPL-3.0",
+   "name": "鲸鱼键盘",
+   "packageName": "com.tuxun.keyboard",
+   "source": {
+    "assetInclude": "-debug\\.apk$",
+    "repo": "liyuzhou79-star/TuxunKeyboard",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "工具系统",
+   "description": "极简手电筒 App，无广告、无联网、无账号。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunLED/HEAD/legacy/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+   "id": "tuxunled",
+   "license": "GPL-3.0",
+   "name": "TuxunLED",
+   "packageName": "com.tuxunled.android",
+   "source": {
+    "assetInclude": "modern",
+    "repo": "liyuzhou79-star/TuxunLED",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "工具系统",
+   "description": "图寻开源商店：GitHub 与 F-Droid 开源 App 精选目录，店内直接下载安装。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunOpen/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "tuxunopen",
+   "license": "GPL-3.0",
+   "name": "TuxunOpen",
+   "packageName": "com.tuxunopen.android",
+   "source": {
+    "repo": "liyuzhou79-star/TuxunOpen",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "工具系统",
+   "description": "QR 码与条码扫描器：本地识别不联网，无广告无追踪。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunQR/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "tuxunqr",
+   "license": "GPL-3.0",
+   "name": "TuxunQR",
+   "packageName": "com.tuxunqr.android",
+   "source": {
+    "assetInclude": "arm64",
+    "repo": "liyuzhou79-star/TuxunQR",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "浏览器隐私",
+   "description": "每次插 USB 先过这道门：只充电直接放行，传数据必须你确认，伪装设备标红警告。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunSentry/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "tuxunsentry",
+   "license": "GPL-3.0",
+   "name": "USB哨兵",
+   "packageName": "com.tuxunsentry.android",
+   "source": {
+    "repo": "liyuzhou79-star/TuxunSentry",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "游戏",
+   "description": "图寻世界：方块沙盒手游，程序生成海岛，挖矿盖房看昼夜。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunWorld/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "id": "tuxunworld",
+   "license": "GPL-3.0",
+   "name": "TuxunWorld",
+   "packageName": "com.tuxunworld.android",
+   "source": {
+    "repo": "liyuzhou79-star/TuxunWorld",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "游戏",
+   "description": "中国象棋 App：Pikafish 引擎、AI 一选推荐与形势判断。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TuxunXiangqi/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+   "id": "tuxunxiangqi",
+   "license": "GPL-3.0",
+   "name": "将！",
+   "packageName": "com.tuxunxiangqi.android",
+   "source": {
+    "repo": "liyuzhou79-star/TuxunXiangqi",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "工具系统",
+   "description": "安卓文件管理器：双栏浏览、APK 查看。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TXManager/HEAD/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png",
+   "id": "txmanager",
+   "license": "GPL-3.0",
+   "name": "TX管理器",
+   "packageName": "com.tuxunmanager.android",
+   "source": {
+    "repo": "liyuzhou79-star/TXManager",
+    "type": "github"
+   }
+  },
+  {
+   "author": "liyuzhou79-star",
+   "category": "生活安全",
+   "description": "假定位工具：在地图上选一个点，手机就报告那个位置，基于 OpenStreetMap。",
+   "iconUrl": "https://raw.githubusercontent.com/liyuzhou79-star/TXSpot/HEAD/docs/icon.webp",
+   "id": "txspot",
+   "license": "GPL-3.0",
+   "name": "TXSpot",
+   "packageName": "com.txspot.android",
+   "source": {
+    "repo": "liyuzhou79-star/TXSpot",
+    "type": "github"
+   }
+  },
+  {
+   "id": "kernelsu",
+   "name": "KernelSU",
+   "author": "tiann",
+   "category": "工具系统",
+   "description": "基于内核的 Root 方案，管理器可授权与管理模块。",
+   "packageName": "me.weishu.kernelsu",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/tiann/KernelSU/main/manager/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "source": {
+    "type": "github",
+    "repo": "tiann/KernelSU",
+    "assetInclude": "^KernelSU_.*-release\\.apk$"
+   }
+  },
+  {
+   "id": "apatch",
+   "name": "APatch",
+   "author": "bmax121",
+   "category": "工具系统",
+   "description": "基于内核补丁的 Root 方案，支持模块与超级密钥。",
+   "packageName": "me.bmax.apatch",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "bmax121/APatch",
+    "assetInclude": "^APatch_.*\\.apk$"
+   }
+  },
+  {
+   "id": "kernelsu-next",
+   "name": "KernelSU Next",
+   "author": "KernelSU-Next",
+   "category": "工具系统",
+   "description": "KernelSU 的社区分支，管理器与内核模块持续更新。",
+   "packageName": "com.rifsxd.ksunext",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "KernelSU-Next/KernelSU-Next",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "osmand",
+   "name": "OsmAnd",
+   "author": "OsmAnd",
+   "category": "生活安全",
+   "description": "离线地图与导航，基于 OpenStreetMap 数据。",
+   "packageName": "net.osmand.plus",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/net.osmand.plus/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "net.osmand.plus"
+   }
+  },
+  {
+   "id": "wireguard",
+   "name": "WireGuard",
+   "author": "WireGuard",
+   "category": "浏览器隐私",
+   "description": "现代 VPN 协议官方客户端，配置简单速度快。",
+   "packageName": "com.wireguard.android",
+   "license": "Apache-2.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "WireGuard/wireguard-android",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "molly",
+   "name": "Molly",
+   "author": "mollyim",
+   "category": "浏览器隐私",
+   "description": "Signal 的强化分支，加密聊天与本地数据保护。",
+   "packageName": "im.molly.app",
+   "license": "AGPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "mollyim/mollyim-android",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "proton-vpn",
+   "name": "Proton VPN",
+   "author": "Proton",
+   "category": "浏览器隐私",
+   "description": "Proton 官方 VPN 客户端，开源可审计。",
+   "packageName": "ch.protonvpn.android",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/ch.protonvpn.android/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "ch.protonvpn.android"
+   }
+  },
+  {
+   "id": "logseq",
+   "name": "Logseq",
+   "author": "Logseq",
+   "category": "影音阅读",
+   "description": "本地优先的大纲笔记与知识图谱。",
+   "packageName": "com.logseq.app",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.logseq.app/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "com.logseq.app"
+   }
+  },
+  {
+   "id": "retroarch",
+   "name": "RetroArch",
+   "author": "Libretro",
+   "category": "游戏",
+   "description": "多机种模拟器前端，一个 App 玩众多复古游戏。",
+   "packageName": "com.retroarch",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.retroarch/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "com.retroarch"
+   }
+  },
+  {
+   "id": "ppsspp",
+   "name": "PPSSPP",
+   "author": "Henrik Rydgård",
+   "category": "游戏",
+   "description": "PSP 模拟器，高清渲染与存档支持。",
+   "packageName": "org.ppsspp.ppsspp",
+   "license": "GPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/org.ppsspp.ppsspp/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "org.ppsspp.ppsspp"
+   }
+  },
+  {
+   "id": "icsx5",
+   "name": "ICSx5",
+   "author": "bitfire web engineering",
+   "category": "生活安全",
+   "description": "订阅 iCalendar 日历源并同步到系统日历。",
+   "packageName": "at.bitfire.icsdroid",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/at.bitfire.icsdroid/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "at.bitfire.icsdroid"
+   }
+  },
+  {
+   "id": "fennec",
+   "name": "Fennec",
+   "author": "Mozilla / F-Droid",
+   "category": "浏览器隐私",
+   "description": "Firefox 的 F-Droid 构建，去掉专有组件。",
+   "packageName": "org.mozilla.fennec_fdroid",
+   "license": "MPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/org.mozilla.fennec_fdroid/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "org.mozilla.fennec_fdroid"
+   }
+  }
+ ],
+ "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
+}
