@@ -661,7 +661,8 @@
    "source": {
     "type": "github",
     "repo": "KernelSU-Next/KernelSU-Next",
-    "assetInclude": "\\.apk$"
+    "assetInclude": "\\.apk$",
+    "assetExclude": "spoofed"
    }
   },
   {
@@ -676,21 +677,6 @@
    "source": {
     "type": "fdroid",
     "package": "net.osmand.plus"
-   }
-  },
-  {
-   "id": "wireguard",
-   "name": "WireGuard",
-   "author": "WireGuard",
-   "category": "浏览器隐私",
-   "description": "现代 VPN 协议官方客户端，配置简单速度快。",
-   "packageName": "com.wireguard.android",
-   "license": "Apache-2.0",
-   "iconUrl": null,
-   "source": {
-    "type": "github",
-    "repo": "WireGuard/wireguard-android",
-    "assetInclude": "\\.apk$"
    }
   },
   {
