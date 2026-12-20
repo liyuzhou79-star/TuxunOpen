@@ -2815,6 +2815,168 @@ internal val IconMirroredKeyboardArrowLeft: ImageVector = Icons.AutoMirrored.Fil
 internal val IconMirroredKeyboardArrowRight: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight
 internal val IconMirroredMenuBook: ImageVector = Icons.AutoMirrored.Filled.MenuBook
 
+
+// Perf (v10.85.0): ~500 spacer sites and ~120
+// exact-shared-modifier column sites spelled the
+// shared Modifier out at every call. Each entry
+// below supplies the exact same shared Modifier
+// once; column content keeps its ColumnScope
+// receiver, so weight/align in children resolve
+// as before. Sizes, padding and look unchanged.
+@Composable
+internal fun SpacerH2() { Spacer(SharedHeight2) }
+@Composable
+internal fun SpacerH3() { Spacer(SharedHeight3) }
+@Composable
+internal fun SpacerH4() { Spacer(SharedHeight4) }
+@Composable
+internal fun SpacerH5() { Spacer(SharedHeight5) }
+@Composable
+internal fun SpacerH6() { Spacer(SharedHeight6) }
+@Composable
+internal fun SpacerH8() { Spacer(SharedHeight8) }
+@Composable
+internal fun SpacerH10() { Spacer(SharedHeight10) }
+@Composable
+internal fun SpacerH12() { Spacer(SharedHeight12) }
+@Composable
+internal fun SpacerH14() { Spacer(SharedHeight14) }
+@Composable
+internal fun SpacerH16() { Spacer(SharedHeight16) }
+@Composable
+internal fun SpacerH18() { Spacer(SharedHeight18) }
+@Composable
+internal fun SpacerH24() { Spacer(SharedHeight24) }
+@Composable
+internal fun SpacerH28() { Spacer(SharedHeight28) }
+@Composable
+internal fun SpacerW4() { Spacer(SharedWidth4) }
+@Composable
+internal fun SpacerW6() { Spacer(SharedWidth6) }
+@Composable
+internal fun SpacerW8() { Spacer(SharedWidth8) }
+@Composable
+internal fun SpacerW10() { Spacer(SharedWidth10) }
+@Composable
+internal fun SpacerW12() { Spacer(SharedWidth12) }
+@Composable
+internal fun SpacerW14() { Spacer(SharedWidth14) }
+@Composable
+internal fun SpacerW16() { Spacer(SharedWidth16) }
+@Composable
+internal fun SpacerW18() { Spacer(SharedWidth18) }
+@Composable
+internal fun AppColumnFillMaxSize(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedFillMaxSize, content = content)
+}
+@Composable
+internal fun AppColumnFillMaxWidth(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedFillMaxWidth, content = content)
+}
+@Composable
+internal fun AppColumnFillMaxWidthPadding16(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedFillMaxWidthPadding16, content = content)
+}
+@Composable
+internal fun AppColumnFillMaxWidthPaddingV4(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedFillMaxWidthPaddingV4, content = content)
+}
+@Composable
+internal fun AppColumnFillMaxWidthPaddingV5(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedFillMaxWidthPaddingV5, content = content)
+}
+@Composable
+internal fun AppColumnPadding14(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedPadding14, content = content)
+}
+@Composable
+internal fun AppColumnPadding16(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedPadding16, content = content)
+}
+@Composable
+internal fun AppColumnPadding18(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedPadding18, content = content)
+}
+@Composable
+internal fun AppColumnPadding20(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedPadding20, content = content)
+}
+@Composable
+internal fun AppColumnPadding22(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedPadding22, content = content)
+}
+@Composable
+internal fun AppColumnPaddingH18(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedPaddingH18, content = content)
+}
+@Composable
+internal fun AppColumnPaddingH18V10(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedPaddingH18V10, content = content)
+}
+@Composable
+internal fun AppColumnPaddingH18V12(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedPaddingH18V12, content = content)
+}
+@Composable
+internal fun AppColumnPaddingH18V14(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedPaddingH18V14, content = content)
+}
+@Composable
+internal fun AppColumnPaddingVertical6(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = SharedPaddingVertical6, content = content)
+}
+@Composable
+internal fun AppRowSpaced10(
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(horizontalArrangement = PageSpacedBy10,
+        content = content)
+}
+@Composable
+internal fun AppRowSpaced8(
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(horizontalArrangement = SpacedBy8,
+        content = content)
+}
+@Composable
+internal fun AppColumnSpaced10(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(verticalArrangement = PageSpacedBy10,
+        content = content)
+}
+
 // Perf (v10.52.0): constant Modifier chains
 // (fill/height/width/size/padding) were rebuilt
 // on every recomposition at 900+ call sites.
@@ -4233,7 +4395,7 @@ fun InstallButton(
                 modifier = modifier, borderEnabled = false,
             ) {
                 AppIcon(IconOpenInNew)
-                Spacer(SharedWidth8)
+                SpacerW8()
                 Text("离线模式开着")
             }
             return
@@ -4248,7 +4410,7 @@ fun InstallButton(
             modifier = modifier,
         ) {
             AppIcon(IconOpenInNew)
-            Spacer(SharedWidth8)
+            SpacerW8()
             Text("前往官方 GitHub")
         }
         return
@@ -4274,7 +4436,7 @@ fun InstallButton(
                         onClick = onCancel,
                     ) {
                         LoadingIndicator(modifier = SharedSize18)
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text(
                             "下载中 ${state.percent}% · 点按取消" +
                                 if (state.bytesPerSecond > 0) {
@@ -4284,7 +4446,7 @@ fun InstallButton(
                                 },
                         )
                     }
-                    Spacer(SharedHeight6)
+                    SpacerH6()
                     AppLinearProgress(
                         progress = { state.percent / 100f },
                         modifier = sharedThenClip(SharedFillMaxWidthHeight6, appExtraSmallShape()),
@@ -4298,7 +4460,7 @@ fun InstallButton(
                         null
                     }
                     if (retryNote != null) {
-                        Spacer(SharedHeight4)
+                        SpacerH4()
                         Text(
                             text = retryNote,
                             style = sharedTextStyle(8, FontWeight.SemiBold),
@@ -4313,7 +4475,7 @@ fun InstallButton(
                     modifier = modifier,
                 ) {
                     LoadingIndicator(modifier = SharedSize18)
-                    Spacer(SharedWidth8)
+                    SpacerW8()
                     Text("排队中 · 点按取消")
                 }
             }
@@ -4324,7 +4486,7 @@ fun InstallButton(
                     modifier = modifier,
                 ) {
                     LoadingIndicator(modifier = SharedSize18)
-                    Spacer(SharedWidth8)
+                    SpacerW8()
                     Text("校验中")
                 }
             }
@@ -4334,7 +4496,7 @@ fun InstallButton(
                     modifier = modifier,
                 ) {
                     AppIcon(IconCheckCircle)
-                    Spacer(SharedWidth8)
+                    SpacerW8()
                     Text("待安装，点这里装")
                 }
             }
@@ -4344,7 +4506,7 @@ fun InstallButton(
                     modifier = modifier,
                 ) {
                     AppIcon(IconRefresh)
-                    Spacer(SharedWidth8)
+                    SpacerW8()
                     Text("重试")
                 }
             }
@@ -4355,7 +4517,7 @@ fun InstallButton(
                         modifier = modifier,
                     ) {
                         AppIcon(IconDownload)
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("安装")
                     }
                     update -> AppButton(
@@ -4363,7 +4525,7 @@ fun InstallButton(
                         modifier = modifier,
                     ) {
                         AppIcon(IconSystemUpdate)
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("更新")
                     }
                     else -> AppOutlinedButton(
@@ -4371,7 +4533,7 @@ fun InstallButton(
                         modifier = modifier,
                     ) {
                         AppIcon(IconOpenInNew)
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("打开")
                     }
                 }
@@ -4437,14 +4599,12 @@ fun AppRow(
         // 2026-12-19): a wide "前往官方 GitHub" button in the
         // same Row squeezed the text column into a narrow
         // vertical strip, one character per line.
-        Column(
-            modifier = SharedFillMaxWidthPadding16,
-        ) {
+        AppColumnFillMaxWidthPadding16 {
         AppCenterRow(
             modifier = SharedFillMaxWidth,
         ) {
             AppIcon(app, size = 56)
-            Spacer(SharedWidth16)
+            SpacerW16()
             Column(modifier = sharedWeight(1f)) {
                 // Name owns its line; badges wrap below in a
                 // FlowRow (v2.3.0 family audit). Badges sharing
@@ -4456,7 +4616,7 @@ fun AppRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (pinned || stale || favorite) {
-                    Spacer(SharedHeight4)
+                    SpacerH4()
                     FlowRow(
                         horizontalArrangement =
                             SpacedBy6,
@@ -4498,7 +4658,7 @@ fun AppRow(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(SharedHeight4)
+                    SpacerH4()
                 }
                 Text(
                     text = metaLine,
@@ -4508,14 +4668,14 @@ fun AppRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (download is DownloadState.Failed) {
-                    Spacer(SharedHeight4)
+                    SpacerH4()
                     AppCenterRow() {
                         AppIcon(
                             IconErrorOutline,
                             tint = appErrorColor(),
                             modifier = SharedSize16,
                         )
-                        Spacer(SharedWidth4)
+                        SpacerW4()
                         AppSmallText(
                             text = download.reason,
                             color = appErrorColor(),
@@ -4552,7 +4712,7 @@ fun AppRow(
                 }
             }
         }
-            Spacer(SharedHeight12)
+            SpacerH12()
             InstallButton(
                 app = app,
                 installed = installed,
@@ -4592,18 +4752,18 @@ fun EmptyState(
                 tint = appOnSurfaceVariantColor(),
             )
         }
-        Spacer(SharedHeight16)
+        SpacerH16()
         Text(
             text = title,
             style = sharedTextStyle(2, FontWeight.SemiBold),
         )
-        Spacer(SharedHeight6)
+        SpacerH6()
         AppBodyText(
             text = subtitle,
             color = appOnSurfaceVariantColor(),
         )
         if (actionLabel != null && onAction != null) {
-            Spacer(SharedHeight18)
+            SpacerH18()
             AppButton( onClick = onAction) {
                 Text(actionLabel)
             }

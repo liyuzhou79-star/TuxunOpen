@@ -10,8 +10,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
@@ -108,7 +106,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
                 color = appPrimaryColor(),
             )
         }
-        Spacer(SharedHeight4)
+        SpacerH4()
         AppLinearProgress(
             progress = { fraction.coerceInDirect(0f, 1f) },
             modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
@@ -123,11 +121,11 @@ private fun InfoCard(title: String, body: String) {
         shape = appExtraLargeShape(),
         containerColor = appSurfaceContainerLowColor(),
     ) {
-        Column(modifier = SharedPadding18) {
+        AppColumnPadding18 {
             AppTitleBoldText(
                 title,
             )
-            Spacer(SharedHeight6)
+            SpacerH6()
             AppBodyText(
                 body,
                 color = appOnSurfaceVariantColor(),
@@ -211,7 +209,7 @@ fun AppHealthScreen(
         built
         }
     }
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("应用健康体检", onBack)
         if (report.checkedCount == 0) {
             EmptyState(
@@ -235,21 +233,21 @@ fun AppHealthScreen(
                     shape = appExtraLargeShape(),
                     containerColor = appPrimaryContainerColor(),
                 ) {
-                    Column(modifier = SharedPadding18) {
+                    AppColumnPadding18 {
                         AppCenterRow() {
                             AppIcon(
                                 IconHealthAndSafety,
                                 tint = appOnPrimaryContainerColor(),
                                 modifier = SharedSize30,
                             )
-                            Spacer(SharedWidth10)
+                            SpacerW10()
                             Text(
                                 "平均健康分 ${report.averageScore} / 100",
                                 style = sharedTextStyle(3, FontWeight.Bold),
                                 color = appOnPrimaryContainerColor(),
                             )
                         }
-                        Spacer(SharedHeight8)
+                        SpacerH8()
                         AppBodyText(
                             report.verdict + "\n" +
                                 "体检了 ${report.checkedCount} 个已装 App，" +
@@ -265,8 +263,8 @@ fun AppHealthScreen(
                                 "。查不到的数据不扣分，也不算问题。",
                             color = appOnPrimaryContainerColor(),
                         )
-                        Spacer(SharedHeight12)
-                        Row(horizontalArrangement = PageSpacedBy10) {
+                        SpacerH12()
+                        AppRowSpaced10 {
                             AppButton(
                                 onClick = {
                                     state.refreshInstalled()
@@ -277,7 +275,7 @@ fun AppHealthScreen(
                                 AppIcon(
                                     IconRefresh,
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 Text("重新检查")
                             }
                             AppOutlinedButton(
@@ -293,7 +291,7 @@ fun AppHealthScreen(
                                 AppIcon(
                                     IconShare,
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 Text("分享报告")
                             }
                         }
@@ -384,10 +382,10 @@ private fun HealthEntryCard(
         shape = appExtraLargeShape(),
         containerColor = appSurfaceContainerLowColor(),
     ) {
-        Column(modifier = SharedPadding16) {
+        AppColumnPadding16 {
             AppCenterRow() {
                 AppIcon(entry.app, size = 48)
-                Spacer(SharedWidth12)
+                SpacerW12()
                 Column(modifier = sharedWeight(1f)) {
                     AppTitleSemiBoldText(
                         entry.app.name,
@@ -420,14 +418,14 @@ private fun HealthEntryCard(
                 }
             }
             if (entry.isHealthy) {
-                Spacer(SharedHeight8)
+                SpacerH8()
                 AppCenterRow() {
                     AppIcon(
                         IconCheckCircle,
                         tint = appPrimaryColor(),
                         modifier = SharedSize18,
                     )
-                    Spacer(SharedWidth6)
+                    SpacerW6()
                     AppBodyText(
                         "没发现问题：版本、维护、权限、体积都正常。",
                         color = appOnSurfaceVariantColor(),
@@ -435,7 +433,7 @@ private fun HealthEntryCard(
                 }
             } else {
                 for (issue in entry.issues) {
-                    Spacer(SharedHeight10)
+                    SpacerH10()
                     Row {
                         AppIcon(
                             when (issue.kind.name) {
@@ -456,7 +454,7 @@ private fun HealthEntryCard(
                             },
                             modifier = SharedSize18,
                         )
-                        Spacer(SharedWidth6)
+                        SpacerW6()
                         Column(modifier = sharedWeight(1f)) {
                             Text(
                                 issue.title + "（" +
@@ -471,7 +469,7 @@ private fun HealthEntryCard(
                     }
                 }
             }
-            Spacer(SharedHeight12)
+            SpacerH12()
             AppCenterRow(
                 horizontalArrangement = PageSpacedBy10,
             ) {
@@ -589,10 +587,10 @@ private fun RecommendCard(
         shape = appExtraLargeShape(),
         containerColor = appSurfaceContainerLowColor(),
     ) {
-        Column(modifier = SharedPadding16) {
+        AppColumnPadding16 {
             AppCenterRow() {
                 AppIcon(rec.app, size = 52)
-                Spacer(SharedWidth12)
+                SpacerW12()
                 Column(modifier = sharedWeight(1f)) {
                     // Slim (v4.4.0): cap lines like the featured
                     // cards/AppRow; unlimited intro made the
@@ -621,7 +619,7 @@ private fun RecommendCard(
                 }
             }
             if (rec.app.intro.isNotBlankDirect()) {
-                Spacer(SharedHeight8)
+                SpacerH8()
                 AppBodyText(
                     rec.app.intro,
                     color = appOnSurfaceVariantColor(),
@@ -629,7 +627,7 @@ private fun RecommendCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(SharedHeight8)
+            SpacerH8()
             for (reason in rec.reasons.takeDirect(2)) {
                 Row {
                     AppIcon(
@@ -637,16 +635,16 @@ private fun RecommendCard(
                         tint = appPrimaryColor(),
                         modifier = SharedSize16,
                     )
-                    Spacer(SharedWidth6)
+                    SpacerW6()
                     AppSmallText(
                         reason.text,
                         color = appPrimaryColor(),
                         modifier = sharedWeight(1f),
                     )
                 }
-                Spacer(SharedHeight2)
+                SpacerH2()
             }
-            Spacer(SharedHeight8)
+            SpacerH8()
             InstallButton(
                 app = rec.app,
                 installed = state.installed(rec.app),
@@ -731,7 +729,7 @@ fun SmartRecommendScreen(
         recommendCached(state, limit = 30)
     }
     val shown = result.items
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("为你推荐", onBack)
         if (result.items.isEmptyDirect()) {
             EmptyState(
@@ -856,7 +854,7 @@ fun TrafficStatsScreen(
         )
     }
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("流量统计", onBack)
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -869,7 +867,7 @@ fun TrafficStatsScreen(
                     shape = appExtraLargeShape(),
                     containerColor = appPrimaryContainerColor(),
                 ) {
-                    Column(modifier = SharedPadding18) {
+                    AppColumnPadding18 {
                         AppCenterRow() {
                             AppIcon(
                                 if (
@@ -885,7 +883,7 @@ fun TrafficStatsScreen(
                                 tint = appOnPrimaryContainerColor(),
                                 modifier = SharedSize28,
                             )
-                            Spacer(SharedWidth10)
+                            SpacerW10()
                             AppHeadlineBoldText(
                                 when {
                                     state.offlineMode ->
@@ -897,7 +895,7 @@ fun TrafficStatsScreen(
                                 color = appOnPrimaryContainerColor(),
                             )
                         }
-                        Spacer(SharedHeight8)
+                        SpacerH8()
                         AppBodyText(
                             stats.summary + "\n" +
                                 "今天 ${formatTrafficSize(stats.todayBytes)}" +
@@ -924,7 +922,7 @@ fun TrafficStatsScreen(
                             color = appOnPrimaryContainerColor(),
                         )
                         if (note != null) {
-                            Spacer(SharedHeight6)
+                            SpacerH6()
                             AppBodySemiBoldText(
                                 note ?: "",
                                 color = appOnPrimaryContainerColor(),
@@ -977,7 +975,7 @@ fun TrafficStatsScreen(
                                 AppIcon(
                                     IconDeleteSweep,
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 Text("清掉流量记录")
                             }
                         }
@@ -1039,7 +1037,7 @@ fun TrafficStatsScreen(
                         ) {
                             if (app != null) {
                                 AppIcon(app, size = 44)
-                                Spacer(SharedWidth12)
+                                SpacerW12()
                             }
                             Column(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
@@ -1091,11 +1089,11 @@ fun TrafficStatsScreen(
                     shape = appExtraLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
-                    Column(modifier = SharedPadding18) {
+                    AppColumnPadding18 {
                         AppTitleBoldText(
                             "导出下载历史",
                         )
-                        Spacer(SharedHeight6)
+                        SpacerH6()
                         AppBodyText(
                             "下载记录 ${records.size} 条、" +
                                 "流量记录 ${stats.totalCount} 条。" +
@@ -1104,7 +1102,7 @@ fun TrafficStatsScreen(
                                 "导出只在你点的时候发生，不自动上传。",
                             color = appOnSurfaceVariantColor(),
                         )
-                        Spacer(SharedHeight12)
+                        SpacerH12()
                         FlowRow(
                             modifier = SharedFillMaxWidth,
                             horizontalArrangement = PageSpacedBy10,
@@ -1124,7 +1122,7 @@ fun TrafficStatsScreen(
                                 AppIcon(
                                     IconShare,
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 Text("分享文本")
                             }
                             AppOutlinedButton(
@@ -1146,7 +1144,7 @@ fun TrafficStatsScreen(
                                 AppIcon(
                                     IconContentCopy,
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 Text("复制 JSON")
                             }
                             AppOutlinedButton(
@@ -1168,7 +1166,7 @@ fun TrafficStatsScreen(
                                 AppIcon(
                                     IconContentCopy,
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 Text("复制 CSV")
                             }
                         }
@@ -1191,7 +1189,7 @@ private fun RankingRows(
     onApp: (CatalogApp) -> Unit,
 ) {
     if (rows.isEmptyDirect()) return
-    Column(verticalArrangement = PageSpacedBy10) {
+    AppColumnSpaced10 {
         SectionTitle(title)
         for (row in rows) {
             Column {
@@ -1285,7 +1283,7 @@ fun CategoryDepthScreen(
                 ?: present.firstDirectOrNull() ?: CATEGORIES.firstDirect(),
         )
     }
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("分类深度", onBack)
         if (present.isEmptyDirect()) {
             EmptyState(
@@ -1377,21 +1375,21 @@ fun CategoryDepthScreen(
                         shape = appExtraLargeShape(),
                         containerColor = appPrimaryContainerColor(),
                     ) {
-                        Column(modifier = SharedPadding18) {
+                        AppColumnPadding18 {
                             AppCenterRow() {
                                 AppIcon(
                                     categoryIcon(cat),
                                     tint = appOnPrimaryContainerColor(),
                                     modifier = SharedSize28,
                                 )
-                                Spacer(SharedWidth10)
+                                SpacerW10()
                                 AppHeadlineBoldText(
                                     cat + " · " + board.appCount +
                                         " 个 App",
                                     color = appOnPrimaryContainerColor(),
                                 )
                             }
-                            Spacer(SharedHeight8)
+                            SpacerH8()
                             AppBodyText(
                                 (CATEGORY_INTROS[cat] ?: "") + "\n" +
                                     board.summary + "\n" +
@@ -1441,7 +1439,7 @@ fun CategoryDepthScreen(
                                     IconBarChart,
                                     tint = appPrimaryColor(),
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 AppTitleBoldText(
                                     "分类趋势 · 近 12 个月发版",
                                 )

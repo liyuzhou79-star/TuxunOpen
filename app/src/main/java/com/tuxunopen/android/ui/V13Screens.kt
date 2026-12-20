@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -66,15 +65,13 @@ import com.tuxunopen.android.data.runDirect
 fun CatalogSourceCard(state: StoreState) {
     val selected = state.catalogSource
     val current = state.catalogState
-    Column(
-        modifier = SharedPaddingH18V10,
-    ) {
+    AppColumnPaddingH18V10 {
         AppCenterRow() {
             AppIcon(
                 IconCloudSync,
                 tint = appPrimaryColor(),
             )
-            Spacer(SharedWidth16)
+            SpacerW16()
             Column(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "目录镜像源",
@@ -100,14 +97,14 @@ fun CatalogSourceCard(state: StoreState) {
                 )
             }
         }
-        Spacer(SharedHeight6)
+        SpacerH6()
         AppSmallText(
             "镜像只镜像目录文件本身，慢或拉不到时自动回退官方源；" +
                 "安装包永远直连每个 App 的官方渠道，不走镜像。" +
                 "选官方源时不会偷偷绕道第三方镜像。",
             color = appOnSurfaceVariantColor(),
         )
-        Spacer(SharedHeight8)
+        SpacerH8()
         for (source in CatalogRepository.sourceOptions) {
             AppCenterRow(
                 modifier = SharedFillMaxWidth
@@ -120,7 +117,7 @@ fun CatalogSourceCard(state: StoreState) {
                     selected = source == selected,
                     onClick = { state.updateCatalogSource(source) },
                 )
-                Spacer(SharedWidth8)
+                SpacerW8()
                 Column(modifier = sharedWeight(1f)) {
                     Text(
                         source.label +
@@ -164,15 +161,13 @@ fun StoragePolicyRows(state: StoreState) {
             "刚下好的那个保留，等你安装",
         state.settings.autoCleanAfterDownload,
     ) { state.updateAutoCleanAfterDownload(it) }
-    Column(
-        modifier = SharedPaddingH18V10,
-    ) {
+    AppColumnPaddingH18V10 {
         AppCenterRow() {
             AppIcon(
                 IconHistory,
                 tint = appPrimaryColor(),
             )
-            Spacer(SharedWidth16)
+            SpacerW16()
             Column(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "离线包保留多久",
@@ -188,7 +183,7 @@ fun StoragePolicyRows(state: StoreState) {
                 )
             }
         }
-        Spacer(SharedHeight8)
+        SpacerH8()
         FlowRow(
             modifier = SharedFillMaxWidth,
             verticalArrangement = SpacedBy8,
@@ -311,7 +306,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         }
     }
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("存储占用管理", onBack)
         Column(
             modifier = SharedFillMaxSize
@@ -324,19 +319,19 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 shape = appExtraLargeShape(),
                 containerColor = appPrimaryContainerColor(),
             ) {
-                Column(modifier = SharedPadding18) {
+                AppColumnPadding18 {
                     AppCenterRow() {
                         AppIcon(
                             IconStorage,
                             tint = appOnPrimaryContainerColor(),
                         )
-                        Spacer(SharedWidth10)
+                        SpacerW10()
                         AppHeadlineBoldText(
                             "商店共占 " + formatSize(usage.totalBytes),
                             color = appOnPrimaryContainerColor(),
                         )
                     }
-                    Spacer(SharedHeight6)
+                    SpacerH6()
                     AppBodyText(
                         "缓存 " + formatSize(usage.cacheBytes) +
                             " · 离线包 " +
@@ -349,7 +344,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             "目录缓存和历史记录不动）。",
                         color = appOnPrimaryContainerColor(),
                     )
-                    Spacer(SharedHeight12)
+                    SpacerH12()
                     AppButton(
                         onClick = { confirm = "all" },
                         enabled = usage.cleanableBytes > 0,
@@ -357,7 +352,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         AppIcon(
                             IconCleaningServices,
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text(
                             "一键清理 " +
                                 formatSize(usage.cleanableBytes),
@@ -378,15 +373,13 @@ exit = SharedFadeExit,
             SectionTitle("分项占用")
             GroupCard {
                 for (row in rows) {
-                    Column(
-                        modifier = SharedPaddingH18V10,
-                    ) {
+                    AppColumnPaddingH18V10 {
                         AppCenterRow() {
                             AppIcon(
                                 row.icon,
                                 tint = appPrimaryColor(),
                             )
-                            Spacer(SharedWidth14)
+                            SpacerW14()
                             Column(modifier = sharedWeight(1f)) {
                                 AppTitleText(
                                     row.title,
@@ -401,7 +394,7 @@ exit = SharedFadeExit,
                                 style = sharedTextStyle(4, FontWeight.SemiBold),
                             )
                         }
-                        Spacer(SharedHeight6)
+                        SpacerH6()
                         AppLinearProgress(
                             progress = {
                                 if (usage.totalBytes > 0) {
@@ -457,7 +450,7 @@ exit = SharedFadeExit,
                                         IconDelete,
                                         modifier = SharedSize16,
                                     )
-                                    Spacer(SharedWidth4)
+                                    SpacerW4()
                                     Text(row.cleanLabel)
                                 }
                             }
@@ -489,7 +482,7 @@ exit = SharedFadeExit,
                     "系统设置里清掉本应用数据会把这些一起删，慎用。",
                 color = appOnSurfaceVariantColor(),
             )
-            Spacer(SharedHeight24)
+            SpacerH24()
         }
     }
 
@@ -627,7 +620,7 @@ fun ChangelogScreen(
     // collapse-all for the notes still cover every update.
     var showAllChangelog by rememberSaveableFalseState()
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("更新日志聚合", onBack)
         if (updates.isEmptyDirect()) {
             EmptyState(
@@ -656,7 +649,7 @@ fun ChangelogScreen(
                                 IconNewspaper,
                                 tint = appPrimaryColor(),
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             AppTitleSemiBoldText(
                                 "${active.size} 个 App 有新版" +
                                     if (updates.size > active.size) {
@@ -678,10 +671,7 @@ fun ChangelogScreen(
                                 ) { Text("全部更新") }
                             }
                         }
-                        Row(
-                            horizontalArrangement =
-                                SpacedBy8,
-                        ) {
+                        AppRowSpaced8 {
                             AppTextButton( onClick = {
                                 // Perf (v6.66.0): map +
                                 // toSet copied twice;
@@ -775,9 +765,7 @@ exit = SharedFadeExit,
                                 shape = appLargeShape(),
                                 containerColor = appSurfaceContainerLowColor(),
                             ) {
-                                Column(
-                                    modifier = SharedPadding16,
-                                ) {
+                                AppColumnPadding16 {
                                     AppBodyText(
                                         if (app.releaseNotes.isBlankDirect()) {
                                             "作者这次没有写更新说明。" +
@@ -789,11 +777,8 @@ exit = SharedFadeExit,
                                             )
                                         },
                                     )
-                                    Spacer(SharedHeight8)
-                                    Row(
-                                        horizontalArrangement =
-                                            SpacedBy8,
-                                    ) {
+                                    SpacerH8()
+                                    AppRowSpaced8 {
                                         OutlinedButton(
                                             colors = appOutlinedButtonColors(),
                                             onClick = { onApp(app) },

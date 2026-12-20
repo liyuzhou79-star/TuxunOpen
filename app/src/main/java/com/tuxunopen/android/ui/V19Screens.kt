@@ -28,7 +28,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -128,7 +127,7 @@ private fun V19Card(
         shape = appExtraLargeShape(),
         containerColor = if (primary) { appPrimaryContainerColor() } else { appSurfaceContainerLowColor() },
     ) {
-        Column(modifier = SharedPadding18) { content() }
+        AppColumnPadding18 { content() }
     }
 }
 
@@ -422,7 +421,7 @@ fun SubscriptionManageScreen(
         recentHitsCached(state, subs)
     }
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("订阅管理", onBack)
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -436,7 +435,7 @@ fun SubscriptionManageScreen(
                             IconNotificationsActive,
                             tint = appOnPrimaryContainerColor(),
                         )
-                        Spacer(SharedWidth10)
+                        SpacerW10()
                         AppHeadlineBoldText(
                             "订阅了 ${categorySubs.size} 个分类、" +
                                 "${authorSubs.size} 位作者、" +
@@ -446,7 +445,7 @@ fun SubscriptionManageScreen(
                         )
                     }
                     if (recentHits.isNotEmptyDirect()) {
-                        Spacer(SharedHeight6)
+                        SpacerH6()
                         AppBodySemiBoldText(
                             "最近命中 ${recentHits.size} 个，往下翻就能看。",
                             color = appOnPrimaryContainerColor(),
@@ -542,7 +541,7 @@ fun SubscriptionManageScreen(
                         AppIcon(
                             IconDelete,
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("清空分类与作者订阅")
                     }
                 }
@@ -569,7 +568,7 @@ fun SubscriptionManageScreen(
                             modifier = SharedFillMaxWidthPadding14,
                         ) {
                             AppIcon(app)
-                            Spacer(SharedWidth14)
+                            SpacerW14()
                             Column(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
                                     app.name,
@@ -687,7 +686,7 @@ fun SubscriptionManageScreen(
                         shape = appLargeShape(),
                         modifier = SharedFillMaxWidth,
                     )
-                    Spacer(SharedHeight6)
+                    SpacerH6()
                     AppBodyText(
                         if (authors.isEmptyDirect()) {
                             "目录还没加载好，作者列表等目录出来再看。"
@@ -781,7 +780,7 @@ fun SubscriptionManageScreen(
                             },
                             modifier = SharedSize18,
                         )
-                        Spacer(SharedWidth6)
+                        SpacerW6()
                         Text(
                             if (authorsExpanded) {
                                 "收起，只看前十二位"
@@ -816,7 +815,7 @@ fun SubscriptionManageScreen(
                                 .then(SharedPaddingH18V10),
                         ) {
                             AppIcon(app, size = 44)
-                            Spacer(SharedWidth14)
+                            SpacerW14()
                             Column(modifier = sharedWeight(1f)) {
                                 AppTitleText(
                                     app.name,
@@ -849,12 +848,12 @@ fun SubscriptionManageScreen(
                             IconInfo,
                             tint = appPrimaryColor(),
                         )
-                        Spacer(SharedWidth10)
+                        SpacerW10()
                         AppTitleBoldText(
                             "提醒是怎么工作的",
                         )
                     }
-                    Spacer(SharedHeight6)
+                    SpacerH6()
                     AppBodyText(
                         "每次目录刷新成功后，商店把这次新收录的 " +
                             "App 和你的订阅比对：命中的发一条通知，" +
@@ -866,7 +865,7 @@ fun SubscriptionManageScreen(
                     )
                 }
             }
-            item(key = "sub-bottom", contentType = "sub-bottom") { Spacer(SharedHeight24) }
+            item(key = "sub-bottom", contentType = "sub-bottom") { SpacerH24() }
         }
     }
 
@@ -916,7 +915,7 @@ private fun SubscriptionRow(
     // (previously the rest were only a count, names hidden).
     var showAllMatching by rememberFalseState(sub.key)
     GroupCard {
-        Column(modifier = SharedPaddingH18) {
+        AppColumnPaddingH18 {
             AppCenterRow(
                 modifier = SharedFillMaxWidth
                     .clickable(role = Role.Button) { onToggleExpand() }
@@ -930,7 +929,7 @@ private fun SubscriptionRow(
                     },
                     tint = appPrimaryColor(),
                 )
-                Spacer(SharedWidth16)
+                SpacerW16()
                 Column(modifier = sharedWeight(1f)) {
                     AppTitleText(
                         sub.displayLabel,
@@ -988,7 +987,7 @@ exit = SharedFadeExit,
                                 color = appOnSurfaceVariantColor(),
                             )
                         }
-                        Spacer(SharedWidth12)
+                        SpacerW12()
                         AppSwitch(
                             checked = sub.notifyUpdates,
                             onCheckedChange = { value ->
@@ -1036,7 +1035,7 @@ exit = SharedFadeExit,
                                 .then(SharedPaddingV8),
                         ) {
                             AppIcon(app, size = 40)
-                            Spacer(SharedWidth12)
+                            SpacerW12()
                             Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     app.name,
@@ -1089,7 +1088,7 @@ exit = SharedFadeExit,
                         AppIcon(
                             IconDelete,
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("取消这个订阅")
                     }
                 }
@@ -1139,7 +1138,7 @@ private fun PerfBar(
     fraction: Float,
     over: Boolean = false,
 ) {
-    Column(modifier = SharedFillMaxWidth) {
+    AppColumnFillMaxWidth {
         AppCenterRow(
             modifier = SharedFillMaxWidth,
         ) {
@@ -1147,7 +1146,7 @@ private fun PerfBar(
                 label,
                 modifier = sharedWeight(1f),
             )
-            Spacer(SharedWidth12)
+            SpacerW12()
             AppBodySemiBoldText(
                 valueText,
                 color = if (over) {
@@ -1157,7 +1156,7 @@ private fun PerfBar(
                 },
             )
         }
-        Spacer(SharedHeight4)
+        SpacerH4()
         AppLinearProgress(
             progress = { fraction.coerceInDirect(0f, 1f) },
             modifier = sharedThenClip(SharedFillMaxWidthHeight6, appExtraSmallShape()),
@@ -1187,7 +1186,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                     else -> appErrorColor()
                 },
             )
-            Spacer(SharedWidth10)
+            SpacerW10()
             Column(modifier = sharedWeight(1f)) {
                 AppTitleBoldText(
                     kind.label,
@@ -1198,7 +1197,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                 )
             }
         }
-        Spacer(SharedHeight10)
+        SpacerH10()
         if (summary.isEmpty) {
             AppBodyText(
                 "还没记录过。用几次商店、刷新几次目录后，" +
@@ -1216,13 +1215,13 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                         (kind.referenceMillis * 2f),
                     over = median > kind.referenceMillis,
                 )
-                Spacer(SharedHeight8)
+                SpacerH8()
             }
             AppBodySemiBoldText(
                 summary.verdict(),
             )
             if (summary.sampleCount > 0) {
-                Spacer(SharedHeight4)
+                SpacerH4()
                 AppBodyText(
                     "样本 ${summary.sampleCount} 条 · 最近 " +
                         formatPerfMillis(summary.lastMillis ?: -1) +
@@ -1287,7 +1286,7 @@ fun PerformanceScreen(
     }
     val settings = state.settings
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("性能与内存", onBack)
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -1301,7 +1300,7 @@ fun PerformanceScreen(
                             IconSpeed,
                             tint = appOnPrimaryContainerColor(),
                         )
-                        Spacer(SharedWidth10)
+                        SpacerW10()
                         AppHeadlineBoldText(
                             if (report.isEmpty) {
                                 "还没有耗时记录"
@@ -1329,7 +1328,7 @@ fun PerformanceScreen(
                         }
                     }
                     if (memory.lowMemory) {
-                        Spacer(SharedHeight6)
+                        SpacerH6()
                         AppBodySemiBoldText(
                             "系统现在报内存紧张，滑列表和打开详情" +
                                 "可能变慢；关掉几个后台 App 会好些。",
@@ -1364,7 +1363,7 @@ fun PerformanceScreen(
                         AppTitleBoldText(
                             "最近记录",
                         )
-                        Spacer(SharedHeight6)
+                        SpacerH6()
                         for (sample in report.recentSamples) {
                             AppBodyText(
                                 formatDateTime(sample.timeMillis) +
@@ -1403,7 +1402,7 @@ fun PerformanceScreen(
                         AppIcon(
                             IconContentCopy,
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("复制审计报告")
                     }
                     AppOutlinedButton(
@@ -1430,7 +1429,7 @@ fun PerformanceScreen(
                         AppIcon(
                             IconShare,
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("分享报告")
                     }
                     if (!report.isEmpty) {
@@ -1440,7 +1439,7 @@ fun PerformanceScreen(
                             AppIcon(
                                 IconDelete,
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             Text("清空耗时记录")
                         }
                     }
@@ -1467,7 +1466,7 @@ fun PerformanceScreen(
                             memory.heapUsedBytes >
                             memory.heapMaxBytes * 3 / 4,
                     )
-                    Spacer(SharedHeight12)
+                    SpacerH12()
                     PerfBar(
                         label = "手机可用内存",
                         valueText = formatSize(
@@ -1482,7 +1481,7 @@ fun PerformanceScreen(
                         },
                         over = memory.lowMemory,
                     )
-                    Spacer(SharedHeight10)
+                    SpacerH10()
                     AppBodyText(
                         "商店进程实际占用约 " +
                             formatSize(memory.processPssKb * 1024) +
@@ -1496,7 +1495,7 @@ fun PerformanceScreen(
                     )
                     val coverage = iconCoverage
                     if (coverage != null && coverage.second > 0) {
-                        Spacer(SharedHeight12)
+                        SpacerH12()
                         PerfBar(
                             label = "目录图标已缓存",
                             valueText = "${coverage.first} / " +
@@ -1504,7 +1503,7 @@ fun PerformanceScreen(
                             fraction = coverage.first.toFloat() /
                                 coverage.second.toFloat(),
                         )
-                        Spacer(SharedHeight6)
+                        SpacerH6()
                         AppBodyText(
                             if (coverage.first >= coverage.second) {
                                 "图标都缓存好了，滑列表不用等网络。"
@@ -1515,7 +1514,7 @@ fun PerformanceScreen(
                             color = appOnSurfaceVariantColor(),
                         )
                     }
-                    Spacer(SharedHeight12)
+                    SpacerH12()
                     AppOutlinedButton(
                         onClick = { confirmCleanIcons = true },
                         modifier = SharedFillMaxWidth,
@@ -1523,7 +1522,7 @@ fun PerformanceScreen(
                         AppIcon(
                             IconCleaningServices,
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text(
                             "清理图标缓存（" +
                                 formatSize(usage.iconCacheBytes) + "）",
@@ -1540,7 +1539,7 @@ fun PerformanceScreen(
                     AppTitleBoldText(
                         "一键档位",
                     )
-                    Spacer(SharedHeight4)
+                    SpacerH4()
                     AppBodyText(
                         "流畅优先：打开商店就预加载图标，滑列表" +
                             "直接显示。省流量：不预加载，滑到哪" +
@@ -1548,7 +1547,7 @@ fun PerformanceScreen(
                             "真实设置，随时能再改。",
                         color = appOnSurfaceVariantColor(),
                     )
-                    Spacer(SharedHeight12)
+                    SpacerH12()
                     FlowRow(
                         horizontalArrangement =
                             SpacedBy8,
@@ -1568,7 +1567,7 @@ fun PerformanceScreen(
                             AppIcon(
                                 IconSpeed,
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             Text("流畅优先")
                         }
                         AppOutlinedButton(
@@ -1585,7 +1584,7 @@ fun PerformanceScreen(
                             AppIcon(
                                 IconTune,
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             Text("省流量")
                         }
                     }
@@ -1593,13 +1592,11 @@ fun PerformanceScreen(
             }
             item(key = "perf-preload", contentType = "perf-preload") {
                 GroupCard {
-                    Column(
-                        modifier = SharedPaddingH18V12,
-                    ) {
+                    AppColumnPaddingH18V12 {
                         AppTitleBoldText(
                             "图片预加载",
                         )
-                        Spacer(SharedHeight4)
+                        SpacerH4()
                         AppBodyText(
                             "现在：" +
                                 settings.imagePreloadPolicyOption.label +
@@ -1615,7 +1612,7 @@ fun PerformanceScreen(
                                 },
                             color = appOnSurfaceVariantColor(),
                         )
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
@@ -1639,12 +1636,12 @@ fun PerformanceScreen(
                                 )
                             }
                         }
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         Text(
                             "每次预加载张数",
                             style = sharedTextStyle(4, FontWeight.SemiBold),
                         )
-                        Spacer(SharedHeight6)
+                        SpacerH6()
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
@@ -1694,9 +1691,7 @@ fun PerformanceScreen(
                             "已关截图预加载，只预加载图标。"
                         }
                     }
-                    Column(
-                        modifier = SharedPaddingH18V12,
-                    ) {
+                    AppColumnPaddingH18V12 {
                         AppButton(
                             onClick = { state.runPreloadNow() },
                             enabled = !state.preloadRunning,
@@ -1706,19 +1701,19 @@ fun PerformanceScreen(
                                 LoadingIndicator(
                                     modifier = SharedSize20,
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 Text("正在预加载…")
                             } else {
                                 AppIcon(
                                     IconDownload,
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 Text("立即预加载图片")
                             }
                         }
                         val preloadNote = state.preloadNote
                         if (preloadNote != null) {
-                            Spacer(SharedHeight8)
+                            SpacerH8()
                             AppBodyText(
                                 preloadNote,
                                 color = appOnSurfaceVariantColor(),
@@ -1729,13 +1724,11 @@ fun PerformanceScreen(
             }
             item(key = "perf-download", contentType = "perf-download") {
                 GroupCard {
-                    Column(
-                        modifier = SharedPaddingH18V12,
-                    ) {
+                    AppColumnPaddingH18V12 {
                         AppTitleBoldText(
                             "同时下载个数",
                         )
-                        Spacer(SharedHeight4)
+                        SpacerH4()
                         AppBodyText(
                             "现在同时下 ${settings.downloadConcurrency} " +
                                 "个。个数多总速度可能更快，但每个" +
@@ -1743,7 +1736,7 @@ fun PerformanceScreen(
                                 "更稳。",
                             color = appOnSurfaceVariantColor(),
                         )
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
@@ -1795,12 +1788,12 @@ fun PerformanceScreen(
                             IconStorage,
                             tint = appPrimaryColor(),
                         )
-                        Spacer(SharedWidth10)
+                        SpacerW10()
                         AppTitleBoldText(
                             "这些数字哪来的",
                         )
                     }
-                    Spacer(SharedHeight6)
+                    SpacerH6()
                     AppBodyText(
                         "耗时是商店每次启动、读本地目录、联网" +
                             "刷新时自己掐表记的；内存和缓存是点开" +
@@ -1811,7 +1804,7 @@ fun PerformanceScreen(
                     )
                 }
             }
-            item(key = "perf-bottom", contentType = "perf-bottom") { Spacer(SharedHeight24) }
+            item(key = "perf-bottom", contentType = "perf-bottom") { SpacerH24() }
         }
     }
 
@@ -2371,7 +2364,7 @@ fun ShareCardDialog(
                         LoadingIndicator(
                             modifier = SharedSize48,
                         )
-                        Spacer(SharedHeight12)
+                        SpacerH12()
                         AppBodyText(
                             "正在生成分享卡…",
                             color = appOnSurfaceVariantColor(),
@@ -2408,7 +2401,7 @@ fun ShareCardDialog(
                                 color = appOnSurfaceVariantColor(),
                             )
                         }
-                        Spacer(SharedWidth12)
+                        SpacerW12()
                         AppSwitch(
                             checked = includePersonal,
                             onCheckedChange = {
@@ -2492,7 +2485,7 @@ fun ShareCardDialog(
                     modifier = SharedFillMaxWidth,
                 ) {
                     AppIcon(IconShare)
-                    Spacer(SharedWidth8)
+                    SpacerW8()
                     Text("分享图片")
                 }
                 FlowRow(
@@ -2522,7 +2515,7 @@ fun ShareCardDialog(
                         AppIcon(
                             IconSave,
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("保存到相册")
                     }
                     AppOutlinedButton(
@@ -2542,7 +2535,7 @@ fun ShareCardDialog(
                         AppIcon(
                             IconContentCopy,
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("复制文字")
                     }
                     AppOutlinedButton(
@@ -2575,7 +2568,7 @@ fun ShareCardDialog(
                         AppIcon(
                             IconShare,
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("分享文字")
                     }
                 }

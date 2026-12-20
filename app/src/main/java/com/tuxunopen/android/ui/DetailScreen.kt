@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
@@ -159,7 +158,7 @@ fun DetailScreen(
     var historyExpanded by rememberSaveableFalseState(app.id)
     var showShareCard by rememberFalseState(app.id)
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         // Small top bar (v3.4.0): the medium collapsing bar
         // squashed the intro text under the title on device.
         AppTopAppBar(
@@ -201,11 +200,9 @@ fun DetailScreen(
                             shape = appExtraLargeShape(),
                             containerColor = appSurfaceContainerColor(),
                         ) {
-                            Column(
-                                modifier = SharedPadding22,
-                            ) {
+                            AppColumnPadding22 {
                                 AppIcon(app, size = 96)
-                                Spacer(SharedHeight14)
+                                SpacerH14()
                                 Text(
                                     app.name,
                                     style = sharedTextStyle(5, FontWeight.Bold),
@@ -222,7 +219,7 @@ fun DetailScreen(
                                     },
                                     color = appOnSurfaceColor(),
                                 )
-                                Spacer(SharedHeight18)
+                                SpacerH18()
                                 InstallButton(
                                     app = app,
                                     installed = installed,
@@ -243,7 +240,7 @@ fun DetailScreen(
                                         download ==
                                         DownloadState.Queued)
                                 ) {
-                                    Spacer(SharedHeight10)
+                                    SpacerH10()
                                     AppBodySemiBoldText(
                                         "已全部暂停，进度保留着，" +
                                             "去下载队列点「继续全部」" +
@@ -251,7 +248,7 @@ fun DetailScreen(
                                         color = appOnSurfaceColor(),
                                     )
                                 }
-                                Spacer(SharedHeight8)
+                                SpacerH8()
                                 AppCenterRow(
                                 ) {
                                     AppIconButton(
@@ -306,17 +303,17 @@ fun DetailScreen(
                 shape = appExtraLargeShape(),
                 containerColor = appSurfaceContainerColor(),
             ) {
-                Column(modifier = SharedPadding22) {
+                AppColumnPadding22 {
                     AppCenterRow() {
                         AppIcon(app, size = 96)
-                        Spacer(SharedWidth18)
+                        SpacerW18()
                         Column(modifier = sharedWeight(1f)) {
                             Text(
                                 app.name,
                                 style = sharedTextStyle(5, FontWeight.Bold),
                                 color = appOnSurfaceColor(),
                             )
-                            Spacer(SharedHeight2)
+                            SpacerH2()
                             AppLargeText(
                                 "作者：${app.author}",
                                 color = appOnSurfaceColor(),
@@ -324,12 +321,12 @@ fun DetailScreen(
                             SourceBadge(app)
                         }
                     }
-                    Spacer(SharedHeight14)
+                    SpacerH14()
                     AppLargeText(
                         app.intro.ifBlankDirect { app.description },
                         color = appOnSurfaceColor(),
                     )
-                    Spacer(SharedHeight18)
+                    SpacerH18()
                     AppCenterRow() {
                         InstallButton(
                             app = app,
@@ -341,7 +338,7 @@ fun DetailScreen(
                             onCancel = { state.cancelDownload(app) },
                             modifier = sharedWeight(1f),
                         )
-                        Spacer(SharedWidth4)
+                        SpacerW4()
                         val shareContext =
                             androidx.compose.ui.platform.LocalContext.current
                         AppIconButton( onClick = {
@@ -394,13 +391,13 @@ fun DetailScreen(
                         }
                     }
                     if (download is DownloadState.Failed) {
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         AppCenterRow() {
                             AppIcon(
                                 IconErrorOutline,
                                 tint = appErrorColor(),
                             )
-                            Spacer(SharedWidth6)
+                            SpacerW6()
                             AppBodyText(
                                 download.reason,
                                 color = appErrorColor(),
@@ -408,7 +405,7 @@ fun DetailScreen(
                         }
                     }
                     if (installed != null || app.isExternal) {
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         AppBodyText(
                             if (installed != null) {
                                 "已装 ${installed.versionName ?: "一个版本"}"
@@ -603,18 +600,18 @@ fun DetailScreen(
                 shape = appExtraLargeShape(),
                 containerColor = appSurfaceContainerColor(),
             ) {
-                Column(modifier = SharedPadding18) {
+                AppColumnPadding18 {
                     AppCenterRow() {
                         AppIcon(
                             IconVerifiedUser,
                             tint = appPrimaryColor(),
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         AppHeadlineBoldText(
                             "信息",
                         )
                     }
-                    Spacer(SharedHeight4)
+                    SpacerH4()
                     HelpRow(
                         label = "开源许可证",
                         value = app.licenseName +
@@ -642,7 +639,7 @@ fun DetailScreen(
                             "本店只从作者自己的官方渠道拿包，不从第三方网站转存，" +
                             "这样能保证包没被别人动过手脚。",
                     )
-                    Spacer(SharedHeight6)
+                    SpacerH6()
                     val linkContext =
                         androidx.compose.ui.platform.LocalContext.current
                     val linkClipboard = androidx.compose.ui.platform
@@ -735,7 +732,7 @@ exit = SharedFadeExit,
             if (installed != null || app.permissions.isNotEmptyDirect()) {
             SectionTitle("权限")
             GroupCard {
-                Column(modifier = SharedPadding18) {
+                AppColumnPadding18 {
                     if (installed != null &&
                         installed.permissions.isNotEmptyDirect()
                     ) {
@@ -788,7 +785,7 @@ exit = SharedFadeExit,
                         cleanNotesCached(app.releaseNotes)
                     }
                     var notesExpanded by rememberFalseState(app.id)
-                    Column(modifier = SharedPadding18) {
+                    AppColumnPadding18 {
                         AppBodyText(
                             text = if (notesExpanded ||
                                 notes.length <= 600
@@ -884,7 +881,7 @@ exit = SharedFadeExit,
                 val historyContext =
                     androidx.compose.ui.platform.LocalContext.current
                 GroupCard {
-                    Column(modifier = SharedPadding18) {
+                    AppColumnPadding18 {
                         // Slim (v4.9.0): default the three
                         // newest older entries; the rest sit
                         // behind one expand toggle instead of
@@ -904,7 +901,7 @@ exit = SharedFadeExit,
                             val entry =
                                 shownHistory[index]
                             if (index > 0) {
-                                Spacer(SharedHeight10)
+                                SpacerH10()
                             }
                             Text(
                                 entry.version + " · " +
@@ -938,7 +935,7 @@ exit = SharedFadeExit,
                                     },
                                     modifier = SharedSize18,
                                 )
-                                Spacer(SharedWidth6)
+                                SpacerW6()
                                 Text(
                                     if (historyExpanded) {
                                         "收起，只看最近三条"
@@ -953,7 +950,7 @@ exit = SharedFadeExit,
                             ?.letDirect { "https://github.com/$it/releases" }
                             ?: app.sourceUrl
                         if (releasesUrl != null) {
-                            Spacer(SharedHeight6)
+                            SpacerH6()
                             AppTextButton(
                                 onClick = {
                                     historyContext
@@ -964,7 +961,7 @@ exit = SharedFadeExit,
                                     IconOpenInNew,
                                     modifier = SharedSize18,
                                 )
-                                Spacer(SharedWidth6)
+                                SpacerW6()
                                 Text(
                                     if (app.sourceRepo != null) {
                                         "查看官方发布页"
@@ -1131,7 +1128,7 @@ exit = SharedFadeExit,
             }
 
             RatingNoteCard(state, app)
-            Spacer(SharedHeight24)
+            SpacerH24()
         }
             }
         }
@@ -1309,7 +1306,7 @@ private fun ScreenshotGallery(
                             )
                         }
                     }
-                    Spacer(SharedHeight8)
+                    SpacerH8()
                 }
                 if (screenshots.size > 1) {
                     AppCenterRow(
@@ -1356,7 +1353,7 @@ private fun ScreenshotGallery(
                             )
                         }
                     }
-                    Spacer(SharedHeight4)
+                    SpacerH4()
                 }
                 Text(
                     text = "${pagerState.currentPage + 1} / " +
@@ -1448,9 +1445,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
 private fun InfoRow(label: String, value: String) {
     // Stacked (v2.4.0): the fixed 110dp label column squeezed
     // long values into a narrow strip at large font sizes.
-    Column(
-        modifier = SharedFillMaxWidthPaddingV5,
-    ) {
+    AppColumnFillMaxWidthPaddingV5 {
         Text(
             label,
             style = appLabelLargeStyle(),
@@ -1472,9 +1467,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
     // Slim (v4.3.0): the ? sits beside the label instead of a
     // full-width "X 是什么？" button under every row; the
     // explanation dialog is unchanged.
-    Column(
-        modifier = SharedFillMaxWidthPaddingV4,
-    ) {
+    AppColumnFillMaxWidthPaddingV4 {
         AppCenterRow() {
             Text(
                 label,

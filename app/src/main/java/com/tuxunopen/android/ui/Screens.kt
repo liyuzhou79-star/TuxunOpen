@@ -482,7 +482,7 @@ fun CatalogFreshness(state: StoreState) {
                     },
                 )
             }
-            Spacer(SharedWidth12)
+            SpacerW12()
             Column(modifier = sharedWeight(1f)) {
                 AppTitleBoldText(
                     text = "共 ${cs.catalog.apps.size} 个开源 App",
@@ -523,7 +523,7 @@ exit = SharedFadeExit,
                     tint = appPrimaryColor(),
                     modifier = SharedSize18,
                 )
-                Spacer(SharedWidth8)
+                SpacerW8()
                 AppBodySemiBoldText(
                     text = state.refreshNote ?: "",
                     color = appPrimaryColor(),
@@ -594,7 +594,7 @@ fun HomeScreen(
             onApp(picked)
         }
     }
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         AppTopAppBar(
             title = {
                 Text("TuxunOpen", fontWeight = FontWeight.Bold)
@@ -1298,7 +1298,7 @@ fun HomeScreen(
                                     AppIcon(
                                         IconSearch,
                                     )
-                                    Spacer(SharedWidth8)
+                                    SpacerW8()
                                     Text("搜索 App")
                                 }
                             }
@@ -1313,16 +1313,14 @@ fun HomeScreen(
                                 shape = appExtraLargeShape(),
                                 containerColor = appErrorContainerColor(),
                             ) {
-                                Column(
-                                    modifier = SharedPadding16,
-                                ) {
+                                AppColumnPadding16 {
                                     AppCenterRow(
                                     ) {
                                     AppIcon(
                                         IconCloudOff,
                                         tint = appOnErrorContainerColor(),
                                     )
-                                    Spacer(SharedWidth12)
+                                    SpacerW12()
                                     Column(
                                         modifier = sharedWeight(1f),
                                     ) {
@@ -1336,7 +1334,7 @@ fun HomeScreen(
                                         )
                                     }
                                     }
-                                    Spacer(SharedHeight10)
+                                    SpacerH10()
                                     AppButton(
                                         onClick = {
                                             onQuick(QuickEntry.SETTINGS)
@@ -1498,7 +1496,7 @@ fun HomeScreen(
                                                 tint = appOnSecondaryContainerColor(),
                                             )
                                         }
-                                        Spacer(SharedHeight8)
+                                        SpacerH8()
                                         AppTitleBoldText(
                                             label,
                                             maxLines = 2,
@@ -1520,9 +1518,7 @@ fun HomeScreen(
                                 containerColor = appSurfaceContainerLowColor(),
                                 modifier = SharedWidthIn104To160,
                             ) {
-                                Column(
-                                    modifier = SharedPadding14,
-                                ) {
+                                AppColumnPadding14 {
                                     Box(
                                         modifier = SharedSize44
                                             .then(sharedClipModifier(
@@ -1538,7 +1534,7 @@ fun HomeScreen(
                                             tint = appOnSecondaryContainerColor(),
                                         )
                                     }
-                                    Spacer(SharedHeight8)
+                                    SpacerH8()
                                     AppTitleBoldText(
                                         "随便逛逛",
                                         maxLines = 2,
@@ -1567,15 +1563,9 @@ fun HomeScreen(
                             // separate full-catalog scan.
                             val gridCounts =
                                 homeLists.categoryCounts
-                            Column(
-                                verticalArrangement =
-                                    PageSpacedBy10,
-                            ) {
+                            AppColumnSpaced10 {
                                 for (pairStart in gridCategories.indices step 2) {
-                                    Row(
-                                        horizontalArrangement =
-                                            PageSpacedBy10,
-                                    ) {
+                                    AppRowSpaced10 {
                                         for (pairOffset in 0 until 2) {
                                             val cat = gridCategories
                                                 .getOrNullDirect(
@@ -1681,7 +1671,7 @@ fun HomeScreen(
                                                 .then(SharedPadding18),
                                         ) {
                                             AppIcon(app, size = 64)
-                                            Spacer(SharedHeight12)
+                                            SpacerH12()
                                             AppHeadlineBoldText(
                                                 app.name,
                                                 maxLines = 2,
@@ -1698,7 +1688,7 @@ fun HomeScreen(
                                                             .Ellipsis,
                                                 )
                                             }
-                                            Spacer(SharedHeight8)
+                                            SpacerH8()
                                             Text(
                                                 text = listOfNotNull(
                                                     if (app.featured) {
@@ -1785,7 +1775,7 @@ fun HomeScreen(
                                     modifier = SharedPadding18,
                                 ) {
                                     AppIcon(featured, size = 72)
-                                    Spacer(SharedWidth14)
+                                    SpacerW14()
                                     Column(modifier = sharedWeight(1f)) {
                                         Text(
                                             "今日推荐",
@@ -2442,7 +2432,7 @@ fun CategoryScreen(
         out
         }
     }
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         AppTopAppBar(
             title = { Text("分类", fontWeight = FontWeight.Bold) },
             windowInsets = appTopAppBarWindowInsets(),
@@ -2675,7 +2665,7 @@ private fun CategoryHeaderStats(
         shape = appExtraLargeShape(),
         containerColor = appPrimaryContainerColor(),
     ) {
-        Column(modifier = SharedPadding18) {
+        AppColumnPadding18 {
             AppCenterRow() {
                 Box(
                     modifier = sharedThenClip(SharedSize48, appLargeShape())
@@ -2689,7 +2679,7 @@ private fun CategoryHeaderStats(
                         modifier = SharedSize28,
                     )
                 }
-                Spacer(SharedWidth14)
+                SpacerW14()
                 AppHeadlineBoldText(
                     category + " · " + group.size + " 个 App",
                     color = appOnPrimaryContainerColor(),
@@ -2698,7 +2688,7 @@ private fun CategoryHeaderStats(
                     modifier = sharedWeight(1f),
                 )
             }
-            Spacer(SharedHeight14)
+            SpacerH14()
             Row(
                 modifier = SharedFillMaxWidth,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -2742,7 +2732,7 @@ private fun CategoryHeaderStats(
                         IconShuffle,
                         modifier = SharedSize18,
                     )
-                    Spacer(SharedWidth6)
+                    SpacerW6()
                     Text(
                         if (category == "全部") {
                             "随机看一个"
@@ -2777,10 +2767,10 @@ private fun CategoryFeaturedRow(
                     containerColor = appSurfaceContainerColor(),
                     modifier = SharedWidthIn220To280,
                 ) {
-                    Column(modifier = SharedPadding16) {
+                    AppColumnPadding16 {
                         AppCenterRow() {
                             AppIcon(app, size = 56)
-                            Spacer(SharedWidth12)
+                            SpacerW12()
                             Column(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
                                     app.name,
@@ -2795,14 +2785,14 @@ private fun CategoryFeaturedRow(
                                 )
                             }
                         }
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         AppBodyText(
                             app.intro,
                             color = appOnSurfaceVariantColor(),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Spacer(SharedHeight8)
+                        SpacerH8()
                         Text(
                             app.versionName + " · " +
                                 formatSize(app.apkSize) +
@@ -2812,7 +2802,7 @@ private fun CategoryFeaturedRow(
                             style = appLabelMediumStyle(),
                             color = appOnSurfaceVariantColor(),
                         )
-                        Spacer(SharedHeight12)
+                        SpacerH12()
                         InstallButton(
                             app = app,
                             installed = state.installed(app),
@@ -2841,7 +2831,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             com.tuxunopen.android.data.SearchHistoryStore.load(context),
         )
     }
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         AppTopAppBar(
             title = { Text("搜索", fontWeight = FontWeight.Bold) },
             windowInsets = appTopAppBarWindowInsets(),
@@ -3051,7 +3041,7 @@ exit = SharedFadeExit,
                             "会保存关键词和分类，下次点一下" +
                                 "就套用。",
                         )
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         OutlinedTextField(
                             colors = appOutlinedTextFieldColors(),
                             value = saveSearchName,
@@ -3158,7 +3148,7 @@ exit = SharedFadeExit,
                                             modifier = Modifier
                                                 .then(SharedSize16),
                                         )
-                                        Spacer(SharedWidth6)
+                                        SpacerW6()
                                     }
                                     Text(
                                         saved.name,
@@ -3442,7 +3432,7 @@ exit = SharedFadeExit,
                         onCancel = { state.cancelDownload(app) },
                     )
                 }
-                Spacer(SharedHeight24)
+                SpacerH24()
             }
         } else {
             ScrollbarLazyColumn(
@@ -3598,7 +3588,7 @@ fun BatchProgressCard(state: StoreState) {
         shape = appExtraLargeShape(),
         containerColor = appPrimaryContainerColor(),
     ) {
-        Column(modifier = SharedPadding18) {
+        AppColumnPadding18 {
             // Modern (v7.1.0): pause/cancel used to sit
             // beside the title column and squeeze it on
             // narrow screens; they now wrap in a FlowRow
@@ -3725,7 +3715,7 @@ fun BatchProgressCard(state: StoreState) {
                     }
                 }
             }
-            Spacer(SharedHeight10)
+            SpacerH10()
             AppLinearProgress(
                 progress = { fraction },
                 modifier = SharedFillMaxWidth.height(10.dp)
@@ -3748,7 +3738,7 @@ fun UpdatesScreen(
     onApp: (CatalogApp) -> Unit,
     onOpenChangelog: () -> Unit = {},
 ) {
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         AppTopAppBar(
             title = { Text("更新", fontWeight = FontWeight.Bold) },
             actions = {
@@ -4317,7 +4307,7 @@ fun HomeSkeleton() {
             modifier = SharedFillMaxWidth.height(72.dp)
                 .then(sharedClipModifier(appLargeShape())).then(sharedBackgroundModifier(block)),
         )
-        Row(horizontalArrangement = PageSpacedBy10) {
+        AppRowSpaced10 {
             Box(
                 modifier = sharedWeight(1f).then(SharedHeight96)
                     .then(sharedClipModifier(appExtraLargeShape()))
@@ -4342,24 +4332,24 @@ fun HomeSkeleton() {
                         modifier = sharedThenClip(SharedSize52, appLargeShape())
                             .then(sharedBackgroundModifier(block)),
                     )
-                    Spacer(SharedWidth14)
+                    SpacerW14()
                     Column(modifier = sharedWeight(1f)) {
                         Box(
                             modifier = sharedThenClip(SharedFillMaxWidth55Height18, appSmallShape())
                                 .then(sharedBackgroundModifier(block)),
                         )
-                        Spacer(SharedHeight8)
+                        SpacerH8()
                         Box(
                             modifier = sharedThenClip(SharedFillMaxWidth85Height14, appSmallShape())
                                 .then(sharedBackgroundModifier(block)),
                         )
-                        Spacer(SharedHeight8)
+                        SpacerH8()
                         Box(
                             modifier = sharedThenClip(SharedFillMaxWidth40Height12, appSmallShape())
                                 .then(sharedBackgroundModifier(block)),
                         )
                     }
-                    Spacer(SharedWidth10)
+                    SpacerW10()
                     Box(
                         modifier = sharedThenClip(SharedWidthIn64To96Height40, appExtraLargeShape())
                             .then(sharedBackgroundModifier(block)),
@@ -4367,7 +4357,7 @@ fun HomeSkeleton() {
                 }
             }
         }
-        Spacer(SharedHeight24)
+        SpacerH24()
     }
 }
 
@@ -4452,12 +4442,12 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         modifier = SharedSize60,
                     )
                 }
-                Spacer(SharedHeight28)
+                SpacerH28()
                 Text(
                     title,
                     style = sharedTextStyle(5, FontWeight.Bold),
                 )
-                Spacer(SharedHeight12)
+                SpacerH12()
                 AppLargeText(
                     body,
                     color = appOnSurfaceVariantColor(),

@@ -9,7 +9,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -275,7 +274,7 @@ fun GitHubScreen(
         onDispose { pollJob?.cancel() }
     }
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("GitHub 账号", onBack)
         Column(
             modifier = SharedFillMaxSize
@@ -299,7 +298,7 @@ fun GitHubScreen(
                             AppTitleSemiBoldText(
                                 "在 GitHub 页面输入这个验证码",
                             )
-                            Spacer(SharedHeight16)
+                            SpacerH16()
                             Text(
                                 currentDevice.userCode,
                                 fontFamily = FontFamily.Monospace,
@@ -308,7 +307,7 @@ fun GitHubScreen(
                                 letterSpacing = 4.sp,
                                 color = appOnSurfaceColor(),
                             )
-                            Spacer(SharedHeight16)
+                            SpacerH16()
                             AppButton(
                                 onClick = {
                                     Haptics.tick()
@@ -320,7 +319,7 @@ fun GitHubScreen(
                             ) {
                                 Text("打开 GitHub 输入页")
                             }
-                            Spacer(SharedHeight8)
+                            SpacerH8()
                             AppOutlinedButton(
                                 onClick = {
                                     context.safeCopyText(
@@ -333,19 +332,19 @@ fun GitHubScreen(
                             ) {
                                 Text("复制验证码")
                             }
-                            Spacer(SharedHeight16)
+                            SpacerH16()
                             AppCenterRow(
                             ) {
                                 LoadingIndicator(
                                     modifier = SharedSize20,
                                 )
-                                Spacer(SharedWidth10)
+                                SpacerW10()
                                 AppBodyText(
                                     "等你在 GitHub 上确认…",
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            Spacer(SharedHeight8)
+                            SpacerH8()
                             TextButton(colors = appTextButtonColors(), onClick = {
                                 stopPolling()
                                 message = "已取消登录"
@@ -365,7 +364,7 @@ fun GitHubScreen(
                             modifier = SharedPadding18,
                         ) {
                             GitHubAvatar(user?.avatarUrl)
-                            Spacer(SharedWidth14)
+                            SpacerW14()
                             Column(modifier = sharedWeight(1f)) {
                                 AppHeadlineBoldText(
                                     user?.login?.letDirect { "@$it" }
@@ -386,7 +385,7 @@ fun GitHubScreen(
                             LoadingIndicator(
                                 modifier = SharedSize20,
                             )
-                            Spacer(SharedWidth10)
+                            SpacerW10()
                             Text("正在拉你的星标名单…")
                         }
                         shelf == null -> AppOutlinedButton(
@@ -410,7 +409,7 @@ fun GitHubScreen(
                                             .then(SharedPaddingH16V10),
                                     ) {
                                         AppIcon(app, size = 44)
-                                        Spacer(SharedWidth12)
+                                        SpacerW12()
                                         Column(
                                             modifier =
                                                 sharedWeight(1f),
@@ -471,13 +470,13 @@ fun GitHubScreen(
                         shape = appExtraLargeShape(),
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
-                        Column(modifier = SharedPadding22) {
+                        AppColumnPadding22 {
                             AppLargeText(
                                 "登录 GitHub 后，能直接在店里给" +
                                     "喜欢的 App 点星标，还能看到" +
                                     "自己星标过的 App。",
                             )
-                            Spacer(SharedHeight10)
+                            SpacerH10()
                             AppBodyText(
                                 "登录在 GitHub 自己的页面完成，" +
                                     "密码不经过本店。只申请两个" +
@@ -487,7 +486,7 @@ fun GitHubScreen(
                                     "登录就删掉。",
                                 color = appOnSurfaceVariantColor(),
                             )
-                            Spacer(SharedHeight18)
+                            SpacerH18()
                             AppButton(
                                 onClick = {
                                     Haptics.tick()
@@ -641,7 +640,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 },
                 tint = appPrimaryColor(),
             )
-            Spacer(SharedWidth8)
+            SpacerW8()
             Text(
                 when {
                     busy -> "正在处理…"
@@ -652,7 +651,7 @@ fun GitHubStarButton(app: CatalogApp) {
         }
         val shownNote = note
         if (shownNote != null) {
-            Spacer(SharedHeight6)
+            SpacerH6()
             AppBodyText(
                 shownNote,
                 color = appOnSurfaceVariantColor(),

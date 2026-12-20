@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -117,13 +116,13 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
         draft.trimDirect() != (saved?.note ?: "")
 
     GroupCard {
-        Column(modifier = SharedPaddingH18V14) {
+        AppColumnPaddingH18V14 {
             AppCenterRow() {
                 AppIcon(
                     IconEditNote,
                     tint = appPrimaryColor(),
                 )
-                Spacer(SharedWidth16)
+                SpacerW16()
                 Column(modifier = sharedWeight(1f)) {
                     AppTitleSemiBoldText(
                         "我的评分和笔记",
@@ -134,7 +133,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     )
                 }
             }
-            Spacer(SharedHeight10)
+            SpacerH10()
             FlowRow(
                 modifier = SharedFillMaxWidth,
                 horizontalArrangement = SpacedBy4,
@@ -173,7 +172,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         )
                     }
                 }
-                Spacer(SharedWidth8)
+                SpacerW8()
                 AppTitleSemiBoldText(
                     if (stars > 0) {
                         "$stars 星 · " + personalRatingLabel(stars)
@@ -182,7 +181,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     },
                 )
             }
-            Spacer(SharedHeight10)
+            SpacerH10()
             OutlinedTextField(
                 colors = appOutlinedTextFieldColors(),
                 value = draft,
@@ -210,7 +209,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 modifier = SharedFillMaxWidth,
                 shape = appOutlinedTextFieldShape(),
             )
-            Spacer(SharedHeight10)
+            SpacerH10()
             FlowRow(
                 modifier = SharedFillMaxWidth,
                 horizontalArrangement = PageSpacedBy10,
@@ -250,7 +249,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 }
             }
             if (saveError != null) {
-                Spacer(SharedHeight8)
+                SpacerH8()
                 AppBodyText(
                     saveError ?: "",
                     color = appErrorColor(),
@@ -336,7 +335,7 @@ fun RatingsScreen(
     val ratedCount = ratingSummary.first
     val noted = ratingSummary.second
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("我的评分", onBack)
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -349,7 +348,7 @@ fun RatingsScreen(
                     shape = appExtraLargeShape(),
                     containerColor = appPrimaryContainerColor(),
                 ) {
-                    Column(modifier = SharedPadding18) {
+                    AppColumnPadding18 {
                         AppHeadlineBoldText(
                             if (state.ratingNotes.isEmptyDirect()) {
                                 "还没给任何 App 打过分"
@@ -402,7 +401,7 @@ fun RatingsScreen(
                     ) {
                         if (app != null) {
                             AppIcon(app, size = 48)
-                            Spacer(SharedWidth14)
+                            SpacerW14()
                         }
                         Column(modifier = sharedWeight(1f)) {
                             AppTitleSemiBoldText(
@@ -431,7 +430,7 @@ fun RatingsScreen(
                                 },
                             )
                             if (entry.note.isNotBlankDirect()) {
-                                Spacer(SharedHeight4)
+                                SpacerH4()
                                 AppBodyText(
                                     entry.note,
                                     color = appOnSurfaceVariantColor(),
@@ -478,7 +477,7 @@ fun RatingsScreen(
                             },
                             modifier = SharedSize18,
                         )
-                        Spacer(SharedWidth6)
+                        SpacerW6()
                         Text(
                             if (ratingsExpanded) {
                                 "收起，只看前十五条"
@@ -489,7 +488,7 @@ fun RatingsScreen(
                     }
                 }
             }
-            item(key = "footer", contentType = "footer") { Spacer(SharedHeight24) }
+            item(key = "footer", contentType = "footer") { SpacerH24() }
         }
     }
     val target = deleteTarget
@@ -534,13 +533,13 @@ fun DownloadPlanCard(state: StoreState) {
     val (isOnline, isWifi) = remember(networkTick) {
         NetworkCheck.snapshot(context)
     }
-    Column(modifier = SharedPaddingH18V10) {
+    AppColumnPaddingH18V10 {
         AppCenterRow() {
             AppIcon(
                 IconSchedule,
                 tint = appPrimaryColor(),
             )
-            Spacer(SharedWidth16)
+            SpacerW16()
             Column(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "下载计划",
@@ -561,7 +560,7 @@ fun DownloadPlanCard(state: StoreState) {
                 },
             )
         }
-        Spacer(SharedHeight8)
+        SpacerH8()
         AppCenterRow(
             modifier = SharedFillMaxWidth,
         ) {
@@ -570,7 +569,7 @@ fun DownloadPlanCard(state: StoreState) {
                 tint = appPrimaryColor(),
                 modifier = SharedSize20,
             )
-            Spacer(SharedWidth8)
+            SpacerW8()
             AppBodyText(
                 when {
                     isWifi -> "现在连的是 Wi-Fi，大包可以下。"
@@ -586,12 +585,12 @@ fun DownloadPlanCard(state: StoreState) {
                 },
             ) { Text("重新检测") }
         }
-        Spacer(SharedHeight6)
+        SpacerH6()
         AppBodyText(
             "多大的包算大包（大小不明的也按大包算）",
             color = appOnSurfaceVariantColor(),
         )
-        Spacer(SharedHeight6)
+        SpacerH6()
         FlowRow(
             modifier = SharedFillMaxWidth,
             horizontalArrangement = SpacedBy8,
@@ -612,7 +611,7 @@ fun DownloadPlanCard(state: StoreState) {
                 )
             }
         }
-        Spacer(SharedHeight10)
+        SpacerH10()
         AppCenterRow() {
             Column(modifier = sharedWeight(1f)) {
                 Text(
@@ -644,7 +643,7 @@ fun DownloadPlanCard(state: StoreState) {
             )
         }
         if (plan.windowEnabled) {
-            Spacer(SharedHeight8)
+            SpacerH8()
             AppBodyText(
                 "开始时间",
                 color = appOnSurfaceVariantColor(),
@@ -667,7 +666,7 @@ fun DownloadPlanCard(state: StoreState) {
                     )
                 }
             }
-            Spacer(SharedHeight6)
+            SpacerH6()
             AppBodyText(
                 "结束时间",
                 color = appOnSurfaceVariantColor(),
@@ -692,7 +691,7 @@ fun DownloadPlanCard(state: StoreState) {
             }
         }
         if (plan.enabled) {
-            Spacer(SharedHeight8)
+            SpacerH8()
             AppBodySemiBoldText(
                 "当前规则：" +
                     (if (plan.thresholdMb <= 0) {
@@ -731,7 +730,7 @@ private fun ChangeAppRow(
             modifier = SharedFillMaxWidthPaddingH14V10,
         ) {
             AppIcon(app, size = 44)
-            Spacer(SharedWidth12)
+            SpacerW12()
             Column(modifier = sharedWeight(1f)) {
                 AppTitleSemiBoldText(
                     app.name,
@@ -782,7 +781,7 @@ fun CatalogChangesScreen(
     val appsById = state.appsById()
     fun appOf(id: String): CatalogApp? = appsById[id]
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("目录变更中心", onBack)
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -795,7 +794,7 @@ fun CatalogChangesScreen(
                     shape = appExtraLargeShape(),
                     containerColor = appPrimaryContainerColor(),
                 ) {
-                    Column(modifier = SharedPadding18) {
+                    AppColumnPadding18 {
                         AppHeadlineBoldText(
                             "目录里现在有 ${state.apps.size} 个 App",
                             color = appOnPrimaryContainerColor(),
@@ -826,7 +825,7 @@ fun CatalogChangesScreen(
                             },
                             color = appOnPrimaryContainerColor(),
                         )
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         AppButton(
                             onClick = { state.refresh() },
                             enabled = !state.refreshing,
@@ -835,7 +834,7 @@ fun CatalogChangesScreen(
                                 IconRefresh,
                                 modifier = SharedSize18,
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             Text(
                                 if (state.refreshing) {
                                     "正在刷新…"
@@ -1045,7 +1044,7 @@ fun CatalogChangesScreen(
                     shape = appLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
-                    Column(modifier = SharedPadding16) {
+                    AppColumnPadding16 {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
                                 .clickable(role = Role.Button) {
@@ -1070,7 +1069,7 @@ fun CatalogChangesScreen(
                                 IconNewReleases,
                                 tint = appPrimaryColor(),
                             )
-                            Spacer(SharedWidth12)
+                            SpacerW12()
                             Column(modifier = sharedWeight(1f)) {
                                 AppTitleSemiBoldText(
                                     record.summary(),
@@ -1100,7 +1099,7 @@ fun CatalogChangesScreen(
                             )
                         }
                         if (expanded) {
-                            Spacer(SharedHeight10)
+                            SpacerH10()
                             // Perf (v6.66.0):
                             // joinToString lambda pass;
                             // build directly.
@@ -1194,16 +1193,14 @@ fun CatalogChangesScreen(
                         trendMaxCached(points)
                     }
                     GroupCard {
-                        Column(
-                            modifier = SharedPaddingH18V14,
-                        ) {
+                        AppColumnPaddingH18V14 {
                             AppBodyText(
                                 "最近 ${points.size} 个记录点，" +
                                     "目录从 ${points.firstDirect().count} 个" +
                                     "变到 ${points.lastDirect().count} 个 App。",
                                 color = appOnSurfaceVariantColor(),
                             )
-                            Spacer(SharedHeight12)
+                            SpacerH12()
                             Row(
                                 modifier = SharedFillMaxWidth
                                     .horizontalScrollWithScrollbar(),
@@ -1227,7 +1224,7 @@ fun CatalogChangesScreen(
                                             point.count.toString(),
                                             style = sharedTextStyle(6, FontWeight.Bold),
                                         )
-                                        Spacer(SharedHeight4)
+                                        SpacerH4()
                                         Box(
                                             modifier = SharedWidth22
                                                 .height(
@@ -1246,7 +1243,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            item(key = "footer", contentType = "footer") { Spacer(SharedHeight24) }
+            item(key = "footer", contentType = "footer") { SpacerH24() }
         }
     }
     if (confirmClearHistory) {
@@ -1301,7 +1298,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
         count
         }
     }
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("首页区块", onBack)
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -1314,7 +1311,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     shape = appExtraLargeShape(),
                     containerColor = appPrimaryContainerColor(),
                 ) {
-                    Column(modifier = SharedPadding18) {
+                    AppColumnPadding18 {
                         AppHeadlineBoldText(
                             "首页现在显示 $visibleCount / " +
                                 "${layout.size} 个区块",
@@ -1328,7 +1325,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             color = appOnPrimaryContainerColor(),
                         )
                         if (visibleCount == 0) {
-                            Spacer(SharedHeight8)
+                            SpacerH8()
                             Text(
                                 "注意：区块全藏起来了，首页只剩目录状态。" +
                                     "打开任意一个开关就能恢复。",
@@ -1336,7 +1333,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 color = appErrorColor(),
                             )
                         }
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         AppOutlinedButton(
                             onClick = { state.resetHomeLayout() },
                         ) { Text("恢复默认顺序和显示") }
@@ -1424,7 +1421,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            item(key = "footer", contentType = "footer") { Spacer(SharedHeight24) }
+            item(key = "footer", contentType = "footer") { SpacerH24() }
         }
     }
 }
@@ -1438,13 +1435,13 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
 fun AccessibilityFontCard(state: StoreState) {
     val factor = FontScaleStore.factor(state.fontScaleLevel)
     val systemScale = LocalDensity.current.fontScale / factor
-    Column(modifier = SharedPaddingH18V10) {
+    AppColumnPaddingH18V10 {
         AppCenterRow() {
             AppIcon(
                 IconFormatSize,
                 tint = appPrimaryColor(),
             )
-            Spacer(SharedWidth16)
+            SpacerW16()
             Column(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "字体大小",
@@ -1460,7 +1457,7 @@ fun AccessibilityFontCard(state: StoreState) {
                 )
             }
         }
-        Spacer(SharedHeight10)
+        SpacerH10()
         FlowRow(
             modifier = SharedFillMaxWidth,
             horizontalArrangement = SpacedBy8,
@@ -1479,7 +1476,7 @@ fun AccessibilityFontCard(state: StoreState) {
                 )
             }
         }
-        Spacer(SharedHeight12)
+        SpacerH12()
         AppCard(
             modifier = SharedFillMaxWidth,
             shape = appLargeShape(),
@@ -1504,7 +1501,7 @@ fun AccessibilityFontCard(state: StoreState) {
                 )
             }
         }
-        Spacer(SharedHeight8)
+        SpacerH8()
         AppBodyText(
             "字调到最大时，列表名称和介绍会换行显示，" +
                 "按钮和开关保持至少 48dp 的可点范围；" +
@@ -1523,13 +1520,13 @@ fun AccessibilityFontCard(state: StoreState) {
 @Composable
 fun DownloadRetryCard(state: StoreState) {
     val settings = state.settings
-    Column(modifier = SharedPaddingH18V10) {
+    AppColumnPaddingH18V10 {
         AppCenterRow() {
             AppIcon(
                 IconRefresh,
                 tint = appPrimaryColor(),
             )
-            Spacer(SharedWidth16)
+            SpacerW16()
             Column(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "下载失败自动重试",
@@ -1541,12 +1538,12 @@ fun DownloadRetryCard(state: StoreState) {
                 )
             }
         }
-        Spacer(SharedHeight8)
+        SpacerH8()
         AppBodyText(
             "自动重试几次",
             color = appOnSurfaceVariantColor(),
         )
-        Spacer(SharedHeight6)
+        SpacerH6()
         FlowRow(
             modifier = SharedFillMaxWidth,
             horizontalArrangement = SpacedBy8,
@@ -1567,12 +1564,12 @@ fun DownloadRetryCard(state: StoreState) {
                 )
             }
         }
-        Spacer(SharedHeight8)
+        SpacerH8()
         AppBodyText(
             "第一次重试前等多久（之后每次翻倍，最多 60 秒）",
             color = appOnSurfaceVariantColor(),
         )
-        Spacer(SharedHeight6)
+        SpacerH6()
         FlowRow(
             modifier = SharedFillMaxWidth,
             horizontalArrangement = SpacedBy8,

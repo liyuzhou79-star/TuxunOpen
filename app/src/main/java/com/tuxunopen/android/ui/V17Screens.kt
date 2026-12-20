@@ -9,8 +9,6 @@ import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -100,7 +98,7 @@ private fun V17Card(content: @Composable () -> Unit) {
         shape = appExtraLargeShape(),
         containerColor = appSurfaceContainerLowColor(),
     ) {
-        Column(modifier = SharedPadding18) { content() }
+        AppColumnPadding18 { content() }
     }
 }
 
@@ -133,7 +131,7 @@ private fun CompactAppRow(
             .then(SharedPaddingVertical6),
     ) {
         AppIcon(app, size = 36)
-        Spacer(SharedWidth12)
+        SpacerW12()
         Column(modifier = sharedWeight(1f)) {
             Text(
                 app.name,
@@ -150,7 +148,7 @@ private fun CompactAppRow(
                 )
             }
         }
-        Spacer(SharedWidth8)
+        SpacerW8()
         AppSmallText(
             trailing,
             color = appOnSurfaceVariantColor(),
@@ -311,7 +309,7 @@ fun FavoritesShareScreen(
         }
     }
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("收藏夹分享", onBack)
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -326,12 +324,12 @@ fun FavoritesShareScreen(
                             tint = appPrimaryColor(),
                             modifier = SharedSize28,
                         )
-                        Spacer(SharedWidth10)
+                        SpacerW10()
                         AppHeadlineBoldText(
                             "我的收藏夹 · ${favoriteApps.size} 个",
                         )
                     }
-                    Spacer(SharedHeight8)
+                    SpacerH8()
                     AppBodyText(
                         "分享出去的是收藏清单（App 名字、id" +
                             if (state.favoriteGroups.isEmptyDirect()) {
@@ -342,7 +340,7 @@ fun FavoritesShareScreen(
                             },
                         color = appOnSurfaceVariantColor(),
                     )
-                    Spacer(SharedHeight12)
+                    SpacerH12()
                     OutlinedTextField(
                         colors = appOutlinedTextFieldColors(),
                         value = shareTitle,
@@ -357,7 +355,7 @@ fun FavoritesShareScreen(
                         modifier = SharedFillMaxWidth,
                         shape = appOutlinedTextFieldShape(),
                     )
-                    Spacer(SharedHeight10)
+                    SpacerH10()
                     OutlinedTextField(
                         colors = appOutlinedTextFieldColors(),
                         value = shareNote,
@@ -368,8 +366,8 @@ fun FavoritesShareScreen(
                         modifier = SharedFillMaxWidth,
                         shape = appOutlinedTextFieldShape(),
                     )
-                    Spacer(SharedHeight12)
-                    Row(horizontalArrangement = PageSpacedBy10) {
+                    SpacerH12()
+                    AppRowSpaced10 {
                         AppButton(
                             onClick = {
                                 sharePlainText(
@@ -388,7 +386,7 @@ fun FavoritesShareScreen(
                             enabled = favoriteApps.isNotEmptyDirect(),
                         ) {
                             AppIcon(IconShare)
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             Text("分享收藏夹")
                         }
                         AppOutlinedButton(
@@ -415,11 +413,11 @@ fun FavoritesShareScreen(
                             AppIcon(
                                 IconContentCopy,
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             Text("复制清单")
                         }
                     }
-                    Spacer(SharedHeight10)
+                    SpacerH10()
                     AppOutlinedButton(
                         onClick = {
                             val copiedCode = tryCopyText(
@@ -455,7 +453,7 @@ fun FavoritesShareScreen(
                         AppIcon(
                             IconContentCopy,
                         )
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("复制收藏短码（一行）")
                     }
                 }
@@ -468,12 +466,12 @@ fun FavoritesShareScreen(
                                 IconFolder,
                                 tint = appPrimaryColor(),
                             )
-                            Spacer(SharedWidth10)
+                            SpacerW10()
                             AppTitleBoldText(
                                 "只分享某一个分组",
                             )
                         }
-                        Spacer(SharedHeight8)
+                        SpacerH8()
                         state.favoriteGroups.forEachDirect { group ->
                             AppCenterRow(
                                 modifier = SharedFillMaxWidthPaddingV4,
@@ -507,7 +505,7 @@ fun FavoritesShareScreen(
                                         IconShare,
                                         modifier = SharedSize18,
                                     )
-                                    Spacer(SharedWidth6)
+                                    SpacerW6()
                                     Text("分享")
                                 }
                             }
@@ -568,7 +566,7 @@ fun FavoritesShareScreen(
                             "目录里没有的 App 会单独列出来并跳过。",
                         color = appOnSurfaceVariantColor(),
                     )
-                    Spacer(SharedHeight12)
+                    SpacerH12()
                     OutlinedTextField(
                         colors = appOutlinedTextFieldColors(),
                         value = importText,
@@ -584,8 +582,8 @@ fun FavoritesShareScreen(
                         modifier = SharedFillMaxWidthHeightIn110To220,
                         shape = appOutlinedTextFieldShape(),
                     )
-                    Spacer(SharedHeight10)
-                    Row(horizontalArrangement = PageSpacedBy10) {
+                    SpacerH10()
+                    AppRowSpaced10 {
                         AppOutlinedButton(
                             onClick = {
                                 val pasted = clipboard.getText()?.text
@@ -606,7 +604,7 @@ fun FavoritesShareScreen(
                             AppIcon(
                                 IconContentPaste,
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             Text("从剪贴板粘贴")
                         }
                         AppButton(
@@ -618,13 +616,13 @@ fun FavoritesShareScreen(
                     }
                     val currentError = error
                     if (currentError != null) {
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         AppCenterRow() {
                             AppIcon(
                                 IconErrorOutline,
                                 tint = appErrorColor(),
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             AppBodyText(
                                 currentError,
                                 color = appErrorColor(),
@@ -633,13 +631,13 @@ fun FavoritesShareScreen(
                     }
                     val currentNote = note
                     if (currentNote != null) {
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         AppCenterRow() {
                             AppIcon(
                                 IconCheckCircle,
                                 tint = appPrimaryColor(),
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             AppBodyText(
                                 currentNote,
                             )
@@ -655,12 +653,12 @@ fun FavoritesShareScreen(
                             currentPreview.title.ifBlankDirect { "导入预览" },
                         )
                         if (currentPreview.note.isNotBlankDirect()) {
-                            Spacer(SharedHeight4)
+                            SpacerH4()
                             AppBodyText(
                                 currentPreview.note,
                             )
                         }
-                        Spacer(SharedHeight6)
+                        SpacerH6()
                         AppBodyText(
                             currentPreview.summary +
                                 if (currentPreview.exportedAtMillis != null &&
@@ -675,7 +673,7 @@ fun FavoritesShareScreen(
                             color = appOnSurfaceVariantColor(),
                         )
                         if (currentPreview.groups.isNotEmptyDirect()) {
-                            Spacer(SharedHeight8)
+                            SpacerH8()
                             currentPreview.groups.forEachDirect { group ->
                                 AppBodyText(
                                     "· " + group.summary,
@@ -802,7 +800,7 @@ fun FavoritesShareScreen(
                             AppTitleBoldText(
                                 "不会重复导入的 ${otherItems.size} 个",
                             )
-                            Spacer(SharedHeight6)
+                            SpacerH6()
                             val shownOtherItems =
                                 if (showAllImportOther) {
                                     otherItems
@@ -868,8 +866,8 @@ fun FavoritesShareScreen(
                                 "不动现在的收藏。",
                             color = appOnSurfaceVariantColor(),
                         )
-                        Spacer(SharedHeight12)
-                        Row(horizontalArrangement = PageSpacedBy10) {
+                        SpacerH12()
+                        AppRowSpaced10 {
                             AppButton(
                                 onClick = { applyImport(replace = false) },
                                 enabled = selectedIds.isNotEmptyDirect(),
@@ -886,7 +884,7 @@ fun FavoritesShareScreen(
                 }
             }
             item(key = "fav-share-tail", contentType = "fav-share-tail") {
-                Spacer(SharedHeight24)
+                SpacerH24()
             }
         }
     }
@@ -965,7 +963,7 @@ fun UpdatePolicyScreen(
         matchingPresetCached(settings)
     }
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("更新策略", onBack)
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -980,17 +978,17 @@ fun UpdatePolicyScreen(
                             tint = appPrimaryColor(),
                             modifier = SharedSize28,
                         )
-                        Spacer(SharedWidth10)
+                        SpacerW10()
                         AppHeadlineBoldText(
                             "自动更新，条件你定",
                         )
                     }
-                    Spacer(SharedHeight8)
+                    SpacerH8()
                     AppBodyText(
                         AutoUpdatePolicy.summary(settings),
                         color = appOnSurfaceVariantColor(),
                     )
-                    Spacer(SharedHeight12)
+                    SpacerH12()
                     AppBodySemiBoldText(
                         "现在有 ${pending.size} 个更新等着" +
                             if (pending.isEmptyDirect()) {
@@ -999,8 +997,8 @@ fun UpdatePolicyScreen(
                                 "，安装包合计约 ${formatSize(pendingBytes)}。"
                             },
                     )
-                    Spacer(SharedHeight10)
-                    Row(horizontalArrangement = PageSpacedBy10) {
+                    SpacerH10()
+                    AppRowSpaced10 {
                         AppButton(
                             onClick = {
                                 state.queuePendingUpdates()
@@ -1011,7 +1009,7 @@ fun UpdatePolicyScreen(
                             AppIcon(
                                 IconSystemUpdate,
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             Text("手动更新全部")
                         }
                         AppOutlinedButton(
@@ -1023,13 +1021,13 @@ fun UpdatePolicyScreen(
                             AppIcon(
                                 IconRefresh,
                             )
-                            Spacer(SharedWidth8)
+                            SpacerW8()
                             Text("重新检测条件")
                         }
                     }
                     val policyNote = state.lastPolicyNote
                     if (policyNote != null) {
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         AppBodyText(
                             policyNote,
                             color = appPrimaryColor(),
@@ -1054,20 +1052,20 @@ fun UpdatePolicyScreen(
                             },
                             modifier = SharedSize26,
                         )
-                        Spacer(SharedWidth10)
+                        SpacerW10()
                         AppBodySemiBoldText(
                             decision.summary,
                             modifier = sharedWeight(1f),
                         )
                     }
-                    Spacer(SharedHeight8)
+                    SpacerH8()
                     AppBodyText(
                         decision.conditions.summary +
                             " · 自动更新时段 ${decision.windowLabel}",
                         color = appOnSurfaceVariantColor(),
                     )
                     if (decision.blockReasons.isNotEmptyDirect()) {
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         decision.blockReasons.forEachDirect { reason ->
                             AppCenterRow(
                                 modifier = SharedFillMaxWidthPaddingV4,
@@ -1077,7 +1075,7 @@ fun UpdatePolicyScreen(
                                     tint = appErrorColor(),
                                     modifier = SharedSize20,
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 Column(modifier = sharedWeight(1f)) {
                                     Text(
                                         reason.label,
@@ -1092,7 +1090,7 @@ fun UpdatePolicyScreen(
                         }
                     }
                     if (decision.nextWindowStartMillis != null) {
-                        Spacer(SharedHeight8)
+                        SpacerH8()
                         AppBodyText(
                             "下一个自动更新时段从 " +
                                 formatDateTime(
@@ -1132,7 +1130,7 @@ fun UpdatePolicyScreen(
                             IconSchedule,
                             tint = appPrimaryColor(),
                         )
-                        Spacer(SharedWidth10)
+                        SpacerW10()
                         AppBodySemiBoldText(
                             "每天 " + AutoUpdatePolicy
                                 .windowLabel(settings) +
@@ -1144,7 +1142,7 @@ fun UpdatePolicyScreen(
                                 },
                         )
                     }
-                    Spacer(SharedHeight12)
+                    SpacerH12()
                     FlowRow(
                         modifier = SharedFillMaxWidth,
                         horizontalArrangement = SpacedBy8,
@@ -1163,18 +1161,18 @@ fun UpdatePolicyScreen(
                         }
                     }
                     if (matchingPreset != null) {
-                        Spacer(SharedHeight8)
+                        SpacerH8()
                         AppSmallText(
                             matchingPreset.description,
                             color = appOnSurfaceVariantColor(),
                         )
                     }
-                    Spacer(SharedHeight14)
+                    SpacerH14()
                     Text(
                         "自己定开始时间",
                         style = appTitleSmallStyle(),
                     )
-                    Spacer(SharedHeight6)
+                    SpacerH6()
                     FlowRow(
                         modifier = SharedFillMaxWidth,
                         horizontalArrangement = SpacedBy8,
@@ -1194,12 +1192,12 @@ fun UpdatePolicyScreen(
                             )
                         }
                     }
-                    Spacer(SharedHeight12)
+                    SpacerH12()
                     Text(
                         "自己定结束时间（和开始一样就是全天）",
                         style = appTitleSmallStyle(),
                     )
-                    Spacer(SharedHeight6)
+                    SpacerH6()
                     FlowRow(
                         modifier = SharedFillMaxWidth,
                         horizontalArrangement = SpacedBy8,
@@ -1275,7 +1273,7 @@ fun UpdatePolicyScreen(
                 }
             }
             item(key = "policy-tail", contentType = "policy-tail") {
-                Spacer(SharedHeight24)
+                SpacerH24()
             }
         }
     }
@@ -1475,7 +1473,7 @@ private fun VizSliceCard(
                     slice.countLabel,
                     color = appPrimaryColor(),
                 )
-                Spacer(SharedWidth4)
+                SpacerW4()
                 AppIcon(
                     if (expanded) {
                         IconExpandLess
@@ -1486,13 +1484,13 @@ private fun VizSliceCard(
                 )
             }
             if (slice.subLabel.isNotBlankDirect()) {
-                Spacer(SharedHeight2)
+                SpacerH2()
                 AppSmallText(
                     slice.subLabel,
                     color = appOnSurfaceVariantColor(),
                 )
             }
-            Spacer(SharedHeight6)
+            SpacerH6()
             AppLinearProgress(
                 progress = {
                     if (maxCount <= 0) {
@@ -1503,7 +1501,7 @@ private fun VizSliceCard(
                 },
                 modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
             )
-            Spacer(SharedHeight6)
+            SpacerH6()
             AppSmallText(
                 "安装包合计 ${formatSize(slice.totalBytes)}，" +
                     "平均每个 ${formatSize(slice.averageBytes)}。" +
@@ -1512,7 +1510,7 @@ private fun VizSliceCard(
             )
         }
         if (expanded) {
-            Spacer(SharedHeight8)
+            SpacerH8()
             HorizontalDivider(thickness = DividerDefaults.Thickness, color = appDividerColor())
             if (apps.isEmptyDirect()) {
                 AppSmallText(
@@ -1549,7 +1547,7 @@ private fun VizSliceCard(
                             },
                             modifier = SharedSize18,
                         )
-                        Spacer(SharedWidth6)
+                        SpacerW6()
                         Text(
                             if (showAllApps) {
                                 "收起，只看前十二个"
@@ -1704,7 +1702,7 @@ fun CatalogVizScreen(
         }
     }
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("目录分布", onBack)
         if (apps.isEmptyDirect()) {
             EmptyState(
@@ -1730,12 +1728,12 @@ fun CatalogVizScreen(
                             tint = appPrimaryColor(),
                             modifier = SharedSize28,
                         )
-                        Spacer(SharedWidth10)
+                        SpacerW10()
                         AppHeadlineBoldText(
                             "目录里都收了些什么",
                         )
                     }
-                    Spacer(SharedHeight8)
+                    SpacerH8()
                     AppBodyText(
                         stats.summary + "\n" +
                             "已知大小的 ${stats.knownSizeCount} 个" +
@@ -1754,7 +1752,7 @@ fun CatalogVizScreen(
                             } ?: ""),
                         color = appOnSurfaceVariantColor(),
                     )
-                    Spacer(SharedHeight12)
+                    SpacerH12()
                     AppOutlinedButton(
                         onClick = {
                             val text = buildStringDirect(slices.size * 48 + 128) {
@@ -1781,7 +1779,7 @@ fun CatalogVizScreen(
                         },
                     ) {
                         AppIcon(IconShare)
-                        Spacer(SharedWidth8)
+                        SpacerW8()
                         Text("分享当前分布")
                     }
                 }
@@ -1837,7 +1835,7 @@ fun CatalogVizScreen(
                 )
             }
             item(key = "viz-tail", contentType = "viz-tail") {
-                Spacer(SharedHeight24)
+                SpacerH24()
             }
         }
     }

@@ -14,7 +14,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Badge
@@ -286,7 +285,7 @@ fun BatchManageScreen(
         }
     }
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("批量管理", onBack)
         if (installedApps.isEmptyDirect()) {
             EmptyState(
@@ -304,7 +303,7 @@ fun BatchManageScreen(
         ) {
             item(key = "batch-summary", contentType = "batch-summary") {
                 GroupCard {
-                    Column(modifier = SharedPadding18) {
+                    AppColumnPadding18 {
                         AppTitleBoldText(
                             "已装 ${installedApps.size} 个，" +
                                 "其中 ${updatableIds.size} 个有新版。" +
@@ -315,7 +314,7 @@ fun BatchManageScreen(
                                     "。"
                                 },
                         )
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
@@ -385,7 +384,7 @@ fun BatchManageScreen(
                                 )
                             }
                         }
-                        Spacer(SharedHeight12)
+                        SpacerH12()
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
@@ -402,7 +401,7 @@ fun BatchManageScreen(
                                 AppIcon(
                                     IconSystemUpdate,
                                 )
-                                Spacer(SharedWidth6)
+                                SpacerW6()
                                 Text(
                                     "批量更新（" +
                                         selectedUpdatable.size + "）",
@@ -417,7 +416,7 @@ fun BatchManageScreen(
                                 AppIcon(
                                     IconDelete,
                                 )
-                                Spacer(SharedWidth6)
+                                SpacerW6()
                                 Text(
                                     "批量卸载（" +
                                         selected.size + "）",
@@ -429,7 +428,7 @@ fun BatchManageScreen(
                                 AppIcon(
                                     IconShare,
                                 )
-                                Spacer(SharedWidth6)
+                                SpacerW6()
                                 Text("导出清单")
                             }
                         }
@@ -452,14 +451,14 @@ exit = SharedFadeExit,
             if (operation != null) {
                 item(key = "batch-operation", contentType = "batch-operation") {
                     GroupCard {
-                        Column(modifier = SharedPadding18) {
+                        AppColumnPadding18 {
                             AppCenterRow(
                             ) {
                                 AppIcon(
                                     IconHistory,
                                     tint = appPrimaryColor(),
                                 )
-                                Spacer(SharedWidth8)
+                                SpacerW8()
                                 AppTitleSemiBoldText(
                                     "最近一次批量操作",
                                     modifier = sharedWeight(1f),
@@ -471,12 +470,12 @@ exit = SharedFadeExit,
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            Spacer(SharedHeight6)
+                            SpacerH6()
                             Text(
                                 operation.summaryText(),
                                 style = sharedTextStyle(1, FontWeight.Medium),
                             )
-                            Spacer(SharedHeight8)
+                            SpacerH8()
                             val progress by animateFloatAsState(
                                 targetValue =
                                     operation.progressPercent /
@@ -492,7 +491,7 @@ exit = SharedFadeExit,
                             )
                             for (id in operation.appIds) {
                                 val app = appsById[id]
-                                Spacer(SharedHeight6)
+                                SpacerH6()
                                 AppCenterRow(
                                 ) {
                                     AppBodyText(
@@ -530,7 +529,7 @@ exit = SharedFadeExit,
                                     }
                                 }
                             }
-                            Spacer(SharedHeight10)
+                            SpacerH10()
                             FlowRow(
                                 horizontalArrangement =
                                     SpacedBy8,
@@ -592,7 +591,7 @@ exit = SharedFadeExit,
                                         AppIcon(
                                             IconRefresh,
                                         )
-                                        Spacer(SharedWidth6)
+                                        SpacerW6()
                                         Text("重试未完成的")
                                     }
                                 }
@@ -647,7 +646,7 @@ exit = SharedFadeExit,
                             },
                         )
                         AppIcon(app, size = 44)
-                        Spacer(SharedWidth12)
+                        SpacerW12()
                         Column(modifier = sharedWeight(1f)) {
                             AppTitleSemiBoldText(
                                 app.name,
@@ -1068,7 +1067,7 @@ fun NotificationCenterScreen(
     val visible = inboxPair.first
     val unread = inboxPair.second
 
-    Column(modifier = SharedFillMaxSize) {
+    AppColumnFillMaxSize {
         SubTopBar("通知中心", onBack)
         ScrollbarLazyColumn(
             modifier = SharedFillMaxSize,
@@ -1077,7 +1076,7 @@ fun NotificationCenterScreen(
         ) {
             item(key = "inbox-summary", contentType = "inbox-summary") {
                 GroupCard {
-                    Column(modifier = SharedPadding18) {
+                    AppColumnPadding18 {
                         AppTitleBoldText(
                             if (all.isEmptyDirect()) {
                                 "暂时没有通知"
@@ -1087,7 +1086,7 @@ fun NotificationCenterScreen(
                                 "全部读完了，共 ${all.size} 条"
                             },
                         )
-                        Spacer(SharedHeight10)
+                        SpacerH10()
                         FlowRow(
                             horizontalArrangement =
                                 SpacedBy8,
@@ -1104,7 +1103,7 @@ fun NotificationCenterScreen(
                             )
                         }
                         if (all.isNotEmptyDirect()) {
-                            Spacer(SharedHeight10)
+                            SpacerH10()
                             FlowRow(
                                 horizontalArrangement =
                                     SpacedBy8,
@@ -1127,7 +1126,7 @@ fun NotificationCenterScreen(
                                         AppIcon(
                                             IconCheckCircle,
                                         )
-                                        Spacer(SharedWidth6)
+                                        SpacerW6()
                                         Text(
                                             "全部标已读",
                                         )
@@ -1160,7 +1159,7 @@ fun NotificationCenterScreen(
                                         AppIcon(
                                             IconDeleteSweep,
                                         )
-                                        Spacer(SharedWidth6)
+                                        SpacerW6()
                                         Text("清掉已读")
                                     }
                                 }
@@ -1172,7 +1171,7 @@ fun NotificationCenterScreen(
                                     AppIcon(
                                         IconDelete,
                                     )
-                                    Spacer(SharedWidth6)
+                                    SpacerW6()
                                     Text("清空全部")
                                 }
                             }
@@ -1253,7 +1252,7 @@ exit = SharedFadeExit,
                             tint = appPrimaryColor(),
                             modifier = SharedSize24,
                         )
-                        Spacer(SharedWidth12)
+                        SpacerW12()
                         Column(modifier = sharedWeight(1f)) {
                             AppCenterRow(
                             ) {
@@ -1394,15 +1393,13 @@ fun PreloadSettingsCard(state: StoreState) {
         // whole storage usage walk. Same bytes.
         StorageManager.iconCacheBytes(context)
     }
-    Column(
-        modifier = SharedPaddingH18V10,
-    ) {
+    AppColumnPaddingH18V10 {
         AppCenterRow() {
             AppIcon(
                 IconSpeed,
                 tint = appPrimaryColor(),
             )
-            Spacer(SharedWidth16)
+            SpacerW16()
             Column(modifier = sharedWeight(1f)) {
                 AppTitleText(
                     "图片预加载",
@@ -1419,7 +1416,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 )
             }
         }
-        Spacer(SharedHeight8)
+        SpacerH8()
         FlowRow(
             horizontalArrangement = SpacedBy8,
             modifier = SharedFillMaxWidth,
@@ -1441,12 +1438,12 @@ fun PreloadSettingsCard(state: StoreState) {
             color = appOnSurfaceVariantColor(),
             modifier = SharedPaddingTop4,
         )
-        Spacer(SharedHeight10)
+        SpacerH10()
         Text(
             "每轮最多预加载几张",
             style = sharedTextStyle(4, FontWeight.SemiBold),
         )
-        Spacer(SharedHeight6)
+        SpacerH6()
         FlowRow(
             horizontalArrangement = SpacedBy8,
             modifier = SharedFillMaxWidth,
@@ -1470,7 +1467,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 )
             }
         }
-        Spacer(SharedHeight6)
+        SpacerH6()
         AppCenterRow(
             modifier = SharedFillMaxWidth
                 .semantics(mergeDescendants = true) {
@@ -1506,7 +1503,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 },
             )
         }
-        Spacer(SharedHeight8)
+        SpacerH8()
         AppBodyText(
             "图标缓存：目录里 $totalIcons 个 App 有图标，" +
                 "已缓存 $cachedIcons 个，缓存共占 " +
@@ -1516,7 +1513,7 @@ fun PreloadSettingsCard(state: StoreState) {
             color = appOnSurfaceVariantColor(),
         )
         if (totalIcons > 0) {
-            Spacer(SharedHeight6)
+            SpacerH6()
             val share by animateFloatAsState(
                 targetValue = cachedIcons.toFloat() / totalIcons,
                 animationSpec = SharedFloatSpring,
@@ -1527,7 +1524,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
             )
         }
-        Spacer(SharedHeight10)
+        SpacerH10()
         FlowRow(
             horizontalArrangement = SpacedBy8,
             modifier = SharedFillMaxWidth,
@@ -1546,7 +1543,7 @@ fun PreloadSettingsCard(state: StoreState) {
                         IconWifi,
                     )
                 }
-                Spacer(SharedWidth6)
+                SpacerW6()
                 Text(
                     if (state.preloadRunning) {
                         "预加载中…"
@@ -1571,7 +1568,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 AppIcon(
                     IconDeleteSweep,
                 )
-                Spacer(SharedWidth6)
+                SpacerW6()
                 Text("清图标缓存")
             }
         }
