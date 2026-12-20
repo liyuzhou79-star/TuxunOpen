@@ -70,7 +70,7 @@ fun catalogEpochDay(raw: String?): Long? {
             return hit.takeIfDirect { it != SharedLongMinValue }
         }
     }
-    if (catalogEpochDayCache.sizeDirect() > 4096) {
+    if (catalogEpochDayCache.sizeEntry() > 4096) {
         catalogEpochDayCache.clearEntry()
     }
     val cached = catalogEpochDayCache.getOrPutDirect(key) {
@@ -111,7 +111,7 @@ fun parseCatalogDateMillis(raw: String?): Long? {
     }
     localMidnightCache[epochDay]?.letDirect { return it }
     val built = localMidnightOf(epochDay)
-    if (localMidnightCache.sizeDirect() > 4096) {
+    if (localMidnightCache.sizeEntry() > 4096) {
         localMidnightCache.clearEntry()
     }
     localMidnightCache[epochDay] = built
@@ -249,7 +249,7 @@ fun formatCatalogDay(millis: Long): String {
     }
     val label = year.toStringEntry().padStartEntry(4, '0') +
         "-" + pad2Entry(month) + "-" + pad2Entry(day)
-    if (catalogDayLabelCache.sizeDirect() > 2048) {
+    if (catalogDayLabelCache.sizeEntry() > 2048) {
         catalogDayLabelCache.clearEntry()
     }
     catalogDayLabelCache[epochDay] = label
@@ -275,7 +275,7 @@ fun formatCatalogMonth(millis: Long): String {
     catalogMonthLabelCache[key]?.letDirect { return it }
     val label = year.toStringEntry().padStartEntry(4, '0') +
         "-" + pad2Entry(month)
-    if (catalogMonthLabelCache.sizeDirect() > 512) {
+    if (catalogMonthLabelCache.sizeEntry() > 512) {
         catalogMonthLabelCache.clearEntry()
     }
     catalogMonthLabelCache[key] = label

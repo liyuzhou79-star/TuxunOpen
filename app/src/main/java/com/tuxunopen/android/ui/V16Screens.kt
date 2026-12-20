@@ -28,7 +28,7 @@ import com.tuxunopen.android.data.arrayListEntry
 
 import com.tuxunopen.android.data.dpEntry
 import com.tuxunopen.android.data.secondEntry
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 
 import com.tuxunopen.android.data.SharedAppHealthSeverityUrgent
 import com.tuxunopen.android.data.SharedTrafficNetworkKindEthernet
@@ -216,7 +216,7 @@ fun AppHealthScreen(
             // report; the filtered list cannot
             // outgrow it. Same rows.
             val out = arrayListEntry<AppHealthEntry>(
-                report.entries.sizeDirect(),
+                report.entries.sizeEntry(),
             )
             for (entry in report.entries) {
                 if (entry.isHealthy == (filter == 2)) {
@@ -357,7 +357,7 @@ fun AppHealthScreen(
             itemsEntry(shownHealth, key = { "health-" + it.app.listKey }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
             }
-            if (shown.sizeDirect() > 15) {
+            if (shown.sizeEntry() > 15) {
                 itemEntry(key = "health-expand", contentType = "health-expand") {
                     AppTextButtonEntry(
                         onClick = {
@@ -370,7 +370,7 @@ fun AppHealthScreen(
                                 "收起，只看前十五个"
                             } else {
                                 "展开全部 " +
-                                    shown.sizeDirect() + " 个"
+                                    shown.sizeEntry() + " 个"
                             },
                         )
                     }
@@ -507,7 +507,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // map + toSet were multi-pass; fill the map and
     // set directly (later rating still wins).
     val ratings =
-        linkedHashMapDirect<String, Int>(state.ratingNotes.sizeDirect() * 2)
+        linkedHashMapDirect<String, Int>(state.ratingNotes.sizeEntry() * 2)
     for (note in state.ratingNotes) {
         if (note.hasRating) ratings[note.appId] = note.rating
     }
@@ -517,7 +517,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // Same ids, same recommendations.
     val installedPairs = state.installedPairsEntry()
     val installedIds =
-        linkedHashSetEntry<String>(installedPairs.sizeDirect() * 2)
+        linkedHashSetEntry<String>(installedPairs.sizeEntry() * 2)
     for ((app, _) in installedPairs) {
         installedIds.addEntry(app.id)
     }
@@ -765,7 +765,7 @@ fun SmartRecommendScreen(
                     modifier = SharedFillMaxWidth,
                 )
             }
-            if (shown.sizeDirect() > 15) {
+            if (shown.sizeEntry() > 15) {
                 itemEntry(key = "rec-expand", contentType = "rec-expand") {
                     AppTextButtonEntry(
                         onClick = {
@@ -778,7 +778,7 @@ fun SmartRecommendScreen(
                                 "收起，只看前十五个"
                             } else {
                                 "展开全部 " +
-                                    shown.sizeDirect() + " 个"
+                                    shown.sizeEntry() + " 个"
                             },
                         )
                     }
@@ -1057,7 +1057,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            if (stats.byApp.sizeDirect() > 15) {
+            if (stats.byApp.sizeEntry() > 15) {
                 itemEntry(key = "traffic-expand", contentType = "traffic-expand") {
                     AppTextButtonEntry(
                         onClick = {
@@ -1070,7 +1070,7 @@ fun TrafficStatsScreen(
                                 "收起，只看前十五个"
                             } else {
                                 "展开全部 " +
-                                    stats.byApp.sizeDirect() + " 个"
+                                    stats.byApp.sizeEntry() + " 个"
                             },
                         )
                     }
@@ -1088,7 +1088,7 @@ fun TrafficStatsScreen(
                         )
                         SpacerH6Entry()
                         AppBodyTextEntry(
-                            "下载记录 ${records.sizeDirect()} 条、" +
+                            "下载记录 ${records.sizeEntry()} 条、" +
                                 "流量记录 ${stats.totalCount} 条。" +
                                 "分享文本给人看，复制 JSON 给程序读，" +
                                 "复制 CSV 能进表格软件。" +

@@ -126,14 +126,14 @@ data class CatalogSubscriptionAlert(
     val updatedApps: List<CatalogApp> = emptyListEntry(),
 ) {
     val isEmpty: Boolean get() = newApps.isEmptyEntry() && updatedApps.isEmptyEntry()
-    val totalCount: Int get() = newApps.sizeDirect() + updatedApps.sizeDirect()
+    val totalCount: Int get() = newApps.sizeEntry() + updatedApps.sizeEntry()
 
     /** One plain-language line, e.g. "分类「游戏」新收录 2 个". */
     fun summary(): String {
         val parts = arrayListEntry<String>()
-        if (newApps.isNotEmptyEntry()) parts.addEntry("新收录 ${newApps.sizeDirect()} 个")
+        if (newApps.isNotEmptyEntry()) parts.addEntry("新收录 ${newApps.sizeEntry()} 个")
         if (updatedApps.isNotEmptyEntry()) {
-            parts.addEntry("更新 ${updatedApps.sizeDirect()} 个")
+            parts.addEntry("更新 ${updatedApps.sizeEntry()} 个")
         }
         return if (parts.isEmptyEntry()) {
             "${subscription.displayLabel}没有变化"
@@ -148,18 +148,18 @@ data class CatalogSubscriptionAlert(
         // the names three times; collect only the
         // shown names and count the rest. Same line.
         val cap = limit.coerceAtLeastDirect(1)
-        val shown = arrayListEntry<String>(newApps.sizeDirect())
+        val shown = arrayListEntry<String>(newApps.sizeEntry())
         var total = 0
         for (app in newApps) {
             total++
-            if (shown.sizeDirect() < cap) shown.addEntry(app.name)
+            if (shown.sizeEntry() < cap) shown.addEntry(app.name)
         }
         for (app in updatedApps) {
             total++
-            if (shown.sizeDirect() < cap) shown.addEntry(app.name)
+            if (shown.sizeEntry() < cap) shown.addEntry(app.name)
         }
         if (total == 0) return ""
-        val rest = total - shown.sizeDirect()
+        val rest = total - shown.sizeEntry()
         return shown.joinDirect("、") +
             if (rest > 0) " 等 $total 个" else ""
     }
@@ -204,13 +204,13 @@ object CatalogSubscriptionAlerts {
             return emptyListEntry()
         }
         val wanted = hashSetDirect<String>(
-            (diff.newlyAddedIds.sizeDirect() +
-                diff.updatedIds.sizeDirect()) * 2,
+            (diff.newlyAddedIds.sizeEntry() +
+                diff.updatedIds.sizeEntry()) * 2,
         )
         wanted.addAllEntry(diff.newlyAddedIds)
         wanted.addAllEntry(diff.updatedIds)
         val byId = hashMapDirect<String, CatalogApp>(
-            wanted.sizeDirect() * 2,
+            wanted.sizeEntry() * 2,
         )
         for (app in apps) {
             if (app.id in wanted) byId[app.id] = app
@@ -234,22 +234,22 @@ object CatalogSubscriptionAlerts {
         if (diff.isFirstSnapshot || subscriptions.isEmptyEntry()) {
             return emptyListEntry()
         }
-        val added = arrayListEntry<CatalogApp>(diff.newlyAddedIds.sizeDirect())
+        val added = arrayListEntry<CatalogApp>(diff.newlyAddedIds.sizeEntry())
         for (id in diff.newlyAddedIds) {
             byId[id]?.letDirect { added.addEntry(it) }
         }
-        val updated = arrayListEntry<CatalogApp>(diff.updatedIds.sizeDirect())
+        val updated = arrayListEntry<CatalogApp>(diff.updatedIds.sizeEntry())
         for (id in diff.updatedIds) {
             byId[id]?.letDirect { updated.addEntry(it) }
         }
         if (added.isEmptyEntry() && updated.isEmptyEntry()) return emptyListEntry()
-        val alerts = arrayListEntry<CatalogSubscriptionAlert>(subscriptions.sizeDirect())
+        val alerts = arrayListEntry<CatalogSubscriptionAlert>(subscriptions.sizeEntry())
         for (sub in subscriptions) {
-            val newApps = arrayListEntry<CatalogApp>(added.sizeDirect())
+            val newApps = arrayListEntry<CatalogApp>(added.sizeEntry())
             for (app in added) {
                 if (sub.matches(app)) newApps.addEntry(app)
             }
-            val updatedApps = arrayListEntry<CatalogApp>(updated.sizeDirect())
+            val updatedApps = arrayListEntry<CatalogApp>(updated.sizeEntry())
             if (sub.notifyUpdates) {
                 for (app in updated) {
                     if (sub.matches(app)) updatedApps.addEntry(app)
@@ -303,8 +303,8 @@ object CatalogSubscriptionAlerts {
     fun allAlertedApps(
         alerts: List<CatalogSubscriptionAlert>,
     ): List<CatalogApp> {
-        val seen = hashSetDirect<String>(alerts.sizeDirect() * 2)
-        val result = arrayListEntry<CatalogApp>(alerts.sizeDirect())
+        val seen = hashSetDirect<String>(alerts.sizeEntry() * 2)
+        val result = arrayListEntry<CatalogApp>(alerts.sizeEntry())
         for (alert in alerts) {
             // Perf (v6.64.0): newApps + updatedApps
             // copied both lists per alert; walk them
@@ -327,8 +327,8 @@ object CatalogSubscriptionAlerts {
         var newCount = 0
         var updatedCount = 0
         for (alert in alerts) {
-            newCount += alert.newApps.sizeDirect()
-            updatedCount += alert.updatedApps.sizeDirect()
+            newCount += alert.newApps.sizeEntry()
+            updatedCount += alert.updatedApps.sizeEntry()
         }
         val parts = arrayListEntry<String>()
         if (newCount > 0) parts.addEntry("$newCount 个新应用")
@@ -408,7 +408,7 @@ object CatalogSubscriptionStore {
     private fun deduped(
         subs: List<CatalogSubscription>,
     ): List<CatalogSubscription> {
-        val byKey = linkedHashMapDirect<String, CatalogSubscription>((subs.sizeDirect() * 2).coerceAtMostDirect(512))
+        val byKey = linkedHashMapDirect<String, CatalogSubscription>((subs.sizeEntry() * 2).coerceAtMostDirect(512))
         for (sub in subs) {
             val existing = byKey[sub.key]
             byKey[sub.key] = if (existing == null) {
@@ -443,8 +443,8 @@ object CatalogSubscriptionStore {
         }
         // Perf (v6.61.0): sort in place, trim in place.
         val list = sorted(arrayListEntry(byKey.valuesEntry()))
-        if (list.sizeDirect() > MAX_SUBSCRIPTIONS) {
-            list.clearRangeEntry(MAX_SUBSCRIPTIONS, list.sizeDirect())
+        if (list.sizeEntry() > MAX_SUBSCRIPTIONS) {
+            list.clearRangeEntry(MAX_SUBSCRIPTIONS, list.sizeEntry())
         }
         return list
     }
@@ -511,7 +511,7 @@ object CatalogSubscriptionStore {
         return out
     }
 
-    fun count(context: Context): Int = loadRawCatalogSubscriptionStoreEntry(context).sizeDirect()
+    fun count(context: Context): Int = loadRawCatalogSubscriptionStoreEntry(context).sizeEntry()
 
     fun get(
         context: Context,
@@ -546,7 +546,7 @@ object CatalogSubscriptionStore {
         val existing = cur.firstDirect {
             it.key == "${kind.id}:${normalizeSubscriptionValueEntry(clean)}"
         }
-        if (existing == null && cur.sizeDirect() >= MAX_SUBSCRIPTIONS) {
+        if (existing == null && cur.sizeEntry() >= MAX_SUBSCRIPTIONS) {
             return null
         }
         val stored = existing?.copy(
@@ -559,7 +559,7 @@ object CatalogSubscriptionStore {
         )
         // Perf (v6.64.0): filter + concat copied the
         // store twice; collect directly, stored last.
-        val next = arrayListEntry<CatalogSubscription>(cur.sizeDirect())
+        val next = arrayListEntry<CatalogSubscription>(cur.sizeEntry())
         for (entry in cur) {
             if (entry.key != stored.key) next.addEntry(entry)
         }
@@ -577,7 +577,7 @@ object CatalogSubscriptionStore {
         val cur = loadRawCatalogSubscriptionStoreEntry(context)
         // Perf (v6.64.0): none{} + filter walked the
         // store twice; one pass collects and flags.
-        val next = arrayListEntry<CatalogSubscription>(cur.sizeDirect())
+        val next = arrayListEntry<CatalogSubscription>(cur.sizeEntry())
         var found = false
         for (entry in cur) {
             if (entry.key == key) found = true else next.addEntry(entry)
@@ -645,8 +645,8 @@ object CatalogSubscriptionStore {
         // Perf (v6.61.0): collect real alerts and the
         // alerted keys in the same pass; ids collect
         // and sort in place. Same alerts and keys.
-        val real = arrayListEntry<CatalogSubscriptionAlert>(alerts.sizeDirect())
-        val alertedKeys = hashSetDirect<String>(alerts.sizeDirect() * 2)
+        val real = arrayListEntry<CatalogSubscriptionAlert>(alerts.sizeEntry())
+        val alertedKeys = hashSetDirect<String>(alerts.sizeEntry() * 2)
         for (alert in alerts) {
             if (!alert.isEmpty) {
                 real.addEntry(alert)
@@ -657,7 +657,7 @@ object CatalogSubscriptionStore {
         var written = 0
         for (alert in real) {
             val ids = arrayListEntry<String>(
-                alert.newApps.sizeDirect() + alert.updatedApps.sizeDirect(),
+                alert.newApps.sizeEntry() + alert.updatedApps.sizeEntry(),
             )
             for (app in alert.newApps) ids.addEntry(app.id)
             for (app in alert.updatedApps) ids.addEntry(app.id)
@@ -870,7 +870,7 @@ private val formatPerfMillisCache =
 fun formatPerfMillis(millis: Long): String {
     formatPerfMillisCache[millis]?.letDirect { return it }
     val label = formatPerfMillisRaw(millis)
-    if (formatPerfMillisCache.sizeDirect() > 2048) {
+    if (formatPerfMillisCache.sizeEntry() > 2048) {
         formatPerfMillisCache.clearEntry()
     }
     formatPerfMillisCache[millis] = label
@@ -1102,8 +1102,8 @@ val sample = arr.optJSONObjectEntry(i)
 if (sample != null) list.addEntry(sample)
 }
 list.sortByLongDescendingDirect { it.timeMillis}
-if (list.sizeDirect() > MAX_SAMPLES) {
-list.clearRangeEntry(MAX_SAMPLES, list.sizeDirect())
+if (list.sizeEntry() > MAX_SAMPLES) {
+list.clearRangeEntry(MAX_SAMPLES, list.sizeEntry())
 }
 list
 } catch (_: Exception) {
@@ -1118,8 +1118,8 @@ private fun persist(context: Context, samples: List<PerfSample>) {
 // trimmed; caller's list untouched.
 val capped = arrayListEntry(samples)
 capped.sortByLongDescendingDirect { it.timeMillis}
-if (capped.sizeDirect() > MAX_SAMPLES) {
-capped.clearRangeEntry(MAX_SAMPLES, capped.sizeDirect())
+if (capped.sizeEntry() > MAX_SAMPLES) {
+capped.clearRangeEntry(MAX_SAMPLES, capped.sizeEntry())
 }
 if (capped.isEmptyEntry()) {
 prefsPerfAuditStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
@@ -1171,13 +1171,13 @@ val out = arrayListEntry<PerfSample>()
 for (sample in loadRawPerfAuditStoreEntry(context)) {
 if (kind != null && sample.kind != kind) continue
 out.addEntry(sample)
-if (out.sizeDirect() >= limit) break
+if (out.sizeEntry() >= limit) break
 }
 return out
 }
 
 fun count(context: Context, kind: PerfEventKind? = null): Int =
-list(context, kind).sizeDirect()
+list(context, kind).sizeEntry()
 
 fun latest(
 context: Context,
@@ -1225,8 +1225,8 @@ ok = ok,
 }
 
 private fun percentile(sortedAsc: List<Long>, fraction: Double): Long {
-val rank = ceil(fraction * sortedAsc.sizeDirect()).toIntEntry()
-.coerceInDirect(1, sortedAsc.sizeDirect())
+val rank = ceil(fraction * sortedAsc.sizeEntry()).toIntEntry()
+.coerceInDirect(1, sortedAsc.sizeEntry())
 return sortedAsc[rank - 1]
 }
 
@@ -1240,13 +1240,13 @@ samples: List<PerfSample>,
 // samples many times; collect once, sort in
 // place, derive ok/durations in one pass and
 // average by index. Same summary numbers.
-val mine = arrayListEntry<PerfSample>(samples.sizeDirect())
+val mine = arrayListEntry<PerfSample>(samples.sizeEntry())
 for (sample in samples) {
 if (sample.kind == kind) mine.addEntry(sample)
 }
 mine.sortByLongDescendingDirect { it.timeMillis}
-val okSamples = arrayListEntry<PerfSample>(mine.sizeDirect())
-val durations = arrayListEntry<Long>(mine.sizeDirect())
+val okSamples = arrayListEntry<PerfSample>(mine.sizeEntry())
+val durations = arrayListEntry<Long>(mine.sizeEntry())
 for (sample in mine) {
 if (sample.ok) {
 okSamples.addEntry(sample)
@@ -1255,8 +1255,8 @@ durations.addEntry(sample.durationMillis)
 }
 durations.sortEntry()
 // Trend: newest half (at most 10) vs the half before it.
-val recentSize = minDirect(10, okSamples.sizeDirect())
-val earlierSize = minDirect(10, okSamples.sizeDirect() - recentSize)
+val recentSize = minDirect(10, okSamples.sizeEntry())
+val earlierSize = minDirect(10, okSamples.sizeEntry() - recentSize)
 val trend = if (recentSize >= 3 && earlierSize >= 3) {
 var recentSum = 0.0
 for (i in 0 until recentSize) {
@@ -1279,8 +1279,8 @@ null
 }
 return PerfKindSummary(
 kind = kind,
-sampleCount = okSamples.sizeDirect(),
-failureCount = mine.sizeDirect() - okSamples.sizeDirect(),
+sampleCount = okSamples.sizeEntry(),
+failureCount = mine.sizeEntry() - okSamples.sizeEntry(),
 lastMillis = okSamples.firstDirectOrNull()?.durationMillis,
 lastAtMillis = mine.firstDirectOrNull()?.timeMillis?: 0L,
 averageMillis = if (durations.isEmptyEntry()) {
@@ -1289,7 +1289,7 @@ null
 // Same accumulation order as average().
 var sum = 0.0
 for (value in durations) sum += value
-(sum / durations.sizeDirect()).toLongEntry()
+(sum / durations.sizeEntry()).toLongEntry()
 },
 medianMillis = durations.takeIfDirect { it.isNotEmptyEntry()}
 ?.letDirect { percentilePerfAuditStoreEntry(it, 0.5)},
@@ -1311,7 +1311,7 @@ fun summaries(context: Context): List<PerfKindSummary> {
 val samples = loadRawPerfAuditStoreEntry(context)
 // Perf (v6.66.0): map lambda pass; collect
 // the summaries directly. Same list.
-val out = arrayListEntry<PerfKindSummary>(PerfEventKind.entries.sizeDirect())
+val out = arrayListEntry<PerfKindSummary>(PerfEventKind.entries.sizeEntry())
 for (kind in PerfEventKind.entries) {
 out.addEntry(summarizePerfAuditStoreEntry(kind, samples))
 }
@@ -1329,7 +1329,7 @@ generatedAtMillis = nowMillis,
 // Perf (v6.66.0): map lambda pass; collect
 // the summaries directly. Same list.
 summaries = runDirect {
-val out = arrayListEntry<PerfKindSummary>(PerfEventKind.entries.sizeDirect())
+val out = arrayListEntry<PerfKindSummary>(PerfEventKind.entries.sizeEntry())
 for (kind in PerfEventKind.entries) {
 out.addEntry(summarizePerfAuditStoreEntry(kind, samples))
 }
@@ -1692,7 +1692,7 @@ null
 // order.
 private val catalogSubscriptionComparator:
     Comparator<CatalogSubscription> =
-    compareBy<CatalogSubscription> { it.kind.ordinalDirect() }
+    compareBy<CatalogSubscription> { it.kind.ordinalEntry() }
         .thenBy(SharedCaseInsensitiveOrder) { it.value }
 
 // v10.105.0 shared entries: constructors,

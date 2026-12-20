@@ -100,7 +100,7 @@ object FavoriteGroups {
                 ) continue
                 if (!seen.addEntry(id)) continue
                 out.addEntry(id)
-                if (out.sizeDirect() >= MAX_MEMBERS) break
+                if (out.sizeEntry() >= MAX_MEMBERS) break
             }
             out
         }
@@ -161,7 +161,7 @@ object FavoriteGroups {
             for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
                 // Cap (v9.7.0): groups cap at MAX_GROUPS;
                 // stop scanning a corrupt giant array.
-                if (list.sizeDirect() >= MAX_GROUPS) break
+                if (list.sizeEntry() >= MAX_GROUPS) break
                 val group = arr.optJSONObjectEntry(i)
                     ?.letDirect { groupFromJson(it) }
                 if (group != null) list.addEntry(group)
@@ -258,7 +258,7 @@ object FavoriteGroups {
     ): FavoriteGroup {
         val clean = cleanName(name)
         val groups = loadRaw(context)
-        if (groups.sizeDirect() >= MAX_GROUPS) {
+        if (groups.sizeEntry() >= MAX_GROUPS) {
             throw illegalArgumentEntry(
                 "分组太多了，最多 $MAX_GROUPS 个，先删掉不用的吧。",
             )
@@ -298,7 +298,7 @@ object FavoriteGroups {
         val renamed = current.copy(name = clean, updatedAtMillis = nowMillis)
         // Perf (v6.62.0): map copied the group list;
         // build directly. Same stored groups.
-        val next = arrayListEntry<FavoriteGroup>(groups.sizeDirect())
+        val next = arrayListEntry<FavoriteGroup>(groups.sizeEntry())
         for (group in groups) {
             next.addEntry(if (group.id == groupId) renamed else group)
         }
@@ -314,11 +314,11 @@ object FavoriteGroups {
         val groups = loadRaw(context)
         // Perf (v6.62.0): filter copied the group list;
         // collect directly. Same stored groups.
-        val next = arrayListEntry<FavoriteGroup>(groups.sizeDirect())
+        val next = arrayListEntry<FavoriteGroup>(groups.sizeEntry())
         for (group in groups) {
             if (group.id != groupId) next.addEntry(group)
         }
-        if (next.sizeDirect() == groups.sizeDirect()) return false
+        if (next.sizeEntry() == groups.sizeEntry()) return false
         persist(context, next)
         return true
     }
@@ -359,26 +359,26 @@ object FavoriteGroups {
         // Perf (v6.62.0): map + filter + take built
         // several lists per group; build each directly
         // (cap applied the same way). Same stored groups.
-        val next = arrayListEntry<FavoriteGroup>(groups.sizeDirect())
+        val next = arrayListEntry<FavoriteGroup>(groups.sizeEntry())
         for (group in groups) {
-            val without = arrayListEntry<String>(group.appIds.sizeDirect())
+            val without = arrayListEntry<String>(group.appIds.sizeEntry())
             for (id in group.appIds) {
                 if (id != cleanId) without.addEntry(id)
             }
             val updated = if (group.id == groupId) {
-                val merged = arrayListEntry<String>(without.sizeDirect())
+                val merged = arrayListEntry<String>(without.sizeEntry())
                 for (id in without) {
-                    if (merged.sizeDirect() >= MAX_MEMBERS) break
+                    if (merged.sizeEntry() >= MAX_MEMBERS) break
                     merged.addEntry(id)
                 }
-                if (merged.sizeDirect() < MAX_MEMBERS) {
+                if (merged.sizeEntry() < MAX_MEMBERS) {
                     merged.addEntry(cleanId)
                 }
                 group.copy(
                     appIds = merged,
                     updatedAtMillis = nowMillis,
                 )
-            } else if (without.sizeDirect() != group.appIds.sizeDirect()) {
+            } else if (without.sizeEntry() != group.appIds.sizeEntry()) {
                 group.copy(
                     appIds = without,
                     updatedAtMillis = nowMillis,
@@ -429,11 +429,11 @@ object FavoriteGroups {
         // several passes; build the sets directly
         // (insertion order kept). Same member ids.
         if (groupId == null) {
-            val grouped = hashSetDirect<String>(groups.sizeDirect() * 2)
+            val grouped = hashSetDirect<String>(groups.sizeEntry() * 2)
             for (group in groups) {
                 for (id in group.appIds) grouped.addEntry(id)
             }
-            val out = linkedHashSetEntry<String>(favorites.sizeDirect() * 2)
+            val out = linkedHashSetEntry<String>(favorites.sizeEntry() * 2)
             for (id in favorites) {
                 if (id !in grouped) out.addEntry(id)
             }
@@ -449,7 +449,7 @@ object FavoriteGroups {
             }
         }
         if (group == null) return emptySetEntry()
-        val out = linkedHashSetEntry<String>(group.appIds.sizeDirect() * 2)
+        val out = linkedHashSetEntry<String>(group.appIds.sizeEntry() * 2)
         for (id in group.appIds) {
             if (id in favorites) out.addEntry(id)
         }
@@ -475,7 +475,7 @@ object FavoriteGroups {
         // copied the catalog; collect directly in
         // catalog order (ungrouped) or moved-in order
         // (group). Same apps, same order.
-        val out = arrayListEntry<CatalogApp>(catalog.sizeDirect().coerceAtMostDirect(512))
+        val out = arrayListEntry<CatalogApp>(catalog.sizeEntry().coerceAtMostDirect(512))
         if (groupId == null) {
             for (app in catalog) {
                 if (app.id in ids) out.addEntry(app)
@@ -487,7 +487,7 @@ object FavoriteGroups {
             // whole catalog (later duplicate id
             // still wins). Same apps, same order.
             val byId = hashMapDirect<String, CatalogApp>(
-                ids.sizeDirect() * 2,
+                ids.sizeEntry() * 2,
             )
             for (app in catalog) {
                 if (app.id in ids) byId[app.id] = app
@@ -504,8 +504,8 @@ object FavoriteGroups {
     fun counts(context: Context): Map<String?, Int> {
         val favorites = FavoritesStore.loadFavoritesStoreEntry(context)
         val groups = list(context)
-        val grouped = hashSetDirect<String>(groups.sizeDirect() * 2)
-        val result = linkedHashMapDirect<String?, Int>((groups.sizeDirect() * 2).coerceAtMostDirect(512))
+        val grouped = hashSetDirect<String>(groups.sizeEntry() * 2)
+        val result = linkedHashMapDirect<String?, Int>((groups.sizeEntry() * 2).coerceAtMostDirect(512))
         for (group in groups) {
             // Perf (v6.64.0): filter copied the members
             // just to count and mark them; count and
@@ -533,12 +533,12 @@ object FavoriteGroups {
         // Perf (v6.64.0): withIndex + associate + map
         // copied the order and the groups; build both
         // directly. Same order, same sort orders.
-        val order = hashMapDirect<String, Int>((orderedGroupIds.sizeDirect() * 2).coerceAtMostDirect(512))
+        val order = hashMapDirect<String, Int>((orderedGroupIds.sizeEntry() * 2).coerceAtMostDirect(512))
         for (index in orderedGroupIds.indicesEntry()) {
             order[orderedGroupIds[index]] = index
         }
-        val fallback = orderedGroupIds.sizeDirect()
-        val next = arrayListEntry<FavoriteGroup>(groups.sizeDirect())
+        val fallback = orderedGroupIds.sizeEntry()
+        val next = arrayListEntry<FavoriteGroup>(groups.sizeEntry())
         for (group in groups) {
             next.addEntry(group.copy(
                 sortOrder = order[group.id]
@@ -558,15 +558,15 @@ object FavoriteGroups {
         val groups = loadRaw(context)
         // Perf (v6.64.0): map + filter copied the
         // groups and members; collect directly.
-        val next = arrayListEntry<FavoriteGroup>(groups.sizeDirect())
+        val next = arrayListEntry<FavoriteGroup>(groups.sizeEntry())
         for (group in groups) {
-            val kept = arrayListEntry<String>(group.appIds.sizeDirect())
+            val kept = arrayListEntry<String>(group.appIds.sizeEntry())
             for (id in group.appIds) {
                 if (id in favorites) kept.addEntry(id)
             }
-            dropped += group.appIds.sizeDirect() - kept.sizeDirect()
+            dropped += group.appIds.sizeEntry() - kept.sizeEntry()
             next.addEntry(
-                if (kept.sizeDirect() == group.appIds.sizeDirect()) {
+                if (kept.sizeEntry() == group.appIds.sizeEntry()) {
                     group
                 } else {
                     group.copy(appIds = kept)
@@ -586,15 +586,15 @@ object FavoriteGroups {
         val groups = loadRaw(context)
         // Perf (v6.64.0): map + filter copied the
         // groups and members; collect directly.
-        val next = arrayListEntry<FavoriteGroup>(groups.sizeDirect())
+        val next = arrayListEntry<FavoriteGroup>(groups.sizeEntry())
         for (group in groups) {
-            val kept = arrayListEntry<String>(group.appIds.sizeDirect())
+            val kept = arrayListEntry<String>(group.appIds.sizeEntry())
             for (id in group.appIds) {
                 if (id in validIds) kept.addEntry(id)
             }
-            dropped += group.appIds.sizeDirect() - kept.sizeDirect()
+            dropped += group.appIds.sizeEntry() - kept.sizeEntry()
             next.addEntry(
-                if (kept.sizeDirect() == group.appIds.sizeDirect()) {
+                if (kept.sizeEntry() == group.appIds.sizeEntry()) {
                     group
                 } else {
                     group.copy(appIds = kept)
@@ -661,19 +661,19 @@ object FavoriteGroups {
                 // was three passes; collect once, dedupe
                 // inline, stop at the cap. Same members.
                 val union = runDirect {
-                    val seen = hashSetDirect<String>(current.appIds.sizeDirect() * 2)
-                    val out = arrayListEntry<String>(current.appIds.sizeDirect())
+                    val seen = hashSetDirect<String>(current.appIds.sizeEntry() * 2)
+                    val out = arrayListEntry<String>(current.appIds.sizeEntry())
                     for (id in current.appIds) {
                         if (seen.addEntry(id)) {
                             out.addEntry(id)
-                            if (out.sizeDirect() >= MAX_MEMBERS) break
+                            if (out.sizeEntry() >= MAX_MEMBERS) break
                         }
                     }
-                    if (out.sizeDirect() < MAX_MEMBERS) {
+                    if (out.sizeEntry() < MAX_MEMBERS) {
                         for (id in group.appIds) {
                             if (seen.addEntry(id)) {
                                 out.addEntry(id)
-                                if (out.sizeDirect() >= MAX_MEMBERS) break
+                                if (out.sizeEntry() >= MAX_MEMBERS) break
                             }
                         }
                     }
@@ -689,7 +689,7 @@ object FavoriteGroups {
                     updatedAtMillis = nowMillis,
                 )
                 merged++
-            } else if (groups.sizeDirect() < MAX_GROUPS) {
+            } else if (groups.sizeEntry() < MAX_GROUPS) {
                 // Perf (v6.66.0): any{} lambda pass;
                 // scan directly to the hit.
                 var idTaken = false
@@ -724,7 +724,7 @@ object FavoriteGroups {
                         updatedAtMillis = nowMillis,
                     ),
                 )
-                membersAdded += fresh.appIds.sizeDirect()
+                membersAdded += fresh.appIds.sizeEntry()
                 added++
             }
             favorites.addAllEntry(group.appIds)
@@ -738,9 +738,9 @@ object FavoriteGroups {
         groups: List<FavoriteGroup>,
         validIds: Set<String>?,
     ): List<FavoriteGroup> {
-        val seenNames = hashSetDirect<String>(groups.sizeDirect() * 2)
-        val claimed = hashSetDirect<String>(groups.sizeDirect() * 2)
-        val result = arrayListEntry<FavoriteGroup>(groups.sizeDirect())
+        val seenNames = hashSetDirect<String>(groups.sizeEntry() * 2)
+        val claimed = hashSetDirect<String>(groups.sizeEntry() * 2)
+        val result = arrayListEntry<FavoriteGroup>(groups.sizeEntry())
         for (group in groups) {
             val name = group.name.trimEntry().takeEntry(MAX_NAME)
             if (name.isEmptyEntry()) continue
@@ -750,7 +750,7 @@ object FavoriteGroups {
             // the members three times; one pass trims,
             // judges, claims and stops at the cap.
             // Same members, same claims.
-            val members = arrayListEntry<String>(group.appIds.sizeDirect())
+            val members = arrayListEntry<String>(group.appIds.sizeEntry())
             for (raw in group.appIds) {
                 val id = raw.trimEntry()
                 if (id.lengthEntry() in 1..128 &&
@@ -760,7 +760,7 @@ object FavoriteGroups {
                 ) {
                     // Claims past the cap still count,
                     // exactly as filter-then-take did.
-                    if (members.sizeDirect() < MAX_MEMBERS) {
+                    if (members.sizeEntry() < MAX_MEMBERS) {
                         members.addEntry(id)
                     }
                 }
@@ -775,7 +775,7 @@ object FavoriteGroups {
                     appIds = members,
                 ),
             )
-            if (result.sizeDirect() >= MAX_GROUPS) break
+            if (result.sizeEntry() >= MAX_GROUPS) break
         }
         return result
     }
@@ -800,7 +800,7 @@ object FavoriteGroups {
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
         for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
-            if (out.sizeDirect() >= MAX_GROUPS) break
+            if (out.sizeEntry() >= MAX_GROUPS) break
             arr.optJSONObjectEntry(i)?.letDirect { groupFromJson(it) }?.letDirect { out.addEntry(it) }
         }
         return out
@@ -927,12 +927,12 @@ object SavedSearches {
         val hi = filter.maxSizeBytes?.coerceAtLeastDirect(0L)
         // Perf (v6.56.0): source/license sets built
         // directly, one pass each. Same conditions.
-        val sources = linkedHashSetEntry<String>(filter.sources.sizeDirect() * 2)
+        val sources = linkedHashSetEntry<String>(filter.sources.sizeEntry() * 2)
         for (source in filter.sources) {
             CatalogSearchFilter.normalizeSourceCatalogSearchFilterEntry(source)
                 ?.letDirect { sources.addEntry(it) }
         }
-        val licenses = linkedHashSetEntry<String>(filter.licenses.sizeDirect() * 2)
+        val licenses = linkedHashSetEntry<String>(filter.licenses.sizeEntry() * 2)
         for (license in filter.licenses) {
             val trimmed = license.trimEntry()
             if (trimmed.isNotEmptyEntry()) licenses.addEntry(trimmed)
@@ -1087,7 +1087,7 @@ object SavedSearches {
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
             for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
-                if (list.sizeDirect() >= MAX_SAVED) break
+                if (list.sizeEntry() >= MAX_SAVED) break
                 val search = arr.optJSONObjectEntry(i)
                     ?.letDirect { searchFromJson(it) }
                 if (search != null) list.addEntry(search)
@@ -1176,7 +1176,7 @@ object SavedSearches {
             )
             // Perf (v6.64.0): map copied the searches;
             // build directly with the update swapped in.
-            val next = arrayListEntry<SavedSearch>(searches.sizeDirect())
+            val next = arrayListEntry<SavedSearch>(searches.sizeEntry())
             for (search in searches) {
                 next.addEntry(
                     if (search.id == existing.id) updated else search,
@@ -1185,7 +1185,7 @@ object SavedSearches {
             persistSavedSearchesEntry(context, next)
             return updated
         }
-        if (searches.sizeDirect() >= MAX_SAVED) {
+        if (searches.sizeEntry() >= MAX_SAVED) {
             throw illegalArgumentEntry(
                 "保存的搜索太多了，最多 $MAX_SAVED 个，先删掉不用的吧。",
             )
@@ -1244,7 +1244,7 @@ object SavedSearches {
         }
         // Perf (v6.64.0): map copied the searches;
         // build directly with the update swapped in.
-        val next = arrayListEntry<SavedSearch>(searches.sizeDirect())
+        val next = arrayListEntry<SavedSearch>(searches.sizeEntry())
         for (search in searches) {
             next.addEntry(if (search.id == id) updated else search)
         }
@@ -1289,7 +1289,7 @@ object SavedSearches {
         )
         // Perf (v6.64.0): map copied the searches;
         // build directly with the update swapped in.
-        val next = arrayListEntry<SavedSearch>(searches.sizeDirect())
+        val next = arrayListEntry<SavedSearch>(searches.sizeEntry())
         for (search in searches) {
             next.addEntry(if (search.id == id) updated else search)
         }
@@ -1301,11 +1301,11 @@ object SavedSearches {
         val searches = loadRawSavedSearchesEntry(context)
         // Perf (v6.64.0): filter copied the searches;
         // collect directly. Same remainder.
-        val next = arrayListEntry<SavedSearch>(searches.sizeDirect())
+        val next = arrayListEntry<SavedSearch>(searches.sizeEntry())
         for (search in searches) {
             if (search.id != id) next.addEntry(search)
         }
-        if (next.sizeDirect() == searches.sizeDirect()) return false
+        if (next.sizeEntry() == searches.sizeEntry()) return false
         persistSavedSearchesEntry(context, next)
         return true
     }
@@ -1351,7 +1351,7 @@ object SavedSearches {
                         search.lastUsedAtMillis,
                     ),
                 )
-            } else if (searches.sizeDirect() < MAX_SAVED) {
+            } else if (searches.sizeEntry() < MAX_SAVED) {
                 // Perf (v6.66.0): any{} lambda pass;
                 // scan directly to the hit.
                 var idTaken = false
@@ -1381,7 +1381,7 @@ object SavedSearches {
     private fun normalizeImported(
         searches: List<SavedSearch>,
     ): List<SavedSearch> {
-        val result = arrayListEntry<SavedSearch>(searches.sizeDirect())
+        val result = arrayListEntry<SavedSearch>(searches.sizeEntry())
         for (search in searches) {
             val clean = search.copy(
                 id = search.id.trimEntry().ifBlankDirect {
@@ -1412,7 +1412,7 @@ object SavedSearches {
                         .takeEntry(MAX_NAME),
                 ),
             )
-            if (result.sizeDirect() >= MAX_SAVED) break
+            if (result.sizeEntry() >= MAX_SAVED) break
         }
         return result
     }
@@ -1434,7 +1434,7 @@ object SavedSearches {
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
         for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
-            if (out.sizeDirect() >= MAX_SAVED) break
+            if (out.sizeEntry() >= MAX_SAVED) break
             arr.optJSONObjectEntry(i)?.letDirect { searchFromJson(it) }?.letDirect { out.addEntry(it) }
         }
         return out
@@ -1622,7 +1622,7 @@ object PersonalNotesStore {
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
             for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
-                if (list.sizeDirect() >= MAX_ENTRIES) break
+                if (list.sizeEntry() >= MAX_ENTRIES) break
                 val note = arr.optJSONObjectEntry(i)
                     ?.letDirect { noteFromJson(it) }
                 if (note != null && seen.addEntry(note.appId)) {
@@ -1664,7 +1664,7 @@ object PersonalNotesStore {
     fun get(context: Context, appId: String): PersonalAppNote? =
         loadRawPersonalNotesStoreEntry(context).firstDirect { it.appId == appId.trimEntry() }
 
-    fun count(context: Context): Int = loadRawPersonalNotesStoreEntry(context).sizeDirect()
+    fun count(context: Context): Int = loadRawPersonalNotesStoreEntry(context).sizeEntry()
 
     fun ratedCount(context: Context): Int {
         // Perf (v6.64.0): count{} lambda pass; count
@@ -1709,7 +1709,7 @@ object PersonalNotesStore {
         if (index >= 0) {
             entries[index] = next
         } else {
-            requireDirect(entries.sizeDirect() < MAX_ENTRIES) {
+            requireDirect(entries.sizeEntry() < MAX_ENTRIES) {
                 "本机评分和笔记存得太多了，先删掉一些旧的。"
             }
             entries.addEntry(next)
@@ -1724,11 +1724,11 @@ object PersonalNotesStore {
         val entries = loadRawPersonalNotesStoreEntry(context)
         // Perf (v6.64.0): filter copied the entries;
         // collect directly. Same remainder.
-        val next = arrayListEntry<PersonalAppNote>(entries.sizeDirect())
+        val next = arrayListEntry<PersonalAppNote>(entries.sizeEntry())
         for (entry in entries) {
             if (entry.appId != cleanId) next.addEntry(entry)
         }
-        if (next.sizeDirect() == entries.sizeDirect()) return false
+        if (next.sizeEntry() == entries.sizeEntry()) return false
         persistPersonalNotesStoreEntry(context, next)
         return true
     }
@@ -1742,21 +1742,21 @@ object PersonalNotesStore {
         val entries = loadRawPersonalNotesStoreEntry(context)
         // Perf (v6.64.0): filter copied the entries;
         // collect directly. Same remainder.
-        val next = arrayListEntry<PersonalAppNote>(entries.sizeDirect())
+        val next = arrayListEntry<PersonalAppNote>(entries.sizeEntry())
         for (entry in entries) {
             if (entry.appId in validIds) next.addEntry(entry)
         }
-        val dropped = entries.sizeDirect() - next.sizeDirect()
+        val dropped = entries.sizeEntry() - next.sizeEntry()
         if (dropped > 0) persistPersonalNotesStoreEntry(context, next)
         return dropped
     }
 
     /** Replace everything (backup restore / tests). */
     fun replaceAll(context: Context, entries: List<PersonalAppNote>) {
-        val seen = hashSetDirect<String>(entries.sizeDirect() * 2)
+        val seen = hashSetDirect<String>(entries.sizeEntry() * 2)
         // Perf (v6.64.0): mapNotNull copied the kept
         // entries; collect directly. Same entries.
-        val next = arrayListEntry<PersonalAppNote>(entries.sizeDirect())
+        val next = arrayListEntry<PersonalAppNote>(entries.sizeEntry())
         for (entry in entries) {
             val clean = entry.copy(
                 appId = entry.appId.trimEntry(),
@@ -1788,7 +1788,7 @@ object PersonalNotesStore {
         val entries = arrayListEntry(loadRawPersonalNotesStoreEntry(context))
         var added = 0
         var updated = 0
-        val seen = hashSetDirect<String>(imported.sizeDirect() * 2)
+        val seen = hashSetDirect<String>(imported.sizeEntry() * 2)
         for (raw in imported) {
             val incoming = raw.copy(
                 appId = raw.appId.trimEntry(),
@@ -1805,7 +1805,7 @@ object PersonalNotesStore {
             }
             val index = entries.indexOfFirstDirect { it.appId == incoming.appId }
             if (index < 0) {
-                if (entries.sizeDirect() < MAX_ENTRIES) {
+                if (entries.sizeEntry() < MAX_ENTRIES) {
                     entries.addEntry(incoming)
                     added++
                 }
@@ -1846,7 +1846,7 @@ object PersonalNotesStore {
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
         for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
-            if (out.sizeDirect() >= MAX_ENTRIES) break
+            if (out.sizeEntry() >= MAX_ENTRIES) break
             val note = arr.optJSONObjectEntry(i)
                 ?.letDirect { noteFromJson(it) } ?: continue
             if (seen.addEntry(note.appId)) out.addEntry(note)
@@ -1992,7 +1992,7 @@ enum class HomeSection(
             get() {
                 // Perf (v6.64.0): concat + filter copied
                 // the order; build directly. Same order.
-                val out = arrayListEntry<HomeSection>(entries.sizeDirect())
+                val out = arrayListEntry<HomeSection>(entries.sizeEntry())
                 out.addEntry(FEATURED_CARDS)
                 out.addEntry(RECENTLY_UPDATED)
                 out.addEntry(POPULAR)
@@ -2039,8 +2039,8 @@ data class HomeSectionSetting(
 fun normalizeHomeSections(
     stored: List<HomeSectionSetting>,
 ): List<HomeSectionSetting> {
-    val seen = hashSetDirect<HomeSection>(stored.sizeDirect() * 2)
-    val result = arrayListEntry<HomeSectionSetting>(stored.sizeDirect())
+    val seen = hashSetDirect<HomeSection>(stored.sizeEntry() * 2)
+    val result = arrayListEntry<HomeSectionSetting>(stored.sizeEntry())
     for (setting in stored) {
         if (seen.addEntry(setting.section)) result.addEntry(setting)
     }
@@ -2115,7 +2115,7 @@ object HomeSectionsStore {
             for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
                 // Cap+dedupe (v9.7.0): one entry per section,
                 // first wins (normalizeHomeSections order).
-                if (out.sizeDirect() >= HomeSection.entries.sizeDirect()) break
+                if (out.sizeEntry() >= HomeSection.entries.sizeEntry()) break
                 val obj = arr.optJSONObjectEntry(i) ?: continue
                 val section =
                     HomeSection.fromIdHomeSectionEntry(obj.optStringEntry("id"))
@@ -2157,18 +2157,18 @@ object HomeSectionsStore {
             // mapIndexed copied the layout three
             // times; index and build directly, sort
             // orders stamped as rows are added.
-            val bySection = hashMapDirect<HomeSection, HomeSectionSetting>((HomeSection.defaultOrder.sizeDirect() * 2).coerceAtMostDirect(512))
+            val bySection = hashMapDirect<HomeSection, HomeSectionSetting>((HomeSection.defaultOrder.sizeEntry() * 2).coerceAtMostDirect(512))
             for (setting in normalizeHomeSectionsEntry(stored)) {
                 bySection[setting.section] = setting
             }
-            val migrated = arrayListEntry<HomeSectionSetting>(HomeSection.defaultOrder.sizeDirect())
+            val migrated = arrayListEntry<HomeSectionSetting>(HomeSection.defaultOrder.sizeEntry())
             for (section in HomeSection.defaultOrder) {
                 migrated.addEntry(
                     (bySection[section]
                         ?: HomeSectionSetting(section)).copy(
                         visible = section in
                             HomeSection.defaultVisible,
-                        sortOrder = migrated.sizeDirect(),
+                        sortOrder = migrated.sizeEntry(),
                     ),
                 )
             }
@@ -2248,10 +2248,10 @@ object HomeSectionsStore {
         val current = loadHomeSectionsStoreEntry(context)
         // Perf (v6.64.0): associateBy lambda pass;
         // fill the index directly. Same index.
-        val bySection = hashMapDirect<HomeSection, HomeSectionSetting>((current.sizeDirect() * 2).coerceAtMostDirect(512))
+        val bySection = hashMapDirect<HomeSection, HomeSectionSetting>((current.sizeEntry() * 2).coerceAtMostDirect(512))
         for (setting in current) bySection[setting.section] = setting
-        val seen = hashSetDirect<HomeSection>(orderedIds.sizeDirect() * 2)
-        val next = arrayListEntry<HomeSectionSetting>(orderedIds.sizeDirect())
+        val seen = hashSetDirect<HomeSection>(orderedIds.sizeEntry() * 2)
+        val next = arrayListEntry<HomeSectionSetting>(orderedIds.sizeEntry())
         for (id in orderedIds) {
             val section = HomeSection.fromIdHomeSectionEntry(id) ?: continue
             if (seen.addEntry(section)) {
@@ -2289,7 +2289,7 @@ object HomeSectionsStore {
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
         for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
-            if (out.sizeDirect() >= HomeSection.entries.sizeDirect()) break
+            if (out.sizeEntry() >= HomeSection.entries.sizeEntry()) break
             val obj = arr.optJSONObjectEntry(i) ?: continue
             val section = HomeSection.fromIdHomeSectionEntry(obj.optStringEntry("id"))
                 ?: continue
@@ -2480,14 +2480,14 @@ object NotificationInboxStore {
                 // Cap (v9.7.0): stored inbox is newest-first
                 // and trims to MAX_ENTRIES; scanning 1000 is
                 // generous and bounds the sort below.
-                if (list.sizeDirect() >= 1000) break
+                if (list.sizeEntry() >= 1000) break
                 val entry = arr.optJSONObjectEntry(i)
                     ?.letDirect { entryFromJson(it) }
                 if (entry != null) list.addEntry(entry)
             }
             list.sortByLongDescendingDirect { it.timeMillis }
-            if (list.sizeDirect() > MAX_ENTRIES) {
-                list.clearRangeEntry(MAX_ENTRIES, list.sizeDirect())
+            if (list.sizeEntry() > MAX_ENTRIES) {
+                list.clearRangeEntry(MAX_ENTRIES, list.sizeEntry())
             }
             list
         } catch (_: Exception) {
@@ -2504,8 +2504,8 @@ object NotificationInboxStore {
         // trimmed; the caller's list is untouched.
         val capped = arrayListEntry(entries)
         capped.sortByLongDescendingDirect { it.timeMillis }
-        if (capped.sizeDirect() > MAX_ENTRIES) {
-            capped.clearRangeEntry(MAX_ENTRIES, capped.sizeDirect())
+        if (capped.sizeEntry() > MAX_ENTRIES) {
+            capped.clearRangeEntry(MAX_ENTRIES, capped.sizeEntry())
         }
         if (capped.isEmptyEntry()) {
             prefsNotificationInboxStoreEntry(context).editEntry().removeEntry(KEY).applyDirect()
@@ -2530,13 +2530,13 @@ object NotificationInboxStore {
             if (kind != null && entry.kind != kind) continue
             if (unreadOnly && entry.read) continue
             out.addEntry(entry)
-            if (out.sizeDirect() >= limit) break
+            if (out.sizeEntry() >= limit) break
         }
         return out
     }
 
     fun count(context: Context, kind: InboxKind? = null): Int =
-        list(context, kind).sizeDirect()
+        list(context, kind).sizeEntry()
 
     fun summary(context: Context): InboxSummary {
         val entries = loadRawNotificationInboxStoreEntry(context)
@@ -2544,7 +2544,7 @@ object NotificationInboxStore {
         // per kind rescanned the inbox; one pass
         // counts everything. Same summary.
         var unread = 0
-        val byKind = linkedHashMapDirect<InboxKind, Int>((InboxKind.entries.sizeDirect() * 2).coerceAtMostDirect(512))
+        val byKind = linkedHashMapDirect<InboxKind, Int>((InboxKind.entries.sizeEntry() * 2).coerceAtMostDirect(512))
         for (kind in InboxKind.entries) byKind[kind] = 0
         for (entry in entries) {
             if (!entry.read) {
@@ -2554,7 +2554,7 @@ object NotificationInboxStore {
             }
         }
         return InboxSummary(
-            total = entries.sizeDirect(),
+            total = entries.sizeEntry(),
             unread = unread,
             unreadByKind = byKind,
             latest = entries.firstDirectOrNull(),
@@ -2731,7 +2731,7 @@ object NotificationInboxStore {
         val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): none{} + map walked the
         // inbox twice; one pass swaps and flags.
-        val next = arrayListEntry<InboxEntry>(entries.sizeDirect())
+        val next = arrayListEntry<InboxEntry>(entries.sizeEntry())
         var found = false
         for (entry in entries) {
             if (entry.id == id) {
@@ -2759,7 +2759,7 @@ object NotificationInboxStore {
         // inbox twice; one pass counts the flips and
         // builds the next list. Same flips.
         var flipped = 0
-        val next = arrayListEntry<InboxEntry>(entries.sizeDirect())
+        val next = arrayListEntry<InboxEntry>(entries.sizeEntry())
         for (entry in entries) {
             if (kind == null || entry.kind == kind) {
                 if (!entry.read) flipped++
@@ -2778,11 +2778,11 @@ object NotificationInboxStore {
         val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): filter copied the inbox;
         // collect directly. Same remainder.
-        val next = arrayListEntry<InboxEntry>(entries.sizeDirect())
+        val next = arrayListEntry<InboxEntry>(entries.sizeEntry())
         for (entry in entries) {
             if (entry.id != id) next.addEntry(entry)
         }
-        if (next.sizeDirect() == entries.sizeDirect()) return false
+        if (next.sizeEntry() == entries.sizeEntry()) return false
         persistNotificationInboxStoreEntry(context, next)
         return true
     }
@@ -2792,12 +2792,12 @@ object NotificationInboxStore {
         val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): filter copied the inbox;
         // collect directly. Same remainder.
-        val next = arrayListEntry<InboxEntry>(entries.sizeDirect())
+        val next = arrayListEntry<InboxEntry>(entries.sizeEntry())
         for (entry in entries) {
             if (!entry.read) next.addEntry(entry)
         }
         persistNotificationInboxStoreEntry(context, next)
-        return entries.sizeDirect() - next.sizeDirect()
+        return entries.sizeEntry() - next.sizeEntry()
     }
 
     /** Delete everything, or one kind; returns how many went. */
@@ -2805,14 +2805,14 @@ object NotificationInboxStore {
         val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): filter copied the inbox;
         // collect directly. Same remainder.
-        val next = arrayListEntry<InboxEntry>(entries.sizeDirect())
+        val next = arrayListEntry<InboxEntry>(entries.sizeEntry())
         if (kind != null) {
             for (entry in entries) {
                 if (entry.kind != kind) next.addEntry(entry)
             }
         }
         persistNotificationInboxStoreEntry(context, next)
-        return entries.sizeDirect() - next.sizeDirect()
+        return entries.sizeEntry() - next.sizeEntry()
     }
 
     /** Entries as a JSON array, for backup export. */
@@ -2832,7 +2832,7 @@ object NotificationInboxStore {
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
         for (i in 0 until minDirect(arr.lengthEntry(), 10_000)) {
-            if (out.sizeDirect() >= MAX_ENTRIES) break
+            if (out.sizeEntry() >= MAX_ENTRIES) break
             arr.optJSONObjectEntry(i)?.letDirect { entryFromJson(it) }?.letDirect { out.addEntry(it) }
         }
         return out
@@ -2949,7 +2949,7 @@ object InstalledListExport {
     ): List<InstalledListEntry> {
         // Perf (v6.64.0): mapNotNull copied the rows;
         // collect directly. Same rows, catalog order.
-        val out = arrayListEntry<InstalledListEntry>(apps.sizeDirect().coerceAtMostDirect(512))
+        val out = arrayListEntry<InstalledListEntry>(apps.sizeEntry().coerceAtMostDirect(512))
         for (app in apps) {
             val installed = installedByAppId[app.id] ?: continue
             out.addEntry(entryOf(app, installed))
@@ -2984,7 +2984,7 @@ object InstalledListExport {
             totalApkBytes += entry.apkBytes.coerceAtLeastDirect(0L)
         }
         return InstalledListSummary(
-            total = entries.sizeDirect(),
+            total = entries.sizeEntry(),
             updatable = updatable,
             totalApkBytes = totalApkBytes,
         )
@@ -3176,7 +3176,7 @@ data class BatchOperationState(
     val updatedAtMillis: Long = 0L,
     val note: String = "",
 ) {
-    val total: Int get() = appIds.sizeDirect()
+    val total: Int get() = appIds.sizeEntry()
     fun statusOf(appId: String): BatchItemStatus =
         statuses[appId] ?: SharedBatchItemStatusPending
     // Slim (v6.9.0): each count getter rescanned the ids
@@ -3212,7 +3212,7 @@ data class BatchOperationState(
         get() {
             // Perf (v6.66.0): filter lambda pass;
             // collect directly. Same ids.
-            val out = arrayListEntry<String>(appIds.sizeDirect())
+            val out = arrayListEntry<String>(appIds.sizeEntry())
             for (id in appIds) {
                 if (!statusOf(id).isTerminal) out.addEntry(id)
             }
@@ -3250,7 +3250,7 @@ object BatchSelectionStore {
     private fun clean(ids: Collection<String>): Set<String> {
         // Perf (v6.55.0): map + filter + toSet was three
         // passes; fill the set directly, same ids.
-        val out = linkedHashSetEntry<String>(ids.sizeDirect() * 2)
+        val out = linkedHashSetEntry<String>(ids.sizeEntry() * 2)
         for (raw in ids) {
             val id = raw.trimEntry()
             if (id.lengthEntry() in 1..128 && isValidIdEntry(id)) {
@@ -3343,7 +3343,7 @@ object BatchSelectionStore {
         val current = load(context)
         val next = current intersect validIds
         save(context, next)
-        return current.sizeDirect() - next.sizeDirect()
+        return current.sizeEntry() - next.sizeEntry()
     }
 
 private fun prefsBatchSelectionStoreEntry(context: Context) =
@@ -3405,7 +3405,7 @@ object BatchOperationStore {
         }
         if (appIds.isEmptyEntry()) return null
         val rawStatuses = obj.optJSONObjectEntry("statuses")
-        val statuses = linkedHashMapDirect<String, BatchItemStatus>((appIds.sizeDirect() * 2).coerceAtMostDirect(512))
+        val statuses = linkedHashMapDirect<String, BatchItemStatus>((appIds.sizeEntry() * 2).coerceAtMostDirect(512))
         if (rawStatuses != null) {
             for (id in appIds) {
                 BatchItemStatus.fromId(rawStatuses.optStringEntry(id))
@@ -3472,8 +3472,8 @@ object BatchOperationStore {
         nowMillis: Long = nowMillisEntry(),
     ): BatchOperationState {
         // Perf (v6.60.0): one pass, same ids and order.
-        val ids = arrayListEntry<String>(appIds.sizeDirect())
-        val seenStartIds = hashSetDirect<String>(appIds.sizeDirect() * 2)
+        val ids = arrayListEntry<String>(appIds.sizeEntry())
+        val seenStartIds = hashSetDirect<String>(appIds.sizeEntry() * 2)
         for (raw in appIds) {
             val id = raw.trimEntry()
             if (id.lengthEntry() in 1..128 &&

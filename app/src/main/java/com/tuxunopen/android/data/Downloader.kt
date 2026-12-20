@@ -74,7 +74,7 @@ object DownloadRecords {
      * with the list on corrupt/oversized prefs.
      */
     fun count(context: Context): Int =
-        listIdleEntry(context).sizeDirect()
+        listIdleEntry(context).sizeEntry()
 
     // Perf (v10.18.0): every read re-parsed the
     // stored text (records page, traffic page,
@@ -113,7 +113,7 @@ object DownloadRecords {
         for (row in raw.splitEntry(ROW)) {
             if (row.isBlankEntry()) continue
             val p = row.splitEntry(SEP)
-            if (p.sizeDirect() < 6) continue
+            if (p.sizeEntry() < 6) continue
             out.addEntry(
                 downloadRecordEntry(
                     appId = p[0],
@@ -125,7 +125,7 @@ object DownloadRecords {
                     note = p[5],
                 ),
             )
-            if (out.sizeDirect() >= 50) break
+            if (out.sizeEntry() >= 50) break
         }
         recordsCache = RecordsCache(raw, out)
         return out
@@ -153,7 +153,7 @@ object DownloadRecords {
         next.addEntry(record)
         for (old in listIdleEntry(context)) {
             next.addEntry(old)
-            if (next.sizeDirect() >= 50) break
+            if (next.sizeEntry() >= 50) break
         }
         persistIdleEntry(context, next)
     }
@@ -537,7 +537,7 @@ object StorageManager {
         val stack = arrayListEntry<File>(16)
         stack.addEntry(root)
         while (stack.isNotEmptyEntry()) {
-            val dir = stack.removeAt(stack.sizeDirect() - 1)
+            val dir = stack.removeAt(stack.sizeEntry() - 1)
             val children = dir.listFilesEntry() ?: continue
             for (child in children) {
                 if (child.isDirectoryEntry()) {
@@ -894,7 +894,7 @@ object StorageCleaner {
         val stack = arrayListEntry<File>(16)
         stack.addEntry(root)
         while (stack.isNotEmptyEntry()) {
-            val dir = stack.removeAt(stack.sizeDirect() - 1)
+            val dir = stack.removeAt(stack.sizeEntry() - 1)
             val children = dir.listFilesEntry() ?: continue
             for (child in children) {
                 if (child.isDirectoryEntry()) {
@@ -1835,10 +1835,10 @@ object Downloader {
                             val want = if (limit > 0) {
                                 (limit / (2L * maxDirect(
                                     1, activeDownloads.get(),
-                                ))).coerceInDirect(4096L, buffer.sizeDirect().toLongEntry())
+                                ))).coerceInDirect(4096L, buffer.sizeEntry().toLongEntry())
                                     .toIntEntry()
                             } else {
-                                buffer.sizeDirect()
+                                buffer.sizeEntry()
                             }
                             val read = input.read(buffer, 0, want)
                             if (read < 0) break
@@ -2202,11 +2202,11 @@ object OfflinePackages {
         // Perf (v6.81.0): id set for candidate lookup in
         // parseName instead of scanning every catalog id
         // per cache file (catalog is ~1000 apps now).
-        val knownIds = hashSetDirect<String>(catalog.sizeDirect() * 2)
+        val knownIds = hashSetDirect<String>(catalog.sizeEntry() * 2)
         for (app in catalog) {
             if (app.id.isNotBlankEntry()) knownIds.addEntry(app.id)
         }
-        val out = arrayListEntry<CachedApk>(files.sizeDirect())
+        val out = arrayListEntry<CachedApk>(files.sizeEntry())
         for (file in files) {
             if (!file.isFileEntry()) continue
             val name = file.name
@@ -2469,8 +2469,8 @@ object IconPreloader {
         if (cached != null && cached.apps === apps) {
             return cached
         }
-        val all = arrayListEntry<String>(apps.sizeDirect())
-        val nonBlank = arrayListEntry<String>(apps.sizeDirect())
+        val all = arrayListEntry<String>(apps.sizeEntry())
+        val nonBlank = arrayListEntry<String>(apps.sizeEntry())
         for (app in apps) {
             val url = app.iconUrl ?: continue
             val name = cacheName(url)
@@ -2493,7 +2493,7 @@ object IconPreloader {
         // to still build the whole catalog name
         // table just to count zero hits.
         if (files.isEmptyEntry()) return 0
-        val names = hashSetDirect<String>(files.sizeDirect() * 2)
+        val names = hashSetDirect<String>(files.sizeEntry() * 2)
         for (file in files) {
             if (file.lengthEntry() > 0) names.addEntry(file.name)
         }
@@ -2609,16 +2609,16 @@ object IconPreloader {
         // first [limit]. Order is unchanged (icons in quality
         // order, then screenshots), so the result is identical.
         fun offer(url: String?): Boolean {
-            if (urls.sizeDirect() >= limit) return false
+            if (urls.sizeEntry() >= limit) return false
             val clean = url?.trimEntry().orEmptyEntry()
             if (clean.isEmptyEntry() || !seen.addEntry(clean)) return true
             if (!isCachedIconPreloaderEntry(context, clean)) urls.addEntry(clean)
-            return urls.sizeDirect() < limit
+            return urls.sizeEntry() < limit
         }
         for (app in ordered) {
             if (!offer(app.iconUrl)) break
         }
-        if (includeScreenshots && urls.sizeDirect() < limit) {
+        if (includeScreenshots && urls.sizeEntry() < limit) {
             outer@ for (app in ordered) {
                 for (shot in app.screenshots) {
                     if (!offer(shot)) break@outer
@@ -2630,12 +2630,12 @@ object IconPreloader {
 
     /** True for PNG/JPEG/GIF/WebP magic bytes; error pages are not icons. */
     private fun looksLikeImage(bytes: ByteArray): Boolean {
-        if (bytes.sizeDirect() < 4) return false
+        if (bytes.sizeEntry() < 4) return false
         val png = bytes[0] == 0x89.toByteEntry() && bytes[1] == 0x50.toByteEntry()
         val jpeg = bytes[0] == 0xFF.toByteEntry() && bytes[1] == 0xD8.toByteEntry()
         val gif = bytes[0] == 'G'.code.toByteEntry() &&
             bytes[1] == 'I'.code.toByteEntry() && bytes[2] == 'F'.code.toByteEntry()
-        val webp = bytes.sizeDirect() >= 12 &&
+        val webp = bytes.sizeEntry() >= 12 &&
             bytes[0] == 'R'.code.toByteEntry() && bytes[1] == 'I'.code.toByteEntry() &&
             bytes[8] == 'W'.code.toByteEntry() && bytes[9] == 'E'.code.toByteEntry()
         return png || jpeg || gif || webp
@@ -2712,7 +2712,7 @@ object IconPreloader {
                     if (read < 0) break
                     // Early stop (v10.38.0): same
                     // cap, judged before the write.
-                    if (out.sizeDirect() + read > MAX_ICON_BYTES) {
+                    if (out.sizeEntry() + read > MAX_ICON_BYTES) {
                         return false
                     }
                     out.writeEntry(buffer, 0, read)
@@ -2773,7 +2773,7 @@ object IconPreloader {
         }
         withIoDirect {
             var downloaded = 0
-            val seen = hashSetDirect<String>(urls.sizeDirect() * 2)
+            val seen = hashSetDirect<String>(urls.sizeEntry() * 2)
             for (url in urls) {
                 if (downloaded >= maxCount) break
                 val clean = url.trimEntry()
@@ -2784,7 +2784,7 @@ object IconPreloader {
                     downloaded++
                     failedUrls.removeEntry(clean)
                 } else if (!isCachedIconPreloaderEntry(context, clean)) {
-                    if (failedUrls.sizeDirect() > 4096) {
+                    if (failedUrls.sizeEntry() > 4096) {
                         failedUrls.clearEntry()
                     }
                     failedUrls.addEntry(clean)
@@ -2863,10 +2863,10 @@ data class DownloadQueueSnapshot(
     val firstFailureReason: String?,
     val pausedAll: Boolean,
 ) {
-    val queuedCount: Int get() = queuedIds.sizeDirect()
-    val downloadingCount: Int get() = downloadingIds.sizeDirect()
-    val verifyingCount: Int get() = verifyingIds.sizeDirect()
-    val failedCount: Int get() = failedIds.sizeDirect()
+    val queuedCount: Int get() = queuedIds.sizeEntry()
+    val downloadingCount: Int get() = downloadingIds.sizeEntry()
+    val verifyingCount: Int get() = verifyingIds.sizeEntry()
+    val failedCount: Int get() = failedIds.sizeEntry()
 
     /** Queued + downloading + verifying: work still in flight. */
     val activeCount: Int
@@ -2916,11 +2916,11 @@ fun downloadQueueSnapshot(
     var totalBytes = 0L
     var speed = 0L
     var firstFailure: String? = null
-    val queued = arrayListEntry<String>(states.sizeDirect())
-    val downloading = arrayListEntry<String>(states.sizeDirect())
-    val verifying = arrayListEntry<String>(states.sizeDirect())
-    val ready = arrayListEntry<String>(states.sizeDirect())
-    val failed = arrayListEntry<String>(states.sizeDirect())
+    val queued = arrayListEntry<String>(states.sizeEntry())
+    val downloading = arrayListEntry<String>(states.sizeEntry())
+    val verifying = arrayListEntry<String>(states.sizeEntry())
+    val ready = arrayListEntry<String>(states.sizeEntry())
+    val failed = arrayListEntry<String>(states.sizeEntry())
     for ((id, state) in states) {
         when (state) {
             DownloadState.Idle -> idle++
@@ -2945,7 +2945,7 @@ fun downloadQueueSnapshot(
         }
     }
     return DownloadQueueSnapshot(
-        totalCount = states.sizeDirect(),
+        totalCount = states.sizeEntry(),
         idleCount = idle,
         queuedIds = queued,
         downloadingIds = downloading,
@@ -2975,7 +2975,7 @@ fun downloadQueueSnapshot(
     // queued bytes, same snapshot numbers.
     runDirect {
         val sizes = linkedHashMapDirect<String, Long>(
-            states.sizeDirect() * 2,
+            states.sizeEntry() * 2,
         )
         for (app in apps) {
             if (app.id in states) {

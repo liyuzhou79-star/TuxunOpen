@@ -25,7 +25,7 @@ import com.tuxunopen.android.data.tripleEntry
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendEntry
 import com.tuxunopen.android.data.appendLineDirect
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 
 import com.tuxunopen.android.data.SharedAppVersionName
 import com.tuxunopen.android.data.SharedIntentExtraText
@@ -283,7 +283,7 @@ private fun V20Bar(
             "，约 " + (fraction * 100).toIntEntry() + "%" +
             if (note.isNullOrBlankEntry()) "" else "。" + note
         }
-        .thenDirect(SharedPaddingVertical6),
+        .thenEntry(SharedPaddingVertical6),
     ) {
         AppCenterRowEntry() {
             AppLargeTextEntry(
@@ -2558,6 +2558,11 @@ null, null, ),
     "这一版为什么说目录和下载的内部调用更轻一点？",
     "数据层六千三百多处集合、文字、JSON、时间与文件等重复写法收进共享入口，每处不再重复写同一份；目录名单、顺序、数字和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说内部调用和离线目录更轻一点？",
+    "以前因同名分在两处而没收的三组写法这一版收进共享入口，一千二百多处只写一份；包内离线目录新增第九轮瘦身，重复的链接与更新说明套话在包内短写、打开时自动还原，名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2601,9 +2606,9 @@ fun HelpCenterScreen(
         // question/answer/group per FAQ per
         // keystroke. Same hits, same group order.
         val q = query.trimEntry().lowercaseEntry()
-        val shownList = arrayListEntry<FaqItem>(HELP_FAQS.sizeDirect().coerceAtMostDirect(512))
+        val shownList = arrayListEntry<FaqItem>(HELP_FAQS.sizeEntry().coerceAtMostDirect(512))
         val grouped =
-            linkedHashMapDirect<String, ArrayList<FaqItem>>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(128))
+            linkedHashMapDirect<String, ArrayList<FaqItem>>((HELP_FAQS.sizeEntry() * 2).coerceAtMostDirect(128))
         for (faq in HELP_FAQS) {
             if (!((group == null || faq.group == group) &&
                 (q.isEmptyEntry() ||
@@ -2628,10 +2633,10 @@ fun HelpCenterScreen(
                 V20HeroEntry(
                     icon = IconSupportAgent,
                     title = "有问题，先在这里找",
-                    body = "共 ${HELP_FAQS.sizeDirect()} 个常见问题，分 " +
-                    "${groups.sizeDirect()} 组。当前版本 " +
+                    body = "共 ${HELP_FAQS.sizeEntry()} 个常见问题，分 " +
+                    "${groups.sizeEntry()} 组。当前版本 " +
                     "v${SharedAppVersionName}，目录里共 " +
-                    "${state.apps.sizeDirect()} 个 App。" +
+                    "${state.apps.sizeEntry()} 个 App。" +
                     "每条答案下面能直达对应的页面。",
                 )
             }
@@ -2790,7 +2795,7 @@ fun HelpCenterScreen(
                     inGroupAll
                 }
                 itemEntry(key = "help-group-$groupName", contentType = "help-group-$groupName") {
-                    SectionTitleEntry("$groupName（${inGroupAll.sizeDirect()}）")
+                    SectionTitleEntry("$groupName（${inGroupAll.sizeEntry()}）")
                 }
                 itemsIndexedEntry(inGroup, key = { index, faq -> "faq-" + groupName + "-" + index + "-" + faq.question }, contentType = { _, _ -> "app" }) { _, faq ->
                     val open = faq.question in expanded
@@ -2893,7 +2898,7 @@ fun HelpCenterScreen(
                             if (showAllFaq) {
                                 "收起，只看每组前三条"
                             } else {
-                                "展开全部 ${HELP_FAQS.sizeDirect()} 个问题"
+                                "展开全部 ${HELP_FAQS.sizeEntry()} 个问题"
                             },
                         )
                     }
@@ -3499,7 +3504,7 @@ fun CatalogCoverageScreen(
                     itemEntry(key = "coverage-gap-count", contentType = "coverage-gap-count") {
                         AppTitleSemiBoldTextEntry(
                             "「${gapMetric.label}」还缺 " +
-                                "${gapMetric.missingApps.sizeDirect()} 个" +
+                                "${gapMetric.missingApps.sizeEntry()} 个" +
                                 "（适用 ${gapMetric.applicableCount} 个）：",
                         )
                     }
@@ -3546,7 +3551,7 @@ fun CatalogCoverageScreen(
                             }
                         }
                     }
-                    if (gapMetric.missingApps.sizeDirect() > 20) {
+                    if (gapMetric.missingApps.sizeEntry() > 20) {
                         itemEntry(key = "coverage-gap-more", contentType = "coverage-gap-more") {
                             AppTextButtonEntry(
                                 onClick = {
@@ -3559,7 +3564,7 @@ fun CatalogCoverageScreen(
                                         "收起，只看前二十个"
                                     } else {
                                         "展开全部 " +
-                                            "${gapMetric.missingApps.sizeDirect()} " +
+                                            "${gapMetric.missingApps.sizeEntry()} " +
                                             "个缺口 App"
                                     },
                                 )
@@ -3725,7 +3730,7 @@ fun FeatureListScreen(
         // Perf (v6.65.0): map copied the labels;
         // collect directly. Same labels, same order.
         val out = arrayListEntry<String>(
-            FeatureGroup.entries.sizeDirect(),
+            FeatureGroup.entries.sizeEntry(),
         )
         for (group in FeatureGroup.entries) {
             out.addEntry(group.label)
@@ -3780,7 +3785,7 @@ fun FeatureListScreen(
                     title = "共 ${FeatureChecklist.totalCount} 项功能",
                     // Slim (v4.5.0): title already says the
                     // total; body no longer repeats it.
-                    body = "分 ${FeatureGroup.entries.sizeDirect()} 组，" +
+                    body = "分 ${FeatureGroup.entries.sizeEntry()} 组，" +
                         "每项都写了入口在哪、哪个版本起有。" +
                         "其中 ${FeatureChecklist.navigableCount} 项" +
                         "带箭头，点进去就是那个页面；" +
@@ -3915,7 +3920,7 @@ fun FeatureListScreen(
                 itemEntry(key = "features-group-" + featureGroup.id, contentType = "features-group-" + featureGroup.id) {
                     Column {
                         SectionTitleEntry(
-                            "${featureGroup.label}（${inGroupAll.sizeDirect()}）",
+                            "${featureGroup.label}（${inGroupAll.sizeEntry()}）",
                         )
                         AppBodyTextEntry(
                             featureGroup.description,
@@ -4023,7 +4028,7 @@ fun FeatureListScreen(
             itemEntry(key = "features-footer", contentType = "features-footer") {
                 SpacerH6Entry()
                 AppBodyTextEntry(
-                    "目录里现在共 ${state.apps.sizeDirect()} 个 App。",
+                    "目录里现在共 ${state.apps.sizeEntry()} 个 App。",
                     color = appOnSurfaceVariantColorEntry(),
                 )
                 SpacerH10Entry()
@@ -4151,7 +4156,7 @@ private var helpGroupsCache: List<String>? = null
 
 private fun helpGroupsCached(): List<String> {
     helpGroupsCache?.letDirect { return it }
-    val seen = linkedHashSetEntry<String>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(512))
+    val seen = linkedHashSetEntry<String>((HELP_FAQS.sizeEntry() * 2).coerceAtMostDirect(512))
     for (faq in HELP_FAQS) seen.addEntry(faq.group)
     val built = arrayListEntry(seen)
     helpGroupsCache = built
@@ -4202,7 +4207,7 @@ private fun coverageLabelsCached(
     ) {
         return cached
     }
-    val out = arrayListEntry<String>(metrics.sizeDirect())
+    val out = arrayListEntry<String>(metrics.sizeEntry())
     for (metric in metrics) {
         out.addEntry(metric.label)
     }

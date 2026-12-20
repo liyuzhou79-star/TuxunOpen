@@ -28,7 +28,7 @@ import com.tuxunopen.android.data.tripleEntry
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendEntry
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.lengthEntry
 import com.tuxunopen.android.data.indicesEntry
 
@@ -199,7 +199,7 @@ private fun singleAppsCached(
     }
     // Perf (v10.34.0): matches cannot exceed the
     // subscription set; presize to it, no growth.
-    val out = arrayListEntry<CatalogApp>(subscriptions.sizeDirect())
+    val out = arrayListEntry<CatalogApp>(subscriptions.sizeEntry())
     for (app in apps) {
         if (app.id in subscriptions) out.addEntry(app)
     }
@@ -232,7 +232,7 @@ private fun subIndexCached(
     val seenCategories = linkedHashSetEntry<String>(16)
     val byAuthor =
         linkedHashMapDirect<String, ArrayList<CatalogApp>>(
-            apps.sizeDirect(),
+            apps.sizeEntry(),
         )
     for (app in apps) {
         counts[app.category] =
@@ -263,7 +263,7 @@ private fun subIndexCached(
     }
     val authorList =
         arrayListEntry<Triple<String, List<CatalogApp>, String>>(
-            byAuthor.sizeDirect(),
+            byAuthor.sizeEntry(),
         )
     for ((author, authorApps) in byAuthor) {
         if (author.isBlankEntry()) continue
@@ -326,9 +326,9 @@ fun SubscriptionManageScreen(
         // two lists in the same order.
         subsPartitionCached(subs) ?: runDirect {
         val byCategory =
-            arrayListEntry<CatalogSubscription>(subs.sizeDirect())
+            arrayListEntry<CatalogSubscription>(subs.sizeEntry())
         val byAuthor =
-            arrayListEntry<CatalogSubscription>(subs.sizeDirect())
+            arrayListEntry<CatalogSubscription>(subs.sizeEntry())
         for (sub in subs) {
             when (sub.kind) {
                 CatalogSubscriptionKind.CATEGORY ->
@@ -352,7 +352,7 @@ fun SubscriptionManageScreen(
         checkedCatsCached(categorySubs) ?: runDirect {
         // Perf (v6.66.0): mapTo lambda pass; fill
         // the checked set directly. Same values.
-        val out = hashSetDirect<String>(categorySubs.sizeDirect() * 2)
+        val out = hashSetDirect<String>(categorySubs.sizeEntry() * 2)
         for (sub in categorySubs) {
             out.addEntry(sub.value.lowercaseEntry())
         }
@@ -363,7 +363,7 @@ fun SubscriptionManageScreen(
     val checkedAuthors = rememberEntry(authorSubs) {
         // Perf (v10.28.0): re-entry cache; same set.
         checkedAuthorsCached(authorSubs) ?: runDirect {
-        val out = hashSetDirect<String>(authorSubs.sizeDirect() * 2)
+        val out = hashSetDirect<String>(authorSubs.sizeEntry() * 2)
         for (sub in authorSubs) {
             out.addEntry(sub.value.lowercaseEntry())
         }
@@ -462,9 +462,9 @@ fun SubscriptionManageScreen(
                         )
                         SpacerW10Entry()
                         AppHeadlineBoldTextEntry(
-                            "订阅了 ${categorySubs.sizeDirect()} 个分类、" +
-                                "${authorSubs.sizeDirect()} 位作者、" +
-                                "${state.subscriptions.sizeDirect()} 个单应用更新",
+                            "订阅了 ${categorySubs.sizeEntry()} 个分类、" +
+                                "${authorSubs.sizeEntry()} 位作者、" +
+                                "${state.subscriptions.sizeEntry()} 个单应用更新",
                             color = appOnPrimaryContainerColorEntry(),
                             modifier = sharedWeightEntry(1f),
                         )
@@ -472,7 +472,7 @@ fun SubscriptionManageScreen(
                     if (recentHits.isNotEmptyEntry()) {
                         SpacerH6Entry()
                         AppBodySemiBoldTextEntry(
-                            "最近命中 ${recentHits.sizeDirect()} 个，往下翻就能看。",
+                            "最近命中 ${recentHits.sizeEntry()} 个，往下翻就能看。",
                             color = appOnPrimaryContainerColorEntry(),
                         )
                     }
@@ -539,7 +539,7 @@ fun SubscriptionManageScreen(
                         onNote = { note = it },
                     )
                 }
-                if (subs.sizeDirect() > 15) {
+                if (subs.sizeEntry() > 15) {
                     itemEntry(key = "subs-expand", contentType = "subs-expand") {
                         AppTextButtonEntry(
                             onClick = {
@@ -552,7 +552,7 @@ fun SubscriptionManageScreen(
                                     "收起，只看前十五个"
                                 } else {
                                     "展开全部 " +
-                                        subs.sizeDirect() + " 个"
+                                        subs.sizeEntry() + " 个"
                                 },
                             )
                         }
@@ -620,7 +620,7 @@ fun SubscriptionManageScreen(
                 }
             }
 
-                if (recentHits.sizeDirect() > 10) {
+                if (recentHits.sizeEntry() > 10) {
                     itemEntry(key = "hits-expand", contentType = "hits-expand") {
                         AppTextButtonEntry(
                             onClick = {
@@ -633,7 +633,7 @@ fun SubscriptionManageScreen(
                                     "收起，只看前十个"
                                 } else {
                                     "展开全部 " +
-                                        recentHits.sizeDirect() + " 个"
+                                        recentHits.sizeEntry() + " 个"
                                 },
                             )
                         }
@@ -715,7 +715,7 @@ fun SubscriptionManageScreen(
                         if (authors.isEmptyEntry()) {
                             "目录还没加载好，作者列表等目录出来再看。"
                         } else {
-                            "目录里共 ${authors.sizeDirect()} 位作者，" +
+                            "目录里共 ${authors.sizeEntry()} 位作者，" +
                                 "按收录数量排。订阅后这位作者有" +
                                 "新 App 收录就提醒你。"
                         },
@@ -751,7 +751,7 @@ fun SubscriptionManageScreen(
                     SwitchRowEntry(
                         IconPerson,
                         author,
-                        "收录了 ${apps.sizeDirect()} 个：" +
+                        "收录了 ${apps.sizeEntry()} 个：" +
                             // Perf (v6.66.0): take +
                             // joinToString copied; build
                             // the first three directly.
@@ -764,7 +764,7 @@ fun SubscriptionManageScreen(
                                     shown++
                                 }
                             } +
-                            if (apps.sizeDirect() > 3) {
+                            if (apps.sizeEntry() > 3) {
                                 " 等"
                             } else {
                                 ""
@@ -788,7 +788,7 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            if (authorQuery.isBlankEntry() && authors.sizeDirect() > 12) {
+            if (authorQuery.isBlankEntry() && authors.sizeEntry() > 12) {
                 itemEntry(key = "sub-authors-toggle", contentType = "sub-authors-toggle") {
                     AppTextButtonEntry(
                         onClick = {
@@ -809,7 +809,7 @@ fun SubscriptionManageScreen(
                             if (authorsExpanded) {
                                 "收起，只看前十二位"
                             } else {
-                                "展开全部 ${authors.sizeDirect()} 位"
+                                "展开全部 ${authors.sizeEntry()} 位"
                             },
                         )
                     }
@@ -836,7 +836,7 @@ fun SubscriptionManageScreen(
                                 .clickableEntry(role = SharedRoleButton) {
                                     onApp(app)
                                 }
-                                .thenDirect(SharedPaddingH18V10),
+                                .thenEntry(SharedPaddingH18V10),
                         ) {
                             AppIconEntry(app, size = 44)
                             SpacerW14Entry()
@@ -899,7 +899,7 @@ fun SubscriptionManageScreen(
             title = { AppPlainTextEntry("清空分类与作者订阅？") },
             text = {
                 AppPlainTextEntry(
-                    "共 ${subs.sizeDirect()} 个订阅会被取消，之后有新收录" +
+                    "共 ${subs.sizeEntry()} 个订阅会被取消，之后有新收录" +
                         "不再提醒。单应用更新订阅不受影响。" +
                         "想恢复只能重新一个个订阅。",
                 )
@@ -943,7 +943,7 @@ private fun SubscriptionRow(
             AppCenterRowEntry(
                 modifier = SharedFillMaxWidth
                     .clickableEntry(role = SharedRoleButton) { onToggleExpand() }
-                    .thenDirect(SharedPaddingV12),
+                    .thenEntry(SharedPaddingV12),
             ) {
                 AppIconEntry(
                     if (sub.kind == SharedCatalogSubscriptionKindCategory) {
@@ -959,7 +959,7 @@ private fun SubscriptionRow(
                         sub.displayLabel,
                     )
                     AppBodyTextEntry(
-                        "现在收录 ${matching.sizeDirect()} 个" +
+                        "现在收录 ${matching.sizeEntry()} 个" +
                             if (sub.createdAtMillis > 0) {
                                 " · " + formatDateTimeEntry(
                                     sub.createdAtMillis,
@@ -1038,7 +1038,7 @@ private fun SubscriptionRow(
                         // recomposition; cap-stop collect.
                         val out = arrayListEntry<CatalogApp>(12)
                         for (app in matching) {
-                            if (out.sizeDirect() >= 12) break
+                            if (out.sizeEntry() >= 12) break
                             out.addEntry(app)
                         }
                         out
@@ -1049,7 +1049,7 @@ private fun SubscriptionRow(
                                 .clickableEntry(role = SharedRoleButton) {
                                     onApp(app)
                                 }
-                                .thenDirect(SharedPaddingV8),
+                                .thenEntry(SharedPaddingV8),
                         ) {
                             AppIconEntry(app, size = 40)
                             SpacerW12Entry()
@@ -1070,7 +1070,7 @@ private fun SubscriptionRow(
                             }
                         }
                     }
-                    if (matching.sizeDirect() > 12) {
+                    if (matching.sizeEntry() > 12) {
                         AppTextButtonEntry(
                             onClick = {
                                 showAllMatching = !showAllMatching
@@ -1081,7 +1081,7 @@ private fun SubscriptionRow(
                                 if (showAllMatching) {
                                     "收起，只看前十二个"
                                 } else {
-                                    "展开全部 ${matching.sizeDirect()} 个"
+                                    "展开全部 ${matching.sizeEntry()} 个"
                                 },
                             )
                             AppIconEntry(
@@ -1500,7 +1500,7 @@ fun PerformanceScreen(
                             "，共 ${usage.iconCacheCount} 个文件；" +
                             "目录缓存 " +
                             formatSizeEntry(usage.catalogCacheBytes) +
-                            "，目录里现在 ${state.apps.sizeDirect()} 个 App。",
+                            "，目录里现在 ${state.apps.sizeEntry()} 个 App。",
                         color = appOnSurfaceVariantColorEntry(),
                     )
                     val coverage = iconCoverage
@@ -2014,7 +2014,7 @@ private fun renderShareCardBitmap(
     val shownBadges = card.badges.takeEntry(8)
     val shownFacts = card.facts.takeEntry(12)
     var factsHeight = 0f
-    val factLayouts = arrayListEntry<StaticLayout>(shownFacts.sizeDirect())
+    val factLayouts = arrayListEntry<StaticLayout>(shownFacts.sizeEntry())
     for (fact in shownFacts) {
         val layout = wrappedLayoutEntry(
             fact.value, factValuePaint, 600, 2,
@@ -2327,7 +2327,7 @@ fun ShareCardDialog(
         ) {
             AppColumnSpaced12Entry(modifier = SharedFillMaxWidth
                     .verticalScrollWithScrollbarEntry()
-                    .thenDirect(SharedPadding20)) {
+                    .thenEntry(SharedPadding20)) {
                 AppHeadlineBoldTextEntry(
                     "分享卡片",
                 )
@@ -2699,7 +2699,7 @@ private fun recentHitsCached(
         for (entry in state.changeHistory) {
             if (entry.timeMillis <= earliestSub) continue
             val eligible =
-                arrayListEntry<CatalogSubscription>(subs.sizeDirect())
+                arrayListEntry<CatalogSubscription>(subs.sizeEntry())
             for (sub in subs) {
                 if (entry.timeMillis > sub.createdAtMillis) {
                     eligible.addEntry(sub)
@@ -2711,12 +2711,12 @@ private fun recentHitsCached(
             )
             for (app in CatalogSubscriptionAlerts
                 .allAlertedApps(alerts)) {
-                if (hits.sizeDirect() >= 20) break
+                if (hits.sizeEntry() >= 20) break
                 if (seen.addEntry(app.id)) {
                     hits.addEntry(app to entry.timeMillis)
                 }
             }
-            if (hits.sizeDirect() >= 20) break
+            if (hits.sizeEntry() >= 20) break
         }
     }
     recentHitsSubsSource = subs
@@ -2751,7 +2751,7 @@ private fun shownAuthorsCached(
     val out = ArrayList<
         Triple<String, List<CatalogApp>, String>>(12)
     for (author in matchedAuthors) {
-        if (out.sizeDirect() >= 12) break
+        if (out.sizeEntry() >= 12) break
         out.addEntry(author)
     }
     shownAuthorsSource = matchedAuthors
@@ -2768,7 +2768,7 @@ private val authorTripleComparator:
     compareByDescending<
         Triple<String, List<CatalogApp>, String>,
         > {
-        it.secondEntry().sizeDirect()
+        it.secondEntry().sizeEntry()
     }.thenBy { it.third }
 
 // v10.105.0 shared entries: constructors,

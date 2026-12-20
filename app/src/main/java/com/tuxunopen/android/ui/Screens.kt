@@ -32,7 +32,7 @@ import com.tuxunopen.android.data.tripleEntry
 
 import com.tuxunopen.android.data.dpEntry
 import com.tuxunopen.android.data.secondEntry
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.SharedHomeSectionActivePicks
@@ -175,7 +175,7 @@ fun pinCuratedFirst(
     // publishedAt, no curated pinning; undated last,
     // ties keep catalog order (stable sort).
     if (category == "全部") {
-        val all = arrayListEntry<CatalogApp>(apps.sizeDirect())
+        val all = arrayListEntry<CatalogApp>(apps.sizeEntry())
         all.addAllEntry(apps)
         all.sortByDescendingDirect { it.publishedAt ?: "" }
         return all
@@ -183,7 +183,7 @@ fun pinCuratedFirst(
     // Perf (v7.4.0): curated entries number in
     // the dozens; presize instead of growing.
     val curated = arrayListEntry<CatalogApp>(64)
-    val rest = arrayListEntry<CatalogApp>(apps.sizeDirect())
+    val rest = arrayListEntry<CatalogApp>(apps.sizeEntry())
     for (app in apps) {
         if (category != null && category != "全部" &&
             app.category != category
@@ -426,7 +426,7 @@ fun countCategories(
         counts[app.category] =
             (counts[app.category] ?: 0) + 1
     }
-    counts["全部"] = apps.sizeDirect()
+    counts["全部"] = apps.sizeEntry()
     return counts
 }
 
@@ -439,7 +439,7 @@ fun orderedCategories(
     } else {
         // Perf (v6.62.0): filter copied the known
         // categories; collect directly. Same chips.
-        val out = arrayListEntry<String>(CATEGORIES.sizeDirect())
+        val out = arrayListEntry<String>(CATEGORIES.sizeEntry())
         for (name in CATEGORIES) {
             if ((counts[name] ?: 0) > 0) out.addEntry(name)
         }
@@ -450,7 +450,7 @@ fun orderedCategories(
     // comparison. Collect (name, count) in one pass
     // and sort in place; same order (count desc, then
     // name), same chips.
-    val unknownPairs = arrayListEntry<Pair<String, Int>>(counts.sizeDirect())
+    val unknownPairs = arrayListEntry<Pair<String, Int>>(counts.sizeEntry())
     for ((name, count) in counts) {
         if (name !in CATEGORIES && count > 0) {
             unknownPairs.addEntry(name to count)
@@ -460,7 +460,7 @@ fun orderedCategories(
         countPairComparator,
     )
     val out = arrayListEntry<String>(
-        known.sizeDirect() + unknownPairs.sizeDirect(),
+        known.sizeEntry() + unknownPairs.sizeEntry(),
     )
     out.addAllEntry(known)
     for (pair in unknownPairs) out.addEntry(pair.firstDirect())
@@ -507,7 +507,7 @@ fun CatalogFreshness(state: StoreState) {
         ) {
             AppCenterBoxEntry(
                 modifier = sharedThenClipEntry(SharedSize44, appLargeShapeEntry())
-                    .thenDirect(sharedBackgroundModifierEntry(
+                    .thenEntry(sharedBackgroundModifierEntry(
                         if (cs.refreshError != null) {
                             appErrorContainerColorEntry()
                         } else {
@@ -526,7 +526,7 @@ fun CatalogFreshness(state: StoreState) {
             SpacerW12Entry()
             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleBoldTextEntry(
-                    text = "共 ${cs.catalog.apps.sizeDirect()} 个开源 App",
+                    text = "共 ${cs.catalog.apps.sizeEntry()} 个开源 App",
                 )
                 AppSmallTextEntry(
                     text = cs.refreshError
@@ -782,7 +782,7 @@ fun HomeScreen(
                         val top = arrayListEntry<CatalogApp>(limit)
                         for (app in list) {
                             val stars = app.stars ?: 0L
-                            var pos = top.sizeDirect()
+                            var pos = top.sizeEntry()
                             while (pos > 0 &&
                                 (top[pos - 1].stars ?: 0L) < stars
                             ) {
@@ -790,7 +790,7 @@ fun HomeScreen(
                             }
                             if (pos < limit) {
                                 top.addEntry(pos, app)
-                                if (top.sizeDirect() > limit) {
+                                if (top.sizeEntry() > limit) {
                                     top.removeAtEntry(top.lastIndexEntry())
                                 }
                             }
@@ -809,7 +809,7 @@ fun HomeScreen(
                     ): List<T> {
                         val top = arrayListEntry<T>(limit)
                         for (item in list) {
-                            var pos = top.sizeDirect()
+                            var pos = top.sizeEntry()
                             while (pos > 0 &&
                                 better(item, top[pos - 1])
                             ) {
@@ -817,7 +817,7 @@ fun HomeScreen(
                             }
                             if (pos < limit) {
                                 top.addEntry(pos, item)
-                                if (top.sizeDirect() > limit) {
+                                if (top.sizeEntry() > limit) {
                                     top.removeAtEntry(top.lastIndexEntry())
                                 }
                             }
@@ -829,7 +829,7 @@ fun HomeScreen(
                     // it; do not size it for the whole
                     // catalog otherwise. Same lookups.
                     val byId = hashMapDirect<String, CatalogApp>(
-                        if (needById) apps.sizeDirect() * 2 else 0,
+                        if (needById) apps.sizeEntry() * 2 else 0,
                     )
                     // Perf (v9.2.0): icon preload only
                     // ever wanted the top 12 non-external
@@ -906,10 +906,10 @@ fun HomeScreen(
                         if (needById) byId[app.id] = app
                         if (app.isExternal) {
                             externalCount++
-                            if (external.sizeDirect() < 5) external.addEntry(app)
+                            if (external.sizeEntry() < 5) external.addEntry(app)
                         } else {
                             val preloadStars = app.stars ?: 0L
-                            var preloadPos = preloadTop.sizeDirect()
+                            var preloadPos = preloadTop.sizeEntry()
                             while (preloadPos > 0 &&
                                 (preloadTop[preloadPos - 1]
                                     .stars ?: 0L) < preloadStars
@@ -918,7 +918,7 @@ fun HomeScreen(
                             }
                             if (preloadPos < 12) {
                                 preloadTop.addEntry(preloadPos, app)
-                                if (preloadTop.sizeDirect() > 12) {
+                                if (preloadTop.sizeEntry() > 12) {
                                     preloadTop.removeAtEntry(
                                         preloadTop.lastIndexEntry(),
                                     )
@@ -933,7 +933,7 @@ fun HomeScreen(
                                 curated.addEntry(app)
                             }
                             if (app.origin == "auto" &&
-                                newAuto.sizeDirect() < 5 &&
+                                newAuto.sizeEntry() < 5 &&
                                 showAutoNew
                             ) {
                                 newAuto.addEntry(app)
@@ -1036,7 +1036,7 @@ fun HomeScreen(
                             }
                         }
                         unknown.sortByIntDescendingDirect {
-                            it.secondEntry().sizeDirect()
+                            it.secondEntry().sizeEntry()
                         }
                         groups.addAllEntry(unknown)
                         groups
@@ -1047,7 +1047,7 @@ fun HomeScreen(
                         // collect directly. Same urls.
                         preloadUrls = runDirect {
                             val out = arrayListEntry<String>(
-                                preloadTop.sizeDirect(),
+                                preloadTop.sizeEntry(),
                             )
                             for (app in preloadTop) {
                                 val url = app.iconUrl
@@ -1072,7 +1072,7 @@ fun HomeScreen(
                                 // the whole table around.
                                 val fresh =
                                     arrayListEntry<CatalogApp>(
-                                        apps.sizeDirect(),
+                                        apps.sizeEntry(),
                                     )
                                 for (app in apps) {
                                     if (!app.isExternal &&
@@ -1108,7 +1108,7 @@ fun HomeScreen(
                         // directly. Same categories.
                         gridCategories = runDirect {
                             val out = arrayListEntry<String>(
-                                categoryGroups.sizeDirect(),
+                                categoryGroups.sizeEntry(),
                             )
                             for (group in categoryGroups) {
                                 out.addEntry(group.firstDirect())
@@ -1144,7 +1144,7 @@ fun HomeScreen(
                             // copied; collect to the cap.
                             val out = arrayListEntry<CatalogApp>(5)
                             for (app in picks) {
-                                if (out.sizeDirect() >= 5) break
+                                if (out.sizeEntry() >= 5) break
                                 out.addEntry(app)
                             }
                             out
@@ -1162,7 +1162,7 @@ fun HomeScreen(
                             val counts =
                                 hashMapDirect<String, Int>(16)
                             for ((name, list) in byCategory) {
-                                counts[name] = list.sizeDirect()
+                                counts[name] = list.sizeEntry()
                             }
                             counts
                         },
@@ -1204,7 +1204,7 @@ fun HomeScreen(
                     for (id in state.recentlyViewed) {
                         val app = byId[id] ?: continue
                         out.addEntry(app)
-                        if (out.sizeDirect() >= 5) break
+                        if (out.sizeEntry() >= 5) break
                     }
                     homeRecentStore(
                         homeLists, state.recentlyViewed, out,
@@ -1229,7 +1229,7 @@ fun HomeScreen(
                     // distinctBy + take built three
                     // lists; one pass, dedupe inline,
                     // stop at five. Same entries.
-                    val seen = hashSetDirect<String>(state.newlyAddedLog.sizeDirect() * 2)
+                    val seen = hashSetDirect<String>(state.newlyAddedLog.sizeEntry() * 2)
                     val out = ArrayList<
                         Pair<NewlyAddedEntry, CatalogApp>,
                     >(5)
@@ -1238,7 +1238,7 @@ fun HomeScreen(
                             ?: continue
                         if (!seen.addEntry(app.id)) continue
                         out.addEntry(entry to app)
-                        if (out.sizeDirect() >= 5) break
+                        if (out.sizeEntry() >= 5) break
                     }
                     homeNewlyStore(
                         homeLists, state.newlyAddedLog, out,
@@ -1302,14 +1302,14 @@ fun HomeScreen(
                                 )
                                 AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
                                     HomeStatEntry(
-                                        "${apps.sizeDirect() - externalCount}",
+                                        "${apps.sizeEntry() - externalCount}",
                                         "店内直装",
                                     )
                                     HomeStatEntry(
                                         "$externalCount", "官方外链",
                                     )
                                     HomeStatEntry(
-                                        "${CATEGORIES.sizeDirect() - 1}",
+                                        "${CATEGORIES.sizeEntry() - 1}",
                                         "分类",
                                     )
                                 }
@@ -1449,7 +1449,7 @@ fun HomeScreen(
                             tripleEntry(
                                 IconFavorite,
                                 "我的收藏",
-                                "${state.favorites.sizeDirect()} 个",
+                                "${state.favorites.sizeEntry()} 个",
                             ) to SharedQuickEntryFavorites,
                             tripleEntry(
                                 IconQueue,
@@ -1471,7 +1471,7 @@ fun HomeScreen(
                                 if (state.compareIds.isEmptyEntry()) {
                                     "选两个比一比"
                                 } else {
-                                    "已选 ${state.compareIds.sizeDirect()} 个"
+                                    "已选 ${state.compareIds.sizeEntry()} 个"
                                 },
                             ) to SharedQuickEntryCompare,
                         )
@@ -1498,14 +1498,14 @@ fun HomeScreen(
                                 ) {
                                     AppColumnEntry(
                                         modifier = Modifier
-                                            .thenDirect(SharedPadding14),
+                                            .thenEntry(SharedPadding14),
                                     ) {
                                         AppCenterBoxEntry(
                                             modifier = Modifier
-                                                .thenDirect(SharedSize44)
-                                                .thenDirect(sharedClipModifierEntry(
+                                                .thenEntry(SharedSize44)
+                                                .thenEntry(sharedClipModifierEntry(
                                                     appLargeShapeEntry()))
-                                                .thenDirect(sharedBackgroundModifierEntry(
+                                                .thenEntry(sharedBackgroundModifierEntry(
                                                     appSecondaryContainerColorEntry())),
                                         ) {
                                             AppDescribedIconEntry(
@@ -1539,9 +1539,9 @@ fun HomeScreen(
                                 AppColumnPadding14 {
                                     AppCenterBoxEntry(
                                         modifier = SharedSize44
-                                            .thenDirect(sharedClipModifierEntry(
+                                            .thenEntry(sharedClipModifierEntry(
                                                 appLargeShapeEntry()))
-                                            .thenDirect(sharedBackgroundModifierEntry(
+                                            .thenEntry(sharedBackgroundModifierEntry(
                                                 appSecondaryContainerColorEntry())),
                                     ) {
                                         AppDescribedIconEntry(
@@ -1590,7 +1590,7 @@ fun HomeScreen(
                                                 ) ?: break
                                             val count =
                                                 if (cat == "全部") {
-                                                    apps.sizeDirect()
+                                                    apps.sizeEntry()
                                                 } else {
                                                     gridCounts[cat]
                                                         ?: 0
@@ -1611,14 +1611,14 @@ fun HomeScreen(
                                             ) {
                                                 AppColumnEntry(
                                                     modifier = Modifier
-                                                        .thenDirect(SharedPadding16),
+                                                        .thenEntry(SharedPadding16),
                                                 ) {
                                                     AppCenterBoxEntry(
                                                         modifier = Modifier
-                                                            .thenDirect(SharedSize44)
-                                                            .thenDirect(sharedClipModifierEntry(
+                                                            .thenEntry(SharedSize44)
+                                                            .thenEntry(sharedClipModifierEntry(
                                                                 appLargeShapeEntry()))
-                                                            .thenDirect(sharedBackgroundModifierEntry(
+                                                            .thenEntry(sharedBackgroundModifierEntry(
                                                                 appSecondaryContainerColorEntry())),
                                                     ) {
                                                         AppIconEntry(
@@ -1639,7 +1639,7 @@ fun HomeScreen(
                                                 }
                                             }
                                         }
-                                        if (pairStart + 1 >= gridCategories.sizeDirect()) {
+                                        if (pairStart + 1 >= gridCategories.sizeEntry()) {
                                             AppSpacer(sharedWeightEntry(1f))
                                         }
                                     }
@@ -1653,7 +1653,7 @@ fun HomeScreen(
                     // featuredOrTop falls back to top quality on
                     // catalogs that predate the featured flag.
                     val featuredCards = featuredPool
-                    if (featuredCards.sizeDirect() >= 2) {
+                    if (featuredCards.sizeEntry() >= 2) {
                         itemEntry(key = "title-featured-cards", contentType = "title-featured-cards") {
                             SectionTitleEntry("精选大卡")
                         }
@@ -1682,7 +1682,7 @@ fun HomeScreen(
                                     ) {
                                         AppColumnEntry(
                                             modifier = Modifier
-                                                .thenDirect(SharedPadding18),
+                                                .thenEntry(SharedPadding18),
                                         ) {
                                             AppIconEntry(app, size = 64)
                                             SpacerH12Entry()
@@ -1775,8 +1775,8 @@ fun HomeScreen(
                         val day = (todayEpochDayEntry())
                             .toIntEntry()
                         val featured = featuredPool[
-                            ((day % featuredPool.sizeDirect()) + featuredPool.sizeDirect()) %
-                                featuredPool.sizeDirect()
+                            ((day % featuredPool.sizeEntry()) + featuredPool.sizeEntry()) %
+                                featuredPool.sizeEntry()
                         ]
                         itemEntry(key = "featured", contentType = "featured") {
                             AppCardEntry(
@@ -1920,7 +1920,7 @@ fun HomeScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             AppPlainTextEntry(
-                                "随便逛逛：从 " + apps.sizeDirect() +
+                                "随便逛逛：从 " + apps.sizeEntry() +
                                     " 个里随机看一个，不连着重复",
                             )
                         }
@@ -2317,7 +2317,7 @@ fun HomeScreen(
                                 onCancel = { state.cancelDownloadEntry(app) },
                             )
                         }
-                        if (group.sizeDirect() > 5) {
+                        if (group.sizeEntry() > 5) {
                             itemEntry(key = "cat-expand-$category", contentType = "cat-expand-$category") {
                                 AppTextButtonEntry(
                                     onClick = {
@@ -2341,7 +2341,7 @@ fun HomeScreen(
                                             "收起，只看前五个"
                                         } else {
                                             "展开全部 " +
-                                                group.sizeDirect() + " 个"
+                                                group.sizeEntry() + " 个"
                                         },
                                     )
                                 }
@@ -2434,7 +2434,7 @@ fun CategoryScreen(
             )
         }
         pairs.sortByIntDescendingDirect { it.secondEntry() }
-        val out = arrayListEntry<String>(pairs.sizeDirect())
+        val out = arrayListEntry<String>(pairs.sizeEntry())
         for (pair in pairs) out.addEntry(pair.firstDirect())
         orderedCatsStore(categoryCounts, out)
         out
@@ -2536,7 +2536,7 @@ fun CategoryScreen(
                             onCancel = { state.cancelDownloadEntry(app) },
                         )
                     }
-                    if (group.sizeDirect() > 20) {
+                    if (group.sizeEntry() > 20) {
                         itemEntry(key = "category-expand-" + category, contentType = "category-expand-" + category) {
                             AppTextButtonEntry(
                                 onClick = {
@@ -2549,7 +2549,7 @@ fun CategoryScreen(
                                         "收起，只看前二十个"
                                     } else {
                                         "展开全部 " +
-                                            group.sizeDirect() + " 个"
+                                            group.sizeEntry() + " 个"
                                     },
                                 )
                             }
@@ -2570,7 +2570,7 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
     val comparator = categoryFeaturedComparator
     val top = arrayListEntry<CatalogApp>(8)
     for (app in apps) {
-        var pos = top.sizeDirect()
+        var pos = top.sizeEntry()
         while (pos > 0 &&
             comparator.compare(app, top[pos - 1]) < 0
         ) {
@@ -2578,7 +2578,7 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
         }
         if (pos < 8) {
             top.addEntry(pos, app)
-            if (top.sizeDirect() > 8) {
+            if (top.sizeEntry() > 8) {
                 top.removeAtEntry(top.lastIndexEntry())
             }
         }
@@ -2660,7 +2660,7 @@ private fun CategoryHeaderStats(
             AppCenterRowEntry() {
                 AppCenterBoxEntry(
                     modifier = sharedThenClipEntry(SharedSize48, appLargeShapeEntry())
-                        .thenDirect(sharedBackgroundModifierEntry(
+                        .thenEntry(sharedBackgroundModifierEntry(
                             appSurfaceContainerLowestColor())),
                 ) {
                     AppIconEntry(
@@ -2671,7 +2671,7 @@ private fun CategoryHeaderStats(
                 }
                 SpacerW14Entry()
                 AppHeadlineBoldTextEntry(
-                    category + " · " + group.sizeDirect() + " 个 App",
+                    category + " · " + group.sizeEntry() + " 个 App",
                     color = appOnPrimaryContainerColorEntry(),
                     maxLines = 2,
                     overflow = SharedOverflowEllipsis,
@@ -3097,7 +3097,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                             contentDescription = "已置顶",
                                             tint = appPrimaryColorEntry(),
                                             modifier = Modifier
-                                                .thenDirect(SharedSize16),
+                                                .thenEntry(SharedSize16),
                                         )
                                         SpacerW6Entry()
                                     }
@@ -3237,7 +3237,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 // Perf (v6.63.0): take copied; cap-stop.
                 val out = arrayListEntry<CatalogApp>(30)
                 for (app in results) {
-                    if (out.sizeDirect() >= 30) break
+                    if (out.sizeEntry() >= 30) break
                     out.addEntry(app)
                 }
                 shownResultsStore(results, out)
@@ -3258,7 +3258,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         AppTextEntry(
-            "找到 ${results.sizeDirect()} 个" +
+            "找到 ${results.sizeEntry()} 个" +
                 (categoryFilter?.letDirect { "（分类：$it）" } ?: ""),
             style = appLabelLargeStyleEntry(),
             color = appOnSurfaceVariantColorEntry(),
@@ -3292,7 +3292,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             // apps to keep browsing. Whole column scrolls.
             AppColumnSpaced10Entry(modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbarEntry()
-                    .thenDirect(SharedPaddingH16V12)) {
+                    .thenEntry(SharedPaddingH16V12)) {
                 EmptyStateEntry(
                     icon = IconSearchOff,
                     title = "没找到「$query」",
@@ -3380,7 +3380,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         onCancel = { state.cancelDownloadEntry(app) },
                     )
                 }
-                if (results.sizeDirect() > 30) {
+                if (results.sizeEntry() > 30) {
                     itemEntry(key = "search-expand", contentType = "search-expand") {
                         AppTextButtonEntry(
                             onClick = {
@@ -3393,7 +3393,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                     "收起，只看前三十个"
                                 } else {
                                     "展开全部 " +
-                                        results.sizeDirect() + " 个"
+                                        results.sizeEntry() + " 个"
                                 },
                             )
                         }
@@ -3427,9 +3427,9 @@ fun BatchProgressCard(state: StoreState) {
     // list, so progress ticks do not rescan.
     val downloading =
         arrayListEntry<Pair<String, DownloadState.Downloading>>(
-            state.downloads.sizeDirect(),
+            state.downloads.sizeEntry(),
         )
-    val queuedIds = arrayListEntry<String>(state.downloads.sizeDirect())
+    val queuedIds = arrayListEntry<String>(state.downloads.sizeEntry())
     var verifying = 0
     var ready = 0
     var doneBytes = 0L
@@ -3461,7 +3461,7 @@ fun BatchProgressCard(state: StoreState) {
             // deduped at parse and a missing id
             // still counts 0. Same total.
             val byId = state.appsByIdEntry()
-            val seen = hashSetDirect<String>(queuedIds.sizeDirect() * 2)
+            val seen = hashSetDirect<String>(queuedIds.sizeEntry() * 2)
             var total = 0L
             for (id in queuedIds) {
                 if (!seen.addEntry(id)) continue
@@ -3471,7 +3471,7 @@ fun BatchProgressCard(state: StoreState) {
             total
         }
     }
-    val active = downloading.sizeDirect() + queuedIds.sizeDirect() + verifying
+    val active = downloading.sizeEntry() + queuedIds.sizeEntry() + verifying
     if (active == 0 && ready == 0) return
     val totalBytes = downloadingTotalBytes + queuedBytes
     val fraction = if (totalBytes > 0) {
@@ -3515,9 +3515,9 @@ fun BatchProgressCard(state: StoreState) {
             AppHeadlineBoldTextEntry(
                 text = when {
                     active > 0 ->
-                        "正在批量更新：下载中 ${downloading.sizeDirect()} 个" +
+                        "正在批量更新：下载中 ${downloading.sizeEntry()} 个" +
                             if (queuedIds.isNotEmptyEntry()) {
-                                "，排队 ${queuedIds.sizeDirect()} 个"
+                                "，排队 ${queuedIds.sizeEntry()} 个"
                             } else {
                                 ""
                             } +
@@ -3599,7 +3599,7 @@ fun BatchProgressCard(state: StoreState) {
                                 // sorted by catalog
                                 // position so cancels
                                 // fire in the same order.
-                                val ids = hashSetDirect<String>(downloading.sizeDirect() * 2)
+                                val ids = hashSetDirect<String>(downloading.sizeEntry() * 2)
                                 for (item in downloading) {
                                     ids.addEntry(item.firstDirect())
                                 }
@@ -3607,7 +3607,7 @@ fun BatchProgressCard(state: StoreState) {
                                 val byId = state.appsByIdEntry()
                                 val index = state.appsIndexEntry()
                                 val targets =
-                                    arrayListEntry<CatalogApp>(ids.sizeDirect())
+                                    arrayListEntry<CatalogApp>(ids.sizeEntry())
                                 for (id in ids) {
                                     val app = byId[id]
                                     if (app != null) {
@@ -3632,7 +3632,7 @@ fun BatchProgressCard(state: StoreState) {
             AppLinearProgressEntry(
                 progress = { fraction },
                 modifier = SharedFillMaxWidth.heightEntry(10.dpEntry())
-                    .thenDirect(sharedClipModifierEntry(appExtraSmallShapeEntry())),
+                    .thenEntry(sharedClipModifierEntry(appExtraSmallShapeEntry())),
             )
             AppTextEntry(
                 text = "总进度 ${(fraction * 100).toIntEntry()}%",
@@ -3702,7 +3702,7 @@ fun UpdatesScreen(
                         hapticsTickEntry()
                     },
                     label = {
-                        AppPlainTextEntry("只看可更新 " + updates.sizeDirect())
+                        AppPlainTextEntry("只看可更新 " + updates.sizeEntry())
                     }, border = appFilterChipBorderEntry(true, onlyUpdatable),
                 )
                 AppFilterChipEntry(
@@ -3712,7 +3712,7 @@ fun UpdatesScreen(
                         hapticsTickEntry()
                     },
                     label = {
-                        AppPlainTextEntry("全部 " + installedApps.sizeDirect())
+                        AppPlainTextEntry("全部 " + installedApps.sizeEntry())
                     }, border = appFilterChipBorderEntry(true, !onlyUpdatable),
                 )
             }
@@ -3739,7 +3739,7 @@ fun UpdatesScreen(
                 shownIgnoredCached(ignored) ?: runDirect {
                 val out = arrayListEntry<CatalogApp>(10)
                 for (app in ignored) {
-                    if (out.sizeDirect() >= 10) break
+                    if (out.sizeEntry() >= 10) break
                     out.addEntry(app)
                 }
                 shownIgnoredStore(ignored, out)
@@ -3758,7 +3758,7 @@ fun UpdatesScreen(
                 shownUpToDateCached(upToDate) ?: runDirect {
                 val out = arrayListEntry<CatalogApp>(10)
                 for (app in upToDate) {
-                    if (out.sizeDirect() >= 10) break
+                    if (out.sizeEntry() >= 10) break
                     out.addEntry(app)
                 }
                 shownUpToDateStore(upToDate, out)
@@ -3778,8 +3778,8 @@ fun UpdatesScreen(
                 updatesPartitionCached(updates) ?: runDirect {
                 // Perf (v6.63.0): partition chain -> one
                 // direct split pass, same lists/order.
-                val inStore = arrayListEntry<CatalogApp>(updates.sizeDirect())
-                val external = arrayListEntry<CatalogApp>(updates.sizeDirect())
+                val inStore = arrayListEntry<CatalogApp>(updates.sizeEntry())
+                val external = arrayListEntry<CatalogApp>(updates.sizeEntry())
                 for (app in updates) {
                     if (app.isExternal) {
                         external.addEntry(app)
@@ -3818,7 +3818,7 @@ fun UpdatesScreen(
                 visibleUpdatesCached(shownUpdates) ?: runDirect {
                 val out = arrayListEntry<CatalogApp>(15)
                 for (app in shownUpdates) {
-                    if (out.sizeDirect() >= 15) break
+                    if (out.sizeEntry() >= 15) break
                     out.addEntry(app)
                 }
                 visibleUpdatesStore(shownUpdates, out)
@@ -3834,9 +3834,9 @@ fun UpdatesScreen(
                     subtitle = if (installedApps.isEmptyEntry()) {
                         "你还没装过目录里的 App，去首页逛逛吧。"
                     } else {
-                        "目录里你装了 ${installedApps.sizeDirect()} 个 App，暂时没有新版。" +
+                        "目录里你装了 ${installedApps.sizeEntry()} 个 App，暂时没有新版。" +
                             if (ignored.isNotEmptyEntry()) {
-                                "（有 ${ignored.sizeDirect()} 个更新被你忽略了）"
+                                "（有 ${ignored.sizeEntry()} 个更新被你忽略了）"
                             } else {
                                 ""
                             }
@@ -3864,7 +3864,7 @@ fun UpdatesScreen(
                         ) {
                             AppColumnEntry(
                                 modifier = Modifier
-                                    .thenDirect(SharedPadding18),
+                                    .thenEntry(SharedPadding18),
                             ) {
                                 AppHeadlineBoldTextEntry(
                                     text = if (updates
@@ -3872,12 +3872,12 @@ fun UpdatesScreen(
                                     ) {
                                         "没有可更新的，下面是你装的全部 App"
                                     } else {
-                                        "${updates.sizeDirect()} 个 App 有新版" +
+                                        "${updates.sizeEntry()} 个 App 有新版" +
                                             if (inStoreUpdates
                                                     .isNotEmptyEntry()
                                             ) {
                                                 "，店内可直接更新 " +
-                                                    inStoreUpdates.sizeDirect() +
+                                                    inStoreUpdates.sizeEntry() +
                                                     " 个共 " +
                                                     com.tuxunopen
                                                         .android.data
@@ -3892,7 +3892,7 @@ fun UpdatesScreen(
                                             ) {
                                                 "；官方外链 " +
                                                     externalUpdates
-                                                        .sizeDirect() +
+                                                        .sizeEntry() +
                                                     " 个要去官方页下"
                                             } else {
                                                 ""
@@ -3919,7 +3919,7 @@ fun UpdatesScreen(
                                     ) {
                                         AppPlainTextEntry(
                                             "全部更新（店内 " +
-                                                batchUpdates.sizeDirect() +
+                                                batchUpdates.sizeEntry() +
                                                 " 个）",
                                         )
                                     }
@@ -4012,7 +4012,7 @@ fun UpdatesScreen(
                             ) { AppPlainTextEntry("这个先不更新") }
                         }
                     }
-                    if (shownUpdates.sizeDirect() > 15) {
+                    if (shownUpdates.sizeEntry() > 15) {
                         itemEntry(key = "updates-expand", contentType = "updates-expand") {
                             androidx.compose.material3.TextButton(
                                 onClick = {
@@ -4028,7 +4028,7 @@ fun UpdatesScreen(
                                         "收起，只看前十五个"
                                     } else {
                                         "展开全部 " +
-                                            shownUpdates.sizeDirect() + " 个"
+                                            shownUpdates.sizeEntry() + " 个"
                                     },
                                 )
                             }
@@ -4070,7 +4070,7 @@ fun UpdatesScreen(
                                 ) { AppPlainTextEntry("恢复提醒") }
                             }
                         }
-                        if (ignored.sizeDirect() > 10) {
+                        if (ignored.sizeEntry() > 10) {
                             itemEntry(key = "ignored-toggle", contentType = "ignored-toggle") {
                                 androidx.compose.material3.TextButton(
                                     onClick = {
@@ -4087,7 +4087,7 @@ fun UpdatesScreen(
                                             "收起，只看前十个"
                                         } else {
                                             "展开全部 " +
-                                                ignored.sizeDirect() +
+                                                ignored.sizeEntry() +
                                                 " 个已忽略"
                                         },
                                     )
@@ -4135,7 +4135,7 @@ fun UpdatesScreen(
                                 )
                             }
                         }
-                        if (upToDate.sizeDirect() > 10) {
+                        if (upToDate.sizeEntry() > 10) {
                             itemEntry(key = "uptodate-toggle", contentType = "uptodate-toggle") {
                                 androidx.compose.material3.TextButton(
                                     onClick = {
@@ -4152,7 +4152,7 @@ fun UpdatesScreen(
                                             "收起，只看前十个"
                                         } else {
                                             "展开全部 " +
-                                                upToDate.sizeDirect() +
+                                                upToDate.sizeEntry() +
                                                 " 个已是最新版"
                                         },
                                     )
@@ -4185,25 +4185,25 @@ fun HomeSkeleton() {
         .copy(alpha = alpha)
     AppColumnSpaced10Entry(modifier = SharedFillMaxSize
             .verticalScrollWithScrollbarEntry()
-            .thenDirect(SharedPaddingH16V12)) {
+            .thenEntry(SharedPaddingH16V12)) {
         AppTitleSemiBoldTextEntry(
             "正在加载目录…",
             color = appOnSurfaceVariantColorEntry(),
         )
         AppBoxEntry(
             modifier = SharedFillMaxWidth.heightEntry(72.dpEntry())
-                .thenDirect(sharedClipModifierEntry(appLargeShapeEntry())).thenDirect(sharedBackgroundModifierEntry(block)),
+                .thenEntry(sharedClipModifierEntry(appLargeShapeEntry())).thenEntry(sharedBackgroundModifierEntry(block)),
         )
         AppRowSpaced10 {
             AppBoxEntry(
-                modifier = sharedWeightEntry(1f).thenDirect(SharedHeight96)
-                    .thenDirect(sharedClipModifierEntry(appExtraLargeShapeEntry()))
-                    .thenDirect(sharedBackgroundModifierEntry(block)),
+                modifier = sharedWeightEntry(1f).thenEntry(SharedHeight96)
+                    .thenEntry(sharedClipModifierEntry(appExtraLargeShapeEntry()))
+                    .thenEntry(sharedBackgroundModifierEntry(block)),
             )
             AppBoxEntry(
-                modifier = sharedWeightEntry(1f).thenDirect(SharedHeight96)
-                    .thenDirect(sharedClipModifierEntry(appExtraLargeShapeEntry()))
-                    .thenDirect(sharedBackgroundModifierEntry(block)),
+                modifier = sharedWeightEntry(1f).thenEntry(SharedHeight96)
+                    .thenEntry(sharedClipModifierEntry(appExtraLargeShapeEntry()))
+                    .thenEntry(sharedBackgroundModifierEntry(block)),
             )
         }
         repeatDirect(6) {
@@ -4217,29 +4217,29 @@ fun HomeSkeleton() {
                 ) {
                     AppBoxEntry(
                         modifier = sharedThenClipEntry(SharedSize52, appLargeShapeEntry())
-                            .thenDirect(sharedBackgroundModifierEntry(block)),
+                            .thenEntry(sharedBackgroundModifierEntry(block)),
                     )
                     SpacerW14Entry()
                     AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                         AppBoxEntry(
                             modifier = sharedThenClipEntry(SharedFillMaxWidth55Height18, appSmallShapeEntry())
-                                .thenDirect(sharedBackgroundModifierEntry(block)),
+                                .thenEntry(sharedBackgroundModifierEntry(block)),
                         )
                         SpacerH8Entry()
                         AppBoxEntry(
                             modifier = sharedThenClipEntry(SharedFillMaxWidth85Height14, appSmallShapeEntry())
-                                .thenDirect(sharedBackgroundModifierEntry(block)),
+                                .thenEntry(sharedBackgroundModifierEntry(block)),
                         )
                         SpacerH8Entry()
                         AppBoxEntry(
                             modifier = sharedThenClipEntry(SharedFillMaxWidth40Height12, appSmallShapeEntry())
-                                .thenDirect(sharedBackgroundModifierEntry(block)),
+                                .thenEntry(sharedBackgroundModifierEntry(block)),
                         )
                     }
                     SpacerW10Entry()
                     AppBoxEntry(
                         modifier = sharedThenClipEntry(SharedWidthIn64To96Height40, appExtraLargeShapeEntry())
-                            .thenDirect(sharedBackgroundModifierEntry(block)),
+                            .thenEntry(sharedBackgroundModifierEntry(block)),
                     )
                 }
             }
@@ -4287,14 +4287,14 @@ private val ONBOARDING_PAGES = listOfEntry(
 @Composable
 fun OnboardingScreen(onFinish: () -> Unit) {
     val pages = ONBOARDING_PAGES
-    val pagerState = rememberPagerState(pageCount = { pages.sizeDirect() })
+    val pagerState = rememberPagerState(pageCount = { pages.sizeEntry() })
     val scope = appCoroutineScopeEntry()
     val page = pagerState.currentPage
     AppColumnEntry(
         modifier = SharedFillMaxSize
             .statusBarsPadding()
             .navigationBarsPadding()
-            .thenDirect(SharedPaddingH24V16),
+            .thenEntry(SharedPaddingH24V16),
     ) {
         AppRowEnd(modifier = SharedFillMaxWidth) {
             AppTextButtonEntry( onClick = {
@@ -4304,15 +4304,15 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         }
         HorizontalPager(
             state = pagerState,
-            modifier = sharedWeightEntry(1f).thenDirect(SharedFillMaxWidth),
+            modifier = sharedWeightEntry(1f).thenEntry(SharedFillMaxWidth),
         ) { index ->
             val (icon, title, body) = pages[index]
             AppColumnCenterBoth(modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbarEntry()
-                    .thenDirect(SharedPaddingH8V12)) {
+                    .thenEntry(SharedPaddingH8V12)) {
                 AppCenterBoxEntry(
                     modifier = sharedThenClipEntry(SharedSize120, appExtraLargeShapeEntry())
-                        .thenDirect(sharedBackgroundModifierEntry(
+                        .thenEntry(sharedBackgroundModifierEntry(
                             appPrimaryContainerColorEntry())),
                 ) {
                     AppIconEntry(
@@ -4337,10 +4337,10 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             for (i in pages.indicesEntry()) {
                 AppBoxEntry(
                     modifier = Modifier
-                        .thenDirect(SharedPaddingHorizontal4)
-                        .thenDirect(if (i == page) SharedSize10 else SharedSize8)
-                        .thenDirect(sharedClipModifierEntry(CircleShape))
-                        .thenDirect(sharedBackgroundModifierEntry(
+                        .thenEntry(SharedPaddingHorizontal4)
+                        .thenEntry(if (i == page) SharedSize10 else SharedSize8)
+                        .thenEntry(sharedClipModifierEntry(CircleShape))
+                        .thenEntry(sharedBackgroundModifierEntry(
                             if (i == page) {
                                 appPrimaryColorEntry()
                             } else {

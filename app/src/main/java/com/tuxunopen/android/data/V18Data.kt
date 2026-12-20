@@ -388,7 +388,7 @@ fun monthLabel(monthKey: String): String {
     if (monthKey.lengthEntry() > 16) return monthLabelRaw(monthKey)
     monthLabelCache[monthKey]?.letDirect { return it }
     val label = monthLabelRaw(monthKey)
-    if (monthLabelCache.sizeDirect() > 128) {
+    if (monthLabelCache.sizeEntry() > 128) {
         monthLabelCache.clearEntry()
     }
     monthLabelCache[monthKey] = label
@@ -540,8 +540,8 @@ object MonthlyStorageSnapshotStore {
             }
         }
         next.sortByDescendingDirect { it.monthKey }
-        if (next.sizeDirect() > MAX_MONTHS) {
-            next.clearRangeEntry(MAX_MONTHS, next.sizeDirect())
+        if (next.sizeEntry() > MAX_MONTHS) {
+            next.clearRangeEntry(MAX_MONTHS, next.sizeEntry())
         }
         persistMonthlyStorageSnapshotStoreEntry(context, next)
         return snapshot
@@ -642,8 +642,8 @@ object MonthlyStorageSnapshotStore {
         // Perf (v6.61.0): collect, sort in place, trim.
         val months = arrayListEntry(byMonth.valuesEntry())
         months.sortByDescendingDirect { it.monthKey }
-        if (months.sizeDirect() > MAX_MONTHS) {
-            months.clearRangeEntry(MAX_MONTHS, months.sizeDirect())
+        if (months.sizeEntry() > MAX_MONTHS) {
+            months.clearRangeEntry(MAX_MONTHS, months.sizeEntry())
         }
         return months
     }
@@ -662,7 +662,7 @@ object MonthlyStorageSnapshotStore {
         // copied twice; fill the map directly (later
         // duplicate month still wins).
         val byMonth =
-            linkedHashMapDirect<String, MonthlyStorageSnapshot>((imported.sizeDirect() * 2).coerceAtMostDirect(512))
+            linkedHashMapDirect<String, MonthlyStorageSnapshot>((imported.sizeEntry() * 2).coerceAtMostDirect(512))
         for (snapshot in list(context)) {
             byMonth[snapshot.monthKey] = snapshot
         }
@@ -681,8 +681,8 @@ object MonthlyStorageSnapshotStore {
         // Perf (v6.61.0): collect, sort in place, trim.
         val months = arrayListEntry(byMonth.valuesEntry())
         months.sortByDescendingDirect { it.monthKey }
-        if (months.sizeDirect() > MAX_MONTHS) {
-            months.clearRangeEntry(MAX_MONTHS, months.sizeDirect())
+        if (months.sizeEntry() > MAX_MONTHS) {
+            months.clearRangeEntry(MAX_MONTHS, months.sizeEntry())
         }
         persistMonthlyStorageSnapshotStoreEntry(context, months)
         return changed
@@ -967,11 +967,11 @@ object MonthlyUsageReports {
         var prevBytes = 0L
         var largestDownload: DownloadTrafficEntry? = null
         val networkBytes =
-            longArrayEntry(TrafficNetworkKind.entries.sizeDirect())
+            longArrayEntry(TrafficNetworkKind.entries.sizeEntry())
         val networkCounts =
-            intArrayEntry(TrafficNetworkKind.entries.sizeDirect())
+            intArrayEntry(TrafficNetworkKind.entries.sizeEntry())
         val appBuckets =
-            linkedHashMapDirect<String, TrafficBucket>((traffic.sizeDirect() * 2).coerceAtMostDirect(512))
+            linkedHashMapDirect<String, TrafficBucket>((traffic.sizeEntry() * 2).coerceAtMostDirect(512))
         for (entry in traffic) {
             if (entry.timeMillis in prevStart until start) {
                 prevCount++
@@ -989,9 +989,9 @@ object MonthlyUsageReports {
             } else {
                 trafficFailedBytes += entry.bytes
             }
-            networkBytes[entry.networkKind.ordinalDirect()] +=
+            networkBytes[entry.networkKind.ordinalEntry()] +=
                 entry.bytes
-            networkCounts[entry.networkKind.ordinalDirect()]++
+            networkCounts[entry.networkKind.ordinalEntry()]++
             val appName = entry.appName.ifBlankDirect { entry.appId }
             val appBucket = appBuckets[appName]
             appBuckets[appName] = trafficBucketEntry(
@@ -1028,7 +1028,7 @@ object MonthlyUsageReports {
         // walked the day buckets twice; build the list
         // and count active days in one pass.
         val byDayList = arrayListEntry<TrafficBucket>(
-            byDayMap.sizeDirect(),
+            byDayMap.sizeEntry(),
         )
         var activeDayCount = 0
         for (bucket in byDayMap.valuesEntry()) {
@@ -1044,30 +1044,30 @@ object MonthlyUsageReports {
             trafficSuccessBytes = trafficSuccessBytes,
             trafficFailedBytes = trafficFailedBytes,
             wifiBytes =
-                networkBytes[SharedTrafficNetworkKindWifi.ordinalDirect()],
+                networkBytes[SharedTrafficNetworkKindWifi.ordinalEntry()],
             mobileBytes =
-                networkBytes[SharedTrafficNetworkKindMobile.ordinalDirect()],
+                networkBytes[SharedTrafficNetworkKindMobile.ordinalEntry()],
             ethernetBytes = networkBytes[
-                SharedTrafficNetworkKindEthernet.ordinalDirect()
+                SharedTrafficNetworkKindEthernet.ordinalEntry()
             ],
             vpnBytes =
-                networkBytes[SharedTrafficNetworkKindVpn.ordinalDirect()],
+                networkBytes[SharedTrafficNetworkKindVpn.ordinalEntry()],
             unknownNetworkBytes = networkBytes[
-                SharedTrafficNetworkKindUnknown.ordinalDirect()
+                SharedTrafficNetworkKindUnknown.ordinalEntry()
             ],
             // Perf (v6.49.0): only used kinds are
             // collected, sorted in place (stable);
             // same buckets, same order.
             byNetwork = runDirect {
-                val buckets = arrayListEntry<TrafficBucket>(TrafficNetworkKind.entries.sizeDirect())
+                val buckets = arrayListEntry<TrafficBucket>(TrafficNetworkKind.entries.sizeEntry())
                 for (kind in TrafficNetworkKind.entries) {
-                    val count = networkCounts[kind.ordinalDirect()]
+                    val count = networkCounts[kind.ordinalEntry()]
                     if (count > 0) {
                         buckets.addEntry(
                             trafficBucketEntry(
                                 label = kind.label,
                                 bytes = networkBytes[
-                                    kind.ordinalDirect()
+                                    kind.ordinalEntry()
                                 ],
                                 count = count,
                             ),
@@ -1085,8 +1085,8 @@ object MonthlyUsageReports {
                     trafficBucketComparator,
                 )
                 val cap = topApps.coerceAtLeastDirect(0)
-                if (buckets.sizeDirect() > cap) {
-                    buckets.clearRangeEntry(cap, buckets.sizeDirect())
+                if (buckets.sizeEntry() > cap) {
+                    buckets.clearRangeEntry(cap, buckets.sizeEntry())
                 }
                 buckets
             },
@@ -1458,7 +1458,7 @@ data class WidgetSnapshot(
                     "点开看看"
             updateCount > 0 -> "点开看看是哪些"
             recommendations.isNotEmptyEntry() ->
-                "给你推荐了 ${recommendations.sizeDirect()} 个应用"
+                "给你推荐了 ${recommendations.sizeEntry()} 个应用"
             catalogCount > 0 ->
                 "目录里有 $catalogCount 个开源应用"
             else -> "打开商店看看"
@@ -1738,7 +1738,7 @@ object WidgetDataProvider {
     ): WidgetSnapshot {
         var ignoredCount = 0
         var externalCount = 0
-        val waiting = arrayListEntry<Pair<CatalogApp, InstalledInfo>>(apps.sizeDirect().coerceAtMostDirect(512))
+        val waiting = arrayListEntry<Pair<CatalogApp, InstalledInfo>>(apps.sizeEntry().coerceAtMostDirect(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
             if (!hasUpdateEntry(app, info)) continue
@@ -1761,11 +1761,11 @@ object WidgetDataProvider {
         )
         return widgetSnapshotEntry(
             generatedAtMillis = nowMillis,
-            catalogCount = apps.sizeDirect(),
+            catalogCount = apps.sizeEntry(),
             catalogFetchedAtMillis = catalogFetchedAtMillis,
             catalogOriginLabel = catalogOriginLabel,
-            installedCount = installed.sizeDirect(),
-            updateCount = waiting.sizeDirect(),
+            installedCount = installed.sizeEntry(),
+            updateCount = waiting.sizeEntry(),
             ignoredUpdateCount = ignoredCount,
             externalUpdateCount = externalCount,
             updateTotalBytes = runDirect {
@@ -1781,10 +1781,10 @@ object WidgetDataProvider {
             // Perf (v6.61.0): take + map copied the
             // widget rows; build capped rows directly.
             updates = runDirect {
-                val rows = arrayListEntry<WidgetUpdateItem>(waiting.sizeDirect())
+                val rows = arrayListEntry<WidgetUpdateItem>(waiting.sizeEntry())
                 val cap = updateLimit.coerceAtLeastDirect(0)
                 for ((app, info) in waiting) {
-                    if (rows.sizeDirect() >= cap) break
+                    if (rows.sizeEntry() >= cap) break
                     rows.addEntry(
                         widgetUpdateItemEntry(
                         appId = app.id,
@@ -1804,10 +1804,10 @@ object WidgetDataProvider {
                 rows
             },
             recommendations = runDirect {
-                val rows = arrayListEntry<WidgetRecommendedItem>(recommendations.sizeDirect())
+                val rows = arrayListEntry<WidgetRecommendedItem>(recommendations.sizeEntry())
                 val cap = recommendationLimit.coerceAtLeastDirect(0)
                 for (item in recommendations) {
-                    if (rows.sizeDirect() >= cap) break
+                    if (rows.sizeEntry() >= cap) break
                     rows.addEntry(
                         widgetRecommendedItemEntry(
                         appId = item.app.id,

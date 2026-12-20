@@ -34,7 +34,7 @@ import com.tuxunopen.android.ui.fillMaxSizeEntry
 import com.tuxunopen.android.data.intentEntry
 
 import com.tuxunopen.android.ui.paddingEntry
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 
 import com.tuxunopen.android.data.SharedSdkInt
 import com.tuxunopen.android.data.SharedVersionCodeTiramisu
@@ -241,7 +241,7 @@ class MainActivity : ComponentActivity() {
             )
             val installed = manager.dynamicShortcuts
             var alreadyRight =
-                installed.sizeDirect() == wanted.sizeDirect()
+                installed.sizeEntry() == wanted.sizeEntry()
             if (alreadyRight) {
                 for (info in installed) {
                     var matched = false
@@ -372,7 +372,7 @@ private fun StoreRoot(shortcut: String? = null) {
         com.tuxunopen.android.data.PerfStartupTracker
             .recordFirstFrame(
                 context.applicationContext,
-                appCount = state.apps.sizeDirect()
+                appCount = state.apps.sizeEntry()
                     .takeIfDirect { it > 0 } ?: -1,
             )
     }

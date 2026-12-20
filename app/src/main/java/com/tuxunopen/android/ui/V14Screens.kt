@@ -20,7 +20,7 @@ import com.tuxunopen.android.data.tripleEntry
 import com.tuxunopen.android.data.dpEntry
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendEntry
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.lengthEntry
 import com.tuxunopen.android.data.indicesEntry
 
@@ -316,7 +316,7 @@ fun RatingsScreen(
         ratingsSortedCached(state.ratingNotes)
     }
     val shownRatings = rememberEntry(sorted, ratingsExpanded) {
-        if (ratingsExpanded || sorted.sizeDirect() <= 15) {
+        if (ratingsExpanded || sorted.sizeEntry() <= 15) {
             sorted
         } else {
             sorted.subListDirect(0, 15)
@@ -458,7 +458,7 @@ fun RatingsScreen(
                     }
                 }
             }
-            if (sorted.sizeDirect() > 15) {
+            if (sorted.sizeEntry() > 15) {
                 itemEntry(key = "ratings-toggle", contentType = "ratings-toggle") {
                     AppTextButtonEntry(
                         onClick = {
@@ -479,7 +479,7 @@ fun RatingsScreen(
                             if (ratingsExpanded) {
                                 "收起，只看前十五条"
                             } else {
-                                "展开全部 ${sorted.sizeDirect()} 条"
+                                "展开全部 ${sorted.sizeEntry()} 条"
                             },
                         )
                     }
@@ -774,7 +774,7 @@ fun CatalogChangesScreen(
                 ) {
                     AppColumnPadding18 {
                         AppHeadlineBoldTextEntry(
-                            "目录里现在有 ${state.apps.sizeDirect()} 个 App",
+                            "目录里现在有 ${state.apps.sizeEntry()} 个 App",
                             color = appOnPrimaryContainerColorEntry(),
                         )
                         AppBodyTextEntry(
@@ -797,9 +797,9 @@ fun CatalogChangesScreen(
                                 else ->
                                     "当前目录生成于 " +
                                         formatDateEntry(catalog.generatedAt) +
-                                        "：新增 ${changelog.addedIds.sizeDirect()} 个" +
-                                        " · 更新 ${changelog.updatedIds.sizeDirect()} 个" +
-                                        " · 下架 ${changelog.removedIds.sizeDirect()} 个。"
+                                        "：新增 ${changelog.addedIds.sizeEntry()} 个" +
+                                        " · 更新 ${changelog.updatedIds.sizeEntry()} 个" +
+                                        " · 下架 ${changelog.removedIds.sizeEntry()} 个。"
                             },
                             color = appOnPrimaryContainerColorEntry(),
                         )
@@ -827,7 +827,7 @@ fun CatalogChangesScreen(
             if (changelog != null && !changelog.isEmpty) {
                 if (changelog.addedIds.isNotEmptyEntry()) {
                     itemEntry(key = "title-added", contentType = "title-added") {
-                        SectionTitleEntry("这次新增（${changelog.addedIds.sizeDirect()}）")
+                        SectionTitleEntry("这次新增（${changelog.addedIds.sizeEntry()}）")
                     }
                     val shownAdded = if (showAllAdded) {
                         changelog.addedIds
@@ -853,7 +853,7 @@ fun CatalogChangesScreen(
                         }
                     }
                 }
-                if (changelog.addedIds.sizeDirect() > 15) {
+                if (changelog.addedIds.sizeEntry() > 15) {
                     itemEntry(key = "chg-added-expand", contentType = "chg-added-expand") {
                         AppTextButtonEntry(
                             onClick = {
@@ -866,7 +866,7 @@ fun CatalogChangesScreen(
                                     "收起，只看前十五个"
                                 } else {
                                     "展开全部 " +
-                                        changelog.addedIds.sizeDirect() + " 个"
+                                        changelog.addedIds.sizeEntry() + " 个"
                                 },
                             )
                         }
@@ -874,7 +874,7 @@ fun CatalogChangesScreen(
                 }
                 if (changelog.updatedIds.isNotEmptyEntry()) {
                     itemEntry(key = "title-updated", contentType = "title-updated") {
-                        SectionTitleEntry("这次更新（${changelog.updatedIds.sizeDirect()}）")
+                        SectionTitleEntry("这次更新（${changelog.updatedIds.sizeEntry()}）")
                     }
                     val shownUpdated = if (showAllUpdated) {
                         changelog.updatedIds
@@ -898,7 +898,7 @@ fun CatalogChangesScreen(
                         }
                     }
                 }
-                if (changelog.updatedIds.sizeDirect() > 15) {
+                if (changelog.updatedIds.sizeEntry() > 15) {
                     itemEntry(key = "chg-updated-expand", contentType = "chg-updated-expand") {
                         AppTextButtonEntry(
                             onClick = {
@@ -911,7 +911,7 @@ fun CatalogChangesScreen(
                                     "收起，只看前十五个"
                                 } else {
                                     "展开全部 " +
-                                        changelog.updatedIds.sizeDirect() + " 个"
+                                        changelog.updatedIds.sizeEntry() + " 个"
                                 },
                             )
                         }
@@ -919,7 +919,7 @@ fun CatalogChangesScreen(
                 }
                 if (changelog.removedIds.isNotEmptyEntry()) {
                     itemEntry(key = "title-removed", contentType = "title-removed") {
-                        SectionTitleEntry("这次下架（${changelog.removedIds.sizeDirect()}）")
+                        SectionTitleEntry("这次下架（${changelog.removedIds.sizeEntry()}）")
                     }
                     itemEntry(key = "removed-list", contentType = "removed-list") {
                         GroupCard {
@@ -941,7 +941,7 @@ fun CatalogChangesScreen(
                                         "· $id",
                                     )
                                 }
-                                if (changelog.removedIds.sizeDirect() > 10) {
+                                if (changelog.removedIds.sizeEntry() > 10) {
                                     AppTextButtonEntry(
                                         onClick = {
                                             showAllRemoved =
@@ -956,7 +956,7 @@ fun CatalogChangesScreen(
                                                 "展开全部 " +
                                                     changelog
                                                         .removedIds
-                                                        .sizeDirect() + " 个"
+                                                        .sizeEntry() + " 个"
                                             },
                                         )
                                     }
@@ -972,7 +972,7 @@ fun CatalogChangesScreen(
                 ) {
                     AppBoxEntry(modifier = sharedWeightEntry(1f)) {
                         SectionTitleEntry(
-                            "变更历史（记了 ${state.changeHistory.sizeDirect()} 次）",
+                            "变更历史（记了 ${state.changeHistory.sizeEntry()} 次）",
                         )
                     }
                     if (state.changeHistory.isNotEmptyEntry()) {
@@ -1029,9 +1029,9 @@ fun CatalogChangesScreen(
                                 .semanticsEntry {
                                     contentDescription =
                                         "目录变更记录，" +
-                                            "新增 ${record.addedIds.sizeDirect()}，" +
-                                            "更新 ${record.updatedIds.sizeDirect()}，" +
-                                            "下架 ${record.removedIds.sizeDirect()}，" +
+                                            "新增 ${record.addedIds.sizeEntry()}，" +
+                                            "更新 ${record.updatedIds.sizeEntry()}，" +
+                                            "下架 ${record.removedIds.sizeEntry()}，" +
                                             if (expanded) {
                                                 "点按收起"
                                             } else {
@@ -1108,7 +1108,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            if (state.changeHistory.sizeDirect() > 15) {
+            if (state.changeHistory.sizeEntry() > 15) {
                 itemEntry(key = "chg-history-expand", contentType = "chg-history-expand") {
                     AppTextButtonEntry(
                         onClick = {
@@ -1121,7 +1121,7 @@ fun CatalogChangesScreen(
                                 "收起，只看前十五次"
                             } else {
                                 "展开全部 " +
-                                    state.changeHistory.sizeDirect() + " 次"
+                                    state.changeHistory.sizeEntry() + " 次"
                             },
                         )
                     }
@@ -1148,7 +1148,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            if (state.catalogCountSnapshots.sizeDirect() >= 2) {
+            if (state.catalogCountSnapshots.sizeEntry() >= 2) {
                 itemEntry(key = "title-trend", contentType = "title-trend") { SectionTitleEntry("目录规模趋势") }
                 itemEntry(key = "trend", contentType = "trend") {
                     // Slim (v6.12.0): remembered.
@@ -1169,7 +1169,7 @@ fun CatalogChangesScreen(
                     GroupCard {
                         AppColumnPaddingH18V14 {
                             AppBodyTextEntry(
-                                "最近 ${points.sizeDirect()} 个记录点，" +
+                                "最近 ${points.sizeEntry()} 个记录点，" +
                                     "目录从 ${points.firstDirect().count} 个" +
                                     "变到 ${points.lastEntry().count} 个 App。",
                                 color = appOnSurfaceVariantColorEntry(),
@@ -1196,9 +1196,9 @@ fun CatalogChangesScreen(
                                                     (24 + 72 * point.count /
                                                         maxTotal).dpEntry(),
                                                 )
-                                                .thenDirect(sharedClipModifierEntry(
+                                                .thenEntry(sharedClipModifierEntry(
                                                     appSmallShapeEntry()))
-                                                .thenDirect(sharedBackgroundModifierEntry(
+                                                .thenEntry(sharedBackgroundModifierEntry(
                                                     appPrimaryColorEntry())),
                                         )
                                     }
@@ -1217,7 +1217,7 @@ fun CatalogChangesScreen(
             title = { AppPlainTextEntry("清空变更历史？") },
             text = {
                 AppPlainTextEntry(
-                    "记下的 ${state.changeHistory.sizeDirect()} 次目录变更" +
+                    "记下的 ${state.changeHistory.sizeEntry()} 次目录变更" +
                         "会被删掉，当前目录本身不受影响。",
                 )
             },
@@ -1275,7 +1275,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     AppColumnPadding18 {
                         AppHeadlineBoldTextEntry(
                             "首页现在显示 $visibleCount / " +
-                                "${layout.sizeDirect()} 个区块",
+                                "${layout.sizeEntry()} 个区块",
                             color = appOnPrimaryContainerColorEntry(),
                         )
                         AppBodyTextEntry(

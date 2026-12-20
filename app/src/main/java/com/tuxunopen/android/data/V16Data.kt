@@ -125,7 +125,7 @@ data class AppHealthEntry(
 ) {
     val isHealthy: Boolean get() = issues.isEmptyEntry()
     val worstSeverity: AppHealthSeverity?
-        get() = issues.minByDirectOrNull { it.severity.ordinalDirect() }?.severity
+        get() = issues.minByDirectOrNull { it.severity.ordinalEntry() }?.severity
     val gradeLabel: String
         get() = when {
             score >= 90 -> "很健康"
@@ -144,7 +144,7 @@ data class AppHealthReport(
     val entries: List<AppHealthEntry>,
     val checkedAtMillis: Long,
 ) {
-    val checkedCount: Int get() = entries.sizeDirect()
+    val checkedCount: Int get() = entries.sizeEntry()
     // Slim (v6.9.0): nine getters each rescanned the entries
     // (the verdict line alone read four of them); one lazy
     // pass now serves them all, numbers unchanged.
@@ -163,7 +163,7 @@ data class AppHealthReport(
         val out = Totals()
         for (entry in entries) {
             if (entry.isHealthy) out.healthy++
-            out.issues += entry.issues.sizeDirect()
+            out.issues += entry.issues.sizeEntry()
             if (entry.worstSeverity == SharedAppHealthSeverityUrgent) {
                 out.urgent++
             }
@@ -203,7 +203,7 @@ data class AppHealthReport(
         get() = if (entries.isEmptyEntry()) {
             100
         } else {
-            totals.scoreSum / entries.sizeDirect()
+            totals.scoreSum / entries.sizeEntry()
         }
     val totalInstalledBytes: Long get() = totals.installedBytes
 
@@ -291,7 +291,7 @@ fun isPermissionLight(app: CatalogApp): Boolean {
     // Perf (v6.66.0): none{} lambda pass; scan
     // directly to a high-risk permission.
     if (app.permissions.isEmptyEntry() ||
-        app.permissions.sizeDirect() > 12
+        app.permissions.sizeEntry() > 12
     ) {
         return false
     }
@@ -357,7 +357,7 @@ const val SCREENSHOT_RICH_MIN: Int = 3
  * counts as rich — the store does not dress up a thin record.
  */
 fun isScreenshotRich(app: CatalogApp): Boolean =
-    app.screenshots.sizeDirect() >= SCREENSHOT_RICH_MIN
+    app.screenshots.sizeEntry() >= SCREENSHOT_RICH_MIN
 
 /** Description-rich floor (v3.3.0 介绍清楚): at least 60 chars. */
 const val DESCRIPTION_RICH_MIN_CHARS: Int = 60
@@ -467,7 +467,7 @@ object AppHealthCheck {
         // rescanning per category is trivial);
         // no boxed size lists, no map of lists.
         // Same medians, same fallback.
-        val sizes = longArrayEntry(apps.sizeDirect())
+        val sizes = longArrayEntry(apps.sizeEntry())
         var sizeCount = 0
         val categories = arrayListEntry<String>(8)
         for (app in apps) {
@@ -482,7 +482,7 @@ object AppHealthCheck {
         val overallMedian =
             medianPositiveEntry(sizes, sizeCount)
         val categoryMedian =
-            hashMapDirect<String, Long>(categories.sizeDirect() * 2)
+            hashMapDirect<String, Long>(categories.sizeEntry() * 2)
         for (category in categories) {
             var count = 0
             for (app in apps) {
@@ -499,7 +499,7 @@ object AppHealthCheck {
         // Perf (v6.61.0): mapNotNull + sortedWith
         // built two lists; collect once, sort in
         // place. Same report order.
-        val entries = arrayListEntry<AppHealthEntry>(apps.sizeDirect().coerceAtMostDirect(512))
+        val entries = arrayListEntry<AppHealthEntry>(apps.sizeEntry().coerceAtMostDirect(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
             entries.addEntry(
@@ -523,7 +523,7 @@ object AppHealthCheck {
         context: Context,
         apps: List<CatalogApp>,
     ): Map<String, InstalledInfo> {
-        val result = linkedHashMapDirect<String, InstalledInfo>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+        val result = linkedHashMapDirect<String, InstalledInfo>((apps.sizeEntry() * 2).coerceAtMostDirect(128))
         for (app in apps) {
             val info = InstalledApps.infoInstalledAppsEntry(context, app.packageName)
             if (info != null) result[app.id] = info
@@ -608,8 +608,8 @@ object AppHealthCheck {
         // Perf (v6.60.0): filter + distinct + sorted
         // built three lists; collect deduped in one pass
         // and sort in place. Same permissions and score.
-        val highRisk = arrayListEntry<String>(info.permissions.sizeDirect())
-        val seenRisk = hashSetDirect<String>(info.permissions.sizeDirect() * 2)
+        val highRisk = arrayListEntry<String>(info.permissions.sizeEntry())
+        val seenRisk = hashSetDirect<String>(info.permissions.sizeEntry() * 2)
         for (permission in info.permissions) {
             if (permission in healthHighRiskPermissions &&
                 seenRisk.addEntry(permission)
@@ -619,16 +619,16 @@ object AppHealthCheck {
         }
         highRisk.sortEntry()
         if (highRisk.isNotEmptyEntry()) {
-            score -= minDirect(24, 6 + highRisk.sizeDirect() * 4)
+            score -= minDirect(24, 6 + highRisk.sizeEntry() * 4)
             issues.addEntry(
                 appHealthIssueEntry(
                     kind = AppHealthIssueKind.HIGH_RISK_PERMISSIONS,
-                    severity = if (highRisk.sizeDirect() >= 3) {
+                    severity = if (highRisk.sizeEntry() >= 3) {
                         SharedAppHealthSeverityUrgent
                     } else {
                         SharedAppHealthSeverityAttention
                     },
-                    title = "有 ${highRisk.sizeDirect()} 项高风险权限",
+                    title = "有 ${highRisk.sizeEntry()} 项高风险权限",
                     detail = "包括 ${highRisk.joinDirect("、")}。" +
                         "想想这个应用的功能到底需不需要这些权限，" +
                         "不需要的可以在系统设置里关掉。",
@@ -636,13 +636,13 @@ object AppHealthCheck {
                 ),
             )
         }
-        if (info.permissions.sizeDirect() >= HEALTH_MANY_PERMISSIONS) {
+        if (info.permissions.sizeEntry() >= HEALTH_MANY_PERMISSIONS) {
             score -= 6
             issues.addEntry(
                 appHealthIssueEntry(
                     kind = AppHealthIssueKind.MANY_PERMISSIONS,
                     severity = SharedAppHealthSeverityNotice,
-                    title = "权限偏多（${info.permissions.sizeDirect()} 项）",
+                    title = "权限偏多（${info.permissions.sizeEntry()} 项）",
                     detail = "声明的权限比一般应用多，" +
                         "可以在详情页逐项看都是干什么的。",
                     actionLabel = "看权限解读",
@@ -856,17 +856,17 @@ object LocalRecommendationEngine {
         signals: RecommendationSignals,
     ): Map<String, CatalogApp> {
         val wanted = hashSetDirect<String>(
-            (signals.favoriteIds.sizeDirect() +
-                signals.ratings.sizeDirect() +
-                signals.installedIds.sizeDirect() +
-                signals.recentlyViewedIds.sizeDirect()) * 2,
+            (signals.favoriteIds.sizeEntry() +
+                signals.ratings.sizeEntry() +
+                signals.installedIds.sizeEntry() +
+                signals.recentlyViewedIds.sizeEntry()) * 2,
         )
         wanted.addAllEntry(signals.favoriteIds)
         wanted.addAllEntry(signals.ratings.keysEntry())
         wanted.addAllEntry(signals.installedIds)
         wanted.addAllEntry(signals.recentlyViewedIds)
         val byId = linkedHashMapDirect<String, CatalogApp>(
-            wanted.sizeDirect() * 2,
+            wanted.sizeEntry() * 2,
         )
         for (app in apps) {
             if (app.id in wanted) byId[app.id] = app
@@ -893,7 +893,7 @@ object LocalRecommendationEngine {
         val categoryHighRated = hashMapDirect<String, Int>()
         val authorWeight = hashMapDirect<String, Int>()
         val authorLiked = hashMapDirect<String, Int>()
-        val licenseWeight = hashMapDirect<String, Int>((signals.favoriteIds.sizeDirect() * 2).coerceAtMostDirect(512))
+        val licenseWeight = hashMapDirect<String, Int>((signals.favoriteIds.sizeEntry() * 2).coerceAtMostDirect(512))
 
         fun bump(map: HashMap<String, Int>, key: String, by: Int) {
             if (key.isNotBlankEntry()) map[key] = (map[key] ?: 0) + by
@@ -934,7 +934,7 @@ object LocalRecommendationEngine {
         }
         // Perf (v6.65.0): mapNotNull + toSet copied
         // twice; fill the set directly.
-        val recentCategories = linkedHashSetEntry<String>(signals.recentlyViewedIds.sizeDirect() * 2)
+        val recentCategories = linkedHashSetEntry<String>(signals.recentlyViewedIds.sizeEntry() * 2)
         for (id in signals.recentlyViewedIds) {
             val category = byId[id]?.category
             if (category != null) {
@@ -942,7 +942,7 @@ object LocalRecommendationEngine {
             }
         }
 
-        val scored = arrayListEntry<AppRecommendation>(apps.sizeDirect().coerceAtMostDirect(512))
+        val scored = arrayListEntry<AppRecommendation>(apps.sizeEntry().coerceAtMostDirect(512))
         for (app in apps) {
             if (app.id in signals.installedIds) continue
             if (app.id in signals.favoriteIds) continue
@@ -1099,22 +1099,22 @@ object LocalRecommendationEngine {
 
         // Diversity cap, then fill from the leftovers in rank order.
         val perCategoryCap = maxDirect(2, (limit + 2) / 3)
-        val picked = arrayListEntry<AppRecommendation>(ranked.sizeDirect())
-        val perCategory = hashMapDirect<String, Int>((ranked.sizeDirect() * 2).coerceAtMostDirect(512))
+        val picked = arrayListEntry<AppRecommendation>(ranked.sizeEntry())
+        val perCategory = hashMapDirect<String, Int>((ranked.sizeEntry() * 2).coerceAtMostDirect(512))
         for (item in ranked) {
-            if (picked.sizeDirect() >= limit) break
+            if (picked.sizeEntry() >= limit) break
             val used = perCategory[item.app.category] ?: 0
             if (used >= perCategoryCap) continue
             perCategory[item.app.category] = used + 1
             picked.addEntry(item)
         }
-        if (picked.sizeDirect() < limit) {
+        if (picked.sizeEntry() < limit) {
             // Perf (v6.61.0): build the id set
             // directly, no intermediate list.
-            val pickedIds = hashSetDirect<String>(picked.sizeDirect())
+            val pickedIds = hashSetDirect<String>(picked.sizeEntry())
             for (item in picked) pickedIds.addEntry(item.app.id)
             for (item in ranked) {
-                if (picked.sizeDirect() >= limit) break
+                if (picked.sizeEntry() >= limit) break
                 if (item.app.id !in pickedIds) picked.addEntry(item)
             }
         }
@@ -1170,7 +1170,7 @@ object LocalRecommendationEngine {
             scores: HashMap<String, Int>,
         ): List<Pair<String, Int>> {
             val pairs = arrayListEntry<Pair<String, Int>>(
-                scores.sizeDirect(),
+                scores.sizeEntry(),
             )
             for ((key, value) in scores) pairs.addEntry(key to value)
             pairs.sortWithEntry(tail)
@@ -1315,12 +1315,12 @@ fun downloadTrafficStats(
     var last30DaysBytes = 0L
     var largest: DownloadTrafficEntry? = null
     val networkBytes =
-        longArrayEntry(TrafficNetworkKind.entries.sizeDirect())
+        longArrayEntry(TrafficNetworkKind.entries.sizeEntry())
     val networkCounts =
-        intArrayEntry(TrafficNetworkKind.entries.sizeDirect())
+        intArrayEntry(TrafficNetworkKind.entries.sizeEntry())
     // Perf (v6.42.0): byApp rides along in this pass
     // instead of a groupBy over every entry afterwards.
-    val appBuckets = linkedHashMapDirect<String, TrafficBucket>((entries.sizeDirect() * 2).coerceAtMostDirect(512))
+    val appBuckets = linkedHashMapDirect<String, TrafficBucket>((entries.sizeEntry() * 2).coerceAtMostDirect(512))
     for (entry in entries) {
         val appName = entry.appName.ifBlankDirect { entry.appId }
         val appBucket = appBuckets[appName]
@@ -1336,8 +1336,8 @@ fun downloadTrafficStats(
         } else {
             failedBytes += entry.bytes
         }
-        networkBytes[entry.networkKind.ordinalDirect()] += entry.bytes
-        networkCounts[entry.networkKind.ordinalDirect()]++
+        networkBytes[entry.networkKind.ordinalEntry()] += entry.bytes
+        networkCounts[entry.networkKind.ordinalEntry()]++
         val label = formatCatalogDayEntry(entry.timeMillis)
         if (label == today) todayBytes += entry.bytes
         if (entry.timeMillis >=
@@ -1367,20 +1367,20 @@ fun downloadTrafficStats(
         trafficBucketComparator,
     )
     val byAppLimit = topApps.coerceAtLeastDirect(0)
-    if (byApp.sizeDirect() > byAppLimit) {
-        byApp.clearRangeEntry(byAppLimit, byApp.sizeDirect())
+    if (byApp.sizeEntry() > byAppLimit) {
+        byApp.clearRangeEntry(byAppLimit, byApp.sizeEntry())
     }
     // Perf (v6.49.0): map built all five buckets,
     // filter and sorted copied again. Collect only
     // the used kinds and sort in place (stable).
-    val byNetwork = arrayListEntry<TrafficBucket>(TrafficNetworkKind.entries.sizeDirect())
+    val byNetwork = arrayListEntry<TrafficBucket>(TrafficNetworkKind.entries.sizeEntry())
     for (kind in TrafficNetworkKind.entries) {
-        val count = networkCounts[kind.ordinalDirect()]
+        val count = networkCounts[kind.ordinalEntry()]
         if (count > 0) {
             byNetwork.addEntry(
                 trafficBucketEntry(
                     label = kind.label,
-                    bytes = networkBytes[kind.ordinalDirect()],
+                    bytes = networkBytes[kind.ordinalEntry()],
                     count = count,
                 ),
             )
@@ -1389,24 +1389,24 @@ fun downloadTrafficStats(
     byNetwork.sortByLongDescendingDirect { it.bytes }
     return DownloadTrafficStats(
         totalBytes = totalBytes,
-        totalCount = entries.sizeDirect(),
+        totalCount = entries.sizeEntry(),
         successCount = successCount,
         successBytes = successBytes,
         failedBytes = failedBytes,
         wifiBytes = networkBytes[
-            SharedTrafficNetworkKindWifi.ordinalDirect()
+            SharedTrafficNetworkKindWifi.ordinalEntry()
         ],
         mobileBytes = networkBytes[
-            SharedTrafficNetworkKindMobile.ordinalDirect()
+            SharedTrafficNetworkKindMobile.ordinalEntry()
         ],
         ethernetBytes = networkBytes[
-            SharedTrafficNetworkKindEthernet.ordinalDirect()
+            SharedTrafficNetworkKindEthernet.ordinalEntry()
         ],
         vpnBytes = networkBytes[
-            SharedTrafficNetworkKindVpn.ordinalDirect()
+            SharedTrafficNetworkKindVpn.ordinalEntry()
         ],
         unknownBytes = networkBytes[
-            SharedTrafficNetworkKindUnknown.ordinalDirect()
+            SharedTrafficNetworkKindUnknown.ordinalEntry()
         ],
         todayBytes = todayBytes,
         last7DaysBytes = last7DaysBytes,
@@ -1414,7 +1414,7 @@ fun downloadTrafficStats(
         averageBytes = if (entries.isEmptyEntry()) {
             0L
         } else {
-            totalBytes / entries.sizeDirect()
+            totalBytes / entries.sizeEntry()
         },
         largest = largest,
         byNetwork = byNetwork,
@@ -1490,7 +1490,7 @@ object DownloadTrafficStore {
         val out = arrayListEntry<DownloadTrafficEntry>()
         out.addEntry(entry)
         for (old in list(context)) {
-            if (out.sizeDirect() >= MAX_ENTRIES) break
+            if (out.sizeEntry() >= MAX_ENTRIES) break
             out.addEntry(old)
         }
         persistDownloadTrafficStoreEntry(context, out)
@@ -1630,9 +1630,9 @@ object DownloadTrafficStore {
         // Perf (v6.65.0): map + toMutableSet + filter
         // copied three times; fill the seen set and
         // collect the fresh entries directly.
-        val seen = linkedHashSetEntry<String>(current.sizeDirect() * 2)
+        val seen = linkedHashSetEntry<String>(current.sizeEntry() * 2)
         for (entry in current) seen.addEntry(key(entry))
-        val fresh = arrayListEntry<DownloadTrafficEntry>(imported.sizeDirect())
+        val fresh = arrayListEntry<DownloadTrafficEntry>(imported.sizeEntry())
         for (entry in imported) {
             if (seen.addEntry(key(entry))) fresh.addEntry(entry)
         }
@@ -1640,16 +1640,16 @@ object DownloadTrafficStore {
         // Perf (v6.60.0): one collect + in-place stable
         // sort + trim, same merged traffic log.
         val merged = arrayListEntry<DownloadTrafficEntry>(
-            fresh.sizeDirect() + current.sizeDirect(),
+            fresh.sizeEntry() + current.sizeEntry(),
         )
         merged.addAllEntry(fresh)
         merged.addAllEntry(current)
         merged.sortByLongDescendingDirect { it.timeMillis }
-        if (merged.sizeDirect() > MAX_ENTRIES) {
-            merged.clearRangeEntry(MAX_ENTRIES, merged.sizeDirect())
+        if (merged.sizeEntry() > MAX_ENTRIES) {
+            merged.clearRangeEntry(MAX_ENTRIES, merged.sizeEntry())
         }
         persistDownloadTrafficStoreEntry(context, merged)
-        return fresh.sizeDirect()
+        return fresh.sizeEntry()
     }
 
 private fun prefsDownloadTrafficStoreEntry(context: Context) =
@@ -1763,7 +1763,7 @@ object DownloadHistoryExport {
             }
         }
         sb.appendLineDirect()
-        sb.appendLineDirect("下载记录（${records.sizeDirect()} 条）")
+        sb.appendLineDirect("下载记录（${records.sizeEntry()} 条）")
         if (records.isEmptyEntry()) {
             sb.appendLineDirect("  还没有下载记录。")
         }
@@ -1863,7 +1863,7 @@ private fun rankingEntries(
 ): List<CategoryRankingEntry> {
     // Perf (v6.61.0): build rows directly instead
     // of mapIndexed copying. Same ranks and labels.
-    val rows = arrayListEntry<CategoryRankingEntry>(apps.sizeDirect())
+    val rows = arrayListEntry<CategoryRankingEntry>(apps.sizeEntry())
     for (index in apps.indicesEntry()) {
         val app = apps[index]
         rows.addEntry(
@@ -1953,7 +1953,7 @@ private fun categoryTrend(
         // directly instead of map-copying.
         releasesPerMonth = runDirect {
             val months = arrayListEntry<TrafficBucket>(
-                buckets.sizeDirect(),
+                buckets.sizeEntry(),
             )
             for ((month, count) in buckets) {
                 months.addEntry(
@@ -1983,7 +1983,7 @@ fun categoryBoard(
     } else {
         // Perf (v6.65.0): filter copied the group;
         // collect directly. Same apps, same order.
-        val out = arrayListEntry<CatalogApp>(apps.sizeDirect().coerceAtMostDirect(512))
+        val out = arrayListEntry<CatalogApp>(apps.sizeEntry().coerceAtMostDirect(512))
         for (app in apps) {
             if (app.category == category) out.addEntry(app)
         }
@@ -1994,7 +1994,7 @@ fun categoryBoard(
     // Slim (v6.9.0): the scored filter, total bytes, the
     // stale/featured/external counts and the newest date
     // each rescanned the group; one pass now, same numbers.
-    val scored = arrayListEntry<CatalogApp>(group.sizeDirect())
+    val scored = arrayListEntry<CatalogApp>(group.sizeEntry())
     var totalBytes = 0L
     var staleCount = 0
     var featuredCount = 0
@@ -2016,14 +2016,14 @@ fun categoryBoard(
     val tail = catalogNameTailComparator
     return CategoryBoard(
         category = category,
-        appCount = group.sizeDirect(),
+        appCount = group.sizeEntry(),
         totalBytes = totalBytes,
         // Perf (v6.61.0): collect sizes directly.
         // Perf (v10.45.0): into a LongArray, not
         // a boxed list; same median.
         medianBytes = medianPositiveEntry(
             runDirect {
-                val sizes = longArrayEntry(group.sizeDirect())
+                val sizes = longArrayEntry(group.sizeEntry())
                 var index = 0
                 for (app in group) {
                     sizes[index] = app.apkSize
@@ -2031,7 +2031,7 @@ fun categoryBoard(
                 }
                 sizes
             },
-            group.sizeDirect(),
+            group.sizeEntry(),
         ),
         averageQuality = if (scored.isEmptyEntry()) {
             null
@@ -2040,9 +2040,9 @@ fun categoryBoard(
             // directly. Same average.
             var total = 0
             for (app in scored) total += app.quality
-            total / scored.sizeDirect()
+            total / scored.sizeEntry()
         },
-        scoredCount = scored.sizeDirect(),
+        scoredCount = scored.sizeEntry(),
         staleCount = staleCount,
         featuredCount = featuredCount,
         externalCount = externalCount,
@@ -2058,10 +2058,10 @@ fun categoryBoard(
                         catalogActivityScoreEntry(it, nowMillis)
                     }.thenByDescending { it.quality }
                         .thenByDescending { it.stars ?: -1L }
-                        .thenDirect(tail),
+                        .thenEntry(tail),
                 )
-                if (board.sizeDirect() > limit) {
-                    board.clearRangeEntry(limit, board.sizeDirect())
+                if (board.sizeEntry() > limit) {
+                    board.clearRangeEntry(limit, board.sizeEntry())
                 }
                 board
             },
@@ -2075,8 +2075,8 @@ fun categoryBoard(
             runDirect {
                 val board = arrayListEntry(scored)
                 board.sortWithEntry(catalogQualityComparator)
-                if (board.sizeDirect() > limit) {
-                    board.clearRangeEntry(limit, board.sizeDirect())
+                if (board.sizeEntry() > limit) {
+                    board.clearRangeEntry(limit, board.sizeEntry())
                 }
                 board
             },
@@ -2085,15 +2085,15 @@ fun categoryBoard(
         ),
         starsBoard = rankingEntriesEntry(
             runDirect {
-                val board = arrayListEntry<CatalogApp>(group.sizeDirect())
+                val board = arrayListEntry<CatalogApp>(group.sizeEntry())
                 for (app in group) {
                     if ((app.stars ?: 0L) > 0) board.addEntry(app)
                 }
                 board.sortWithEntry(
                     starsBoardComparator,
                 )
-                if (board.sizeDirect() > limit) {
-                    board.clearRangeEntry(limit, board.sizeDirect())
+                if (board.sizeEntry() > limit) {
+                    board.clearRangeEntry(limit, board.sizeEntry())
                 }
                 board
             },
@@ -2102,15 +2102,15 @@ fun categoryBoard(
         ),
         smallestBoard = rankingEntriesEntry(
             runDirect {
-                val board = arrayListEntry<CatalogApp>(group.sizeDirect())
+                val board = arrayListEntry<CatalogApp>(group.sizeEntry())
                 for (app in group) {
                     if (app.apkSize > 0) board.addEntry(app)
                 }
                 board.sortWithEntry(
                     smallestBoardComparator,
                 )
-                if (board.sizeDirect() > limit) {
-                    board.clearRangeEntry(limit, board.sizeDirect())
+                if (board.sizeEntry() > limit) {
+                    board.clearRangeEntry(limit, board.sizeEntry())
                 }
                 board
             },
@@ -2133,8 +2133,8 @@ private val healthEntryComparator: Comparator<AppHealthEntry> =
         .thenBy { it.app.id }
 
 private val healthIssueComparator: Comparator<AppHealthIssue> =
-    compareBy<AppHealthIssue> { it.severity.ordinalDirect() }
-        .thenBy { it.kind.ordinalDirect() }
+    compareBy<AppHealthIssue> { it.severity.ordinalEntry() }
+        .thenBy { it.kind.ordinalEntry() }
 
 private val recommendationComparator:
     Comparator<AppRecommendation> =
@@ -2161,11 +2161,11 @@ private val catalogNameTailComparator: Comparator<CatalogApp> =
 private val starsBoardComparator: Comparator<CatalogApp> =
     compareByDescending<CatalogApp> { it.stars ?: -1L }
         .thenByDescending { it.quality }
-        .thenDirect(catalogNameTailComparator)
+        .thenEntry(catalogNameTailComparator)
 
 private val smallestBoardComparator: Comparator<CatalogApp> =
     compareBy<CatalogApp> { it.apkSize }
-        .thenDirect(catalogNameTailComparator)
+        .thenEntry(catalogNameTailComparator)
 
 // v10.105.0 shared entries: constructors,
 // screen components and data helpers written

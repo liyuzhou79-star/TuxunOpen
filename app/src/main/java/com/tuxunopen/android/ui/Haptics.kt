@@ -3,7 +3,7 @@ package com.tuxunopen.android.ui
 import com.tuxunopen.android.data.hashMapDirect
 import com.tuxunopen.android.data.intArrayEntry
 
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 
 import com.tuxunopen.android.data.SharedSdkInt
 import com.tuxunopen.android.data.SharedVersionCodeS
@@ -105,11 +105,11 @@ object Haptics {
         // repeat index outside the pattern; a
         // bad pattern must stay silent, never
         // crash the tap that asked for it.
-        if (repeat < -1 || repeat >= pattern.sizeDirect()) return
+        if (repeat < -1 || repeat >= pattern.sizeEntry()) return
         for (timing in pattern) {
             if (timing < 0) return
         }
-        val amps = intArrayEntry(pattern.sizeDirect()) { i ->
+        val amps = intArrayEntry(pattern.sizeEntry()) { i ->
             if (i % 2 == 0) amplitudeHapticsEntry() else 0
         }
         try {
@@ -132,7 +132,7 @@ object Haptics {
             return
         }
         val pattern = longArrayOf(0, 60, 80, 160)
-        val amps = intArrayEntry(pattern.sizeDirect()) { i ->
+        val amps = intArrayEntry(pattern.sizeEntry()) { i ->
             if (i % 2 == 0) amp else 0
         }
         val effect = VibrationEffect.createWaveform(

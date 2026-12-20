@@ -19,7 +19,7 @@ import com.tuxunopen.android.data.arrayListEntry
 
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondEntry
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.SharedUtf8
@@ -105,7 +105,7 @@ fun CompareScreen(
             },
             windowInsets = appTopAppBarWindowInsetsEntry(),
         )
-        if (picked.sizeDirect() < 2) {
+        if (picked.sizeEntry() < 2) {
             ComparePicker(state, picked)
         } else {
             CompareTable(state, picked[0], picked[1], onApp)
@@ -143,14 +143,14 @@ private fun compareCandidatesCached(
     val built: Pair<List<CatalogApp>, Int> =
         if (q.isEmptyEntry()) {
             if (expanded) {
-                apps to apps.sizeDirect()
+                apps to apps.sizeEntry()
             } else {
                 val out = arrayListEntry<CatalogApp>(20)
                 for (app in apps) {
-                    if (out.sizeDirect() >= 20) break
+                    if (out.sizeEntry() >= 20) break
                     out.addEntry(app)
                 }
-                out to apps.sizeDirect()
+                out to apps.sizeEntry()
             }
         } else {
             // Collapsed, only the first 20 show:
@@ -171,7 +171,7 @@ private fun compareCandidatesCached(
                     app.intro.containsEntry(q)
                 ) {
                     total++
-                    if (expanded || out.sizeDirect() < 20) {
+                    if (expanded || out.sizeEntry() < 20) {
                         out.addEntry(app)
                     }
                 }
@@ -377,7 +377,7 @@ private fun compareRows(
     // built four lists; build the rows directly in one
     // pass. Same rows, same order.
     val compared = compareAppsEntry(a, b)
-    val rows = arrayListEntry<CompareRow>(compared.rows.sizeDirect() + 2)
+    val rows = arrayListEntry<CompareRow>(compared.rows.sizeEntry() + 2)
     rows.addEntry(compareRowEntry("一句话介绍", a.intro, b.intro))
     for (row in compared.rows) {
         if (row.key == "name") continue
@@ -627,7 +627,7 @@ private fun CompareExportCard(
                         value = includeInstalled,
                         role = SharedRoleSwitch,
                     ) { includeInstalled = it }
-                    .thenDirect(SharedPaddingVertical6),
+                    .thenEntry(SharedPaddingVertical6),
             ) {
                 AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                     AppLargeTextEntry(
@@ -908,7 +908,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                         }
                     }, maxLines = 2, overflow = SharedOverflowEllipsis)
                 AppSmallTextEntry(
-                    if (picked.sizeDirect() < 2) {
+                    if (picked.sizeEntry() < 2) {
                         "再选一个就能并排比"
                     } else {
                         "选好了，点右边看对比表"
@@ -921,7 +921,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
             AppButtonEntry(
                 onClick = onOpen,
             ) {
-                AppPlainTextEntry(if (picked.sizeDirect() < 2) "去选" else "开始对比")
+                AppPlainTextEntry(if (picked.sizeEntry() < 2) "去选" else "开始对比")
             }
         }
     }
@@ -1022,7 +1022,7 @@ private fun comparePlainNamesCached(
     }
     // Perf (v6.65.0): flatMap + joinToString
     // copied the names; join directly.
-    val sb = stringBuilderEntry(raw.sizeDirect() * 8 + 16)
+    val sb = stringBuilderEntry(raw.sizeEntry() * 8 + 16)
     for (group in groupPermissionsEntry(raw)) {
         for (name in group.items) {
             if (sb.isNotEmptyEntry()) {

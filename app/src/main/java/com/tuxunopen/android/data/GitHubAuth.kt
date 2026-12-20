@@ -115,14 +115,14 @@ object GitHubAuth {
         }
         return try {
             val raw = Base64.decode(stored, Base64.NO_WRAP)
-            if (raw.sizeDirect() <= 12) return null
+            if (raw.sizeEntry() <= 12) return null
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(
                 Cipher.DECRYPT_MODE, secretKey(),
                 GCMParameterSpec(128, raw.copyOfRange(0, 12)),
             )
             val plain = String(
-                cipher.doFinal(raw.copyOfRange(12, raw.sizeDirect())),
+                cipher.doFinal(raw.copyOfRange(12, raw.sizeEntry())),
                 SharedUtf8,
             )
             // Fail-safe (v10.1.0): match the save-side
@@ -561,7 +561,7 @@ object GitHubAuth {
                     seen.addEntry(name)
                 ) {
                     out.addEntry(name)
-                    if (out.sizeDirect() >= 1000) return out
+                    if (out.sizeEntry() >= 1000) return out
                 }
             }
             if (array.lengthEntry() < 100) break
@@ -660,7 +660,7 @@ object GitHubAuth {
                     if (n < 0) break
                     // Early stop (v10.38.0): same
                     // cap, judged before the write.
-                    if (out.sizeDirect() + n > 2 * 1024 * 1024) {
+                    if (out.sizeEntry() + n > 2 * 1024 * 1024) {
                         throw java.io.IOException("response too large")
                     }
                     out.writeEntry(buf, 0, n)

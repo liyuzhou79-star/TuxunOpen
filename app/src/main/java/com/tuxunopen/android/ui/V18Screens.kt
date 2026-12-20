@@ -24,7 +24,7 @@ import com.tuxunopen.android.data.writeEntry
 import com.tuxunopen.android.data.arrayListEntry
 
 import com.tuxunopen.android.data.secondEntry
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.SharedUtf8
@@ -257,13 +257,13 @@ fun MonthlyReportScreen(
                 days[writeIndex++] = day
             }
         }
-        if (writeIndex < days.sizeDirect()) {
+        if (writeIndex < days.sizeEntry()) {
             days.clearRangeEntry(
-                writeIndex, days.sizeDirect(),
+                writeIndex, days.sizeEntry(),
             )
         }
         days.sortByLongDescendingDirect { it.bytes }
-        if (days.sizeDirect() > 5) days.clearRangeEntry(5, days.sizeDirect())
+        if (days.sizeEntry() > 5) days.clearRangeEntry(5, days.sizeEntry())
         monthActiveDaysStore(report, days)
         days
         }
@@ -361,7 +361,7 @@ fun MonthlyReportScreen(
                     // Perf (v6.66.0): reversed()
                     // copied the reports; walk the
                     // list backwards directly.
-                    for (index in reports.sizeDirect() - 1 downTo 0) {
+                    for (index in reports.sizeEntry() - 1 downTo 0) {
                         val item = reports[index]
                         AppColumnEntry(
                             modifier = SharedFillMaxWidth
@@ -370,7 +370,7 @@ fun MonthlyReportScreen(
                                     note = null
                                     hapticsTickEntry()
                                 }
-                                .thenDirect(SharedPaddingV4),
+                                .thenEntry(SharedPaddingV4),
                         ) {
                             ReportBarEntry(
                                 item.label +
@@ -609,7 +609,7 @@ fun MonthlyReportScreen(
                     ReportCard {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
-                                .thenDirect(
+                                .thenEntry(
                                     if (app != null) {
                                         Modifier.clickableEntry(
                                             role = SharedRoleButton,
@@ -668,7 +668,7 @@ fun MonthlyReportScreen(
                     ReportCard {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
-                                .thenDirect(
+                                .thenEntry(
                                     if (app != null) {
                                         Modifier.clickableEntry(
                                             role = SharedRoleButton,
@@ -709,7 +709,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            if (entries.sizeDirect() > 15) {
+            if (entries.sizeEntry() > 15) {
                 itemEntry(key = "month-detail-expand", contentType = "month-detail-expand") {
                     AppTextButtonEntry(
                         onClick = {
@@ -722,7 +722,7 @@ fun MonthlyReportScreen(
                                 "收起，只看前十五条"
                             } else {
                                 "展开全部 " +
-                                    entries.sizeDirect() + " 条"
+                                    entries.sizeEntry() + " 条"
                             },
                         )
                     }
@@ -884,7 +884,7 @@ fun WidgetScreen(
                         com.tuxunopen.android
                             .StoreWidgetProvider::class.java,
                     ),
-                ).sizeDirect()
+                ).sizeEntry()
         } catch (_: Exception) {
             0
         }
@@ -941,7 +941,7 @@ fun WidgetScreen(
                                 ) {
                                     for (item in
                                         snapshot.updates) {
-                                        if (out.sizeDirect() >= 3) break
+                                        if (out.sizeEntry() >= 3) break
                                         out.addEntry(
                                             "↑ " + item.name +
                                                 "  " +
@@ -951,7 +951,7 @@ fun WidgetScreen(
                                 } else {
                                     for (item in snapshot
                                         .recommendations) {
-                                        if (out.sizeDirect() >= 3) break
+                                        if (out.sizeEntry() >= 3) break
                                         out.addEntry(
                                             "★ " + item.name +
                                                 "  " +
@@ -1117,7 +1117,7 @@ fun WidgetScreen(
                     ReportCard {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
-                                .thenDirect(
+                                .thenEntry(
                                     if (app != null) {
                                         Modifier.clickableEntry(
                                             role = SharedRoleButton,
@@ -1171,7 +1171,7 @@ fun WidgetScreen(
                     ReportCard {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
-                                .thenDirect(
+                                .thenEntry(
                                     if (app != null) {
                                         Modifier.clickableEntry(
                                             role = SharedRoleButton,

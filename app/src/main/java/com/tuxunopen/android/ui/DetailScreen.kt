@@ -26,7 +26,7 @@ import com.tuxunopen.android.data.dpEntry
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendLineDirect
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.lengthEntry
 import com.tuxunopen.android.data.indicesEntry
 
@@ -153,7 +153,7 @@ private object DetailRelatedCache {
             entries.clearEntry()
         }
         entries[id] = value
-        while (entries.sizeDirect() > 8) {
+        while (entries.sizeEntry() > 8) {
             entries.removeEntry(entries.keysEntry().first())
         }
     }
@@ -208,9 +208,9 @@ fun DetailScreen(
             AppRowEntry(modifier = SharedFillMaxSize) {
                 if (wide) {
                     AppColumnSpaced14(modifier = sharedWeightEntry(0.38f)
-                            .thenDirect(SharedFillMaxHeight)
+                            .thenEntry(SharedFillMaxHeight)
                             .verticalScrollWithScrollbarEntry()
-                            .thenDirect(SharedPaddingStart16End4Top12Bottom12)) {
+                            .thenEntry(SharedPaddingStart16End4Top12Bottom12)) {
                         AppCardEntry(
                             modifier = SharedFillMaxWidth,
                             shape = appExtraLargeShapeEntry(),
@@ -302,9 +302,9 @@ fun DetailScreen(
                 }
         AppColumnSpaced14(modifier = Modifier
                 .weight(if (wide) 0.62f else 1f)
-                .thenDirect(SharedFillMaxHeight)
+                .thenEntry(SharedFillMaxHeight)
                 .verticalScrollWithScrollbarEntry()
-                .thenDirect(SharedPaddingH16V12)) {
+                .thenEntry(SharedPaddingH16V12)) {
             if (!wide) {
             // Hero: who this app is, at a glance.
             AppCardEntry(
@@ -481,7 +481,7 @@ fun DetailScreen(
                     selected = app.id in state.compareIds,
                     onClick = {
                         if (app.id in state.compareIds &&
-                            state.compareIds.sizeDirect() >= 2
+                            state.compareIds.sizeEntry() >= 2
                         ) {
                             onCompare()
                         } else {
@@ -493,7 +493,7 @@ fun DetailScreen(
                         AppPlainTextEntry(
                             when {
                                 app.id in state.compareIds &&
-                                    state.compareIds.sizeDirect() >= 2 ->
+                                    state.compareIds.sizeEntry() >= 2 ->
                                     "看对比"
                                 app.id in state.compareIds ->
                                     "已加入对比"
@@ -550,7 +550,7 @@ fun DetailScreen(
                     horizontalArrangement = PageSpacedBy10,
                 ) {
                     itemsEntry(
-                        app.screenshots.sizeDirect(),
+                        app.screenshots.sizeEntry(),
                         key = { "shot-" + it },
                         contentType = { "shot" },
                     ) { index ->
@@ -834,8 +834,8 @@ fun DetailScreen(
                     .removePrefixEntry("v").removePrefixEntry("V")
                 val older =
                     ArrayList<com.tuxunopen.android.data
-                        .HistoryEntry>(app.history.sizeDirect())
-                val notes = arrayListEntry<String>(app.history.sizeDirect())
+                        .HistoryEntry>(app.history.sizeEntry())
+                val notes = arrayListEntry<String>(app.history.sizeEntry())
                 for (entry in app.history) {
                     if (entry.version.trimEntry().removePrefixEntry("v")
                             .removePrefixEntry("V") == current
@@ -910,7 +910,7 @@ fun DetailScreen(
                                 )
                             }
                         }
-                        if (olderHistory.sizeDirect() > 3) {
+                        if (olderHistory.sizeEntry() > 3) {
                             AppTextButtonEntry(
                                 onClick = {
                                     historyExpanded =
@@ -931,7 +931,7 @@ fun DetailScreen(
                                         "收起，只看最近三条"
                                     } else {
                                         "展开全部 " +
-                                            olderHistory.sizeDirect() + " 条"
+                                            olderHistory.sizeEntry() + " 条"
                                     },
                                 )
                             }
@@ -995,7 +995,7 @@ fun DetailScreen(
                     if (!authorBlank &&
                         rel.author == app.author
                     ) {
-                        if (sameAuthor.sizeDirect() < 4) {
+                        if (sameAuthor.sizeEntry() < 4) {
                             sameAuthor.addEntry(rel)
                         }
                         continue
@@ -1032,7 +1032,7 @@ fun DetailScreen(
                         }
                     }
                     if (score > 0) {
-                        var pos = scored.sizeDirect()
+                        var pos = scored.sizeEntry()
                         while (pos > 0) {
                             val prev = scored[pos - 1]
                             val better = score > prev.secondEntry() ||
@@ -1049,7 +1049,7 @@ fun DetailScreen(
                         }
                         if (pos < 4) {
                             scored.addEntry(pos, rel to score)
-                            if (scored.sizeDirect() > 4) {
+                            if (scored.sizeEntry() > 4) {
                                 scored.removeAtEntry(
                                     scored.lastIndexEntry(),
                                 )
@@ -1145,9 +1145,9 @@ private fun ScreenshotGallery(
     val pagerState = androidx.compose.foundation.pager
         .rememberPagerState(
             initialPage = startIndex.coerceInDirect(
-                0, (screenshots.sizeDirect() - 1).coerceAtLeastDirect(0),
+                0, (screenshots.sizeEntry() - 1).coerceAtLeastDirect(0),
             ),
-            pageCount = { screenshots.sizeDirect() },
+            pageCount = { screenshots.sizeEntry() },
         )
     // Zoom (v8.2.0): pinch or double-tap to read small
     // text in a screenshot; pan while zoomed, pager locks
@@ -1183,7 +1183,7 @@ private fun ScreenshotGallery(
     ) {
         AppBoxEntry(
             modifier = SharedFillMaxSize
-                .thenDirect(sharedBackgroundModifierEntry(appBackgroundColorEntry())),
+                .thenEntry(sharedBackgroundModifierEntry(appBackgroundColorEntry())),
         ) {
             androidx.compose.foundation.pager.HorizontalPager(
                 state = pagerState,
@@ -1228,14 +1228,14 @@ private fun ScreenshotGallery(
                         },
                     contentScale = SharedContentScaleFit,
                     contentDescription = appName +
-                        " 截图 ${page + 1}，共 ${screenshots.sizeDirect()} 张",
+                        " 截图 ${page + 1}，共 ${screenshots.sizeEntry()} 张",
                 )
             }
             AppCenterRowEntry(
                 modifier = SharedFillMaxWidth
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .thenDirect(SharedPaddingH12V10),
+                    .thenEntry(SharedPaddingH12V10),
             ) {
                 AppTitleBoldTextEntry(
                     text = appName,
@@ -1253,8 +1253,8 @@ private fun ScreenshotGallery(
             }
             AppColumnCenteredEntry(modifier = Modifier.align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .thenDirect(SharedPaddingBottom22)) {
-                if (screenshots.sizeDirect() > 1) {
+                    .thenEntry(SharedPaddingBottom22)) {
+                if (screenshots.sizeEntry() > 1) {
                     AppCenterRowEntry(
                         horizontalArrangement =
                             SpacedBy6,
@@ -1268,8 +1268,8 @@ private fun ScreenshotGallery(
                                                 .animateScrollToPage(i)
                                         }
                                     }
-                                    .thenDirect(SharedPaddingH2V8)
-                                    .sizeDirect(
+                                    .thenEntry(SharedPaddingH2V8)
+                                    .sizeEntry(
                                     width = if (
                                         i == pagerState.currentPage
                                     ) {
@@ -1293,7 +1293,7 @@ private fun ScreenshotGallery(
                     }
                     SpacerH8Entry()
                 }
-                if (screenshots.sizeDirect() > 1) {
+                if (screenshots.sizeEntry() > 1) {
                     AppCenterRowEntry(
                         horizontalArrangement =
                             SpacedBy16,
@@ -1324,13 +1324,13 @@ private fun ScreenshotGallery(
                                     pagerState.animateScrollToPage(
                                         (pagerState.currentPage + 1)
                                             .coerceAtMostDirect(
-                                                screenshots.sizeDirect() - 1,
+                                                screenshots.sizeEntry() - 1,
                                             ),
                                     )
                                 }
                             },
                             enabled = pagerState.currentPage <
-                                screenshots.sizeDirect() - 1,
+                                screenshots.sizeEntry() - 1,
                         ) {
                             AppDescribedIconEntry(
                                 IconMirroredKeyboardArrowRight,
@@ -1342,7 +1342,7 @@ private fun ScreenshotGallery(
                 }
                 AppTextEntry(
                     text = "${pagerState.currentPage + 1} / " +
-                        "${screenshots.sizeDirect()}",
+                        "${screenshots.sizeEntry()}",
                     style = sharedTextStyleEntry(7, SharedFontWeightSemiBold),
                     color = appOnSurfaceVariantColorEntry(),
                 )
@@ -1359,21 +1359,21 @@ private fun PermissionGroupRow(group: PermissionGroup) {
     // count and the help dialog are unchanged.
     var itemsExpanded by rememberFalseStateEntry(group)
     val itemsText = rememberEntry(group, itemsExpanded) {
-        if (itemsExpanded || group.items.sizeDirect() <= 6) {
+        if (itemsExpanded || group.items.sizeEntry() <= 6) {
             group.items.joinDirect("、")
         } else {
             group.items.takeEntry(6).joinDirect("、") +
-                " 等 ${group.items.sizeDirect()} 项"
+                " 等 ${group.items.sizeEntry()} 项"
         }
     }
     AppRowTop(modifier = SharedFillMaxWidthPaddingV5) {
         AppColumnEntry(modifier = sharedWeightEntry(1f)) {
-            AppTitleSmallSemiBoldTextEntry(text = group.title + "（" + group.items.sizeDirect() + " 项）")
+            AppTitleSmallSemiBoldTextEntry(text = group.title + "（" + group.items.sizeEntry() + " 项）")
             AppBodyTextEntry(
                 text = itemsText,
                 color = appOnSurfaceVariantColorEntry(),
             )
-            if (group.items.sizeDirect() > 6) {
+            if (group.items.sizeEntry() > 6) {
                 AppTextButtonEntry(
                     onClick = {
                         itemsExpanded = !itemsExpanded
@@ -1384,7 +1384,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                         if (itemsExpanded) {
                             "收起"
                         } else {
-                            "展开全部 ${group.items.sizeDirect()} 项"
+                            "展开全部 ${group.items.sizeEntry()} 项"
                         },
                     )
                 }
@@ -1764,7 +1764,7 @@ private fun detailShownHistoryCached(
     val out = ArrayList<
         com.tuxunopen.android.data.HistoryEntry>()
     for (entry in olderHistory) {
-        if (out.sizeDirect() >= 3) break
+        if (out.sizeEntry() >= 3) break
         out.addEntry(entry)
     }
     shownHistorySource = olderHistory

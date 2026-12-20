@@ -12,7 +12,7 @@ import com.tuxunopen.android.data.longArrayEntry
 import com.tuxunopen.android.data.arrayListEntry
 import com.tuxunopen.android.data.hashSetDirect
 
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 import com.tuxunopen.android.data.indicesEntry
 
 import com.tuxunopen.android.data.SharedSdkInt
@@ -241,7 +241,7 @@ object CatalogSnapshotStore {
             // scan cap below still guards hostile
             // text) so the set never rehashes.
             val out = linkedHashSetEntry<String>(
-                minDirect(apps.sizeDirect() * 2, 8192),
+                minDirect(apps.sizeEntry() * 2, 8192),
             )
             // Fail-safe (v10.0.0): scan line by line
             // instead of materializing every line, cap
@@ -250,7 +250,7 @@ object CatalogSnapshotStore {
             // can never match). Normal ids unchanged.
             var start = 0
             while (start <= knownRaw.lengthEntry() &&
-                out.sizeDirect() < 60_000
+                out.sizeEntry() < 60_000
             ) {
                 val hit = knownRaw.indexOfEntry('\n', start)
                 val end = if (hit < 0) knownRaw.lengthEntry() else hit
@@ -292,7 +292,7 @@ object CatalogSnapshotStore {
         // id text runs ~24 chars per app; both
         // presized, same text and rows.
         val rows = arrayListEntry<String>(80)
-        val idsText = stringBuilderEntry(apps.sizeDirect() * 24)
+        val idsText = stringBuilderEntry(apps.sizeEntry() * 24)
         var curatedCount = 0
         var autoCount = 0
         var externalCount = 0
@@ -308,7 +308,7 @@ object CatalogSnapshotStore {
             } else if (app.origin == "auto") {
                 autoCount++
             }
-            if (trackNew && rows.sizeDirect() < 80 &&
+            if (trackNew && rows.sizeEntry() < 80 &&
                 flatId !in known
             ) {
                 rows.addEntry(
@@ -317,13 +317,13 @@ object CatalogSnapshotStore {
             }
         }
         if (rows.isNotEmptyEntry()) {
-            if (rows.sizeDirect() < 80) {
+            if (rows.sizeEntry() < 80) {
                 for (entry in log(context)) {
                     rows.addEntry(
                         "${entry.timeMillis}$SEP" +
                             "${entry.appId}$SEP${entry.appName}",
                     )
-                    if (rows.sizeDirect() >= 80) break
+                    if (rows.sizeEntry() >= 80) break
                 }
             }
             editor.putStringEntry(KEY_LOG, rows.joinDirect(ROW))
@@ -331,7 +331,7 @@ object CatalogSnapshotStore {
         editor.putStringEntry(KEY_IDS, idsText.toStringEntry())
         val point = snapshotPointEntry(
             timeMillis = now,
-            total = apps.sizeDirect(),
+            total = apps.sizeEntry(),
             curated = curatedCount,
             auto = autoCount,
             external = externalCount,
@@ -376,12 +376,12 @@ object CatalogSnapshotStore {
         // corrupt string first; id/name clamp to the
         // catalog field cap. Normal rows unchanged.
         var start = 0
-        while (start <= raw.lengthEntry() && out.sizeDirect() < 80) {
+        while (start <= raw.lengthEntry() && out.sizeEntry() < 80) {
             val hit = raw.indexOfEntry(ROW, start)
             val end = if (hit < 0) raw.lengthEntry() else hit
             val row = raw.substringEntry(start, end)
             val parts = row.splitEntry(SEP)
-            if (parts.sizeDirect() >= 3) {
+            if (parts.sizeEntry() >= 3) {
                 val time = parts[0].toLongOrNullEntry()
                 if (time != null && time >= 0L) {
                     out.addEntry(
@@ -452,7 +452,7 @@ object CatalogSnapshotStore {
                     countAt(3), countAt(4),
                 ),
             )
-            if (out.sizeDirect() > 60) out.removeAt(0)
+            if (out.sizeEntry() > 60) out.removeAt(0)
             if (segHit < 0) break
             segStart = segHit + ROW.lengthEntry()
         }
@@ -500,7 +500,7 @@ object OfflinePackages {
         ) {
             return cached
         }
-        val out = hashMapDirect<String, Int>(apps.sizeDirect() * 2)
+        val out = hashMapDirect<String, Int>(apps.sizeEntry() * 2)
         for (i in apps.indicesEntry()) {
             val prefix = apps[i].id + "-"
             if (prefix !in out) out[prefix] = i
@@ -536,7 +536,7 @@ object OfflinePackages {
         // prefixIndexFor; same prefixes, same
         // first-match indices.
         val prefixIndex = prefixIndexFor(apps)
-        val out = arrayListEntry<OfflinePackage>(files.sizeDirect())
+        val out = arrayListEntry<OfflinePackage>(files.sizeEntry())
         for (file in files) {
             val name = file.name
             if (!file.isFileEntry() ||
@@ -714,7 +714,7 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     // Perf (v10.34.0): presized to the raw list
     // (capped) and the six buckets; same groups.
     val seen = hashSetDirect<String>(
-        minDirect(raw.sizeDirect() * 2, 512),
+        minDirect(raw.sizeEntry() * 2, 512),
     )
     val grouped =
         hashMapDirect<String, ArrayList<String>>(16)
@@ -731,7 +731,7 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     val groups = arrayListEntry<PermissionGroup>(6)
     for (title in PERMISSION_GROUP_ORDER) {
         val names = grouped[title] ?: continue
-        val items = arrayListEntry<String>(names.sizeDirect())
+        val items = arrayListEntry<String>(names.sizeEntry())
         for (name in names) {
             items.addEntry(PERMISSION_PLAIN[name] ?: name)
         }
@@ -851,7 +851,7 @@ object UiPrefsStore {
         // 10000 keys / 512 chars (a real key is
         // appId@version, far shorter).
         var start = 0
-        while (start <= raw.lengthEntry() && out.sizeDirect() < 10_000) {
+        while (start <= raw.lengthEntry() && out.sizeEntry() < 10_000) {
             val hit = raw.indexOfEntry('\n', start)
             val end = if (hit < 0) raw.lengthEntry() else hit
             if (end > start && end - start <= 512) {
@@ -896,8 +896,8 @@ object UiPrefsStore {
         val sorted = arrayListEntry(keys)
         sorted.sortEntry()
         val text = buildStringDirect(
-            if (sorted.sizeDirect() > 10_000) 240_000
-            else sorted.sizeDirect() * 24,
+            if (sorted.sizeEntry() > 10_000) 240_000
+            else sorted.sizeEntry() * 24,
         ) {
             var first = true
             var written = 0
@@ -1008,14 +1008,14 @@ object UpdateNotifier {
                     // is byte-identical.
                     if (length >= 4000) break
                 }
-                if (apps.sizeDirect() > shown) {
-                    appendEntry(" 等 ${apps.sizeDirect()} 个")
+                if (apps.sizeEntry() > shown) {
+                    appendEntry(" 等 ${apps.sizeEntry()} 个")
                 }
             }.takeEntry(4000)
             val builder = androidx.core.app.NotificationCompat
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(com.tuxunopen.android.R.mipmap.ic_launcher)
-                .setContentTitle("有 ${apps.sizeDirect()} 个 App 出了新版")
+                .setContentTitle("有 ${apps.sizeEntry()} 个 App 出了新版")
                 .setContentText(names)
                 .setStyle(
                     androidx.core.app.NotificationCompat.BigTextStyle()
@@ -1106,8 +1106,8 @@ object SubscriptionNotifier {
                     // text byte-identical.
                     if (length >= 4000) break
                 }
-                if (real.sizeDirect() > shown) {
-                    appendEntry("\n等 ${real.sizeDirect()} 条订阅提醒")
+                if (real.sizeEntry() > shown) {
+                    appendEntry("\n等 ${real.sizeEntry()} 条订阅提醒")
                 }
             }.takeEntry(4000)
             val builder = androidx.core.app.NotificationCompat
@@ -1155,7 +1155,7 @@ object FavoriteTagsStore {
             val tag = raw.trimEntry().takeEntry(MAX_TAG_LENGTH)
             if (tag.isEmptyEntry() || !seen.addEntry(tag)) continue
             out.addEntry(tag)
-            if (out.sizeDirect() >= MAX_TAGS_PER_APP) break
+            if (out.sizeEntry() >= MAX_TAGS_PER_APP) break
         }
         return out
     }
@@ -1272,7 +1272,7 @@ object V12Prefs {
         // string whole; over-long ids never match a
         // catalog app. Normal picks unchanged.
         var start = 0
-        while (start <= raw.lengthEntry() && out.sizeDirect() < 2) {
+        while (start <= raw.lengthEntry() && out.sizeEntry() < 2) {
             val hit = raw.indexOfEntry('\n', start)
             val end = if (hit < 0) raw.lengthEntry() else hit
             if (end > start && end - start <= 200) {
@@ -1296,7 +1296,7 @@ object V12Prefs {
         for (id in ids) {
             if (id in out) continue
             out.addEntry(id)
-            if (out.sizeDirect() >= 2) break
+            if (out.sizeEntry() >= 2) break
         }
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(KEY_COMPARE_IDS, out.joinDirect("\n"))

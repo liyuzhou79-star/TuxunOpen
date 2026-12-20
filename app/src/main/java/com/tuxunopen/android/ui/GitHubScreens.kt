@@ -29,7 +29,7 @@ import com.tuxunopen.android.data.tripleEntry
 import com.tuxunopen.android.data.spEntry
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondEntry
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 
 import com.tuxunopen.android.data.elapsedRealtimeEntry
 import com.tuxunopen.android.data.cancelEntry
@@ -86,7 +86,7 @@ private fun repoIndexFor(
     }
     // Perf (v8.6.0): one entry per GitHub-sourced
     // app; presized instead of rehash-growing.
-    val byRepo = hashMapDirect<String, CatalogApp>(apps.sizeDirect())
+    val byRepo = hashMapDirect<String, CatalogApp>(apps.sizeEntry())
     for (app in apps) {
         val repo = GitHubAuth.repoOfGitHubAuthEntry(app)
             ?.lowercaseEntry()
@@ -150,7 +150,7 @@ fun GitHubScreen(
                     // table, see repoIndexFor; same
                     // matching.
                     val byRepo = repoIndexFor(appsSnapshot)
-                    val matched = arrayListEntry<CatalogApp>(repos.sizeDirect())
+                    val matched = arrayListEntry<CatalogApp>(repos.sizeEntry())
                     var unmatched = 0
                     for (repo in repos) {
                         val app = byRepo[repo]
@@ -318,7 +318,7 @@ fun GitHubScreen(
         SubTopBarEntry("GitHub 账号", onBack)
         AppColumnSpaced12Entry(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbarEntry()
-                .thenDirect(SharedPaddingH16V12)) {
+                .thenEntry(SharedPaddingH16V12)) {
             val currentDevice = device
             when {
                 currentDevice != null -> {
@@ -435,7 +435,7 @@ fun GitHubScreen(
                                             .clickableEntry(
                                                 role = SharedRoleButton,
                                             ) { onApp(app) }
-                                            .thenDirect(SharedPaddingH16V10),
+                                            .thenEntry(SharedPaddingH16V10),
                                     ) {
                                         AppIconEntry(app, size = 44)
                                         SpacerW12Entry()
@@ -568,7 +568,7 @@ private fun GitHubAvatar(url: String?) {
     } else {
         AppCenterBoxEntry(
             modifier = SharedSize56CircleClip
-                .thenDirect(sharedBackgroundModifierEntry(appPrimaryContainerColorEntry())),        ) {
+                .thenEntry(sharedBackgroundModifierEntry(appPrimaryContainerColorEntry())),        ) {
             AppIconEntry(
                 IconStar,
                 tint = appOnPrimaryContainerColorEntry(),

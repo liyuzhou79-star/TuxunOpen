@@ -24,7 +24,7 @@ import com.tuxunopen.android.data.tripleEntry
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondEntry
 import com.tuxunopen.android.data.appendEntry
-import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.sizeEntry
 
 import com.tuxunopen.android.data.addEntry
 import com.tuxunopen.android.data.toFloatEntry
@@ -124,7 +124,7 @@ fun CatalogSourceCard(state: StoreState) {
                     .clickableEntry(role = SharedRoleRadioButton) {
                         state.updateCatalogSourceEntry(source)
                     }
-                    .thenDirect(SharedPaddingVertical6),
+                    .thenEntry(SharedPaddingVertical6),
             ) {
                 AppRadioButton(
                     selected = source == selected,
@@ -323,7 +323,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         SubTopBarEntry("存储占用管理", onBack)
         AppColumnSpaced10Entry(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbarEntry()
-                .thenDirect(SharedPaddingH16V12)) {
+                .thenEntry(SharedPaddingH16V12)) {
             AppCardEntry(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShapeEntry(),
@@ -646,9 +646,9 @@ fun ChangelogScreen(
                             )
                             SpacerW8Entry()
                             AppTitleSemiBoldTextEntry(
-                                "${active.sizeDirect()} 个 App 有新版" +
-                                    if (updates.sizeDirect() > active.sizeDirect()) {
-                                        "，另有 ${updates.sizeDirect() - active.sizeDirect()} 个被你忽略了"
+                                "${active.sizeEntry()} 个 App 有新版" +
+                                    if (updates.sizeEntry() > active.sizeEntry()) {
+                                        "，另有 ${updates.sizeEntry() - active.sizeEntry()} 个被你忽略了"
                                     } else {
                                         ""
                                     } +
@@ -673,7 +673,7 @@ fun ChangelogScreen(
                                 // fill the set directly.
                                 expanded = runDirect {
                                     val out =
-                                        linkedHashSetEntry<String>(updates.sizeDirect() * 2)
+                                        linkedHashSetEntry<String>(updates.sizeEntry() * 2)
                                     for (app in updates) {
                                         out.addEntry(app.id)
                                     }
@@ -790,7 +790,7 @@ fun ChangelogScreen(
                         }
                     }
                 }
-                if (updates.sizeDirect() > 15) {
+                if (updates.sizeEntry() > 15) {
                     itemEntry(key = "changelog-expand", contentType = "changelog-expand") {
                         AppTextButtonEntry(
                             onClick = {
@@ -803,7 +803,7 @@ fun ChangelogScreen(
                                     "收起，只看前十五个"
                                 } else {
                                     "展开全部 " +
-                                        updates.sizeDirect() + " 个"
+                                        updates.sizeEntry() + " 个"
                                 },
                             )
                         }
@@ -835,7 +835,7 @@ private fun changelogActiveCached(
     ) {
         return cached
     }
-    val list = arrayListEntry<CatalogApp>(updates.sizeDirect())
+    val list = arrayListEntry<CatalogApp>(updates.sizeEntry())
     var bytes = 0L
     for (app in updates) {
         if (app.id !in ignored) {
