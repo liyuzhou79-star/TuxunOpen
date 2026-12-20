@@ -2528,6 +2528,16 @@ enum class CatalogSource(
     companion object {
         /** Unknown/blank ids (old backups, future sources) = official. */
         fun fromId(id: String?): CatalogSource {
+            // Perf (v10.23.0): the stored id is
+            // already normalized; exact hits skip
+            // the trim/lowercase allocation. Odd
+            // spellings take the old path below,
+            // same result either way.
+            when (id) {
+                "official" -> return OFFICIAL
+                "jsdelivr" -> return JSDELIVR
+                "gh-proxy" -> return GHPROXY
+            }
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimDirect()?.lowercaseDirect()
@@ -2555,8 +2565,11 @@ data class CatalogState(
     val sourceFellBack: Boolean = false,
 ) {
     /** "官方源" / "jsDelivr 镜像" / "包内兜底目录", for honest UI copy. */
-    val sourceLabel: String
-        get() = source?.label ?: when (origin) {
+    // Perf (v10.23.0): stored, not a getter; the
+    // freshness card reads it per recomposition.
+    // Same text; body property, copy() recomputes.
+    val sourceLabel: String =
+        source?.label ?: when (origin) {
             CatalogOrigin.BUNDLED -> "包内兜底目录"
             CatalogOrigin.CACHE -> "本地缓存（来源未知）"
             CatalogOrigin.NETWORK -> "官方源"
@@ -3194,6 +3207,14 @@ enum class ImagePreloadPolicy(
     companion object {
         /** Unknown/blank ids (old backups, future policies) = always. */
         fun fromId(id: String?): ImagePreloadPolicy {
+            // Perf (v10.23.0): exact stored ids
+            // skip trim/lowercase; odd spellings
+            // take the old path, same result.
+            when (id) {
+                "off" -> return OFF
+                "wifi" -> return WIFI_ONLY
+                "always" -> return ALWAYS
+            }
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimDirect()?.lowercaseDirect()
@@ -3305,20 +3326,26 @@ data class StoreSettings(
     // spends mobile data.
     val autoUpdateWifiOnly: Boolean = true,
 ) {
+    // Perf (v10.23.0): derived options stored,
+    // not getters; settings copies are built on
+    // every toggle and read all over, and each
+    // read re-resolved the id / re-normalized
+    // the hours. Same values; body properties,
+    // copy() recomputes them.
     /** [imagePreloadPolicy] resolved; unknown ids read as always. */
-    val imagePreloadPolicyOption: ImagePreloadPolicy
-        get() = ImagePreloadPolicy.fromId(imagePreloadPolicy)
+    val imagePreloadPolicyOption: ImagePreloadPolicy =
+        ImagePreloadPolicy.fromId(imagePreloadPolicy)
     /** [catalogSource] resolved; unknown ids read as official. */
-    val catalogSourceOption: CatalogSource
-        get() = CatalogSource.fromId(catalogSource)
+    val catalogSourceOption: CatalogSource =
+        CatalogSource.fromId(catalogSource)
     /** Auto-update window hours normalized to 0..23. */
-    val autoUpdateWindowStart: Int
-        get() = ((autoUpdateWindowStartHour % 24) + 24) % 24
-    val autoUpdateWindowEnd: Int
-        get() = ((autoUpdateWindowEndHour % 24) + 24) % 24
+    val autoUpdateWindowStart: Int =
+        ((autoUpdateWindowStartHour % 24) + 24) % 24
+    val autoUpdateWindowEnd: Int =
+        ((autoUpdateWindowEndHour % 24) + 24) % 24
     /** True when the auto-update window covers the whole day. */
-    val autoUpdateAllDay: Boolean
-        get() = autoUpdateWindowStart == autoUpdateWindowEnd
+    val autoUpdateAllDay: Boolean =
+        autoUpdateWindowStart == autoUpdateWindowEnd
 }
 
 /** Retry-count choices for the settings picker (0 = manual only). */
@@ -3355,7 +3382,25 @@ fun downloadRetrySummary(settings: StoreSettings): String {
 object SettingsStore {
     private const val PREFS = "tuxunopen-settings"
 
+    // Perf (v10.23.0): the whole settings record
+    // is cached in one volatile reference. load()
+    // used to re-read ~25 stored values on every
+    // call, and the single-field getters below
+    // (speed cap per download chunk, offline flag
+    // per image load, save-log per log line) each
+    // re-queried prefs. Every write goes through
+    // save() (backup restore included), which
+    // refreshes the cache with exactly what a
+    // load() after that save would return, so a
+    // changed setting still applies at once,
+    // including to in-flight downloads. Getters
+    // fall back to the stored value until the
+    // first load/save fills the cache.
+    @Volatile
+    private var cachedSettings: StoreSettings? = null
+
     fun load(context: Context): StoreSettings {
+        cachedSettings?.letDirect { return it }
         val p = context.cachedPrefs(PREFS)
         // Backward compatible: installs from before the three-step
         // font size only have the largeFont switch; true means step 1.
@@ -3366,7 +3411,7 @@ object SettingsStore {
         } else {
             0
         }
-        return StoreSettings(
+        val loaded = StoreSettings(
             autoRefresh = p.getBoolean("autoRefresh", true),
             wifiOnly = p.getBoolean("wifiOnly", false),
             notifyDone = p.getBoolean("notifyDone", true),
@@ -3428,98 +3473,132 @@ object SettingsStore {
             autoUpdateWifiOnly =
                 p.getBoolean("autoUpdateWifiOnly", true),
         )
+        cachedSettings = loaded
+        return loaded
     }
 
     /** Live speed cap (KB/s, 0 = unlimited) without loading all settings. */
     fun downloadSpeedLimitKbps(context: Context): Int =
+        cachedSettings?.downloadSpeedLimitKbps ?: (
         context.cachedPrefs(PREFS)
             .getInt("downloadSpeedLimitKbps", 0)
             .coerceInDirect(0, 1_000_000)
+        )
 
     /** Live save-log switch without loading all settings. */
     fun saveLogEnabled(context: Context): Boolean =
+        cachedSettings?.saveLog ?: (
         context.cachedPrefs(PREFS)
             .getBoolean("saveLog", true)
+        )
 
     /** Live update-notify switch without loading all settings. */
     fun notifyUpdatesEnabled(context: Context): Boolean =
+        cachedSettings?.notifyUpdates ?: (
         context.cachedPrefs(PREFS)
             .getBoolean("notifyUpdates", true)
+        )
 
     /** Live offline-mode flag without loading all settings. */
     fun offlineModeEnabled(context: Context): Boolean =
+        cachedSettings?.offlineMode ?: (
         context.cachedPrefs(PREFS)
             .getBoolean("offlineMode", false)
+        )
 
     /** Live catalog source without loading all settings. */
     fun catalogSource(context: Context): CatalogSource =
-        CatalogSource.fromId(
-            context.cachedPrefs(PREFS)
-                .getString("catalogSource", null),
-        )
+        cachedSettings?.catalogSourceOption
+            ?: CatalogSource.fromId(
+                context.cachedPrefs(PREFS)
+                    .getString("catalogSource", null),
+            )
 
     /** Live auto-clean switch without loading all settings. */
     fun autoCleanAfterDownload(context: Context): Boolean =
+        cachedSettings?.autoCleanAfterDownload ?: (
         context.cachedPrefs(PREFS)
             .getBoolean("autoCleanAfterDownload", false)
+        )
 
     /** Live Wi-Fi-only flag without loading all settings. */
     fun wifiOnlyEnabled(context: Context): Boolean =
+        cachedSettings?.wifiOnly ?: (
         context.cachedPrefs(PREFS)
             .getBoolean("wifiOnly", false)
+        )
 
     /** Live auto-retry count (0 = manual only) without loading all. */
     fun downloadRetryCount(context: Context): Int =
+        cachedSettings?.downloadRetryCount ?: (
         context.cachedPrefs(PREFS)
             .getInt("downloadRetryCount", 2).coerceInDirect(0, 5)
+        )
 
     /** Live first-retry wait in seconds without loading all. */
     fun downloadRetryBackoffSeconds(context: Context): Int =
+        cachedSettings?.downloadRetryBackoffSeconds ?: (
         context.cachedPrefs(PREFS)
             .getInt("downloadRetryBackoffSeconds", 1).coerceInDirect(1, 30)
+        )
 
     /** Live retention days (0 = keep forever) without loading all. */
     fun offlineRetentionDays(context: Context): Int =
+        cachedSettings?.offlineRetentionDays ?: (
         context.cachedPrefs(PREFS)
             .getInt("offlineRetentionDays", 7)
             .coerceInDirect(0, 3650)
+        )
 
     /** Live image-preload policy without loading all settings. */
     fun imagePreloadPolicy(context: Context): ImagePreloadPolicy =
-        ImagePreloadPolicy.fromId(
-            context.cachedPrefs(PREFS)
-                .getString("imagePreloadPolicy", null),
-        )
+        cachedSettings?.imagePreloadPolicyOption
+            ?: ImagePreloadPolicy.fromId(
+                context.cachedPrefs(PREFS)
+                    .getString("imagePreloadPolicy", null),
+            )
 
     /** Live images-per-pass cap (0 = none) without loading all. */
     fun imagePreloadCount(context: Context): Int =
+        cachedSettings?.imagePreloadCount ?: (
         context.cachedPrefs(PREFS)
             .getInt("imagePreloadCount", 60).coerceInDirect(0, 1000)
+        )
 
     /** Live screenshot-preload switch without loading all settings. */
     fun preloadScreenshots(context: Context): Boolean =
+        cachedSettings?.preloadScreenshots ?: (
         context.cachedPrefs(PREFS)
             .getBoolean("preloadScreenshots", false)
+        )
 
     /** Live catalog-change inbox switch without loading all. */
     fun notifyCatalogChanges(context: Context): Boolean =
+        cachedSettings?.notifyCatalogChanges ?: (
         context.cachedPrefs(PREFS)
             .getBoolean("notifyCatalogChanges", true)
+        )
 
     /** Live auto-update switch without loading all settings. */
     fun autoUpdateEnabled(context: Context): Boolean =
+        cachedSettings?.autoUpdateEnabled ?: (
         context.cachedPrefs(PREFS)
             .getBoolean("autoUpdateEnabled", false)
+        )
 
     /** Live auto-update charging-only flag without loading all. */
     fun autoUpdateChargingOnly(context: Context): Boolean =
+        cachedSettings?.autoUpdateChargingOnly ?: (
         context.cachedPrefs(PREFS)
             .getBoolean("autoUpdateChargingOnly", false)
+        )
 
     /** Live auto-update Wi-Fi-only flag without loading all. */
     fun autoUpdateWifiOnly(context: Context): Boolean =
+        cachedSettings?.autoUpdateWifiOnly ?: (
         context.cachedPrefs(PREFS)
             .getBoolean("autoUpdateWifiOnly", true)
+        )
 
     fun save(context: Context, s: StoreSettings) {
         // Reconcile the two font fields: an old-style toggle that only
@@ -3590,6 +3669,33 @@ object SettingsStore {
         // still on UiPrefsStore sees the same value.
         context.cachedPrefs("tuxunopen-ui")
             .edit().putBoolean("autoInstall", s.autoInstall).apply()
+        // Perf (v10.23.0): refresh the cache with
+        // exactly what load() would read back
+        // after this save (same clamps and
+        // normalizations as the writes above).
+        cachedSettings = s.copy(
+            largeFont = fontScale > 0,
+            themeMode = s.themeMode.coerceInDirect(0, 2),
+            downloadConcurrency =
+                s.downloadConcurrency.coerceInDirect(1, 3),
+            fontScale = fontScale,
+            downloadSpeedLimitKbps =
+                s.downloadSpeedLimitKbps
+                    .coerceInDirect(0, 1_000_000),
+            catalogSource = s.catalogSourceOption.id,
+            offlineRetentionDays =
+                s.offlineRetentionDays.coerceInDirect(0, 3650),
+            downloadRetryCount =
+                s.downloadRetryCount.coerceInDirect(0, 5),
+            downloadRetryBackoffSeconds =
+                s.downloadRetryBackoffSeconds
+                    .coerceInDirect(1, 30),
+            imagePreloadPolicy = s.imagePreloadPolicyOption.id,
+            imagePreloadCount =
+                s.imagePreloadCount.coerceInDirect(0, 1000),
+            autoUpdateWindowStartHour = s.autoUpdateWindowStart,
+            autoUpdateWindowEndHour = s.autoUpdateWindowEnd,
+        )
     }
 }
 
