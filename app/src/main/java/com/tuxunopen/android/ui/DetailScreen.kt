@@ -162,8 +162,7 @@ fun DetailScreen(
             // 大换新 (v6.98.0): long names ellipsize in
             // the top bar instead of squeezing controls.
             title = {
-                AppBoldText(app.name, maxLines = 1, overflow = androidx.compose.ui.text.style
-                        .SharedOverflowEllipsis)
+                AppBoldText(app.name, maxLines = 1, overflow = SharedOverflowEllipsis)
             },
             navigationIcon = {
                 AppIconButton( onClick = onBack) {
@@ -543,7 +542,7 @@ fun DetailScreen(
                                 modifier = Modifier
                                     .widthIn(min = 180.dp, max = 240.dp)
                                     .heightIn(min = 180.dp, max = 300.dp),
-                                contentScale = androidx.compose.ui.layout.SharedContentScaleFit,
+                                contentScale = SharedContentScaleFit,
                                 contentDescription = app.name +
                                     " 截图 ${index + 1}，点按全屏看",
                             )
@@ -1198,8 +1197,7 @@ private fun ScreenshotGallery(
                                 },
                             )
                         },
-                    contentScale = androidx.compose.ui.layout
-                        .SharedContentScaleFit,
+                    contentScale = SharedContentScaleFit,
                     contentDescription = appName +
                         " 截图 ${page + 1}，共 ${screenshots.size} 张",
                 )
@@ -1214,8 +1212,7 @@ private fun ScreenshotGallery(
                     text = appName,
                     color = appOnSurfaceColor(),
                     maxLines = 2,
-                    overflow = androidx.compose.ui.text.style
-                        .SharedOverflowEllipsis,
+                    overflow = SharedOverflowEllipsis,
                     modifier = sharedWeight(1f),
                 )
                 AppIconButton( onClick = onDismiss) {
