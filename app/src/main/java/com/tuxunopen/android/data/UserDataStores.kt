@@ -168,7 +168,7 @@ object FavoriteGroups {
     }
 
     private fun persist(context: Context, groups: List<FavoriteGroup>) {
-        val arr = jsonArrayOfEntry(groups) { groupToJsonEntry(it) }
+        val arr = jsonArrayOfEntry(groups) { FavoritesShare.groupToJsonEntry(it) }
         prefs(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
@@ -773,7 +773,7 @@ object FavoriteGroups {
 
     /** Groups as a JSON array, for backup/favorites export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfEntry(list(context)) { groupToJsonEntry(it) }
+        val arr = jsonArrayOfEntry(list(context)) { FavoritesShare.groupToJsonEntry(it) }
         return arr
     }
 
