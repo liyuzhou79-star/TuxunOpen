@@ -70,17 +70,17 @@ fun CatalogSourceCard(state: StoreState) {
     val selected = state.catalogSource
     val current = state.catalogState
     AppColumnPaddingH18V10 {
-        AppCenterRow() {
-            AppIcon(
+        AppCenterRowEntry() {
+            AppIconEntry(
                 IconCloudSync,
                 tint = appPrimaryColor(),
             )
-            SpacerW16()
-            AppColumn(modifier = sharedWeight(1f)) {
-                AppTitleText(
+            SpacerW16Entry()
+            AppColumnEntry(modifier = sharedWeight(1f)) {
+                AppTitleTextEntry(
                     "目录镜像源",
                 )
-                AppBodyText(
+                AppBodyTextEntry(
                     "现在选的是「${selected.label}」。" +
                         if (current != null) {
                             "屏幕上这份目录来自「${current.sourceLabel}」" +
@@ -101,16 +101,16 @@ fun CatalogSourceCard(state: StoreState) {
                 )
             }
         }
-        SpacerH6()
-        AppSmallText(
+        SpacerH6Entry()
+        AppSmallTextEntry(
             "镜像只镜像目录文件本身，慢或拉不到时自动回退官方源；" +
                 "安装包永远直连每个 App 的官方渠道，不走镜像。" +
                 "选官方源时不会偷偷绕道第三方镜像。",
             color = appOnSurfaceVariantColor(),
         )
-        SpacerH8()
+        SpacerH8Entry()
         for (source in CatalogRepository.sourceOptions) {
-            AppCenterRow(
+            AppCenterRowEntry(
                 modifier = SharedFillMaxWidth
                     .clickableDirect(role = SharedRoleRadioButton) {
                         state.updateCatalogSource(source)
@@ -121,8 +121,8 @@ fun CatalogSourceCard(state: StoreState) {
                     selected = source == selected,
                     onClick = { state.updateCatalogSource(source) },
                 )
-                SpacerW8()
-                AppColumn(modifier = sharedWeight(1f)) {
+                SpacerW8Entry()
+                AppColumnEntry(modifier = sharedWeight(1f)) {
                     AppTextDirect(
                         source.label +
                             if (source == selected) "（当前选择）" else "",
@@ -133,11 +133,11 @@ fun CatalogSourceCard(state: StoreState) {
                             SharedFontWeightNormal
                         },
                     )
-                    AppSmallText(
+                    AppSmallTextEntry(
                         source.description,
                         color = appOnSurfaceVariantColor(),
                     )
-                    AppSmallText(
+                    AppSmallTextEntry(
                         source.url,
                         color = appOnSurfaceVariantColor(),
                     )
@@ -145,7 +145,7 @@ fun CatalogSourceCard(state: StoreState) {
             }
         }
         if (state.offlineMode) {
-            AppSmallText(
+            AppSmallTextEntry(
                 "离线模式开着：换源会先记下来，关掉离线模式刷新时才生效。",
                 color = appErrorColor(),
             )
@@ -166,17 +166,17 @@ fun StoragePolicyRows(state: StoreState) {
         state.settings.autoCleanAfterDownload,
     ) { state.updateAutoCleanAfterDownload(it) }
     AppColumnPaddingH18V10 {
-        AppCenterRow() {
-            AppIcon(
+        AppCenterRowEntry() {
+            AppIconEntry(
                 IconHistory,
                 tint = appPrimaryColor(),
             )
-            SpacerW16()
-            AppColumn(modifier = sharedWeight(1f)) {
-                AppTitleText(
+            SpacerW16Entry()
+            AppColumnEntry(modifier = sharedWeight(1f)) {
+                AppTitleTextEntry(
                     "离线包保留多久",
                 )
-                AppBodyText(
+                AppBodyTextEntry(
                     "现在选的是「" +
                         formatRetentionDays(
                             state.settings.offlineRetentionDays,
@@ -187,16 +187,16 @@ fun StoragePolicyRows(state: StoreState) {
                 )
             }
         }
-        SpacerH8()
+        SpacerH8Entry()
         AppFlowRowDirect(
             modifier = SharedFillMaxWidth,
             verticalArrangement = SpacedBy8,
         ) {
             for (days in offlineRetentionDayPresets) {
-                AppFilterChip(
+                AppFilterChipEntry(
                     selected = state.settings.offlineRetentionDays == days,
                     onClick = { state.updateOfflineRetentionDays(days) },
-                    label = { AppPlainText(formatRetentionDays(days)) }, border = appFilterChipBorder(true, state.settings.offlineRetentionDays == days),
+                    label = { AppPlainTextEntry(formatRetentionDays(days)) }, border = appFilterChipBorder(true, state.settings.offlineRetentionDays == days),
                 )
             }
         }
@@ -312,28 +312,28 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
 
     AppColumnFillMaxSize {
         SubTopBarDirect("存储占用管理", onBack)
-        AppColumnSpaced10(modifier = SharedFillMaxSize
+        AppColumnSpaced10Entry(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .thenDirect(SharedPaddingH16V12)) {
-            AppCard(
+            AppCardEntry(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShape(),
                 containerColor = appPrimaryContainerColor(),
             ) {
                 AppColumnPadding18 {
-                    AppCenterRow() {
-                        AppIcon(
+                    AppCenterRowEntry() {
+                        AppIconEntry(
                             IconStorage,
                             tint = appOnPrimaryContainerColor(),
                         )
-                        SpacerW10()
-                        AppHeadlineBoldText(
+                        SpacerW10Entry()
+                        AppHeadlineBoldTextEntry(
                             "商店共占 " + formatSize(usage.totalBytes),
                             color = appOnPrimaryContainerColor(),
                         )
                     }
-                    SpacerH6()
-                    AppBodyText(
+                    SpacerH6Entry()
+                    AppBodyTextEntry(
                         "缓存 " + formatSize(usage.cacheBytes) +
                             " · 离线包 " +
                             formatSize(usage.offlineBytes) +
@@ -345,24 +345,24 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             "目录缓存和历史记录不动）。",
                         color = appOnPrimaryContainerColor(),
                     )
-                    SpacerH12()
-                    AppButton(
+                    SpacerH12Entry()
+                    AppButtonEntry(
                         onClick = { confirm = "all" },
                         enabled = usage.cleanableBytes > 0,
                     ) {
-                        AppIcon(
+                        AppIconEntry(
                             IconCleaningServices,
                         )
-                        SpacerW8()
-                        AppPlainText(
+                        SpacerW8Entry()
+                        AppPlainTextEntry(
                             "一键清理 " +
                                 formatSize(usage.cleanableBytes),
                         )
                     }
                 }
             }
-            AppFadeVisibility(feedback.isNotEmptyDirect()) {
-                AppBodySemiBoldText(
+            AppFadeVisibilityEntry(feedback.isNotEmptyDirect()) {
+                AppBodySemiBoldTextEntry(
                     feedback,
                     color = appPrimaryColor(),
                 )
@@ -371,25 +371,25 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 for (row in rows) {
                     AppColumnPaddingH18V10 {
-                        AppCenterRow() {
-                            AppIcon(
+                        AppCenterRowEntry() {
+                            AppIconEntry(
                                 row.icon,
                                 tint = appPrimaryColor(),
                             )
-                            SpacerW14()
-                            AppColumn(modifier = sharedWeight(1f)) {
-                                AppTitleText(
+                            SpacerW14Entry()
+                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                                AppTitleTextEntry(
                                     row.title,
                                 )
-                                AppSmallText(
+                                AppSmallTextEntry(
                                     row.detail,
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            AppTitleSmallSemiBoldText(formatSize(row.bytes))
+                            AppTitleSmallSemiBoldTextEntry(formatSize(row.bytes))
                         }
-                        SpacerH6()
-                        AppLinearProgress(
+                        SpacerH6Entry()
+                        AppLinearProgressEntry(
                             progress = {
                                 if (usage.totalBytes > 0) {
                                     (row.bytes.toFloatDirect() /
@@ -403,7 +403,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         if (row.cleanLabel != null) {
                             AppRowEnd(modifier = SharedFillMaxWidth) {
-                                AppTextButton(
+                                AppTextButtonEntry(
                                     onClick = {
                                         when (row.key) {
                                             "icons" -> report(
@@ -436,12 +436,12 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                     enabled = row.bytes > 0 ||
                                         row.key == "records",
                                 ) {
-                                    AppIcon(
+                                    AppIconEntry(
                                         IconDelete,
                                         modifier = SharedSize16,
                                     )
-                                    SpacerW4()
-                                    AppPlainText(row.cleanLabel)
+                                    SpacerW4Entry()
+                                    AppPlainTextEntry(row.cleanLabel)
                                 }
                             }
                         }
@@ -466,13 +466,13 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     )
                 }
             }
-            AppSmallText(
+            AppSmallTextEntry(
                 "说明：这里只管 TuxunOpen 自己占的空间，不动你装好的" +
                     " App，也不删收藏、分组和保存的搜索。" +
                     "系统设置里清掉本应用数据会把这些一起删，慎用。",
                 color = appOnSurfaceVariantColor(),
             )
-            SpacerH24()
+            SpacerH24Entry()
         }
     }
 
@@ -517,9 +517,9 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 "清理",
             )
         }
-        AppAlertDialog(
+        AppAlertDialogEntry(
             onDismissRequest = { confirm = null },
-            title = { AppPlainText(title) },
+            title = { AppPlainTextEntry(title) },
             text = {
                 AppTextDirect(
                     body,
@@ -527,7 +527,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 )
             },
             confirmButton = {
-                AppButton(
+                AppButtonEntry(
                     onClick = {
                         when (confirmKind) {
                             "all" -> report(
@@ -562,11 +562,11 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         confirm = null
                     },
-                ) { AppPlainText(action) }
+                ) { AppPlainTextEntry(action) }
             },
             dismissButton = {
-                AppTextButton( onClick = { confirm = null }) {
-                    AppPlainText("取消")
+                AppTextButtonEntry( onClick = { confirm = null }) {
+                    AppPlainTextEntry("取消")
                 }
             },
         )
@@ -628,15 +628,15 @@ fun ChangelogScreen(
             AppPageList {
                 itemDirect(key = "changelog-summary", contentType = "changelog-summary") {
                     Column {
-                        AppCenterRow(
+                        AppCenterRowEntry(
                             modifier = SharedFillMaxWidth,
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconNewspaper,
                                 tint = appPrimaryColor(),
                             )
-                            SpacerW8()
-                            AppTitleSemiBoldText(
+                            SpacerW8Entry()
+                            AppTitleSemiBoldTextEntry(
                                 "${active.sizeDirect()} 个 App 有新版" +
                                     if (updates.sizeDirect() > active.sizeDirect()) {
                                         "，另有 ${updates.sizeDirect() - active.sizeDirect()} 个被你忽略了"
@@ -648,17 +648,17 @@ fun ChangelogScreen(
                                 modifier = sharedWeight(1f),
                             )
                             if (active.isNotEmptyDirect()) {
-                                AppButton(
+                                AppButtonEntry(
                                     onClick = {
                                         active.forEachDirect {
                                             state.download(it)
                                         }
                                     },
-                                ) { AppPlainText("全部更新") }
+                                ) { AppPlainTextEntry("全部更新") }
                             }
                         }
                         AppRowSpaced8 {
-                            AppTextButton( onClick = {
+                            AppTextButtonEntry( onClick = {
                                 // Perf (v6.66.0): map +
                                 // toSet copied twice;
                                 // fill the set directly.
@@ -671,11 +671,11 @@ fun ChangelogScreen(
                                     out
                                 }
                                 hapticsTickDirect()
-                            }) { AppPlainText("全部展开") }
-                            AppTextButton( onClick = {
+                            }) { AppPlainTextEntry("全部展开") }
+                            AppTextButtonEntry( onClick = {
                                 expanded = emptySetDirect()
                                 hapticsTickDirect()
-                            }) { AppPlainText("全部收起") }
+                            }) { AppPlainTextEntry("全部收起") }
                         }
                     }
                 }
@@ -688,7 +688,7 @@ fun ChangelogScreen(
                     val info = state.installed(app)
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded
-                    AppColumn(modifier = sharedAnimateItem()) {
+                    AppColumnEntry(modifier = sharedAnimateItem()) {
                         AppRowDirect(
                             app = app,
                             favorite = app.id in state.favorites,
@@ -705,10 +705,10 @@ fun ChangelogScreen(
                             onOpen = { state.open(app) },
                             onCancel = { state.cancelDownload(app) },
                         )
-                        AppCenterRow(
+                        AppCenterRowEntry(
                             modifier = SharedFillMaxWidthPaddingStart8Top4,
                         ) {
-                            AppSmallText(
+                            AppSmallTextEntry(
                                 "已装 ${info?.versionName ?: "未知版本"}" +
                                     " → 新版 ${app.versionName}" +
                                     " · 发布于 ${formatDate(app.publishedAt)}" +
@@ -716,7 +716,7 @@ fun ChangelogScreen(
                                 color = appOnSurfaceVariantColor(),
                                 modifier = sharedWeight(1f),
                             )
-                            AppTextButton( onClick = {
+                            AppTextButtonEntry( onClick = {
                                 expanded = if (isExpanded) {
                                     expanded - app.id
                                 } else {
@@ -724,7 +724,7 @@ fun ChangelogScreen(
                                 }
                                 hapticsTickDirect()
                             }) {
-                                AppIcon(
+                                AppIconEntry(
                                     if (isExpanded) {
                                         IconExpandLess
                                     } else {
@@ -732,7 +732,7 @@ fun ChangelogScreen(
                                     },
                                     modifier = SharedSize16,
                                 )
-                                AppPlainText(
+                                AppPlainTextEntry(
                                     if (isExpanded) {
                                         "收起说明"
                                     } else {
@@ -741,14 +741,14 @@ fun ChangelogScreen(
                                 )
                             }
                         }
-                        AppFadeVisibility(isExpanded) {
-                            AppCard(
+                        AppFadeVisibilityEntry(isExpanded) {
+                            AppCardEntry(
                                 modifier = SharedFillMaxWidthPaddingTop4,
                                 shape = appLargeShape(),
                                 containerColor = appSurfaceContainerLowColor(),
                             ) {
                                 AppColumnPadding16 {
-                                    AppBodyText(
+                                    AppBodyTextEntry(
                                         if (app.releaseNotes.isBlankDirect()) {
                                             "作者这次没有写更新说明。" +
                                                 "点上面的卡片进详情，" +
@@ -759,15 +759,15 @@ fun ChangelogScreen(
                                             )
                                         },
                                     )
-                                    SpacerH8()
+                                    SpacerH8Entry()
                                     AppRowSpaced8 {
-                                        AppOutlinedButtonFull(
+                                        AppOutlinedButtonFullEntry(
                                             onClick = { onApp(app) },
-                                        ) { AppPlainText("看详情") }
-                                        AppTextButton( onClick = {
+                                        ) { AppPlainTextEntry("看详情") }
+                                        AppTextButtonEntry( onClick = {
                                             state.toggleIgnored(app)
                                         }) {
-                                            AppPlainText(
+                                            AppPlainTextEntry(
                                                 if (ignored) {
                                                     "恢复提醒"
                                                 } else {
@@ -783,13 +783,13 @@ fun ChangelogScreen(
                 }
                 if (updates.sizeDirect() > 15) {
                     itemDirect(key = "changelog-expand", contentType = "changelog-expand") {
-                        AppTextButton(
+                        AppTextButtonEntry(
                             onClick = {
                                 showAllChangelog = !showAllChangelog
                                 hapticsTickDirect()
                             },
                         ) {
-                            AppPlainText(
+                            AppPlainTextEntry(
                                 if (showAllChangelog) {
                                     "收起，只看前十五个"
                                 } else {

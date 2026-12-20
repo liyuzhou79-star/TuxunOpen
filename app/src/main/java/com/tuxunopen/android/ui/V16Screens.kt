@@ -99,24 +99,24 @@ import com.tuxunopen.android.data.runDirect
 /** One labeled horizontal bar (official M3 progress indicator). */
 @Composable
 private fun StatBar(label: String, valueText: String, fraction: Float) {
-    AppColumn(
+    AppColumnEntry(
         modifier = SharedFillMaxWidth
             .semanticsDirect(mergeDescendants = true) {
                 contentDescription = label + "，" + valueText
             },
     ) {
-        AppCenterRow() {
-            AppBodyText(
+        AppCenterRowEntry() {
+            AppBodyTextEntry(
                 label,
                 modifier = sharedWeight(1f),
             )
-            AppBodySemiBoldText(
+            AppBodySemiBoldTextEntry(
                 valueText,
                 color = appPrimaryColor(),
             )
         }
-        SpacerH4()
-        AppLinearProgress(
+        SpacerH4Entry()
+        AppLinearProgressEntry(
             progress = { fraction.coerceInDirect(0f, 1f) },
             modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
         )
@@ -125,17 +125,17 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
 
 @Composable
 private fun InfoCard(title: String, body: String) {
-    AppCard(
+    AppCardEntry(
         modifier = SharedFillMaxWidth,
         shape = appExtraLargeShape(),
         containerColor = appSurfaceContainerLowColor(),
     ) {
         AppColumnPadding18 {
-            AppTitleBoldText(
+            AppTitleBoldTextEntry(
                 title,
             )
-            SpacerH6()
-            AppBodyText(
+            SpacerH6Entry()
+            AppBodyTextEntry(
                 body,
                 color = appOnSurfaceVariantColor(),
             )
@@ -233,23 +233,23 @@ fun AppHealthScreen(
         }
         AppPageList {
             itemDirect(key = "health-score", contentType = "health-score") {
-                AppCard(
+                AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
                     containerColor = appPrimaryContainerColor(),
                 ) {
                     AppColumnPadding18 {
-                        AppCenterRow() {
-                            AppIcon(
+                        AppCenterRowEntry() {
+                            AppIconEntry(
                                 IconHealthAndSafety,
                                 tint = appOnPrimaryContainerColor(),
                                 modifier = SharedSize30,
                             )
-                            SpacerW10()
-                            AppHeadlineSmallBoldText("平均健康分 ${report.averageScore} / 100", color = appOnPrimaryContainerColor())
+                            SpacerW10Entry()
+                            AppHeadlineSmallBoldTextEntry("平均健康分 ${report.averageScore} / 100", color = appOnPrimaryContainerColor())
                         }
-                        SpacerH8()
-                        AppBodyText(
+                        SpacerH8Entry()
+                        AppBodyTextEntry(
                             report.verdict + "\n" +
                                 "体检了 ${report.checkedCount} 个已装 App，" +
                                 "共发现 ${report.issueCount} 项：" +
@@ -264,22 +264,22 @@ fun AppHealthScreen(
                                 "。查不到的数据不扣分，也不算问题。",
                             color = appOnPrimaryContainerColor(),
                         )
-                        SpacerH12()
+                        SpacerH12Entry()
                         AppRowSpaced10 {
-                            AppButton(
+                            AppButtonEntry(
                                 onClick = {
                                     state.refreshInstalled()
                                     recheckTick++
                                     hapticsTickDirect()
                                 },
                             ) {
-                                AppIcon(
+                                AppIconEntry(
                                     IconRefresh,
                                 )
-                                SpacerW8()
-                                AppPlainText("重新检查")
+                                SpacerW8Entry()
+                                AppPlainTextEntry("重新检查")
                             }
-                            AppOutlinedButton(
+                            AppOutlinedButtonEntry(
                                 onClick = {
                                     shareText(
                                         context,
@@ -289,11 +289,11 @@ fun AppHealthScreen(
                                     hapticsTickDirect()
                                 },
                             ) {
-                                AppIcon(
+                                AppIconEntry(
                                     IconShare,
                                 )
-                                SpacerW8()
-                                AppPlainText("分享报告")
+                                SpacerW8Entry()
+                                AppPlainTextEntry("分享报告")
                             }
                         }
                     }
@@ -307,13 +307,13 @@ fun AppHealthScreen(
                         "没问题 ${report.healthyCount}",
                     )
                     labels.forEachIndexedDirect { index, label ->
-                        AppFilterChip(
+                        AppFilterChipEntry(
                             selected = filter == index,
                             onClick = {
                                 filter = index
                                 hapticsTickDirect()
                             },
-                            label = { AppPlainText(label) }, border = appFilterChipBorder(true, filter == index),
+                            label = { AppPlainTextEntry(label) }, border = appFilterChipBorder(true, filter == index),
                         )
                     }
                 }
@@ -346,13 +346,13 @@ fun AppHealthScreen(
             }
             if (shown.sizeDirect() > 15) {
                 itemDirect(key = "health-expand", contentType = "health-expand") {
-                    AppTextButton(
+                    AppTextButtonEntry(
                         onClick = {
                             showAllHealth = !showAllHealth
                             hapticsTickDirect()
                         },
                     ) {
-                        AppPlainText(
+                        AppPlainTextEntry(
                             if (showAllHealth) {
                                 "收起，只看前十五个"
                             } else {
@@ -373,21 +373,21 @@ private fun HealthEntryCard(
     entry: AppHealthEntry,
     onApp: (CatalogApp) -> Unit,
 ) {
-    AppCard(
+    AppCardEntry(
         onClick = { onApp(entry.app) },
         modifier = SharedFillMaxWidth,
         shape = appExtraLargeShape(),
         containerColor = appSurfaceContainerLowColor(),
     ) {
         AppColumnPadding16 {
-            AppCenterRow() {
-                AppIcon(entry.app, size = 48)
-                SpacerW12()
-                AppColumn(modifier = sharedWeight(1f)) {
-                    AppTitleSemiBoldText(
+            AppCenterRowEntry() {
+                AppIconEntry(entry.app, size = 48)
+                SpacerW12Entry()
+                AppColumnEntry(modifier = sharedWeight(1f)) {
+                    AppTitleSemiBoldTextEntry(
                         entry.app.name,
                     )
-                    AppSmallText(
+                    AppSmallTextEntry(
                         "本机 " + (entry.installed.versionName ?: "未知版本") +
                             " · 目录 " + entry.app.versionName +
                             if (entry.installed.apkBytes > 0) {
@@ -411,28 +411,28 @@ private fun HealthEntryCard(
                         appOnErrorContainerColor()
                     },
                 ) {
-                    AppPlainText("${entry.score} 分 · ${entry.gradeLabel}")
+                    AppPlainTextEntry("${entry.score} 分 · ${entry.gradeLabel}")
                 }
             }
             if (entry.isHealthy) {
-                SpacerH8()
-                AppCenterRow() {
-                    AppIcon(
+                SpacerH8Entry()
+                AppCenterRowEntry() {
+                    AppIconEntry(
                         IconCheckCircle,
                         tint = appPrimaryColor(),
                         modifier = SharedSize18,
                     )
-                    SpacerW6()
-                    AppBodyText(
+                    SpacerW6Entry()
+                    AppBodyTextEntry(
                         "没发现问题：版本、维护、权限、体积都正常。",
                         color = appOnSurfaceVariantColor(),
                     )
                 }
             } else {
                 for (issue in entry.issues) {
-                    SpacerH10()
+                    SpacerH10Entry()
                     Row {
-                        AppIcon(
+                        AppIconEntry(
                             when (issue.kind.name) {
                                 "UPDATE_OVERDUE", "UPDATE_AVAILABLE" ->
                                     IconSystemUpdate
@@ -451,11 +451,11 @@ private fun HealthEntryCard(
                             },
                             modifier = SharedSize18,
                         )
-                        SpacerW6()
-                        AppColumn(modifier = sharedWeight(1f)) {
-                            AppTitleSmallSemiBoldText(issue.title + "（" +
+                        SpacerW6Entry()
+                        AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppTitleSmallSemiBoldTextEntry(issue.title + "（" +
                                     issue.severity.label + "）")
-                            AppBodyText(
+                            AppBodyTextEntry(
                                 issue.detail,
                                 color = appOnSurfaceVariantColor(),
                             )
@@ -463,13 +463,13 @@ private fun HealthEntryCard(
                     }
                 }
             }
-            SpacerH12()
-            AppCenterRow(
+            SpacerH12Entry()
+            AppCenterRowEntry(
                 horizontalArrangement = PageSpacedBy10,
             ) {
-                AppOutlinedButton(
+                AppOutlinedButtonEntry(
                     onClick = { onApp(entry.app) },
-                ) { AppPlainText("看详情") }
+                ) { AppPlainTextEntry("看详情") }
                 InstallButton(
                     app = entry.app,
                     installed = entry.installed,
@@ -575,26 +575,26 @@ private fun RecommendCard(
     onApp: (CatalogApp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AppCard(
+    AppCardEntry(
         onClick = { onApp(rec.app) },
         modifier = modifier,
         shape = appExtraLargeShape(),
         containerColor = appSurfaceContainerLowColor(),
     ) {
         AppColumnPadding16 {
-            AppCenterRow() {
-                AppIcon(rec.app, size = 52)
-                SpacerW12()
-                AppColumn(modifier = sharedWeight(1f)) {
+            AppCenterRowEntry() {
+                AppIconEntry(rec.app, size = 52)
+                SpacerW12Entry()
+                AppColumnEntry(modifier = sharedWeight(1f)) {
                     // Slim (v4.4.0): cap lines like the featured
                     // cards/AppRow; unlimited intro made the
                     // horizontal cards uneven heights.
-                    AppTitleSemiBoldText(
+                    AppTitleSemiBoldTextEntry(
                         rec.app.name,
                         maxLines = 2,
                         overflow = SharedOverflowEllipsis,
                     )
-                    AppSmallText(
+                    AppSmallTextEntry(
                         rec.app.category + " · " + rec.app.versionName +
                             " · " + formatSize(rec.app.apkSize) +
                             " · " + formatAge(rec.app.publishedAt),
@@ -604,7 +604,7 @@ private fun RecommendCard(
                     )
                 }
                 if (rec.app.id in state.favorites) {
-                    AppDescribedIcon(
+                    AppDescribedIconEntry(
                         IconFavorite,
                         contentDescription = "已收藏",
                         tint = appErrorColor(),
@@ -613,32 +613,32 @@ private fun RecommendCard(
                 }
             }
             if (rec.app.intro.isNotBlankDirect()) {
-                SpacerH8()
-                AppBodyText(
+                SpacerH8Entry()
+                AppBodyTextEntry(
                     rec.app.intro,
                     color = appOnSurfaceVariantColor(),
                     maxLines = 2,
                     overflow = SharedOverflowEllipsis,
                 )
             }
-            SpacerH8()
+            SpacerH8Entry()
             for (reason in rec.reasons.takeDirect(2)) {
                 Row {
-                    AppIcon(
+                    AppIconEntry(
                         IconAutoAwesome,
                         tint = appPrimaryColor(),
                         modifier = SharedSize16,
                     )
-                    SpacerW6()
-                    AppSmallText(
+                    SpacerW6Entry()
+                    AppSmallTextEntry(
                         reason.text,
                         color = appPrimaryColor(),
                         modifier = sharedWeight(1f),
                     )
                 }
-                SpacerH2()
+                SpacerH2Entry()
             }
-            SpacerH8()
+            SpacerH8Entry()
             InstallButton(
                 app = rec.app,
                 installed = state.installed(rec.app),
@@ -673,18 +673,18 @@ fun SmartRecommendSection(
     }
     if (result.items.isEmptyDirect()) return
     Column {
-        AppCenterRow(
+        AppCenterRowEntry(
             modifier = SharedFillMaxWidth,
         ) {
-            AppColumn(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeight(1f)) {
                 SectionTitleDirect("为你推荐")
             }
-            AppTextButton(
+            AppTextButtonEntry(
                 onClick = {
                     hapticsTickDirect()
                     onOpenAll()
                 },
-            ) { AppPlainText("查看全部") }
+            ) { AppPlainTextEntry("查看全部") }
         }
         ScrollbarLazyRow(
             horizontalArrangement = SpacedBy12,
@@ -754,13 +754,13 @@ fun SmartRecommendScreen(
             }
             if (shown.sizeDirect() > 15) {
                 itemDirect(key = "rec-expand", contentType = "rec-expand") {
-                    AppTextButton(
+                    AppTextButtonEntry(
                         onClick = {
                             showAllRec = !showAllRec
                             hapticsTickDirect()
                         },
                     ) {
-                        AppPlainText(
+                        AppPlainTextEntry(
                             if (showAllRec) {
                                 "收起，只看前十五个"
                             } else {
@@ -815,18 +815,18 @@ fun TrafficStatsScreen(
     }
 
     if (confirmClear) {
-        AppAlertDialog(
+        AppAlertDialogEntry(
             onDismissRequest = { confirmClear = false },
-            title = { AppPlainText("清掉流量记录？") },
+            title = { AppPlainTextEntry("清掉流量记录？") },
             text = {
-                AppPlainText(
+                AppPlainTextEntry(
                     "会删掉 ${stats.totalCount} 条下载流量记录，" +
                         "统计会从零开始。下载历史本身不受影响，" +
                         "删了不能恢复。",
                 )
             },
             confirmButton = {
-                AppButton(
+                AppButtonEntry(
                     onClick = {
                         DownloadTrafficStore.clear(context)
                         confirmClear = false
@@ -834,12 +834,12 @@ fun TrafficStatsScreen(
                         note = "流量记录已清掉，之后的新下载会重新开始记。"
                         hapticsDoubleClickDirect()
                     },
-                ) { AppPlainText("清掉") }
+                ) { AppPlainTextEntry("清掉") }
             },
             dismissButton = {
-                AppTextButton(
+                AppTextButtonEntry(
                     onClick = { confirmClear = false },
-                ) { AppPlainText("取消") }
+                ) { AppPlainTextEntry("取消") }
             },
         )
     }
@@ -848,14 +848,14 @@ fun TrafficStatsScreen(
         SubTopBarDirect("流量统计", onBack)
         AppPageList {
             itemDirect(key = "traffic-now", contentType = "traffic-now") {
-                AppCard(
+                AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
                     containerColor = appPrimaryContainerColor(),
                 ) {
                     AppColumnPadding18 {
-                        AppCenterRow() {
-                            AppIcon(
+                        AppCenterRowEntry() {
+                            AppIconEntry(
                                 if (
                                     currentKind ==
                                     SharedTrafficNetworkKindWifi ||
@@ -869,8 +869,8 @@ fun TrafficStatsScreen(
                                 tint = appOnPrimaryContainerColor(),
                                 modifier = SharedSize28,
                             )
-                            SpacerW10()
-                            AppHeadlineBoldText(
+                            SpacerW10Entry()
+                            AppHeadlineBoldTextEntry(
                                 when {
                                     state.offlineMode ->
                                         "离线模式开着，不联网"
@@ -881,8 +881,8 @@ fun TrafficStatsScreen(
                                 color = appOnPrimaryContainerColor(),
                             )
                         }
-                        SpacerH8()
-                        AppBodyText(
+                        SpacerH8Entry()
+                        AppBodyTextEntry(
                             stats.summary + "\n" +
                                 "今天 ${formatTrafficSize(stats.todayBytes)}" +
                                 " · 近 7 天 " +
@@ -908,8 +908,8 @@ fun TrafficStatsScreen(
                             color = appOnPrimaryContainerColor(),
                         )
                         if (note != null) {
-                            SpacerH6()
-                            AppBodySemiBoldText(
+                            SpacerH6Entry()
+                            AppBodySemiBoldTextEntry(
                                 note ?: "",
                                 color = appOnPrimaryContainerColor(),
                             )
@@ -918,17 +918,17 @@ fun TrafficStatsScreen(
                 }
             }
             itemDirect(key = "traffic-network", contentType = "traffic-network") {
-                AppCard(
+                AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
-                    AppColumnSpaced10(modifier = SharedPadding18) {
-                        AppTitleBoldText(
+                    AppColumnSpaced10Entry(modifier = SharedPadding18) {
+                        AppTitleBoldTextEntry(
                             "按网络类型（估算）",
                         )
                         if (stats.isEmpty) {
-                            AppBodyText(
+                            AppBodyTextEntry(
                                 "还没有流量记录。在商店里下完一个 App，" +
                                     "这里就会按 Wi-Fi、移动数据分开统计，" +
                                     "记的是真实下载字节。",
@@ -948,35 +948,35 @@ fun TrafficStatsScreen(
                                     bucket.bytes.toFloatDirect() / peak,
                                 )
                             }
-                            AppSmallText(
+                            AppSmallTextEntry(
                                 DownloadTrafficStore.ESTIMATE_NOTICE,
                                 color = appOnSurfaceVariantColor(),
                             )
-                            AppOutlinedButton(
+                            AppOutlinedButtonEntry(
                                 onClick = { confirmClear = true },
                             ) {
-                                AppIcon(
+                                AppIconEntry(
                                     IconDeleteSweep,
                                 )
-                                SpacerW8()
-                                AppPlainText("清掉流量记录")
+                                SpacerW8Entry()
+                                AppPlainTextEntry("清掉流量记录")
                             }
                         }
                     }
                 }
             }
             itemDirect(key = "traffic-days", contentType = "traffic-days") {
-                AppCard(
+                AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
                     AppColumnSpaced8(modifier = SharedPadding18) {
-                        AppTitleBoldText(
+                        AppTitleBoldTextEntry(
                             "近 14 天",
                         )
                         if (stats.isEmpty) {
-                            AppBodyText(
+                            AppBodyTextEntry(
                                 "下过 App 之后这里按天出图。",
                                 color = appOnSurfaceVariantColor(),
                             )
@@ -1006,26 +1006,26 @@ fun TrafficStatsScreen(
                 // and crash. Index joins the key.
                 itemsIndexedDirect(shownByApp, key = { index, bucket -> "traffic-top-" + bucket.label + "-" + index }, contentType = { _, _ -> "app" }) { _, bucket ->
                     val app = byName[bucket.label]
-                    AppCard(
+                    AppCardEntry(
                         onClick = { app?.letDirect(onApp) },
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
-                        AppCenterRow(
+                        AppCenterRowEntry(
                             modifier = SharedPadding16,
                         ) {
                             if (app != null) {
-                                AppIcon(app, size = 44)
-                                SpacerW12()
+                                AppIconEntry(app, size = 44)
+                                SpacerW12Entry()
                             }
-                            AppColumn(modifier = sharedWeight(1f)) {
-                                AppTitleSemiBoldText(
+                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                                AppTitleSemiBoldTextEntry(
                                     bucket.label,
                                     maxLines = 1,
                                     overflow = SharedOverflowEllipsis,
                                 )
-                                AppSmallText(
+                                AppSmallTextEntry(
                                     "共 " + formatTrafficSize(bucket.bytes) +
                                         " · ${bucket.count} 次" +
                                         if (app == null) {
@@ -1036,7 +1036,7 @@ fun TrafficStatsScreen(
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            AppIcon(
+                            AppIconEntry(
                                 IconDataUsage,
                                 tint = appPrimaryColor(),
                             )
@@ -1046,13 +1046,13 @@ fun TrafficStatsScreen(
             }
             if (stats.byApp.sizeDirect() > 15) {
                 itemDirect(key = "traffic-expand", contentType = "traffic-expand") {
-                    AppTextButton(
+                    AppTextButtonEntry(
                         onClick = {
                             showAllTraffic = !showAllTraffic
                             hapticsTickDirect()
                         },
                     ) {
-                        AppPlainText(
+                        AppPlainTextEntry(
                             if (showAllTraffic) {
                                 "收起，只看前十五个"
                             } else {
@@ -1064,17 +1064,17 @@ fun TrafficStatsScreen(
                 }
             }
             itemDirect(key = "traffic-export", contentType = "traffic-export") {
-                AppCard(
+                AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
                 ) {
                     AppColumnPadding18 {
-                        AppTitleBoldText(
+                        AppTitleBoldTextEntry(
                             "导出下载历史",
                         )
-                        SpacerH6()
-                        AppBodyText(
+                        SpacerH6Entry()
+                        AppBodyTextEntry(
                             "下载记录 ${records.sizeDirect()} 条、" +
                                 "流量记录 ${stats.totalCount} 条。" +
                                 "分享文本给人看，复制 JSON 给程序读，" +
@@ -1082,9 +1082,9 @@ fun TrafficStatsScreen(
                                 "导出只在你点的时候发生，不自动上传。",
                             color = appOnSurfaceVariantColor(),
                         )
-                        SpacerH12()
+                        SpacerH12Entry()
                         AppFlowRowSpaced10V8(modifier = SharedFillMaxWidth) {
-                            AppButton(
+                            AppButtonEntry(
                                 onClick = {
                                     shareText(
                                         context,
@@ -1095,13 +1095,13 @@ fun TrafficStatsScreen(
                                     hapticsTickDirect()
                                 },
                             ) {
-                                AppIcon(
+                                AppIconEntry(
                                     IconShare,
                                 )
-                                SpacerW8()
-                                AppPlainText("分享文本")
+                                SpacerW8Entry()
+                                AppPlainTextEntry("分享文本")
                             }
-                            AppOutlinedButton(
+                            AppOutlinedButtonEntry(
                                 onClick = {
                                     note = if (tryCopyText(
                                             clipboard,
@@ -1117,13 +1117,13 @@ fun TrafficStatsScreen(
                                     hapticsDoubleClickDirect()
                                 },
                             ) {
-                                AppIcon(
+                                AppIconEntry(
                                     IconContentCopy,
                                 )
-                                SpacerW8()
-                                AppPlainText("复制 JSON")
+                                SpacerW8Entry()
+                                AppPlainTextEntry("复制 JSON")
                             }
-                            AppOutlinedButton(
+                            AppOutlinedButtonEntry(
                                 onClick = {
                                     note = if (tryCopyText(
                                             clipboard,
@@ -1139,11 +1139,11 @@ fun TrafficStatsScreen(
                                     hapticsDoubleClickDirect()
                                 },
                             ) {
-                                AppIcon(
+                                AppIconEntry(
                                     IconContentCopy,
                                 )
-                                SpacerW8()
-                                AppPlainText("复制 CSV")
+                                SpacerW8Entry()
+                                AppPlainTextEntry("复制 CSV")
                             }
                         }
                     }
@@ -1273,14 +1273,14 @@ fun CategoryDepthScreen(
         }
         AppFlowRowSpaced8(modifier = SharedFillMaxWidthPaddingH16V8) {
             for (cat in present) {
-                AppFilterChip(
+                AppFilterChipEntry(
                     selected = selected == cat,
                     onClick = {
                         selected = cat
                         hapticsTickDirect()
                     },
                     label = {
-                        AppPlainText(
+                        AppPlainTextEntry(
                             cat + " " +
                                 (categoryCounts[cat] ?: 0),
                         )
@@ -1338,27 +1338,27 @@ fun CategoryDepthScreen(
             val favCount = groupCounts.secondDirect()
             AppPageList {
                 itemDirect(key = "depth-head-$cat", contentType = "depth-head-$cat") {
-                    AppCard(
+                    AppCardEntry(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
                         containerColor = appPrimaryContainerColor(),
                     ) {
                         AppColumnPadding18 {
-                            AppCenterRow() {
-                                AppIcon(
+                            AppCenterRowEntry() {
+                                AppIconEntry(
                                     categoryIcon(cat),
                                     tint = appOnPrimaryContainerColor(),
                                     modifier = SharedSize28,
                                 )
-                                SpacerW10()
-                                AppHeadlineBoldText(
+                                SpacerW10Entry()
+                                AppHeadlineBoldTextEntry(
                                     cat + " · " + board.appCount +
                                         " 个 App",
                                     color = appOnPrimaryContainerColor(),
                                 )
                             }
-                            SpacerH8()
-                            AppBodyText(
+                            SpacerH8Entry()
+                            AppBodyTextEntry(
                                 (CATEGORY_INTROS[cat] ?: "") + "\n" +
                                     board.summary + "\n" +
                                     "精选 ${board.featuredCount} 个" +
@@ -1393,23 +1393,23 @@ fun CategoryDepthScreen(
                     }
                 }
                 itemDirect(key = "depth-trend-$cat", contentType = "depth-trend-$cat") {
-                    AppCard(
+                    AppCardEntry(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
                         containerColor = appSurfaceContainerLowColor(),
                     ) {
                         AppColumnSpaced8(modifier = SharedPadding18) {
-                            AppCenterRow() {
-                                AppIcon(
+                            AppCenterRowEntry() {
+                                AppIconEntry(
                                     IconBarChart,
                                     tint = appPrimaryColor(),
                                 )
-                                SpacerW8()
-                                AppTitleBoldText(
+                                SpacerW8Entry()
+                                AppTitleBoldTextEntry(
                                     "分类趋势 · 近 12 个月发版",
                                 )
                             }
-                            AppSmallText(
+                            AppSmallTextEntry(
                                 board.trend.summary + "\n" +
                                     "近 30 天发版 ${board.trend.releasedLast30Days} 个" +
                                     " · 近 90 天 ${board.trend.releasedLast90Days} 个" +

@@ -101,7 +101,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 
 @Composable
 private fun V17Card(content: @Composable () -> Unit) {
-    AppCard(
+    AppCardEntry(
         modifier = SharedFillMaxWidth,
         shape = appExtraLargeShape(),
         containerColor = appSurfaceContainerLowColor(),
@@ -133,17 +133,17 @@ private fun CompactAppRow(
     trailing: String,
     onApp: (CatalogApp) -> Unit,
 ) {
-    AppCenterRow(
+    AppCenterRowEntry(
         modifier = SharedFillMaxWidth
             .clickableDirect(role = SharedRoleButton) { onApp(app) }
             .thenDirect(SharedPaddingVertical6),
     ) {
-        AppIcon(app, size = 36)
-        SpacerW12()
-        AppColumn(modifier = sharedWeight(1f)) {
+        AppIconEntry(app, size = 36)
+        SpacerW12Entry()
+        AppColumnEntry(modifier = sharedWeight(1f)) {
             AppTitleSmallText(app.name, maxLines = 1, overflow = SharedOverflowEllipsis)
             if (app.intro.isNotBlankDirect()) {
-                AppSmallText(
+                AppSmallTextEntry(
                     app.intro,
                     color = appOnSurfaceVariantColor(),
                     maxLines = 2,
@@ -151,8 +151,8 @@ private fun CompactAppRow(
                 )
             }
         }
-        SpacerW8()
-        AppSmallText(
+        SpacerW8Entry()
+        AppSmallTextEntry(
             trailing,
             color = appOnSurfaceVariantColor(),
         )
@@ -317,19 +317,19 @@ fun FavoritesShareScreen(
         AppPageList {
             itemDirect(key = "fav-share-head", contentType = "fav-share-head") {
                 V17Card {
-                    AppCenterRow() {
-                        AppIcon(
+                    AppCenterRowEntry() {
+                        AppIconEntry(
                             IconFavorite,
                             tint = appPrimaryColor(),
                             modifier = SharedSize28,
                         )
-                        SpacerW10()
-                        AppHeadlineBoldText(
+                        SpacerW10Entry()
+                        AppHeadlineBoldTextEntry(
                             "我的收藏夹 · ${favoriteApps.sizeDirect()} 个",
                         )
                     }
-                    SpacerH8()
-                    AppBodyText(
+                    SpacerH8Entry()
+                    AppBodyTextEntry(
                         "分享出去的是收藏清单（App 名字、id" +
                             if (state.favoriteGroups.isEmptyDirect()) {
                                 "），不含安装包。"
@@ -339,8 +339,8 @@ fun FavoritesShareScreen(
                             },
                         color = appOnSurfaceVariantColor(),
                     )
-                    SpacerH12()
-                    AppOutlinedTextField(
+                    SpacerH12Entry()
+                    AppOutlinedTextFieldEntry(
                         value = shareTitle,
                         // Cap (v10.6.0): rememberSaveable
                         // field; same ceiling as the
@@ -348,22 +348,22 @@ fun FavoritesShareScreen(
                         onValueChange = {
                             shareTitle = it.takeDirect(100)
                         },
-                        label = { AppPlainText("收藏夹标题") },
+                        label = { AppPlainTextEntry("收藏夹标题") },
                         singleLine = true,
                         modifier = SharedFillMaxWidth,
                     )
-                    SpacerH10()
-                    AppOutlinedTextField(
+                    SpacerH10Entry()
+                    AppOutlinedTextFieldEntry(
                         value = shareNote,
                         onValueChange = {
                             shareNote = it.takeDirect(500)
                         },
-                        label = { AppPlainText("给朋友的一句话（可不填）") },
+                        label = { AppPlainTextEntry("给朋友的一句话（可不填）") },
                         modifier = SharedFillMaxWidth,
                     )
-                    SpacerH12()
+                    SpacerH12Entry()
                     AppRowSpaced10 {
-                        AppButton(
+                        AppButtonEntry(
                             onClick = {
                                 sharePlainText(
                                     context,
@@ -380,11 +380,11 @@ fun FavoritesShareScreen(
                             },
                             enabled = favoriteApps.isNotEmptyDirect(),
                         ) {
-                            AppIcon(IconShare)
-                            SpacerW8()
-                            AppPlainText("分享收藏夹")
+                            AppIconEntry(IconShare)
+                            SpacerW8Entry()
+                            AppPlainTextEntry("分享收藏夹")
                         }
-                        AppOutlinedButton(
+                        AppOutlinedButtonEntry(
                             onClick = {
                                 note = if (tryCopyText(
                                         clipboard,
@@ -405,15 +405,15 @@ fun FavoritesShareScreen(
                             },
                             enabled = favoriteApps.isNotEmptyDirect(), borderEnabled = favoriteApps.isNotEmptyDirect(),
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconContentCopy,
                             )
-                            SpacerW8()
-                            AppPlainText("复制清单")
+                            SpacerW8Entry()
+                            AppPlainTextEntry("复制清单")
                         }
                     }
-                    SpacerH10()
-                    AppOutlinedButton(
+                    SpacerH10Entry()
+                    AppOutlinedButtonEntry(
                         onClick = {
                             val copiedCode = tryCopyText(
                                 clipboard,
@@ -445,37 +445,37 @@ fun FavoritesShareScreen(
                         enabled = favoriteApps.isNotEmptyDirect(),
                         modifier = SharedFillMaxWidth, borderEnabled = favoriteApps.isNotEmptyDirect(),
                     ) {
-                        AppIcon(
+                        AppIconEntry(
                             IconContentCopy,
                         )
-                        SpacerW8()
-                        AppPlainText("复制收藏短码（一行）")
+                        SpacerW8Entry()
+                        AppPlainTextEntry("复制收藏短码（一行）")
                     }
                 }
             }
             if (state.favoriteGroups.isNotEmptyDirect()) {
                 itemDirect(key = "fav-share-groups", contentType = "fav-share-groups") {
                     V17Card {
-                        AppCenterRow() {
-                            AppIcon(
+                        AppCenterRowEntry() {
+                            AppIconEntry(
                                 IconFolder,
                                 tint = appPrimaryColor(),
                             )
-                            SpacerW10()
-                            AppTitleBoldText(
+                            SpacerW10Entry()
+                            AppTitleBoldTextEntry(
                                 "只分享某一个分组",
                             )
                         }
-                        SpacerH8()
+                        SpacerH8Entry()
                         state.favoriteGroups.forEachDirect { group ->
-                            AppCenterRow(
+                            AppCenterRowEntry(
                                 modifier = SharedFillMaxWidthPaddingV4,
                             ) {
-                                AppBodyText(
+                                AppBodyTextEntry(
                                     "${group.name}（${group.appIds.sizeDirect()} 个）",
                                     modifier = sharedWeight(1f),
                                 )
-                                AppTextButton(
+                                AppTextButtonEntry(
                                     onClick = {
                                         try {
                                             sharePlainText(
@@ -496,12 +496,12 @@ fun FavoritesShareScreen(
                                         hapticsTickDirect()
                                     },
                                 ) {
-                                    AppIcon(
+                                    AppIconEntry(
                                         IconShare,
                                         modifier = SharedSize18,
                                     )
-                                    SpacerW6()
-                                    AppPlainText("分享")
+                                    SpacerW6Entry()
+                                    AppPlainTextEntry("分享")
                                 }
                             }
                         }
@@ -535,13 +535,13 @@ fun FavoritesShareScreen(
             }
             if (favoriteApps.sizeDirect() > 20) {
                 itemDirect(key = "fav-share-expand", contentType = "fav-share-expand") {
-                    AppTextButton(
+                    AppTextButtonEntry(
                         onClick = {
                             showAllFavShare = !showAllFavShare
                             hapticsTickDirect()
                         },
                     ) {
-                        AppPlainText(
+                        AppPlainTextEntry(
                             if (showAllFavShare) {
                                 "收起，只看前二十个"
                             } else {
@@ -555,14 +555,14 @@ fun FavoritesShareScreen(
             itemDirect(key = "fav-import", contentType = "fav-import") {
                 SectionTitleDirect("导入别人的收藏夹")
                 V17Card {
-                    AppBodyText(
+                    AppBodyTextEntry(
                         "把朋友分享的整段文字粘贴进来，先预览再决定" +
                             "导入哪些。合并导入不会动你现在的收藏；" +
                             "目录里没有的 App 会单独列出来并跳过。",
                         color = appOnSurfaceVariantColor(),
                     )
-                    SpacerH12()
-                    AppOutlinedTextField(
+                    SpacerH12Entry()
+                    AppOutlinedTextFieldEntry(
                         value = importText,
                         onValueChange = {
                             // Paste cap (v9.8.0): same
@@ -572,12 +572,12 @@ fun FavoritesShareScreen(
                             preview = null
                             error = null
                         },
-                        label = { AppPlainText("粘贴收藏夹分享文本") },
+                        label = { AppPlainTextEntry("粘贴收藏夹分享文本") },
                         modifier = SharedFillMaxWidthHeightIn110To220,
                     )
-                    SpacerH10()
+                    SpacerH10Entry()
                     AppRowSpaced10 {
-                        AppOutlinedButton(
+                        AppOutlinedButtonEntry(
                             onClick = {
                                 val pasted = clipboard.getText()?.text
                                 if (pasted.isNullOrBlankDirect()) {
@@ -594,29 +594,29 @@ fun FavoritesShareScreen(
                                 hapticsTickDirect()
                             },
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconContentPaste,
                             )
-                            SpacerW8()
-                            AppPlainText("从剪贴板粘贴")
+                            SpacerW8Entry()
+                            AppPlainTextEntry("从剪贴板粘贴")
                         }
-                        AppButton(
+                        AppButtonEntry(
                             onClick = { buildPreview() },
                             enabled = importText.isNotBlankDirect(),
                         ) {
-                            AppPlainText("预览导入内容")
+                            AppPlainTextEntry("预览导入内容")
                         }
                     }
                     val currentError = error
                     if (currentError != null) {
-                        SpacerH10()
-                        AppCenterRow() {
-                            AppIcon(
+                        SpacerH10Entry()
+                        AppCenterRowEntry() {
+                            AppIconEntry(
                                 IconErrorOutline,
                                 tint = appErrorColor(),
                             )
-                            SpacerW8()
-                            AppBodyText(
+                            SpacerW8Entry()
+                            AppBodyTextEntry(
                                 currentError,
                                 color = appErrorColor(),
                             )
@@ -624,14 +624,14 @@ fun FavoritesShareScreen(
                     }
                     val currentNote = note
                     if (currentNote != null) {
-                        SpacerH10()
-                        AppCenterRow() {
-                            AppIcon(
+                        SpacerH10Entry()
+                        AppCenterRowEntry() {
+                            AppIconEntry(
                                 IconCheckCircle,
                                 tint = appPrimaryColor(),
                             )
-                            SpacerW8()
-                            AppBodyText(
+                            SpacerW8Entry()
+                            AppBodyTextEntry(
                                 currentNote,
                             )
                         }
@@ -642,17 +642,17 @@ fun FavoritesShareScreen(
             if (currentPreview != null) {
                 itemDirect(key = "fav-import-preview", contentType = "fav-import-preview") {
                     V17Card {
-                        AppTitleBoldText(
+                        AppTitleBoldTextEntry(
                             currentPreview.title.ifBlankDirect { "导入预览" },
                         )
                         if (currentPreview.note.isNotBlankDirect()) {
-                            SpacerH4()
-                            AppBodyText(
+                            SpacerH4Entry()
+                            AppBodyTextEntry(
                                 currentPreview.note,
                             )
                         }
-                        SpacerH6()
-                        AppBodyText(
+                        SpacerH6Entry()
+                        AppBodyTextEntry(
                             currentPreview.summary +
                                 if (currentPreview.exportedAtMillis != null &&
                                     currentPreview.exportedAtMillis > 0
@@ -666,9 +666,9 @@ fun FavoritesShareScreen(
                             color = appOnSurfaceVariantColor(),
                         )
                         if (currentPreview.groups.isNotEmptyDirect()) {
-                            SpacerH8()
+                            SpacerH8Entry()
                             currentPreview.groups.forEachDirect { group ->
-                                AppBodyText(
+                                AppBodyTextEntry(
                                     "· " + group.summary,
                                 )
                             }
@@ -678,12 +678,12 @@ fun FavoritesShareScreen(
                 val newItems = importPartition.firstDirect()
                 if (newItems.isNotEmptyDirect()) {
                     itemDirect(key = "fav-import-new-title", contentType = "fav-import-new-title") {
-                        AppCenterRow() {
-                            AppTitleBoldText(
+                        AppCenterRowEntry() {
+                            AppTitleBoldTextEntry(
                                 "将新增的（勾选才导入）",
                                 modifier = sharedWeight(1f),
                             )
-                            AppTextButton(
+                            AppTextButtonEntry(
                                 onClick = {
                                     selectedIds = if (
                                         selectedIds.sizeDirect() == newItems.sizeDirect()
@@ -707,7 +707,7 @@ fun FavoritesShareScreen(
                                     hapticsTickDirect()
                                 },
                             ) {
-                                AppPlainText(
+                                AppPlainTextEntry(
                                     if (selectedIds.sizeDirect() == newItems.sizeDirect()) {
                                         "全不选"
                                     } else {
@@ -726,7 +726,7 @@ fun FavoritesShareScreen(
                         item ->
                         val app = appById[item.appId]
                         V17Card {
-                            AppCenterRow() {
+                            AppCenterRowEntry() {
                                 AppCheckbox(
                                     checked = item.appId in selectedIds,
                                     onCheckedChange = { checked ->
@@ -742,7 +742,7 @@ fun FavoritesShareScreen(
                                             "导入" + item.displayName
                                     },
                                 )
-                                AppColumn(modifier = sharedWeight(1f)) {
+                                AppColumnEntry(modifier = sharedWeight(1f)) {
                                     if (app != null) {
                                         CompactAppRow(
                                             app,
@@ -754,7 +754,7 @@ fun FavoritesShareScreen(
                                         )
                                     } else {
                                         AppTitleSmallText(item.displayName)
-                                        AppSmallText(
+                                        AppSmallTextEntry(
                                             item.appId,
                                             color = appOnSurfaceVariantColor(),
                                         )
@@ -766,13 +766,13 @@ fun FavoritesShareScreen(
                 }
                 if (newItems.sizeDirect() > 15) {
                     itemDirect(key = "fav-import-new-expand", contentType = "fav-import-new-expand") {
-                        AppTextButton(
+                        AppTextButtonEntry(
                             onClick = {
                                 showAllImportNew = !showAllImportNew
                                 hapticsTickDirect()
                             },
                         ) {
-                            AppPlainText(
+                            AppPlainTextEntry(
                                 if (showAllImportNew) {
                                     "收起，只看前十五个"
                                 } else {
@@ -787,10 +787,10 @@ fun FavoritesShareScreen(
                 if (otherItems.isNotEmptyDirect()) {
                     itemDirect(key = "fav-import-other", contentType = "fav-import-other") {
                         V17Card {
-                            AppTitleBoldText(
+                            AppTitleBoldTextEntry(
                                 "不会重复导入的 ${otherItems.sizeDirect()} 个",
                             )
-                            SpacerH6()
+                            SpacerH6Entry()
                             val shownOtherItems =
                                 if (showAllImportOther) {
                                     otherItems
@@ -798,21 +798,21 @@ fun FavoritesShareScreen(
                                     otherItems.takeCachedDirect(10)
                                 }
                             shownOtherItems.forEachDirect { item ->
-                                AppCenterRow(
+                                AppCenterRowEntry(
                                     modifier = SharedFillMaxWidthPaddingV4,
                                 ) {
-                                    AppColumn(modifier = sharedWeight(1f)) {
-                                        AppBodyText(
+                                    AppColumnEntry(modifier = sharedWeight(1f)) {
+                                        AppBodyTextEntry(
                                             item.displayName,
                                         )
                                         if (item.groupName != null) {
-                                            AppSmallText(
+                                            AppSmallTextEntry(
                                                 "分组：" + item.groupName,
                                                 color = appOnSurfaceVariantColor(),
                                             )
                                         }
                                     }
-                                    AppSmallText(
+                                    AppSmallTextEntry(
                                         item.status.label,
                                         color = if (
                                             item.status ==
@@ -827,14 +827,14 @@ fun FavoritesShareScreen(
                                 }
                             }
                             if (otherItems.sizeDirect() > 10) {
-                                AppTextButton(
+                                AppTextButtonEntry(
                                     onClick = {
                                         showAllImportOther =
                                             !showAllImportOther
                                         hapticsTickDirect()
                                     },
                                 ) {
-                                    AppPlainText(
+                                    AppPlainTextEntry(
                                         if (showAllImportOther) {
                                             "收起，只看前十个"
                                         } else {
@@ -850,40 +850,40 @@ fun FavoritesShareScreen(
                 }
                 itemDirect(key = "fav-import-actions", contentType = "fav-import-actions") {
                     V17Card {
-                        AppBodyText(
+                        AppBodyTextEntry(
                             "合并导入只加勾选的 ${selectedIds.sizeDirect()} 个，" +
                                 "分组随勾选的成员一起进来，" +
                                 "不动现在的收藏。",
                             color = appOnSurfaceVariantColor(),
                         )
-                        SpacerH12()
+                        SpacerH12Entry()
                         AppRowSpaced10 {
-                            AppButton(
+                            AppButtonEntry(
                                 onClick = { applyImport(replace = false) },
                                 enabled = selectedIds.isNotEmptyDirect(),
                             ) {
-                                AppPlainText("合并导入勾选的")
+                                AppPlainTextEntry("合并导入勾选的")
                             }
-                            AppOutlinedButton(
+                            AppOutlinedButtonEntry(
                                 onClick = { confirmReplace = true },
                             ) {
-                                AppPlainText("替换全部收藏")
+                                AppPlainTextEntry("替换全部收藏")
                             }
                         }
                     }
                 }
             }
             itemDirect(key = "fav-share-tail", contentType = "fav-share-tail") {
-                SpacerH24()
+                SpacerH24Entry()
             }
         }
     }
     if (confirmReplace) {
-        AppAlertDialog(
+        AppAlertDialogEntry(
             onDismissRequest = { confirmReplace = false },
-            title = { AppPlainText("替换全部收藏？") },
+            title = { AppPlainTextEntry("替换全部收藏？") },
             text = {
-                AppPlainText(
+                AppPlainTextEntry(
                     "现在的 ${state.favorites.sizeDirect()} 个收藏和 " +
                         "${state.favoriteGroups.sizeDirect()} 个分组会被这份" +
                         "清单整体替换，勾选状态不算数，" +
@@ -891,16 +891,16 @@ fun FavoritesShareScreen(
                 )
             },
             confirmButton = {
-                AppTextButton(
+                AppTextButtonEntry(
                     onClick = {
                         confirmReplace = false
                         applyImport(replace = true)
                     },
-                ) { AppPlainText("确认替换") }
+                ) { AppPlainTextEntry("确认替换") }
             },
             dismissButton = {
-                AppTextButton( onClick = { confirmReplace = false }) {
-                    AppPlainText("取消")
+                AppTextButtonEntry( onClick = { confirmReplace = false }) {
+                    AppPlainTextEntry("取消")
                 }
             },
         )
@@ -958,24 +958,24 @@ fun UpdatePolicyScreen(
         AppPageList {
             itemDirect(key = "policy-head", contentType = "policy-head") {
                 V17Card {
-                    AppCenterRow() {
-                        AppIcon(
+                    AppCenterRowEntry() {
+                        AppIconEntry(
                             IconSystemUpdate,
                             tint = appPrimaryColor(),
                             modifier = SharedSize28,
                         )
-                        SpacerW10()
-                        AppHeadlineBoldText(
+                        SpacerW10Entry()
+                        AppHeadlineBoldTextEntry(
                             "自动更新，条件你定",
                         )
                     }
-                    SpacerH8()
-                    AppBodyText(
+                    SpacerH8Entry()
+                    AppBodyTextEntry(
                         AutoUpdatePolicy.summary(settings),
                         color = appOnSurfaceVariantColor(),
                     )
-                    SpacerH12()
-                    AppBodySemiBoldText(
+                    SpacerH12Entry()
+                    AppBodySemiBoldTextEntry(
                         "现在有 ${pending.sizeDirect()} 个更新等着" +
                             if (pending.isEmptyDirect()) {
                                 "。"
@@ -983,38 +983,38 @@ fun UpdatePolicyScreen(
                                 "，安装包合计约 ${formatSize(pendingBytes)}。"
                             },
                     )
-                    SpacerH10()
+                    SpacerH10Entry()
                     AppRowSpaced10 {
-                        AppButton(
+                        AppButtonEntry(
                             onClick = {
                                 state.queuePendingUpdates()
                                 checkTick++
                             },
                             enabled = pending.isNotEmptyDirect(),
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconSystemUpdate,
                             )
-                            SpacerW8()
-                            AppPlainText("手动更新全部")
+                            SpacerW8Entry()
+                            AppPlainTextEntry("手动更新全部")
                         }
-                        AppOutlinedButton(
+                        AppOutlinedButtonEntry(
                             onClick = {
                                 checkTick++
                                 hapticsTickDirect()
                             },
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconRefresh,
                             )
-                            SpacerW8()
-                            AppPlainText("重新检测条件")
+                            SpacerW8Entry()
+                            AppPlainTextEntry("重新检测条件")
                         }
                     }
                     val policyNote = state.lastPolicyNote
                     if (policyNote != null) {
-                        SpacerH10()
-                        AppBodyText(
+                        SpacerH10Entry()
+                        AppBodyTextEntry(
                             policyNote,
                             color = appPrimaryColor(),
                         )
@@ -1024,8 +1024,8 @@ fun UpdatePolicyScreen(
             itemDirect(key = "policy-decision", contentType = "policy-decision") {
                 SectionTitleDirect("现在会不会自动更新")
                 V17Card {
-                    AppCenterRow() {
-                        AppIcon(
+                    AppCenterRowEntry() {
+                        AppIconEntry(
                             if (decision.allowed) {
                                 IconCheckCircle
                             } else {
@@ -1038,33 +1038,33 @@ fun UpdatePolicyScreen(
                             },
                             modifier = SharedSize26,
                         )
-                        SpacerW10()
-                        AppBodySemiBoldText(
+                        SpacerW10Entry()
+                        AppBodySemiBoldTextEntry(
                             decision.summary,
                             modifier = sharedWeight(1f),
                         )
                     }
-                    SpacerH8()
-                    AppBodyText(
+                    SpacerH8Entry()
+                    AppBodyTextEntry(
                         decision.conditions.summary +
                             " · 自动更新时段 ${decision.windowLabel}",
                         color = appOnSurfaceVariantColor(),
                     )
                     if (decision.blockReasons.isNotEmptyDirect()) {
-                        SpacerH10()
+                        SpacerH10Entry()
                         decision.blockReasons.forEachDirect { reason ->
-                            AppCenterRow(
+                            AppCenterRowEntry(
                                 modifier = SharedFillMaxWidthPaddingV4,
                             ) {
-                                AppIcon(
+                                AppIconEntry(
                                     IconErrorOutline,
                                     tint = appErrorColor(),
                                     modifier = SharedSize20,
                                 )
-                                SpacerW8()
-                                AppColumn(modifier = sharedWeight(1f)) {
+                                SpacerW8Entry()
+                                AppColumnEntry(modifier = sharedWeight(1f)) {
                                     AppTitleSmallText(reason.label)
-                                    AppSmallText(
+                                    AppSmallTextEntry(
                                         reason.description,
                                         color = appOnSurfaceVariantColor(),
                                     )
@@ -1073,8 +1073,8 @@ fun UpdatePolicyScreen(
                         }
                     }
                     if (decision.nextWindowStartMillis != null) {
-                        SpacerH8()
-                        AppBodyText(
+                        SpacerH8Entry()
+                        AppBodyTextEntry(
                             "下一个自动更新时段从 " +
                                 formatDateTime(
                                     decision.nextWindowStartMillis,
@@ -1108,13 +1108,13 @@ fun UpdatePolicyScreen(
             itemDirect(key = "policy-window", contentType = "policy-window") {
                 SectionTitleDirect("自动更新时段")
                 V17Card {
-                    AppCenterRow() {
-                        AppIcon(
+                    AppCenterRowEntry() {
+                        AppIconEntry(
                             IconSchedule,
                             tint = appPrimaryColor(),
                         )
-                        SpacerW10()
-                        AppBodySemiBoldText(
+                        SpacerW10Entry()
+                        AppBodySemiBoldTextEntry(
                             "每天 " + AutoUpdatePolicy
                                 .windowLabel(settings) +
                                 " 可以自动下载" +
@@ -1125,33 +1125,33 @@ fun UpdatePolicyScreen(
                                 },
                         )
                     }
-                    SpacerH12()
+                    SpacerH12Entry()
                     AppFlowRowFillSpaced8 {
                         autoUpdateWindowPresets.forEachDirect { preset ->
-                            AppFilterChip(
+                            AppFilterChipEntry(
                                 selected = matchingPreset?.id == preset.id,
                                 onClick = {
                                     state.setAutoUpdateWindow(
                                         preset.startHour, preset.endHour,
                                     )
                                 },
-                                label = { AppPlainText(preset.label) }, border = appFilterChipBorder(true, matchingPreset?.id == preset.id),
+                                label = { AppPlainTextEntry(preset.label) }, border = appFilterChipBorder(true, matchingPreset?.id == preset.id),
                             )
                         }
                     }
                     if (matchingPreset != null) {
-                        SpacerH8()
-                        AppSmallText(
+                        SpacerH8Entry()
+                        AppSmallTextEntry(
                             matchingPreset.description,
                             color = appOnSurfaceVariantColor(),
                         )
                     }
-                    SpacerH14()
+                    SpacerH14Entry()
                     AppTitleSmallText("自己定开始时间")
-                    SpacerH6()
+                    SpacerH6Entry()
                     AppFlowRowFillSpaced8 {
                         for (hour in 0..23) {
-                            AppFilterChip(
+                            AppFilterChipEntry(
                                 selected =
                                     settings.autoUpdateWindowStart == hour,
                                 onClick = {
@@ -1160,16 +1160,16 @@ fun UpdatePolicyScreen(
                                         settings.autoUpdateWindowEnd,
                                     )
                                 },
-                                label = { AppPlainText("$hour:00") }, border = appFilterChipBorder(true, settings.autoUpdateWindowStart == hour),
+                                label = { AppPlainTextEntry("$hour:00") }, border = appFilterChipBorder(true, settings.autoUpdateWindowStart == hour),
                             )
                         }
                     }
-                    SpacerH12()
+                    SpacerH12Entry()
                     AppTitleSmallText("自己定结束时间（和开始一样就是全天）")
-                    SpacerH6()
+                    SpacerH6Entry()
                     AppFlowRowFillSpaced8 {
                         for (hour in 0..23) {
-                            AppFilterChip(
+                            AppFilterChipEntry(
                                 selected =
                                     settings.autoUpdateWindowEnd == hour,
                                 onClick = {
@@ -1178,7 +1178,7 @@ fun UpdatePolicyScreen(
                                         hour,
                                     )
                                 },
-                                label = { AppPlainText("$hour:00") }, border = appFilterChipBorder(true, settings.autoUpdateWindowEnd == hour),
+                                label = { AppPlainTextEntry("$hour:00") }, border = appFilterChipBorder(true, settings.autoUpdateWindowEnd == hour),
                             )
                         }
                     }
@@ -1219,13 +1219,13 @@ fun UpdatePolicyScreen(
                 }
                 if (pending.sizeDirect() > 15) {
                     itemDirect(key = "pending-expand", contentType = "pending-expand") {
-                        AppTextButton(
+                        AppTextButtonEntry(
                             onClick = {
                                 showAllPending = !showAllPending
                                 hapticsTickDirect()
                             },
                         ) {
-                            AppPlainText(
+                            AppPlainTextEntry(
                                 if (showAllPending) {
                                     "收起，只看前十五个"
                                 } else {
@@ -1238,7 +1238,7 @@ fun UpdatePolicyScreen(
                 }
             }
             itemDirect(key = "policy-tail", contentType = "policy-tail") {
-                SpacerH24()
+                SpacerH24Entry()
             }
         }
     }
@@ -1418,7 +1418,7 @@ private fun VizSliceCard(
     onApp: (CatalogApp) -> Unit,
 ) {
     V17Card {
-        AppColumn(
+        AppColumnEntry(
             modifier = SharedFillMaxWidth
                 .clickableDirect(role = SharedRoleButton) { onToggle() }
                 .semanticsDirect(mergeDescendants = true) {
@@ -1427,19 +1427,19 @@ private fun VizSliceCard(
                         if (expanded) "，已展开" else "，点按展开"
                 },
         ) {
-            AppCenterRow() {
-                AppTitleSemiBoldText(
+            AppCenterRowEntry() {
+                AppTitleSemiBoldTextEntry(
                     slice.label,
                     modifier = sharedWeight(1f),
                     maxLines = 1,
                     overflow = SharedOverflowEllipsis,
                 )
-                AppBodySemiBoldText(
+                AppBodySemiBoldTextEntry(
                     slice.countLabel,
                     color = appPrimaryColor(),
                 )
-                SpacerW4()
-                AppIcon(
+                SpacerW4Entry()
+                AppIconEntry(
                     if (expanded) {
                         IconExpandLess
                     } else {
@@ -1449,14 +1449,14 @@ private fun VizSliceCard(
                 )
             }
             if (slice.subLabel.isNotBlankDirect()) {
-                SpacerH2()
-                AppSmallText(
+                SpacerH2Entry()
+                AppSmallTextEntry(
                     slice.subLabel,
                     color = appOnSurfaceVariantColor(),
                 )
             }
-            SpacerH6()
-            AppLinearProgress(
+            SpacerH6Entry()
+            AppLinearProgressEntry(
                 progress = {
                     if (maxCount <= 0) {
                         0f
@@ -1466,8 +1466,8 @@ private fun VizSliceCard(
                 },
                 modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
             )
-            SpacerH6()
-            AppSmallText(
+            SpacerH6Entry()
+            AppSmallTextEntry(
                 "安装包合计 ${formatSize(slice.totalBytes)}，" +
                     "平均每个 ${formatSize(slice.averageBytes)}。" +
                     "点开看是哪些 App。",
@@ -1475,10 +1475,10 @@ private fun VizSliceCard(
             )
         }
         if (expanded) {
-            SpacerH8()
+            SpacerH8Entry()
             HorizontalDivider(thickness = DividerDefaults.Thickness, color = appDividerColor())
             if (apps.isEmptyDirect()) {
-                AppSmallText(
+                AppSmallTextEntry(
                     "这一组是合并出来的「其他」，细项在完整分布里。",
                     color = appOnSurfaceVariantColor(),
                     modifier = SharedPaddingVertical6,
@@ -1501,10 +1501,10 @@ private fun VizSliceCard(
                     )
                 }
                 if (apps.sizeDirect() > 12) {
-                    AppTextButton(
+                    AppTextButtonEntry(
                         onClick = { showAllApps = !showAllApps },
                     ) {
-                        AppIcon(
+                        AppIconEntry(
                             if (showAllApps) {
                                 IconExpandLess
                             } else {
@@ -1512,8 +1512,8 @@ private fun VizSliceCard(
                             },
                             modifier = SharedSize18,
                         )
-                        SpacerW6()
-                        AppPlainText(
+                        SpacerW6Entry()
+                        AppPlainTextEntry(
                             if (showAllApps) {
                                 "收起，只看前十二个"
                             } else {
@@ -1683,19 +1683,19 @@ fun CatalogVizScreen(
         AppPageList {
             itemDirect(key = "viz-head", contentType = "viz-head") {
                 V17Card {
-                    AppCenterRow() {
-                        AppIcon(
+                    AppCenterRowEntry() {
+                        AppIconEntry(
                             IconPieChart,
                             tint = appPrimaryColor(),
                             modifier = SharedSize28,
                         )
-                        SpacerW10()
-                        AppHeadlineBoldText(
+                        SpacerW10Entry()
+                        AppHeadlineBoldTextEntry(
                             "目录里都收了些什么",
                         )
                     }
-                    SpacerH8()
-                    AppBodyText(
+                    SpacerH8Entry()
+                    AppBodyTextEntry(
                         stats.summary + "\n" +
                             "已知大小的 ${stats.knownSizeCount} 个" +
                             "（大小未知 ${stats.unknownSizeCount} 个）" +
@@ -1713,8 +1713,8 @@ fun CatalogVizScreen(
                             } ?: ""),
                         color = appOnSurfaceVariantColor(),
                     )
-                    SpacerH12()
-                    AppOutlinedButton(
+                    SpacerH12Entry()
+                    AppOutlinedButtonEntry(
                         onClick = {
                             val text = buildStringDirect(slices.sizeDirect() * 48 + 128) {
                                 appendLineDirect(
@@ -1739,23 +1739,23 @@ fun CatalogVizScreen(
                             hapticsTickDirect()
                         },
                     ) {
-                        AppIcon(IconShare)
-                        SpacerW8()
-                        AppPlainText("分享当前分布")
+                        AppIconEntry(IconShare)
+                        SpacerW8Entry()
+                        AppPlainTextEntry("分享当前分布")
                     }
                 }
             }
             itemDirect(key = "viz-dimensions", contentType = "viz-dimensions") {
                 AppFlowRowFillSpaced8 {
                     dimensions.forEachIndexedDirect { index, label ->
-                        AppFilterChip(
+                        AppFilterChipEntry(
                             selected = dimension == index,
                             onClick = {
                                 dimension = index
                                 expandedKey = null
                                 hapticsTickDirect()
                             },
-                            label = { AppPlainText(label) }, border = appFilterChipBorder(true, dimension == index),
+                            label = { AppPlainTextEntry(label) }, border = appFilterChipBorder(true, dimension == index),
                         )
                     }
                 }
@@ -1792,7 +1792,7 @@ fun CatalogVizScreen(
                 )
             }
             itemDirect(key = "viz-tail", contentType = "viz-tail") {
-                SpacerH24()
+                SpacerH24Entry()
             }
         }
     }

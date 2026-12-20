@@ -84,21 +84,21 @@ import com.tuxunopen.android.data.runDirect
 @Composable
 private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
     AppColumnFillMaxWidth {
-        AppCenterRow(
+        AppCenterRowEntry(
             modifier = SharedFillMaxWidth,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            AppBodyText(
+            AppBodyTextEntry(
                 label,
                 modifier = sharedWeight(1f),
             )
-            SpacerW12()
-            AppBodySemiBoldText(
+            SpacerW12Entry()
+            AppBodySemiBoldTextEntry(
                 formatTrafficSize(bytes),
             )
         }
-        SpacerH4()
-        AppLinearProgress(
+        SpacerH4Entry()
+        AppLinearProgressEntry(
             progress = {
                 if (maxBytes <= 0L) {
                     0f
@@ -114,7 +114,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
 
 @Composable
 private fun ReportCard(content: @Composable () -> Unit) {
-    AppCard(
+    AppCardEntry(
         modifier = SharedFillMaxWidth,
         shape = appExtraLargeShape(),
         containerColor = appSurfaceContainerLowColor(),
@@ -262,16 +262,16 @@ fun MonthlyReportScreen(
         AppPageList {
             itemDirect(key = "month-picker", contentType = "month-picker") {
                 Column {
-                    AppBodyText(
+                    AppBodyTextEntry(
                         "按月看下载流量和商店占用。" +
                             "打开这页会自动给本月留一份" +
                             "存储快照，以后回看才有数。",
                         color = appOnSurfaceVariantColor(),
                     )
-                    SpacerH10()
+                    SpacerH10Entry()
                     AppFlowRowSpaced8 {
                         for (item in reports) {
-                            AppFilterChip(
+                            AppFilterChipEntry(
                                 selected =
                                     item.monthKey == report.monthKey,
                                 onClick = {
@@ -279,9 +279,9 @@ fun MonthlyReportScreen(
                                     note = null
                                     hapticsTickDirect()
                                 },
-                                label = { AppPlainText(item.label) },
+                                label = { AppPlainTextEntry(item.label) },
                                 leadingIcon = {
-                                    AppIcon(
+                                    AppIconEntry(
                                         IconCalendarMonth,
                                         modifier = SharedSize16,
                                     )
@@ -292,20 +292,20 @@ fun MonthlyReportScreen(
                 }
             }
             itemDirect(key = "month-summary", contentType = "month-summary") {
-                AppCard(
+                AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
                     containerColor = appPrimaryContainerColor(),
                 ) {
                     AppColumnPadding18 {
-                        AppCenterRow(
+                        AppCenterRowEntry(
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconDataUsage,
                                 tint = appOnPrimaryContainerColor(),
                             )
-                            SpacerW10()
-                            AppHeadlineBoldText(
+                            SpacerW10Entry()
+                            AppHeadlineBoldTextEntry(
                                 report.label + "下载了 " +
                                     formatTrafficSize(
                                         report.trafficBytes,
@@ -313,14 +313,14 @@ fun MonthlyReportScreen(
                                 color = appOnPrimaryContainerColor(),
                             )
                         }
-                        SpacerH6()
-                        AppBodyText(
+                        SpacerH6Entry()
+                        AppBodyTextEntry(
                             report.summary,
                             color = appOnPrimaryContainerColor(),
                         )
                         if (report.mobileBytes > 0L) {
-                            SpacerH6()
-                            AppBodyText(
+                            SpacerH6Entry()
+                            AppBodyTextEntry(
                                 "其中移动数据 " +
                                     formatTrafficSize(
                                         report.mobileBytes,
@@ -335,15 +335,15 @@ fun MonthlyReportScreen(
             }
             itemDirect(key = "month-trend", contentType = "month-trend") {
                 ReportCard {
-                    AppTitleBoldText(
+                    AppTitleBoldTextEntry(
                         "近 12 个月流量趋势",
                     )
-                    SpacerH4()
-                    AppBodyText(
+                    SpacerH4Entry()
+                    AppBodyTextEntry(
                         "点任意一个月看它的月报。",
                         color = appOnSurfaceVariantColor(),
                     )
-                    SpacerH10()
+                    SpacerH10Entry()
                     val maxBytes = reports
                         .maxOfDirectOrNull { it.trafficBytes } ?: 0L
                     // Perf (v6.66.0): reversed()
@@ -351,7 +351,7 @@ fun MonthlyReportScreen(
                     // list backwards directly.
                     for (index in reports.sizeDirect() - 1 downTo 0) {
                         val item = reports[index]
-                        AppColumn(
+                        AppColumnEntry(
                             modifier = SharedFillMaxWidth
                                 .clickableDirect(role = SharedRoleButton) {
                                     selectedKey = item.monthKey
@@ -389,10 +389,10 @@ fun MonthlyReportScreen(
             } else {
                 itemDirect(key = "month-network", contentType = "month-network") {
                     ReportCard {
-                        AppTitleBoldText(
+                        AppTitleBoldTextEntry(
                             "流量都走的什么网络",
                         )
-                        SpacerH10()
+                        SpacerH10Entry()
                         val maxBytes = report.byNetwork
                             .maxOfDirectOrNull { it.bytes } ?: 0L
                         for (bucket in report.byNetwork) {
@@ -402,9 +402,9 @@ fun MonthlyReportScreen(
                                 bucket.bytes,
                                 maxBytes,
                             )
-                            SpacerH10()
+                            SpacerH10Entry()
                         }
-                        AppBodyText(
+                        AppBodyTextEntry(
                             "有下载的日子 ${report.activeDays} 天，" +
                                 "平均每次 " +
                                 formatTrafficSize(
@@ -415,8 +415,8 @@ fun MonthlyReportScreen(
                                         formatTrafficSize(it.bytes)
                                 } ?: "") + "。",
                         )
-                        SpacerH6()
-                        AppSmallText(
+                        SpacerH6Entry()
+                        AppSmallTextEntry(
                             DownloadTrafficStore.ESTIMATE_NOTICE,
                             color = appOnSurfaceVariantColor(),
                         )
@@ -425,10 +425,10 @@ fun MonthlyReportScreen(
                 if (report.byApp.isNotEmptyDirect()) {
                     itemDirect(key = "month-top", contentType = "month-top") {
                         ReportCard {
-                            AppTitleBoldText(
+                            AppTitleBoldTextEntry(
                                 "这个月最费流量的 App",
                             )
-                            SpacerH10()
+                            SpacerH10Entry()
                             val maxBytes = report.byApp
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
                             for (bucket in report.byApp.takeCachedDirect(5)) {
@@ -438,7 +438,7 @@ fun MonthlyReportScreen(
                                     bucket.bytes,
                                     maxBytes,
                                 )
-                                SpacerH10()
+                                SpacerH10Entry()
                             }
                         }
                     }
@@ -446,10 +446,10 @@ fun MonthlyReportScreen(
                 if (activeDays.isNotEmptyDirect()) {
                     itemDirect(key = "month-days", contentType = "month-days") {
                         ReportCard {
-                            AppTitleBoldText(
+                            AppTitleBoldTextEntry(
                                 "下得最多的日子",
                             )
-                            SpacerH10()
+                            SpacerH10Entry()
                             val maxBytes = activeDays
                                 .maxOfDirectOrNull { it.bytes } ?: 0L
                             for (bucket in activeDays) {
@@ -459,7 +459,7 @@ fun MonthlyReportScreen(
                                     bucket.bytes,
                                     maxBytes,
                                 )
-                                SpacerH10()
+                                SpacerH10Entry()
                             }
                         }
                     }
@@ -467,13 +467,13 @@ fun MonthlyReportScreen(
             }
             itemDirect(key = "storage-now", contentType = "storage-now") {
                 ReportCard {
-                    AppCenterRow() {
-                        AppIcon(
+                    AppCenterRowEntry() {
+                        AppIconEntry(
                             IconStorage,
                             tint = appPrimaryColor(),
                         )
-                        SpacerW10()
-                        AppTitleBoldText(
+                        SpacerW10Entry()
+                        AppTitleBoldTextEntry(
                             when {
                                 report.liveStorage != null ->
                                     "商店现在占 " +
@@ -491,7 +491,7 @@ fun MonthlyReportScreen(
                             },
                         )
                     }
-                    SpacerH10()
+                    SpacerH10Entry()
                     val live = report.liveStorage
                     val snapshot = report.storageSnapshot
                     when {
@@ -512,7 +512,7 @@ fun MonthlyReportScreen(
                                     )
                                 }
                             if (slices.isEmptyDirect()) {
-                                AppBodyText(
+                                AppBodyTextEntry(
                                     "现在几乎不占地方，" +
                                         "缓存和记录都是空的。",
                                     color = appOnSurfaceVariantColor(),
@@ -525,10 +525,10 @@ fun MonthlyReportScreen(
                                         slice.bytes,
                                         maxBytes,
                                     )
-                                    SpacerH10()
+                                    SpacerH10Entry()
                                 }
                             }
-                            AppSmallText(
+                            AppSmallTextEntry(
                                 "一键能清 " +
                                     formatSize(live.cleanableBytes) +
                                     "；离线安装包 " +
@@ -557,9 +557,9 @@ fun MonthlyReportScreen(
                                 )
                             for ((label, bytes) in rows) {
                                 ReportBar(label, bytes, maxBytes)
-                                SpacerH10()
+                                SpacerH10Entry()
                             }
-                            AppSmallText(
+                            AppSmallTextEntry(
                                 "这是 " +
                                     formatMonthDayTime(
                                         snapshot.recordedAtMillis,
@@ -570,7 +570,7 @@ fun MonthlyReportScreen(
                             )
                         }
                         else -> {
-                            AppBodyText(
+                            AppBodyTextEntry(
                                 "那个月没打开过月报，没采到样，" +
                                     "占多少没法回看，不拿今天的数" +
                                     "冒充。从这个月起打开月报" +
@@ -595,7 +595,7 @@ fun MonthlyReportScreen(
                 ) { pkg ->
                     val app = pkg.appId?.letDirect { appById[it] }
                     ReportCard {
-                        AppCenterRow(
+                        AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
                                 .thenDirect(
                                     if (app != null) {
@@ -607,12 +607,12 @@ fun MonthlyReportScreen(
                                     },
                                 ),
                         ) {
-                            AppColumn(modifier = sharedWeight(1f)) {
-                                AppTitleSemiBoldText(
+                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                                AppTitleSemiBoldTextEntry(
                                     app?.name ?: pkg.appId
                                         ?: pkg.file.name,
                                 )
-                                AppBodyText(
+                                AppBodyTextEntry(
                                     (pkg.version?.letDirect { "版本 $it" }
                                         ?: "版本未知") +
                                         if (pkg.isPartial) {
@@ -623,8 +623,8 @@ fun MonthlyReportScreen(
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            SpacerW12()
-                            AppTitleSemiBoldText(
+                            SpacerW12Entry()
+                            AppTitleSemiBoldTextEntry(
                                 formatSize(pkg.sizeBytes),
                             )
                         }
@@ -654,7 +654,7 @@ fun MonthlyReportScreen(
                 ) { _, entry ->
                     val app = appById[entry.appId]
                     ReportCard {
-                        AppCenterRow(
+                        AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
                                 .thenDirect(
                                     if (app != null) {
@@ -666,11 +666,11 @@ fun MonthlyReportScreen(
                                     },
                                 ),
                         ) {
-                            AppColumn(modifier = sharedWeight(1f)) {
-                                AppTitleSemiBoldText(
+                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                                AppTitleSemiBoldTextEntry(
                                     entry.appName.ifBlankDirect { entry.appId },
                                 )
-                                AppBodyText(
+                                AppBodyTextEntry(
                                     formatMonthDayTime(
                                         entry.timeMillis,
                                     ) +
@@ -689,8 +689,8 @@ fun MonthlyReportScreen(
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            SpacerW12()
-                            AppTitleSemiBoldText(
+                            SpacerW12Entry()
+                            AppTitleSemiBoldTextEntry(
                                 formatTrafficSize(entry.bytes),
                             )
                         }
@@ -699,13 +699,13 @@ fun MonthlyReportScreen(
             }
             if (entries.sizeDirect() > 15) {
                 itemDirect(key = "month-detail-expand", contentType = "month-detail-expand") {
-                    AppTextButton(
+                    AppTextButtonEntry(
                         onClick = {
                             showAllEntries = !showAllEntries
                             hapticsTickDirect()
                         },
                     ) {
-                        AppPlainText(
+                        AppPlainTextEntry(
                             if (showAllEntries) {
                                 "收起，只看前十五条"
                             } else {
@@ -718,19 +718,19 @@ fun MonthlyReportScreen(
             }
             itemDirect(key = "month-export", contentType = "month-export") {
                 ReportCard {
-                    AppTitleBoldText(
+                    AppTitleBoldTextEntry(
                         "导出这份月报",
                     )
-                    SpacerH4()
-                    AppBodyText(
+                    SpacerH4Entry()
+                    AppBodyTextEntry(
                         "把 " + report.label +
                             " 的流量和存储占用发给朋友、" +
                             "复制成文本，或存成文件。",
                         color = appOnSurfaceVariantColor(),
                     )
-                    SpacerH12()
+                    SpacerH12Entry()
                     AppFillRowSpaced10 {
-                        AppButton(
+                        AppButtonEntry(
                             onClick = {
                                 context.safeStartActivity(
                                     createChooserDirect(
@@ -753,14 +753,14 @@ fun MonthlyReportScreen(
                             },
                             modifier = sharedWeight(1f),
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconShare,
                                 modifier = SharedSize18,
                             )
-                            SpacerW6()
-                            AppPlainText("分享")
+                            SpacerW6Entry()
+                            AppPlainTextEntry("分享")
                         }
-                        AppOutlinedButton(
+                        AppOutlinedButtonEntry(
                             onClick = {
                                 note = if (tryCopyText(
                                         clipboard, exportText,
@@ -774,17 +774,17 @@ fun MonthlyReportScreen(
                             },
                             modifier = sharedWeight(1f),
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconContentCopy,
                                 modifier = SharedSize18,
                             )
-                            SpacerW6()
-                            AppPlainText("复制")
+                            SpacerW6Entry()
+                            AppPlainTextEntry("复制")
                         }
                     }
-                    SpacerH10()
+                    SpacerH10Entry()
                     AppFillRowSpaced10 {
-                        AppOutlinedButton(
+                        AppOutlinedButtonEntry(
                             onClick = {
                                 pendingSave = exportText
                                 saveLauncher.launch(
@@ -793,14 +793,14 @@ fun MonthlyReportScreen(
                             },
                             modifier = sharedWeight(1f),
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconSave,
                                 modifier = SharedSize18,
                             )
-                            SpacerW6()
-                            AppPlainText("存文本")
+                            SpacerW6Entry()
+                            AppPlainTextEntry("存文本")
                         }
-                        AppOutlinedButton(
+                        AppOutlinedButtonEntry(
                             onClick = {
                                 pendingSave =
                                     MonthlyUsageReports
@@ -811,17 +811,17 @@ fun MonthlyReportScreen(
                             },
                             modifier = sharedWeight(1f),
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconSave,
                                 modifier = SharedSize18,
                             )
-                            SpacerW6()
-                            AppPlainText("存 JSON")
+                            SpacerW6Entry()
+                            AppPlainTextEntry("存 JSON")
                         }
                     }
                     if (note != null) {
-                        SpacerH8()
-                        AppBodyText(
+                        SpacerH8Entry()
+                        AppBodyTextEntry(
                             note.orEmptyDirect(),
                             color = appPrimaryColor(),
                         )
@@ -892,30 +892,30 @@ fun WidgetScreen(
         AppPageList {
             itemDirect(key = "widget-preview", contentType = "widget-preview") {
                 Column {
-                    AppBodyText(
+                    AppBodyTextEntry(
                         "把更新数和推荐放到桌面上，" +
                             "不用打开商店就知道有没有新版。" +
                             "下面是小部件现在显示的样子。",
                         color = appOnSurfaceVariantColor(),
                     )
-                    SpacerH12()
-                    AppCard(
+                    SpacerH12Entry()
+                    AppCardEntry(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
                         containerColor = appPrimaryContainerColor(),
                     ) {
                         AppColumnPadding20 {
-                            AppCenterRow(
+                            AppCenterRowEntry(
                             ) {
-                                AppIcon(
+                                AppIconEntry(
                                     IconWidgets,
                                     tint = appOnPrimaryContainerColor(),
                                 )
-                                SpacerW10()
-                                AppHeadlineSmallBoldText(snapshot.headline, color = appOnPrimaryContainerColor())
+                                SpacerW10Entry()
+                                AppHeadlineSmallBoldTextEntry(snapshot.headline, color = appOnPrimaryContainerColor())
                             }
-                            SpacerH4()
-                            AppLargeText(
+                            SpacerH4Entry()
+                            AppLargeTextEntry(
                                 snapshot.subHeadline,
                                 color = appOnPrimaryContainerColor(),
                             )
@@ -949,8 +949,8 @@ fun WidgetScreen(
                                 }
                                 out
                             }
-                            SpacerH10()
-                            AppBodyText(
+                            SpacerH10Entry()
+                            AppBodyTextEntry(
                                 if (lines.isEmptyDirect()) {
                                     "打开 TuxunOpen 看看开源应用"
                                 } else {
@@ -958,8 +958,8 @@ fun WidgetScreen(
                                 },
                                 color = appOnPrimaryContainerColor(),
                             )
-                            SpacerH10()
-                            AppSmallText(
+                            SpacerH10Entry()
+                            AppSmallTextEntry(
                                 if (snapshot.catalogCount > 0) {
                                     "更新于 " +
                                         formatDateTime(
@@ -978,8 +978,8 @@ fun WidgetScreen(
                             )
                         }
                     }
-                    SpacerH10()
-                    AppBodyText(
+                    SpacerH10Entry()
+                    AppBodyTextEntry(
                         when {
                             placedCount > 0 ->
                                 "桌面上已经放了 $placedCount 个" +
@@ -999,10 +999,10 @@ fun WidgetScreen(
             }
             itemDirect(key = "widget-actions", contentType = "widget-actions") {
                 AppFillRowSpaced10 {
-                    AppButton(
+                    AppButtonEntry(
                         onClick = {
                             if (refreshing) {
-                                return@AppButton
+                                return@AppButtonEntry
                             }
                             refreshing = true
                             note = null
@@ -1027,12 +1027,12 @@ fun WidgetScreen(
                         enabled = !refreshing,
                         modifier = sharedWeight(1f),
                     ) {
-                        AppIcon(
+                        AppIconEntry(
                             IconRefresh,
                             modifier = SharedSize18,
                         )
-                        SpacerW6()
-                        AppPlainText(
+                        SpacerW6Entry()
+                        AppPlainTextEntry(
                             if (refreshing) {
                                 "刷新中…"
                             } else {
@@ -1040,7 +1040,7 @@ fun WidgetScreen(
                             },
                         )
                     }
-                    AppOutlinedButton(
+                    AppOutlinedButtonEntry(
                         onClick = {
                             val ok = try {
                                 android.appwidget
@@ -1074,17 +1074,17 @@ fun WidgetScreen(
                         enabled = pinSupported,
                         modifier = sharedWeight(1f), borderEnabled = pinSupported,
                     ) {
-                        AppIcon(
+                        AppIconEntry(
                             IconWidgets,
                             modifier = SharedSize18,
                         )
-                        SpacerW6()
-                        AppPlainText("添加到桌面")
+                        SpacerW6Entry()
+                        AppPlainTextEntry("添加到桌面")
                     }
                 }
                 if (note != null) {
-                    SpacerH8()
-                    AppBodyText(
+                    SpacerH8Entry()
+                    AppBodyTextEntry(
                         note.orEmptyDirect(),
                         color = appPrimaryColor(),
                     )
@@ -1103,7 +1103,7 @@ fun WidgetScreen(
                 ) { _, item ->
                     val app = appById[item.appId]
                     ReportCard {
-                        AppCenterRow(
+                        AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
                                 .thenDirect(
                                     if (app != null) {
@@ -1115,18 +1115,18 @@ fun WidgetScreen(
                                     },
                                 ),
                         ) {
-                            AppIcon(
+                            AppIconEntry(
                                 IconSystemUpdate,
                                 tint = appPrimaryColor(),
                             )
-                            SpacerW12()
-                            AppColumn(
+                            SpacerW12Entry()
+                            AppColumnEntry(
                                 modifier = sharedWeight(1f),
                             ) {
-                                AppTitleSemiBoldText(
+                                AppTitleSemiBoldTextEntry(
                                     item.name,
                                 )
-                                AppBodyText(
+                                AppBodyTextEntry(
                                     item.subLabel +
                                         if (item.subscribed) {
                                             " · 已订阅提醒"
@@ -1136,8 +1136,8 @@ fun WidgetScreen(
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
-                            SpacerW12()
-                            AppBodySemiBoldText(
+                            SpacerW12Entry()
+                            AppBodySemiBoldTextEntry(
                                 formatSize(item.apkSize),
                             )
                         }
@@ -1157,7 +1157,7 @@ fun WidgetScreen(
                 ) { _, item ->
                     val app = appById[item.appId]
                     ReportCard {
-                        AppCenterRow(
+                        AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
                                 .thenDirect(
                                     if (app != null) {
@@ -1169,17 +1169,17 @@ fun WidgetScreen(
                                     },
                                 ),
                         ) {
-                            AppColumn(
+                            AppColumnEntry(
                                 modifier = sharedWeight(1f),
                             ) {
-                                AppTitleSemiBoldText(
+                                AppTitleSemiBoldTextEntry(
                                     item.name,
                                 )
-                                AppBodyText(
+                                AppBodyTextEntry(
                                     item.intro,
                                     color = appOnSurfaceVariantColor(),
                                 )
-                                AppSmallText(
+                                AppSmallTextEntry(
                                     item.subLabel + " · " +
                                         item.reason,
                                     color = appPrimaryColor(),
@@ -1203,7 +1203,7 @@ fun WidgetScreen(
                 }
             }
             itemDirect(key = "widget-foot", contentType = "widget-foot") {
-                SpacerH24()
+                SpacerH24Entry()
             }
         }
     }

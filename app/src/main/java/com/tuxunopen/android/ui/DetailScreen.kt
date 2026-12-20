@@ -185,11 +185,11 @@ fun DetailScreen(
             // 大换新 (v6.98.0): long names ellipsize in
             // the top bar instead of squeezing controls.
             title = {
-                AppBoldText(app.name, maxLines = 1, overflow = SharedOverflowEllipsis)
+                AppBoldTextEntry(app.name, maxLines = 1, overflow = SharedOverflowEllipsis)
             },
             navigationIcon = {
-                AppIconButton( onClick = onBack) {
-                    AppDescribedIcon(IconMirroredArrowBack, contentDescription = "返回")
+                AppIconButtonEntry( onClick = onBack) {
+                    AppDescribedIconEntry(IconMirroredArrowBack, contentDescription = "返回")
                 }
             },
             windowInsets = appTopAppBarWindowInsets(),
@@ -205,27 +205,27 @@ fun DetailScreen(
                             .thenDirect(SharedFillMaxHeight)
                             .verticalScrollWithScrollbar()
                             .thenDirect(SharedPaddingStart16End4Top12Bottom12)) {
-                        AppCard(
+                        AppCardEntry(
                             modifier = SharedFillMaxWidth,
                             shape = appExtraLargeShape(),
                             containerColor = appSurfaceContainerColor(),
                         ) {
                             AppColumnPadding22 {
-                                AppIcon(app, size = 96)
-                                SpacerH14()
+                                AppIconEntry(app, size = 96)
+                                SpacerH14Entry()
                                 AppHeadlineMediumBoldText(app.name, color = appOnSurfaceColor())
-                                AppLargeText(
+                                AppLargeTextEntry(
                                     "作者：${app.author}",
                                     color = appOnSurfaceColor(),
                                 )
                                 SourceBadge(app)
-                                AppLargeText(
+                                AppLargeTextEntry(
                                     app.intro.ifBlankDirect {
                                         app.description
                                     },
                                     color = appOnSurfaceColor(),
                                 )
-                                SpacerH18()
+                                SpacerH18Entry()
                                 InstallButton(
                                     app = app,
                                     installed = installed,
@@ -246,23 +246,23 @@ fun DetailScreen(
                                         download ==
                                         SharedDownloadQueued)
                                 ) {
-                                    SpacerH10()
-                                    AppBodySemiBoldText(
+                                    SpacerH10Entry()
+                                    AppBodySemiBoldTextEntry(
                                         "已全部暂停，进度保留着，" +
                                             "去下载队列点「继续全部」" +
                                             "接着下。",
                                         color = appOnSurfaceColor(),
                                     )
                                 }
-                                SpacerH8()
-                                AppCenterRow(
+                                SpacerH8Entry()
+                                AppCenterRowEntry(
                                 ) {
-                                    AppIconButton(
+                                    AppIconButtonEntry(
                                         onClick = {
                                             state.toggleFavorite(app)
                                         },
                                     ) {
-                                        AppDescribedIcon(
+                                        AppDescribedIconEntry(
                                             if (app.id in
                                                 state.favorites
                                             ) {
@@ -281,7 +281,7 @@ fun DetailScreen(
                                             tint = appPrimaryColor(),
                                         )
                                     }
-                                    AppBodyText(
+                                    AppBodyTextEntry(
                                         if (app.id in state.favorites) {
                                             "已收藏"
                                         } else {
@@ -301,32 +301,32 @@ fun DetailScreen(
                 .thenDirect(SharedPaddingH16V12)) {
             if (!wide) {
             // Hero: who this app is, at a glance.
-            AppCard(
+            AppCardEntry(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShape(),
                 containerColor = appSurfaceContainerColor(),
             ) {
                 AppColumnPadding22 {
-                    AppCenterRow() {
-                        AppIcon(app, size = 96)
-                        SpacerW18()
-                        AppColumn(modifier = sharedWeight(1f)) {
+                    AppCenterRowEntry() {
+                        AppIconEntry(app, size = 96)
+                        SpacerW18Entry()
+                        AppColumnEntry(modifier = sharedWeight(1f)) {
                             AppHeadlineMediumBoldText(app.name, color = appOnSurfaceColor())
-                            SpacerH2()
-                            AppLargeText(
+                            SpacerH2Entry()
+                            AppLargeTextEntry(
                                 "作者：${app.author}",
                                 color = appOnSurfaceColor(),
                             )
                             SourceBadge(app)
                         }
                     }
-                    SpacerH14()
-                    AppLargeText(
+                    SpacerH14Entry()
+                    AppLargeTextEntry(
                         app.intro.ifBlankDirect { app.description },
                         color = appOnSurfaceColor(),
                     )
-                    SpacerH18()
-                    AppCenterRow() {
+                    SpacerH18Entry()
+                    AppCenterRowEntry() {
                         InstallButton(
                             app = app,
                             installed = installed,
@@ -337,10 +337,10 @@ fun DetailScreen(
                             onCancel = { state.cancelDownload(app) },
                             modifier = sharedWeight(1f),
                         )
-                        SpacerW4()
+                        SpacerW4Entry()
                         val shareContext =
                             appContext()
-                        AppIconButton( onClick = {
+                        AppIconButtonEntry( onClick = {
                             hapticsTickDirect()
                             shareContext.safeStartActivity(
                                 createChooserDirect(
@@ -361,19 +361,19 @@ fun DetailScreen(
                                 ),
                             )
                         }) {
-                            AppDescribedIcon(
+                            AppDescribedIconEntry(
                                 IconShare,
                                 contentDescription = "分享 ${app.name}",
                                 tint = appPrimaryColor(),
                             )
                         }
-                        AppIconButton( onClick = { state.toggleFavorite(app) }) {
+                        AppIconButtonEntry( onClick = { state.toggleFavorite(app) }) {
                             AnimatedContentDirect(
                                 targetState = app.id in state.favorites,
                                 label = "favorite",
                             transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
                             ) { fav ->
-                                AppDescribedIcon(
+                                AppDescribedIconEntry(
                                     if (fav) {
                                         IconFavorite
                                     } else {
@@ -390,22 +390,22 @@ fun DetailScreen(
                         }
                     }
                     if (download is DownloadState.Failed) {
-                        SpacerH10()
-                        AppCenterRow() {
-                            AppIcon(
+                        SpacerH10Entry()
+                        AppCenterRowEntry() {
+                            AppIconEntry(
                                 IconErrorOutline,
                                 tint = appErrorColor(),
                             )
-                            SpacerW6()
-                            AppBodyText(
+                            SpacerW6Entry()
+                            AppBodyTextEntry(
                                 download.reason,
                                 color = appErrorColor(),
                             )
                         }
                     }
                     if (installed != null || app.isExternal) {
-                        SpacerH10()
-                        AppBodyText(
+                        SpacerH10Entry()
+                        AppBodyTextEntry(
                             if (installed != null) {
                                 "已装 ${installed.versionName ?: "一个版本"}"
                             } else {
@@ -464,14 +464,14 @@ fun DetailScreen(
             }
             if (restDescription.isNotBlankDirect()) {
                 SectionTitleDirect("介绍")
-                AppLargeText(
+                AppLargeTextEntry(
                     restDescription,
                 )
             }
             // Compact actions (v3.4.0 redesign): compare and
             // subscriptions as small chips, not essay cards.
             AppFlowRowFillSpaced8 {
-                AppFilterChip(
+                AppFilterChipEntry(
                     selected = app.id in state.compareIds,
                     onClick = {
                         if (app.id in state.compareIds &&
@@ -484,7 +484,7 @@ fun DetailScreen(
                         hapticsTickDirect()
                     },
                     label = {
-                        AppPlainText(
+                        AppPlainTextEntry(
                             when {
                                 app.id in state.compareIds &&
                                     state.compareIds.sizeDirect() >= 2 ->
@@ -496,15 +496,15 @@ fun DetailScreen(
                         )
                     }, border = appFilterChipBorder(true, app.id in state.compareIds),
                 )
-                AppFilterChip(
+                AppFilterChipEntry(
                     selected = app.id in state.subscriptions,
                     onClick = {
                         state.toggleSubscription(app)
                         hapticsTickDirect()
                     },
-                    label = { AppPlainText("更新提醒") }, border = appFilterChipBorder(true, app.id in state.subscriptions),
+                    label = { AppPlainTextEntry("更新提醒") }, border = appFilterChipBorder(true, app.id in state.subscriptions),
                 )
-                AppFilterChip(
+                AppFilterChipEntry(
                     selected = state.isCatalogSubscribed(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     ),
@@ -514,17 +514,17 @@ fun DetailScreen(
                         )
                         hapticsTickDirect()
                     },
-                    label = { AppPlainText("关注作者") }, border = appFilterChipBorder(true, state.isCatalogSubscribed(
+                    label = { AppPlainTextEntry("关注作者") }, border = appFilterChipBorder(true, state.isCatalogSubscribed(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     )),
                 )
-                AppFilterChip(
+                AppFilterChipEntry(
                     selected = false,
                     onClick = {
                         showShareCard = true
                         hapticsTickDirect()
                     },
-                    label = { AppPlainText("分享卡片") }, border = appFilterChipBorder(true, false),
+                    label = { AppPlainTextEntry("分享卡片") }, border = appFilterChipBorder(true, false),
                 )
             }
             if (showShareCard) {
@@ -549,7 +549,7 @@ fun DetailScreen(
                         contentType = { "shot" },
                     ) { index ->
                         val shot = app.screenshots[index]
-                        AppCard(
+                        AppCardEntry(
                             onClick = {
                                 viewerIndex = index
                                 hapticsTickDirect()
@@ -586,23 +586,23 @@ fun DetailScreen(
             // space on 19 of 56 detail pages.
 
             // Source & license in plain words; technical details expandable.
-            AppCard(
+            AppCardEntry(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShape(),
                 containerColor = appSurfaceContainerColor(),
             ) {
                 AppColumnPadding18 {
-                    AppCenterRow() {
-                        AppIcon(
+                    AppCenterRowEntry() {
+                        AppIconEntry(
                             IconVerifiedUser,
                             tint = appPrimaryColor(),
                         )
-                        SpacerW8()
-                        AppHeadlineBoldText(
+                        SpacerW8Entry()
+                        AppHeadlineBoldTextEntry(
                             "信息",
                         )
                     }
-                    SpacerH4()
+                    SpacerH4Entry()
                     HelpRow(
                         label = "开源许可证",
                         value = app.licenseName +
@@ -630,7 +630,7 @@ fun DetailScreen(
                             "本店只从作者自己的官方渠道拿包，不从第三方网站转存，" +
                             "这样能保证包没被别人动过手脚。",
                     )
-                    SpacerH6()
+                    SpacerH6Entry()
                     val linkContext =
                         appContext()
                     val linkClipboard = androidx.compose.ui.platform
@@ -643,7 +643,7 @@ fun DetailScreen(
                                 onClick = {
                                     linkContext.safeOpenUrl(repoUrl)
                                 },
-                                label = { AppPlainText("官方仓库") },
+                                label = { AppPlainTextEntry("官方仓库") },
                             )
                         }
                         if (app.sourceUrl != null) {
@@ -651,7 +651,7 @@ fun DetailScreen(
                                 onClick = {
                                     linkContext.safeOpenUrl(app.sourceUrl)
                                 },
-                                label = { AppPlainText("发布页面") },
+                                label = { AppPlainTextEntry("发布页面") },
                             )
                         }
                         if (!app.isExternal && app.downloadUrl.isNotBlankDirect()) {
@@ -663,18 +663,18 @@ fun DetailScreen(
                                         "官方下载链接已复制",
                                     )
                                 },
-                                label = { AppPlainText("复制官方下载链接") },
+                                label = { AppPlainTextEntry("复制官方下载链接") },
                             )
                         }
                     }
-                    AppTextButton( onClick = { techExpanded = !techExpanded }) {
-                        AppPlainText(if (techExpanded) "收起技术细节" else "看技术细节")
-                        AppIcon(
+                    AppTextButtonEntry( onClick = { techExpanded = !techExpanded }) {
+                        AppPlainTextEntry(if (techExpanded) "收起技术细节" else "看技术细节")
+                        AppIconEntry(
                             if (techExpanded) IconExpandLess
                             else IconExpandMore,
                         )
                     }
-                    AppFadeVisibility(techExpanded) {
+                    AppFadeVisibilityEntry(techExpanded) {
                         Column {
                             InfoRow("包名", app.packageName)
                             val clipboard = androidx.compose.ui.platform
@@ -690,7 +690,7 @@ fun DetailScreen(
                                 shapes = appButtonShapes(),
                                 contentPadding = SharedButtonContentPadding,
                                 colors = appTextButtonColors(),
-                            ) { AppPlainText("复制包名") }
+                            ) { AppPlainTextEntry("复制包名") }
                             // External apps have no in-store file
                             // (v4.1.0): a blank 下载文件 row and an
                             // install-time 校验值 note only mislead.
@@ -733,7 +733,7 @@ fun DetailScreen(
                             PermissionGroupRow(group)
                         }
                     } else if (installed != null) {
-                        AppBodyText(
+                        AppBodyTextEntry(
                             "已装版本没有声明任何权限。",
                         )
                     } else {
@@ -756,7 +756,7 @@ fun DetailScreen(
 
             if (app.releaseNotes.isNotBlankDirect()) {
                 SectionTitleDirect("更新说明")
-                AppCard(
+                AppCardEntry(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
                     containerColor = appSurfaceContainerLowColor(),
@@ -770,7 +770,7 @@ fun DetailScreen(
                     }
                     var notesExpanded by rememberFalseState(app.id)
                     AppColumnPadding18 {
-                        AppBodyText(
+                        AppBodyTextEntry(
                             text = if (notesExpanded ||
                                 notes.lengthDirect() <= 600
                             ) {
@@ -780,20 +780,20 @@ fun DetailScreen(
                             },
                         )
                         if (notes.lengthDirect() > 600) {
-                            AppTextButton(
+                            AppTextButtonEntry(
                                 onClick = {
                                     notesExpanded = !notesExpanded
                                     hapticsTickDirect()
                                 },
                             ) {
-                                AppPlainText(
+                                AppPlainTextEntry(
                                     if (notesExpanded) {
                                         "收起更新说明"
                                     } else {
                                         "展开全文"
                                     },
                                 )
-                                AppIcon(
+                                AppIconEntry(
                                     if (notesExpanded) {
                                         IconExpandLess
                                     } else {
@@ -885,7 +885,7 @@ fun DetailScreen(
                             val entry =
                                 shownHistory[index]
                             if (index > 0) {
-                                SpacerH10()
+                                SpacerH10Entry()
                             }
                             AppTextDirect(
                                 entry.version + " · " +
@@ -898,20 +898,20 @@ fun DetailScreen(
                                 style = sharedTextStyle(1, SharedFontWeightMedium),
                             )
                             if (historyNotes[index].isNotBlankDirect()) {
-                                AppSmallText(
+                                AppSmallTextEntry(
                                     historyNotes[index],
                                     color = appOnSurfaceVariantColor(),
                                 )
                             }
                         }
                         if (olderHistory.sizeDirect() > 3) {
-                            AppTextButton(
+                            AppTextButtonEntry(
                                 onClick = {
                                     historyExpanded =
                                         !historyExpanded
                                 },
                             ) {
-                                AppIcon(
+                                AppIconEntry(
                                     if (historyExpanded) {
                                         IconExpandLess
                                     } else {
@@ -919,8 +919,8 @@ fun DetailScreen(
                                     },
                                     modifier = SharedSize18,
                                 )
-                                SpacerW6()
-                                AppPlainText(
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
                                     if (historyExpanded) {
                                         "收起，只看最近三条"
                                     } else {
@@ -934,19 +934,19 @@ fun DetailScreen(
                             ?.letDirect { "https://github.com/$it/releases" }
                             ?: app.sourceUrl
                         if (releasesUrl != null) {
-                            SpacerH6()
-                            AppTextButton(
+                            SpacerH6Entry()
+                            AppTextButtonEntry(
                                 onClick = {
                                     historyContext
                                         .safeOpenUrl(releasesUrl)
                                 },
                             ) {
-                                AppIcon(
+                                AppIconEntry(
                                     IconOpenInNew,
                                     modifier = SharedSize18,
                                 )
-                                SpacerW6()
-                                AppPlainText(
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
                                     if (app.sourceRepo != null) {
                                         "查看官方发布页"
                                     } else {
@@ -1112,7 +1112,7 @@ fun DetailScreen(
             }
 
             RatingNoteCard(state, app)
-            SpacerH24()
+            SpacerH24Entry()
         }
             }
         }
@@ -1175,7 +1175,7 @@ private fun ScreenshotGallery(
             usePlatformDefaultWidth = false,
         ),
     ) {
-        AppBox(
+        AppBoxEntry(
             modifier = SharedFillMaxSize
                 .thenDirect(sharedBackgroundModifier(appBackgroundColor())),
         ) {
@@ -1225,21 +1225,21 @@ private fun ScreenshotGallery(
                         " 截图 ${page + 1}，共 ${screenshots.sizeDirect()} 张",
                 )
             }
-            AppCenterRow(
+            AppCenterRowEntry(
                 modifier = SharedFillMaxWidth
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
                     .thenDirect(SharedPaddingH12V10),
             ) {
-                AppTitleBoldText(
+                AppTitleBoldTextEntry(
                     text = appName,
                     color = appOnSurfaceColor(),
                     maxLines = 2,
                     overflow = SharedOverflowEllipsis,
                     modifier = sharedWeight(1f),
                 )
-                AppIconButton( onClick = onDismiss) {
-                    AppDescribedIcon(
+                AppIconButtonEntry( onClick = onDismiss) {
+                    AppDescribedIconEntry(
                         IconClose,
                         contentDescription = "关闭截图",
                     )
@@ -1249,12 +1249,12 @@ private fun ScreenshotGallery(
                     .navigationBarsPadding()
                     .thenDirect(SharedPaddingBottom22)) {
                 if (screenshots.sizeDirect() > 1) {
-                    AppCenterRow(
+                    AppCenterRowEntry(
                         horizontalArrangement =
                             SpacedBy6,
                     ) {
                         for (i in screenshots.indicesDirect()) {
-                            AppBox(
+                            AppBoxEntry(
                                 modifier = Modifier
                                     .clickableDirect {
                                         galleryScope.launchDirect {
@@ -1285,14 +1285,14 @@ private fun ScreenshotGallery(
                             )
                         }
                     }
-                    SpacerH8()
+                    SpacerH8Entry()
                 }
                 if (screenshots.sizeDirect() > 1) {
-                    AppCenterRow(
+                    AppCenterRowEntry(
                         horizontalArrangement =
                             SpacedBy16,
                     ) {
-                        AppIconButton(
+                        AppIconButtonEntry(
                             onClick = {
                                 galleryScope.launchDirect {
                                     pagerState.animateScrollToPage(
@@ -1303,16 +1303,16 @@ private fun ScreenshotGallery(
                             },
                             enabled = pagerState.currentPage > 0,
                         ) {
-                            AppDescribedIcon(
+                            AppDescribedIconEntry(
                                 IconMirroredKeyboardArrowLeft,
                                 contentDescription = "上一张截图",
                             )
                         }
-                        AppSmallText(
+                        AppSmallTextEntry(
                             "左右滑换图 · 双指或双击放大",
                             color = appOnSurfaceVariantColor(),
                         )
-                        AppIconButton(
+                        AppIconButtonEntry(
                             onClick = {
                                 galleryScope.launchDirect {
                                     pagerState.animateScrollToPage(
@@ -1326,13 +1326,13 @@ private fun ScreenshotGallery(
                             enabled = pagerState.currentPage <
                                 screenshots.sizeDirect() - 1,
                         ) {
-                            AppDescribedIcon(
+                            AppDescribedIconEntry(
                                 IconMirroredKeyboardArrowRight,
                                 contentDescription = "下一张截图",
                             )
                         }
                     }
-                    SpacerH4()
+                    SpacerH4Entry()
                 }
                 AppTextDirect(
                     text = "${pagerState.currentPage + 1} / " +
@@ -1361,20 +1361,20 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         }
     }
     AppRowTop(modifier = SharedFillMaxWidthPaddingV5) {
-        AppColumn(modifier = sharedWeight(1f)) {
-            AppTitleSmallSemiBoldText(text = group.title + "（" + group.items.sizeDirect() + " 项）")
-            AppBodyText(
+        AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppTitleSmallSemiBoldTextEntry(text = group.title + "（" + group.items.sizeDirect() + " 项）")
+            AppBodyTextEntry(
                 text = itemsText,
                 color = appOnSurfaceVariantColor(),
             )
             if (group.items.sizeDirect() > 6) {
-                AppTextButton(
+                AppTextButtonEntry(
                     onClick = {
                         itemsExpanded = !itemsExpanded
                         hapticsTickDirect()
                     },
                 ) {
-                    AppPlainText(
+                    AppPlainTextEntry(
                         if (itemsExpanded) {
                             "收起"
                         } else {
@@ -1384,8 +1384,8 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 }
             }
         }
-        AppIconButton( onClick = { show = true }) {
-            AppDescribedIcon(
+        AppIconButtonEntry( onClick = { show = true }) {
+            AppDescribedIconEntry(
                 IconHelpOutline,
                 contentDescription = group.title + "权限是什么？",
                 tint = appPrimaryColor(),
@@ -1393,21 +1393,21 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         }
     }
     if (show) {
-        AppAlertDialog(
+        AppAlertDialogEntry(
             onDismissRequest = { show = false },
-            title = { AppPlainText(group.title + "权限") },
+            title = { AppPlainTextEntry(group.title + "权限") },
             text = {
-                AppColumn(
+                AppColumnEntry(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
-                    AppBodyText(
+                    AppBodyTextEntry(
                         group.explanation,
                     )
                 }
             },
             confirmButton = {
-                AppTextButton( onClick = { show = false }) {
-                    AppPlainText("知道了")
+                AppTextButtonEntry( onClick = { show = false }) {
+                    AppPlainTextEntry("知道了")
                 }
             },
         )
@@ -1424,7 +1424,7 @@ private fun InfoRow(label: String, value: String) {
             style = appLabelLargeStyle(),
             color = appOnSurfaceVariantColor(),
         )
-        AppBodyText(
+        AppBodyTextEntry(
             value,
             modifier = SharedFillMaxWidth,
         )
@@ -1441,15 +1441,15 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
     // full-width "X 是什么？" button under every row; the
     // explanation dialog is unchanged.
     AppColumnFillMaxWidthPaddingV4 {
-        AppCenterRow() {
+        AppCenterRowEntry() {
             AppTextDirect(
                 label,
                 style = appLabelLargeStyle(),
                 color = appOnSurfaceVariantColor(),
                 modifier = sharedWeight(1f),
             )
-            AppIconButton( onClick = { show = true }) {
-                AppDescribedIcon(
+            AppIconButtonEntry( onClick = { show = true }) {
+                AppDescribedIconEntry(
                     IconHelpOutline,
                     contentDescription = label + "是什么？",
                     tint = appPrimaryColor(),
@@ -1457,22 +1457,22 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 )
             }
         }
-        AppBodySemiBoldText(
+        AppBodySemiBoldTextEntry(
             value,
             modifier = SharedFillMaxWidth,
         )
     }
     if (show) {
-        AppAlertDialog(
+        AppAlertDialogEntry(
             onDismissRequest = { show = false },
-            title = { AppPlainText(helpTitle) },
+            title = { AppPlainTextEntry(helpTitle) },
             text = {
-                AppColumn(
+                AppColumnEntry(
                     modifier = Modifier.verticalScrollWithScrollbar(),
-                ) { AppBodyText(helpBody) }
+                ) { AppBodyTextEntry(helpBody) }
             },
             confirmButton = {
-                AppTextButton( onClick = { show = false }) { AppPlainText("知道了") }
+                AppTextButtonEntry( onClick = { show = false }) { AppPlainTextEntry("知道了") }
             },
         )
     }
