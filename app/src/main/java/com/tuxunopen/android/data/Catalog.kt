@@ -6987,7 +6987,7 @@ internal object CatalogRepository {
         if (!selected.isMirror) {
             return try {
                 fetchFromCatalogRepositoryEntry(context, selected, false)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 throw illegalStateEntry(
                     plainCatalogErrorCatalogRepositoryEntry(e), e,
                 )
@@ -6995,14 +6995,14 @@ internal object CatalogRepository {
         }
         return try {
             fetchFromCatalogRepositoryEntry(context, selected, false)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             AppLog.logAppLogEntry(
                 context,
                 "${selected.label}拉目录失败（${e.messageEntry()}），自动切回官方源",
             )
             try {
                 fetchFromCatalogRepositoryEntry(context, SharedCatalogSourceOfficial, true)
-            } catch (_: Exception) {
+            } catch (officialError: Exception) {
                 throw illegalStateEntry(
                     "${selected.label}和官方源都没拉到目录：" +
                         plainCatalogErrorCatalogRepositoryEntry(officialError) +

@@ -2024,7 +2024,7 @@ private fun OfflineScreen(
                                                                 pkg.file,
                                                             ),
                                                     )
-                                                } catch (_: Exception) {
+                                                } catch (e: Exception) {
                                                     note = "调起安装失败：" +
                                                         (e.messageEntry() ?: "")
                                                 }

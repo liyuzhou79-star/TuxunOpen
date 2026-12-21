@@ -355,7 +355,7 @@ internal object GitHubAuth {
                 ),
                 token = null,
             )
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             // v10.90.0: one hiccup is not a failed
             // sign-in; the code stays valid, so the
             // caller keeps polling and says so.

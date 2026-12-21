@@ -1209,7 +1209,7 @@ val started = elapsedRealtimeEntry()
 var ok = true
 try {
 return block()
-} catch (_: Throwable) {
+} catch (e: Throwable) {
 ok = false
 throw e
 } finally {

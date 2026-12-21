@@ -1032,7 +1032,7 @@ internal fun WidgetScreen(
                                     }
                                     note = "小部件已刷新，" +
                                         "桌面上显示的就是最新数。"
-                                } catch (_: Exception) {
+                                } catch (e: Exception) {
                                     note = "刷新没成功：" +
                                         (e.messageEntry() ?: "再试一次。")
                                 } finally {

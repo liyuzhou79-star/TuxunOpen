@@ -306,7 +306,7 @@ class MainActivity : ComponentActivity() {
                     android.R.drawable.ic_menu_share,
                 ),
             ).takeEntry(manager.maxShortcutCountPerActivity)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             AppLog.log(
                 this, "快捷方式设置失败：${e.messageEntry()}",
             )
@@ -398,7 +398,7 @@ private fun StoreRoot(shortcut: String? = null) {
                 WidgetDataProvider
                     .refreshAndStore(context.applicationContext)
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             AppLog.log(
                 context,
                 "小部件数据刷新失败：${e.messageEntry()}",
