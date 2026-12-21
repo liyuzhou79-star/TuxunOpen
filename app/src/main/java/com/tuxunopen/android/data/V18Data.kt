@@ -720,7 +720,7 @@ data class StorageSlice(
 /** Itemized slices of a live [StorageUsage], biggest first. */
 fun storageSlices(usage: StorageUsage): List<StorageSlice> {
     val total = usage.totalBytes
-    fun slice(
+    inline fun slice(
         key: String,
         label: String,
         bytes: Long,
@@ -845,7 +845,7 @@ data class MonthlyUsageReport(
             return now - before
         }
 
-    private fun deltaText(delta: Long?): String = when {
+    private inline fun deltaText(delta: Long?): String = when {
         delta == null -> ""
         delta > 0 -> "，比上月多 ${formatTrafficSizeEntry(delta)}"
         delta < 0 ->

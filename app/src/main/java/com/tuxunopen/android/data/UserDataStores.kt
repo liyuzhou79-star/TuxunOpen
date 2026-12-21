@@ -1503,7 +1503,7 @@ data class PersonalNoteImportResult(
 )
 
 /** Plain words for a personal rating; 0 reads as unrated, not bad. */
-fun personalRatingLabel(rating: Int): String = when (rating) {
+inline fun personalRatingLabel(rating: Int): String = when (rating) {
     1 -> "不喜欢"
     2 -> "一般"
     3 -> "还行"
@@ -2170,7 +2170,7 @@ object HomeSectionsStore {
         return normalizeHomeSectionsEntry(loadStoredHomeSectionsStoreEntry(context))
     }
 
-    fun visibleCount(context: Context): Int {
+    inline fun visibleCount(context: Context): Int {
         // Perf (v6.64.0): count{} lambda pass; count
         // in place. Same number.
         var visible = 0
@@ -3536,7 +3536,7 @@ object BatchOperationStore {
      * Apply an imported state only when it is newer than the
      * local one (or there is none). Returns whether it applied.
      */
-    fun mergeImported(
+    inline fun mergeImported(
         context: Context,
         imported: BatchOperationState,
     ): Boolean {

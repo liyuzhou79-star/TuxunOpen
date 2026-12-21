@@ -1171,7 +1171,7 @@ object Downloader {
         if (total > 0) (done * 100 / total).toIntEntry().coerceInEntry(0, 100) else 0
 
     /** Transient trouble worth an auto-retry: IO errors, 408/429, 5xx. */
-    private fun isTransient(e: Exception): Boolean = when (e) {
+    private inline fun isTransient(e: Exception): Boolean = when (e) {
         is HttpStatusException ->
             e.code == 408 || e.code == 429 || e.code in 500..599
         is IOException -> true

@@ -588,7 +588,7 @@ object CatalogSubscriptionStore {
     }
 
     /** Flip one subscription; returns the new subscribed state. */
-    fun toggle(
+    inline fun toggle(
         context: Context,
         kind: CatalogSubscriptionKind,
         value: String,
@@ -1621,7 +1621,7 @@ return result
 // Perf (v10.39.0): rating stars are a 0..5
 // fixed domain; constants for the normal range,
 // the old repeat for anything outside it.
-private fun ratingStars(rating: Int): String = when (rating) {
+private inline fun ratingStars(rating: Int): String = when (rating) {
     0 -> ""
     1 -> "★"
     2 -> "★★"
@@ -1657,7 +1657,7 @@ return parts.joinEntry(" · ").ifBlankOrNullDirect()
 * and therefore needs [context] — without one it is ignored
 * rather than guessed.
 */
-fun build(
+inline fun build(
 app: CatalogApp,
 context: Context? = null,
 installed: InstalledInfo? = null,

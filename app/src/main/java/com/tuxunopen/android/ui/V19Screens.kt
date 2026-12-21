@@ -1864,7 +1864,7 @@ private data class ShareCardColors(
     val onPersonalBox: Int,
 )
 
-private fun textPaint(
+private inline fun textPaint(
     sizePx: Float,
     color: Int,
     bold: Boolean = false,

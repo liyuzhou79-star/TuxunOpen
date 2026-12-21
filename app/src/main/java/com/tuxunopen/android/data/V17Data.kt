@@ -222,7 +222,7 @@ object AutoUpdatePolicy {
      * 23:00-23:59 and 00:00-01:59). The end hour itself is
      * outside: 2 -> 6 covers up to 05:59.
      */
-    fun isWithinWindow(
+    inline fun isWithinWindow(
         startHour: Int,
         endHour: Int,
         minuteOfDay: Int,
@@ -239,7 +239,7 @@ object AutoUpdatePolicy {
     }
 
     /** Minutes until the window next opens; 0 when inside/all day. */
-    fun minutesUntilWindowStart(
+    inline fun minutesUntilWindowStart(
         startHour: Int,
         endHour: Int,
         minuteOfDay: Int,

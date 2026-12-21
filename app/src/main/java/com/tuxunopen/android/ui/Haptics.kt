@@ -50,7 +50,7 @@ object Haptics {
 
     val hasVibrator: Boolean get() = cachedHasVibrator
 
-    private fun amplitude(): Int = when (strength) {
+    private inline fun amplitude(): Int = when (strength) {
         "light" -> 80
         "strong" -> 255
         else -> 160

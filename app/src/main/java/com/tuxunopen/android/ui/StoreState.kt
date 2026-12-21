@@ -243,7 +243,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsTickEntry()
     }
 
-    fun markViewed(app: CatalogApp) {
+    inline fun markViewed(app: CatalogApp) {
         recentlyViewed =
             com.tuxunopen.android.data.RecentlyViewedStore.add(context, app.id)
     }
@@ -727,7 +727,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             found
         }
 
-    fun refreshRatingNotes() {
+    inline fun refreshRatingNotes() {
         ratingNotes =
             com.tuxunopen.android.data.PersonalNotesStore.list(context)
     }
@@ -960,7 +960,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             out
         }
 
-    fun refreshHomeLayout() {
+    inline fun refreshHomeLayout() {
         homeLayout =
             com.tuxunopen.android.data.HomeSectionsStore.loadHomeSectionsStoreEntry(context)
     }
@@ -2502,7 +2502,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return counts
     }
 
-    fun originText(origin: CatalogOrigin): String = when (origin) {
+    inline fun originText(origin: CatalogOrigin): String = when (origin) {
         CatalogOrigin.NETWORK -> "最新"
         CatalogOrigin.CACHE -> "上次缓存的"
         CatalogOrigin.BUNDLED -> "包内自带的"

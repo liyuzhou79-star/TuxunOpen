@@ -187,6 +187,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.135.0 · 3457" to "精简性能：离线目录第二十六轮瘦身、一批带分支小函数直接展开；样子不变。",
     "v10.134.0 · 3457" to "精简性能：离线目录第二十五轮瘦身、一批带分支小函数直接展开；样子不变。",
     "v10.133.0 · 3457" to "精简性能：离线目录第二十四轮瘦身、一批带分支小函数直接展开；样子不变。",
     "v10.132.0 · 3457" to "精简性能：离线目录第二十三轮瘦身、一批带分支小函数直接展开；样子不变。",
@@ -2202,7 +2203,7 @@ private fun NewlyScreen(
 }
 
 /** Queue order: active first, then ready, then failed. */
-internal fun queueRank(download: DownloadState): Int = when (download) {
+internal inline fun queueRank(download: DownloadState): Int = when (download) {
     is DownloadState.Downloading -> 0
     DownloadState.Verifying -> 1
     DownloadState.Queued -> 2

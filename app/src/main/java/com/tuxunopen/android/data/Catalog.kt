@@ -1079,7 +1079,7 @@ internal fun String.containsDirect(
     return false
 }
 
-internal fun String.indexOfDirect(
+internal inline fun String.indexOfDirect(
     ch: Char,
     startIndex: Int = 0,
 ): Int {
@@ -1091,7 +1091,7 @@ internal fun String.indexOfDirect(
     return -1
 }
 
-internal fun String.indexOfDirect(
+internal inline fun String.indexOfDirect(
     other: String,
     startIndex: Int = 0,
 ): Int {
@@ -1127,7 +1127,7 @@ internal inline fun String.lastIndexOfDirect(ch: Char): Int {
     return -1
 }
 
-internal fun String.substringBeforeDirect(
+internal inline fun String.substringBeforeDirect(
     delimiter: Char,
     missingDelimiterValue: String = this,
 ): String {
@@ -1139,7 +1139,7 @@ internal fun String.substringBeforeDirect(
     }
 }
 
-internal fun String.substringBeforeDirect(
+internal inline fun String.substringBeforeDirect(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String {
@@ -1151,7 +1151,7 @@ internal fun String.substringBeforeDirect(
     }
 }
 
-internal fun String.substringAfterDirect(
+internal inline fun String.substringAfterDirect(
     delimiter: Char,
     missingDelimiterValue: String = this,
 ): String {
@@ -1163,7 +1163,7 @@ internal fun String.substringAfterDirect(
     }
 }
 
-internal fun String.substringAfterDirect(
+internal inline fun String.substringAfterDirect(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String {
@@ -1175,7 +1175,7 @@ internal fun String.substringAfterDirect(
     }
 }
 
-internal fun String.substringBeforeLastDirect(
+internal inline fun String.substringBeforeLastDirect(
     delimiter: Char,
     missingDelimiterValue: String = this,
 ): String {
@@ -1187,7 +1187,7 @@ internal fun String.substringBeforeLastDirect(
     }
 }
 
-internal fun String.substringBeforeLastDirect(
+internal inline fun String.substringBeforeLastDirect(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String {
@@ -1207,7 +1207,7 @@ internal fun String.substringBeforeLastDirect(
     }
 }
 
-internal fun String.substringAfterLastDirect(
+internal inline fun String.substringAfterLastDirect(
     delimiter: Char,
     missingDelimiterValue: String = this,
 ): String {
@@ -1219,7 +1219,7 @@ internal fun String.substringAfterLastDirect(
     }
 }
 
-internal fun String.substringAfterLastDirect(
+internal inline fun String.substringAfterLastDirect(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String {
@@ -1291,7 +1291,7 @@ internal inline fun String.repeatDirect(n: Int): String {
     return out.toStringEntry()
 }
 
-internal fun String.padStartDirect(
+internal inline fun String.padStartDirect(
     length: Int,
     padChar: Char = ' ',
 ): String {
@@ -1820,7 +1820,7 @@ internal inline fun String.splitTagDirect(): List<String> {
 
 // Same parts as split on runs of import separators
 // (Java whitespace, comma/semicolon variants).
-internal fun String.splitImportDirect(
+internal inline fun String.splitImportDirect(
     maxParts: Int = SharedIntMaxValue,
 ): List<String> {
     // Perf (v8.3.0): presize from length
@@ -1862,7 +1862,7 @@ internal fun String.splitImportDirect(
 // Same captures, in order, as finding every
 // "id" <ws>* : <ws>* "<capture>" in the text; a failed
 // candidate advances one character, like the regex.
-internal fun String.importIdsDirect(
+internal inline fun String.importIdsDirect(
     maxParts: Int = SharedIntMaxValue,
 ): List<String> {
     // Perf (v8.3.0): presize from length
@@ -2306,7 +2306,7 @@ object CatalogParser {
         return "sha256:" + bytes.hexStringEntry()
     }
 
-    private fun expandUrl(value: String): String = when {
+    private inline fun expandUrl(value: String): String = when {
         value.startsWithEntry("~/f/") ->
             "https://f-droid.org/repo/" + value.substringEntry(4)
         value.startsWithEntry("~/p/") ->
@@ -2805,6 +2805,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim25 = root.optInt("slim25", 0) == 1
+        // Slim (v10.135.0): twenty-sixth slim, bundled
+        // fallback only (top-level slim26
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim26 = root.optInt("slim26", 0) == 1
+        fun expandSlim26Text(value: String): String =
+            value
+                .replace("æM", "pthing")
+                .replace("æL", "scroll")
+                .replace("æK", "launch")
+                .replace("æJ", "number")
+                .replace("æI", "Gradle")
+                .replace("æH", "models")
+                .replace("æG", "fdroid")
+                .replace("æF", "create")
+                .replace("æE", "design")
+                .replace("æD", "numbers")
+                .replace("æC", "sending")
+                .replace("æB", "ad-free")
+                .replace("æA", "artwork")
+                .replace("æz", "minimal")
+                .replace("æy", "sign-in")
+                .replace("æx", "adeeteya")
+                .replace("æw", "anything")
+                .replace("æv", "reported")
+                .replace("æu", "TwinDesk")
+                .replace("æt", "WhatsApp")
+                .replace("æs", "OpenCalc")
+                .replace("ær", "InterTune")
+                .replace("æq", "Encrypted")
+                .replace("æp", "analytics")
+                .replace("æo", "beautiful")
+                .replace("æn", "lifecycle")
+                .replace("æm", "README.md")
+                .replace("æl", "optimized")
+                .replace("æk", "Translated")
+                .replace("æj", "SeedlessDS")
+                .replace("æi", "transition")
+                .replace("æh", "clementwzk")
+                .replace("æg", "continuous")
+                .replace("æf", "RocketChat")
+                .replace("æe", "LibreFitOrg")
+                .replace("æd", "reveler-hub")
+                .replace("æc", "XayahSuSuSu")
+                .replace("æb", "Customizable")
+                .replace("æa", "Experimental")
+                .replace("æ9", "Darkempire78")
+                .replace("æ8", "mpretty-cyro")
+                .replace("æ7", "highlighting")
+                .replace("æ6", "Configurable")
+                .replace("æ5", "h-sms-gateway")
+                .replace("æ4", "Documentation")
+                .replace("æ3", "Customization")
+                .replace("æ2", "appcoins-wallet-")
+                .replace("æ1", "NewPipeExtractor")
         fun expandSlim25Text(value: String): String =
             value
                 .replace("øM", "output")
@@ -3499,6 +3558,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim26) out = expandSlim26Text(out)
             if (slim25) out = expandSlim25Text(out)
             if (slim24) out = expandSlim24Text(out)
             if (slim23) out = expandSlim23Text(out)
@@ -3525,7 +3585,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -4217,7 +4277,7 @@ object CatalogParser {
      * presized spare capacity (filtering/dedupe
      * left holes). Items and order identical.
      */
-    private fun <T> compactList(
+    private inline fun <T> compactList(
         out: ArrayList<T>,
     ): List<T> = when (out.sizeEntry()) {
         0 -> emptyListEntry()
@@ -4266,7 +4326,7 @@ object CatalogParser {
     // through expandPkgUrl (invalid package reads
     // blank, so the whole list is empty) and the same
     // https/length checks as the list form.
-    private fun screenshotCountList(
+    private inline fun screenshotCountList(
         count: Int,
         packageName: String,
         ext: String = ".png",
@@ -4327,7 +4387,7 @@ object CatalogParser {
         return compactList(out)
     }
 
-    private fun screenshotList(
+    private inline fun screenshotList(
         arr: JSONArray?,
         packageName: String = "",
     ): List<String> {
@@ -4873,7 +4933,7 @@ object CatalogRepository {
 
     /** Bounded read: catalog text over the cap is not a
      *  catalog we can trust; refuse instead of OOM. */
-    private fun readBounded(
+    private inline fun readBounded(
         input: java.io.InputStream,
         expectedBytes: Int = 1024 * 1024,
     ): String {
@@ -6321,7 +6381,7 @@ object InstalledApps {
         return digest.hexStringEntry(upper = true, separator = ":")
     }
 
-    fun launchIntent(context: Context, packageName: String) =
+    inline fun launchIntent(context: Context, packageName: String) =
         // Catalog package names are validated before they reach
         // PackageManager (v3.0.0 external-jump audit).
         if (isValidPackageName(packageName)) {
@@ -6331,7 +6391,7 @@ object InstalledApps {
             null
         }
 
-    private fun apkBytesOf(sourceDir: String?): Long = try {
+    private inline fun apkBytesOf(sourceDir: String?): Long = try {
         if (sourceDir.isNullOrBlankEntry()) 0L else fileEntry(sourceDir).lengthEntry()
     } catch (_: Exception) {
         0L
@@ -6660,7 +6720,7 @@ fun formatSpeedLimit(kbps: Int): String = when (kbps) {
 val offlineRetentionDayPresets: List<Int> = listOfEntry(0, 3, 7, 14, 30)
 
 /** 0 -> "一直保留", 7 -> "保留 7 天". */
-fun formatRetentionDays(days: Int): String = when (days) {
+inline fun formatRetentionDays(days: Int): String = when (days) {
     // Perf (v10.39.0): preset constants, as above.
     3 -> "保留 3 天"
     7 -> "保留 7 天"
@@ -7647,7 +7707,7 @@ data class AppComparison(
  * [AppFieldDiff.better]. Pure: no context, no installed-state lookup.
  */
 fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
-    fun row(
+    inline fun row(
         key: String,
         label: String,
         l: String,
@@ -7655,7 +7715,7 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         better: Int = 0,
         differs: Boolean = l != r,
     ) = AppFieldDiff(key, label, l, r, differs, better)
-    fun higherWins(l: Long?, r: Long?): Int =
+    inline fun higherWins(l: Long?, r: Long?): Int =
         if (l == null || r == null || l == r) 0 else if (l > r) 1 else -1
     fun known(v: String) = v.ifBlankDirect { "未知" }
     val versionCmp = compareVersionsEntry(left.version, right.version)
@@ -7844,7 +7904,7 @@ fun licenseFullName(spdx: String): String {
 }
 
 /** Full license name for display; SPDX id stays the machine key. */
-private fun licenseFullNameRaw(spdx: String): String = when {
+private inline fun licenseFullNameRaw(spdx: String): String = when {
     spdx.startsWithEntry("AGPL-3") -> "GNU Affero General Public License v3.0"
     spdx.startsWithEntry("GPL-3") -> "GNU General Public License v3.0"
     spdx.startsWithEntry("GPL-2") -> "GNU General Public License v2.0"
@@ -10168,7 +10228,7 @@ object SearchMatch {
     }
 
     /** Typo budget by query length: short queries stay strict. */
-    fun fuzzyBudget(queryLength: Int): Int = when {
+    inline fun fuzzyBudget(queryLength: Int): Int = when {
         queryLength <= 3 -> 0
         queryLength <= 5 -> 1
         queryLength <= 9 -> 2

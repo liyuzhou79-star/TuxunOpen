@@ -297,7 +297,7 @@ private fun parseCatalogEpochDay(raw: String): Long? {
         head.indexOfEntry('-', firstDash + 1)
     }
     if (firstDash != 4 || secondDash < 0) return null
-    fun num(from: Int, until: Int): Int? {
+    inline fun num(from: Int, until: Int): Int? {
         if (until - from !in 1..2) return null
         var value = 0
         for (i in from until until) {

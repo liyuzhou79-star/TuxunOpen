@@ -1345,7 +1345,7 @@ private inline fun licenseFamilyKey(app: CatalogApp): String {
     }
 }
 
-private fun qualityBucketLabel(quality: Int): String = when {
+private inline fun qualityBucketLabel(quality: Int): String = when {
     quality < 0 -> "还没打分"
     quality >= 90 -> "90 分以上"
     quality >= 75 -> "75–89 分"

@@ -671,7 +671,7 @@ private val PERMISSION_PLAIN = mapOfEntry(
     "BODY_SENSORS" to "身体传感器",
     "ACTIVITY_RECOGNITION" to "识别运动状态",
 )
-private fun permissionBucket(name: String): String = when (name) {
+private inline fun permissionBucket(name: String): String = when (name) {
     "INTERNET", "ACCESS_NETWORK_STATE", "ACCESS_WIFI_STATE",
     "CHANGE_WIFI_STATE", "CHANGE_NETWORK_STATE" -> "网络"
     "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE",
