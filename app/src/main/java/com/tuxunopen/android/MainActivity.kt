@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.tuxunopen.android.data.AppLog
+import com.tuxunopen.android.data.StartupGuard
 import com.tuxunopen.android.data.PerfStartupTracker
 import com.tuxunopen.android.data.WidgetDataProvider
 
@@ -138,6 +139,7 @@ class TuxunOpenApp : Application() {
         super.onCreate()
         // Performance audit (v1.9.0): earliest mark we can take;
         // the first-frame sample is recorded in StoreRoot.
+        StartupGuard.evaluate(this)
         PerfStartupTracker
             .markProcessStart()
         // Record uncaught crashes to the in-app log so a
@@ -157,6 +159,34 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Diagnostic (v10.184.0): a pending crash record
+        // routes to the standalone crash page BEFORE
+        // the store (and its startup work) starts, so
+        // its buttons cannot die with the store.
+        val fromCrashPage = try {
+            intent?.getBooleanExtra(
+                CrashReportActivity.EXTRA_FROM_CRASH_PAGE, false
+            ) == true
+        } catch (_: Throwable) {
+            false
+        }
+        if (!fromCrashPage) {
+            val pending = try {
+                java.io.File(filesDir, "crash-pending").exists()
+            } catch (_: Throwable) {
+                false
+            }
+            if (pending) {
+                try {
+                    startActivity(
+                        Intent(this, CrashReportActivity::class.java)
+                    )
+                    finish()
+                    return
+                } catch (_: Throwable) {
+                }
+            }
+        }
         enableEdgeToEdge()
         // Guard (v10.3.0): MainActivity is exported;
         // cold start applies the same shortcut
@@ -181,6 +211,7 @@ class MainActivity : ComponentActivity() {
         // notification permission ask used to run before
         // the first frame; both now wait until after it.
         window.decorView.post {
+            if (StartupGuard.safeMode) return@post
             installDynamicShortcuts()
             if (SharedSdkInt >=
                 SharedVersionCodeTiramisu &&
@@ -381,6 +412,10 @@ private fun StoreRoot(shortcut: String? = null) {
                 appCount = state.apps.sizeEntry()
                     .takeIfEntry { it > 0 } ?: -1
             )
+        // Surviving 20 seconds counts as a stable
+        // launch; the next start leaves safe mode.
+        kotlinx.coroutines.delay(20_000)
+        StartupGuard.markStable(context.applicationContext)
     }
     // v1.8.0 widget data: keep the stored snapshot (update
     // count + recommendations) fresh whenever the catalog,
@@ -392,6 +427,7 @@ private fun StoreRoot(shortcut: String? = null) {
         state.installedTick,
         state.favorites,
     ) {
+        if (state.safeMode) return@launchedEffectEntry
         if (state.apps.isEmptyEntry()) return@launchedEffectEntry
         try {
             withIoEntry {
@@ -412,10 +448,21 @@ private fun StoreRoot(shortcut: String? = null) {
     // Coming back from the system installer: re-read what's installed.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
+        var firstResume = true
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                state.refreshInstalledEntry()
-                state.refreshIfStaleEntry()
+                // The observer is added while already
+                // RESUMED, so the first ON_RESUME is a
+                // replay, not a return from installer;
+                // it used to clear the installed
+                // snapshot and re-trigger widget work
+                // during startup (v10.184.0).
+                if (firstResume) {
+                    firstResume = false
+                } else if (!state.safeMode) {
+                    state.refreshInstalledEntry()
+                    state.refreshIfStaleEntry()
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -463,53 +510,10 @@ private fun StoreRoot(shortcut: String? = null) {
         },
         amoled = state.amoledDark,
     ) {
-        // Slim (v6.23.0): the crash record file (up to
-        // 256KB) used to be read synchronously during the
-        // first composition; read it on IO and let the
-        // dialog appear a beat later, same content.
-        var crashNotice by rememberEntry {
-            mutableStateEntry<String?>(null)
-        }
-        launchedEffectEntry(Unit) {
-            crashNotice = withIoEntry {
-                // Hotfix (v10.179.0): read-and-clear, so
-                // one crash record cannot re-pop every
-                // entry while startup is still heavy.
-                val text = AppLog.lastCrash(context)
-                if (text != null) {
-                    AppLog.clearLastCrash(context)
-                }
-                text
-            }
-        }
-        if (crashNotice != null) {
-            AlertDialog(
-                onDismissRequest = {
-                    AppLog
-                        .clearLastCrash(context)
-                    crashNotice = null
-                },
-                title = { AppPlainTextEntry("上次闪退已记录") },
-                text = {
-                    AppPlainTextEntry(
-                        "商店上次异常退出了，原因已写进日志。" +
-                            "到「我的 → 关于 → 导出日志」" +
-                            "把日志发出来，就能定位是哪一步崩的。"
-                    )
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            AppLog
-                                .clearLastCrash(context)
-                            crashNotice = null
-                        },
-                        colors = appTextButtonColorsEntry(),
-                        shapes = appButtonShapesEntry(),
-                    ) { AppPlainTextEntry("知道了") }
-                }
-            )
-        }
+        // Crash notice dialog removed (v10.184.0):
+        // the standalone CrashReportActivity shows
+        // the record before the store starts; a
+        // dialog inside the store died with it.
         if (!state.onboardingDone) {
             OnboardingScreen { state.finishOnboardingEntry() }
         } else {

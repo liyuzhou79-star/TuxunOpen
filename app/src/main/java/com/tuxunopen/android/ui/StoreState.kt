@@ -214,6 +214,13 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 /** Single UI state holder for the whole store. */
 internal class StoreState(private val context: Context, private val scope: CoroutineScope) {
 
+    // Safe mode (v10.184.0): first launch after an
+    // update or after a crash shows the local catalog
+    // only; auto refresh, preload, badge and widget
+    // work wait for a stable launch.
+    val safeMode: Boolean =
+        com.tuxunopen.android.data.StartupGuard.safeMode
+
     var catalogState by mutableStateEntry<CatalogState?>(null)
         private set
     var refreshing by mutableStateEntry(false)
@@ -1359,6 +1366,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         // a value the user already changed in that first
         // moment is never overwritten.
         scope.launchIoEntry {
+          try {
             val loadedCompare = V12Prefs.compareIdsV12PrefsEntry(context)
             val loadedSubs = UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context)
             val loadedCatalogSubs =
@@ -1422,6 +1430,13 @@ internal class StoreState(private val context: Context, private val scope: Corou
                     ignoredUpdates = loadedIgnored
                 }
             }
+          } catch (e: Throwable) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            try {
+                AppLog.log(context, "启动回填失败：${e.messageEntry()}")
+            } catch (_: Throwable) {
+            }
+          }
         }
     }
 
@@ -2099,6 +2114,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             // Both are background work now; neither gates the
             // first screen or the catalog pull.
             scope.launchIoEntry {
+                if (safeMode) return@launchIoEntry
                 try {
                     StorageCleaner
                         .cleanOldDownloads(context)
@@ -2115,7 +2131,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             // Warm list images from the cached catalog right
             // away (policy-gated); refresh below re-runs it
             // for anything the new catalog added.
-            if (local != null) {
+            if (local != null && !safeMode) {
                 // v6.11.0: defer image warm-up so first frame
                 // and catalog refresh are not competing with
                 // dozens of icon downloads on entry.
@@ -2134,7 +2150,13 @@ internal class StoreState(private val context: Context, private val scope: Corou
                     }
                 }
             }
-            if (settings.autoRefresh && !offlineMode) refresh(silent = true)
+            if (safeMode) {
+                refreshNote = "安全模式：先显示本地目录，" +
+                    "确认没问题后下次启动恢复自动刷新；" +
+                    "也可以下拉手动刷新。"
+            } else if (settings.autoRefresh && !offlineMode) {
+                refresh(silent = true)
+            }
     }
 
     // Monotonic (v10.31.0): the 30-minute
@@ -2150,6 +2172,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
      *  last pull is over 30 minutes old, so newly crawled apps/versions
      *  appear without updating the store app itself. */
     internal fun refreshIfStale() {
+        if (safeMode) return
         if (!settings.autoRefresh || offlineMode) return
         if (lastRefreshElapsed >= 0 &&
             elapsedRealtimeEntry() -
@@ -2344,23 +2367,52 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 // the loading indicator. It now runs after
                 // the catalog is on screen, in background.
                 scope.launchIoEntry {
-                    // Perf (v6.16.0): snapshot/subscription/
-                    // widget/notify bookkeeping also moved
-                    // after publish; none of it gates screen.
-                    recordCatalog(
-                        fresh.catalog,
-                        recordDataSnapshot = true
-                    )
-                    checkCatalogSubscriptionAlerts(
-                        fresh.catalog.apps
-                    )
-                    StoreWidgetProvider
-                        .rebuildAndRefresh(context)
-                    notifyNewUpdates(fresh.catalog.apps)
-                    if (!unchanged) {
-                        IconPreloader.preloadCatalogImagesIconPreloaderEntry(
-                            context, fresh.catalog.apps
+                    // Crash fix (v10.184.0): this chain
+                    // ran unguarded right after a refresh
+                    // published (~5s after entry); any
+                    // Throwable here killed the process.
+                    // Each step is isolated now, preload
+                    // waits for idle, safe mode skips it.
+                    if (safeMode) return@launchIoEntry
+                    try {
+                        recordCatalog(
+                            fresh.catalog,
+                            recordDataSnapshot = true
                         )
+                    } catch (e: Throwable) {
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                        try {
+                            AppLog.log(context, "目录快照记录失败：${e.messageEntry()}")
+                        } catch (_: Throwable) {
+                        }
+                    }
+                    try {
+                        checkCatalogSubscriptionAlerts(
+                            fresh.catalog.apps
+                        )
+                    } catch (e: Throwable) {
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                    }
+                    try {
+                        StoreWidgetProvider
+                            .rebuildAndRefresh(context)
+                    } catch (e: Throwable) {
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                    }
+                    try {
+                        notifyNewUpdates(fresh.catalog.apps)
+                    } catch (e: Throwable) {
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                    }
+                    if (!unchanged) {
+                        delayEntry(15_000)
+                        try {
+                            IconPreloader.preloadCatalogImagesIconPreloaderEntry(
+                                context, fresh.catalog.apps
+                            )
+                        } catch (e: Throwable) {
+                            if (e is kotlinx.coroutines.CancellationException) throw e
+                        }
                     }
                 }
             } catch (e: Throwable) {
@@ -2495,6 +2547,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     private var updateCountValue = 0
 
     internal fun updateCount(): Int {
+        if (safeMode) return 0
         val current = apps
         val ignored = ignoredUpdates
         if (updateCountApps === current &&

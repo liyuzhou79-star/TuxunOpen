@@ -212,6 +212,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.184.0 · 3965" to "紧急修复：进店约五秒崩溃。刷新后的后台工作加兜底；更新后首启安全模式只显示本地目录；崩溃记录自动存到下载文件夹并复制，下次打开先显示可复制的崩溃页。",
     "v10.181.0 · 3965" to "精简性能：离线目录第七十一轮瘦身、发现搜索词扩圈第十二批；样子不变。",
     "v10.180.0 · 3965" to "精简性能：离线目录第七十轮瘦身、发现搜索词扩圈第十一批；样子不变。",
     "v10.179.0 · 3965" to "紧急修复：进店约五秒崩溃循环。已安装查询改一次快照、启动后台工作加兜底、崩溃提示读后即清、图标预载延后。",

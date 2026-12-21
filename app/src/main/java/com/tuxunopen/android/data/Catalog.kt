@@ -10227,36 +10227,133 @@ internal object AppLog {
     private inline fun crashFile(context: Context) =
         fileEntry(context.filesDir, "last-crash.txt")
 
+    private val crashCaptureInstalled =
+        java.util.concurrent.atomic.AtomicBoolean(false)
+
     internal fun installCrashCapture(context: Context) {
+        if (!crashCaptureInstalled.compareAndSet(false, true)) return
         val appContext = context.applicationContext
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            try {
-                val stamp = CRASH_STAMP_FORMAT.get()
-                    .format(dateEntry())
-                // Cap (v9.4.0): a pathological stack
-                // (deep recursion) can be megabytes;
-                // keep the head, which names the
-                // crash, and bound both files.
+            // Diagnostic (v10.184.0): the user could not
+            // copy any log before the process died, and
+            // the record sat in the private files dir.
+            // Every sink below is independent: internal
+            // file (next-launch crash page), Downloads
+            // (user can send the file), clipboard, and
+            // a pending marker that routes the next
+            // launch to the standalone crash page
+            // before the store starts.
+            val stamp = try {
+                CRASH_STAMP_FORMAT.get().format(dateEntry())
+            } catch (_: Throwable) {
+                ""
+            }
+            val report = try {
                 val trace = StringWriter().alsoEntry { sw ->
                     error.printStackTrace(PrintWriter(sw))
                 }.toStringEntry().takeEntry(65_536)
-                crashFileAppLogEntry(appContext).writeTextEntry(
-                    "[$stamp] thread=" +
-                        thread.name.takeEntry(200) +
-                        "\n$trace"
+                "[$stamp] TuxunOpen " +
+                    BuildConfig.VERSION_NAME +
+                    " (" + BuildConfig.VERSION_CODE + ")" +
+                    " Android " + Build.VERSION.RELEASE +
+                    " (SDK " + Build.VERSION.SDK_INT + ") " +
+                    Build.MANUFACTURER + " " + Build.MODEL +
+                    " thread=" + thread.name.takeEntry(200) +
+                    "\n$trace"
+            } catch (_: Throwable) {
+                "[$stamp] crash: ${error.javaClass.name}"
+            }
+            try {
+                crashFileAppLogEntry(appContext)
+                    .writeTextEntry(report)
+            } catch (_: Throwable) {
+            }
+            try {
+                fileEntry(appContext.filesDir, "crash-pending")
+                    .writeTextEntry(stamp)
+            } catch (_: Throwable) {
+            }
+            try {
+                val dir = java.io.File(
+                    appContext.getExternalFilesDir(null), "crash"
                 )
-                // Message cap (v9.8.0): this append
-                // bypassed AppLog.log's 4000-char cap,
-                // so one pathological exception message
-                // could blow past the whole log budget.
-                fileAppLogEntry(appContext).appendText(
-                    "[$stamp] 崩溃：${error.javaClass.name}" +
-                        " ${error.messageEntry()?.takeEntry(4000)}\n$trace\n"
+                dir.mkdirs()
+                java.io.File(dir, "last-crash.txt")
+                    .writeText(report)
+            } catch (_: Throwable) {
+            }
+            try {
+                val values = android.content.ContentValues().apply {
+                    put(
+                        android.provider.MediaStore.Downloads
+                            .DISPLAY_NAME,
+                        "tuxunopen-crash-" +
+                            stamp.replace(":", "-")
+                                .replace(" ", "-") + ".txt"
+                    )
+                    put(
+                        android.provider.MediaStore.Downloads
+                            .MIME_TYPE,
+                        "text/plain"
+                    )
+                    put(
+                        android.provider.MediaStore.Downloads
+                            .RELATIVE_PATH,
+                        "Download/TuxunOpen"
+                    )
+                    put(
+                        android.provider.MediaStore.Downloads
+                            .IS_PENDING,
+                        1
+                    )
+                }
+                val resolver = appContext.contentResolver
+                val uri = resolver.insert(
+                    android.provider.MediaStore.Downloads
+                        .EXTERNAL_CONTENT_URI,
+                    values
+                )
+                if (uri != null) {
+                    resolver.openOutputStream(uri)?.use { out ->
+                        out.write(report.toByteArray())
+                    }
+                    values.clear()
+                    values.put(
+                        android.provider.MediaStore.Downloads
+                            .IS_PENDING,
+                        0
+                    )
+                    resolver.update(uri, values, null, null)
+                }
+            } catch (_: Throwable) {
+            }
+            try {
+                val clipboard = appContext.getSystemService(
+                    Context.CLIPBOARD_SERVICE
+                ) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(
+                    android.content.ClipData.newPlainText(
+                        "TuxunOpen crash", report
+                    )
                 )
             } catch (_: Throwable) {
             }
-            previous?.uncaughtException(thread, error)
+            try {
+                fileAppLogEntry(appContext).appendText(
+                    "[$stamp] 崩溃：${error.javaClass.name}" +
+                        " ${error.messageEntry()?.takeEntry(4000)}\n"
+                )
+            } catch (_: Throwable) {
+            }
+            if (previous != null) {
+                previous.uncaughtException(thread, error)
+            } else {
+                android.os.Process.killProcess(
+                    android.os.Process.myPid()
+                )
+                kotlin.system.exitProcess(10)
+            }
         }
     }
 
