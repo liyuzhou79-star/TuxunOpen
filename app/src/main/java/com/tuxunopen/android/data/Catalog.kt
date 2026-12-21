@@ -2150,10 +2150,10 @@ data class CatalogApp(
     val apkSize: Long,
     val downloadUrl: String,
     val digest: String?, // "sha256:..." when the source provides it
-    val origin = "curated", // curated / auto (discovery crawler)
+    val origin: String = "curated", // curated / auto (discovery crawler)
     val licenseName: String = license, // full name, not just SPDX id
     val intro: String = description, // one-line card intro
-    val downloadPolicy = "in-store", // in-store / external
+    val downloadPolicy: String = "in-store", // in-store / external
     val stars: Long? = null, // GitHub stars; null for F-Droid-only
     val forks: Long? = null,
     val screenshots: List<String> = emptyListEntry(),
@@ -2164,18 +2164,18 @@ data class CatalogApp(
     // that means "unknown", never "asks for nothing".
     val permissions: List<String> = emptyListEntry(),
     // Crawler quality score; -1 = not scored yet (old catalogs).
-    val quality = -1,
+    val quality: Int = -1,
     // Editorial pick for the home featured row. Default false:
     // old catalogs without the field simply feature nothing.
-    val featured = false,
+    val featured: Boolean = false,
     // Source looks abandoned / long unmaintained per the crawler.
     // Default false (unknown is not stale); UI may badge or demote,
     // never hide solely on this flag.
     // Appended last so existing positional construction keeps compiling.
-    val stale = false,
+    val stale: Boolean = false,
     // Crawler health score (v1.8.0): 100 = no provable fault,
     // lower = dead/missing links etc. -1 = not scored yet.
-    val healthScore = -1,
+    val healthScore: Int = -1,
     val healthFlags: List<String> = emptyListEntry(),
 ) {
     // Crash hardening (v8.1.0): catalog ids are not
@@ -5584,7 +5584,7 @@ data class CatalogState(
     val source: CatalogSource? = null,
     // True when the user picked a mirror, it failed, and this
     // catalog came from the official source instead.
-    val sourceFellBack = false,
+    val sourceFellBack: Boolean = false,
 ) {
     /** "官方源" / "jsDelivr 镜像" / "包内兜底目录", for honest UI copy. */
     // Perf (v10.23.0): stored, not a getter; the
@@ -6391,34 +6391,34 @@ internal val imagePreloadCountPresets: List<Int> = listOfEntry(0, 20, 60, 120, 3
 /** User settings, persisted in SharedPreferences. Every switch is real. */
 @Immutable
 data class StoreSettings(
-    val autoRefresh = true,
-    val wifiOnly = false,
-    val notifyDone = true,
-    val saveLog = true,
-    val haptics = true,
-    val dynamicColor = true,
-    val largeFont = false,
-    val themeMode = 0,
+    val autoRefresh: Boolean = true,
+    val wifiOnly: Boolean = false,
+    val notifyDone: Boolean = true,
+    val saveLog: Boolean = true,
+    val haptics: Boolean = true,
+    val dynamicColor: Boolean = true,
+    val largeFont: Boolean = false,
+    val themeMode: Int = 0,
     // Simultaneous downloads, 1..3.
-    val downloadConcurrency = 2,
+    val downloadConcurrency: Int = 2,
     // Accessibility font size: 0 normal, 1 large, 2 extra large.
     // Appended fields keep existing positional construction compiling.
     // Supersedes the old largeFont switch: when changing it, also set
     // largeFont = fontScale > 0 so the two never disagree.
-    val fontScale = 0,
+    val fontScale: Int = 0,
     // Install right after a verified download finishes (the system
     // installer still asks). v0.8 kept this in the UI prefs file;
     // SettingsStore migrates/mirrors it, see below.
-    val autoInstall = false,
+    val autoInstall: Boolean = false,
     // Notify when a catalog refresh finds updates for installed apps.
-    val notifyUpdates = true,
+    val notifyUpdates: Boolean = true,
     // Download speed cap in KB/s across all simultaneous downloads;
     // 0 = unlimited. Enforced by Downloader's pacing gate.
-    val downloadSpeedLimitKbps = 0,
+    val downloadSpeedLimitKbps: Int = 0,
     // Offline mode: no catalog refresh, no downloads, no icon
     // preloading; cached/bundled catalog and cached APKs still work.
     // Appended fields keep existing positional construction compiling.
-    val offlineMode = false,
+    val offlineMode: Boolean = false,
     // Catalog JSON source id, see CatalogSource ("official" /
     // "jsdelivr" / "gh-proxy"). Mirrors serve the catalog file
     // only; APK downloads always use the catalog's own URLs.
@@ -6428,11 +6428,11 @@ data class StoreSettings(
     // the same app plus expired offline packages/partials. The
     // just-downloaded package is kept for installing. Enforced
     // by Downloader via StorageManager; see Downloader.kt.
-    val autoCleanAfterDownload = false,
+    val autoCleanAfterDownload: Boolean = false,
     // Days a cached offline package is kept before the retention
     // cleanup may delete it; 0 = keep forever. See
     // offlineRetentionDayPresets and StorageManager.
-    val offlineRetentionDays = 7,
+    val offlineRetentionDays: Int = 7,
     // Automatic retries after a transient download failure
     // (network drop, 408/429, 5xx); 0 = never retry on its own,
     // the user taps retry. Total tries = 1 + this. Default 2
@@ -6440,10 +6440,10 @@ data class StoreSettings(
     // Downloader; changing it applies to the next retry decision,
     // including downloads already in flight.
     // Appended fields keep existing positional construction compiling.
-    val downloadRetryCount = 2,
+    val downloadRetryCount: Int = 2,
     // First retry wait in seconds; each further retry doubles it,
     // capped at 60s (see downloadRetryBackoffMillis).
-    val downloadRetryBackoffSeconds = 1,
+    val downloadRetryBackoffSeconds: Int = 1,
     // Image preloading policy id, see ImagePreloadPolicy
     // ("off" / "wifi" / "always"). Default "always" keeps the
     // pre-v1.5 behaviour; offline mode still blocks preloading
@@ -6453,14 +6453,14 @@ data class StoreSettings(
     // How many images one automatic preload pass may fetch;
     // 0 = fetch none (same effect as policy off, kept separate so
     // the picker can offer it without losing the policy pick).
-    val imagePreloadCount = 60,
+    val imagePreloadCount: Int = 60,
     // Also warm screenshot images, not just icons, when preloading.
-    val preloadScreenshots = false,
+    val preloadScreenshots: Boolean = false,
     // Put catalog-change notices (new/removed/updated apps) into
     // the notification inbox; update/download notices follow
     // notifyUpdates / notifyDone. Inbox storage itself always
     // records what callers hand it; these switches gate callers.
-    val notifyCatalogChanges = true,
+    val notifyCatalogChanges: Boolean = true,
     // Automatic-update policy (v1.7.0): when enabled, updates may
     // download on their own only while every enabled condition
     // holds — inside the daily window, charging, on Wi-Fi. The
@@ -6468,21 +6468,21 @@ data class StoreSettings(
     // manual updates are never gated by it. Default off: nothing
     // downloads by itself until the user turns it on.
     // Appended fields keep existing positional construction compiling.
-    val autoUpdateEnabled = false,
+    val autoUpdateEnabled: Boolean = false,
     // Daily window start/end hour, 0..23 local time. Equal hours
     // mean all day; start after end wraps past midnight
     // (23 -> 2 is 23:00-02:00). Default 02:00-06:00, the quiet
     // hours, ready for when the switch is turned on.
-    val autoUpdateWindowStartHour = 2,
-    val autoUpdateWindowEndHour = 6,
+    val autoUpdateWindowStartHour: Int = 2,
+    val autoUpdateWindowEndHour: Int = 6,
     // Only auto-update while charging (or fully charged plugged in).
-    val autoUpdateChargingOnly = false,
+    val autoUpdateChargingOnly: Boolean = false,
     // Only auto-update on Wi-Fi (ethernet counts, like wifiOnly).
     // Separate from the global wifiOnly download switch: that one
     // also gates manual downloads, this one only the automatic
     // ones. Default on so enabling auto-update never silently
     // spends mobile data.
-    val autoUpdateWifiOnly = true,
+    val autoUpdateWifiOnly: Boolean = true,
 ) {
     // Perf (v10.23.0): derived options stored,
     // not getters; settings copies are built on
@@ -7070,7 +7070,7 @@ data class InstalledInfo(
     val versionName: String?,
     val versionCode: Long,
     val certSha256: String?,
-    val apkBytes = 0L,
+    val apkBytes: Long = 0L,
     val permissions: List<String> = emptyListEntry(),
 )
 
@@ -8456,7 +8456,7 @@ data class AppFieldDiff(
     val left: String,
     val right: String,
     val differs: Boolean,
-    val better = 0,
+    val better: Int = 0,
 )
 
 /** Field-by-field comparison of two catalog apps; see [compareApps]. */
@@ -8745,8 +8745,8 @@ data class CatalogChangeEntry(
     val addedIds: List<String> = emptyListEntry(),
     val removedIds: List<String> = emptyListEntry(),
     val updatedIds: List<String> = emptyListEntry(),
-    val previousCount = 0,
-    val currentCount = 0,
+    val previousCount: Int = 0,
+    val currentCount: Int = 0,
     val generatedAt: String? = null,
     val previousGeneratedAt: String? = null,
 ) {
@@ -9438,26 +9438,26 @@ data class BackupImportResult(
     val recentlyViewedCount: Int,
     val downloadHistoryCount: Int,
     // Appended with a default so existing construction keeps compiling.
-    val subscriptionsAdded = 0,
+    val subscriptionsAdded: Int = 0,
     // v1.3.0 sections, also appended with defaults.
-    val favoriteGroupsAdded = 0,
-    val favoriteGroupsMerged = 0,
-    val savedSearchesAdded = 0,
+    val favoriteGroupsAdded: Int = 0,
+    val favoriteGroupsMerged: Int = 0,
+    val savedSearchesAdded: Int = 0,
     // v1.4.0 sections, also appended with defaults.
-    val personalNotesAdded = 0,
-    val personalNotesUpdated = 0,
-    val homeSectionsApplied = false,
-    val catalogChangesAdded = 0,
+    val personalNotesAdded: Int = 0,
+    val personalNotesUpdated: Int = 0,
+    val homeSectionsApplied: Boolean = false,
+    val catalogChangesAdded: Int = 0,
     // v1.5.0 sections, also appended with defaults.
-    val inboxAdded = 0,
-    val batchSelectionAdded = 0,
-    val batchOperationApplied = false,
+    val inboxAdded: Int = 0,
+    val batchSelectionAdded: Int = 0,
+    val batchOperationApplied: Boolean = false,
     // v1.6.0 sections, also appended with defaults.
-    val downloadTrafficAdded = 0,
+    val downloadTrafficAdded: Int = 0,
     // v1.8.0 sections, also appended with defaults.
-    val monthlyStorageSnapshotsAdded = 0,
+    val monthlyStorageSnapshotsAdded: Int = 0,
     // v1.9.0 sections, also appended with defaults.
-    val catalogSubscriptionsAdded = 0,
+    val catalogSubscriptionsAdded: Int = 0,
 )
 
 /**

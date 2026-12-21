@@ -32,9 +32,9 @@ internal sealed interface DownloadState {
         val percent: Int,
         val doneBytes: Long,
         val totalBytes: Long,
-        val bytesPerSecond = 0L,
+        val bytesPerSecond: Long = 0L,
         // 1-based try number; >1 while an auto-retry is pending/running.
-        val attempt = 1,
+        val attempt: Int = 1,
         // Plain-language note for retry waits; null during plain transfer.
         val note: String? = null,
     ) : DownloadState
@@ -326,15 +326,15 @@ data class StorageUsage(
 /** What a cleanup actually freed, itemized like [StorageUsage]. */
 @Immutable
 data class StorageCleanResult(
-    val iconBytesFreed = 0L,
-    val offlineBytesFreed = 0L,
-    val offlinePackagesDeleted = 0,
-    val partialBytesFreed = 0L,
-    val partialsDeleted = 0,
-    val catalogBytesFreed = 0L,
-    val logBytesFreed = 0L,
-    val otherCacheBytesFreed = 0L,
-    val downloadRecordsCleared = 0,
+    val iconBytesFreed: Long = 0L,
+    val offlineBytesFreed: Long = 0L,
+    val offlinePackagesDeleted: Int = 0,
+    val partialBytesFreed: Long = 0L,
+    val partialsDeleted: Int = 0,
+    val catalogBytesFreed: Long = 0L,
+    val logBytesFreed: Long = 0L,
+    val otherCacheBytesFreed: Long = 0L,
+    val downloadRecordsCleared: Int = 0,
 ) {
     val freedBytes: Long
         get() = iconBytesFreed + offlineBytesFreed + partialBytesFreed +
@@ -2083,7 +2083,7 @@ data class CachedApk(
     val version: String?,
     val sizeBytes: Long,
     val modifiedMillis: Long,
-    val isPartial = false,
+    val isPartial: Boolean = false,
 )
 
 /** Offline package management over the download cache directory. */

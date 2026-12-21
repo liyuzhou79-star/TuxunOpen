@@ -91,8 +91,8 @@ enum class AutoUpdateBlockReason(
 data class AutoUpdateConditions(
     val minuteOfDay: Int,
     val isCharging: Boolean,
-    val batteryPercent = -1,
-    val pluggedLabel = "",
+    val batteryPercent: Int = -1,
+    val pluggedLabel: String = "",
     val isWifi: Boolean,
     val isOnline: Boolean,
     val offlineMode: Boolean,
@@ -1427,7 +1427,7 @@ compactCode(ids = ids)
 data class DistributionSlice(
     val key: String,
     val label: String,
-    val subLabel = "",
+    val subLabel: String = "",
     val count: Int,
     val percent: Double,
     val totalBytes: Long,

@@ -427,10 +427,10 @@ data class MonthlyStorageSnapshot(
     val logBytes: Long,
     val recordsBytes: Long,
     val cleanableBytes: Long,
-    val iconCacheCount = 0,
-    val offlinePackageCount = 0,
-    val partialCount = 0,
-    val downloadRecordCount = 0,
+    val iconCacheCount: Int = 0,
+    val offlinePackageCount: Int = 0,
+    val partialCount: Int = 0,
+    val downloadRecordCount: Int = 0,
 ) {
     val label get() = monthLabel(monthKey)
 
@@ -1382,7 +1382,7 @@ data class WidgetUpdateItem(
     val apkSize: Long,
     val iconUrl: String?,
     /** User subscribed to this app's updates ("盯着它"). */
-    val subscribed = false,
+    val subscribed: Boolean = false,
 ) {
     /** "1.2.3 → 1.3.0 · 24.5 MB" row sub-line. */
     val subLabel: String
@@ -1402,7 +1402,7 @@ data class WidgetRecommendedItem(
     val iconUrl: String?,
     /** Why it was picked, plain words (recommendation engine). */
     val reason: String,
-    val score = 0,
+    val score: Int = 0,
 ) {
     /** "工具系统 · 12.0 MB" row sub-line. */
     val subLabel: String
@@ -1428,7 +1428,7 @@ data class WidgetRecommendedItem(
 data class WidgetSnapshot(
     val generatedAtMillis: Long,
     val catalogCount: Int,
-    val catalogFetchedAtMillis = 0L,
+    val catalogFetchedAtMillis: Long = 0L,
     val catalogOriginLabel = "",
     val installedCount = 0,
     val updateCount = 0,
