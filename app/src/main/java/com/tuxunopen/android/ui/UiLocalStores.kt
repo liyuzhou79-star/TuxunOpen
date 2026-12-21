@@ -1357,7 +1357,7 @@ data class DownloadPlan(
         val sizeText = if (thresholdMb <= 0) {
             "所有下载"
         } else {
-            "$thresholdMbMB 以上的下载"
+            "${thresholdMb}MB 以上的下载"
         }
         if (!isWifi) {
             return "下载计划开着：$sizeText 只在 Wi-Fi 下。" +

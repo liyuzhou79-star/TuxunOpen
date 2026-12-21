@@ -590,7 +590,7 @@ internal fun DownloadPlanCard(state: StoreState) {
                         )
                     },
                     label = {
-                        AppPlainTextEntry(if (mb <= 0) "全部下载" else "$mbMB 以上")
+                        AppPlainTextEntry(if (mb <= 0) "全部下载" else "${mb}MB 以上")
                     }, border = appFilterChipBorderEntry(plan.enabled, plan.thresholdMb == mb),
                 )
             }
