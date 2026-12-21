@@ -1798,15 +1798,15 @@ private fun HelpRowDirect(label: String, value: String, helpTitle: String, helpB
 // and behaviour everywhere.
 
 internal inline fun licenseExplanationEntry(spdx: String): String =
-    licenseExplanation(spdx = spdx)
+    licenseExplanation(spdx)
 
 internal inline fun cleanReleaseNotesEntry(raw: String): String =
-    cleanReleaseNotes(raw = raw)
+    cleanReleaseNotes(raw)
 
 private inline fun permissionGroupsCachedEntry(
     raw: List<String>,
 ): List<PermissionGroup> =
-    permissionGroupsCached(raw = raw)
+    permissionGroupsCached(raw)
 
 // v10.109.0 shared entries: UI direct
 // spellings written once. Signatures

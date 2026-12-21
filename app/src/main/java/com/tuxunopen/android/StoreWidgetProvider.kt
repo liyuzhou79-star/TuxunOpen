@@ -256,6 +256,6 @@ class StoreWidgetProvider : AppWidgetProvider() {
         }
     
 private fun refreshAllStoreWidgetProviderEntry(context: Context) =
-refreshAll(context = context)
+refreshAll(context)
 }
 }

@@ -1628,7 +1628,7 @@ private inline fun recommendCachedEntry(
     state: StoreState,
     limit: Int,
 ): RecommendationResult =
-    recommendCached(state = state, limit = limit)
+    recommendCached(state, limit)
 
 // v10.109.0 shared entries: UI direct
 // spellings written once. Signatures

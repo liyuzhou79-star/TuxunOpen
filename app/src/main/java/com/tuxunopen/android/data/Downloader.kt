@@ -283,7 +283,7 @@ internal object NetworkCheck {
 private fun capabilitiesNetworkCheckEntry(
         context: Context,
     ): NetworkCapabilities? =
-capabilities(context = context)
+capabilities(context)
 }
 
 /**
@@ -841,10 +841,10 @@ internal object StorageManager {
     }
 
 private fun fileBytesStorageManagerEntry(file: File): Long =
-fileBytes(file = file)
+fileBytes(file)
 
 private fun deleteFilesStorageManagerEntry(files: List<File>): Pair<Long, Int> =
-deleteFiles(files = files)
+deleteFiles(files)
 
 private fun cleanOfflinePackagesStorageManagerEntry(
         context: Context,
@@ -2064,7 +2064,7 @@ object Downloader {
     }
 
 private fun percentOfDownloaderEntry(done: Long, total: Long): Int =
-percentOf(done = done, total = total)
+percentOf(done, total)
 
 private fun failDownloaderEntry(
         context: Context,
@@ -2777,13 +2777,13 @@ private fun iconsDirIconPreloaderEntry(context: Context): File =
 iconsDir(context = context)
 
 private fun cacheNameIconPreloaderEntry(url: String): String =
-cacheName(url = url)
+cacheName(url)
 
 private fun shouldPreloadIconPreloaderEntry(context: Context): Boolean =
-shouldPreload(context = context)
+shouldPreload(context)
 
 private fun isCachedIconPreloaderEntry(context: Context, url: String): Boolean =
-isCached(context = context, url = url)
+isCached(context, url)
 }
 
 /**
@@ -2975,7 +2975,7 @@ private inline fun storageCleanResultDirect(
 ): StorageCleanResult = StorageCleanResult(iconBytesFreed = iconBytesFreed, offlineBytesFreed = offlineBytesFreed, offlinePackagesDeleted = offlinePackagesDeleted, partialBytesFreed = partialBytesFreed, partialsDeleted = partialsDeleted, catalogBytesFreed = catalogBytesFreed, logBytesFreed = logBytesFreed, otherCacheBytesFreed = otherCacheBytesFreed, downloadRecordsCleared = downloadRecordsCleared)
 
 internal inline fun isSafeHttpsAuthorityDirect(url: String): Boolean =
-    isSafeHttpsAuthority(url = url)
+    isSafeHttpsAuthority(url)
 
 // v10.107.0 shared entries: StoreState,
 // object-store, extension and screen-helper
@@ -3009,22 +3009,22 @@ internal inline fun DownloadRecords.deleteDownloadRecordsEntry(context: Context,
 internal inline fun NetworkCheck.managerNetworkCheckEntry(
         context: Context,
     ): ConnectivityManager? =
-    manager(context = context)
+    manager(context)
 
 internal inline fun NetworkCheck.isOnlineNetworkCheckEntry(context: Context): Boolean =
-    isOnline(context = context)
+    isOnline(context)
 
 internal inline fun NetworkCheck.isWifiNetworkCheckEntry(context: Context): Boolean =
-    isWifi(context = context)
+    isWifi(context)
 
 internal inline fun NetworkCheck.snapshotNetworkCheckEntry(context: Context): Pair<Boolean, Boolean> =
     snapshot(context = context)
 
 internal inline fun StorageManager.iconCacheBytesStorageManagerEntry(context: Context): Long =
-    iconCacheBytes(context = context)
+    iconCacheBytes(context)
 
 internal inline fun StorageManager.usageStorageManagerEntry(context: Context): StorageUsage =
-    usage(context = context)
+    usage(context)
 
 internal inline fun StorageManager.cleanIconsStorageManagerEntry(context: Context): StorageCleanResult =
     cleanIcons(context = context)
@@ -3038,7 +3038,7 @@ internal inline fun StorageManager.cleanAllStorageManagerEntry(
         includeRecords: Boolean = false,
         keepPackage: File? = null,
     ): StorageCleanResult =
-    cleanAll(context = context, includeCatalogCache = includeCatalogCache, includeRecords = includeRecords, keepPackage = keepPackage)
+    cleanAll(context, includeCatalogCache, includeRecords, keepPackage)
 
 internal fun StorageManager.applyRetentionPolicyStorageManagerEntry(
         context: Context,
@@ -3066,27 +3066,27 @@ internal inline fun Downloader.resumeAllDownloaderEntry() =
     resumeAll()
 
 internal inline fun Downloader.cancelDownloaderEntry(appId: String) =
-    cancel(appId = appId)
+    cancel(appId)
 
 internal suspend fun Downloader.downloadAndVerifyDownloaderEntry(
         context: Context,
         app: CatalogApp,
         onState: (DownloadState) -> Unit,
     ): DownloadState =
-    downloadAndVerify(context = context, app = app, onState = onState)
+    downloadAndVerify(context, app, onState)
 
 internal fun Downloader.installIntentDownloaderEntry(context: Context, file: File): Intent =
-    installIntent(context = context, file = file)
+    installIntent(context, file)
 
 internal inline fun Downloader.canInstallDownloaderEntry(context: Context): Boolean =
-    canInstall(context = context)
+    canInstall(context)
 
 internal inline fun IconPreloader.countCachedIconsIconPreloaderEntry(
         context: Context,
         apps: List<CatalogApp>,
         countBlankUrls: Boolean,
     ): Int =
-    countCachedIcons(context = context, apps = apps, countBlankUrls = countBlankUrls)
+    countCachedIcons(context, apps, countBlankUrls)
 
 internal inline fun IconPreloader.policySummaryIconPreloaderEntry(context: Context): String =
     policySummary(context = context)
@@ -3105,7 +3105,7 @@ internal inline fun IconPreloader.preloadUrlsIconPreloaderEntry(
             SettingsStore.preloadScreenshots(context),
         limit: Int = SettingsStore.imagePreloadCount(context),
     ): List<String> =
-    preloadUrls(context = context, apps = apps, includeScreenshots = includeScreenshots, limit = limit)
+    preloadUrls(context, apps, includeScreenshots, limit)
 
 internal suspend fun IconPreloader.preloadIconPreloaderEntry(
         context: Context,
@@ -3113,13 +3113,13 @@ internal suspend fun IconPreloader.preloadIconPreloaderEntry(
         maxCount: Int = 60,
         force: Boolean = false,
     ): Int =
-    preload(context = context, urls = urls, maxCount = maxCount, force = force)
+    preload(context, urls, maxCount, force)
 
 internal suspend fun IconPreloader.preloadCatalogImagesIconPreloaderEntry(
         context: Context,
         apps: List<CatalogApp>,
     ): Int =
-    preloadCatalogImages(context = context, apps = apps)
+    preloadCatalogImages(context, apps)
 
 // v10.110.0 shared entries: data direct
 // spellings written once. Signatures
@@ -3136,10 +3136,10 @@ internal inline fun downloadRecordEntry(
     ok: Boolean,
     note: String,
 ): DownloadRecord =
-    downloadRecordDirect(appId = appId, appName = appName, version = version, timeMillis = timeMillis, ok = ok, note = note)
+    downloadRecordDirect(appId, appName, version, timeMillis, ok, note)
 
 internal inline fun isSafeHttpsAuthorityEntry(url: String): Boolean =
-    isSafeHttpsAuthorityDirect(url = url)
+    isSafeHttpsAuthorityDirect(url)
 
 private inline fun storageCleanResultEntry(
     iconBytesFreed: Long = 0L,
@@ -3152,7 +3152,7 @@ private inline fun storageCleanResultEntry(
     otherCacheBytesFreed: Long = 0L,
     downloadRecordsCleared: Int = 0,
 ): StorageCleanResult =
-    storageCleanResultDirect(iconBytesFreed = iconBytesFreed, offlineBytesFreed = offlineBytesFreed, offlinePackagesDeleted = offlinePackagesDeleted, partialBytesFreed = partialBytesFreed, partialsDeleted = partialsDeleted, catalogBytesFreed = catalogBytesFreed, logBytesFreed = logBytesFreed, otherCacheBytesFreed = otherCacheBytesFreed, downloadRecordsCleared = downloadRecordsCleared)
+    storageCleanResultDirect(iconBytesFreed, offlineBytesFreed, offlinePackagesDeleted, partialBytesFreed, partialsDeleted, catalogBytesFreed, logBytesFreed, otherCacheBytesFreed, downloadRecordsCleared)
 
 // v10.114.0: one shared explicit-stack file
 // walk (was two identical private copies in

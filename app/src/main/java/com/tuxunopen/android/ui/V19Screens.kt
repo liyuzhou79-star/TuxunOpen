@@ -2805,7 +2805,7 @@ private inline fun textPaintEntry(
     color: Int,
     bold: Boolean = false,
 ): TextPaint =
-    textPaint(sizePx = sizePx, color = color, bold = bold)
+    textPaint(sizePx, color, bold)
 
 private inline fun wrappedLayoutEntry(
     text: String,
@@ -2813,7 +2813,7 @@ private inline fun wrappedLayoutEntry(
     widthPx: Int,
     maxLines: Int,
 ): StaticLayout =
-    wrappedLayout(text = text, paint = paint, widthPx = widthPx, maxLines = maxLines)
+    wrappedLayout(text, paint, widthPx, maxLines)
 
 private inline fun drawLayoutEntry(
     canvas: Canvas,
@@ -2821,7 +2821,7 @@ private inline fun drawLayoutEntry(
     x: Float,
     y: Float,
 ): Float =
-    drawLayout(canvas = canvas, layout = layout, x = x, y = y)
+    drawLayout(canvas, layout, x, y)
 
 private inline fun drawRoundedBitmapEntry(
     canvas: Canvas,
@@ -2829,10 +2829,10 @@ private inline fun drawRoundedBitmapEntry(
     dest: RectF,
     radius: Float,
 ) =
-    drawRoundedBitmap(canvas = canvas, bitmap = bitmap, dest = dest, radius = radius)
+    drawRoundedBitmap(canvas, bitmap, dest, radius)
 
 private inline fun shareCardCaptionEntry(card: AppShareCard): String =
-    shareCardCaption(card = card)
+    shareCardCaption(card)
 
 // v10.109.0 shared entries: UI direct
 // spellings written once. Signatures

@@ -7390,7 +7390,7 @@ internal fun appFilterChipBorderEntry(
     enabled: Boolean,
     selected: Boolean,
 ) =
-    appFilterChipBorder(enabled = enabled, selected = selected)
+    appFilterChipBorder(enabled, selected)
 
 @Composable
 internal fun appColorSchemeEntry() =
@@ -7409,21 +7409,21 @@ internal fun sharedTextStyleEntry(
     slot: Int,
     weight: FontWeight,
 ) =
-    sharedTextStyle(slot = slot, weight = weight)
+    sharedTextStyle(slot, weight)
 
 internal inline fun sharedClipModifierEntry(shape: Shape) =
-    sharedClipModifier(shape = shape)
+    sharedClipModifier(shape)
 
 internal inline fun sharedThenClipEntry(
     base: Modifier,
     shape: Shape,
 ) =
-    sharedThenClip(base = base, shape = shape)
+    sharedThenClip(base, shape)
 
 internal inline fun sharedBackgroundModifierEntry(
     color: Color,
 ) =
-    sharedBackgroundModifier(color = color)
+    sharedBackgroundModifier(color)
 
 @Composable
 internal fun rememberFalseStateEntry(vararg keys: Any?) =
@@ -7443,7 +7443,7 @@ internal inline fun tryCopyTextEntry(
     clipboard: ClipboardManager,
     text: String,
 ) =
-    tryCopyText(clipboard = clipboard, text = text)
+    tryCopyText(clipboard, text)
 
 // v10.106.0 shared entries: own helper
 // accessors written once. Signatures
@@ -7458,7 +7458,7 @@ internal fun rememberSaveableEmptyStringStateEntry() =
 
 @Composable
 internal fun rememberSaveableLazyListStateEntry(key: String) =
-    rememberSaveableLazyListState(key = key)
+    rememberSaveableLazyListState(key)
 
 @Composable
 internal fun appOnSecondaryContainerColorEntry(): Color =
@@ -7478,7 +7478,7 @@ internal fun Modifier.verticalScrollWithScrollbarEntry(
     reverseScrolling: Boolean = false,
     flingBehavior: FlingBehavior? = null,
 ): Modifier =
-    verticalScrollWithScrollbar(enabled = enabled, reverseScrolling = reverseScrolling, flingBehavior = flingBehavior)
+    verticalScrollWithScrollbar(enabled, reverseScrolling, flingBehavior)
 
 @Composable
 internal fun appSecondaryContainerColorEntry(): Color =
@@ -7526,7 +7526,7 @@ internal fun rememberEmptyStringStateEntry() =
 internal fun appOutlinedButtonBorderEntry(
     enabled: Boolean,
 ): BorderStroke =
-    appOutlinedButtonBorder(enabled = enabled)
+    appOutlinedButtonBorder(enabled)
 
 @Composable
 internal fun appErrorContainerColorEntry(): Color =
@@ -7557,7 +7557,7 @@ internal fun AppTitleSmallBoldTextEntry(
 internal inline fun uninstallIntentOrNullEntry(
     packageName: String,
 ): Intent? =
-    uninstallIntentOrNull(packageName = packageName)
+    uninstallIntentOrNull(packageName)
 
 @Composable
 internal fun rememberZeroIntStateEntry() =
@@ -7658,7 +7658,7 @@ internal inline fun Context.safeStartActivityEntry(
     intent: Intent,
     failMessage: String = "打不开这个操作，可能没有可用的应用",
 ) =
-    safeStartActivity(intent = intent, failMessage = failMessage)
+    safeStartActivity(intent, failMessage)
 
 @Composable
 internal fun appCoroutineScopeEntry(): CoroutineScope =
@@ -7669,7 +7669,7 @@ private fun cachedThemeColorEntry(
     key: String,
     build: @Composable () -> Color,
 ): Color =
-    cachedThemeColor(key = key, build = build)
+    cachedThemeColor(key, build)
 
 @Composable
 private fun cachedThemeStyleEntry(
@@ -7677,14 +7677,14 @@ private fun cachedThemeStyleEntry(
     build: @Composable () ->
         TextStyle,
 ): TextStyle =
-    cachedThemeStyle(key = key, build = build)
+    cachedThemeStyle(key, build)
 
 @Composable
 private fun cachedThemeShapeEntry(
     key: String,
     build: @Composable () -> Shape,
 ): Shape =
-    cachedThemeShape(key = key, build = build)
+    cachedThemeShape(key, build)
 
 @Composable
 internal fun appCardElevationEntry(): CardElevation =
@@ -7708,7 +7708,7 @@ internal fun ScrollbarLazyRowEntry(
     ScrollbarLazyRow(modifier = modifier, state = state, contentPadding = contentPadding, reverseLayout = reverseLayout, horizontalArrangement = horizontalArrangement, verticalAlignment = verticalAlignment, flingBehavior = flingBehavior, userScrollEnabled = userScrollEnabled, content = content)
 
 private inline fun markImageFailedEntry(url: String) =
-    markImageFailed(url = url)
+    markImageFailed(url)
 
 @Composable
 internal fun appSmallShapeEntry(): Shape =
@@ -7804,7 +7804,7 @@ internal fun AppCheckboxEntry(
     AppCheckbox(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled)
 
 internal inline fun Context.safeOpenUrlEntry(rawUrl: String?) =
-    safeOpenUrl(rawUrl = rawUrl)
+    safeOpenUrl(rawUrl)
 
 @Composable
 private fun appShapesEntry(): Shapes =
@@ -7838,27 +7838,27 @@ internal suspend fun loadImageCachedEntry(
     url: String,
     maxDimensionPx: Int = 1024,
 ): ImageBitmap? =
-loadImageCached(context = context, url = url, maxDimensionPx = maxDimensionPx)
+loadImageCached(context, url, maxDimensionPx)
 
 internal inline fun peekImageCacheEntry(
     url: String,
     maxDimensionPx: Int,
 ): ImageBitmap? =
-peekImageCache(url = url, maxDimensionPx = maxDimensionPx)
+peekImageCache(url, maxDimensionPx)
 
 @Composable
 private fun <T : Any> sharedDefaultEntry(
     key: String,
     build: @Composable () -> T,
 ): T =
-sharedDefault(key = key, build = build)
+sharedDefault(key, build)
 
 @Composable
 private fun <T : Any> cachedBorderEntry(
     key: String,
     build: @Composable () -> T,
 ): T =
-cachedBorder(key = key, build = build)
+cachedBorder(key, build)
 
 @Composable
 private fun rememberScrollbarAlphaEntry() =
@@ -8099,7 +8099,7 @@ internal fun animateFloatEntry(
         AnimationSpec<Float>,
     label: String,
 ): State<Float> =
-    animateFloatDirect(targetValue = targetValue, animationSpec = animationSpec, label = label)
+    animateFloatDirect(targetValue, animationSpec, label)
 
 internal inline fun Modifier.backgroundEntry(
     color: Color,
@@ -8122,23 +8122,23 @@ internal fun Modifier.clickableEntry(
     role: Role? = null,
     onClick: () -> Unit,
 ): Modifier =
-    this.clickableDirect(enabled = enabled, onClickLabel = onClickLabel, role = role, onClick = onClick)
+    this.clickableDirect(enabled, onClickLabel, role, onClick)
 
 private inline fun Modifier.clipEntry(shape: Shape): Modifier =
-    this.clipDirect(shape = shape)
+    this.clipDirect(shape)
 
 internal inline fun colorEntry(value: Long): Color =
-    colorDirect(value = value)
+    colorDirect(value)
 
 internal inline fun Modifier.fillMaxSizeEntry(
     fraction: Float = 1f,
 ): Modifier =
-    this.fillMaxSizeDirect(fraction = fraction)
+    this.fillMaxSizeDirect(fraction)
 
 private inline fun Modifier.fillMaxWidthEntry(
     fraction: Float = 1f,
 ): Modifier =
-    this.fillMaxWidthDirect(fraction = fraction)
+    this.fillMaxWidthDirect(fraction)
 
 internal inline fun hapticsDoubleClickEntry() =
     hapticsDoubleClickDirect()
@@ -8149,20 +8149,20 @@ internal inline fun hapticsTickEntry() =
 internal inline fun Modifier.heightEntry(
     height: Dp,
 ): Modifier =
-    this.heightDirect(height = height)
+    this.heightDirect(height)
 
 internal inline fun Modifier.heightInEntry(
     min: Dp = Dp.Unspecified,
     max: Dp = Dp.Unspecified,
 ): Modifier =
-    this.heightInDirect(min = min, max = max)
+    this.heightInDirect(min, max)
 
 internal fun LazyListScope.itemEntry(
     key: Any? = null,
     contentType: Any? = null,
     content: @Composable LazyItemScope.() -> Unit,
 ) =
-    this.itemDirect(key = key, contentType = contentType, content = content)
+    this.itemDirect(key, contentType, content)
 
 internal fun <T> LazyListScope.itemsEntry(
     list: List<T>,
@@ -8199,7 +8199,7 @@ internal fun launchedEffectEntry(
     launchedEffectDirect(*keys, block = block)
 
 internal inline fun offsetEntry(x: Float, y: Float): Offset =
-    offsetDirect(x = x, y = y)
+    offsetDirect(x, y)
 
 internal inline fun Modifier.paddingEntry(
     all: Dp,
@@ -8243,7 +8243,7 @@ private inline fun paddingValuesEntry(
     paddingValuesDirect(start = start, top = top, end = end, bottom = bottom)
 
 internal inline fun paintEntry(flags: Int): Paint =
-    paintDirect(flags = flags)
+    paintDirect(flags)
 
 internal inline fun paintEntry(): Paint =
     paintDirect()
@@ -8254,7 +8254,7 @@ internal inline fun rectFEntry(
     right: Float,
     bottom: Float,
 ): RectF =
-    rectFDirect(left = left, top = top, right = right, bottom = bottom)
+    rectFDirect(left, top, right, bottom)
 
 internal inline fun rectFEntry(): RectF =
     rectFDirect()
@@ -8310,7 +8310,7 @@ internal fun Modifier.semanticsEntry(
     mergeDescendants: Boolean = false,
     properties: SemanticsPropertyReceiver.() -> Unit,
 ): Modifier =
-    this.semanticsDirect(mergeDescendants = mergeDescendants, properties = properties)
+    this.semanticsDirect(mergeDescendants, properties)
 
 internal inline fun sendIntentEntry(): Intent =
     sendIntentDirect()
@@ -8318,7 +8318,7 @@ internal inline fun sendIntentEntry(): Intent =
 private inline fun spacedByEntry(
     space: Dp,
 ): Arrangement.HorizontalOrVertical =
-    spacedByDirect(space = space)
+    spacedByDirect(space)
 
 internal inline fun Color.toArgbEntry(): Int =
     this.toArgbDirect()
@@ -8328,7 +8328,7 @@ internal inline fun toastMakeTextEntry(
     text: CharSequence,
     duration: Int,
 ): Toast =
-    toastMakeTextDirect(context = context, text = text, duration = duration)
+    toastMakeTextDirect(context, text, duration)
 
 internal fun Modifier.toggleableEntry(
     value: Boolean,
@@ -8336,21 +8336,21 @@ internal fun Modifier.toggleableEntry(
     role: Role? = null,
     onValueChange: (Boolean) -> Unit,
 ): Modifier =
-    this.toggleableDirect(value = value, enabled = enabled, role = role, onValueChange = onValueChange)
+    this.toggleableDirect(value, enabled, role, onValueChange)
 
 internal inline fun uriParseEntry(uriString: String): Uri =
-    uriParseDirect(uriString = uriString)
+    uriParseDirect(uriString)
 
 private inline fun Modifier.widthEntry(
     width: Dp,
 ): Modifier =
-    this.widthDirect(width = width)
+    this.widthDirect(width)
 
 internal inline fun Modifier.widthInEntry(
     min: Dp = Dp.Unspecified,
     max: Dp = Dp.Unspecified,
 ): Modifier =
-    this.widthInDirect(min = min, max = max)
+    this.widthInDirect(min, max)
 
 // v10.111.0 shared entries: Modifier size/then
 // spellings written once. Each forwards to the
@@ -8383,12 +8383,12 @@ internal inline fun Modifier.aspectRatioEntry(
     ratio: Float,
     matchHeightConstraintsFirst: Boolean = false,
 ): Modifier =
-    this.aspectRatioDirect(ratio = ratio, matchHeightConstraintsFirst = matchHeightConstraintsFirst)
+    this.aspectRatioDirect(ratio, matchHeightConstraintsFirst)
 
 private inline fun Modifier.fillMaxHeightEntry(
     fraction: Float = 1f,
 ): Modifier =
-    this.fillMaxHeightDirect(fraction = fraction)
+    this.fillMaxHeightDirect(fraction)
 
 private inline fun Modifier.horizontalScrollEntry(
     state: ScrollState,
@@ -8396,7 +8396,7 @@ private inline fun Modifier.horizontalScrollEntry(
     flingBehavior: FlingBehavior? = null,
     reverseScrolling: Boolean = false,
 ): Modifier =
-    this.horizontalScrollDirect(state = state, enabled = enabled, flingBehavior = flingBehavior, reverseScrolling = reverseScrolling)
+    this.horizontalScrollDirect(state, enabled, flingBehavior, reverseScrolling)
 
 internal inline fun Modifier.nestedScrollEntry(
     connection:
@@ -8406,7 +8406,7 @@ internal inline fun Modifier.nestedScrollEntry(
         androidx.compose.ui.input.nestedscroll
             .NestedScrollDispatcher(),
 ): Modifier =
-    this.nestedScrollDirect(connection = connection, dispatcher = dispatcher)
+    this.nestedScrollDirect(connection, dispatcher)
 
 private inline fun Modifier.verticalScrollEntry(
     state: ScrollState,
@@ -8414,7 +8414,7 @@ private inline fun Modifier.verticalScrollEntry(
     flingBehavior: FlingBehavior? = null,
     reverseScrolling: Boolean = false,
 ): Modifier =
-    this.verticalScrollDirect(state = state, enabled = enabled, flingBehavior = flingBehavior, reverseScrolling = reverseScrolling)
+    this.verticalScrollDirect(state, enabled, flingBehavior, reverseScrolling)
 
 // v10.114.0 shared entries: full-parameter
 // AppColumn/AppBox/AppButton family spellings

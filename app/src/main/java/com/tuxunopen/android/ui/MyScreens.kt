@@ -213,6 +213,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.153.0 · 3457" to "精简性能：离线目录第四十四轮瘦身、重复参数名清理；样子不变。",
     "v10.152.0 · 3457" to "精简性能：离线目录第四十三轮瘦身、全限定名缩短；样子不变。",
     "v10.151.0 · 3457" to "精简性能：离线目录第四十二轮瘦身、冗余类型标注再清理；样子不变。",
     "v10.150.0 · 3457" to "精简性能：离线目录第四十一轮瘦身、冗余类型标注再清理；样子不变。",
@@ -7816,19 +7817,19 @@ private fun HealthGapSectionDirect(
 // and behaviour everywhere.
 
 internal inline fun queueRankEntry(download: DownloadState): Int =
-    queueRank(download = download)
+    queueRank(download)
 
 private inline fun queueStatusTextEntry(download: DownloadState): String =
-    queueStatusText(download = download)
+    queueStatusText(download)
 
 private inline fun openUrlEntry(context: Context, url: String) =
-    openUrl(context = context, url = url)
+    openUrl(context, url)
 
 private inline fun favoritesExportTextEntry(
     state: StoreState,
     context: Context,
 ): String =
-    favoritesExportText(state = state, context = context)
+    favoritesExportText(state, context)
 
 internal fun licenseFamilyEntry(spdx: String): String =
     licenseFamily(spdx = spdx)
@@ -7837,21 +7838,21 @@ private inline fun settingsBackupTextEntry(
     state: StoreState,
     context: Context,
 ): String =
-    settingsBackupText(state = state, context = context)
+    settingsBackupText(state, context)
 
 private fun <T> statsPieceEntry(
     apps: List<CatalogApp>,
     slot: String,
     build: () -> T,
 ): T =
-statsPiece(apps = apps, slot = slot, build = build)
+statsPiece(apps, slot, build)
 
 private fun <T> countDescEntry(
     items: List<T>,
     limit: Int,
     key: (T) -> String?,
 ): List<Map.Entry<String, Int>> =
-countDesc(items = items, limit = limit, key = key)
+countDesc(items, limit, key)
 
 // v10.109.0 shared entries: UI direct
 // spellings written once. Signatures
@@ -7883,4 +7884,4 @@ private inline fun groupSummaryEntry(
     stars: Long,
     representatives: String,
 ): GroupSummary =
-    groupSummaryDirect(label = label, count = count, stars = stars, representatives = representatives)
+    groupSummaryDirect(label, count, stars, representatives)

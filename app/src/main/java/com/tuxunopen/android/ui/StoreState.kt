@@ -2978,7 +2978,7 @@ internal inline fun StoreState.appsIndexEntry(): Map<String, Int> =
     appsIndex()
 
 internal inline fun StoreState.cancelDownloadEntry(app: CatalogApp) =
-    cancelDownload(app = app)
+    cancelDownload(app)
 
 internal inline fun StoreState.categoryCountsEntry(): Map<String, Int> =
     categoryCounts()
@@ -2986,17 +2986,17 @@ internal inline fun StoreState.categoryCountsEntry(): Map<String, Int> =
 internal inline fun StoreState.categoryFeaturedAppsEntry(
         category: String,
     ): List<CatalogApp> =
-    categoryFeaturedApps(category = category)
+    categoryFeaturedApps(category)
 
 internal inline fun StoreState.categoryGroupEntry(
         category: String,
     ): List<CatalogApp> =
-    categoryGroup(category = category)
+    categoryGroup(category)
 
 internal inline fun StoreState.categorySliceEntry(
         category: String,
     ): List<CatalogApp> =
-    categorySlice(category = category)
+    categorySlice(category)
 
 internal inline fun StoreState.clearBatchOperationEntry() =
     clearBatchOperation()
@@ -3017,34 +3017,34 @@ internal inline fun StoreState.clearFavoritesEntry() =
     clearFavorites()
 
 internal inline fun StoreState.clearInboxEntry(kind: InboxKind? = null): Int =
-    clearInbox(kind = kind)
+    clearInbox(kind)
 
 internal inline fun StoreState.clearRatingNoteEntry(appId: String) =
-    clearRatingNote(appId = appId)
+    clearRatingNote(appId)
 
 internal inline fun StoreState.clearRecentlyViewedEntry() =
     clearRecentlyViewed()
 
 internal inline fun StoreState.createFavoriteGroupEntry(name: String): FavoriteGroup =
-    createFavoriteGroup(name = name)
+    createFavoriteGroup(name)
 
 internal inline fun StoreState.deleteFavoriteGroupEntry(groupId: String) =
-    deleteFavoriteGroup(groupId = groupId)
+    deleteFavoriteGroup(groupId)
 
 internal inline fun StoreState.deleteInboxEntry(entry: InboxEntry) =
-    deleteInbox(entry = entry)
+    deleteInbox(entry)
 
 internal inline fun StoreState.deleteSavedSearchEntry(id: String) =
-    deleteSavedSearch(id = id)
+    deleteSavedSearch(id)
 
 internal inline fun StoreState.dismissDownloadEntry(app: CatalogApp) =
-    dismissDownload(app = app)
+    dismissDownload(app)
 
 internal inline fun StoreState.dismissRefreshNoteEntry() =
     dismissRefreshNote()
 
 internal inline fun StoreState.downloadEntry(app: CatalogApp) =
-    download(app = app)
+    download(app)
 
 internal inline fun StoreState.exportLogFileEntry(): File =
     exportLogFile()
@@ -3059,61 +3059,61 @@ internal inline fun StoreState.healthyPicksEntry(
         visible: List<
             HomeSection>,
     ): List<CatalogApp> =
-    healthyPicks(visible = visible)
+    healthyPicks(visible)
 
 internal inline fun StoreState.iconUrlTotalEntry(): Int =
     iconUrlTotal()
 
 internal inline fun StoreState.importFavoritesEntry(ids: Set<String>): Int =
-    importFavorites(ids = ids)
+    importFavorites(ids)
 
 internal inline fun StoreState.installEntry(app: CatalogApp) =
-    install(app = app)
+    install(app)
 
 internal inline fun StoreState.installedEntry(app: CatalogApp): InstalledInfo? =
-    installed(app = app)
+    installed(app)
 
 internal inline fun StoreState.installedPairsEntry(): List<Pair<CatalogApp, InstalledInfo>> =
     installedPairs()
 
 internal inline fun StoreState.invertBatchSelectionEntry(ids: Collection<String>) =
-    invertBatchSelection(ids = ids)
+    invertBatchSelection(ids)
 
 internal inline fun StoreState.isCatalogSubscribedEntry(
         kind: CatalogSubscriptionKind,
         value: String,
     ): Boolean =
-    isCatalogSubscribed(kind = kind, value = value)
+    isCatalogSubscribed(kind, value)
 
 internal inline fun StoreState.licenseCountsEntry(): Map<String, Int> =
     licenseCounts()
 
 internal inline fun StoreState.markBatchStatusEntry(appId: String, status: BatchItemStatus) =
-    markBatchStatus(appId = appId, status = status)
+    markBatchStatus(appId, status)
 
 internal inline fun StoreState.markInboxReadEntry(entry: InboxEntry) =
-    markInboxRead(entry = entry)
+    markInboxRead(entry)
 
 internal inline fun StoreState.markSavedSearchUsedEntry(id: String) =
-    markSavedSearchUsed(id = id)
+    markSavedSearchUsed(id)
 
 internal inline fun StoreState.markViewedEntry(app: CatalogApp) =
-    markViewed(app = app)
+    markViewed(app)
 
 internal inline fun StoreState.mergeSubscriptionsEntry(ids: Collection<String>): Int =
-    mergeSubscriptions(ids = ids)
+    mergeSubscriptions(ids)
 
 internal inline fun StoreState.moveFavoriteToGroupEntry(app: CatalogApp, groupId: String?) =
-    moveFavoriteToGroup(app = app, groupId = groupId)
+    moveFavoriteToGroup(app, groupId)
 
 internal inline fun StoreState.moveHomeSectionEntry(
         section: HomeSection,
         delta: Int,
     ) =
-    moveHomeSection(section = section, delta = delta)
+    moveHomeSection(section, delta)
 
 internal inline fun StoreState.openEntry(app: CatalogApp) =
-    open(app = app)
+    open(app)
 
 internal inline fun StoreState.pauseAllDownloadsEntry(): Int =
     pauseAllDownloads()
@@ -3130,10 +3130,10 @@ internal inline fun StoreState.queuePendingUpdatesEntry(): Int =
 internal inline fun StoreState.ratingNoteOfEntry(
         app: CatalogApp,
     ): PersonalAppNote? =
-    ratingNoteOf(app = app)
+    ratingNoteOf(app)
 
 internal inline fun StoreState.refreshEntry(silent: Boolean = false) =
-    refresh(silent = silent)
+    refresh(silent)
 
 internal inline fun StoreState.refreshBatchEntry() =
     refreshBatch()
@@ -3172,7 +3172,7 @@ internal inline fun StoreState.reloadLocalCatalogEntry() =
     reloadLocalCatalog()
 
 internal inline fun StoreState.renameFavoriteGroupEntry(groupId: String, name: String) =
-    renameFavoriteGroup(groupId = groupId, name = name)
+    renameFavoriteGroup(groupId, name)
 
 internal inline fun StoreState.reopenOnboardingEntry() =
     reopenOnboarding()
@@ -3191,7 +3191,7 @@ internal inline fun StoreState.saveRatingNoteEntry(
         stars: Int,
         note: String,
     ): String? =
-    saveRatingNote(app = app, stars = stars, note = note)
+    saveRatingNote(app, stars, note)
 
 internal inline fun StoreState.saveSearchConditionEntry(
         name: String,
@@ -3202,34 +3202,34 @@ internal inline fun StoreState.saveSearchConditionEntry(
         sort: String?,
         pinned: Boolean,
     ): SavedSearch =
-    saveSearchCondition(name = name, query = query, filter = filter, favoritesOnly = favoritesOnly, category = category, sort = sort, pinned = pinned)
+    saveSearchCondition(name, query, filter, favoritesOnly, category, sort, pinned)
 
 internal inline fun StoreState.selectBatchAllEntry(ids: Collection<String>) =
-    selectBatchAll(ids = ids)
+    selectBatchAll(ids)
 
 internal inline fun StoreState.setAutoUpdateChargingOnlyEntry(value: Boolean) =
-    setAutoUpdateChargingOnly(value = value)
+    setAutoUpdateChargingOnly(value)
 
 internal inline fun StoreState.setAutoUpdateEnabledEntry(value: Boolean) =
-    setAutoUpdateEnabled(value = value)
+    setAutoUpdateEnabled(value)
 
 internal inline fun StoreState.setAutoUpdateWifiOnlyEntry(value: Boolean) =
-    setAutoUpdateWifiOnly(value = value)
+    setAutoUpdateWifiOnly(value)
 
 internal inline fun StoreState.setAutoUpdateWindowEntry(startHour: Int, endHour: Int) =
-    setAutoUpdateWindow(startHour = startHour, endHour = endHour)
+    setAutoUpdateWindow(startHour, endHour)
 
 internal inline fun StoreState.setCatalogSubscriptionNotifyUpdatesEntry(
         sub: CatalogSubscription,
         value: Boolean,
     ) =
-    setCatalogSubscriptionNotifyUpdates(sub = sub, value = value)
+    setCatalogSubscriptionNotifyUpdates(sub, value)
 
 internal inline fun StoreState.setFavoriteTagsEntry(app: CatalogApp, tags: Collection<String>) =
-    setFavoriteTags(app = app, tags = tags)
+    setFavoriteTags(app, tags)
 
 internal inline fun StoreState.setIgnoredEntry(ids: Set<String>) =
-    setIgnored(ids = ids)
+    setIgnored(ids)
 
 internal inline fun StoreState.startEntry() =
     start()
@@ -3238,90 +3238,90 @@ internal inline fun StoreState.startBatchEntry(
         operation: BatchOperation,
         appIds: List<String>,
     ): BatchOperationState =
-    startBatch(operation = operation, appIds = appIds)
+    startBatch(operation, appIds)
 
 internal inline fun StoreState.tagsOfEntry(app: CatalogApp): List<String> =
-    tagsOf(app = app)
+    tagsOf(app)
 
 internal inline fun StoreState.toggleBatchSelectionEntry(app: CatalogApp) =
-    toggleBatchSelection(app = app)
+    toggleBatchSelection(app)
 
 internal inline fun StoreState.toggleCatalogSubscriptionEntry(
         kind: CatalogSubscriptionKind,
         value: String,
     ): Boolean =
-    toggleCatalogSubscription(kind = kind, value = value)
+    toggleCatalogSubscription(kind, value)
 
 internal inline fun StoreState.toggleCompareEntry(app: CatalogApp) =
-    toggleCompare(app = app)
+    toggleCompare(app)
 
 internal inline fun StoreState.toggleFavoriteEntry(app: CatalogApp) =
-    toggleFavorite(app = app)
+    toggleFavorite(app)
 
 internal inline fun StoreState.toggleHomeSectionEntry(
         section: HomeSection,
     ) =
-    toggleHomeSection(section = section)
+    toggleHomeSection(section)
 
 internal inline fun StoreState.toggleIgnoredEntry(app: CatalogApp) =
-    toggleIgnored(app = app)
+    toggleIgnored(app)
 
 internal inline fun StoreState.toggleSavedSearchPinEntry(id: String) =
-    toggleSavedSearchPin(id = id)
+    toggleSavedSearchPin(id)
 
 internal inline fun StoreState.toggleSubscriptionEntry(app: CatalogApp) =
-    toggleSubscription(app = app)
+    toggleSubscription(app)
 
 internal inline fun StoreState.updateAmoledDarkEntry(value: Boolean) =
-    updateAmoledDark(value = value)
+    updateAmoledDark(value)
 
 internal inline fun StoreState.updateAutoCleanAfterDownloadEntry(value: Boolean) =
-    updateAutoCleanAfterDownload(value = value)
+    updateAutoCleanAfterDownload(value)
 
 internal inline fun StoreState.updateAutoInstallEntry(value: Boolean) =
-    updateAutoInstall(value = value)
+    updateAutoInstall(value)
 
 internal fun StoreState.updateCatalogSourceEntry(source: CatalogSource) =
-    updateCatalogSource(source = source)
+    updateCatalogSource(source)
 
 internal inline fun StoreState.updateCountEntry(): Int =
     updateCount()
 
 internal inline fun StoreState.updateDownloadPlanEntry(plan: DownloadPlan) =
-    updateDownloadPlan(plan = plan)
+    updateDownloadPlan(plan)
 
 internal inline fun StoreState.updateDownloadRetryEntry(count: Int, backoffSeconds: Int) =
-    updateDownloadRetry(count = count, backoffSeconds = backoffSeconds)
+    updateDownloadRetry(count, backoffSeconds)
 
 internal inline fun StoreState.updateFontScaleLevelEntry(level: Int) =
-    updateFontScaleLevel(level = level)
+    updateFontScaleLevel(level)
 
 internal inline fun StoreState.updateImagePreloadCountEntry(count: Int) =
-    updateImagePreloadCount(count = count)
+    updateImagePreloadCount(count)
 
 internal inline fun StoreState.updateImagePreloadPolicyEntry(policy: ImagePreloadPolicy) =
-    updateImagePreloadPolicy(policy = policy)
+    updateImagePreloadPolicy(policy)
 
 internal inline fun StoreState.updateOfflineModeEntry(value: Boolean) =
-    updateOfflineMode(value = value)
+    updateOfflineMode(value)
 
 internal inline fun StoreState.updateOfflineRetentionDaysEntry(days: Int) =
-    updateOfflineRetentionDays(days = days)
+    updateOfflineRetentionDays(days)
 
 internal inline fun StoreState.updatePreloadNoteEntry(note: String?) =
-    updatePreloadNote(note = note)
+    updatePreloadNote(note)
 
 internal inline fun StoreState.updatePreloadScreenshotsEntry(value: Boolean) =
-    updatePreloadScreenshots(value = value)
+    updatePreloadScreenshots(value)
 
 internal inline fun StoreState.updateSettingsEntry(next: StoreSettings) =
-    updateSettings(next = next)
+    updateSettings(next)
 
 internal inline fun StoreState.updateSpeedLimitKbpsEntry(kbps: Int) =
-    updateSpeedLimitKbps(kbps = kbps)
+    updateSpeedLimitKbps(kbps)
 
 internal inline fun StoreState.updateUpdateNotifyEntry(value: Boolean) =
-    updateUpdateNotify(value = value)
+    updateUpdateNotify(value)
 
 internal inline fun StoreState.updatesListEntry(): List<CatalogApp> =
     updatesList()

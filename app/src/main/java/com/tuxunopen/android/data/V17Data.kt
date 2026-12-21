@@ -1381,12 +1381,12 @@ replace = replace,
 }
 
 private fun parseRawFavoritesShareEntry(text: String): ParsedShare =
-parseRaw(text = text)
+parseRaw(text)
 
 private fun parseEntriesFavoritesShareEntry(
 array: JSONArray,
 ): List<Pair<String, String?>> =
-parseEntries(array = array)
+parseEntries(array)
 
 private fun shareTextFavoritesShareEntry(
 ids: Collection<String>,
@@ -1406,10 +1406,10 @@ title: String = "",
 note: String = "",
 exportedAtMillis: Long = nowMillisEntry(),
 ): String =
-exportCollectionJson(ids = ids, groups = groups, catalog = catalog, title = title, note = note, exportedAtMillis = exportedAtMillis)
+exportCollectionJson(ids, groups, catalog, title, note, exportedAtMillis)
 
 fun compactCodeFavoritesShareEntry(ids: Collection<String>): String =
-compactCode(ids = ids)
+compactCode(ids)
 }
 
 // ---------------------------------------------------------------------
@@ -1907,7 +1907,7 @@ private inline fun sizeBucketDefinitionDirect(
 ): SizeBucketDefinition = SizeBucketDefinition(key = key, label = label, minBytes = minBytes, maxBytesExclusive = maxBytesExclusive)
 
 private fun percentileOfDirect(sorted: List<Long>, percent: Int): Long =
-    percentileOf(sorted = sorted, percent = percent)
+    percentileOf(sorted, percent)
 
 // v10.107.0 shared entries: StoreState,
 // object-store, extension and screen-helper
@@ -1920,7 +1920,7 @@ private fun percentileOfDirect(sorted: List<Long>, percent: Int): Long =
 internal inline fun AutoUpdatePolicy.matchingPresetAutoUpdatePolicyEntry(
         settings: StoreSettings,
     ): AutoUpdateWindowPreset? =
-    matchingPreset(settings = settings)
+    matchingPreset(settings)
 
 internal inline fun AutoUpdatePolicy.summaryAutoUpdatePolicyEntry(settings: StoreSettings): String =
     summary(settings = settings)
@@ -1930,7 +1930,7 @@ internal inline fun AutoUpdatePolicy.evaluateNowAutoUpdatePolicyEntry(
         settings: StoreSettings = SettingsStore.load(context),
         nowMillis: Long = nowMillisEntry(),
     ): AutoUpdateDecision =
-    evaluateNow(context = context, settings = settings, nowMillis = nowMillis)
+    evaluateNow(context, settings, nowMillis)
 
 // v10.110.0 shared entries: data direct
 // spellings written once. Signatures
@@ -1946,7 +1946,7 @@ private inline fun autoUpdateWindowPresetEntry(
     endHour: Int,
     description: String,
 ): AutoUpdateWindowPreset =
-    autoUpdateWindowPresetDirect(id = id, label = label, startHour = startHour, endHour = endHour, description = description)
+    autoUpdateWindowPresetDirect(id, label, startHour, endHour, description)
 
 internal inline fun distributionSliceEntry(
     key: String,
@@ -1957,10 +1957,10 @@ internal inline fun distributionSliceEntry(
     totalBytes: Long,
     averageBytes: Long,
 ): DistributionSlice =
-    distributionSliceDirect(key = key, label = label, subLabel = subLabel, count = count, percent = percent, totalBytes = totalBytes, averageBytes = averageBytes)
+    distributionSliceDirect(key, label, subLabel, count, percent, totalBytes, averageBytes)
 
 private fun percentileOfEntry(sorted: List<Long>, percent: Int): Long =
-    percentileOfDirect(sorted = sorted, percent = percent)
+    percentileOfDirect(sorted, percent)
 
 private inline fun sizeBucketDefinitionEntry(
     key: String,
@@ -1968,4 +1968,4 @@ private inline fun sizeBucketDefinitionEntry(
     minBytes: Long,
     maxBytesExclusive: Long?,
 ): SizeBucketDefinition =
-    sizeBucketDefinitionDirect(key = key, label = label, minBytes = minBytes, maxBytesExclusive = maxBytesExclusive)
+    sizeBucketDefinitionDirect(key, label, minBytes, maxBytesExclusive)

@@ -2215,7 +2215,7 @@ internal inline fun publishedAgeDaysDirect(
     iso: String?,
     nowMillis: Long = nowMillisEntry(),
 ): Long? =
-    publishedAgeDays(iso = iso, nowMillis = nowMillis)
+    publishedAgeDays(iso, nowMillis)
 
 private fun rankingEntriesDirect(
     apps: List<CatalogApp>,
@@ -2236,7 +2236,7 @@ internal inline fun AppHealthCheck.installedByIdAppHealthCheckEntry(
         context: Context,
         apps: List<CatalogApp>,
     ): Map<String, InstalledInfo> =
-    installedById(context = context, apps = apps)
+    installedById(context, apps)
 
 internal inline fun LocalRecommendationEngine.recommendLocalRecommendationEngineEntry(
         apps: List<CatalogApp>,
@@ -2244,7 +2244,7 @@ internal inline fun LocalRecommendationEngine.recommendLocalRecommendationEngine
         limit: Int = 10,
         nowMillis: Long = nowMillisEntry(),
     ): RecommendationResult =
-    recommend(apps = apps, signals = signals, limit = limit, nowMillis = nowMillis)
+    recommend(apps, signals, limit, nowMillis)
 
 internal inline fun DownloadTrafficStore.listDownloadTrafficStoreEntry(context: Context): List<DownloadTrafficEntry> =
     list(context = context)
@@ -2265,10 +2265,10 @@ internal inline fun DownloadTrafficStore.statsDownloadTrafficStoreEntry(
         context: Context,
         nowMillis: Long = nowMillisEntry(),
     ): DownloadTrafficStats =
-    stats(context = context, nowMillis = nowMillis)
+    stats(context, nowMillis)
 
 internal inline fun DownloadTrafficStore.currentNetworkKindDownloadTrafficStoreEntry(context: Context): TrafficNetworkKind =
-    currentNetworkKind(context = context)
+    currentNetworkKind(context)
 
 internal inline fun DownloadTrafficStore.exportJsonArrayDownloadTrafficStoreEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
@@ -2286,7 +2286,7 @@ private fun medianPositiveEntry(
     values: LongArray,
     count: Int,
 ): Long =
-medianPositive(values = values, count = count)
+medianPositive(values, count)
 
 // v10.110.0 shared entries: data direct
 // spellings written once. Signatures
@@ -2302,7 +2302,7 @@ private inline fun appHealthIssueEntry(
     detail: String,
     actionLabel: String,
 ): AppHealthIssue =
-    appHealthIssueDirect(kind = kind, severity = severity, title = title, detail = detail, actionLabel = actionLabel)
+    appHealthIssueDirect(kind, severity, title, detail, actionLabel)
 
 private inline fun downloadTrafficEntryEntry(
     appId: String,
@@ -2313,13 +2313,13 @@ private inline fun downloadTrafficEntryEntry(
     networkKind: TrafficNetworkKind,
     ok: Boolean,
 ): DownloadTrafficEntry =
-    downloadTrafficEntryDirect(appId = appId, appName = appName, version = version, timeMillis = timeMillis, bytes = bytes, networkKind = networkKind, ok = ok)
+    downloadTrafficEntryDirect(appId, appName, version, timeMillis, bytes, networkKind, ok)
 
 internal inline fun publishedAgeDaysEntry(
     iso: String?,
     nowMillis: Long = nowMillisEntry(),
 ): Long? =
-    publishedAgeDaysDirect(iso = iso, nowMillis = nowMillis)
+    publishedAgeDaysDirect(iso, nowMillis)
 
 private fun rankingEntriesEntry(
     apps: List<CatalogApp>,
@@ -2333,17 +2333,17 @@ private inline fun recommendationReasonEntry(
     text: String,
     weight: Int,
 ): RecommendationReason =
-    recommendationReasonDirect(kind = kind, text = text, weight = weight)
+    recommendationReasonDirect(kind, text, weight)
 
 private inline fun recommendationResultEntry(
     items: List<AppRecommendation>,
     profile: TasteProfile,
 ): RecommendationResult =
-    recommendationResultDirect(items = items, profile = profile)
+    recommendationResultDirect(items, profile)
 
 internal inline fun trafficBucketEntry(
     label: String,
     bytes: Long,
     count: Int,
 ): TrafficBucket =
-    trafficBucketDirect(label = label, bytes = bytes, count = count)
+    trafficBucketDirect(label, bytes, count)

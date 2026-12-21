@@ -367,10 +367,10 @@ installed: InstalledInfo?,
 installedText(app = app, installed = installed)
 
 private fun appJsonAppCompareExportEntry(app: CatalogApp): JSONObject =
-appJson(app = app)
+appJson(app)
 
 private fun winCountsAppCompareExportEntry(comparison: AppComparison): Pair<Int, Int> =
-winCounts(comparison = comparison)
+winCounts(comparison)
 }
 
 // ---------------------------------------------------------------------
@@ -693,7 +693,7 @@ internal object MonthlyStorageSnapshotStore {
 private fun snapshotToJsonMonthlyStorageSnapshotStoreEntry(
         snapshot: MonthlyStorageSnapshot,
     ): JSONObject =
-snapshotToJson(snapshot = snapshot)
+snapshotToJson(snapshot)
 
 private fun prefsMonthlyStorageSnapshotStoreEntry(context: Context) =
 prefs(context = context)
@@ -1366,7 +1366,7 @@ private fun monthKeyMonthsAgoMonthlyUsageReportsEntry(
         monthsAgo: Int,
         nowMillis: Long = nowMillisEntry(),
     ): String =
-monthKeyMonthsAgo(monthsAgo = monthsAgo, nowMillis = nowMillis)
+monthKeyMonthsAgo(monthsAgo, nowMillis)
 }
 
 // ---------------------------------------------------------------------
@@ -1504,7 +1504,7 @@ data class WidgetSnapshot(
 fun emptyWidgetSnapshotEntry(
             nowMillis: Long = nowMillisEntry(),
         ): WidgetSnapshot =
-empty(nowMillis = nowMillis)
+empty(nowMillis)
 }
 }
 
@@ -2031,7 +2031,7 @@ private fun widgetSnapshotDirect(
 ): WidgetSnapshot = WidgetSnapshot(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
 
 internal inline fun monthKeyOfDirect(millis: Long): String =
-    monthKeyOf(millis = millis)
+    monthKeyOf(millis)
 
 // v10.107.0 shared entries: StoreState,
 // object-store, extension and screen-helper
@@ -2049,7 +2049,7 @@ private inline fun MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotSt
         nowMillis: Long = nowMillisEntry(),
         liveUsage: StorageUsage? = null,
     ): MonthlyStorageSnapshot =
-    recordNow(context = context, nowMillis = nowMillis, liveUsage = liveUsage)
+    recordNow(context, nowMillis, liveUsage)
 
 internal inline fun MonthlyStorageSnapshotStore.exportJsonArrayMonthlyStorageSnapshotStoreEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
@@ -2070,7 +2070,7 @@ internal inline fun MonthlyUsageReports.reportsMonthlyUsageReportsEntry(
         months: Int = 6,
         nowMillis: Long = nowMillisEntry(),
     ): List<MonthlyUsageReport> =
-    reports(context = context, months = months, nowMillis = nowMillis)
+    reports(context, months, nowMillis)
 
 internal inline fun MonthlyUsageReports.exportTextMonthlyUsageReportsEntry(report: MonthlyUsageReport): String =
     exportText(report = report)
@@ -2087,17 +2087,17 @@ internal inline fun WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(
         recommendationLimit: Int = 3,
         nowMillis: Long = nowMillisEntry(),
     ): WidgetSnapshot =
-    refreshAndStore(context = context, updateLimit = updateLimit, recommendationLimit = recommendationLimit, nowMillis = nowMillis)
+    refreshAndStore(context, updateLimit, recommendationLimit, nowMillis)
 
 internal inline fun WidgetDataProvider.currentWidgetDataProviderEntry(
         context: Context,
         maxAgeMillis: Long = WidgetSnapshot.DEFAULT_MAX_AGE_MILLIS,
         nowMillis: Long = nowMillisEntry(),
     ): WidgetSnapshot =
-    current(context = context, maxAgeMillis = maxAgeMillis, nowMillis = nowMillis)
+    current(context, maxAgeMillis, nowMillis)
 
 internal inline fun storageSlicesEntry(usage: StorageUsage): List<StorageSlice> =
-storageSlices(usage = usage)
+storageSlices(usage)
 
 // v10.110.0 shared entries: data direct
 // spellings written once. Signatures
@@ -2107,7 +2107,7 @@ storageSlices(usage = usage)
 // and behaviour everywhere.
 
 internal inline fun monthKeyOfEntry(millis: Long): String =
-    monthKeyOfDirect(millis = millis)
+    monthKeyOfDirect(millis)
 
 private fun monthlyStorageSnapshotEntry(
     monthKey: String,
@@ -2124,7 +2124,7 @@ private fun monthlyStorageSnapshotEntry(
     partialCount: Int = 0,
     downloadRecordCount: Int = 0,
 ): MonthlyStorageSnapshot =
-    monthlyStorageSnapshotDirect(monthKey = monthKey, recordedAtMillis = recordedAtMillis, totalBytes = totalBytes, cacheBytes = cacheBytes, offlineBytes = offlineBytes, catalogCacheBytes = catalogCacheBytes, logBytes = logBytes, recordsBytes = recordsBytes, cleanableBytes = cleanableBytes, iconCacheCount = iconCacheCount, offlinePackageCount = offlinePackageCount, partialCount = partialCount, downloadRecordCount = downloadRecordCount)
+    monthlyStorageSnapshotDirect(monthKey, recordedAtMillis, totalBytes, cacheBytes, offlineBytes, catalogCacheBytes, logBytes, recordsBytes, cleanableBytes, iconCacheCount, offlinePackageCount, partialCount, downloadRecordCount)
 
 private inline fun widgetRecommendedItemEntry(
     appId: String,
@@ -2137,7 +2137,7 @@ private inline fun widgetRecommendedItemEntry(
     reason: String,
     score: Int = 0,
 ): WidgetRecommendedItem =
-    widgetRecommendedItemDirect(appId = appId, name = name, intro = intro, category = category, versionName = versionName, apkSize = apkSize, iconUrl = iconUrl, reason = reason, score = score)
+    widgetRecommendedItemDirect(appId, name, intro, category, versionName, apkSize, iconUrl, reason, score)
 
 private fun widgetSnapshotEntry(
     generatedAtMillis: Long,
@@ -2152,7 +2152,7 @@ private fun widgetSnapshotEntry(
     updates: List<WidgetUpdateItem> = emptyListEntry(),
     recommendations: List<WidgetRecommendedItem> = emptyListEntry(),
 ): WidgetSnapshot =
-    widgetSnapshotDirect(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
+    widgetSnapshotDirect(generatedAtMillis, catalogCount, catalogFetchedAtMillis, catalogOriginLabel, installedCount, updateCount, ignoredUpdateCount, externalUpdateCount, updateTotalBytes, updates, recommendations)
 
 private fun widgetUpdateItemEntry(
     appId: String,
@@ -2164,4 +2164,4 @@ private fun widgetUpdateItemEntry(
     iconUrl: String?,
     subscribed: Boolean = false,
 ): WidgetUpdateItem =
-    widgetUpdateItemDirect(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, catalogVersion = catalogVersion, apkSize = apkSize, iconUrl = iconUrl, subscribed = subscribed)
+    widgetUpdateItemDirect(appId, name, packageName, installedVersion, catalogVersion, apkSize, iconUrl, subscribed)

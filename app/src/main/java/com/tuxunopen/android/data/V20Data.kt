@@ -1329,7 +1329,7 @@ private fun summaryLineFeatureChecklistEntry(): String =
 summaryLine()
 
 private fun byGroupFeatureChecklistEntry(group: FeatureGroup): List<FeatureChecklistItem> =
-byGroup(group = group)
+byGroup(group)
 }
 
 // ---------------------------------------------------------------------
@@ -2272,7 +2272,7 @@ private inline fun catalogFreshnessBucketsEntry(
     olderThan365: Int,
     unknownDate: Int,
 ): CatalogFreshnessBuckets =
-    catalogFreshnessBucketsDirect(fresh30 = fresh30, days31To90 = days31To90, days91To365 = days91To365, olderThan365 = olderThan365, unknownDate = unknownDate)
+    catalogFreshnessBucketsDirect(fresh30, days31To90, days91To365, olderThan365, unknownDate)
 
 private inline fun featureChecklistItemEntry(
     id: String,
@@ -2285,4 +2285,4 @@ private inline fun featureChecklistItemEntry(
     iconId: String = "checklist",
     action: FeatureAction? = null,
 ): FeatureChecklistItem =
-    featureChecklistItemDirect(id = id, group = group, title = title, description = description, entry = entry, sinceVersion = sinceVersion, note = note, iconId = iconId, action = action)
+    featureChecklistItemDirect(id, group, title, description, entry, sinceVersion, note, iconId, action)

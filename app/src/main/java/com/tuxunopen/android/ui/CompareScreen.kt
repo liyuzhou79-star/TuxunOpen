@@ -1062,7 +1062,7 @@ private inline fun compareRowDirect(
 private inline fun comparePickedCachedEntry(
     state: StoreState,
 ): List<CatalogApp> =
-    comparePickedCached(state = state)
+    comparePickedCached(state)
 
 // v10.109.0 shared entries: UI direct
 // spellings written once. Signatures
@@ -1077,4 +1077,4 @@ private inline fun compareRowEntry(
     right: String,
     winner: Int = 0,
 ): CompareRow =
-    compareRowDirect(label = label, left = left, right = right, winner = winner)
+    compareRowDirect(label, left, right, winner)

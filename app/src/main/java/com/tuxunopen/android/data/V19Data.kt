@@ -341,7 +341,7 @@ internal object CatalogSubscriptionAlerts {
 private fun entryDiffCatalogSubscriptionAlertsEntry(
         entry: CatalogChangeEntry,
     ): CatalogDiff =
-entryDiff(entry = entry)
+entryDiff(entry)
 }
 
 /**
@@ -745,7 +745,7 @@ internal object CatalogSubscriptionStore {
 private fun subscriptionToJsonCatalogSubscriptionStoreEntry(
         sub: CatalogSubscription,
     ): JSONObject =
-subscriptionToJson(sub = sub)
+subscriptionToJson(sub)
 
 private fun prefsCatalogSubscriptionStoreEntry(context: Context) =
 prefs(context = context)
@@ -762,10 +762,10 @@ loadRaw(context = context)
 private fun dedupedCatalogSubscriptionStoreEntry(
         subs: List<CatalogSubscription>,
     ): List<CatalogSubscription> =
-deduped(subs = subs)
+deduped(subs)
 
 private fun cleanValueCatalogSubscriptionStoreEntry(value: String): String =
-cleanValue(value = value)
+cleanValue(value)
 
 fun getCatalogSubscriptionStoreEntry(
         context: Context,
@@ -1345,7 +1345,7 @@ private fun prefsPerfAuditStoreEntry(context: Context) =
 prefs(context = context)
 
 private fun percentilePerfAuditStoreEntry(sortedAsc: List<Long>, fraction: Double): Long =
-percentile(sortedAsc = sortedAsc, fraction = fraction)
+percentile(sortedAsc, fraction)
 
 private fun loadRawPerfAuditStoreEntry(context: Context): List<PerfSample> =
 loadRaw(context = context)
@@ -1719,10 +1719,10 @@ private inline fun shareCardFactDirect(
 ): ShareCardFact = ShareCardFact(label = label, value = value)
 
 private inline fun normalizeSubscriptionValueDirect(value: String): String =
-    normalizeSubscriptionValue(value = value)
+    normalizeSubscriptionValue(value)
 
 internal inline fun formatPerfMillisDirect(millis: Long): String =
-    formatPerfMillis(millis = millis)
+    formatPerfMillis(millis)
 
 // v10.107.0 shared entries: StoreState,
 // object-store, extension and screen-helper
@@ -1783,7 +1783,7 @@ internal inline fun CatalogSubscriptionStore.setNotifyUpdatesCatalogSubscription
         value: String,
         notifyUpdates: Boolean,
     ): CatalogSubscription? =
-    setNotifyUpdates(context = context, kind = kind, value = value, notifyUpdates = notifyUpdates)
+    setNotifyUpdates(context, kind, value, notifyUpdates)
 
 internal inline fun CatalogSubscriptionStore.clearCatalogSubscriptionStoreEntry(context: Context) =
     clear(context = context)
@@ -1793,7 +1793,7 @@ internal inline fun CatalogSubscriptionStore.recordAlertsCatalogSubscriptionStor
         alerts: List<CatalogSubscriptionAlert>,
         nowMillis: Long = nowMillisEntry(),
     ): Int =
-    recordAlerts(context = context, alerts = alerts, nowMillis = nowMillis)
+    recordAlerts(context, alerts, nowMillis)
 
 internal inline fun CatalogSubscriptionStore.exportJsonArrayCatalogSubscriptionStoreEntry(context: Context): JSONArray =
     exportJsonArray(context = context)
@@ -1817,10 +1817,10 @@ internal inline fun CatalogSubscriptionStore.mergeImportedCatalogSubscriptionSto
 // and behaviour everywhere.
 
 internal inline fun formatPerfMillisEntry(millis: Long): String =
-    formatPerfMillisDirect(millis = millis)
+    formatPerfMillisDirect(millis)
 
 private inline fun normalizeSubscriptionValueEntry(value: String): String =
-    normalizeSubscriptionValueDirect(value = value)
+    normalizeSubscriptionValueDirect(value)
 
 private inline fun perfSampleEntry(
     kind: PerfEventKind,
@@ -1830,10 +1830,10 @@ private inline fun perfSampleEntry(
     appCount: Int = -1,
     ok: Boolean = true,
 ): PerfSample =
-    perfSampleDirect(kind = kind, durationMillis = durationMillis, timeMillis = timeMillis, detail = detail, appCount = appCount, ok = ok)
+    perfSampleDirect(kind, durationMillis, timeMillis, detail, appCount, ok)
 
 private inline fun shareCardFactEntry(
     label: String,
     value: String,
 ): ShareCardFact =
-    shareCardFactDirect(label = label, value = value)
+    shareCardFactDirect(label, value)

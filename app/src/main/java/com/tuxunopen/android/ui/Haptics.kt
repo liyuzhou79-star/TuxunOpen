@@ -144,10 +144,10 @@ internal object Haptics {
     }
 
 private fun vibrateHapticsEntry(effect: VibrationEffect) =
-vibrate(effect = effect)
+vibrate(effect)
 
 private fun predefinedHapticsEntry(id: Int, fallbackMs: Long) =
-predefined(id = id, fallbackMs = fallbackMs)
+predefined(id, fallbackMs)
 
 private fun amplitudeHapticsEntry(): Int =
 amplitude()
@@ -162,7 +162,7 @@ amplitude()
 // and behaviour everywhere.
 
 internal inline fun Haptics.initHapticsEntry(context: Context) =
-    init(context = context)
+    init(context)
 
 internal inline fun Haptics.clickHapticsEntry() =
     click()

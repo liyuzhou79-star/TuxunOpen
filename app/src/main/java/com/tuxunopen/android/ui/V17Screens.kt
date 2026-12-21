@@ -2001,22 +2001,22 @@ private inline fun sharePlainTextEntry(
     sharePlainText(context = context, title = title, text = text)
 
 private inline fun qualityBucketLabelEntry(quality: Int): String =
-    qualityBucketLabel(quality = quality)
+    qualityBucketLabel(quality)
 
 private inline fun ageBucketLabelEntry(app: CatalogApp): String =
-    ageBucketLabel(app = app)
+    ageBucketLabel(app)
 
 private fun localSlicesEntry(
     apps: List<CatalogApp>,
     labelsInOrder: List<String>,
     labelOf: (CatalogApp) -> String,
 ): List<DistributionSlice> =
-    localSlices(apps = apps, labelsInOrder = labelsInOrder, labelOf = labelOf)
+    localSlices(apps, labelsInOrder, labelOf)
 
 private inline fun vizStatsCachedEntry(
     apps: List<CatalogApp>,
 ): CatalogDistributionStats =
-    vizStatsCached(apps = apps)
+    vizStatsCached(apps)
 
 // v10.109.0 shared entries: UI direct
 // spellings written once. Signatures

@@ -908,4 +908,4 @@ private inline fun storageRowSpecEntry(
     bytes: Long,
     cleanLabel: String?,
 ): StorageRowSpec =
-    storageRowSpecDirect(key = key, icon = icon, title = title, detail = detail, bytes = bytes, cleanLabel = cleanLabel)
+    storageRowSpecDirect(key, icon, title, detail, bytes, cleanLabel)

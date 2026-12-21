@@ -4696,10 +4696,10 @@ private fun CategoryStatDirect(value: String, label: String) {
 
 @Composable
 private fun rememberTopBarVisibleEntry(listState: LazyListState): Boolean =
-    rememberTopBarVisible(listState = listState)
+    rememberTopBarVisible(listState)
 
 internal inline fun categoryIconEntry(category: String) =
-    categoryIcon(category = category)
+    categoryIcon(category)
 
 // v10.109.0 shared entries: UI direct
 // spellings written once. Signatures

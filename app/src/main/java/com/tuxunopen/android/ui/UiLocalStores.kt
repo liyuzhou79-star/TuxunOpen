@@ -1460,7 +1460,7 @@ private inline fun snapshotPointDirect(
 // and behaviour everywhere.
 
 internal inline fun FontScaleStore.factorFontScaleStoreEntry(level: Int): Float =
-    factor(level = level)
+    factor(level)
 
 internal inline fun FontScaleStore.loadFontScaleStoreEntry(context: Context, legacyLargeFont: Boolean): Int =
     load(context = context, legacyLargeFont = legacyLargeFont)
@@ -1469,44 +1469,44 @@ internal inline fun FontScaleStore.saveFontScaleStoreEntry(context: Context, lev
     save(context = context, level = level)
 
 internal inline fun UiPrefsStore.autoInstallUiPrefsStoreEntry(context: Context): Boolean =
-    autoInstall(context = context)
+    autoInstall(context)
 
 internal inline fun UiPrefsStore.saveAutoInstallUiPrefsStoreEntry(context: Context, value: Boolean) =
-    saveAutoInstall(context = context, value = value)
+    saveAutoInstall(context, value)
 
 internal inline fun UiPrefsStore.amoledDarkUiPrefsStoreEntry(context: Context): Boolean =
-    amoledDark(context = context)
+    amoledDark(context)
 
 internal inline fun UiPrefsStore.saveAmoledDarkUiPrefsStoreEntry(context: Context, value: Boolean) =
-    saveAmoledDark(context = context, value = value)
+    saveAmoledDark(context, value)
 
 internal inline fun UiPrefsStore.updateNotifyUiPrefsStoreEntry(context: Context): Boolean =
-    updateNotify(context = context)
+    updateNotify(context)
 
 internal inline fun UiPrefsStore.saveUpdateNotifyUiPrefsStoreEntry(context: Context, value: Boolean) =
-    saveUpdateNotify(context = context, value = value)
+    saveUpdateNotify(context, value)
 
 internal inline fun UiPrefsStore.notifiedUpdatesUiPrefsStoreEntry(context: Context): Set<String> =
-    notifiedUpdates(context = context)
+    notifiedUpdates(context)
 
 internal inline fun UiPrefsStore.onboardingDoneUiPrefsStoreEntry(context: Context): Boolean =
-    onboardingDone(context = context)
+    onboardingDone(context)
 
 internal inline fun UiPrefsStore.saveOnboardingDoneUiPrefsStoreEntry(context: Context, value: Boolean) =
-    saveOnboardingDone(context = context, value = value)
+    saveOnboardingDone(context, value)
 
 internal inline fun UiPrefsStore.saveNotifiedUpdatesUiPrefsStoreEntry(context: Context, keys: Set<String>) =
-    saveNotifiedUpdates(context = context, keys = keys)
+    saveNotifiedUpdates(context, keys)
 
 internal inline fun UpdateNotifier.notifyUpdatesUpdateNotifierEntry(context: Context, apps: List<CatalogApp>) =
-    notifyUpdates(context = context, apps = apps)
+    notifyUpdates(context, apps)
 
 internal inline fun SubscriptionNotifier.notifyAlertsSubscriptionNotifierEntry(
         context: Context,
         alerts: List<com.tuxunopen.android.data
             .CatalogSubscriptionAlert>,
     ) =
-    notifyAlerts(context = context, alerts = alerts)
+    notifyAlerts(context, alerts)
 
 internal fun FavoriteTagsStore.cleanFavoriteTagsStoreEntry(tags: Collection<String>): List<String> =
     clean(tags = tags)
@@ -1515,10 +1515,10 @@ internal inline fun FavoriteTagsStore.loadFavoriteTagsStoreEntry(context: Contex
     load(context = context)
 
 internal inline fun V12Prefs.compareIdsV12PrefsEntry(context: Context): List<String> =
-    compareIds(context = context)
+    compareIds(context)
 
 internal inline fun V12Prefs.saveCompareIdsV12PrefsEntry(context: Context, ids: List<String>) =
-    saveCompareIds(context = context, ids = ids)
+    saveCompareIds(context, ids)
 
 internal inline fun DownloadPlanStore.loadDownloadPlanStoreEntry(context: Context): DownloadPlan =
     load(context = context)
@@ -1527,7 +1527,7 @@ internal inline fun DownloadPlanStore.saveDownloadPlanStoreEntry(context: Contex
     save(context = context, plan = plan)
 
 internal inline fun groupPermissionsEntry(raw: List<String>): List<PermissionGroup> =
-    groupPermissions(raw = raw)
+    groupPermissions(raw)
 
 // v10.109.0 shared entries: UI direct
 // spellings written once. Signatures
@@ -1543,4 +1543,4 @@ private inline fun snapshotPointEntry(
     auto: Int,
     external: Int,
 ): SnapshotPoint =
-    snapshotPointDirect(timeMillis = timeMillis, total = total, curated = curated, auto = auto, external = external)
+    snapshotPointDirect(timeMillis, total, curated, auto, external)

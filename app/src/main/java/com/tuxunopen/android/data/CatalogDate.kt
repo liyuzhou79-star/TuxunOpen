@@ -341,25 +341,25 @@ private fun parseCatalogEpochDay(raw: String): Long? {
 // values, same look and behaviour.
 
 internal inline fun catalogEpochDayDirect(raw: String?): Long? =
-    catalogEpochDay(raw = raw)
+    catalogEpochDay(raw)
 
 internal inline fun sharedCalendarDirect(): Calendar =
     sharedCalendar()
 
 internal inline fun formatCatalogDayDirect(millis: Long): String =
-    formatCatalogDay(millis = millis)
+    formatCatalogDay(millis)
 
 private fun pad2Entry(value: Int): String =
-pad2(value = value)
+pad2(value)
 
 private fun labelCalendarEntry(): Calendar =
 labelCalendar()
 
 internal inline fun parseCatalogDateMillisEntry(raw: String?): Long? =
-parseCatalogDateMillis(raw = raw)
+parseCatalogDateMillis(raw)
 
 internal inline fun formatCatalogMonthEntry(millis: Long): String =
-formatCatalogMonth(millis = millis)
+formatCatalogMonth(millis)
 
 // v10.110.0 shared entries: data direct
 // spellings written once. Signatures
@@ -369,10 +369,10 @@ formatCatalogMonth(millis = millis)
 // and behaviour everywhere.
 
 internal inline fun catalogEpochDayEntry(raw: String?): Long? =
-    catalogEpochDayDirect(raw = raw)
+    catalogEpochDayDirect(raw)
 
 internal inline fun formatCatalogDayEntry(millis: Long): String =
-    formatCatalogDayDirect(millis = millis)
+    formatCatalogDayDirect(millis)
 
 internal inline fun sharedCalendarEntry(): Calendar =
     sharedCalendarDirect()
