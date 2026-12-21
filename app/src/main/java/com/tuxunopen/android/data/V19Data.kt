@@ -1657,7 +1657,7 @@ return parts.joinEntry(" · ").ifBlankOrNullDirect()
 * and therefore needs [context] — without one it is ignored
 * rather than guessed.
 */
-fun build(
+inline fun build(
 app: CatalogApp,
 context: Context? = null,
 installed: InstalledInfo? = null,
