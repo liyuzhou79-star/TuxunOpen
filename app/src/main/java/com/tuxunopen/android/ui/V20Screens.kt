@@ -2660,6 +2660,11 @@ null, null, ),
     "这一版内部又改了什么？",
     "包内离线目录做了第二十三轮瘦身、一批带分支的小函数改成直接展开少绕一层；名单内容、顺序、数字和样子与以前逐条一样，目录继续向 6500 个推进。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "为什么又发一版内部精简？",
+    "包内离线目录做了第二十四轮瘦身、一批带分支的小函数改成直接展开少绕一层；名单内容、顺序、数字和样子与以前逐条一样，目录继续向 6500 个推进。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -3024,7 +3029,7 @@ fun HelpCenterScreen(
 // shared now. Buckets and means are identical
 // (means still over scored apps only, null when
 // nobody is scored yet).
-private fun coverageExtras(
+private inline fun coverageExtras(
     apps: List<CatalogApp>,
 ): Triple<IntArray, Pair<Int, Int>?, Pair<Int, Int>?> {
     val buckets = intArrayEntry(5)

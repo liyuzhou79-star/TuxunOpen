@@ -187,6 +187,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.133.0 · 3457" to "精简性能：离线目录第二十四轮瘦身、一批带分支小函数直接展开；样子不变。",
     "v10.132.0 · 3457" to "精简性能：离线目录第二十三轮瘦身、一批带分支小函数直接展开；样子不变。",
     "v10.131.0 · 3457" to "爬虫卡死修复：搜索星标分段、限速平滑重试、目录刷新与发现解耦；离线目录第二十二轮瘦身。",
     "v10.130.0 · 3457" to "精简性能：离线目录第二十一轮瘦身、一批小函数直接展开；样子不变。",
@@ -6426,7 +6427,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
 }
 
 /** Plain family for an SPDX id: 宽松 / 弱传染性 / 传染性 / 其他. */
-internal fun licenseFamily(spdx: String): String {
+internal inline fun licenseFamily(spdx: String): String {
     val id = spdx.uppercaseEntry()
     return when {
         id.startsWithEntry("AGPL") || id.startsWithEntry("GPL") -> "传染性"

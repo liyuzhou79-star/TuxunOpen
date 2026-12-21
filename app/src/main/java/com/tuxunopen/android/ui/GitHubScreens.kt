@@ -717,7 +717,7 @@ private var starPartsCache:
     Triple<String, String, String>? = null
 private var starPartsKnown = false
 
-private fun starRepoPartsCached(
+private inline fun starRepoPartsCached(
     app: CatalogApp,
 ): Triple<String, String, String>? {
     if (starPartsKnown && starApp === app) {

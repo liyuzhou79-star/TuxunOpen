@@ -474,7 +474,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * The notifyCatalogChanges switch gates the whole thing,
      * same as the catalog-change inbox entries.
      */
-    private fun checkCatalogSubscriptionAlerts(
+    private inline fun checkCatalogSubscriptionAlerts(
         apps: List<CatalogApp>,
     ) {
         if (!settings.notifyCatalogChanges) return

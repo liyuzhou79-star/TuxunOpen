@@ -2183,7 +2183,7 @@ private fun shareCardCaption(card: AppShareCard): String {
     }
 }
 
-private fun saveShareCardToGallery(
+private inline fun saveShareCardToGallery(
     context: Context,
     card: AppShareCard,
     bitmap: Bitmap,
@@ -2669,7 +2669,7 @@ private inline fun matchedAuthorsStore(
     matchedAuthorsCache = built
 }
 
-private fun recentHitsCached(
+private inline fun recentHitsCached(
     state: StoreState,
     subs: List<CatalogSubscription>,
 ): List<Pair<CatalogApp, Long>> {

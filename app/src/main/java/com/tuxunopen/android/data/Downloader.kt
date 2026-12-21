@@ -2097,7 +2097,7 @@ object OfflinePackages {
      * contain hyphens); otherwise split at the last hyphen whose tail
      * looks like a version (starts with a digit, or v + digit).
      */
-    private fun parseName(
+    private inline fun parseName(
         baseName: String,
         knownIds: Set<String>,
     ): Pair<String?, String?> {

@@ -1785,7 +1785,7 @@ internal fun String.splitCharsDirect(
 // Same parts as split on runs of tag separators
 // (comma variants, enumeration comma, Java whitespace);
 // leading/trailing runs keep their empty part.
-internal fun String.splitTagDirect(): List<String> {
+internal inline fun String.splitTagDirect(): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
     val out = arrayListEntry<String>(
@@ -2261,7 +2261,7 @@ object CatalogParser {
     // (base64 is case-sensitive). Anything not
     // exactly that shape passes through unchanged
     // for the usual normalization/verification.
-    private fun decodeSlimDigest(value: String): String {
+    private inline fun decodeSlimDigest(value: String): String {
         if (!value.startsWithEntry("sha256:") ||
             value.lengthEntry() != 51
         ) {
@@ -2787,6 +2787,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim23 = root.optInt("slim23", 0) == 1
+        // Slim (v10.133.0): twenty-fourth slim, bundled
+        // fallback only (top-level slim24
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim24 = root.optInt("slim24", 0) == 1
+        fun expandSlim24Text(value: String): String =
+            value
+                .replace("ßM", "single")
+                .replace("ßL", "Simple")
+                .replace("ßK", "inside")
+                .replace("ßJ", "please")
+                .replace("ßI", "shared")
+                .replace("ßH", "Turkish")
+                .replace("ßG", "Russian")
+                .replace("ßF", "warning")
+                .replace("ßE", "weblate")
+                .replace("ßD", "focused")
+                .replace("ßC", "reports")
+                .replace("ßB", "gallery")
+                .replace("ßA", "results")
+                .replace("ßz", "section")
+                .replace("ßy", "certain")
+                .replace("ßx", "seconds")
+                .replace("ßw", "Control")
+                .replace("ßv", "disable")
+                .replace("ßu", "runtime")
+                .replace("ßt", "request")
+                .replace("ßs", "hxreborn")
+                .replace("ßr", "straight")
+                .replace("ßq", "required")
+                .replace("ßp", "advanced")
+                .replace("ßo", "computer")
+                .replace("ßn", "behavior")
+                .replace("ßm", "astraedus")
+                .replace("ßl", "dmzz-yyhyy")
+                .replace("ßk", "conditions")
+                .replace("ßj", "brightness")
+                .replace("ßi", "Jman-Github")
+                .replace("ßh", "description")
+                .replace("ßg", "orientation")
+                .replace("ßf", "Performance")
+                .replace("ße", "discussions")
+                .replace("ßd", "attestation")
+                .replace("ßc", "AppVerifier")
+                .replace("ßb", "significant")
+                .replace("ßa", "Maintenance")
+                .replace("ß9", "kiduyu-klaus")
+                .replace("ß8", "Hash-Studios")
+                .replace("ß7", "enhancements")
+                .replace("ß6", "Liquid-Glass-")
+                .replace("ß5", "significantly")
+                .replace("ß4", "WhatsAppCleaner")
+                .replace("ß3", "phsycologicalFudge")
+                .replace("ß2", "shatteredpixel.com")
+                .replace("ß1", "SlimSocial-for-Facebook")
         fun expandSlim23Text(value: String): String =
             value
                 .replace("¡M", "EvanKoe")
@@ -3381,6 +3440,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim24) out = expandSlim24Text(out)
             if (slim23) out = expandSlim23Text(out)
             if (slim22) out = expandSlim22Text(out)
             if (slim21) out = expandSlim21Text(out)
@@ -3405,7 +3465,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -5301,7 +5361,7 @@ object CatalogRepository {
     fun fetchRemote(context: Context): CatalogState =
         synchronizedEntry(fetchLock) { fetchRemoteLocked(context) }
 
-    private fun fetchRemoteLocked(
+    private inline fun fetchRemoteLocked(
         context: Context,
     ): CatalogState {
         if (SettingsStore.offlineModeEnabledSettingsStoreEntry(context)) {
@@ -5977,7 +6037,7 @@ object AppLog {
     }
 
     /** Last [maxBytes] bytes of [f] as UTF-8 text, by seek. */
-    private fun readTailText(f: File, maxBytes: Int): String {
+    private inline fun readTailText(f: File, maxBytes: Int): String {
         val length = f.lengthEntry()
         val start = if (length > maxBytes) length - maxBytes else 0L
         val size = (length - start).toIntEntry()
@@ -10070,7 +10130,7 @@ object SearchMatch {
      * hand and the fuzzy fallback compacted query and
      * name all over again per app per keystroke.
      */
-    private fun fuzzyCompact(q: String, t: String): Boolean {
+    private inline fun fuzzyCompact(q: String, t: String): Boolean {
         if (q.lengthEntry() < 3 || t.isEmptyEntry()) return false
         if (t.containsEntry(q)) return true
         // Subsequence: every query char in order ("txopn").
@@ -10276,7 +10336,7 @@ object SearchMatch {
     // split again for every app scored (176x per
     // keystroke). Split once, score every app with the
     // same words; scores and order are unchanged.
-    private fun queryWords(query: String): List<String> {
+    private inline fun queryWords(query: String): List<String> {
         // Perf (v6.65.0): split + filter copied; keep
         // the non-blank words directly. Same words.
         // Perf (v6.93.0): presized; same words.

@@ -343,7 +343,7 @@ private var searchCacheCategory: String? = null
 private var searchCacheResults:
     List<CatalogApp>? = null
 
-private fun searchResultsCached(
+private inline fun searchResultsCached(
     state: StoreState,
     query: String,
     categoryFilter: String?,

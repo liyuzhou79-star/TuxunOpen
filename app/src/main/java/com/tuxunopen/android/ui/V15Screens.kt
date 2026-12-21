@@ -1527,7 +1527,7 @@ private var inboxCache: Pair<
     Int,
     >? = null
 
-private fun inboxCached(
+private inline fun inboxCached(
     all: List<com.tuxunopen.android.data.InboxEntry>,
     unreadOnly: Boolean,
 ): Pair<
@@ -1701,7 +1701,7 @@ private var batchConfirmIgnored: Set<String>? = null
 private var batchConfirmCache:
     Triple<Long, Int, String>? = null
 
-private fun batchConfirmCached(
+private inline fun batchConfirmCached(
     selectedUpdatable:
         List<com.tuxunopen.android.data.CatalogApp>,
     ignoredUpdates: Set<String>,

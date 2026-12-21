@@ -725,7 +725,7 @@ object FavoriteGroups {
         return favoriteGroupImportResultEntry(added, merged, membersAdded)
     }
 
-    private fun normalizeImported(
+    private inline fun normalizeImported(
         groups: List<FavoriteGroup>,
         validIds: Set<String>?,
     ): List<FavoriteGroup> {
@@ -1369,7 +1369,7 @@ object SavedSearches {
         return added
     }
 
-    private fun normalizeImported(
+    private inline fun normalizeImported(
         searches: List<SavedSearch>,
     ): List<SavedSearch> {
         val result = arrayListEntry<SavedSearch>(searches.sizeEntry())
@@ -3372,7 +3372,7 @@ object BatchOperationStore {
             .putEntry("note", state.note)
     }
 
-    private fun stateFromJson(obj: JSONObject): BatchOperationState? {
+    private inline fun stateFromJson(obj: JSONObject): BatchOperationState? {
         val operation = BatchOperation.fromId(
             obj.optStringEntry("operation"),
         ) ?: return null

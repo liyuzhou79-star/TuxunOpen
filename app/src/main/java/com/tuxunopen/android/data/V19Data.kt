@@ -405,7 +405,7 @@ object CatalogSubscriptionStore {
         return list
     }
 
-    private fun deduped(
+    private inline fun deduped(
         subs: List<CatalogSubscription>,
     ): List<CatalogSubscription> {
         val byKey = linkedHashMapEntry<String, CatalogSubscription>((subs.sizeEntry() * 2).coerceAtMostEntry(512))

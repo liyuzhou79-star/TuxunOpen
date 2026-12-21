@@ -1313,7 +1313,7 @@ private fun appsForSlice(
     return sorted
 }
 
-private fun licenseFamilyKey(app: CatalogApp): String {
+private inline fun licenseFamilyKey(app: CatalogApp): String {
     val raw = app.license.trimEntry()
     val key = if (raw.isEmptyEntry() ||
         raw.equalsIgnoreCaseEntry("NOASSERTION", ignoreCase = true)
@@ -1354,7 +1354,7 @@ private fun qualityBucketLabel(quality: Int): String = when {
     else -> "40 分以下"
 }
 
-private fun ageBucketLabel(app: CatalogApp): String {
+private inline fun ageBucketLabel(app: CatalogApp): String {
     val days = publishedAgeDaysEntry(app.publishedAt) ?: return "时间未知"
     return when {
         days <= 30 -> "近 30 天更新"
@@ -1905,7 +1905,7 @@ private var vizSlicesDay = -1L
 private var vizSlicesCache:
     Pair<List<DistributionSlice>, Int>? = null
 
-private fun vizSlicesCached(
+private inline fun vizSlicesCached(
     apps: List<CatalogApp>,
     stats: CatalogDistributionStats,
     dimension: Int,

@@ -1608,7 +1608,7 @@ private inline fun licenseKey(app: CatalogApp): String {
 }
 
 /** License family key+label for the grouped chart. */
-private fun licenseFamily(app: CatalogApp): Pair<String, String> {
+private inline fun licenseFamily(app: CatalogApp): Pair<String, String> {
     val key = licenseKey(app)
     // Perf (v6.40.0): case-insensitive checks on the raw
     // license instead of an uppercase copy per app.
