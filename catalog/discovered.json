@@ -341959,7 +341959,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 10,
+        "daysSinceRelease": 11,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -342969,7 +342969,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 57,
+        "daysSinceRelease": 58,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
