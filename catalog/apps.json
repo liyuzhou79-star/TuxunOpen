@@ -8846,6 +8846,456 @@
         "repo": "sinpolib/nfcspy",
         "type": "github"
       }
+    },
+    {
+      "author": "koodo-reader",
+      "category": "影音阅读",
+      "description": "电子书阅读器，支持多种格式与同步。",
+      "iconUrl": "",
+      "id": "koodo-reader",
+      "license": "AGPL-3.0",
+      "name": "Koodo Reader",
+      "packageName": "com.koodoreader.electron",
+      "source": {
+        "assetInclude": "^Koodo-Reader-[\\d.]+-universal\\.apk$",
+        "repo": "koodo-reader/koodo-reader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OffGridPete",
+      "category": "工具系统",
+      "description": "只接收的 Wi-Fi 与蓝牙 LE 环境观察工具。",
+      "iconUrl": "",
+      "id": "fieldwatch",
+      "license": "MIT",
+      "name": "Fieldwatch",
+      "packageName": "app.fieldwatch",
+      "source": {
+        "assetInclude": "^Fieldwatch\\.apk$",
+        "repo": "OffGridPete/Fieldwatch",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jqssun",
+      "category": "浏览器隐私",
+      "description": "基于 Vanadium 的 Chromium 浏览器，支持扩展。",
+      "iconUrl": "",
+      "id": "titanium-browser",
+      "license": "GPL-2.0",
+      "name": "Titanium Browser",
+      "packageName": "io.github.jqssun.helium",
+      "source": {
+        "assetInclude": "^[\\d.]+-\\d+-arm64-v8a\\.apk$",
+        "repo": "jqssun/android-titanium-browser",
+        "type": "github"
+      }
+    },
+    {
+      "author": "federicoiosue",
+      "category": "生活安全",
+      "description": "笔记应用，支持提醒与附件。",
+      "iconUrl": "",
+      "id": "omni-notes",
+      "license": "GPL-3.0",
+      "name": "Omni Notes",
+      "packageName": "it.feio.android.omninotes",
+      "source": {
+        "assetInclude": "^OmniNotes-playRelease-[\\d.]+\\.apk$",
+        "repo": "federicoiosue/Omni-Notes",
+        "type": "github"
+      }
+    },
+    {
+      "author": "flipperdevices",
+      "category": "工具系统",
+      "description": "Flipper Zero 官方配套应用。",
+      "iconUrl": "",
+      "id": "flipper-zero",
+      "license": "MIT",
+      "name": "Flipper Zero",
+      "packageName": "com.flipperdevices.app",
+      "source": {
+        "assetInclude": "^flipper-zero-nogms-[\\d.]+\\.apk$",
+        "repo": "flipperdevices/Flipper-Android-App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "d4rken-org",
+      "category": "工具系统",
+      "description": "AirPods 电量与状态查看工具。",
+      "iconUrl": "",
+      "id": "capod",
+      "license": "GPL-3.0",
+      "name": "CAPod",
+      "packageName": "eu.darken.capod",
+      "source": {
+        "assetInclude": "^eu\\.darken\\.capod-v.+-FOSS-RELEASE\\.apk$",
+        "repo": "d4rken-org/capod",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Chooloo",
+      "category": "生活安全",
+      "description": "简洁的电话拨号应用。",
+      "iconUrl": "",
+      "id": "koler",
+      "license": "GPL-3.0",
+      "name": "Koler",
+      "packageName": "com.chooloo.www.koler",
+      "source": {
+        "assetInclude": "^koler-release\\.apk$",
+        "repo": "Chooloo/koler",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nearby-sharing",
+      "category": "工具系统",
+      "description": "与 Windows 附近共享互传文件。",
+      "iconUrl": "",
+      "id": "nearby-sharing",
+      "license": "GPL-3.0",
+      "name": "Nearby Sharing",
+      "packageName": "de.shortdev.nearby_sharing_windows",
+      "source": {
+        "assetInclude": "^de\\.shortdev\\.nearby_sharing_windows\\.\\d+\\.apk$",
+        "repo": "nearby-sharing/android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "生活安全",
+      "description": "无广告联系人管理。",
+      "iconUrl": "",
+      "id": "simple-contacts",
+      "license": "GPL-3.0",
+      "name": "Simple Contacts",
+      "packageName": "com.simplemobiletools.contacts.pro",
+      "source": {
+        "assetInclude": "^contacts-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Contacts",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AChep",
+      "category": "工具系统",
+      "description": "通知锁屏，抬腕或来通知时亮屏显示。",
+      "iconUrl": "",
+      "id": "acdisplay",
+      "license": "GPL-2.0",
+      "name": "AcDisplay",
+      "packageName": "com.achep.acdisplay",
+      "source": {
+        "assetInclude": "^AcDisplay-v[\\d.]+-release\\.apk$",
+        "repo": "AChep/AcDisplay",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "生活安全",
+      "description": "无广告电话拨号应用。",
+      "iconUrl": "",
+      "id": "simple-dialer",
+      "license": "GPL-3.0",
+      "name": "Simple Dialer",
+      "packageName": "com.simplemobiletools.dialer",
+      "source": {
+        "assetInclude": "^dialer-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Dialer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mayankmetha",
+      "category": "工具系统",
+      "description": "把手机变成 USB HID 键盘鼠标的工具。",
+      "iconUrl": "",
+      "id": "rucky",
+      "license": "GPL-3.0",
+      "name": "Rucky",
+      "packageName": "com.mayank.rucky",
+      "source": {
+        "assetInclude": "^rucky\\.apk$",
+        "repo": "mayankmetha/Rucky",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "生活安全",
+      "description": "无广告短信应用。",
+      "iconUrl": "",
+      "id": "simple-sms-messenger",
+      "license": "GPL-3.0",
+      "name": "Simple SMS Messenger",
+      "packageName": "com.simplemobiletools.smsmessenger",
+      "source": {
+        "assetInclude": "^sms-messenger-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-SMS-Messenger",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "生活安全",
+      "description": "时钟、闹钟与计时器。",
+      "iconUrl": "",
+      "id": "simple-clock",
+      "license": "GPL-3.0",
+      "name": "Simple Clock",
+      "packageName": "com.simplemobiletools.clock",
+      "source": {
+        "assetInclude": "^clock-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Clock",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "工具系统",
+      "description": "无广告计算器。",
+      "iconUrl": "",
+      "id": "simple-calculator",
+      "license": "GPL-3.0",
+      "name": "Simple Calculator",
+      "packageName": "com.simplemobiletools.calculator",
+      "source": {
+        "assetInclude": "^calculator-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Calculator",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tejado",
+      "category": "生活安全",
+      "description": "把安卓设备当离线密码管理器，USB/蓝牙自动输入。",
+      "iconUrl": "",
+      "id": "authorizer",
+      "license": "GPL-3.0",
+      "name": "Authorizer",
+      "packageName": "net.tjado.passwdsafe",
+      "source": {
+        "assetInclude": "^authorizer-release\\.apk$",
+        "repo": "tejado/Authorizer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bndeff",
+      "category": "浏览器隐私",
+      "description": "SOCKS5 代理客户端（VPN 模式转发）。",
+      "iconUrl": "",
+      "id": "socksdroid",
+      "license": "GPL-3.0",
+      "name": "SocksDroid",
+      "packageName": "net.typeblog.socks",
+      "source": {
+        "assetInclude": "^socksdroid-[\\d.]+\\.apk$",
+        "repo": "bndeff/socksdroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MaintainTeam",
+      "category": "生活安全",
+      "description": "恶意软件扫描器（MaintainTeam 续作）。",
+      "iconUrl": "",
+      "id": "hypatia",
+      "license": "AGPL-3.0",
+      "name": "Hypatia",
+      "packageName": "org.maintainteam.hypatia",
+      "source": {
+        "assetInclude": "^hypatia_v[\\d.]+\\.apk$",
+        "repo": "MaintainTeam/Hypatia",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "工具系统",
+      "description": "快速启动常用应用的启动器。",
+      "iconUrl": "",
+      "id": "simple-app-launcher",
+      "license": "GPL-3.0",
+      "name": "Simple App Launcher",
+      "packageName": "com.simplemobiletools.applauncher",
+      "source": {
+        "assetInclude": "^app-launcher-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-App-Launcher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "flxholle",
+      "category": "工具系统",
+      "description": "给快捷设置面板添加实用磁贴。",
+      "iconUrl": "",
+      "id": "quicktiles",
+      "license": "GPL-3.0",
+      "name": "QuickTiles",
+      "packageName": "com.asdoi.quicktiles",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "flxholle/QuickTiles",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Aircoookie",
+      "category": "工具系统",
+      "description": "WLED 灯带控制器官方应用。",
+      "iconUrl": "",
+      "id": "wled",
+      "license": "MIT",
+      "name": "WLED",
+      "packageName": "com.aircoookie.WLED",
+      "source": {
+        "assetInclude": "^WLED_[\\d.]+\\.apk$",
+        "repo": "Aircoookie/WLED-App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "plusCubed",
+      "category": "工具系统",
+      "description": "Logcat 日志查看与记录工具。",
+      "iconUrl": "",
+      "id": "matlog",
+      "license": "GPL-3.0",
+      "name": "MatLog",
+      "packageName": "com.pluscubed.matlog",
+      "source": {
+        "assetInclude": "^com\\.pluscubed\\.matlog-[\\d.]+\\.apk$",
+        "repo": "plusCubed/matlog",
+        "type": "github"
+      }
+    },
+    {
+      "author": "openintents",
+      "category": "工具系统",
+      "description": "经典开源文件管理器。",
+      "iconUrl": "",
+      "id": "oi-file-manager",
+      "license": "Apache-2.0",
+      "name": "OI File Manager",
+      "packageName": "org.openintents.filemanager",
+      "source": {
+        "assetInclude": "^FileManager-release-[\\d.]+\\.apk$",
+        "repo": "openintents/filemanager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "工具系统",
+      "description": "无广告轻量键盘。",
+      "iconUrl": "",
+      "id": "simple-keyboard",
+      "license": "GPL-3.0",
+      "name": "Simple Keyboard",
+      "packageName": "com.simplemobiletools.keyboard",
+      "source": {
+        "assetInclude": "^keyboard-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Keyboard",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fennifith",
+      "category": "生活安全",
+      "description": "闹钟应用（已归档）。",
+      "iconUrl": "",
+      "id": "alarmio",
+      "license": "Apache-2.0",
+      "name": "Alarmio",
+      "packageName": "me.jfenn.alarmio",
+      "source": {
+        "assetInclude": "^alarmio\\.apk$",
+        "repo": "fennifith/Alarmio",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ghmxr",
+      "category": "工具系统",
+      "description": "通过 FTP 分享手机文件。",
+      "iconUrl": "",
+      "id": "ftpshare",
+      "license": "GPL-3.0",
+      "name": "FTPShare",
+      "packageName": "com.github.ghmxr.ftpshare",
+      "source": {
+        "assetInclude": "^ftpshare-build\\d+-\\d+\\.apk$",
+        "repo": "ghmxr/ftpshare",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OneKeePass",
+      "category": "生活安全",
+      "description": "KeePass 密码库管理器。",
+      "iconUrl": "",
+      "id": "onekeepass",
+      "license": "GPL-3.0",
+      "name": "OneKeePass",
+      "packageName": "com.onekeepassmobile",
+      "source": {
+        "assetInclude": "^OneKeePass-arm64-v8a-release\\.apk$",
+        "repo": "OneKeePass/mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tytydraco",
+      "category": "工具系统",
+      "description": "增强系统省电模式的工具。",
+      "iconUrl": "",
+      "id": "buoy",
+      "license": "BSD-2-Clause",
+      "name": "Buoy",
+      "packageName": "com.draco.buoy",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "tytydraco/Buoy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "chenzyadb",
+      "category": "工具系统",
+      "description": "电池状态监测应用。",
+      "iconUrl": "",
+      "id": "cumulus",
+      "license": "GPL-3.0",
+      "name": "Cumulus",
+      "packageName": "cumulus.battery.stats",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "chenzyadb/Cumulus-APP",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sammyZi",
+      "category": "浏览器隐私",
+      "description": "免 root 防火墙。",
+      "iconUrl": "",
+      "id": "warden",
+      "license": "GPL-3.0",
+      "name": "Warden",
+      "packageName": "dev.warden",
+      "source": {
+        "assetInclude": "^warden-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "sammyZi/warden",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
