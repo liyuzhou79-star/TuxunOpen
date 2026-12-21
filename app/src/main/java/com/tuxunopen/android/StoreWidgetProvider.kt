@@ -255,7 +255,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             refreshAllStoreWidgetProviderEntry(context)
         }
     
-fun refreshAllStoreWidgetProviderEntry(context: Context) =
+private fun refreshAllStoreWidgetProviderEntry(context: Context) =
 refreshAll(context = context)
 }
 }

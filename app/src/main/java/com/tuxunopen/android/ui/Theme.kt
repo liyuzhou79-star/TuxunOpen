@@ -98,7 +98,7 @@ private inline fun darkScheme(p: Palette): ColorScheme = darkColorScheme(
 )
 
 /** Expressive 形状档：只用 shapes token，UI 代码里不手写圆角（Beta 样板）。 */
-val AppShapes = Shapes(
+private val AppShapes = Shapes(
     extraSmall = roundedCornerShapeEntry(4.dpEntry()),
     small = roundedCornerShapeEntry(8.dpEntry()),
     medium = roundedCornerShapeEntry(12.dpEntry()),

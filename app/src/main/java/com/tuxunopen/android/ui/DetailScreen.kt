@@ -1545,7 +1545,7 @@ fun shareText(app: CatalogApp): String {
     }
 }
 
-fun licenseExplanation(spdx: String): String {
+private fun licenseExplanation(spdx: String): String {
     val noWarranty = "作者不提供任何担保，出了问题不能找作者索赔。"
     return when {
         spdx.startsWithEntry("AGPL") ->
@@ -1596,7 +1596,7 @@ fun licenseExplanation(spdx: String): String {
 
 
 /** Strip markdown noise so release notes read like plain text. */
-fun cleanReleaseNotes(raw: String): String {
+private fun cleanReleaseNotes(raw: String): String {
     // Perf (v6.57.0): map + filter + take + join was
     // four passes; clean line by line straight into
     // the output and stop at 60 lines. Same output.

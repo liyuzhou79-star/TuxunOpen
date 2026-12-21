@@ -41,7 +41,7 @@ import java.util.zip.GZIPOutputStream
 // replaced; values, order and text unchanged.
 internal const val SharedIntMaxValue: Int = Int.MAX_VALUE
 
-internal const val SharedIntMinValue: Int = Int.MIN_VALUE
+private const val SharedIntMinValue: Int = Int.MIN_VALUE
 
 internal const val SharedLongMaxValue: Long = Long.MAX_VALUE
 
@@ -207,7 +207,7 @@ private class SafePrefs(
     }
 }
 
-internal fun Context.cachedPrefs(name: String): SharedPreferences {
+private fun Context.cachedPrefs(name: String): SharedPreferences {
     prefsCache[name]?.letEntry { return it }
     val prefs = SafePrefs(
         applicationContext
@@ -249,7 +249,7 @@ private const val HEX_UPPER = "0123456789ABCDEF"
  * path runs this for every list row / preload candidate).
  * [separator] goes between bytes, e.g. ":" for fingerprints.
  */
-internal fun ByteArray.hexString(
+private fun ByteArray.hexString(
     upper: Boolean = false,
     separator: String = "",
 ): String {
@@ -347,7 +347,7 @@ private val takeSliceLock = Any()
 private val takeSliceCache =
     java.util.IdentityHashMap<List<*>, Triple<Int, Int, List<*>>>()
 
-internal fun <T> List<T>.takeCachedDirect(n: Int): List<T> {
+private fun <T> List<T>.takeCachedDirect(n: Int): List<T> {
     if (n <= 0) return emptyListEntry()
     synchronizedEntry(takeSliceLock) {
         val hit = takeSliceCache[this]
@@ -967,7 +967,7 @@ private inline fun hasNonAscii(text: CharSequence): Boolean {
     return false
 }
 
-internal fun String.startsWithDirect(
+private fun String.startsWithDirect(
     prefix: String,
     ignoreCase: Boolean = false,
 ): Boolean {
@@ -990,7 +990,7 @@ internal fun String.startsWithDirect(
     return true
 }
 
-internal fun String.endsWithDirect(
+private fun String.endsWithDirect(
     suffix: String,
     ignoreCase: Boolean = false,
 ): Boolean {
@@ -1028,7 +1028,7 @@ internal inline fun String.removeSuffixDirect(suffix: String): String =
         this
     }
 
-internal fun String.equalsIgnoreCaseDirect(
+private fun String.equalsIgnoreCaseDirect(
     other: String,
     ignoreCase: Boolean = true,
 ): Boolean {
@@ -1047,7 +1047,7 @@ internal fun String.equalsIgnoreCaseDirect(
     return true
 }
 
-internal fun String.containsDirect(
+private fun String.containsDirect(
     other: String,
     ignoreCase: Boolean = false,
 ): Boolean {
@@ -1242,7 +1242,7 @@ internal inline fun String.substringAfterLastDirect(
 // Same result as toLongOrNull: optional sign, digits
 // only, overflow or junk gives null. Non-ASCII digits
 // keep the original parser.
-internal fun String.toLongOrNullDirect(): Long? {
+private fun String.toLongOrNullDirect(): Long? {
     if (isEmpty()) return null
     if (hasNonAsciiEntry(this)) return toLongOrNull()
     var index = 0
@@ -1273,7 +1273,7 @@ internal fun String.toLongOrNullDirect(): Long? {
     return result
 }
 
-internal fun String.toIntOrNullDirect(): Int? {
+private fun String.toIntOrNullDirect(): Int? {
     if (hasNonAsciiEntry(this)) return toIntOrNull()
     val value = toLongOrNullEntry() ?: return null
     if (value < SharedIntMinValue || value > SharedIntMaxValue) {
@@ -1403,7 +1403,7 @@ internal inline fun <T> List<T>.randomOrNullDirect(): T? =
 // comparing keys, and the final fallback walks to
 // the first different key so a pool with at least
 // two distinct keys never repeats.
-internal fun <T> List<T>.randomAvoidingDirect(
+private fun <T> List<T>.randomAvoidingDirect(
     lastKey: String?,
     key: (T) -> String,
 ): T? {
@@ -1749,7 +1749,7 @@ internal inline fun String.splitDirect(sep: Char): List<String> {
     return out
 }
 
-internal fun String.splitCharsDirect(
+private fun String.splitCharsDirect(
     vararg seps: Char,
     maxParts: Int = SharedIntMaxValue,
 ): List<String> {
@@ -2832,6 +2832,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim28 = root.optInt("slim28", 0) == 1
+        // Slim (v10.138.0): twenty-ninth slim, bundled
+        // fallback only (top-level slim29
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim29 = root.optInt("slim29", 0) == 1
+        fun expandSlim29Text(value: String): String =
+            value
+                .replace("ðM", "around")
+                .replace("ðL", "offers")
+                .replace("ðK", "Source")
+                .replace("ðJ", "itself")
+                .replace("ðI", "Screen")
+                .replace("ðH", "direct")
+                .replace("ðG", "Faster")
+                .replace("ðF", "recent")
+                .replace("ðE", "public")
+                .replace("ðD", "whether")
+                .replace("ðC", "Privacy")
+                .replace("ðB", "follows")
+                .replace("ðA", "Discord")
+                .replace("ðz", "Network")
+                .replace("ðy", "Notable")
+                .replace("ðx", "smaller")
+                .replace("ðw", "Ability")
+                .replace("ðv", "entries")
+                .replace("ðu", "Upgrade")
+                .replace("ðt", "Profile")
+                .replace("ðs", "parsing")
+                .replace("ðr", "Bitcoin")
+                .replace("ðq", "Signing")
+                .replace("ðp", "tablets")
+                .replace("ðo", "episode")
+                .replace("ðn", "OpenList")
+                .replace("ðm", "DeepSeek")
+                .replace("ðl", "function")
+                .replace("ðk", "stations")
+                .replace("ðj", "powerful")
+                .replace("ði", "rotation")
+                .replace("ðh", "specific")
+                .replace("ðg", "possible")
+                .replace("ðf", "reminder")
+                .replace("ðe", "IMPROVED")
+                .replace("ðd", "matching")
+                .replace("ðc", "allowing")
+                .replace("ðb", "creating")
+                .replace("ða", "preserve")
+                .replace("ð9", "all-in-one")
+                .replace("ð8", "introduces")
+                .replace("ð7", "Indonesian")
+                .replace("ð6", "Chromecast")
+                .replace("ð5", "visibility")
+                .replace("ð4", "Introduced")
+                .replace("ð3", "t-x64-setup.exe")
+                .replace("ð2", "www.patreon.com")
+                .replace("ð1", "Sharique-Hassan-Malik")
         fun expandSlim28Text(value: String): String =
             value
                 .replace("ÐM", "target")
@@ -3676,6 +3735,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim29) out = expandSlim29Text(out)
             if (slim28) out = expandSlim28Text(out)
             if (slim27) out = expandSlim27Text(out)
             if (slim26) out = expandSlim26Text(out)
@@ -3705,7 +3765,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -4914,7 +4974,7 @@ enum class CatalogSource(
             return OFFICIAL
         }
     
-fun fromIdCatalogSourceEntry(id: String?): CatalogSource =
+private fun fromIdCatalogSourceEntry(id: String?): CatalogSource =
 fromId(id = id)
 }
 }
@@ -5682,16 +5742,16 @@ cacheFile(context = context)
 private fun activeCacheFileCatalogRepositoryEntry(context: Context): File? =
 activeCacheFile(context = context)
 
-fun loadCachedCatalogRepositoryEntry(context: Context): CatalogState? =
+private fun loadCachedCatalogRepositoryEntry(context: Context): CatalogState? =
 loadCached(context = context)
 
-fun loadBundledCatalogRepositoryEntry(context: Context): Catalog =
+private fun loadBundledCatalogRepositoryEntry(context: Context): Catalog =
 loadBundled(context = context)
 
-fun lastSuccessfulSourceCatalogRepositoryEntry(context: Context): CatalogSource? =
+private fun lastSuccessfulSourceCatalogRepositoryEntry(context: Context): CatalogSource? =
 lastSuccessfulSource(context = context)
 
-fun lastFetchFellBackCatalogRepositoryEntry(context: Context): Boolean =
+private fun lastFetchFellBackCatalogRepositoryEntry(context: Context): Boolean =
 lastFetchFellBack(context = context)
 }
 
@@ -6737,7 +6797,7 @@ fun compareVersions(a: String, b: String): Int {
  * half-up like "%.1f"/"%.0f" for these inputs and the
  * separator is always a dot, so labels are unchanged.
  */
-fun formatFixed(value: Double, decimals: Int): String {
+private fun formatFixed(value: Double, decimals: Int): String {
     val scale = if (decimals == 1) 10L else 1L
     val scaled =
         kotlin.math.floor(value * scale + 0.5).toLongEntry()
@@ -6761,7 +6821,7 @@ private val pad2Labels = Array(100) {
  * Callers pass clock/day values in 0..59, where this is
  * exactly "%02d"; anything else prints as-is.
  */
-fun formatPad2(value: Int): String =
+private fun formatPad2(value: Int): String =
     if (value in 0..99) pad2Labels[value]
     else value.toStringEntry()
 
@@ -6774,7 +6834,7 @@ fun formatPad2(value: Int): String =
 private val percentLabelCache =
     java.util.concurrent.ConcurrentHashMap<Long, String>(512)
 
-fun formatPercentLabel(percent: Double): String {
+private fun formatPercentLabel(percent: Double): String {
     val scaled =
         kotlin.math.floor(percent * 10.0 + 0.5).toLongEntry()
     percentLabelCache[scaled]?.letEntry { return it }
@@ -7294,7 +7354,7 @@ object FavoritesStore {
 // into a list first. Segments arrive in split
 // order, including a trailing empty segment;
 // return false from [block] to stop early.
-internal fun String.scanSegmentsDirect(
+private fun String.scanSegmentsDirect(
     sep: Char,
     maxSegments: Int,
     block: (String) -> Boolean,
@@ -7786,7 +7846,7 @@ object UpdateSubscriptionStore {
 private fun prefsUpdateSubscriptionStoreEntry(context: Context) =
 prefs(context = context)
 
-fun isSubscribedUpdateSubscriptionStoreEntry(context: Context, id: String): Boolean =
+private fun isSubscribedUpdateSubscriptionStoreEntry(context: Context, id: String): Boolean =
 isSubscribed(context = context, id = id)
 }
 
@@ -8119,7 +8179,7 @@ data class CatalogChangeEntry(
  * edits (intro, stars, screenshots) deliberately do not count as
  * an update. Pure.
  */
-fun catalogReleaseSignature(app: CatalogApp): String {
+private fun catalogReleaseSignature(app: CatalogApp): String {
     val version = app.version.trimEntry().lowercaseEntry()
         .removePrefixEntry("v")
     val digest = app.digest?.trimEntry()?.lowercaseEntry().orEmptyEntry()
@@ -9683,7 +9743,7 @@ entryId(entry = entry)
  * not updates. Blank ids are ignored; on duplicate ids the first
  * entry in each catalog wins.
  */
-fun catalogChangelogBetween(
+private fun catalogChangelogBetween(
     previous: Catalog,
     current: Catalog,
 ): CatalogChangelog {
@@ -10824,19 +10884,19 @@ containsWord(text = text, q = q)
 private fun compactedTextSearchMatchEntry(text: String): String =
 compactedText(text = text)
 
-fun normalizeSearchMatchEntry(text: String): String =
+private fun normalizeSearchMatchEntry(text: String): String =
 normalize(text = text)
 
-fun isSubsequenceSearchMatchEntry(query: String, text: String): Boolean =
+private fun isSubsequenceSearchMatchEntry(query: String, text: String): Boolean =
 isSubsequence(query = query, text = text)
 
-fun initialsSearchMatchEntry(text: String): String =
+private fun initialsSearchMatchEntry(text: String): String =
 initials(text = text)
 
-fun fuzzyBudgetSearchMatchEntry(queryLength: Int): Int =
+private fun fuzzyBudgetSearchMatchEntry(queryLength: Int): Int =
 fuzzyBudget(queryLength = queryLength)
 
-fun editDistanceSearchMatchEntry(a: String, b: String, maxDistance: Int = 3): Int =
+private fun editDistanceSearchMatchEntry(a: String, b: String, maxDistance: Int = 3): Int =
 editDistance(a = a, b = b, maxDistance = maxDistance)
 }
 
@@ -10846,7 +10906,7 @@ editDistance(a = a, b = b, maxDistance = maxDistance)
  * minus a stale penalty. Roughly 0..100; unknown facts score
  * low, never invented. Pure given [nowMillis].
  */
-fun catalogActivityScore(
+private fun catalogActivityScore(
     app: CatalogApp,
     nowMillis: Long = nowMillisEntry(),
 ): Int {
@@ -11031,31 +11091,31 @@ internal inline fun <T> mutableStateDirect(
     value: T,
 ): MutableState<T> = mutableStateOf(value)
 
-internal fun CoroutineScope.launchDirect(
+private fun CoroutineScope.launchDirect(
     block: suspend CoroutineScope.() -> Unit,
 ): Job = launch(block = block)
 
-internal fun CoroutineScope.launchIoDirect(
+private fun CoroutineScope.launchIoDirect(
     block: suspend CoroutineScope.() -> Unit,
 ): Job = launch(Dispatchers.IO, block = block)
 
-internal fun CoroutineScope.launchMainDirect(
+private fun CoroutineScope.launchMainDirect(
     block: suspend CoroutineScope.() -> Unit,
 ): Job = launch(Dispatchers.Main, block = block)
 
-internal suspend fun <T> withIoDirect(
+private suspend fun <T> withIoDirect(
     block: suspend CoroutineScope.() -> T,
 ): T = withContext(Dispatchers.IO, block)
 
-internal suspend fun <T> withMainDirect(
+private suspend fun <T> withMainDirect(
     block: suspend CoroutineScope.() -> T,
 ): T = withContext(Dispatchers.Main, block)
 
-internal suspend fun <T> withDefaultDirect(
+private suspend fun <T> withDefaultDirect(
     block: suspend CoroutineScope.() -> T,
 ): T = withContext(Dispatchers.Default, block)
 
-internal suspend fun <T> withNonCancellableDirect(
+private suspend fun <T> withNonCancellableDirect(
     block: suspend CoroutineScope.() -> T,
 ): T = withContext(NonCancellable, block)
 
@@ -11097,11 +11157,11 @@ internal inline fun <K, V> MutableMap<K, V>.clearDirect() {
     clear()
 }
 
-internal fun StringBuilder.appendDirect(
+private fun StringBuilder.appendDirect(
     value: Any?,
 ): StringBuilder = appendEntry(value)
 
-internal fun StringBuilder.appendDirect(
+private fun StringBuilder.appendDirect(
     value: CharSequence?,
     start: Int,
     end: Int,
@@ -11393,7 +11453,7 @@ internal inline fun android.content.Context.startActivityDirect(
     startActivity(intent)
 }
 
-internal fun Enum<*>.ordinalEntry(): Int = ordinal
+private fun Enum<*>.ordinalEntry(): Int = ordinal
 
 internal inline fun java.io.File.absolutePathDirect(): String =
     absolutePath
@@ -11474,13 +11534,13 @@ internal val SharedBatchItemStatusSkipped: BatchItemStatus = BatchItemStatus.SKI
 
 internal val SharedBatchOperationUpdate: BatchOperation = BatchOperation.UPDATE
 
-internal val SharedCatalogOriginBundled: CatalogOrigin = CatalogOrigin.BUNDLED
+private val SharedCatalogOriginBundled: CatalogOrigin = CatalogOrigin.BUNDLED
 
-internal val SharedCatalogOriginCache: CatalogOrigin = CatalogOrigin.CACHE
+private val SharedCatalogOriginCache: CatalogOrigin = CatalogOrigin.CACHE
 
-internal val SharedCatalogOriginNetwork: CatalogOrigin = CatalogOrigin.NETWORK
+private val SharedCatalogOriginNetwork: CatalogOrigin = CatalogOrigin.NETWORK
 
-internal val SharedCatalogSourceOfficial: CatalogSource = CatalogSource.OFFICIAL
+private val SharedCatalogSourceOfficial: CatalogSource = CatalogSource.OFFICIAL
 
 internal val SharedCatalogSubscriptionKindCategory: CatalogSubscriptionKind = CatalogSubscriptionKind.CATEGORY
 
@@ -11626,7 +11686,7 @@ internal val SharedHomeSectionSmallApps: HomeSection = HomeSection.SMALL_APPS
 
 internal val SharedHomeSectionTodayPick: HomeSection = HomeSection.TODAY_PICK
 
-internal val SharedImagePreloadPolicyAlways: ImagePreloadPolicy = ImagePreloadPolicy.ALWAYS
+private val SharedImagePreloadPolicyAlways: ImagePreloadPolicy = ImagePreloadPolicy.ALWAYS
 
 internal val SharedImagePreloadPolicyOff: ImagePreloadPolicy = ImagePreloadPolicy.OFF
 
@@ -11891,7 +11951,7 @@ internal inline fun <K, V> Map<K, V>.keysDirect(): Set<K> = keys
 
 internal inline fun <K, V> Map<K, V>.valuesDirect(): Collection<V> = values
 
-internal fun <K, V> Map<K, V>.entriesDirect(): Set<Map.Entry<K, V>> =
+private fun <K, V> Map<K, V>.entriesDirect(): Set<Map.Entry<K, V>> =
     entries
 
 internal fun List<*>.lastIndexDirect(): Int = lastIndex
@@ -11918,21 +11978,21 @@ internal inline fun ShortArray.lastIndexDirect(): Int = lastIndex
 
 internal inline fun intArrayDirect(size: Int): IntArray = IntArray(size)
 
-internal fun intArrayDirect(
+private fun intArrayDirect(
     size: Int,
     init: (Int) -> Int,
 ): IntArray = IntArray(size, init)
 
 internal inline fun longArrayDirect(size: Int): LongArray = LongArray(size)
 
-internal fun longArrayDirect(
+private fun longArrayDirect(
     size: Int,
     init: (Int) -> Long,
 ): LongArray = LongArray(size, init)
 
 internal inline fun byteArrayDirect(size: Int): ByteArray = ByteArray(size)
 
-internal fun byteArrayDirect(
+private fun byteArrayDirect(
     size: Int,
     init: (Int) -> Byte,
 ): ByteArray = ByteArray(size, init)
@@ -11975,11 +12035,11 @@ internal inline fun java.io.Writer.writeDirect(
     write(text, offset, length)
 }
 
-internal fun <T> threadLocalDirect(
+private fun <T> threadLocalDirect(
     supplier: () -> T,
 ): ThreadLocal<T> = ThreadLocal.withInitial { supplier() }
 
-internal suspend fun delayDirect(timeMillis: Long) {
+private suspend fun delayDirect(timeMillis: Long) {
     kotlinx.coroutines.delay(timeMillis)
 }
 
@@ -12030,7 +12090,7 @@ internal inline fun downloadDownloadingDirect(
     percent, doneBytes, totalBytes, bytesPerSecond, attempt, note,
 )
 
-internal fun downloadReadyDirect(
+private fun downloadReadyDirect(
     file: java.io.File,
 ): DownloadState.ReadyToInstall = DownloadState.ReadyToInstall(file)
 
@@ -12073,7 +12133,7 @@ internal inline fun catalogDirect(
     changelog: CatalogChangelog? = null,
 ): Catalog = Catalog(generatedAt = generatedAt, apps = apps, changelog = changelog)
 
-internal fun catalogStateDirect(
+private fun catalogStateDirect(
     catalog: Catalog,
     origin: CatalogOrigin,
     fetchedAtMillis: Long,
@@ -12426,7 +12486,7 @@ internal inline fun java.io.OutputStream.bufferedEntry(
 internal inline fun byteArrayEntry(size: Int): ByteArray =
     byteArrayDirect(size = size)
 
-internal fun byteArrayEntry(
+private fun byteArrayEntry(
     size: Int,
     init: (Int) -> Byte,
 ): ByteArray =
@@ -12497,7 +12557,7 @@ internal inline fun catalogSearchFilterEntry(
 ): CatalogSearchFilter =
     catalogSearchFilterDirect(sources = sources, licenses = licenses, minSizeBytes = minSizeBytes, maxSizeBytes = maxSizeBytes)
 
-internal fun catalogStateEntry(
+private fun catalogStateEntry(
     catalog: Catalog,
     origin: CatalogOrigin,
     fetchedAtMillis: Long,
@@ -13354,7 +13414,7 @@ internal inline fun java.net.HttpURLConnection.responseCodeEntry(
 ): Int =
     this.responseCodeDirect()
 
-internal fun String.scanSegmentsEntry(
+private fun String.scanSegmentsEntry(
     sep: Char,
     maxSegments: Int,
     block: (String) -> Boolean,

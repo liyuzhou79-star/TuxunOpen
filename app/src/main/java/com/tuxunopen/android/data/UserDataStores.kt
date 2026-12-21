@@ -1459,7 +1459,7 @@ normalizeFilter(filter = filter)
 private fun loadRawSavedSearchesEntry(context: Context): List<SavedSearch> =
 loadRaw(context = context)
 
-fun updateSavedSearchesEntry(
+private fun updateSavedSearchesEntry(
         context: Context,
         id: String,
         name: String? = null,
@@ -2006,7 +2006,7 @@ enum class HomeSection(
             CATEGORY_GRID,
         )
     
-fun fromIdHomeSectionEntry(id: String?): HomeSection? =
+private fun fromIdHomeSectionEntry(id: String?): HomeSection? =
 fromId(id = id)
 }
 }
@@ -2027,7 +2027,7 @@ data class HomeSectionSetting(
  * are appended visible in default order, and sort orders are
  * rewritten 0..n-1. Pure, so the UI and tests share one rule.
  */
-fun normalizeHomeSections(
+private fun normalizeHomeSections(
     stored: List<HomeSectionSetting>,
 ): List<HomeSectionSetting> {
     val seen = hashSetEntry<HomeSection>(stored.sizeEntry() * 2)
@@ -3556,7 +3556,7 @@ stateToJson(state = state)
 private fun prefsBatchOperationStoreEntry(context: Context) =
 prefs(context = context)
 
-fun saveBatchOperationStoreEntry(context: Context, state: BatchOperationState) =
+private fun saveBatchOperationStoreEntry(context: Context, state: BatchOperationState) =
 save(context = context, state = state)
 }
 
@@ -3601,7 +3601,7 @@ internal inline fun favoriteGroupImportResultDirect(
     membersAdded: Int,
 ): FavoriteGroupImportResult = FavoriteGroupImportResult(groupsAdded = groupsAdded, groupsMerged = groupsMerged, membersAdded = membersAdded)
 
-internal fun savedSearchDirect(
+private fun savedSearchDirect(
     id: String,
     name: String,
     query: String = "",
@@ -3641,7 +3641,7 @@ internal inline fun inboxEntryDirect(
     dedupeKey: String = "",
 ): InboxEntry = InboxEntry(id = id, kind = kind, title = title, body = body, appId = appId, timeMillis = timeMillis, read = read, dedupeKey = dedupeKey)
 
-internal fun installedListEntryDirect(
+private fun installedListEntryDirect(
     appId: String,
     name: String,
     packageName: String,
@@ -3987,7 +3987,7 @@ internal inline fun inboxEntryEntry(
 ): InboxEntry =
     inboxEntryDirect(id = id, kind = kind, title = title, body = body, appId = appId, timeMillis = timeMillis, read = read, dedupeKey = dedupeKey)
 
-internal fun installedListEntryEntry(
+private fun installedListEntryEntry(
     appId: String,
     name: String,
     packageName: String,
@@ -4011,7 +4011,7 @@ internal inline fun personalAppNoteEntry(
 ): PersonalAppNote =
     personalAppNoteDirect(appId = appId, rating = rating, note = note, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis)
 
-internal fun savedSearchEntry(
+private fun savedSearchEntry(
     id: String,
     name: String,
     query: String = "",

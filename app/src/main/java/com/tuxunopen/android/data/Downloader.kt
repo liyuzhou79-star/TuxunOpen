@@ -206,7 +206,7 @@ object DownloadRecords {
 private fun persistIdleEntry(context: Context, rows: List<DownloadRecord>) =
 persist(context = context, rows = rows)
 
-fun listIdleEntry(context: Context): List<DownloadRecord> =
+private fun listIdleEntry(context: Context): List<DownloadRecord> =
 list(context = context)
 }
 
@@ -839,7 +839,7 @@ fileBytes(file = file)
 private fun deleteFilesStorageManagerEntry(files: List<File>): Pair<Long, Int> =
 deleteFiles(files = files)
 
-fun cleanOfflinePackagesStorageManagerEntry(
+private fun cleanOfflinePackagesStorageManagerEntry(
         context: Context,
         keep: File? = null,
     ): StorageCleanResult =
@@ -2772,10 +2772,10 @@ iconsDir(context = context)
 private fun cacheNameIconPreloaderEntry(url: String): String =
 cacheName(url = url)
 
-fun shouldPreloadIconPreloaderEntry(context: Context): Boolean =
+private fun shouldPreloadIconPreloaderEntry(context: Context): Boolean =
 shouldPreload(context = context)
 
-fun isCachedIconPreloaderEntry(context: Context, url: String): Boolean =
+private fun isCachedIconPreloaderEntry(context: Context, url: String): Boolean =
 isCached(context = context, url = url)
 }
 
@@ -2857,7 +2857,7 @@ data class DownloadQueueSnapshot(
  * from it simply add 0 to the total. [pausedAll] defaults to the
  * live [Downloader] gate; pass it explicitly in tests/previews.
  */
-fun downloadQueueSnapshot(
+private fun downloadQueueSnapshot(
     states: Map<String, DownloadState>,
     queuedSizes: Map<String, Long> = emptyMapEntry(),
     pausedAll: Boolean = Downloader.isPausedAll,
@@ -2914,7 +2914,7 @@ fun downloadQueueSnapshot(
 }
 
 /** Snapshot with queued sizes taken from the catalog [apps]. */
-fun downloadQueueSnapshot(
+private fun downloadQueueSnapshot(
     states: Map<String, DownloadState>,
     apps: List<CatalogApp>,
     pausedAll: Boolean = Downloader.isPausedAll,
@@ -3152,7 +3152,7 @@ internal inline fun storageCleanResultEntry(
 // StorageManager and StorageCleaner). Only
 // files are reported; symlinked directories
 // are not entered. Same files, same order.
-internal fun walkFilesEntry(
+private fun walkFilesEntry(
     root: File,
     action: (File) -> Unit,
 ) {

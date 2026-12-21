@@ -81,7 +81,7 @@ import com.tuxunopen.android.data.runEntry
 /** Data store caps notes at 2000 chars; mirror it in the UI. */
 private const val MAX_NOTE_LENGTH = 2000
 
-fun starsText(stars: Int): String =
+private fun starsText(stars: Int): String =
     // Perf (v10.39.0): six fixed rows; constants
     // instead of two repeats plus concatenation.
     when (stars.coerceInEntry(0, 5)) {

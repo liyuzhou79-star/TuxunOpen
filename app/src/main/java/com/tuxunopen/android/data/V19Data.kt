@@ -104,7 +104,7 @@ data class CatalogSubscription(
 }
 
 /** Trim + lowercase; the one normalization matching/backup share. */
-fun normalizeSubscriptionValue(value: String): String =
+private fun normalizeSubscriptionValue(value: String): String =
     value.trimEntry().lowercaseRootEntry()
 
 /**
@@ -765,7 +765,7 @@ deduped(subs = subs)
 private fun cleanValueCatalogSubscriptionStoreEntry(value: String): String =
 cleanValue(value = value)
 
-fun getCatalogSubscriptionStoreEntry(
+private fun getCatalogSubscriptionStoreEntry(
         context: Context,
         kind: CatalogSubscriptionKind,
         value: String,
@@ -867,7 +867,7 @@ if (parts.isEmptyEntry()) {
 private val formatPerfMillisCache =
     java.util.concurrent.ConcurrentHashMap<Long, String>(2048)
 
-fun formatPerfMillis(millis: Long): String {
+private fun formatPerfMillis(millis: Long): String {
     formatPerfMillisCache[millis]?.letEntry { return it }
     val label = formatPerfMillisRaw(millis)
     if (formatPerfMillisCache.sizeEntry() > 2048) {
@@ -897,7 +897,7 @@ else -> "${millis / 1000} 秒"
 data class PerfKindSummary(
 val kind: PerfEventKind,
 val sampleCount: Int,
-val failureCount: Int,
+private val failureCount: Int,
 val lastMillis: Long?,
 val lastAtMillis: Long,
 val averageMillis: Long?,
@@ -909,7 +909,7 @@ val maxMillis: Long?,
 * Recent-vs-earlier average change, percent: negative means
 * getting faster. Null until both windows have samples.
 */
-val trendPercent: Int?,
+private val trendPercent: Int?,
 ) {
 val isEmpty: Boolean get() = sampleCount == 0 && failureCount == 0
 
@@ -1245,7 +1245,7 @@ for (sample in samples) {
 if (sample.kind == kind) mine.addEntry(sample)
 }
 mine.sortByLongDescendingEntry { it.timeMillis}
-val okSamples = arrayListEntry<PerfSample>(mine.sizeEntry())
+private val okSamples = arrayListEntry<PerfSample>(mine.sizeEntry())
 val durations = arrayListEntry<Long>(mine.sizeEntry())
 for (sample in mine) {
 if (sample.ok) {
@@ -1255,19 +1255,19 @@ durations.addEntry(sample.durationMillis)
 }
 durations.sortEntry()
 // Trend: newest half (at most 10) vs the half before it.
-val recentSize = minEntry(10, okSamples.sizeEntry())
-val earlierSize = minEntry(10, okSamples.sizeEntry() - recentSize)
+private val recentSize = minEntry(10, okSamples.sizeEntry())
+private val earlierSize = minEntry(10, okSamples.sizeEntry() - recentSize)
 val trend = if (recentSize >= 3 && earlierSize >= 3) {
-var recentSum = 0.0
+private var recentSum = 0.0
 for (i in 0 until recentSize) {
 recentSum += okSamples[i].durationMillis
 }
-val recentAvg = recentSum / recentSize
-var earlierSum = 0.0
+private val recentAvg = recentSum / recentSize
+private var earlierSum = 0.0
 for (i in recentSize until recentSize + earlierSize) {
 earlierSum += okSamples[i].durationMillis
 }
-val earlierAvg = earlierSum / earlierSize
+private val earlierAvg = earlierSum / earlierSize
 if (earlierAvg > 0) {
 ((recentAvg - earlierAvg) / earlierAvg * 100)
 .toIntEntry()
@@ -1348,13 +1348,13 @@ percentile(sortedAsc = sortedAsc, fraction = fraction)
 private fun loadRawPerfAuditStoreEntry(context: Context): List<PerfSample> =
 loadRaw(context = context)
 
-fun summarizePerfAuditStoreEntry(
+private fun summarizePerfAuditStoreEntry(
 kind: PerfEventKind,
 samples: List<PerfSample>,
 ): PerfKindSummary =
 summarize(kind = kind, samples = samples)
 
-fun recordPerfAuditStoreEntry(
+private fun recordPerfAuditStoreEntry(
 context: Context,
 kind: PerfEventKind,
 durationMillis: Long,
@@ -1390,7 +1390,7 @@ startElapsedRealtime = elapsedRealtimeEntry()
 }
 
 /** Milliseconds since the start mark; -1 when never marked. */
-fun elapsedSinceStartMillis(): Long =
+private fun elapsedSinceStartMillis(): Long =
 if (startElapsedRealtime < 0) {
 -1L
 } else {
@@ -1511,7 +1511,7 @@ return sb.toStringEntry()
 
 /** Machine-readable form of exactly what the card shows. */
 fun toJson(): JSONObject {
-val factsArr = jsonArrayOfEntry(facts) { fact ->
+private val factsArr = jsonArrayOfEntry(facts) { fact ->
 jsonObjectEntry()
 .putEntry("label", fact.label)
 .putEntry("value", fact.value)
@@ -1543,7 +1543,7 @@ return jsonObjectEntry()
 * sheet — never a default.
 */
 object AppShareCards {
-const val FOOTER: String =
+private const val FOOTER: String =
 "—— 来自 TuxunOpen 图寻开源商店（GitHub 与 F-Droid 开源 App 精选）"
 
 /** Official link, same derivation as the v0.9.0 text share. */

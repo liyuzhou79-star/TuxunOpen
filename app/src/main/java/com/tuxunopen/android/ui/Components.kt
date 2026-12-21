@@ -447,7 +447,7 @@ private inline fun imageRecentlyFailed(url: String): Boolean {
 }
 
 /** Memory-cache peek for first-frame display (v10.7.0). */
-fun peekImageCache(
+private fun peekImageCache(
     url: String,
     maxDimensionPx: Int,
 ): ImageBitmap? =
@@ -926,14 +926,14 @@ private const val SCROLLBAR_ACTIVE_ALPHA = 0.55f
 internal val PageContentPadding = paddingValuesEntry(
     horizontal = 16.dpEntry(), vertical = 12.dpEntry(),
 )
-internal val PageContentPadding16 = paddingValuesEntry(16.dpEntry())
+private val PageContentPadding16 = paddingValuesEntry(16.dpEntry())
 internal val PageContentPaddingTop16 = paddingValuesEntry(
     start = 16.dpEntry(), end = 16.dpEntry(), top = 16.dpEntry(), bottom = 12.dpEntry(),
 )
 internal val RowContentPadding2 = paddingValuesEntry(
     horizontal = 2.dpEntry(),
 )
-internal val ZeroContentPadding = paddingValuesEntry(0.dpEntry())
+private val ZeroContentPadding = paddingValuesEntry(0.dpEntry())
 internal val PageSpacedBy10 = spacedByEntry(10.dpEntry())
 
 // Perf (v10.63.0): theme token reads
@@ -2316,13 +2316,13 @@ internal fun appTopAppBarColors(): TopAppBarColors {
 // unchanged.
 internal val SharedHeight96: Modifier = Modifier.heightEntry(96.dpEntry())
 internal val SharedPadding14: Modifier = Modifier.paddingEntry(14.dpEntry())
-internal val SharedPaddingH14V10: Modifier = Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 10.dpEntry())
+private val SharedPaddingH14V10: Modifier = Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 10.dpEntry())
 internal val SharedPaddingH14V12: Modifier = Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 12.dpEntry())
 internal val SharedPaddingH16V10: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 10.dpEntry())
 internal val SharedPaddingH16V12: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 12.dpEntry())
 internal val SharedPaddingH16V14: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 14.dpEntry())
-internal val SharedPaddingH16V4: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 4.dpEntry())
-internal val SharedPaddingH16V8: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 8.dpEntry())
+private val SharedPaddingH16V4: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 4.dpEntry())
+private val SharedPaddingH16V8: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 8.dpEntry())
 internal val SharedPaddingTop10: Modifier = Modifier.paddingEntry(top = 10.dpEntry())
 internal val SharedPaddingTop4: Modifier = Modifier.paddingEntry(top = 4.dpEntry())
 internal val SharedPaddingV4: Modifier = Modifier.paddingEntry(vertical = 4.dpEntry())
@@ -2501,7 +2501,7 @@ internal fun sharedTextStyle(
 // main-thread only and the table is capped.
 private val cachedWeightModifiers = hashMapEntry<Int, Modifier>()
 
-internal fun RowScope.sharedWeight(weight: Float): Modifier {
+private fun RowScope.sharedWeight(weight: Float): Modifier {
     val key = weight.toRawBits()
     val cached = cachedWeightModifiers[key]
     if (cached != null) return cached
@@ -2513,7 +2513,7 @@ internal fun RowScope.sharedWeight(weight: Float): Modifier {
     return fresh
 }
 
-internal fun ColumnScope.sharedWeight(weight: Float): Modifier {
+private fun ColumnScope.sharedWeight(weight: Float): Modifier {
     val key = weight.toRawBits()
     val cached = cachedWeightModifiers[key]
     if (cached != null) return cached
@@ -2535,7 +2535,7 @@ internal fun ColumnScope.sharedWeight(weight: Float): Modifier {
 private val cachedClipModifiers =
     IdentityHashMap<Shape, Modifier>()
 
-internal fun sharedClipModifier(shape: Shape): Modifier {
+private fun sharedClipModifier(shape: Shape): Modifier {
     val cached = cachedClipModifiers[shape]
     if (cached != null) return cached
     val fresh = Modifier.clipEntry(shape)
@@ -2555,7 +2555,7 @@ internal fun sharedClipModifier(shape: Shape): Modifier {
 private val cachedThenClipModifiers =
     hashMapEntry<Pair<Modifier, Shape>, Modifier>()
 
-internal fun sharedThenClip(
+private fun sharedThenClip(
     base: Modifier,
     shape: Shape,
 ): Modifier {
@@ -2573,7 +2573,7 @@ internal fun sharedThenClip(
 private val cachedBackgroundModifiers =
     hashMapEntry<Long, Modifier>()
 
-internal fun sharedBackgroundModifier(
+private fun sharedBackgroundModifier(
     color: Color,
 ): Modifier {
     val key = color.value.toLongEntry()
@@ -2766,10 +2766,10 @@ internal fun updatesComparator(
 // IntOffset visibility threshold); fade-in and
 // fade-out defaults are identical, so one Float
 // spec serves both. Curves unchanged.
-internal val SharedItemFadeSpec:
+private val SharedItemFadeSpec:
     FiniteAnimationSpec<Float> =
     spring(stiffness = Spring.StiffnessMediumLow)
-internal val SharedItemPlacementSpec:
+private val SharedItemPlacementSpec:
     FiniteAnimationSpec<IntOffset> = spring(
         stiffness = Spring.StiffnessMediumLow,
         visibilityThreshold =
@@ -3648,20 +3648,20 @@ internal val SharedFillMaxSize: Modifier = Modifier.fillMaxSizeEntry()
 internal val SharedPadding18: Modifier = Modifier.paddingEntry(18.dpEntry())
 internal val SharedPadding16: Modifier = Modifier.paddingEntry(16.dpEntry())
 internal val SharedPadding20: Modifier = Modifier.paddingEntry(20.dpEntry())
-internal val SharedHeight2: Modifier = Modifier.heightEntry(2.dpEntry())
-internal val SharedHeight4: Modifier = Modifier.heightEntry(4.dpEntry())
-internal val SharedHeight6: Modifier = Modifier.heightEntry(6.dpEntry())
+private val SharedHeight2: Modifier = Modifier.heightEntry(2.dpEntry())
+private val SharedHeight4: Modifier = Modifier.heightEntry(4.dpEntry())
+private val SharedHeight6: Modifier = Modifier.heightEntry(6.dpEntry())
 internal val SharedHeight8: Modifier = Modifier.heightEntry(8.dpEntry())
-internal val SharedHeight10: Modifier = Modifier.heightEntry(10.dpEntry())
+private val SharedHeight10: Modifier = Modifier.heightEntry(10.dpEntry())
 internal val SharedHeight12: Modifier = Modifier.heightEntry(12.dpEntry())
-internal val SharedHeight24: Modifier = Modifier.heightEntry(24.dpEntry())
-internal val SharedWidth4: Modifier = Modifier.widthEntry(4.dpEntry())
-internal val SharedWidth6: Modifier = Modifier.widthEntry(6.dpEntry())
-internal val SharedWidth8: Modifier = Modifier.widthEntry(8.dpEntry())
-internal val SharedWidth10: Modifier = Modifier.widthEntry(10.dpEntry())
-internal val SharedWidth12: Modifier = Modifier.widthEntry(12.dpEntry())
-internal val SharedWidth14: Modifier = Modifier.widthEntry(14.dpEntry())
-internal val SharedWidth16: Modifier = Modifier.widthEntry(16.dpEntry())
+private val SharedHeight24: Modifier = Modifier.heightEntry(24.dpEntry())
+private val SharedWidth4: Modifier = Modifier.widthEntry(4.dpEntry())
+private val SharedWidth6: Modifier = Modifier.widthEntry(6.dpEntry())
+private val SharedWidth8: Modifier = Modifier.widthEntry(8.dpEntry())
+private val SharedWidth10: Modifier = Modifier.widthEntry(10.dpEntry())
+private val SharedWidth12: Modifier = Modifier.widthEntry(12.dpEntry())
+private val SharedWidth14: Modifier = Modifier.widthEntry(14.dpEntry())
+private val SharedWidth16: Modifier = Modifier.widthEntry(16.dpEntry())
 internal val SharedSize16: Modifier = Modifier.sizeEntry(16.dpEntry())
 internal val SharedSize18: Modifier = Modifier.sizeEntry(18.dpEntry())
 internal val SharedSize20: Modifier = Modifier.sizeEntry(20.dpEntry())
@@ -3677,9 +3677,9 @@ internal val SharedSize48: Modifier = Modifier.sizeEntry(48.dpEntry())
 // shared instance per constant serves every
 // site; chained modifiers still stack on top
 // and every size value is unchanged.
-internal val SharedHeight14: Modifier = Modifier.heightEntry(14.dpEntry())
-internal val SharedHeight16: Modifier = Modifier.heightEntry(16.dpEntry())
-internal val SharedHeight18: Modifier = Modifier.heightEntry(18.dpEntry())
+private val SharedHeight14: Modifier = Modifier.heightEntry(14.dpEntry())
+private val SharedHeight16: Modifier = Modifier.heightEntry(16.dpEntry())
+private val SharedHeight18: Modifier = Modifier.heightEntry(18.dpEntry())
 internal val SharedWidth28: Modifier = Modifier.widthEntry(28.dpEntry())
 internal val SharedSize40: Modifier = Modifier.sizeEntry(40.dpEntry())
 internal val SharedSize56: Modifier = Modifier.sizeEntry(56.dpEntry())
@@ -3700,7 +3700,7 @@ internal val SharedPaddingH4V6: Modifier = Modifier.paddingEntry(horizontal = 4.
 // chains on already-shared bases) were rebuilt on
 // every recomposition. One shared instance per
 // constant; every size value is unchanged.
-internal val SharedWidthIn64To96: Modifier = Modifier.widthInEntry(min = 64.dpEntry(), max = 96.dpEntry())
+private val SharedWidthIn64To96: Modifier = Modifier.widthInEntry(min = 64.dpEntry(), max = 96.dpEntry())
 internal val SharedWidthIn220To280: Modifier = Modifier.widthInEntry(min = 220.dpEntry(), max = 280.dpEntry())
 internal val SharedWidthIn104To160: Modifier = Modifier.widthInEntry(min = 104.dpEntry(), max = 160.dpEntry())
 internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.heightEntry(8.dpEntry())
@@ -3720,24 +3720,24 @@ internal val SharedFillMaxWidthHeightInMax760: Modifier =
 // (padding/size/width/height/fillMax leftovers)
 // were rebuilt on every recomposition. One shared
 // instance per constant; every dp value unchanged.
-internal val SharedPaddingH14V9: Modifier =
+private val SharedPaddingH14V9: Modifier =
     Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 9.dpEntry())
-internal val SharedPaddingTop8Bottom6: Modifier =
+private val SharedPaddingTop8Bottom6: Modifier =
     Modifier.paddingEntry(top = 8.dpEntry(), bottom = 6.dpEntry())
-internal val SharedSize22: Modifier = Modifier.sizeEntry(22.dpEntry())
-internal val SharedPadding2: Modifier = Modifier.paddingEntry(2.dpEntry())
-internal val SharedPaddingH32V48: Modifier =
+private val SharedSize22: Modifier = Modifier.sizeEntry(22.dpEntry())
+private val SharedPadding2: Modifier = Modifier.paddingEntry(2.dpEntry())
+private val SharedPaddingH32V48: Modifier =
     Modifier.paddingEntry(horizontal = 32.dpEntry(), vertical = 48.dpEntry())
-internal val SharedSize84: Modifier = Modifier.sizeEntry(84.dpEntry())
-internal val SharedPaddingStart4Top24Bottom12: Modifier =
+private val SharedSize84: Modifier = Modifier.sizeEntry(84.dpEntry())
+private val SharedPaddingStart4Top24Bottom12: Modifier =
     Modifier.paddingEntry(start = 4.dpEntry(), top = 24.dpEntry(), bottom = 12.dpEntry())
 internal val SharedFillMaxHeight: Modifier = Modifier.fillMaxHeightEntry()
 internal val SharedPaddingStart16End4Top12Bottom12: Modifier =
     Modifier.paddingEntry(
         start = 16.dpEntry(), end = 4.dpEntry(), top = 12.dpEntry(), bottom = 12.dpEntry(),
     )
-internal val SharedWidth18: Modifier = Modifier.widthEntry(18.dpEntry())
-internal val SharedPaddingH8V64: Modifier =
+private val SharedWidth18: Modifier = Modifier.widthEntry(18.dpEntry())
+private val SharedPaddingH8V64: Modifier =
     Modifier.paddingEntry(horizontal = 8.dpEntry(), vertical = 64.dpEntry())
 internal val SharedPaddingH12V10: Modifier =
     Modifier.paddingEntry(horizontal = 12.dpEntry(), vertical = 10.dpEntry())
@@ -3751,16 +3751,16 @@ internal val SharedSize30: Modifier = Modifier.sizeEntry(30.dpEntry())
 internal val SharedSize26: Modifier = Modifier.sizeEntry(26.dpEntry())
 internal val SharedPaddingStart4Top14: Modifier =
     Modifier.paddingEntry(start = 4.dpEntry(), top = 14.dpEntry())
-internal val SharedPaddingH18: Modifier =
+private val SharedPaddingH18: Modifier =
     Modifier.paddingEntry(horizontal = 18.dpEntry())
 internal val SharedPaddingV12: Modifier =
     Modifier.paddingEntry(vertical = 12.dpEntry())
-internal val SharedPaddingV10: Modifier =
+private val SharedPaddingV10: Modifier =
     Modifier.paddingEntry(vertical = 10.dpEntry())
 internal val SharedPaddingV3: Modifier =
     Modifier.paddingEntry(vertical = 3.dpEntry())
-internal val SharedHeight5: Modifier = Modifier.heightEntry(5.dpEntry())
-internal val SharedHeight3: Modifier = Modifier.heightEntry(3.dpEntry())
+private val SharedHeight5: Modifier = Modifier.heightEntry(5.dpEntry())
+private val SharedHeight3: Modifier = Modifier.heightEntry(3.dpEntry())
 internal val SharedPaddingStart4: Modifier =
     Modifier.paddingEntry(start = 4.dpEntry())
 internal val SharedPaddingStart4Top4: Modifier =
@@ -3768,9 +3768,9 @@ internal val SharedPaddingStart4Top4: Modifier =
 internal val SharedSize80: Modifier = Modifier.sizeEntry(80.dpEntry())
 internal val SharedWidth24: Modifier = Modifier.widthEntry(24.dpEntry())
 internal val SharedWidth30: Modifier = Modifier.widthEntry(30.dpEntry())
-internal val SharedPaddingStart16End4Bottom8: Modifier =
+private val SharedPaddingStart16End4Bottom8: Modifier =
     Modifier.paddingEntry(start = 16.dpEntry(), end = 4.dpEntry(), bottom = 8.dpEntry())
-internal val SharedPaddingH16V6: Modifier =
+private val SharedPaddingH16V6: Modifier =
     Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 6.dpEntry())
 internal val SharedPaddingTop6: Modifier =
     Modifier.paddingEntry(top = 6.dpEntry())
@@ -3783,15 +3783,15 @@ internal val SharedFillMaxWidth85Height14: Modifier =
     Modifier.fillMaxWidthEntry(0.85f).heightEntry(14.dpEntry())
 internal val SharedFillMaxWidth40Height12: Modifier =
     Modifier.fillMaxWidthEntry(0.4f).heightEntry(12.dpEntry())
-internal val SharedHeight40: Modifier = Modifier.heightEntry(40.dpEntry())
+private val SharedHeight40: Modifier = Modifier.heightEntry(40.dpEntry())
 internal val SharedPaddingH24V16: Modifier =
     Modifier.paddingEntry(horizontal = 24.dpEntry(), vertical = 16.dpEntry())
 internal val SharedPaddingH8V12: Modifier =
     Modifier.paddingEntry(horizontal = 8.dpEntry(), vertical = 12.dpEntry())
 internal val SharedSize120: Modifier = Modifier.sizeEntry(120.dpEntry())
 internal val SharedSize60: Modifier = Modifier.sizeEntry(60.dpEntry())
-internal val SharedHeight28: Modifier = Modifier.heightEntry(28.dpEntry())
-internal val SharedPaddingV16: Modifier =
+private val SharedHeight28: Modifier = Modifier.heightEntry(28.dpEntry())
+private val SharedPaddingV16: Modifier =
     Modifier.paddingEntry(vertical = 16.dpEntry())
 internal val SharedSize10: Modifier = Modifier.sizeEntry(10.dpEntry())
 internal val SharedSize8: Modifier = Modifier.sizeEntry(8.dpEntry())
@@ -3867,7 +3867,7 @@ internal val SpacedBy4 = spacedByEntry(4.dpEntry())
 internal val SpacedBy6 = spacedByEntry(6.dpEntry())
 internal val SpacedBy8 = spacedByEntry(8.dpEntry())
 internal val SpacedBy12 = spacedByEntry(12.dpEntry())
-internal val SpacedBy14 = spacedByEntry(14.dpEntry())
+private val SpacedBy14 = spacedByEntry(14.dpEntry())
 internal val SpacedBy16 = spacedByEntry(16.dpEntry())
 
 // Perf (v10.51.0): all 235 button sites passed
@@ -4170,9 +4170,9 @@ private val ScrollbarIdleTween = tween<Float>(500)
 // are unchanged.
 internal val SharedFadeEnter: EnterTransition = fadeIn()
 internal val SharedFadeExit: ExitTransition = fadeOut()
-internal val SharedExpandFadeEnter: EnterTransition =
+private val SharedExpandFadeEnter: EnterTransition =
     expandVertically() + fadeIn()
-internal val SharedShrinkFadeExit: ExitTransition =
+private val SharedShrinkFadeExit: ExitTransition =
     shrinkVertically() + fadeOut()
 
 // Perf (v10.50.0): the six progress/share
@@ -4575,7 +4575,7 @@ fun SourceBadge(app: CatalogApp) {
  * with a plain toast instead of an ActivityNotFound crash.
  */
 
-fun android.content.Context.safeOpenUrl(rawUrl: String?) {
+private fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     val url = rawUrl?.trimEntry().orEmptyEntry()
     if (url.isEmptyEntry()) {
         // External-jump audit (v3.3.0): an empty link used to
@@ -4907,7 +4907,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
  * export / chooser jump goes through here so a missing handler
  * app shows a plain toast instead of exiting the store.
  */
-fun android.content.Context.safeStartActivity(
+private fun android.content.Context.safeStartActivity(
     intent: android.content.Intent,
     failMessage: String = "打不开这个操作，可能没有可用的应用",
 ) {
@@ -4976,7 +4976,7 @@ fun android.content.Context.safeStartActivity(
  * package name is malformed; callers say so plainly instead
  * of silently doing nothing.
  */
-fun uninstallIntentOrNull(
+private fun uninstallIntentOrNull(
     packageName: String,
 ): android.content.Intent? =
     if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
@@ -5041,7 +5041,7 @@ fun android.content.Context.safeCopyText(
  * limit; that used to crash the button handler
  * outright after already claiming success.
  */
-fun tryCopyText(
+private fun tryCopyText(
     clipboard: androidx.compose.ui.platform.ClipboardManager,
     text: String,
 ): Boolean {
@@ -5530,7 +5530,7 @@ internal val SharedFillMaxWidthPaddingH18V12: Modifier =
     SharedFillMaxWidth.thenEntry(SharedPaddingH18V12)
 internal val SharedFillMaxWidthPaddingH18V14: Modifier =
     SharedFillMaxWidth.thenEntry(SharedPaddingH18V14)
-internal val SharedFillMaxWidthPaddingH32V48: Modifier =
+private val SharedFillMaxWidthPaddingH32V48: Modifier =
     SharedFillMaxWidth.thenEntry(SharedPaddingH32V48)
 internal val SharedFillMaxWidthPaddingHorizontal4: Modifier =
     SharedFillMaxWidth.thenEntry(SharedPaddingHorizontal4)
@@ -5582,7 +5582,7 @@ internal fun appCoroutineScope():
 internal fun appContext(): android.content.Context =
     androidx.compose.ui.platform.LocalContext.current
 
-internal fun androidx.compose.foundation.lazy.LazyItemScope
+private fun androidx.compose.foundation.lazy.LazyItemScope
     .sharedAnimateItem(): Modifier =
     Modifier.animateItem(
         SharedItemFadeSpec,
@@ -5590,7 +5590,7 @@ internal fun androidx.compose.foundation.lazy.LazyItemScope
         SharedItemFadeSpec,
     )
 
-internal fun androidx.compose.foundation.lazy.LazyItemScope
+private fun androidx.compose.foundation.lazy.LazyItemScope
     .sharedFillAnimateItem(): Modifier =
     SharedFillMaxWidth.animateItem(
         SharedItemFadeSpec,
@@ -5618,7 +5618,7 @@ internal fun appTypography():
 internal val SharedOverflowEllipsis =
     androidx.compose.ui.text.style.TextOverflow.Ellipsis
 
-internal val SharedOverflowClip =
+private val SharedOverflowClip =
     androidx.compose.ui.text.style.TextOverflow.Clip
 
 internal val SharedFontWeightBold =
@@ -5642,7 +5642,7 @@ internal val SharedRoleSwitch =
 internal val SharedRoleRadioButton =
     androidx.compose.ui.semantics.Role.RadioButton
 
-internal val SharedAlignmentCenter =
+private val SharedAlignmentCenter =
     androidx.compose.ui.Alignment.Center
 
 internal val SharedTextAlignCenter =
@@ -6001,7 +6001,7 @@ internal inline fun Modifier.widthDirect(
     width: androidx.compose.ui.unit.Dp,
 ): Modifier = width(width)
 
-internal fun Modifier.clickableDirect(
+private fun Modifier.clickableDirect(
     enabled: Boolean = true,
     onClickLabel: String? = null,
     role: androidx.compose.ui.semantics.Role? = null,
@@ -6033,7 +6033,7 @@ internal fun AppSpacerDirect(modifier: Modifier = Modifier) {
 
 internal inline fun colorDirect(value: Long): Color = Color(value)
 
-internal val SharedColorUnspecified: Color = Color.Unspecified
+private val SharedColorUnspecified: Color = Color.Unspecified
 
 @Composable
 internal fun AppColumnDirect(
@@ -6065,7 +6065,7 @@ internal fun AppBoxDirect(
     Box(modifier, contentAlignment, propagateMinConstraints, content)
 }
 
-internal fun Modifier.semanticsDirect(
+private fun Modifier.semanticsDirect(
     mergeDescendants: Boolean = false,
     properties: SemanticsPropertyReceiver.() -> Unit,
 ): Modifier = semantics(mergeDescendants, properties)
@@ -6335,7 +6335,7 @@ internal fun IconDirect(
 // and layout are exactly what each replaced
 // spelling produced.
 
-internal fun LazyListScope.itemDirect(
+private fun LazyListScope.itemDirect(
     key: Any? = null,
     contentType: Any? = null,
     content: @Composable LazyItemScope.() -> Unit,
@@ -6343,7 +6343,7 @@ internal fun LazyListScope.itemDirect(
     item(key, contentType, content)
 }
 
-internal fun <T> LazyListScope.itemsDirect(
+private fun <T> LazyListScope.itemsDirect(
     list: List<T>,
     key: ((item: T) -> Any)? = null,
     contentType: ((item: T) -> Any?)? = null,
@@ -6352,7 +6352,7 @@ internal fun <T> LazyListScope.itemsDirect(
     items(list, key, contentType ?: { null }, itemContent)
 }
 
-internal fun LazyListScope.itemsDirect(
+private fun LazyListScope.itemsDirect(
     count: Int,
     key: ((index: Int) -> Any)? = null,
     contentType: ((index: Int) -> Any?)? = null,
@@ -6361,7 +6361,7 @@ internal fun LazyListScope.itemsDirect(
     items(count, key, contentType ?: { null }, itemContent)
 }
 
-internal fun <T> LazyListScope.itemsIndexedDirect(
+private fun <T> LazyListScope.itemsIndexedDirect(
     list: List<T>,
     key: ((index: Int, item: T) -> Any)? = null,
     contentType: ((index: Int, item: T) -> Any?)? = null,
@@ -6490,7 +6490,7 @@ internal inline fun Modifier.aspectRatioDirect(
     matchHeightConstraintsFirst: Boolean = false,
 ): Modifier = aspectRatio(ratio, matchHeightConstraintsFirst)
 
-internal fun Modifier.toggleableDirect(
+private fun Modifier.toggleableDirect(
     value: Boolean,
     enabled: Boolean = true,
     role: androidx.compose.ui.semantics.Role? = null,
@@ -7668,7 +7668,7 @@ internal fun ScrollbarLazyRowEntry(
 ) =
     ScrollbarLazyRow(modifier = modifier, state = state, contentPadding = contentPadding, reverseLayout = reverseLayout, horizontalArrangement = horizontalArrangement, verticalAlignment = verticalAlignment, flingBehavior = flingBehavior, userScrollEnabled = userScrollEnabled, content = content)
 
-internal fun markImageFailedEntry(url: String) =
+private fun markImageFailedEntry(url: String) =
     markImageFailed(url = url)
 
 @Composable
@@ -7771,7 +7771,7 @@ internal inline fun android.content.Context.safeOpenUrlEntry(rawUrl: String?) =
 internal fun appShapesEntry(): androidx.compose.material3.Shapes =
     appShapes()
 
-internal fun iconsDirEntry(
+private fun iconsDirEntry(
     context: android.content.Context,
 ): java.io.File =
     iconsDir(context = context)

@@ -469,7 +469,7 @@ val CATEGORY_INTROS = mapOfEntry(
 )
 
 /** Icon per home category shortcut; proven icon set only. */
-fun categoryIcon(category: String) = when (category) {
+private fun categoryIcon(category: String) = when (category) {
     "工具系统" -> IconSettings
     "浏览器隐私" -> IconVerifiedUser
     "影音阅读" -> IconDescription

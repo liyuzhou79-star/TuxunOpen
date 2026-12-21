@@ -1325,10 +1325,10 @@ object FeatureChecklist {
             .putEntry("groups", groupsArr)
     }
 
-fun summaryLineFeatureChecklistEntry(): String =
+private fun summaryLineFeatureChecklistEntry(): String =
 summaryLine()
 
-fun byGroupFeatureChecklistEntry(group: FeatureGroup): List<FeatureChecklistItem> =
+private fun byGroupFeatureChecklistEntry(group: FeatureGroup): List<FeatureChecklistItem> =
 byGroup(group = group)
 }
 

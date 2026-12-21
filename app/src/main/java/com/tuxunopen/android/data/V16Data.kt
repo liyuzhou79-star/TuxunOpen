@@ -28,7 +28,7 @@ import java.util.Calendar
  * ([parseCatalogDateMillis]) so every surface agrees on what
  * a valid catalog date is.
  */
-fun publishedAgeDays(
+private fun publishedAgeDays(
     iso: String?,
     nowMillis: Long = nowMillisEntry(),
 ): Long? {
@@ -261,7 +261,7 @@ data class AppHealthReport(
  * wording); short names without the android.permission. prefix,
  * same shape as [InstalledInfo.permissions].
  */
-val healthHighRiskPermissions: Set<String> = setOfEntry(
+private val healthHighRiskPermissions: Set<String> = setOfEntry(
     "ACCESS_BACKGROUND_LOCATION",
     "ACCESS_FINE_LOCATION",
     "RECORD_AUDIO",
@@ -348,7 +348,7 @@ inline fun isPopularApp(app: CatalogApp): Boolean =
     (app.stars ?: 0L) >= POPULAR_MIN_STARS
 
 /** Screenshot-rich floor (v3.2.0 截图齐全): at least 3 shots. */
-const val SCREENSHOT_RICH_MIN: Int = 3
+private const val SCREENSHOT_RICH_MIN: Int = 3
 
 /**
  * Screenshot-rich app (v3.2.0 截图齐全): the catalog recorded at
@@ -360,7 +360,7 @@ fun isScreenshotRich(app: CatalogApp): Boolean =
     app.screenshots.sizeEntry() >= SCREENSHOT_RICH_MIN
 
 /** Description-rich floor (v3.3.0 介绍清楚): at least 60 chars. */
-const val DESCRIPTION_RICH_MIN_CHARS: Int = 60
+private const val DESCRIPTION_RICH_MIN_CHARS: Int = 60
 
 /**
  * Description-rich app (v3.3.0 介绍清楚): the catalog recorded a
@@ -399,7 +399,7 @@ fun isProfileComplete(app: CatalogApp): Boolean =
         app.description.isNotBlankEntry()
 
 /** True when the catalog recorded no usable license id. */
-fun licenseUnknown(app: CatalogApp): Boolean {
+private fun licenseUnknown(app: CatalogApp): Boolean {
     val id = app.license.trimEntry()
     return id.isEmptyEntry() ||
         id.equalsIgnoreCaseEntry("NOASSERTION", ignoreCase = true)
@@ -437,13 +437,13 @@ fun isValidPackageName(name: String): Boolean {
 }
 
 /** Days after which a pending update counts as long overdue. */
-const val HEALTH_UPDATE_OVERDUE_DAYS: Long = 90L
+private const val HEALTH_UPDATE_OVERDUE_DAYS: Long = 90L
 
 /** Days without a release before "很久没发新版" is raised. */
-const val HEALTH_LONG_UNUPDATED_DAYS: Long = 365L
+private const val HEALTH_LONG_UNUPDATED_DAYS: Long = 365L
 
 /** Permission count at/above which an app is "权限偏多". */
-const val HEALTH_MANY_PERMISSIONS: Int = 25
+private const val HEALTH_MANY_PERMISSIONS: Int = 25
 
 object AppHealthCheck {
     /**
@@ -1284,7 +1284,7 @@ fun formatTrafficSize(bytes: Long): String =
     if (bytes <= 0) "0 B" else formatSizeEntry(bytes)
 
 /** Pure aggregation over traffic entries; [nowMillis] for windows. */
-fun downloadTrafficStats(
+private fun downloadTrafficStats(
     entries: List<DownloadTrafficEntry>,
     nowMillis: Long = nowMillisEntry(),
     topApps: Int = 10,

@@ -49,12 +49,12 @@ import org.json.JSONObject
 object AppCompareExport {
 
 /** Honest caveat every export format carries. */
-const val CAVEAT: String =
+private const val CAVEAT: String =
 "比的是目录资料（体积、星标、更新新旧这些），" +
 "质量分看的是资料齐不齐，不代表哪个更好用。"
 
 /** Rows where the left / right side plainly wins. */
-fun winCounts(comparison: AppComparison): Pair<Int, Int> {
+private fun winCounts(comparison: AppComparison): Pair<Int, Int> {
 // Slim (v6.9.0): two count passes over the rows; one
 // pass now, numbers unchanged.
 var left = 0
@@ -138,8 +138,8 @@ sb.appendLineEntry("· ${right.name}：${right.intro}")
 sb.appendLineEntry()
 for (row in comparison.rows) {
 if (row.key == "name") continue
-val leftMark = if (row.better == 1) " ✓" else ""
-val rightMark = if (row.better == -1) " ✓" else ""
+private val leftMark = if (row.better == 1) " ✓" else ""
+private val rightMark = if (row.better == -1) " ✓" else ""
 sb.appendLineEntry(
 "${row.label}：${row.left}$leftMark" +
 " | ${row.right}$rightMark",
@@ -220,9 +220,9 @@ sb.appendLineEntry(
 sb.appendLineEntry("| --- | --- | --- |")
 for (row in comparison.rows) {
 if (row.key == "name") continue
-val leftCell = cell(row.left) +
+private val leftCell = cell(row.left) +
 if (row.better == 1) " ✓" else ""
-val rightCell = cell(row.right) +
+private val rightCell = cell(row.right) +
 if (row.better == -1) " ✓" else ""
 sb.appendLineEntry(
 "| ${cell(row.label)} | $leftCell | $rightCell |",
@@ -367,7 +367,7 @@ installedText(app = app, installed = installed)
 private fun appJsonAppCompareExportEntry(app: CatalogApp): JSONObject =
 appJson(app = app)
 
-fun winCountsAppCompareExportEntry(comparison: AppComparison): Pair<Int, Int> =
+private fun winCountsAppCompareExportEntry(comparison: AppComparison): Pair<Int, Int> =
 winCounts(comparison = comparison)
 }
 
@@ -376,7 +376,7 @@ winCounts(comparison = comparison)
 // ---------------------------------------------------------------------
 
 /** "2026-12" key for the calendar month containing [millis]. */
-fun monthKeyOf(millis: Long): String = formatCatalogMonthEntry(millis)
+private fun monthKeyOf(millis: Long): String = formatCatalogMonthEntry(millis)
 
 // Perf (v10.36.0): month names repeat across report
 // rows and recompositions; remember each once
@@ -384,7 +384,7 @@ fun monthKeyOf(millis: Long): String = formatCatalogMonthEntry(millis)
 private val monthLabelCache =
     java.util.concurrent.ConcurrentHashMap<String, String>(128)
 
-fun monthLabel(monthKey: String): String {
+private fun monthLabel(monthKey: String): String {
     if (monthKey.lengthEntry() > 16) return monthLabelRaw(monthKey)
     monthLabelCache[monthKey]?.letEntry { return it }
     val label = monthLabelRaw(monthKey)
@@ -718,7 +718,7 @@ data class StorageSlice(
 }
 
 /** Itemized slices of a live [StorageUsage], biggest first. */
-fun storageSlices(usage: StorageUsage): List<StorageSlice> {
+private fun storageSlices(usage: StorageUsage): List<StorageSlice> {
     val total = usage.totalBytes
     fun slice(
         key: String,
@@ -1360,7 +1360,7 @@ object MonthlyUsageReports {
             .toString(2)
     }
 
-fun monthKeyMonthsAgoMonthlyUsageReportsEntry(
+private fun monthKeyMonthsAgoMonthlyUsageReportsEntry(
         monthsAgo: Int,
         nowMillis: Long = nowMillisEntry(),
     ): String =
@@ -1975,7 +1975,7 @@ private val trafficBucketComparator: Comparator<TrafficBucket> =
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun monthlyStorageSnapshotDirect(
+private fun monthlyStorageSnapshotDirect(
     monthKey: String,
     recordedAtMillis: Long,
     totalBytes: Long,
@@ -1991,7 +1991,7 @@ internal fun monthlyStorageSnapshotDirect(
     downloadRecordCount: Int = 0,
 ): MonthlyStorageSnapshot = MonthlyStorageSnapshot(monthKey = monthKey, recordedAtMillis = recordedAtMillis, totalBytes = totalBytes, cacheBytes = cacheBytes, offlineBytes = offlineBytes, catalogCacheBytes = catalogCacheBytes, logBytes = logBytes, recordsBytes = recordsBytes, cleanableBytes = cleanableBytes, iconCacheCount = iconCacheCount, offlinePackageCount = offlinePackageCount, partialCount = partialCount, downloadRecordCount = downloadRecordCount)
 
-internal fun widgetUpdateItemDirect(
+private fun widgetUpdateItemDirect(
     appId: String,
     name: String,
     packageName: String,
@@ -2014,7 +2014,7 @@ internal inline fun widgetRecommendedItemDirect(
     score: Int = 0,
 ): WidgetRecommendedItem = WidgetRecommendedItem(appId = appId, name = name, intro = intro, category = category, versionName = versionName, apkSize = apkSize, iconUrl = iconUrl, reason = reason, score = score)
 
-internal fun widgetSnapshotDirect(
+private fun widgetSnapshotDirect(
     generatedAtMillis: Long,
     catalogCount: Int,
     catalogFetchedAtMillis: Long = 0L,
@@ -2107,7 +2107,7 @@ storageSlices(usage = usage)
 internal inline fun monthKeyOfEntry(millis: Long): String =
     monthKeyOfDirect(millis = millis)
 
-internal fun monthlyStorageSnapshotEntry(
+private fun monthlyStorageSnapshotEntry(
     monthKey: String,
     recordedAtMillis: Long,
     totalBytes: Long,
@@ -2137,7 +2137,7 @@ internal inline fun widgetRecommendedItemEntry(
 ): WidgetRecommendedItem =
     widgetRecommendedItemDirect(appId = appId, name = name, intro = intro, category = category, versionName = versionName, apkSize = apkSize, iconUrl = iconUrl, reason = reason, score = score)
 
-internal fun widgetSnapshotEntry(
+private fun widgetSnapshotEntry(
     generatedAtMillis: Long,
     catalogCount: Int,
     catalogFetchedAtMillis: Long = 0L,
@@ -2152,7 +2152,7 @@ internal fun widgetSnapshotEntry(
 ): WidgetSnapshot =
     widgetSnapshotDirect(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
 
-internal fun widgetUpdateItemEntry(
+private fun widgetUpdateItemEntry(
     appId: String,
     name: String,
     packageName: String,
