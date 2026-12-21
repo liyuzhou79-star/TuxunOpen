@@ -207,7 +207,7 @@ private class SafePrefs(
     }
 }
 
-private inline fun Context.cachedPrefs(name: String): SharedPreferences {
+private fun Context.cachedPrefs(name: String): SharedPreferences {
     prefsCache[name]?.letEntry { return it }
     val prefs = SafePrefs(
         applicationContext
