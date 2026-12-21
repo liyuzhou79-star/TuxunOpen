@@ -3259,6 +3259,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim69 = root.optInt("slim69", 0) == 1
+        // Slim (v10.180.0): seventieth slim, bundled
+        // fallback only (top-level slim70
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim70 = root.optInt("slim70", 0) == 1
+        fun expandSlim70Text(value: String): String =
+            value
+                .replace("≈M", "short")
+                .replace("≈L", "these")
+                .replace("≈K", "total")
+                .replace("≈J", "steps")
+                .replace("≈I", "After")
+                .replace("≈H", "batch")
+                .replace("≈G", "sites")
+                .replace("≈F", "lines")
+                .replace("≈E", "fonts")
+                .replace("≈D", "comes")
+                .replace("≈C", "Toggle")
+                .replace("≈B", "genres")
+                .replace("≈A", "Visual")
+                .replace("≈z", "Verify")
+                .replace("≈y", "Upload")
+                .replace("≈x", "rename")
+                .replace("≈w", "actual")
+                .replace("≈v", "Launch")
+                .replace("≈u", "Plugin")
+                .replace("≈t", "weight")
+                .replace("≈s", "cookie")
+                .replace("≈r", "v2.1.0")
+                .replace("≈q", "badges")
+                .replace("≈p", "driver")
+                .replace("≈o", "Adjust")
+                .replace("≈n", "intent")
+                .replace("≈m", "having")
+                .replace("≈l", "global")
+                .replace("≈k", "m-1.29.8-")
+                .replace("≈j", "vulnerabilities")
+                .replace("≈i", "org.robolectric")
+                .replace("≈h", "v3.7.0...v3.7.1")
+                .replace("≈g", "v3.8.0...v3.8.1")
+                .replace("≈f", "v3.8.1...v3.8.2")
+                .replace("≈e", "Tubular-Revived")
+                .replace("≈d", "v3.1.1...v3.1.2")
+                .replace("≈c", "v2.5.4...v2.5.5")
+                .replace("≈b", "vineyardbovines")
+                .replace("≈a", "v2.4.0...v2.5.0")
+                .replace("≈9", "tuxundl-1.7.48-")
+                .replace("≈8", "tuxundl-1.7.49-")
+                .replace("≈7", "v4.0.2...v4.0.3")
+                .replace("≈6", "ANI-SERVER-MAGIC-SEPARATOR")
+                .replace("≈5", "ERROR_INCOMPATIBLE_CARRIER")
+                .replace("≈4", "o-TXBot-Bridge-2.3.107.zip")
+                .replace("≈3", "o-TXBot-Bridge-2.3.108.zip")
+                .replace("≈2", "g-the-compromise-of-emudhra-")
+                .replace("≈1", "v1.5.4-0908...v1.5.4-downgrade-")
         fun expandSlim69Text(value: String): String =
             value
                 .replace("∼M", "Since")
@@ -7400,6 +7459,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim70 && out.indexOf('≈') >= 0) out = expandSlim70Text(out)
             if (slim69 && out.indexOf('∼') >= 0) out = expandSlim69Text(out)
             if (slim68 && out.indexOf('∵') >= 0) out = expandSlim68Text(out)
             if (slim67 && out.indexOf('∴') >= 0) out = expandSlim67Text(out)
@@ -7470,7 +7530,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
