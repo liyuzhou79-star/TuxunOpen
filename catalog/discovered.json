@@ -29171,7 +29171,7 @@
       "suggestedCategory": null,
       "origin": "auto",
       "downloadPolicy": "external",
-      "stars": 2058,
+      "stars": 2059,
       "forks": 454,
       "version": "2.0.0",
       "publishedAt": "2026-04-23T11:53:43Z",
@@ -280011,7 +280011,7 @@
       "suggestedCategory": null,
       "origin": "auto",
       "downloadPolicy": "external",
-      "stars": 5777,
+      "stars": 5778,
       "forks": 528,
       "version": "3.8.3",
       "publishedAt": "2026-08-01T17:16:42Z",
@@ -294139,7 +294139,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 137,
+        "daysSinceRelease": 138,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -349731,116 +349731,6 @@
       "linkRepairStillOpenCount": 1
     },
     {
-      "id": "auto-shroudly",
-      "name": "Shroudly",
-      "author": "umutxyp",
-      "category": "工具系统",
-      "categorySource": "fallback",
-      "topics": [
-        "android",
-        "anti-censorship",
-        "bypass-censorship",
-        "censorship-circumvention",
-        "dns-over-https",
-        "dpi-bypass",
-        "goodbyedpi-alternative",
-        "internet-freedom",
-        "ios",
-        "shroudly",
-        "snowflake",
-        "unblock-discord",
-        "unblock-instagram",
-        "unblock-roblox",
-        "unblock-telegram",
-        "unblock-twitter",
-        "unblock-websites",
-        "unblock-youtube",
-        "vpn-alternative",
-        "windows"
-      ],
-      "description": "Free, open-source anti-censorship app for Windows, macOS, Linux, Android, iPhone, iPad and TV. Opens blocked sites and apps: YouTube, Instagram, X/Twitter, Discord, Telegram, WhatsApp, Reddit…",
-      "intro": "Free, open-source anti-censorship app for Windows, macOS, Linux, Android…",
-      "packageName": "me.codeshare.shroudly",
-      "license": "MIT",
-      "iconUrl": null,
-      "screenshots": [],
-      "permissions": [
-        "android.permission.INTERNET",
-        "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
-        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.RECEIVE_BOOT_COMPLETED"
-      ],
-      "origin": "auto",
-      "stars": 682,
-      "forks": 45,
-      "source": {
-        "type": "github",
-        "repo": "umutxyp/Shroudly"
-      },
-      "activity": {
-        "releases90d": null,
-        "releases90dIsMinimum": false,
-        "daysSinceRelease": null,
-        "level": "unknown",
-        "levelLabel": "未知",
-        "windowDays": 90,
-        "datedReleases": 0
-      },
-      "activityBonus": 0,
-      "baseSortScore": 28.34,
-      "healthSortPenalty": 0.0,
-      "sortScore": 28.34,
-      "healthPenalty": 0,
-      "healthScore": 100,
-      "healthFlags": [],
-      "linkRepairSuggestions": [
-        {
-          "kind": "icon",
-          "status": "missing",
-          "reason": null,
-          "action": "backfill-official-icon",
-          "priority": "medium",
-          "text": "从官方 GitHub 仓库 umutxyp/Shroudly的官方图片目录补抓图标",
-          "autoFixable": true,
-          "targetField": "iconUrl",
-          "autoExecution": {
-            "eligible": true,
-            "status": "queued-next-run",
-            "executor": "image-gap-backfill",
-            "officialSourceOnly": true,
-            "mirrorAllowed": false,
-            "requiresHumanConfirmation": false
-          }
-        },
-        {
-          "kind": "screenshot",
-          "status": "missing",
-          "reason": null,
-          "action": "backfill-official-screenshots",
-          "priority": "medium",
-          "text": "从官方 GitHub 仓库 umutxyp/Shroudly的官方图片目录补抓截图",
-          "autoFixable": true,
-          "targetField": "screenshots",
-          "autoExecution": {
-            "eligible": true,
-            "status": "queued-next-run",
-            "executor": "image-gap-backfill",
-            "officialSourceOnly": true,
-            "mirrorAllowed": false,
-            "requiresHumanConfirmation": false
-          }
-        }
-      ],
-      "linkRepairAutoQueuedCount": 2,
-      "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
-      "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
-    },
-    {
       "id": "auto-beanconqueror",
       "name": "Beanconqueror",
       "author": "graphefruit",
@@ -349920,9 +349810,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-beanconqueror",
+          "name": "Beanconqueror",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     }
   ]
 }
