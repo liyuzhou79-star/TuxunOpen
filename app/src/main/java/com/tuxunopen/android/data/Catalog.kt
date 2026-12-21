@@ -10558,7 +10558,7 @@ data class CatalogSearchFilter(
     val maxSizeBytes: Long? = null,
 ) {
     /** True when any facet actually restricts the results. */
-    val isActive
+    val isActive: Boolean
         get() {
             // Perf (v6.66.0): any{} lambda passes;
             // scan directly to the hit.

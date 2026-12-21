@@ -98,14 +98,14 @@ data class AutoUpdateConditions(
     val offlineMode: Boolean,
 ) {
     /** "02:30" local clock label for the sampled moment. */
-    val clockLabel
+    val clockLabel: String
         get() {
             val m = ((minuteOfDay % 1440) + 1440) % 1440
             return formatPad2Entry(m / 60) + ":" + formatPad2Entry(m % 60)
         }
 
     /** One plain line: 现在 02:30 · 充电中 80% · Wi-Fi. */
-    val summary
+    val summary: String
         get() {
             val power = when {
                 isCharging && batteryPercent in 0..100 ->
@@ -505,7 +505,7 @@ val unknownCount: Int,
 private val existsLocally: Boolean,
 ) {
 /** "工具箱 · 5 个 · 将新增 3 个" style line. */
-val summary
+val summary: String
 get() {
 val base = "$name · $memberCount 个"
 return when {
@@ -567,7 +567,7 @@ return out
 }
 
 /** One plain line for the preview header. */
-val summary
+val summary: String
 get() {
 if (isEmpty) return "这份收藏是空的。"
 val parts = arrayListEntry<String>()
@@ -600,7 +600,7 @@ private val totalFavoritesAfter: Int,
 val replace: Boolean,
 ) {
 /** One plain line for the done toast/dialog. */
-val summary
+val summary: String
 get() {
 val parts = arrayListEntry<String>()
 parts.addEntry(
@@ -1556,7 +1556,7 @@ data class CatalogDistributionStats(
         get() = bySource.firstDirectOrNull()
 
     /** One plain summary paragraph for the stats header. */
-    val summary
+    val summary: String
         get() {
             if (isEmpty) return "目录是空的，还没有可统计的 App。"
             val sb = stringBuilderEntry()

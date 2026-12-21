@@ -854,7 +854,7 @@ data class MonthlyUsageReport(
     }
 
     /** One plain summary paragraph for the report header. */
-    val summary
+    val summary: String
         get() {
             val sb = stringBuilderEntry()
             sb.appendEntry(label)

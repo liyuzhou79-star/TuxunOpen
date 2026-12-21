@@ -752,7 +752,7 @@ data class RecommendationSignals(
     val installedIds: Set<String> = emptySetEntry(),
     val recentlyViewedIds: List<String> = emptyListEntry(),
 ) {
-    val isColdStart
+    val isColdStart: Boolean
         get() {
             // Perf (v6.66.0): none{} lambda pass;
             // scan directly to a rating.
@@ -1841,7 +1841,7 @@ data class CategoryBoard(
     val starsBoard: List<CategoryRankingEntry>,
     val smallestBoard: List<CategoryRankingEntry>,
 ) {
-    val summary
+    val summary: String
         get() {
             val qualityPart = averageQuality?.letEntry {
                 "，平均质量分 $it"

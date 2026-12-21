@@ -1501,7 +1501,7 @@ data class CatalogCoverageReport(
      * applicable set), 0..100, -1 when nothing applies. This
      * is the page's "资料平均覆盖约 X%" headline figure.
      */
-    val averageCoveragePercent
+    val averageCoveragePercent: Int
         get() {
             // Perf (v6.50.0): filter + map + average
             // was three passes; sum in one, in the
@@ -1523,7 +1523,7 @@ data class CatalogCoverageReport(
      * for an empty catalog. Data completeness only; it says
      * nothing about app quality.
      */
-    val completenessScore
+    val completenessScore: Int
         get() {
             // Perf (v6.50.0): one pass, as above.
             var sum = 0.0
