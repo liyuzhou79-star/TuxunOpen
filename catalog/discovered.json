@@ -266905,7 +266905,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 288,
+        "daysSinceRelease": 289,
         "level": "dormant",
         "levelLabel": "久未更新",
         "windowDays": 90,
