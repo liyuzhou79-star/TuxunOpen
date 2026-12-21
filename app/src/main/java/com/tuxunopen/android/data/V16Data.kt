@@ -1710,7 +1710,7 @@ internal object DownloadHistoryExport {
     /** CSV of traffic entries, newest first, RFC-4180 quoting. */
     internal fun exportCsv(context: Context): String {
         fun cell(value: String): String =
-            "\"" + value.replaceEntry("\"", "\"\"") + "\""
+            "\"${value.replaceEntry("\"", "\"\"")}" + "\""
         val sb = stringBuilderEntry()
         sb.appendLineEntry(
             "time,appId,appName,version,bytes,size,network,ok",
@@ -1854,7 +1854,7 @@ data class CategoryBoard(
                 ""
             }
             return "「$category」共 $appCount 个应用" +
-                qualityPart + stalePart + "。" + trend.summary
+                qualityPart + stalePart + "。${trend.summary}"
         }
 }
 

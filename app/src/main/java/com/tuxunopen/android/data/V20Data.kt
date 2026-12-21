@@ -1663,7 +1663,7 @@ data class CatalogCoverageReport(
             )
         }
         sb.appendLineEntry(
-            "更新新鲜度：" + freshness.rows()
+            "更新新鲜度：${freshness.rows()}"
                 .joinEntry("，") { "${it.firstEntry()} ${it.secondEntry()} 个" } + "。",
         )
         for (slice in distribution.byCategory) {
@@ -1756,7 +1756,7 @@ data class CatalogCoverageReport(
             )
         }
         sb.appendLineEntry(
-            "- 更新新鲜度：" + freshness.rows()
+            "- 更新新鲜度：${freshness.rows()}"
                 .joinEntry("，") { "${it.firstEntry()} ${it.secondEntry()} 个" },
         )
         for (slice in distribution.byCategory) {

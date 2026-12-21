@@ -263,7 +263,7 @@ private fun Context.cachedPrefs(name: String): SharedPreferences {
  * shape, just the true version.
  */
 internal val USER_AGENT =
-    "TuxunOpen/" + SharedAppVersionName + " (Android)"
+    "TuxunOpen/${SharedAppVersionName}" + " (Android)"
 
 // Perf (v10.44.0): every blocking read loop
 // (catalog, download, hash, icon preload,
@@ -1996,7 +1996,7 @@ internal inline fun String.stripMdBulletDirect(): String {
         index++
     }
     if (index == 1) return this
-    return "· " + substring(index)
+    return "· ${substring(index)}"
 }
 
 // Same result as literal replace(old, new), scanned
@@ -2227,7 +2227,7 @@ data class CatalogApp(
     // lambdas of 30+ lazy lists read this per row
     // per recomposition and used to re-concatenate
     // (and rehash) a fresh String every time.
-    val listKey: String = id + "|" + packageName
+    val listKey: String = id + "|${packageName}"
     // Perf (v8.9.0): stored, not getters; the home
     // pass reads isExternal for all 2919 apps and
     // every row/badge re-ran the string compare /
@@ -2343,19 +2343,19 @@ object CatalogParser {
         ) {
             return value
         }
-        return "sha256:" + bytes.hexStringEntry()
+        return "sha256:${bytes.hexStringEntry()}"
     }
 
     private inline fun expandUrl(value: String): String = when {
         value.startsWithEntry("~/f/") ->
-            "https://f-droid.org/repo/" + value.substringEntry(4)
+            "https://f-droid.org/repo/${value.substringEntry(4)}"
         value.startsWithEntry("~/p/") ->
-            "https://f-droid.org/packages/" + value.substringEntry(4)
+            "https://f-droid.org/packages/${value.substringEntry(4)}"
         value.startsWithEntry("~/r/") ->
             "https://raw.githubusercontent.com/" +
                 value.substringEntry(4)
         value.startsWithEntry("~/g/") ->
-            "https://github.com/" + value.substringEntry(4)
+            "https://github.com/${value.substringEntry(4)}"
         else -> value
     }
 
@@ -2463,7 +2463,7 @@ object CatalogParser {
             if (!isSafeRepo(sourceRepo)) return ""
             return when {
                 value == "@" ->
-                    expandUrl("~/g/" + sourceRepo)
+                    expandUrl("~/g/${sourceRepo}")
                 value.startsWithEntry("@/") -> {
                     val rest = value.substringEntry(2)
                     if (rest.isEmptyEntry() ||
@@ -2475,7 +2475,7 @@ object CatalogParser {
                         ""
                     } else {
                         expandUrl(
-                            "~/r/" + sourceRepo + "/" + rest,
+                            "~/r/${sourceRepo}" + "/${rest}",
                         )
                     }
                 }
@@ -2485,8 +2485,8 @@ object CatalogParser {
                         ""
                     } else {
                         expandUrl(
-                            "~/g/" + sourceRepo +
-                                "/releases/tag/" + tag,
+                            "~/g/${sourceRepo}" +
+                                "/releases/tag/${tag}",
                         )
                     }
                 }
@@ -2498,7 +2498,7 @@ object CatalogParser {
         if (!isSafePackageName(packageName)) return ""
         return when {
             value == "~/i/" ->
-                "https://f-droid.org/repo/" + packageName +
+                "https://f-droid.org/repo/${packageName}" +
                     "/en-US/icon.png"
             value == "~/s/" ->
                 "https://f-droid.org/packages/" +
@@ -2513,7 +2513,7 @@ object CatalogParser {
                 } else {
                     "https://f-droid.org/repo/" +
                         packageName +
-                        "/en-US/phoneScreenshots/" + file
+                        "/en-US/phoneScreenshots/${file}"
                 }
             }
         }
@@ -3025,6 +3025,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim45 = root.optInt("slim45", 0) == 1
+        // Slim (v10.155.0): forty-sixth slim, bundled
+        // fallback only (top-level slim46
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim46 = root.optInt("slim46", 0) == 1
+        fun expandSlim46Text(value: String): String =
+            value
+                .replace("√M", "cache")
+                .replace("√L", "rules")
+                .replace("√K", "watch")
+                .replace("√J", "Engine")
+                .replace("√I", "Health")
+                .replace("√H", "counts")
+                .replace("√G", "AFinity")
+                .replace("√F", "returns")
+                .replace("√E", "leaving")
+                .replace("√D", "h-money-")
+                .replace("√C", "freefall")
+                .replace("√B", "finished")
+                .replace("√A", "Organize")
+                .replace("√z", "practice")
+                .replace("√y", "Animated")
+                .replace("√x", "attached")
+                .replace("√w", "thinking")
+                .replace("√v", "receiver")
+                .replace("√u", "charging")
+                .replace("√t", "TalkBack")
+                .replace("√s", "Requires")
+                .replace("√r", "Continue")
+                .replace("√q", "friendly")
+                .replace("√p", "Shortcuts")
+                .replace("√o", "immersive")
+                .replace("√n", "preferred")
+                .replace("√m", "Clipboard")
+                .replace("√l", "regarding")
+                .replace("√k", "templates")
+                .replace("√j", "AetherLink")
+                .replace("√i", "Sakura-TWT")
+                .replace("√h", "AppOpsNext")
+                .replace("√g", "television")
+                .replace("√f", "User-Agent")
+                .replace("√e", "user-attac")
+                .replace("√d", "double-tap")
+                .replace("√c", "amnezia-vpn")
+                .replace("√b", "patrickgold")
+                .replace("√a", "konstantiniiv")
+                .replace("√9", "francislavoie")
+                .replace("√8", "MasterDnsVPN-")
+                .replace("√7", "user-friendly")
+                .replace("√6", "distribution.")
+                .replace("√5", "interruptions")
+                .replace("√4", "Decentralized")
+                .replace("√3", "architectural")
+                .replace("√2", "ibrahim-iqbal")
+                .replace("√1", "com.anthonyla.paperize")
         fun expandSlim45Text(value: String): String =
             value
                 .replace("πM", "radio")
@@ -4712,6 +4771,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim46 && out.indexOf('√') >= 0) out = expandSlim46Text(out)
             if (slim45 && out.indexOf('π') >= 0) out = expandSlim45Text(out)
             if (slim44 && out.indexOf('Ω') >= 0) out = expandSlim44Text(out)
             if (slim43 && out.indexOf('λ') >= 0) out = expandSlim43Text(out)
@@ -4758,7 +4818,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -4805,7 +4865,7 @@ object CatalogParser {
                             "/fastlane/metadata/android/en-US/images/phoneScreenshots/",
                         )
                         if (shots.startsWith("@/") && slim9RepoOk) {
-                            shots = "~/r/" + slim9Repo + "/" +
+                            shots = "~/r/${slim9Repo}" + "/" +
                                 shots.substring(2)
                         }
                         a.put(key, shots)
@@ -4971,13 +5031,13 @@ object CatalogParser {
                     }
                 }
                 entryId = if (repoSlug.isEmptyEntry()) {
-                    rawId + "-" + i
+                    rawId + "-${i}"
                 } else {
-                    rawId + "-" + repoSlug
+                    rawId + "-${repoSlug}"
                 }
                 var suffix = 2
                 while (!seenIds.addEntry(entryId)) {
-                    entryId = rawId + "-" + repoSlug + "-" + suffix
+                    entryId = rawId + "-${repoSlug}" + "-${suffix}"
                     suffix++
                 }
             }
@@ -5057,7 +5117,7 @@ object CatalogParser {
                         ?.toIntEntry() == 1 &&
                     version.isNotEmptyEntry()
                 ) {
-                    "v" + version
+                    "v${version}"
                 } else {
                     a.optStringEntry("versionName")
                 }).trimEntry(), 200,
@@ -5111,7 +5171,7 @@ object CatalogParser {
                 versionCodeRaw > 0L &&
                 isSafePackageName(packageName)
             ) {
-                packageName + "_" + versionCodeRaw + ".apk"
+                packageName + "_${versionCodeRaw}" + ".apk"
             } else {
                 ""
             }
@@ -5124,16 +5184,16 @@ object CatalogParser {
             }
             val apkUrlFinal = when {
                 apkDerivedName.isNotEmptyEntry() ->
-                    "~/f/" + apkDerivedName
+                    "~/f/${apkDerivedName}"
                 apkUrlRaw.startsWithEntry("@") -> {
                     val tag = apkUrlRaw.substringEntry(1)
                     if (isSafeRepo(sourceRepoRaw) &&
                         isSafeToken(tag) &&
                         isSafeToken(apkNameRaw.trimEntry())
                     ) {
-                        "~/g/" + sourceRepoRaw +
-                            "/releases/download/" + tag +
-                            "/" + apkNameRaw.trimEntry()
+                        "~/g/${sourceRepoRaw}" +
+                            "/releases/download/${tag}" +
+                            "/${apkNameRaw.trimEntry()}"
                     } else {
                         ""
                     }
@@ -5509,7 +5569,7 @@ object CatalogParser {
         val out = arrayListEntry<String>(capped)
         for (n in 1..capped) {
             val value = expandPkgUrl(
-                "~/t/" + n + ext,
+                "~/t/${n}" + ext,
                 packageName,
             )
             if (value.isEmptyEntry() ||
@@ -5836,7 +5896,7 @@ object CatalogParser {
                         }
                     }
                     if (safe) {
-                        packageName + "." + suffix
+                        packageName + ".${suffix}"
                     } else {
                         ""
                     }

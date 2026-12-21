@@ -101,7 +101,7 @@ data class AutoUpdateConditions(
     val clockLabel: String
         get() {
             val m = ((minuteOfDay % 1440) + 1440) % 1440
-            return formatPad2Entry(m / 60) + ":" + formatPad2Entry(m % 60)
+            return formatPad2Entry(m / 60) + ":${formatPad2Entry(m % 60)}"
         }
 
     /** One plain line: 现在 02:30 · 充电中 80% · Wi-Fi. */

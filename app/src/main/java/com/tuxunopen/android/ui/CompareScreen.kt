@@ -271,7 +271,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         }
         itemsEntry(
             candidates,
-            key = { "pick-" + it.listKey },
+            key = { "pick-${it.listKey}" },
             contentType = { "pick" },
         ) { app ->
             val selected = app.id in state.compareIds
@@ -303,7 +303,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         AppTextEntry(
                             "${app.category} · ${formatSizeEntry(app.apkSize)}" +
                                 (app.stars?.letEntry {
-                                    " · ★ " + formatStarsEntry(it)
+                                    " · ★ ${formatStarsEntry(it)}"
                                 } ?: ""),
                             style = appLabelMediumStyleEntry(),
                             color = appOnSurfaceVariantColorEntry(),
@@ -607,7 +607,7 @@ private fun CompareExportCard(
                 .trimCharsEntry('-')
                 .ifBlankDirect { "app" }
         }
-        return "对比-" + safe(a.name) + "-vs-" + safe(b.name) + ext
+        return "对比-${safe(a.name)}" + "-vs-${safe(b.name)}" + ext
     }
     GroupCard {
         AppColumnPadding18 {

@@ -490,7 +490,7 @@ private fun peekImageCache(
     url: String,
     maxDimensionPx: Int,
 ): ImageBitmap? =
-    imageMemoryCache.get(url + "@" + maxDimensionPx)
+    imageMemoryCache.get(url + "@${maxDimensionPx}")
 
 /**
  * URL -> on-disk cache file name (SHA-256 hex).
@@ -605,7 +605,7 @@ internal suspend fun loadImageCached(
     url: String,
     maxDimensionPx: Int = 1024,
 ): ImageBitmap? {
-    val cacheKey = url + "@" + maxDimensionPx
+    val cacheKey = url + "@${maxDimensionPx}"
     imageMemoryCache.get(cacheKey)?.letEntry { return it }
     // v10.27.0: refcounted gate (see above);
     // acquiring and releasing both happen under
@@ -5021,7 +5021,7 @@ private inline fun uninstallIntentOrNull(
     if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
         intentEntry(
             Intent.ACTION_DELETE,
-            uriParseEntry("package:" + packageName),
+            uriParseEntry("package:${packageName}"),
         )
     } else {
         null
@@ -5170,7 +5170,7 @@ private fun InstallButton(
                         AppTextEntry(
                             "下载中 ${state.percent}% · 点按取消" +
                                 if (state.bytesPerSecond > 0) {
-                                    " · " + formatSizeEntry(state.bytesPerSecond) + "/s"
+                                    " · ${formatSizeEntry(state.bytesPerSecond)}" + "/s"
                                 } else {
                                     ""
                                 },

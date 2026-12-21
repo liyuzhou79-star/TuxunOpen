@@ -521,7 +521,7 @@ internal fun SubscriptionManageScreen(
                 } else {
                     subs.takeCachedEntry(15)
                 }
-                itemsEntry(shownSubs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
+                itemsEntry(shownSubs, key = { "mine-${it.key}" }, contentType = { "app" }) { sub ->
                     SubscriptionRow(
                         state = state,
                         sub = sub,
@@ -580,7 +580,7 @@ internal fun SubscriptionManageScreen(
                 } else {
                     recentHits.takeCachedEntry(10)
                 }
-                itemsEntry(shownHits, key = { "hit-" + it.firstEntry().listKey }, contentType = { "app" }) { hit ->
+                itemsEntry(shownHits, key = { "hit-${it.firstEntry().listKey}" }, contentType = { "app" }) { hit ->
                     val app = hit.firstEntry()
                     AppCardEntry(
                         onClick = { onApp(app) },
@@ -741,7 +741,7 @@ internal fun SubscriptionManageScreen(
                 key = { index, entry ->
                     // Perf (v6.37.0): precomputed lowercase
                     // (entry.third), same key as before.
-                    "author-" + entry.third + "-" + index
+                    "author-${entry.third}" + "-${index}"
                 },
                 contentType = { _, _ -> "author" },
             ) { _, (author, apps, authorKey) ->
@@ -1364,7 +1364,7 @@ internal fun PerformanceScreen(
             }
             itemsEntry(
                 report.summaries,
-                key = { "perf-" + it.kind.id },
+                key = { "perf-${it.kind.id}" },
                 contentType = { "perf" },
             ) { summary ->
                 PerfKindCard(summary)
@@ -1379,7 +1379,7 @@ internal fun PerformanceScreen(
                         for (sample in report.recentSamples) {
                             AppBodyTextEntry(
                                 formatDateTimeEntry(sample.timeMillis) +
-                                    " · " + sample.summaryLine(),
+                                    " · ${sample.summaryLine()}",
                                 color = if (sample.ok) {
                                     appOnSurfaceVariantColorEntry()
                                 } else {
@@ -1828,7 +1828,7 @@ internal fun PerformanceScreen(
             title = { AppPlainTextEntry("清理图标缓存？") },
             text = {
                 AppPlainTextEntry(
-                    "会删掉 " + formatSizeEntry(usage.iconCacheBytes) +
+                    "会删掉 ${formatSizeEntry(usage.iconCacheBytes)}" +
                         " 的图标和截图缓存。之后滑到时重新加载，" +
                         "没网时图标会先显示占位图。",
                 )
@@ -2187,7 +2187,7 @@ private fun shareCardCaption(card: AppShareCard): String {
     return if (text.containsEntry(card.title)) {
         text
     } else {
-        "【" + card.title + "】\n" + text
+        "【${card.title}" + "】\n${text}"
     }
 }
 
@@ -2445,7 +2445,7 @@ internal fun ShareCardDialog(
                                 context.safeStartActivityEntry(
                                     createChooserEntry(
                                         intent,
-                                        "分享 " + card.title + " 卡片",
+                                        "分享 ${card.title}" + " 卡片",
                                     ),
                                 )
                                 hapticsTickEntry()
@@ -2527,7 +2527,7 @@ internal fun ShareCardDialog(
                                                 shareCardCaptionEntry(card),
                                             )
                                         },
-                                        "分享 " + card.title,
+                                        "分享 ${card.title}",
                                     ),
                                 )
                                 hapticsTickEntry()

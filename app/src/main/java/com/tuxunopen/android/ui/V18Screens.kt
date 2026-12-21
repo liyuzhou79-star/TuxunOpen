@@ -607,7 +607,7 @@ internal fun MonthlyReportScreen(
                 // as the offline-packages page).
                 itemsEntry(
                     packages.takeCachedEntry(5),
-                    key = { "pkg-" + it.file.absolutePathEntry() },
+                    key = { "pkg-${it.file.absolutePathEntry()}" },
                     contentType = { "pkg" },
                 ) { pkg ->
                     val app = pkg.appId?.letEntry { appById[it] }
@@ -663,9 +663,9 @@ internal fun MonthlyReportScreen(
                 itemsIndexedEntry(
                     shownEntries,
                     key = { index, entry ->
-                        "entry-" + entry.timeMillis + "-" +
-                            entry.appId + "-" + entry.bytes +
-                            "-" + index
+                        "entry-${entry.timeMillis}" + "-" +
+                            entry.appId + "-${entry.bytes}" +
+                            "-${index}"
                     },
                     contentType = { _, _ -> "entry" },
                 ) { _, entry ->
@@ -691,7 +691,7 @@ internal fun MonthlyReportScreen(
                                     formatMonthDayTime(
                                         entry.timeMillis,
                                     ) +
-                                        " · " + entry.networkKind.label +
+                                        " · ${entry.networkKind.label}" +
                                         " · " +
                                         if (entry.ok) {
                                             "下载成功"
@@ -699,7 +699,7 @@ internal fun MonthlyReportScreen(
                                             "没下完"
                                         } +
                                         if (entry.version.isNotBlankEntry()) {
-                                            " · 版本 " + entry.version
+                                            " · 版本 ${entry.version}"
                                         } else {
                                             ""
                                         },
@@ -740,7 +740,7 @@ internal fun MonthlyReportScreen(
                     )
                     SpacerH4Entry()
                     AppBodyTextEntry(
-                        "把 " + report.label +
+                        "把 ${report.label}" +
                             " 的流量和存储占用发给朋友、" +
                             "复制成文本，或存成文件。",
                         color = appOnSurfaceVariantColorEntry(),
@@ -805,7 +805,7 @@ internal fun MonthlyReportScreen(
                             onClick = {
                                 pendingSave = exportText
                                 saveLauncher.launch(
-                                    "月报-" + report.monthKey + ".txt",
+                                    "月报-${report.monthKey}" + ".txt",
                                 )
                             },
                             modifier = sharedWeightEntry(1f),
@@ -823,7 +823,7 @@ internal fun MonthlyReportScreen(
                                     MonthlyUsageReports
                                         .exportJson(report)
                                 saveLauncher.launch(
-                                    "月报-" + report.monthKey + ".json",
+                                    "月报-${report.monthKey}" + ".json",
                                 )
                             },
                             modifier = sharedWeightEntry(1f),
@@ -948,7 +948,7 @@ internal fun WidgetScreen(
                                         snapshot.updates) {
                                         if (out.sizeEntry() >= 3) break
                                         out.addEntry(
-                                            "↑ " + item.name +
+                                            "↑ ${item.name}" +
                                                 "  " +
                                                 item.subLabel,
                                         )
@@ -958,7 +958,7 @@ internal fun WidgetScreen(
                                         .recommendations) {
                                         if (out.sizeEntry() >= 3) break
                                         out.addEntry(
-                                            "★ " + item.name +
+                                            "★ ${item.name}" +
                                                 "  " +
                                                 item.subLabel,
                                         )
@@ -1114,7 +1114,7 @@ internal fun WidgetScreen(
                 itemsIndexedEntry(
                     snapshot.updates,
                     key = { index, item ->
-                        "wu-" + item.appId + "-" + index
+                        "wu-${item.appId}" + "-${index}"
                     },
                     contentType = { _, _ -> "report" },
                 ) { _, item ->
@@ -1168,7 +1168,7 @@ internal fun WidgetScreen(
                 itemsIndexedEntry(
                     snapshot.recommendations,
                     key = { index, item ->
-                        "wr-" + item.appId + "-" + index
+                        "wr-${item.appId}" + "-${index}"
                     },
                     contentType = { _, _ -> "report" },
                 ) { _, item ->

@@ -213,6 +213,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.155.0 · 3457" to "精简性能：离线目录第四十六轮瘦身、文字拼接换模板；样子不变。",
     "v10.154.0 · 3457" to "精简性能：离线目录第四十五轮瘦身、多余 this 清理；样子不变。",
     "v10.153.0 · 3457" to "精简性能：离线目录第四十四轮瘦身、重复参数名清理；样子不变。",
     "v10.152.0 · 3457" to "精简性能：离线目录第四十三轮瘦身、全限定名缩短；样子不变。",
@@ -1400,7 +1401,7 @@ private fun MyRoot(
                 MenuRowEntry(
                     IconAutoAwesome,
                     "随机 App",
-                    "从 " + state.apps.sizeEntry() +
+                    "从 ${state.apps.sizeEntry()}" +
                         " 个里随机抽一个，不连着重复",
                 ) {
                     val picked = state.apps
@@ -1753,7 +1754,7 @@ internal fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick
     AppCenterRowEntry(
         modifier = SharedFillMaxWidth
             .semanticsEntry(mergeDescendants = true) {
-                contentDescription = title + "。" + subtitle
+                contentDescription = title + "。${subtitle}"
             }
             .clickableEntry(role = SharedRoleButton) { onClick() }
             .thenEntry(SharedPaddingH18V14),
@@ -2164,7 +2165,7 @@ private fun NewlyScreen(
                     shownNewly,
                     key = { index, entry ->
                         entry.timeMillis.toStringEntry() + "-" +
-                            entry.appId + "-" + index
+                            entry.appId + "-${index}"
                     },
                     contentType = { _, _ -> "app" },
                 ) { _, entry ->
@@ -2260,10 +2261,10 @@ internal inline fun queueRank(download: DownloadState): Int = when (download) {
 private inline fun queueStatusText(download: DownloadState): String =
     when (download) {
         is DownloadState.Downloading -> buildStringEntry {
-            appendEntry("下载中 " + download.percent + "%")
+            appendEntry("下载中 ${download.percent}" + "%")
             if (download.totalBytes > 0) {
                 appendEntry(
-                    " · " + com.tuxunopen.android.data
+                    " · ${com.tuxunopen.android.data}"
                         .formatSize(download.doneBytes) + " / " +
                         com.tuxunopen.android.data
                             .formatSize(download.totalBytes),
@@ -2271,7 +2272,7 @@ private inline fun queueStatusText(download: DownloadState): String =
             }
             if (download.bytesPerSecond > 0) {
                 appendEntry(
-                    " · " + com.tuxunopen.android.data
+                    " · ${com.tuxunopen.android.data}"
                         .formatSize(download.bytesPerSecond) + "/s",
                 )
             }
@@ -2280,7 +2281,7 @@ private inline fun queueStatusText(download: DownloadState): String =
             } else {
                 null
             }
-            if (note != null) appendEntry("\n" + note)
+            if (note != null) appendEntry("\n${note}")
         }
         DownloadState.Queued -> "排队中，等前面的下完"
         DownloadState.Verifying -> "校验中，核对包名和校验值"
@@ -2399,11 +2400,11 @@ private fun DownloadQueueScreen(
                                     },
                             )
                             AppBodyTextEntry(
-                                "下载中 " + downloadingCount +
-                                    " · 排队 " + queuedCount +
-                                    " · 校验中 " + verifyingCount +
-                                    " · 待安装 " + readyCount +
-                                    " · 没下成 " + failedCount,
+                                "下载中 ${downloadingCount}" +
+                                    " · 排队 ${queuedCount}" +
+                                    " · 校验中 ${verifyingCount}" +
+                                    " · 待安装 ${readyCount}" +
+                                    " · 没下成 ${failedCount}",
                                 color = appOnSurfaceVariantColorEntry(),
                             )
                             if (pausedAll && pausable > 0) {
@@ -2749,7 +2750,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                 }) {
                                     AppDescribedIconEntry(
                                         IconDelete,
-                                        contentDescription = "删除 " + record.appName + " 的下载记录",
+                                        contentDescription = "删除 ${record.appName}" + " 的下载记录",
                                         tint = appOnSurfaceVariantColorEntry(),
                                     )
                                 }
@@ -3039,7 +3040,7 @@ private fun InstalledScreen(
                         targetValue = share,
                         animationSpec = SharedFloatSpring,
                         label = rememberEntry(app.id) {
-                            "installed-share-" + app.id
+                            "installed-share-${app.id}"
                         },
                     )
                     AppCardEntry(
@@ -3091,7 +3092,7 @@ private fun InstalledScreen(
                                     AppBodyTextEntry(
                                         "已装 " +
                                             (info?.versionName ?: "未知版本") +
-                                            " · 目录 " + app.versionName,
+                                            " · 目录 ${app.versionName}",
                                         color = appOnSurfaceVariantColorEntry(),
                                     )
                                 }
@@ -3248,7 +3249,7 @@ private fun InstalledScreen(
     uninstallTarget?.letEntry { app ->
         AppAlertDialogEntry(
             onDismissRequest = { uninstallTarget = null },
-            title = { AppPlainTextEntry("卸载 " + app.name + "？") },
+            title = { AppPlainTextEntry("卸载 ${app.name}" + "？") },
             text = {
                 AppPlainTextEntry(
                     "会打开系统卸载界面，确认后这个 App " +
@@ -3554,7 +3555,7 @@ private fun SettingsScreen(
                             } else {
                                 "已订阅 ${state.subscriptions.sizeEntry()} 个" +
                                     if (subscribed.firstEntry() > 0) {
-                                        "：" + subscribed.secondEntry()
+                                        "：${subscribed.secondEntry()}"
                                             .joinEntry("、") +
                                             if (subscribed.firstEntry() > 5) {
                                                 "等"
@@ -4063,7 +4064,7 @@ private fun AboutScreen(
                             // comparator; tag is capped.
                             if (httpCode !in 200..299) {
                                 throw IOException(
-                                    "http " + httpCode,
+                                    "http ${httpCode}",
                                 )
                             }
                             val tag = jsonObjectEntry(body)
@@ -4783,7 +4784,7 @@ private fun FavoritesScreen(
                 selected = groupFilter == "",
                 onClick = { groupFilter = ""; hapticsTickEntry() },
                 label = {
-                    AppPlainTextEntry("未分组 " + ungroupedCount)
+                    AppPlainTextEntry("未分组 ${ungroupedCount}")
                 }, border = appFilterChipBorderEntry(true, groupFilter == ""),
             )
             for (group in state.favoriteGroups) {
@@ -5084,7 +5085,7 @@ private fun FavoritesScreen(
                     selected = tagFilter == "",
                     onClick = { tagFilter = ""; hapticsTickEntry() },
                     label = {
-                        AppPlainTextEntry("未打标签 " + untaggedCount)
+                        AppPlainTextEntry("未打标签 ${untaggedCount}")
                     }, border = appFilterChipBorderEntry(true, tagFilter == ""),
                 )
                 for (tag in shownTags) {
@@ -5654,7 +5655,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     )
                     if (avgSize > 0) {
                         AppBodyTextEntry(
-                            "平均安装包 " + com.tuxunopen.android.data
+                            "平均安装包 ${com.tuxunopen.android.data}"
                                 .formatSize(avgSize),
                             color = appOnSurfaceVariantColorEntry(),
                         )
@@ -5983,7 +5984,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     val newest = makeup.newest
                     if (biggest != null) {
                         AppBodyTextEntry(
-                            "最大的 App：" + biggest.name + "（" +
+                            "最大的 App：${biggest.name}" + "（" +
                                 com.tuxunopen.android.data
                                     .formatSize(biggest.apkSize) + "）",
                             color = appOnSurfaceVariantColorEntry(),
@@ -5991,7 +5992,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                     if (smallest != null) {
                         AppBodyTextEntry(
-                            "最小的 App：" + smallest.name + "（" +
+                            "最小的 App：${smallest.name}" + "（" +
                                 com.tuxunopen.android.data
                                     .formatSize(smallest.apkSize) + "）",
                             color = appOnSurfaceVariantColorEntry(),
@@ -5999,7 +6000,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                     if (newest != null) {
                         AppBodyTextEntry(
-                            "最近更新的 App：" + newest.name + "（" +
+                            "最近更新的 App：${newest.name}" + "（" +
                                 com.tuxunopen.android.data
                                     .formatAge(newest.publishedAt) + "）",
                             color = appOnSurfaceVariantColorEntry(),
@@ -6048,7 +6049,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     label = rememberEntry(
                                         point.timeMillis,
                                     ) {
-                                        "trend-" + point.timeMillis
+                                        "trend-${point.timeMillis}"
                                     },
                                 )
                                 AppColumnCentered {
@@ -6202,7 +6203,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             summary.label, summary.count, apps.sizeEntry(),
                         )
                         AppSmallTextEntry(
-                            "代表：" + summary.representatives,
+                            "代表：${summary.representatives}",
                             color = appOnSurfaceVariantColorEntry(),
                             modifier = SharedPaddingBottom6,
                         )
@@ -6337,7 +6338,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         AppSmallTextEntry(
                             summary.representatives +
                                 if (authorStars > 0) {
-                                    " · 共 ★ " + com.tuxunopen.android
+                                    " · 共 ★ ${com.tuxunopen.android}"
                                         .data.formatStars(authorStars)
                                 } else {
                                     ""

@@ -245,7 +245,7 @@ sb.appendLineEntry()
 sb.appendLineEntry("## 权限差在哪")
 sb.appendLineEntry()
 sb.appendLineEntry(
-"- 两边都要：" + comparison.commonPermissions
+"- 两边都要：${comparison.commonPermissions}"
 .joinEntry("、").ifBlankDirect { "无"},
 )
 sb.appendLineEntry(
@@ -935,7 +935,7 @@ internal object MonthlyUsageReports {
     ): MonthlyUsageReport {
         val start = monthStartMillis(monthKey)
             ?: throw illegalArgumentEntry(
-                "月份不对：" + monthKey.takeEntry(40),
+                "月份不对：${monthKey.takeEntry(40)}",
             )
         val cal = sharedCalendarEntry()
         cal.timeInMillis = start
@@ -949,7 +949,7 @@ internal object MonthlyUsageReports {
 
         val byDayMap = linkedHashMapEntry<String, TrafficBucket>()
         for (day in 1..daysInMonth) {
-            val label = monthKey + "-" + formatPad2Entry(day)
+            val label = monthKey + "-${formatPad2Entry(day)}"
             byDayMap[label] = trafficBucketEntry(label, 0L, 0)
         }
         // Perf (v6.42.0): traffic used to be filtered twice

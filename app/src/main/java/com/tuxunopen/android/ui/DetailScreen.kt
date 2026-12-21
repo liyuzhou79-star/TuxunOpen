@@ -551,7 +551,7 @@ internal fun DetailScreen(
                 ) {
                     itemsEntry(
                         app.screenshots.sizeEntry(),
-                        key = { "shot-" + it },
+                        key = { "shot-${it}" },
                         contentType = { "shot" },
                     ) { index ->
                         val shot = app.screenshots[index]
@@ -897,7 +897,7 @@ internal fun DetailScreen(
                                 entry.version + " · " +
                                     formatDateEntry(entry.publishedAt) +
                                     if (entry.apkSize > 0) {
-                                        " · " + formatSizeEntry(entry.apkSize)
+                                        " · ${formatSizeEntry(entry.apkSize)}"
                                     } else {
                                         ""
                                     },
@@ -1368,7 +1368,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
     }
     AppRowTop(modifier = SharedFillMaxWidthPaddingV5) {
         AppColumnEntry(modifier = sharedWeightEntry(1f)) {
-            AppTitleSmallSemiBoldTextEntry(text = group.title + "（" + group.items.sizeEntry() + " 项）")
+            AppTitleSmallSemiBoldTextEntry(text = group.title + "（${group.items.sizeEntry()}" + " 项）")
             AppBodyTextEntry(
                 text = itemsText,
                 color = appOnSurfaceVariantColorEntry(),
@@ -1496,43 +1496,43 @@ internal inline fun shareText(app: CatalogApp): String {
     val link = app.sourceUrl
         ?: app.sourceRepo?.letEntry { "https://github.com/$it" }
     return buildStringEntry(512) {
-        appendLineEntry("【" + app.name + "】" + app.intro)
+        appendLineEntry("【${app.name}" + "】${app.intro}")
         if (app.description.isNotBlankEntry() &&
             app.description.trimEntry() != app.intro.trimEntry()
         ) {
             appendLineEntry(app.description.trimEntry().takeEntry(300))
         }
         appendLineEntry()
-        appendLineEntry("作者：" + app.author)
-        appendLineEntry("分类：" + app.category)
+        appendLineEntry("作者：${app.author}")
+        appendLineEntry("分类：${app.category}")
         appendLineEntry(
-            "版本：" + app.versionName +
+            "版本：${app.versionName}" +
                 if (app.apkSize > 0) {
-                    " · 安装包 " + formatSizeEntry(app.apkSize)
+                    " · 安装包 ${formatSizeEntry(app.apkSize)}"
                 } else {
                     ""
                 },
         )
         appendLineEntry(
-            "更新：" + formatAgeEntry(app.publishedAt) +
-                "（" + formatDateEntry(app.publishedAt) + "）",
+            "更新：${formatAgeEntry(app.publishedAt)}" +
+                "（${formatDateEntry(app.publishedAt)}" + "）",
         )
         appendLineEntry(
-            "许可证：" + app.licenseName +
+            "许可证：${app.licenseName}" +
                 if (app.license.isNotBlankEntry() &&
                     app.license != app.licenseName
                 ) {
-                    "（" + app.license + "）"
+                    "（${app.license}" + "）"
                 } else {
                     ""
                 },
         )
-        appendLineEntry("官方来源：" + app.sourceLabel)
+        appendLineEntry("官方来源：${app.sourceLabel}")
         app.stars?.letEntry {
-            appendLineEntry("GitHub 星标：" + formatStarsEntry(it))
+            appendLineEntry("GitHub 星标：${formatStarsEntry(it)}")
         }
         if (app.packageName.isNotBlankEntry()) {
-            appendLineEntry("包名：" + app.packageName)
+            appendLineEntry("包名：${app.packageName}")
         }
         appendLineEntry()
         if (app.isExternal) {

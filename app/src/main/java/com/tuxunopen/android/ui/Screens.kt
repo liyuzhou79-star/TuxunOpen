@@ -1666,7 +1666,7 @@ internal fun HomeScreen(
                             ) {
                                 itemsEntry(
                                     featuredCards,
-                                    key = { "card-" + it.listKey },
+                                    key = { "card-${it.listKey}" },
                                     contentType = { "card" },
                                 ) { app ->
                                     AppCardEntry(
@@ -1732,7 +1732,7 @@ internal fun HomeScreen(
                         }
                         itemsEntry(
                             newlyAdded,
-                            key = { "new-" + it.secondEntry().listKey },
+                            key = { "new-${it.secondEntry().listKey}" },
                             contentType = { "app" },
                         ) { (entry, app) ->
                             AppColumnEntry(modifier = sharedAnimateItem()) {
@@ -1837,7 +1837,7 @@ internal fun HomeScreen(
                                 ) { AppPlainTextEntry("清空") }
                             }
                         }
-                        itemsEntry(recentViewed, key = { "viewed-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsEntry(recentViewed, key = { "viewed-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -1862,7 +1862,7 @@ internal fun HomeScreen(
                         itemEntry(key = "title-curated", contentType = "title-curated") {
                             SectionTitleEntry("精选推荐")
                         }
-                        itemsEntry(curatedTop, key = { "cur-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsEntry(curatedTop, key = { "cur-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -1887,7 +1887,7 @@ internal fun HomeScreen(
                         itemEntry(key = "title-external", contentType = "title-external") {
                             SectionTitleEntry("官方外链专区")
                         }
-                        itemsEntry(externalApps, key = { "ext-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsEntry(externalApps, key = { "ext-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -1915,7 +1915,7 @@ internal fun HomeScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             AppPlainTextEntry(
-                                "随便逛逛：从 " + apps.sizeEntry() +
+                                "随便逛逛：从 ${apps.sizeEntry()}" +
                                     " 个里随机看一个，不连着重复",
                             )
                         }
@@ -1927,7 +1927,7 @@ internal fun HomeScreen(
                         itemEntry(key = "title-auto", contentType = "title-auto") {
                             SectionTitleEntry("自动发现新货")
                         }
-                        itemsEntry(newAuto, key = { "auto-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsEntry(newAuto, key = { "auto-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -1958,7 +1958,7 @@ internal fun HomeScreen(
                             }
                             itemsEntry(
                                 shotRich,
-                                key = { "shotrich-" + it.listKey },
+                                key = { "shotrich-${it.listKey}" },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRowEntry(
@@ -1991,7 +1991,7 @@ internal fun HomeScreen(
                             }
                             itemsEntry(
                                 descRich,
-                                key = { "desrich-" + it.listKey },
+                                key = { "desrich-${it.listKey}" },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRowEntry(
@@ -2024,7 +2024,7 @@ internal fun HomeScreen(
                             }
                             itemsEntry(
                                 profileComplete,
-                                key = { "profile-" + it.listKey },
+                                key = { "profile-${it.listKey}" },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRowEntry(
@@ -2056,7 +2056,7 @@ internal fun HomeScreen(
                             }
                             itemsEntry(
                                 healthy,
-                                key = { "healthy-" + it.listKey },
+                                key = { "healthy-${it.listKey}" },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRowEntry(
@@ -2089,7 +2089,7 @@ internal fun HomeScreen(
                             }
                             itemsEntry(
                                 active,
-                                key = { "active-" + it.listKey },
+                                key = { "active-${it.listKey}" },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRowEntry(
@@ -2121,7 +2121,7 @@ internal fun HomeScreen(
                             }
                             itemsEntry(
                                 fresh,
-                                key = { "freshweek-" + it.listKey },
+                                key = { "freshweek-${it.listKey}" },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRowEntry(
@@ -2153,7 +2153,7 @@ internal fun HomeScreen(
                             }
                             itemsEntry(
                                 light,
-                                key = { "permlight-" + it.listKey },
+                                key = { "permlight-${it.listKey}" },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRowEntry(
@@ -2185,7 +2185,7 @@ internal fun HomeScreen(
                             }
                             itemsEntry(
                                 permissive,
-                                key = { "permissive-" + it.listKey },
+                                key = { "permissive-${it.listKey}" },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRowEntry(
@@ -2217,7 +2217,7 @@ internal fun HomeScreen(
                             }
                             itemsEntry(
                                 smallApps,
-                                key = { "small-" + it.listKey },
+                                key = { "small-${it.listKey}" },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRowEntry(
@@ -2242,7 +2242,7 @@ internal fun HomeScreen(
                     val recent = homeRecent
                     if (recent.isNotEmptyEntry()) {
                         itemEntry(key = "title-recent", contentType = "title-recent") { SectionTitleEntry("最近更新") }
-                        itemsEntry(recent, key = { "recent-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsEntry(recent, key = { "recent-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -2268,7 +2268,7 @@ internal fun HomeScreen(
                     val popular = homePopular
                     if (popular.isNotEmptyEntry()) {
                         itemEntry(key = "title-popular", contentType = "title-popular") { SectionTitleEntry("大家都在用") }
-                        itemsEntry(popular, key = { "pop-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsEntry(popular, key = { "pop-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
                                 app = app,
@@ -2401,7 +2401,7 @@ internal fun CategoryScreen(
     }
     // Fix (v6.94.0): saveable per-category scroll;
     // detail back / tab switch no longer jumps top.
-    val catListState = rememberSaveableLazyListStateEntry("cat-scroll-" + selected)
+    val catListState = rememberSaveableLazyListStateEntry("cat-scroll-${selected}")
     val catTopVisible = rememberTopBarVisibleEntry(catListState)
     // Perf (v9.5.0): the chip counts used to be
     // remembered inside the auto-hiding
@@ -2499,14 +2499,14 @@ internal fun CategoryScreen(
                 )
             } else {
                 AppPageList(state = catListState) {
-                    itemEntry(key = "category-header-" + category, contentType = "category-header-" + category) {
+                    itemEntry(key = "category-header-${category}", contentType = "category-header-${category}") {
                         CategoryHeaderStats(
                             state, category, group, onOpenDepth,
                             onApp,
                         )
                     }
                     if (featured.isNotEmptyEntry()) {
-                        itemEntry(key = "category-featured-" + category, contentType = "category-featured-" + category) {
+                        itemEntry(key = "category-featured-${category}", contentType = "category-featured-${category}") {
                             CategoryFeaturedRow(
                                 state = state,
                                 apps = featured,
@@ -2532,7 +2532,7 @@ internal fun CategoryScreen(
                         )
                     }
                     if (group.sizeEntry() > 20) {
-                        itemEntry(key = "category-expand-" + category, contentType = "category-expand-" + category) {
+                        itemEntry(key = "category-expand-${category}", contentType = "category-expand-${category}") {
                             AppTextButtonEntry(
                                 onClick = {
                                     showAllCat = !showAllCat
@@ -2666,7 +2666,7 @@ private fun CategoryHeaderStats(
                 }
                 SpacerW14Entry()
                 AppHeadlineBoldTextEntry(
-                    category + " · " + group.sizeEntry() + " 个 App",
+                    category + " · ${group.sizeEntry()}" + " 个 App",
                     color = appOnPrimaryContainerColorEntry(),
                     maxLines = 2,
                     overflow = SharedOverflowEllipsis,
@@ -2676,13 +2676,13 @@ private fun CategoryHeaderStats(
             SpacerH14Entry()
             AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
                 CategoryStatEntry(
-                    "" + inStoreCount, "店内直装",
+                    "${inStoreCount}", "店内直装",
                 )
                 CategoryStatEntry(
-                    "" + installedCount, "你已装",
+                    "${installedCount}", "你已装",
                 )
                 CategoryStatEntry(
-                    "" + updateCount, "有新版",
+                    "${updateCount}", "有新版",
                 )
             }
             AppFlowRowSpaced8V4 {
@@ -2737,7 +2737,7 @@ private fun CategoryFeaturedRow(
             contentPadding = RowContentPadding2,
             modifier = SharedFillMaxWidth,
         ) {
-            itemsEntry(apps, key = { "cat-card-" + it.listKey }, contentType = { "app" }) { app ->
+            itemsEntry(apps, key = { "cat-card-${it.listKey}" }, contentType = { "app" }) { app ->
                 AppCardEntry(
                     onClick = { onApp(app) },
                     shape = appExtraLargeShapeEntry(),
@@ -2774,7 +2774,7 @@ private fun CategoryFeaturedRow(
                             app.versionName + " · " +
                                 formatSizeEntry(app.apkSize) +
                                 (app.stars?.letEntry {
-                                    " · ★ " + formatStarsEntry(it)
+                                    " · ★ ${formatStarsEntry(it)}"
                                 } ?: ""),
                             style = appLabelMediumStyleEntry(),
                             color = appOnSurfaceVariantColorEntry(),
@@ -2862,7 +2862,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             ) {
                                 AppDescribedIconEntry(
                                     IconClose,
-                                    contentDescription = "删掉搜索记录 " + h,
+                                    contentDescription = "删掉搜索记录 ${h}",
                                     modifier = SharedSize16,
                                 )
                             }
@@ -3531,14 +3531,14 @@ private fun BatchProgressCard(state: StoreState) {
                 color = appOnPrimaryContainerColorEntry(),
             )
             AppBodyTextEntry(
-                text = "已下 " + formatSizeEntry(doneBytes) +
-                    " / 共 " + formatSizeEntry(totalBytes) +
+                text = "已下 ${formatSizeEntry(doneBytes)}" +
+                    " / 共 ${formatSizeEntry(totalBytes)}" +
                     if (speed > 0) {
-                        " · " + formatSizeEntry(speed) + "/s"
+                        " · ${formatSizeEntry(speed)}" + "/s"
                     } else {
                         ""
                     } +
-                    " · " + etaText,
+                    " · ${etaText}",
                 color = appOnPrimaryContainerColorEntry(),
             )
             if (retryNote != null) {
@@ -3697,7 +3697,7 @@ internal fun UpdatesScreen(
                         hapticsTickEntry()
                     },
                     label = {
-                        AppPlainTextEntry("只看可更新 " + updates.sizeEntry())
+                        AppPlainTextEntry("只看可更新 ${updates.sizeEntry()}")
                     }, border = appFilterChipBorderEntry(true, onlyUpdatable),
                 )
                 AppFilterChipEntry(
@@ -3707,7 +3707,7 @@ internal fun UpdatesScreen(
                         hapticsTickEntry()
                     },
                     label = {
-                        AppPlainTextEntry("全部 " + installedApps.sizeEntry())
+                        AppPlainTextEntry("全部 ${installedApps.sizeEntry()}")
                     }, border = appFilterChipBorderEntry(true, !onlyUpdatable),
                 )
             }
@@ -4041,7 +4041,7 @@ internal fun UpdatesScreen(
                                 ) { AppPlainTextEntry("全部恢复提醒") }
                             }
                         }
-                        itemsEntry(shownIgnored, key = { "ig-" + it.listKey }, contentType = { "app" }) { app ->
+                        itemsEntry(shownIgnored, key = { "ig-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppColumnEntry(modifier = sharedAnimateItem()) {
                                 AppRowEntry(
                                     app = app,
@@ -4096,7 +4096,7 @@ internal fun UpdatesScreen(
                         }
                         itemsEntry(
                             shownUpToDate,
-                            key = { "ok-" + it.listKey },
+                            key = { "ok-${it.listKey}" },
                             contentType = { "app" },
                         ) { app ->
                             // Perf (v9.9.0): one installed

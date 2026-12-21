@@ -248,7 +248,7 @@ private inline fun formatCatalogDay(millis: Long): String {
         )
     }
     val label = year.toStringEntry().padStartEntry(4, '0') +
-        "-" + pad2Entry(month) + "-" + pad2Entry(day)
+        "-${pad2Entry(month)}" + "-${pad2Entry(day)}"
     if (catalogDayLabelCache.sizeEntry() > 2048) {
         catalogDayLabelCache.clearEntry()
     }
@@ -274,7 +274,7 @@ private inline fun formatCatalogMonth(millis: Long): String {
     val key = year * 100L + month
     catalogMonthLabelCache[key]?.letEntry { return it }
     val label = year.toStringEntry().padStartEntry(4, '0') +
-        "-" + pad2Entry(month)
+        "-${pad2Entry(month)}"
     if (catalogMonthLabelCache.sizeEntry() > 512) {
         catalogMonthLabelCache.clearEntry()
     }

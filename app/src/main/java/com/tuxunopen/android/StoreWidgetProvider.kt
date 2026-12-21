@@ -154,7 +154,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             widgetLinesCached(snapshot),
         )
         val stamp = if (snapshot.generatedAtMillis > 0) {
-            "更新于 " + formatDateTimeEntry(snapshot.generatedAtMillis) +
+            "更新于 ${formatDateTimeEntry(snapshot.generatedAtMillis)}" +
                 if (snapshot.isStale()) "（有点旧，点刷新）" else ""
         } else {
             "点刷新生成"
@@ -198,13 +198,13 @@ class StoreWidgetProvider : AppWidgetProvider() {
             val lines = mutableListOfEntry<String>()
             snapshot.updates.takeEntry(3)
                 .forEachEntry { item ->
-                    lines += "↑ " + item.name + "  " +
+                    lines += "↑ ${item.name}" + "  " +
                         item.subLabel
                 }
             if (lines.isEmptyEntry()) {
                 snapshot.recommendations.takeEntry(3)
                     .forEachEntry { item ->
-                        lines += "★ " + item.name + "  " +
+                        lines += "★ ${item.name}" + "  " +
                             item.subLabel
                     }
             }

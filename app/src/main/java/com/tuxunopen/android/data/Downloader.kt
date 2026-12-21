@@ -2045,7 +2045,7 @@ object Downloader {
                     app.name.takeEntry(100) + " 下载好了",
                 )
                 .setContentText(
-                    "点这里安装 " + app.version.takeEntry(50),
+                    "点这里安装 ${app.version.takeEntry(50)}",
                 )
                 .setContentIntent(pending)
                 .setAutoCancel(true)
@@ -2687,7 +2687,7 @@ internal object IconPreloader {
             // other's tmp. Same target file.
             val tmp = fileEntry(
                 target.parentFileEntry(),
-                target.name + "." + nanoTimeEntry() + ".tmp",
+                target.name + ".${nanoTimeEntry()}" + ".tmp",
             )
             // Cleanup (v10.38.0): same stranded-tmp
             // guard as the UI image loader.

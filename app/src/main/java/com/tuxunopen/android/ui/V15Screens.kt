@@ -642,7 +642,7 @@ internal fun BatchManageScreen(
                             AppBodyTextEntry(
                                 "已装 " +
                                     (info?.versionName ?: "未知版本") +
-                                    " · 目录 " + app.versionName +
+                                    " · 目录 ${app.versionName}" +
                                     " · " +
                                     formatSizeEntry(info?.apkBytes ?: 0L) +
                                     if (app.id in
@@ -693,7 +693,7 @@ internal fun BatchManageScreen(
                             AppDescribedIconEntry(
                                 IconInfo,
                                 contentDescription =
-                                    "查看 " + app.name + " 详情",
+                                    "查看 ${app.name}" + " 详情",
                             )
                         }
                     }
@@ -1168,7 +1168,7 @@ internal fun NotificationCenterScreen(
             } else {
                 visible.takeCachedEntry(15)
             }
-            itemsIndexedEntry(shownInbox, key = { index, entry -> "inbox-" + entry.id + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
+            itemsIndexedEntry(shownInbox, key = { index, entry -> "inbox-${entry.id}" + "-${index}" }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = entry.appId?.letEntry { id ->
                     appsById[id]
                 }
@@ -1240,7 +1240,7 @@ internal fun NotificationCenterScreen(
                                         entry.timeMillis,
                                     ) +
                                     if (app != null) {
-                                        " · 点开看 " + app.name
+                                        " · 点开看 ${app.name}"
                                     } else {
                                         ""
                                     },
@@ -1256,7 +1256,7 @@ internal fun NotificationCenterScreen(
                             AppDescribedIconEntry(
                                 IconClose,
                                 contentDescription =
-                                    "删掉通知：" + entry.title,
+                                    "删掉通知：${entry.title}",
                             )
                         }
                     }

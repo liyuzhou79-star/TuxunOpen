@@ -176,7 +176,7 @@ internal fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 SpacerW8Entry()
                 AppTitleSemiBoldTextEntry(
                     if (stars > 0) {
-                        "$stars 星 · " + personalRatingLabel(stars)
+                        "$stars 星 · ${personalRatingLabel(stars)}"
                     } else {
                         "还没打分"
                     },
@@ -378,7 +378,7 @@ internal fun RatingsScreen(
                     )
                 }
             }
-            itemsIndexedEntry(shownRatings, key = { index, entry -> "rating-" + entry.appId + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
+            itemsIndexedEntry(shownRatings, key = { index, entry -> "rating-${entry.appId}" + "-${index}" }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = appById[entry.appId]
                 AppCardEntry(
                     onClick = { app?.letEntry(onApp) },
@@ -997,15 +997,15 @@ internal fun CatalogChangesScreen(
             itemsIndexedEntry(
                 shownHistory,
                 key = { index, record ->
-                    "hist-" + record.timeMillis + "-" +
-                        record.totalCount + "-" + index
+                    "hist-${record.timeMillis}" + "-" +
+                        record.totalCount + "-${index}"
                 },
                 contentType = { _, _ -> "hist" },
             ) { _, record ->
                 val recordKey = record.timeMillis.toStringEntry() +
-                    "-" + record.addedIds.joinEntry(",") +
-                    "-" + record.updatedIds.joinEntry(",") +
-                    "-" + record.removedIds.joinEntry(",")
+                    "-${record.addedIds.joinEntry(",")}" +
+                    "-${record.updatedIds.joinEntry(",")}" +
+                    "-${record.removedIds.joinEntry(",")}"
                 val expanded = expandedHistory == recordKey
                 AppCardEntry(
                     modifier = sharedFillAnimateItem(),
@@ -1052,7 +1052,7 @@ internal fun CatalogChangesScreen(
                                             ""
                                         }) +
                                         (record.generatedAt?.letEntry {
-                                            " · 目录生成于 " + formatDateEntry(it)
+                                            " · 目录生成于 ${formatDateEntry(it)}"
                                         } ?: ""),
                                     color = appOnSurfaceVariantColorEntry(),
                                 )
@@ -1297,11 +1297,11 @@ internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
             }
             itemsEntry(
                 layout,
-                key = { "home-section-" + it.section.id },
+                key = { "home-section-${it.section.id}" },
                 // Sections are big and unlike each
                 // other; never reuse one for another.
                 contentType = {
-                    "home-section-" + it.section.id
+                    "home-section-${it.section.id}"
                 },
             ) { setting ->
                 val section = setting.section

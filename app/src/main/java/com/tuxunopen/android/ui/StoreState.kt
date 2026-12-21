@@ -404,7 +404,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             // subscribing never fires a reminder for the version
             // already on screen; only the NEXT one notifies.
             val notified = UiPrefsStore.notifiedUpdatesUiPrefsStoreEntry(context) +
-                (app.id + "@" + app.version)
+                (app.id + "@${app.version}")
             UiPrefsStore.saveNotifiedUpdatesUiPrefsStoreEntry(context, notified)
         }
         subscriptions = UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context)
@@ -2427,7 +2427,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             updates.sizeEntry(),
         )
         for (update in updates) {
-            val key = update.firstEntry().id + "@" + update.firstEntry().version
+            val key = update.firstEntry().id + "@${update.firstEntry().version}"
             keys.addEntry(key)
             if (key !in already) fresh.addEntry(update)
         }

@@ -112,7 +112,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
     AppColumnEntry(
         modifier = SharedFillMaxWidth
             .semanticsEntry(mergeDescendants = true) {
-                contentDescription = label + "，" + valueText
+                contentDescription = label + "，${valueText}"
             },
     ) {
         AppCenterRowEntry() {
@@ -351,7 +351,7 @@ internal fun AppHealthScreen(
             } else {
                 shown.takeCachedEntry(15)
             }
-            itemsEntry(shownHealth, key = { "health-" + it.app.listKey }, contentType = { "app" }) { entry ->
+            itemsEntry(shownHealth, key = { "health-${it.app.listKey}" }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
             }
             if (shown.sizeEntry() > 15) {
@@ -399,7 +399,7 @@ private fun HealthEntryCard(
                     )
                     AppSmallTextEntry(
                         "本机 " + (entry.installed.versionName ?: "未知版本") +
-                            " · 目录 " + entry.app.versionName +
+                            " · 目录 ${entry.app.versionName}" +
                             if (entry.installed.apkBytes > 0) {
                                 " · 本机包 " +
                                     formatSizeEntry(entry.installed.apkBytes)
@@ -605,9 +605,9 @@ private fun RecommendCard(
                         overflow = SharedOverflowEllipsis,
                     )
                     AppSmallTextEntry(
-                        rec.app.category + " · " + rec.app.versionName +
-                            " · " + formatSizeEntry(rec.app.apkSize) +
-                            " · " + formatAgeEntry(rec.app.publishedAt),
+                        rec.app.category + " · ${rec.app.versionName}" +
+                            " · ${formatSizeEntry(rec.app.apkSize)}" +
+                            " · ${formatAgeEntry(rec.app.publishedAt)}",
                         color = appOnSurfaceVariantColorEntry(),
                         maxLines = 2,
                         overflow = SharedOverflowEllipsis,
@@ -701,7 +701,7 @@ internal fun SmartRecommendSection(
             contentPadding = RowContentPadding2,
             modifier = SharedFillMaxWidth,
         ) {
-            itemsEntry(result.items, key = { "rec-" + it.app.listKey }, contentType = { "app" }) { rec ->
+            itemsEntry(result.items, key = { "rec-${it.app.listKey}" }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,
@@ -754,7 +754,7 @@ internal fun SmartRecommendScreen(
             val shownRec = recommendShownCached(
                 shown, showAllRec,
             )
-            itemsEntry(shownRec, key = { "recpage-" + it.app.listKey }, contentType = { "app" }) { rec ->
+            itemsEntry(shownRec, key = { "recpage-${it.app.listKey}" }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,
@@ -1014,7 +1014,7 @@ internal fun TrafficStatsScreen(
                 // v6.27.0: label is an app name; two catalog
                 // apps sharing a name would collide on this key
                 // and crash. Index joins the key.
-                itemsIndexedEntry(shownByApp, key = { index, bucket -> "traffic-top-" + bucket.label + "-" + index }, contentType = { _, _ -> "app" }) { _, bucket ->
+                itemsIndexedEntry(shownByApp, key = { index, bucket -> "traffic-top-${bucket.label}" + "-${index}" }, contentType = { _, _ -> "app" }) { _, bucket ->
                     val app = byName[bucket.label]
                     AppCardEntry(
                         onClick = { app?.letEntry(onApp) },
@@ -1036,7 +1036,7 @@ internal fun TrafficStatsScreen(
                                     overflow = SharedOverflowEllipsis,
                                 )
                                 AppSmallTextEntry(
-                                    "共 " + formatTrafficSizeEntry(bucket.bytes) +
+                                    "共 ${formatTrafficSizeEntry(bucket.bytes)}" +
                                         " · ${bucket.count} 次" +
                                         if (app == null) {
                                             "（已不在目录里）"
@@ -1195,7 +1195,7 @@ private fun RankingRows(
                     onCancel = { state.cancelDownloadEntry(row.app) },
                 )
                 AppTextEntry(
-                    "第 ${row.rank} 名 · " + row.metricLabel,
+                    "第 ${row.rank} 名 · ${row.metricLabel}",
                     style = sharedTextStyleEntry(8, SharedFontWeightSemiBold),
                     color = appPrimaryColorEntry(),
                     modifier = SharedPaddingStart8Top4,
@@ -1362,7 +1362,7 @@ internal fun CategoryDepthScreen(
                                 )
                                 SpacerW10Entry()
                                 AppHeadlineBoldTextEntry(
-                                    cat + " · " + board.appCount +
+                                    cat + " · ${board.appCount}" +
                                         " 个 App",
                                     color = appOnPrimaryContainerColorEntry(),
                                 )

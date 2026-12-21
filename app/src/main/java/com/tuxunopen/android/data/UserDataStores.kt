@@ -256,7 +256,7 @@ internal object FavoriteGroups {
         }
         checkNameFree(groups, clean, exceptId = null)
         val group = favoriteGroupEntry(
-            id = "g" + randomUuidEntry().toStringEntry().replaceEntry("-", ""),
+            id = "g${randomUuidEntry().toStringEntry().replaceEntry("-", "")}",
             name = clean,
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
@@ -692,7 +692,7 @@ internal object FavoriteGroups {
                 }
                 val fresh = if (idTaken) {
                     group.copy(
-                        id = "g" + randomUuidEntry().toStringEntry()
+                        id = "g${randomUuidEntry().toStringEntry()}"
                             .replaceEntry("-", ""),
                     )
                 } else {
@@ -759,7 +759,7 @@ internal object FavoriteGroups {
             result.addEntry(
                 group.copy(
                     id = group.id.trimEntry().ifBlankDirect {
-                        "g" + randomUuidEntry().toStringEntry()
+                        "g${randomUuidEntry().toStringEntry()}"
                             .replaceEntry("-", "")
                     },
                     name = name,
@@ -1182,7 +1182,7 @@ internal object SavedSearches {
             )
         }
         val created = draft.copy(
-            id = "s" + randomUuidEntry().toStringEntry().replaceEntry("-", ""),
+            id = "s${randomUuidEntry().toStringEntry().replaceEntry("-", "")}",
             name = draft.name.ifBlankDirect { draft.summary() }.takeEntry(MAX_NAME),
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
@@ -1355,7 +1355,7 @@ internal object SavedSearches {
                 searches.addEntry(
                     if (idTaken) {
                         search.copy(
-                            id = "s" + randomUuidEntry().toStringEntry()
+                            id = "s${randomUuidEntry().toStringEntry()}"
                                 .replaceEntry("-", ""),
                         )
                     } else {
@@ -1376,7 +1376,7 @@ internal object SavedSearches {
         for (search in searches) {
             val clean = search.copy(
                 id = search.id.trimEntry().ifBlankDirect {
-                    "s" + randomUuidEntry().toStringEntry().replaceEntry("-", "")
+                    "s${randomUuidEntry().toStringEntry().replaceEntry("-", "")}"
                 },
                 name = search.name.trimEntry().takeEntry(MAX_NAME),
                 query = search.query.trimEntry().takeEntry(MAX_QUERY),
@@ -3079,7 +3079,7 @@ internal object InstalledListExport {
             val packageName =
                 obj.optStringEntry("packageName").trimEntry()
                     .takeEntry(200)
-            if (!seen.addEntry(appId + "|" + packageName)) {
+            if (!seen.addEntry(appId + "|${packageName}")) {
                 continue
             }
             out.addEntry(installedListEntryEntry(
@@ -3221,7 +3221,7 @@ data class BatchOperationState(
         return if (extras.isEmptyEntry()) {
             base
         } else {
-            base + "（" + extras.joinEntry("，") + "）"
+            base + "（${extras.joinEntry("，")}" + "）"
         }
     }
 }

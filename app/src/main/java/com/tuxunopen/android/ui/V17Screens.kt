@@ -531,7 +531,7 @@ internal fun FavoritesShareScreen(
                 itemEntry(key = "fav-share-list-title", contentType = "fav-share-list-title") {
                     SectionTitleEntry("收藏夹里有什么")
                 }
-                itemsEntry(shownFavApps, key = { "fav-" + it.listKey }, contentType = { "app" }) { app ->
+                itemsEntry(shownFavApps, key = { "fav-${it.listKey}" }, contentType = { "app" }) { app ->
                     V17Card {
                         CompactAppRowEntry(
                             app,
@@ -678,7 +678,7 @@ internal fun FavoritesShareScreen(
                             SpacerH8Entry()
                             currentPreview.groups.forEachEntry { group ->
                                 AppBodyTextEntry(
-                                    "· " + group.summary,
+                                    "· ${group.summary}",
                                 )
                             }
                         }
@@ -731,7 +731,7 @@ internal fun FavoritesShareScreen(
                     } else {
                         newItems.takeCachedEntry(15)
                     }
-                    itemsIndexedEntry(shownNewItems, key = { index, item -> "import-new-" + item.appId + "-" + index }, contentType = { _, _ -> "app" }) { _,
+                    itemsIndexedEntry(shownNewItems, key = { index, item -> "import-new-${item.appId}" + "-${index}" }, contentType = { _, _ -> "app" }) { _,
                         item ->
                         val app = appById[item.appId]
                         V17Card {
@@ -748,7 +748,7 @@ internal fun FavoritesShareScreen(
                                     },
                                     modifier = Modifier.semanticsEntry {
                                         contentDescription =
-                                            "导入" + item.displayName
+                                            "导入${item.displayName}"
                                     },
                                 )
                                 AppColumnEntry(modifier = sharedWeightEntry(1f)) {
@@ -816,7 +816,7 @@ internal fun FavoritesShareScreen(
                                         )
                                         if (item.groupName != null) {
                                             AppSmallTextEntry(
-                                                "分组：" + item.groupName,
+                                                "分组：${item.groupName}",
                                                 color = appOnSurfaceVariantColorEntry(),
                                             )
                                         }
@@ -1124,7 +1124,7 @@ internal fun UpdatePolicyScreen(
                         )
                         SpacerW10Entry()
                         AppBodySemiBoldTextEntry(
-                            "每天 " + AutoUpdatePolicy
+                            "每天 ${AutoUpdatePolicy}"
                                 .windowLabel(settings) +
                                 " 可以自动下载" +
                                 if (settings.autoUpdateAllDay) {
@@ -1212,7 +1212,7 @@ internal fun UpdatePolicyScreen(
                 } else {
                     pending.takeCachedEntry(15)
                 }
-                itemsEntry(shownPending, key = { "pending-" + it.listKey }, contentType = { "app" }) { app ->
+                itemsEntry(shownPending, key = { "pending-${it.listKey}" }, contentType = { "app" }) { app ->
                     AppRowEntry(
                         app = app,
                         installed = state.installedEntry(app),
@@ -1577,7 +1577,7 @@ private inline fun vizSliceAppsCached(
         vizSliceAppsDay = day
         vizSliceAppsCache.clearEntry()
     }
-    val key = dimension.toStringEntry() + "|" + slice.key
+    val key = dimension.toStringEntry() + "|${slice.key}"
     val cached = vizSliceAppsCache[key]
     if (cached != null) return cached
     val list = appsForSlice(apps, dimension, slice)
@@ -1775,8 +1775,8 @@ internal fun CatalogVizScreen(
             itemsIndexedEntry(
                 slices,
                 key = { index, slice ->
-                    "viz-" + dimension + "-" + slice.key +
-                        "-" + index
+                    "viz-${dimension}" + "-${slice.key}" +
+                        "-${index}"
                 },
                 contentType = { _, _ -> "viz" },
             ) { _, slice ->

@@ -319,7 +319,7 @@ internal object CatalogSnapshotStore {
                 flatId !in known
             ) {
                 rows.addEntry(
-                    "$now$SEP$flatId$SEP" + flat(app.name),
+                    "$now$SEP$flatId$SEP${flat(app.name)}",
                 )
             }
         }

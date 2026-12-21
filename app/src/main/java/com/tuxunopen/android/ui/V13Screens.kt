@@ -335,13 +335,13 @@ internal fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         SpacerW10Entry()
                         AppHeadlineBoldTextEntry(
-                            "商店共占 " + formatSizeEntry(usage.totalBytes),
+                            "商店共占 ${formatSizeEntry(usage.totalBytes)}",
                             color = appOnPrimaryContainerColorEntry(),
                         )
                     }
                     SpacerH6Entry()
                     AppBodyTextEntry(
-                        "缓存 " + formatSizeEntry(usage.cacheBytes) +
+                        "缓存 ${formatSizeEntry(usage.cacheBytes)}" +
                             " · 离线包 " +
                             formatSizeEntry(usage.offlineBytes) +
                             " · 记录 " +
