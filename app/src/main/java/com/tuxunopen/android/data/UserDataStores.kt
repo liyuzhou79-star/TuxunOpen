@@ -833,10 +833,10 @@ data class SavedSearch(
     // Perf (v6.40.0): the trimmed category and the trimmed,
     // lowercased keyword used to be rebuilt for every app
     // checked. Fields are vals; cache on the instance.
-    private val wantedCategory: String by lazy {
+    private val wantedCategory by lazy {
         category?.trimEntry().orEmptyEntry()
     }
-    private val queryKey: String by lazy {
+    private val queryKey by lazy {
         query.trimEntry().lowercaseEntry()
     }
 

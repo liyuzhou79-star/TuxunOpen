@@ -76,7 +76,7 @@ data class CatalogSubscription(
     // Perf (v6.40.0): the normalized value used to be
     // rebuilt on every key read and every matches() call
     // (one per app scanned). Fields are vals; cache it.
-    private val normalizedValue: String by lazy {
+    private val normalizedValue by lazy {
         normalizeSubscriptionValueEntry(value)
     }
 

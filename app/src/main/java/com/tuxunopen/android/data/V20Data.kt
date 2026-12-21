@@ -146,7 +146,7 @@ data class FeatureChecklistItem(
 
     // Lowercased once per item (first search), not once per
     // keystroke per field: the page re-filters on every input.
-    private val searchHaystack: String by lazy {
+    private val searchHaystack by lazy {
         (title + '\n' + description + '\n' + entry + '\n' +
             note + '\n' + group.label + '\n' + id)
             .lowercaseRootEntry()

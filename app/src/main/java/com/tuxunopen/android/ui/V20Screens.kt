@@ -344,7 +344,7 @@ private data class FaqItem(
     // Same hits, same order. The separator is a
     // NUL no typed query can contain, so a query
     // can never match across field boundaries.
-    val searchHaystack: String by lazy {
+    val searchHaystack by lazy {
         (group + '\u0000' + question + '\u0000' + answer)
             .lowercaseEntry()
     }
@@ -2748,6 +2748,11 @@ null, null, ),
 ),    FaqItem(
     "性能",
     "包内目录为什么越装越小？",
+    "包内带着一份离线目录，断网也能看全；说明文字里重复出现的词用短标记代替，打开时再还原成原文，包就小一些。能从初值直接看出来的冗余类型标注也再清一轮，目录向 6500 个推进，名单和样子逐条不变。",
+    "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "类型标注为什么又清了一轮？",
     "包内带着一份离线目录，断网也能看全；说明文字里重复出现的词用短标记代替，打开时再还原成原文，包就小一些。能从初值直接看出来的冗余类型标注也再清一轮，目录向 6500 个推进，名单和样子逐条不变。",
     "打开我的", V20Action.TAB_MY,
 ),

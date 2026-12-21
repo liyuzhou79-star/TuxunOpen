@@ -57,79 +57,79 @@ internal val SharedCaseInsensitiveOrder:
 internal val SharedAppVersionName =
     com.tuxunopen.android.BuildConfig.VERSION_NAME
 
-internal const val SharedIntentExtraText: String =
+internal const val SharedIntentExtraText =
     android.content.Intent.EXTRA_TEXT
 
-internal const val SharedIntentExtraSubject: String =
+internal const val SharedIntentExtraSubject =
     android.content.Intent.EXTRA_SUBJECT
 
-internal const val SharedIntentActionView: String =
+internal const val SharedIntentActionView =
     android.content.Intent.ACTION_VIEW
 
-internal const val SharedIntentActionSend: String =
+internal const val SharedIntentActionSend =
     android.content.Intent.ACTION_SEND
 
-internal const val SharedIntentFlagNewTask: Int =
+internal const val SharedIntentFlagNewTask =
     android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 
-internal const val SharedIntentFlagGrantRead: Int =
+internal const val SharedIntentFlagGrantRead =
     android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
 
-internal const val SharedPendingFlagUpdateCurrent: Int =
+internal const val SharedPendingFlagUpdateCurrent =
     android.app.PendingIntent.FLAG_UPDATE_CURRENT
 
-internal const val SharedPendingFlagImmutable: Int =
+internal const val SharedPendingFlagImmutable =
     android.app.PendingIntent.FLAG_IMMUTABLE
 
-internal const val SharedCalendarMonth: Int =
+internal const val SharedCalendarMonth =
     java.util.Calendar.MONTH
 
-internal const val SharedCalendarDayOfMonth: Int =
+internal const val SharedCalendarDayOfMonth =
     java.util.Calendar.DAY_OF_MONTH
 
-internal const val SharedCalendarYear: Int =
+internal const val SharedCalendarYear =
     java.util.Calendar.YEAR
 
-internal const val SharedCalendarHourOfDay: Int =
+internal const val SharedCalendarHourOfDay =
     java.util.Calendar.HOUR_OF_DAY
 
-internal const val SharedCalendarMinute: Int =
+internal const val SharedCalendarMinute =
     java.util.Calendar.MINUTE
 
-internal const val SharedCalendarSecond: Int =
+internal const val SharedCalendarSecond =
     java.util.Calendar.SECOND
 
-internal const val SharedPaintAntiAliasFlag: Int =
+internal const val SharedPaintAntiAliasFlag =
     android.graphics.Paint.ANTI_ALIAS_FLAG
 
-internal const val SharedNotificationImportanceDefault: Int =
+internal const val SharedNotificationImportanceDefault =
     android.app.NotificationManager.IMPORTANCE_DEFAULT
 
-internal const val SharedNotificationService: String =
+internal const val SharedNotificationService =
     android.content.Context.NOTIFICATION_SERVICE
 
-internal const val SharedConnectivityService: String =
+internal const val SharedConnectivityService =
     android.content.Context.CONNECTIVITY_SERVICE
 
-internal const val SharedActivityService: String =
+internal const val SharedActivityService =
     android.content.Context.ACTIVITY_SERVICE
 
-internal const val SharedVibratorManagerService: String =
+internal const val SharedVibratorManagerService =
     android.content.Context.VIBRATOR_MANAGER_SERVICE
 
-internal const val SharedVibratorService: String =
+internal const val SharedVibratorService =
     android.content.Context.VIBRATOR_SERVICE
 
-internal const val SharedTransportWifi: Int =
+internal const val SharedTransportWifi =
     android.net.NetworkCapabilities.TRANSPORT_WIFI
 
-internal const val SharedTransportEthernet: Int =
+internal const val SharedTransportEthernet =
     android.net.NetworkCapabilities.TRANSPORT_ETHERNET
 
-internal const val SharedTransportCellular: Int =
+internal const val SharedTransportCellular =
     android.net.NetworkCapabilities.TRANSPORT_CELLULAR
 
-internal const val SharedTransportVpn: Int =
+internal const val SharedTransportVpn =
     android.net.NetworkCapabilities.TRANSPORT_VPN
 
 /**
@@ -2949,6 +2949,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim41 = root.optInt("slim41", 0) == 1
+        // Slim (v10.151.0): forty-second slim, bundled
+        // fallback only (top-level slim42
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim42 = root.optInt("slim42", 0) == 1
+        fun expandSlim42Text(value: String): String =
+            value
+                .replace("ʒM", "sCode")
+                .replace("ʒL", "match")
+                .replace("ʒK", "fully")
+                .replace("ʒJ", "thead")
+                .replace("ʒI", "clean")
+                .replace("ʒH", "proxy")
+                .replace("ʒG", "empty")
+                .replace("ʒF", "Other")
+                .replace("ʒE", "level")
+                .replace("ʒD", "easier")
+                .replace("ʒC", "speech")
+                .replace("ʒB", "Enable")
+                .replace("ʒA", "Editor")
+                .replace("ʒz", "Python")
+                .replace("ʒy", "turned")
+                .replace("ʒx", "Keepfin")
+                .replace("ʒw", "capcom6")
+                .replace("ʒv", "cleaner")
+                .replace("ʒu", "Waterfox")
+                .replace("ʒt", "endpoint")
+                .replace("ʒs", "ordinary")
+                .replace("ʒr", "infinite")
+                .replace("ʒq", "continue")
+                .replace("ʒp", "December")
+                .replace("ʒo", "Podcasts")
+                .replace("ʒn", "Navidrome")
+                .replace("ʒm", "highlight")
+                .replace("ʒl", "rewritten")
+                .replace("ʒk", "translate")
+                .replace("ʒj", "Xray-core")
+                .replace("ʒi", "restoring")
+                .replace("ʒh", "challenge")
+                .replace("ʒg", "Translate")
+                .replace("ʒf", "web-to-app")
+                .replace("ʒe", "WrichikBasu")
+                .replace("ʒd", "exif-eraser")
+                .replace("ʒc", "HyperBridge")
+                .replace("ʒb", "Bit-Perfect")
+                .replace("ʒa", "Dependencies")
+                .replace("ʒ9", "telegram.org")
+                .replace("ʒ8", "unexpectedly")
+                .replace("ʒ7", "announcement")
+                .replace("ʒ6", "reproducible")
+                .replace("ʒ5", "massivemadness")
+                .replace("ʒ4", "MODIFY_PHONE_STATE")
+                .replace("ʒ3", "YashwanthKamireddi")
+                .replace("ʒ2", "Picture-in-Picture")
+                .replace("ʒ1", "LaunchAppOperationPlugin")
         fun expandSlim41Text(value: String): String =
             value
                 .replace("ʃM", "style")
@@ -4436,6 +4495,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim42 && out.indexOf('ʒ') >= 0) out = expandSlim42Text(out)
             if (slim41 && out.indexOf('ʃ') >= 0) out = expandSlim41Text(out)
             if (slim40 && out.indexOf('ƒ') >= 0) out = expandSlim40Text(out)
             if (slim39 && out.indexOf('ɛ') >= 0) out = expandSlim39Text(out)
@@ -4478,7 +4538,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -10597,14 +10657,14 @@ data class CatalogSearchFilter(
     }
     // A lone bound keeps its side (min-only: no ceiling,
     // max-only: no floor); both bounds swap if given inverted.
-    private val sizeLo: Long? by lazy {
+    private val sizeLo by lazy {
         when {
             minSizeBytes != null && maxSizeBytes != null ->
                 minEntry(minSizeBytes, maxSizeBytes)
             else -> minSizeBytes
         }?.coerceAtLeastEntry(0L)
     }
-    private val sizeHi: Long? by lazy {
+    private val sizeHi by lazy {
         when {
             minSizeBytes != null && maxSizeBytes != null ->
                 maxEntry(minSizeBytes, maxSizeBytes)
@@ -12191,24 +12251,24 @@ internal inline fun java.net.URLConnection.outputStreamDirect(
 // level / version codes and remaining platform
 // spellings written once. Each forwards to the exact
 // value or call it replaced; values unchanged.
-internal val SharedSdkInt: Int = android.os.Build.VERSION.SDK_INT
+internal val SharedSdkInt = android.os.Build.VERSION.SDK_INT
 
-internal const val SharedVersionCodeO: Int =
+internal const val SharedVersionCodeO =
     android.os.Build.VERSION_CODES.O
 
-internal const val SharedVersionCodeP: Int =
+internal const val SharedVersionCodeP =
     android.os.Build.VERSION_CODES.P
 
-internal const val SharedVersionCodeQ: Int =
+internal const val SharedVersionCodeQ =
     android.os.Build.VERSION_CODES.Q
 
-internal const val SharedVersionCodeS: Int =
+internal const val SharedVersionCodeS =
     android.os.Build.VERSION_CODES.S
 
-internal const val SharedVersionCodeTiramisu: Int =
+internal const val SharedVersionCodeTiramisu =
     android.os.Build.VERSION_CODES.TIRAMISU
 
-internal val SharedFileSeparator: String = java.io.File.separator
+internal val SharedFileSeparator = java.io.File.separator
 
 internal inline fun nanoTimeDirect(): Long = System.nanoTime()
 
