@@ -1323,6 +1323,24 @@ def search_sort(seed):
     return "stars" if seed % 2 == 0 else "updated"
 
 
+STAR_BANDS = ((10, 49), (50, 199), (200, 999),
+              (1000, None))
+
+
+def search_star_band(seed):
+    """Star-band qualifier rotating every 20h (one full
+    page cycle): Search serves only a query's first
+    1000 results, so depth past page 10 comes from
+    narrowing the star window, never from page 11+.
+    Every band stays at or above MIN_STARS; the
+    per-repo star gate in _check_repo is unchanged."""
+    lo, hi = STAR_BANDS[(seed // 20) % len(STAR_BANDS)]
+    lo = max(lo, MIN_STARS)
+    if hi is None:
+        return f"stars:>={lo}"
+    return f"stars:{lo}..{hi}"
+
+
 def search_page(seed):
     """Cycle search pages 1-10 (one page per sort pair): page 1 is
     mostly already-known repos, deeper pages are where the same
@@ -1366,7 +1384,7 @@ class TokenBucket:
 # Shared budgets under the official caps (search 30/min,
 # core 5000/hr): 28/min and 4500/hr leave headroom for the
 # crawl step that runs right after discovery.
-SEARCH_LIMITER = TokenBucket(28, 28 / 60)
+SEARCH_LIMITER = TokenBucket(4, 24 / 60)
 CORE_LIMITER = TokenBucket(4500, 4500 / 3600)
 SEARCH_WORKERS = 6
 
@@ -1381,17 +1399,39 @@ def shard_queries(queries, workers=SEARCH_WORKERS):
 
 
 def api(url):
-    if "/search/" in url:
-        SEARCH_LIMITER.acquire()
-    else:
-        CORE_LIMITER.acquire()
-    req = urllib.request.Request(url)
-    req.add_header("User-Agent", USER_AGENT)
-    req.add_header("Accept", "application/vnd.github+json")
-    if TOKEN:
-        req.add_header("Authorization", f"Bearer {TOKEN}")
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read().decode("utf-8", "replace"))
+    # Search calls retry 403/429 (secondary rate limit)
+    # with backoff: dropping the query used to waste
+    # the whole run's corner (job log 50689396137).
+    # Core calls keep single-shot behaviour; their
+    # callers already fail-soft per app.
+    attempts = 4 if "/search/" in url else 1
+    for attempt in range(attempts):
+        if "/search/" in url:
+            SEARCH_LIMITER.acquire()
+        else:
+            CORE_LIMITER.acquire()
+        req = urllib.request.Request(url)
+        req.add_header("User-Agent", USER_AGENT)
+        req.add_header("Accept", "application/vnd.github+json")
+        if TOKEN:
+            req.add_header("Authorization", f"Bearer {TOKEN}")
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                return json.loads(
+                    resp.read().decode("utf-8", "replace"))
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 429) or \
+                    attempt == attempts - 1:
+                raise
+            retry_after = e.headers.get("Retry-After") \
+                if e.headers else None
+            try:
+                wait = min(120, max(5, int(retry_after)))
+            except (TypeError, ValueError):
+                wait = 20 * (attempt + 1)
+            print(f"WARN search {e.code}, retry in {wait}s",
+                  file=sys.stderr)
+            time.sleep(wait)
 
 
 def parse_time(s):
@@ -4044,7 +4084,7 @@ def main():
     def run_shard(shard):
         items = []
         for q in shard:
-            query = (f"{q} stars:>={MIN_STARS} "
+            query = (f"{q} {search_star_band(seed)} "
                      f"pushed:>{pushed_after} "
                      "archived:false fork:false")
             # v10.129.0: Search serves only the first

@@ -12,7 +12,7 @@ permissions:
 concurrency:
   # Same group as Discover (v3.4.0): serialize the two
   # catalog writers so their commits cannot collide.
-  group: catalog-commit
+  group: catalog-refresh
   cancel-in-progress: false
 
 jobs:

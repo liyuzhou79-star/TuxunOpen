@@ -1555,7 +1555,7 @@ internal fun <T> List<T>.subListDirect(
 internal inline fun <T> MutableList<T>.removeAtDirect(index: Int): T =
     removeAt(index)
 
-fun <T> Result<T>.getOrDefaultDirect(
+inline fun <T> Result<T>.getOrDefaultDirect(
     defaultValue: T,
 ): T = getOrElse { defaultValue }
 
@@ -2769,6 +2769,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim21 = root.optInt("slim21", 0) == 1
+        // Slim (v10.131.0): twenty-second slim, bundled
+        // fallback only (top-level slim22
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim22 = root.optInt("slim22", 0) == 1
+        fun expandSlim22Text(value: String): String =
+            value
+                .replace("÷M", "HyperOS")
+                .replace("÷L", "Spanish")
+                .replace("÷K", "quality")
+                .replace("÷J", "WebView")
+                .replace("÷I", "r0adkll")
+                .replace("÷H", "sorting")
+                .replace("÷G", "dynamic")
+                .replace("÷F", "Updates")
+                .replace("÷E", "gesture")
+                .replace("÷D", "refresh")
+                .replace("÷C", "workflow")
+                .replace("÷B", "Japanese")
+                .replace("÷A", "internal")
+                .replace("÷z", "messaging")
+                .replace("÷y", "subtitles")
+                .replace("÷x", "landscape")
+                .replace("÷w", "discovery")
+                .replace("÷v", "recording")
+                .replace("÷u", "monitoring")
+                .replace("÷t", "encryption")
+                .replace("÷s", "social-app")
+                .replace("÷r", "components")
+                .replace("÷q", "preference")
+                .replace("÷p", "VirusTotal")
+                .replace("÷o", "foreground")
+                .replace("÷n", "collection")
+                .replace("÷m", "smooth-app")
+                .replace("÷l", "vfoodfacts")
+                .replace("÷k", "AbdeltwabMF")
+                .replace("÷j", "Application")
+                .replace("÷i", "VishnuSanal")
+                .replace("÷h", "third-party")
+                .replace("÷g", "interactive")
+                .replace("÷f", "damontecres")
+                .replace("÷e", "Traditional")
+                .replace("÷d", "shihuili1218")
+                .replace("÷c", "darkmoonight")
+                .replace("÷b", "Notification")
+                .replace("÷a", "freeCodeCamp")
+                .replace("÷9", "conversation")
+                .replace("÷8", "b-foundation")
+                .replace("÷7", "subscription")
+                .replace("÷6", "announcements")
+                .replace("÷5", "codenameakshay")
+                .replace("÷4", "Arcticons-Team")
+                .replace("÷3", "Privacy-focused")
+                .replace("÷2", "synchronization")
+                .replace("÷1", "arthur-oliveira-aptoide")
         fun expandSlim21Text(value: String): String =
             value
                 .replace("‰M", "hments")
@@ -3263,6 +3322,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim22) out = expandSlim22Text(out)
             if (slim21) out = expandSlim21Text(out)
             if (slim20) out = expandSlim20Text(out)
             if (slim19) out = expandSlim19Text(out)
@@ -3285,7 +3345,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -4665,7 +4725,7 @@ object CatalogRepository {
         return out.toString(SharedUtf8.name())
     }
 
-    private fun readCacheText(file: File): String =
+    private inline fun readCacheText(file: File): String =
         if (file.name.endsWithEntry(".gz")) {
             readBoundedCatalogRepositoryEntry(
                 // Perf (v10.44.0): gzip defaults to
@@ -5135,7 +5195,7 @@ object CatalogRepository {
     }
 
     /** Plain-language reason a catalog fetch failed. */
-    private fun plainCatalogError(e: Exception): String =
+    private inline fun plainCatalogError(e: Exception): String =
         when (e) {
             is java.net.SocketTimeoutException ->
                 "连接超时，目录有十几 MB，网络慢时容易断，换个网络再试"

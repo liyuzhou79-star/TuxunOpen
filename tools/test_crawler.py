@@ -122,6 +122,17 @@ class GateAndGuardTest(unittest.TestCase):
         for seed in range(200):
             self.assertTrue(
                 1 <= discover.search_page(seed) <= 10)
+        # Depth past the 1000-result cap comes from
+        # star bands, all at/above MIN_STARS, rotating.
+        bands = {discover.search_star_band(s)
+                 for s in range(0, 200, 20)}
+        self.assertEqual(len(bands), 4)
+        for band in bands:
+            self.assertTrue(band.startswith("stars:"))
+        self.assertLessEqual(
+            discover.SEARCH_LIMITER.capacity, 4)
+        self.assertLessEqual(
+            discover.SEARCH_LIMITER.refill * 60, 30)
 
     def test_crawl_thresholds_unchanged(self):
         self.assertEqual(crawl.FEATURED_LIMIT, 12)

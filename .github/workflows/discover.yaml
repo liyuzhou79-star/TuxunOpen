@@ -26,6 +26,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   # Same group as Crawl (v3.4.0): the two catalog writers
@@ -80,22 +81,13 @@ jobs:
             git rebase origin/main || { git rebase --abort; sleep 10; }
           done
 
-      - name: Refresh catalog with any new finds
+      # v10.131.0: catalog refresh decoupled. The full
+      # crawl.py re-probe (32-54min) used to hold this
+      # job's catalog-commit lock, queue-cancelling the
+      # 15-min discovery schedules. Finds are committed
+      # above; refresh runs as its own Crawl workflow
+      # (own concurrency group, disjoint files).
+      - name: Dispatch catalog refresh
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 tools/crawl.py
-
-      - name: Commit catalog if it changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for attempt in 1 2 3 4 5; do
-            git add catalog/catalog.json catalog/etags.json
-            if ! git diff --cached --quiet; then
-              git commit -m "catalog: refresh with discovery finds"
-            fi
-            if git push; then break; fi
-            if [ "$attempt" = "5" ]; then exit 1; fi
-            git fetch origin main
-            git rebase origin/main || { git rebase --abort; sleep 10; }
-          done
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run crawl.yaml --ref main
