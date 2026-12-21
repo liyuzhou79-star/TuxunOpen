@@ -335,6 +335,13 @@ MAX_EXTERNAL_PER_RUN = 120
 # dispatch always runs either way.
 DEADLINE_UTC = os.environ.get("DISCOVERY_DEADLINE_UTC", "")
 MAX_CHECK_PER_RUN = 2200
+# F-Droid checks cost ~1s each (index-external probes);
+# 2200 of them ate 2269s of the 2026-12-21 run and
+# starved GitHub conversion behind the catalog-commit
+# lock. Passing packages get first claim on the cap
+# (fdroid_check_order), so a smaller cap keeps the
+# yield and lets the whole run turn over faster.
+FDROID_MAX_CHECK_PER_RUN = 800
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
@@ -1351,6 +1358,29 @@ def search_page(seed):
     pages). Gates in the query itself (stars/pushed/archived/
     fork) bound every page alike."""
     return 1 + (seed // 2) % 10
+
+
+def next_probe_page(pg, got, has_unknown, seen):
+    """Next search page to probe for one query, or None.
+
+    Convicted 2026-12-21 (run 50701286384): page 7 x
+    stars:50..199 x niche topics returned literally
+    0 repos across 128 queries - a deep page in a
+    narrow star band needs >600 in-band results, and
+    the old walk broke on empty pages without ever
+    probing shallower, so checked stayed 0. Now: an
+    empty page probes page 1 (then forward via the
+    all-known rule), an all-known page probes one
+    deeper, any unknown repo stops the walk. Pages
+    stay within Search's first-1000 window (1-10);
+    caller caps probes per query, same rate bucket,
+    gates unchanged."""
+    if has_unknown:
+        return None
+    if got == 0:
+        return 1 if pg > 1 and 1 not in seen else None
+    nxt = pg + 1
+    return nxt if nxt <= 10 and nxt not in seen else None
 
 
 class TokenBucket:
@@ -3340,7 +3370,8 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
         seed = run_seed(now)
     checked = 0
     for updated_ms, pkg, info in fdroid_check_order(
-            rows, known_packages, seed, now=now):
+            rows, known_packages, seed,
+            cap=FDROID_MAX_CHECK_PER_RUN, now=now):
         meta = info.get("metadata", {})
         license_id = meta.get("license")
         # The identical gates the check-order pre-screen applied.
@@ -4090,12 +4121,18 @@ def main():
             # v10.129.0: Search serves only the first
             # 1000 results per query (per_page=100 ->
             # pages 1-10; 11+ is a 422 that used to
-            # waste whole runs). A page of entirely
-            # already-known repos earns one deeper
-            # page, same rate bucket, gates unchanged.
-            for pg in (page, page + 1):
-                if pg > 10:
+            # waste whole runs). v10.137.0: the walk is
+            # bidirectional (next_probe_page) - empty
+            # deep pages probe shallower instead of
+            # ending the query with zero yield, all-
+            # known pages probe deeper; at most 6
+            # probes per query, same rate bucket,
+            # gates unchanged.
+            pg, seen = page, set()
+            for _probe in range(6):
+                if pg is None or pg in seen:
                     break
+                seen.add(pg)
                 url = ("https://api.github.com/search/repositories?q="
                        + urllib.parse.quote(query)
                        + f"&sort={sort}&order=desc"
@@ -4108,10 +4145,11 @@ def main():
                     break
                 got = data.get("items", [])
                 items.extend(got)
-                if not got or any(
+                pg = next_probe_page(
+                    pg, len(got), any(
                         item["full_name"].lower()
-                        not in known_repos for item in got):
-                    break
+                        not in known_repos for item in got),
+                    seen)
         return items
 
     found = {}

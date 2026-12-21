@@ -133,6 +133,23 @@ class GateAndGuardTest(unittest.TestCase):
             discover.SEARCH_LIMITER.capacity, 4)
         self.assertLessEqual(
             discover.SEARCH_LIMITER.refill * 60, 30)
+        # v10.137.0 empty-page walk: deep empty page
+        # probes page 1, empty page 1 stops, all-known
+        # probes deeper, unknown stops, never past 10.
+        self.assertEqual(
+            discover.next_probe_page(7, 0, False, {7}), 1)
+        self.assertIsNone(
+            discover.next_probe_page(1, 0, False, {1}))
+        self.assertEqual(
+            discover.next_probe_page(7, 100, False, {7}), 8)
+        self.assertIsNone(
+            discover.next_probe_page(7, 100, True, {7}))
+        self.assertIsNone(
+            discover.next_probe_page(10, 100, False, {10}))
+        self.assertEqual(
+            discover.next_probe_page(1, 100, False, {7, 1}), 2)
+        self.assertEqual(
+            discover.FDROID_MAX_CHECK_PER_RUN, 800)
 
     def test_crawl_thresholds_unchanged(self):
         self.assertEqual(crawl.FEATURED_LIMIT, 12)
