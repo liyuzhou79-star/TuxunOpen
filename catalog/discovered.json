@@ -771,7 +771,7 @@
       "iconUrl": "https://raw.githubusercontent.com/TrianguloY/URLCheck/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "downloadPolicy": "external",
-      "stars": 2197,
+      "stars": 2198,
       "forks": 140,
       "version": "3.5",
       "publishedAt": "2026-04-07T18:11:50Z",
@@ -29367,7 +29367,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 137,
+        "daysSinceRelease": 138,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -295596,9 +295596,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-fd-xdsopl-robot36",
+          "name": "Robot36 - SSTV Image Decoder",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "screenshots": [],
@@ -295664,9 +295680,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-fd-com-autismprime-animationmaker",
+          "name": "Animation Maker",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     }
   ]
 }
