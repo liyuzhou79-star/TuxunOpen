@@ -287,7 +287,7 @@ fun formatCatalogMonth(millis: Long): String {
  * part before 'T' or a space). Returns the epoch day via
  * Howard Hinnant's days-from-civil algorithm.
  */
-private inline fun parseCatalogEpochDay(raw: String): Long? {
+private fun parseCatalogEpochDay(raw: String): Long? {
     val head = raw.substringBeforeEntry('T')
         .substringBeforeEntry(' ').trimEntry()
     val firstDash = head.indexOfEntry('-')
