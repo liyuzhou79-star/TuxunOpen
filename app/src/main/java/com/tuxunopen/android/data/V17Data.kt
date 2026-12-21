@@ -37,7 +37,7 @@ private val HOUR_LABELS = Array(24) {
 // ---------------------------------------------------------------------
 
 /** One reason automatic updates may not run right now. */
-private enum class AutoUpdateBlockReason(
+enum class AutoUpdateBlockReason(
     val id: String,
     val label: String,
     val description: String,
