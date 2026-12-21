@@ -5695,6 +5695,926 @@
         "repo": "Domi04151309/PowerApp",
         "assetInclude": "^PowerApp_[\\d.]+\\.apk$"
       }
+    },
+    {
+      "author": "ccch1mneyyy",
+      "category": "工具系统",
+      "description": "在手机上运行 DeepSeek Harness 的应用。",
+      "iconUrl": "",
+      "id": "dsh-go",
+      "license": "AGPL-3.0",
+      "name": "DSH Go",
+      "packageName": "io.github.ccch1mneyyy.dsh_app",
+      "source": {
+        "assetInclude": "^dsh-go-[\\d.]+-arm64\\.apk$",
+        "repo": "ccch1mneyyy/dsh-Go",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GopeedLab",
+      "category": "工具系统",
+      "description": "支持 HTTP、BT、磁力等协议的下载工具。",
+      "iconUrl": "",
+      "id": "gopeed",
+      "license": "GPL-3.0",
+      "name": "Gopeed",
+      "packageName": "com.gopeed.gopeed",
+      "source": {
+        "assetInclude": "^Gopeed-v[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "GopeedLab/gopeed",
+        "type": "github"
+      }
+    },
+    {
+      "author": "komi-store",
+      "category": "工具系统",
+      "description": "从 GitHub 等来源发现和更新应用的商店。",
+      "iconUrl": "https://raw.githubusercontent.com/komi-store/komi-store/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "komi-store",
+      "license": "Apache-2.0",
+      "name": "Komi Store",
+      "packageName": "zed.rainxch.githubstore",
+      "source": {
+        "assetInclude": "^Komi-Store-[\\d.]+\\.apk$",
+        "repo": "komi-store/komi-store",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OpenRCT2",
+      "category": "游戏",
+      "description": "《过山车大亨 2》开源复刻。",
+      "iconUrl": "",
+      "id": "openrct2",
+      "license": "GPL-3.0",
+      "name": "OpenRCT2",
+      "packageName": "io.openrct2",
+      "source": {
+        "assetInclude": "^OpenRCT2-v[\\d.]+-android\\.apk$",
+        "repo": "OpenRCT2/OpenRCT2",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wanghongenpin",
+      "category": "工具系统",
+      "description": "HTTP(S) 抓包工具。",
+      "iconUrl": "https://raw.githubusercontent.com/wanghongenpin/proxypin/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "proxypin",
+      "license": "Apache-2.0",
+      "name": "ProxyPin",
+      "packageName": "com.network.proxy",
+      "source": {
+        "assetInclude": "^proxypin-android-arm64-[\\d.]+\\.apk$",
+        "repo": "wanghongenpin/proxypin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "venera-app",
+      "category": "影音阅读",
+      "description": "漫画阅读应用（已归档）。",
+      "iconUrl": "https://raw.githubusercontent.com/venera-app/venera/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "venera",
+      "license": "GPL-3.0",
+      "name": "Venera",
+      "packageName": "com.github.wgh136.venera",
+      "source": {
+        "assetInclude": "^venera-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "venera-app/venera",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Orama-Interactive",
+      "category": "工具系统",
+      "description": "像素画绘制工具。",
+      "iconUrl": "",
+      "id": "pixelorama",
+      "license": "MIT",
+      "name": "Pixelorama",
+      "packageName": "com.oramainteractive.pixelorama",
+      "source": {
+        "assetInclude": "^Pixelorama\\.apk$",
+        "repo": "Orama-Interactive/Pixelorama",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AAswordman",
+      "category": "官方外链",
+      "description": "安卓 AI 助手应用（许可证非 OSI，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-operit",
+      "license": "NOASSERTION",
+      "name": "Operit",
+      "packageName": "com.ai.assistance.operit",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "AAswordman/Operit",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mygod",
+      "category": "工具系统",
+      "description": "把 VPN 连接共享给热点设备的工具。",
+      "iconUrl": "",
+      "id": "vpnhotspot",
+      "license": "Apache-2.0",
+      "name": "VPN Hotspot",
+      "packageName": "be.mygod.vpnhotspot",
+      "source": {
+        "assetInclude": "^mobile-arm64-v8a-release\\.apk$",
+        "repo": "Mygod/VPNHotspot",
+        "type": "github"
+      }
+    },
+    {
+      "author": "simondankelmann",
+      "category": "工具系统",
+      "description": "蓝牙低功耗广播测试工具。",
+      "iconUrl": "https://raw.githubusercontent.com/simondankelmann/Bluetooth-LE-Spam/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "bluetooth-le-spam",
+      "license": "GPL-3.0",
+      "name": "Bluetooth LE Spam",
+      "packageName": "de.simon.dankelmann.bluetoothlespam",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "simondankelmann/Bluetooth-LE-Spam",
+        "type": "github"
+      }
+    },
+    {
+      "author": "syncthing",
+      "category": "工具系统",
+      "description": "设备间文件同步工具（已归档）。",
+      "iconUrl": "",
+      "id": "syncthing-android",
+      "license": "MPL-2.0",
+      "name": "Syncthing",
+      "packageName": "com.nutomic.syncthingandroid",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "syncthing/syncthing-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ExTV",
+      "category": "工具系统",
+      "description": "在安卓上运行 Linux 容器的工具。",
+      "iconUrl": "",
+      "id": "podroid",
+      "license": "GPL-2.0",
+      "name": "Podroid",
+      "packageName": "com.excp.podroid",
+      "source": {
+        "assetInclude": "^Podroid-v[\\d.]+-release\\.apk$",
+        "repo": "ExTV/Podroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "status-im",
+      "category": "浏览器隐私",
+      "description": "去中心化通讯与钱包应用 Status（已归档）。",
+      "iconUrl": "https://raw.githubusercontent.com/status-im/status-legacy/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "status-legacy",
+      "license": "MPL-2.0",
+      "name": "Status",
+      "packageName": "im.status.ethereum",
+      "source": {
+        "assetInclude": "^StatusIm-Mobile-v[\\d.]+-[0-9a-f]+-arm64-v8a\\.apk$",
+        "repo": "status-im/status-legacy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "futo-org",
+      "category": "官方外链",
+      "description": "注重隐私的键盘（许可证非 OSI，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-futo-keyboard",
+      "license": "NOASSERTION",
+      "name": "FUTO Keyboard",
+      "packageName": "org.futo.inputmethod.latin",
+      "source": {
+        "assetInclude": "^keyboard-[\\d.]+\\.apk$",
+        "repo": "futo-org/android-keyboard",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Tornaco",
+      "category": "工具系统",
+      "description": "后台与权限管理工具 Thanox。",
+      "iconUrl": "",
+      "id": "thanox",
+      "license": "Apache-2.0",
+      "name": "Thanox",
+      "packageName": "github.tornaco.android.thanos",
+      "source": {
+        "assetInclude": "^thanox_[\\d.]+-prc\\.\\d+\\.apk$",
+        "repo": "Tornaco/Thanox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ybblab",
+      "category": "工具系统",
+      "description": "应用行为与隐私监测工具，查看权限访问和网络活动。",
+      "iconUrl": "",
+      "id": "jiumi",
+      "license": "Apache-2.0",
+      "name": "Jiumi",
+      "packageName": "com.ybblab.jiumi",
+      "source": {
+        "assetInclude": "^jiumi-[\\d.]+\\.apk$",
+        "repo": "ybblab/Jiumi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mahmud0808",
+      "category": "工具系统",
+      "description": "Root 设备界面定制工具。",
+      "iconUrl": "https://raw.githubusercontent.com/Mahmud0808/Iconify/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "iconify",
+      "license": "GPL-3.0",
+      "name": "Iconify",
+      "packageName": "com.drdisagree.iconify",
+      "source": {
+        "assetInclude": "^Iconify\\.v[\\d.]+\\.apk$",
+        "repo": "Mahmud0808/Iconify",
+        "type": "github"
+      }
+    },
+    {
+      "author": "polymorphicshade",
+      "category": "影音阅读",
+      "description": "NewPipe 分支客户端（已归档）。",
+      "iconUrl": "https://raw.githubusercontent.com/polymorphicshade/Tubular/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "tubular",
+      "license": "GPL-3.0",
+      "name": "Tubular",
+      "packageName": "org.polymorphicshade.tubular",
+      "source": {
+        "assetInclude": "^tubular_v[\\d.]+\\.apk$",
+        "repo": "polymorphicshade/Tubular",
+        "type": "github"
+      }
+    },
+    {
+      "author": "youniaogu",
+      "category": "影音阅读",
+      "description": "漫画阅读应用（已归档）。",
+      "iconUrl": "",
+      "id": "mangareader",
+      "license": "MIT",
+      "name": "MangaReader",
+      "packageName": "com.youniaogu.mangareader",
+      "source": {
+        "assetInclude": "^v[\\d.]+\\.apk$",
+        "repo": "youniaogu/MangaReader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Notsfsssf",
+      "category": "影音阅读",
+      "description": "Pixiv 第三方客户端。",
+      "iconUrl": "",
+      "id": "pixez",
+      "license": "MIT",
+      "name": "PixEz",
+      "packageName": "com.perol.asdpl.play.pixivez",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Notsfsssf/Pix-EzViewer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ndroi",
+      "category": "工具系统",
+      "description": "一键解锁网易云音乐的工具，无须 Root。",
+      "iconUrl": "",
+      "id": "easy163",
+      "license": "MIT",
+      "name": "Easy163",
+      "packageName": "org.ndroi.easy163",
+      "source": {
+        "assetInclude": "^easy163-release-[\\d.]+\\.apk$",
+        "repo": "ndroi/easy163",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OneKeyHQ",
+      "category": "官方外链",
+      "description": "OneKey 加密钱包（许可证非 OSI，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-onekey-wallet",
+      "license": "NOASSERTION",
+      "name": "OneKey Wallet",
+      "packageName": "so.onekey.app.wallet",
+      "source": {
+        "assetInclude": "^OneKey-Wallet-[\\d.]+-android\\.apk$",
+        "repo": "OneKeyHQ/app-monorepo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ZalithLauncher",
+      "category": "游戏",
+      "description": "安卓 Minecraft Java 版启动器 Zalith Launcher 2。",
+      "iconUrl": "",
+      "id": "zalithlauncher2",
+      "license": "GPL-3.0",
+      "name": "Zalith Launcher 2",
+      "packageName": "com.movtery.zalithlauncher.v2",
+      "source": {
+        "assetInclude": "^ZalithLauncher-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "ZalithLauncher/ZalithLauncher2",
+        "type": "github"
+      }
+    },
+    {
+      "author": "quran",
+      "category": "影音阅读",
+      "description": "古兰经阅读应用。",
+      "iconUrl": "",
+      "id": "quran-android",
+      "license": "GPL-3.0",
+      "name": "Quran Android",
+      "packageName": "com.quran.labs.androidquran",
+      "source": {
+        "assetInclude": "^quran-[\\d.]+-no-google\\.apk$",
+        "repo": "quran/quran_android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lbryio",
+      "category": "影音阅读",
+      "description": "LBRY 去中心化内容平台客户端。",
+      "iconUrl": "",
+      "id": "lbry",
+      "license": "MIT",
+      "name": "LBRY",
+      "packageName": "io.lbry.browser",
+      "source": {
+        "assetInclude": "^browser-[\\d.]+-release__arm64\\.apk$",
+        "repo": "lbryio/lbry-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mhss1",
+      "category": "影音阅读",
+      "description": "笔记与任务管理应用。",
+      "iconUrl": "https://raw.githubusercontent.com/mhss1/MyBrain/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "mybrain",
+      "license": "GPL-3.0",
+      "name": "MyBrain",
+      "packageName": "com.mhss.app.mybrain",
+      "source": {
+        "assetInclude": "^MyBrain-v[\\d.]+\\.apk$",
+        "repo": "mhss1/MyBrain",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kaaass",
+      "category": "浏览器隐私",
+      "description": "非官方 ZeroTier 安卓客户端。",
+      "iconUrl": "",
+      "id": "zerotierfix",
+      "license": "GPL-2.0",
+      "name": "ZeroTierFix",
+      "packageName": "net.kaaass.zerotierfix",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "kaaass/ZerotierFix",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LinkSheet",
+      "category": "官方外链",
+      "description": "链接打开方式选择工具（许可证非 OSI，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "https://raw.githubusercontent.com/LinkSheet/LinkSheet/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "ext-linksheet",
+      "license": "NOASSERTION",
+      "name": "LinkSheet",
+      "packageName": "fe.linksheet",
+      "source": {
+        "assetInclude": "^LinkSheet-[\\d.]+\\.apk$",
+        "repo": "LinkSheet/LinkSheet",
+        "type": "github"
+      }
+    },
+    {
+      "author": "truefedex",
+      "category": "浏览器隐私",
+      "description": "为电视优化的网页浏览器。",
+      "iconUrl": "",
+      "id": "tvbro",
+      "license": "BSD-3-Clause",
+      "name": "TV Bro",
+      "packageName": "com.phlox.tvwebbrowser",
+      "source": {
+        "assetInclude": "^tvbro-[\\d.]+-generic-geckoIncluded-arm64-v8a\\.apk$",
+        "repo": "truefedex/tv-bro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HmnDev-Tech",
+      "category": "工具系统",
+      "description": "现代化 Shizuku 管理器，带兼容增强。",
+      "iconUrl": "",
+      "id": "shevery",
+      "license": "Apache-2.0",
+      "name": "Shevery",
+      "packageName": "com.hamondev.shevery",
+      "source": {
+        "assetInclude": "^shevery-v[\\d.]+(?:\\.r\\d+)?-release\\.apk$",
+        "repo": "HmnDev-Tech/shevery",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GeorgeXie2333",
+      "category": "浏览器隐私",
+      "description": "Cloudflare WARP 第三方客户端。",
+      "iconUrl": "https://raw.githubusercontent.com/GeorgeXie2333/usque-app/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "usque",
+      "license": "MIT",
+      "name": "Usque",
+      "packageName": "io.github.georgexie2333.usque",
+      "source": {
+        "assetInclude": "^usque-v[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "GeorgeXie2333/usque-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "anonvector",
+      "category": "浏览器隐私",
+      "description": "支持 DNS 隧道、NaiveProxy、SSH 与 Tor 的 VPN 客户端。",
+      "iconUrl": "",
+      "id": "slipnet",
+      "license": "AGPL-3.0",
+      "name": "SlipNet",
+      "packageName": "app.slipnet",
+      "source": {
+        "assetInclude": "^SlipNet-v[\\d.]+-full-release-arm64-v8a\\.apk$",
+        "repo": "anonvector/SlipNet",
+        "type": "github"
+      }
+    },
+    {
+      "author": "capntrips",
+      "category": "工具系统",
+      "description": "刷写内核的 Root 工具（已归档）。",
+      "iconUrl": "",
+      "id": "kernelflasher",
+      "license": "MIT",
+      "name": "Kernel Flasher",
+      "packageName": "com.github.capntrips.kernelflasher",
+      "source": {
+        "assetInclude": "^KernelFlasher-v.*\\.apk$",
+        "repo": "capntrips/KernelFlasher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AOF-Dev",
+      "category": "游戏",
+      "description": "安卓 Minecraft Java 版启动器。",
+      "iconUrl": "",
+      "id": "mcinabox",
+      "license": "GPL-3.0",
+      "name": "MCinaBox",
+      "packageName": "com.aof.mcinabox",
+      "source": {
+        "assetInclude": "^MCinaBox\\.v.*\\.apk$",
+        "repo": "AOF-Dev/MCinaBox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mahmud0808",
+      "category": "工具系统",
+      "description": "把 Telegram 当云盘用的文件工具。",
+      "iconUrl": "",
+      "id": "teledrive",
+      "license": "Apache-2.0",
+      "name": "TeleDrive",
+      "packageName": "com.drdisagree.teledrive",
+      "source": {
+        "assetInclude": "^TeleDrive-[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "Mahmud0808/TeleDrive",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AbdurazaaqMohammed",
+      "category": "工具系统",
+      "description": "双栏文件管理器，侧重 APK 管理。",
+      "iconUrl": "",
+      "id": "mp-manager",
+      "license": "GPL-3.0",
+      "name": "MP Manager",
+      "packageName": "io.github.abdurazaaqmohammed.MPManager",
+      "source": {
+        "assetInclude": "^MP-Manager\\.[\\d.]+\\.apk$",
+        "repo": "AbdurazaaqMohammed/MP-Manager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TachibanaGeneralLaboratories",
+      "category": "工具系统",
+      "description": "下载管理工具。",
+      "iconUrl": "https://raw.githubusercontent.com/TachibanaGeneralLaboratories/download-navi/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "download-navi",
+      "license": "GPL-3.0",
+      "name": "Download Navi",
+      "packageName": "com.tachibana.downloader",
+      "source": {
+        "assetInclude": "^Download_Navi-[\\d.]+\\.apk$",
+        "repo": "TachibanaGeneralLaboratories/download-navi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "amnesica",
+      "category": "工具系统",
+      "description": "通过 Signal 协议加密通讯的键盘。",
+      "iconUrl": "https://raw.githubusercontent.com/amnesica/KryptEY/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "kryptey",
+      "license": "GPL-3.0",
+      "name": "KryptEY",
+      "packageName": "com.amnesica.kryptey",
+      "source": {
+        "assetInclude": "^com\\.amnesica\\.kryptey_v[\\d.]+-release\\.apk$",
+        "repo": "amnesica/KryptEY",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HMCL-dev",
+      "category": "游戏",
+      "description": "安卓 Minecraft Java 版启动器（已归档）。",
+      "iconUrl": "",
+      "id": "hmcl-pe",
+      "license": "GPL-3.0",
+      "name": "HMCL-PE",
+      "packageName": "com.tungsten.hmclpe",
+      "source": {
+        "assetInclude": "^HMCLPE-release\\.apk$",
+        "repo": "HMCL-dev/HMCL-PE",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bramble-sh",
+      "category": "生活安全",
+      "description": "本地优先密码管理器，设备间直连同步。",
+      "iconUrl": "https://raw.githubusercontent.com/bramble-sh/bramble/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "bramble",
+      "license": "GPL-3.0",
+      "name": "Bramble",
+      "packageName": "app.bramble.mobile",
+      "source": {
+        "assetInclude": "^bramble_android_[\\d.]+\\.apk$",
+        "releaseTagSuffix": "-android",
+        "repo": "bramble-sh/bramble",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LiteLDev",
+      "category": "游戏",
+      "description": "Minecraft 基岩版启动器。",
+      "iconUrl": "",
+      "id": "levilauncher",
+      "license": "Apache-2.0",
+      "name": "LeviLauncher",
+      "packageName": "org.levimc.launcher",
+      "source": {
+        "assetInclude": "^LeviLauncher-v[\\d.]+-release\\.apk$",
+        "repo": "LiteLDev/LeviLauncher-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rommapp",
+      "category": "游戏",
+      "description": "RomM 游戏库客户端，同步、安装和启动游戏。",
+      "iconUrl": "",
+      "id": "argosy-launcher",
+      "license": "GPL-3.0",
+      "name": "Argosy Launcher",
+      "packageName": "com.nendo.argosy",
+      "source": {
+        "assetInclude": "^argosy-v[\\d.]+-arm64\\.apk$",
+        "repo": "rommapp/argosy-launcher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yogeshpaliyal",
+      "category": "生活安全",
+      "description": "KeePass 密码管理器。",
+      "iconUrl": "https://raw.githubusercontent.com/yogeshpaliyal/KeyPass/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "keypass",
+      "license": "MIT",
+      "name": "KeyPass",
+      "packageName": "com.yogeshpaliyal.keypass",
+      "source": {
+        "assetInclude": "^keypass-free-v[\\d.]+\\.apk$",
+        "repo": "yogeshpaliyal/KeyPass",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kototoro-app",
+      "category": "影音阅读",
+      "description": "漫画阅读应用。",
+      "iconUrl": "",
+      "id": "kototoro",
+      "license": "Apache-2.0",
+      "name": "Kototoro",
+      "packageName": "org.skepsun.kototoro",
+      "source": {
+        "assetInclude": "^Kototoro-[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "Kototoro-app/Kototoro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "soupslurpr",
+      "category": "工具系统",
+      "description": "离线语音转文字工具。",
+      "iconUrl": "",
+      "id": "transcribro",
+      "license": "ISC",
+      "name": "Transcribro",
+      "packageName": "dev.soupslurpr.transcribro",
+      "source": {
+        "assetInclude": "^Transcribro-\\d+\\.apk$",
+        "repo": "soupslurpr/Transcribro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "umutxyp",
+      "category": "浏览器隐私",
+      "description": "无需账号的代理客户端。",
+      "iconUrl": "",
+      "id": "shroudly",
+      "license": "MIT",
+      "name": "Shroudly",
+      "packageName": "me.codeshare.shroudly",
+      "source": {
+        "assetInclude": "^Shroudly-[\\d.]+-Android-arm64\\.apk$",
+        "repo": "umutxyp/Shroudly",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AlphaWallet",
+      "category": "生活安全",
+      "description": "以太坊加密钱包。",
+      "iconUrl": "https://raw.githubusercontent.com/AlphaWallet/alpha-wallet-android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "alphawallet",
+      "license": "MIT",
+      "name": "AlphaWallet",
+      "packageName": "io.stormbird.wallet",
+      "source": {
+        "assetInclude": "^AlphaWallet-v[\\d.]+\\.apk$",
+        "repo": "AlphaWallet/alpha-wallet-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "martinmimigames",
+      "category": "工具系统",
+      "description": "轻量文件管理器。",
+      "iconUrl": "https://raw.githubusercontent.com/martinmimigames/little-file-explorer/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "little-file-explorer",
+      "license": "GPL-3.0",
+      "name": "Little File Explorer",
+      "packageName": "com.martinmimigames.simplefileexplorer",
+      "source": {
+        "assetInclude": "^little\\.file\\.explorer\\.[\\d.]+\\.apk$",
+        "repo": "martinmimigames/little-file-explorer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Grarak",
+      "category": "工具系统",
+      "description": "内核参数调节工具（已归档）。",
+      "iconUrl": "",
+      "id": "kernel-adiutor",
+      "license": "GPL-3.0",
+      "name": "Kernel Adiutor",
+      "packageName": "com.grarak.kerneladiutor",
+      "source": {
+        "assetInclude": "^stable-v[\\d.]+\\.apk$",
+        "repo": "Grarak/KernelAdiutor",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ElishaAz",
+      "category": "工具系统",
+      "description": "语音输入键盘。",
+      "iconUrl": "https://raw.githubusercontent.com/ElishaAz/Sayboard/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "sayboard",
+      "license": "GPL-3.0",
+      "name": "Sayboard",
+      "packageName": "com.elishaazaria.sayboard",
+      "source": {
+        "assetInclude": "^Sayboard_arm64-v8a\\.apk$",
+        "repo": "ElishaAz/Sayboard",
+        "type": "github"
+      }
+    },
+    {
+      "author": "8VIM",
+      "category": "工具系统",
+      "description": "手势输入键盘。",
+      "iconUrl": "",
+      "id": "8vim",
+      "license": "Apache-2.0",
+      "name": "8VIM",
+      "packageName": "inc.flide.vi8",
+      "source": {
+        "assetInclude": "^8vim-release\\.apk$",
+        "repo": "8VIM/8VIM",
+        "type": "github"
+      }
+    },
+    {
+      "author": "alialbaali",
+      "category": "影音阅读",
+      "description": "简洁笔记应用。",
+      "iconUrl": "https://raw.githubusercontent.com/alialbaali/Noto/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "noto",
+      "license": "Apache-2.0",
+      "name": "Noto",
+      "packageName": "com.noto",
+      "source": {
+        "assetInclude": "^Noto\\.apk$",
+        "repo": "alialbaali/Noto",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LyraVoid",
+      "category": "工具系统",
+      "description": "KernelSU 分支的 Root 管理器。",
+      "iconUrl": "https://raw.githubusercontent.com/LyraVoid/FinaSU/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "finasu",
+      "license": "GPL-3.0",
+      "name": "FinaSU",
+      "packageName": "me.yuki.fina",
+      "source": {
+        "assetInclude": "^FinaSU_v[\\d.]+_\\d+-release\\.apk$",
+        "repo": "LyraVoid/FinaSU",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TeamAmaze",
+      "category": "工具系统",
+      "description": "Amaze 文件管理配套工具。",
+      "iconUrl": "https://raw.githubusercontent.com/TeamAmaze/AmazeFileUtilities/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "amaze-file-utilities",
+      "license": "GPL-3.0",
+      "name": "Amaze File Utilities",
+      "packageName": "com.amaze.fileutilities",
+      "source": {
+        "assetInclude": "^app-fdroid-arm64-v8a-release\\.apk$",
+        "repo": "TeamAmaze/AmazeFileUtilities",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fast4x",
+      "category": "影音阅读",
+      "description": "YouTube Music 第三方客户端。",
+      "iconUrl": "https://raw.githubusercontent.com/fast4x/RiPlay/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "riplay",
+      "license": "GPL-3.0",
+      "name": "RiPlay",
+      "packageName": "it.fast4x.riplay",
+      "source": {
+        "assetInclude": "^RiPlay-v[\\d.]+-Android-foss\\.apk$",
+        "repo": "fast4x/RiPlay",
+        "type": "github"
+      }
+    },
+    {
+      "author": "redsolver",
+      "category": "影音阅读",
+      "description": "简洁笔记应用。",
+      "iconUrl": "",
+      "id": "noteless",
+      "license": "MIT",
+      "name": "Noteless",
+      "packageName": "net.redsolver.noteless",
+      "source": {
+        "assetInclude": "^noteless-[\\d.]+\\.apk$",
+        "repo": "redsolver/noteless",
+        "type": "github"
+      }
+    },
+    {
+      "author": "WildKernels",
+      "category": "工具系统",
+      "description": "KernelSU 分支的 Root 管理器（已归档）。",
+      "iconUrl": "",
+      "id": "wildksu",
+      "license": "GPL-3.0",
+      "name": "Wild KSU",
+      "packageName": "com.twj.wksu",
+      "source": {
+        "assetInclude": "^Wild_KSU_v.*-release\\.apk$",
+        "repo": "WildKernels/Wild_KSU",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zulip",
+      "category": "浏览器隐私",
+      "description": "Zulip 旧版客户端（已归档）。",
+      "iconUrl": "",
+      "id": "zulip-legacy",
+      "license": "Apache-2.0",
+      "name": "Zulip Legacy",
+      "packageName": "com.zulip.android",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "zulip/zulip-android-legacy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "henry-97",
+      "category": "工具系统",
+      "description": "应用管理工具 MineApp。",
+      "iconUrl": "",
+      "id": "mineapp",
+      "license": "GPL-3.0",
+      "name": "MineApp",
+      "packageName": "com.henry.appmanager",
+      "source": {
+        "assetInclude": "^MineApp-[\\d.]+\\.apk$",
+        "repo": "henry-97/MineApp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SysAdminDoc",
+      "category": "工具系统",
+      "description": "应用管理与分析工具。",
+      "iconUrl": "https://raw.githubusercontent.com/SysAdminDoc/AppManagerNG/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "id": "appmanagerng",
+      "license": "GPL-3.0",
+      "name": "AppManagerNG",
+      "packageName": "io.github.sysadmindoc.AppManagerNG",
+      "source": {
+        "assetInclude": "^AppManagerNG-reproducible-floss-release\\.apk$",
+        "repo": "SysAdminDoc/AppManagerNG",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AquaWallet",
+      "category": "生活安全",
+      "description": "比特币与闪电网络钱包。",
+      "iconUrl": "",
+      "id": "aqua-wallet",
+      "license": "MIT",
+      "name": "Aqua Wallet",
+      "packageName": "io.aquawallet.android",
+      "source": {
+        "assetInclude": "^aqua-[\\d.]+\\.apk$",
+        "repo": "AquaWallet/aqua-wallet",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
