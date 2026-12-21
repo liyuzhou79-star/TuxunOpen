@@ -58,7 +58,7 @@ def invokes(insns):
  while i<len(insns):
   op=insns[i]&0xff
   if 0x32<=op<=0x3d or op in (0x2b,0x2c): cond=True
-  if 0x6e<=op<=0x72 or 0x74<=op<=0x78 or op in (0xfa,0xfb):
+  if op in (0x70,0x71,0x76,0x77):  # invoke-direct/static only; virtual/interface dispatch may override and terminate
    if i+1<len(insns): out.append(insns[i+1])
   i+=max(1,LEN.get(op,1))
  return out,cond
