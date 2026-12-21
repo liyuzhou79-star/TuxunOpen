@@ -1429,15 +1429,15 @@ data class WidgetSnapshot(
     val generatedAtMillis: Long,
     val catalogCount: Int,
     val catalogFetchedAtMillis: Long = 0L,
-    val catalogOriginLabel = "",
-    val installedCount = 0,
-    val updateCount = 0,
+    val catalogOriginLabel: String = "",
+    val installedCount: Int = 0,
+    val updateCount: Int = 0,
     /** Updates the user chose to ignore; not in [updateCount]. */
-    val ignoredUpdateCount = 0,
+    val ignoredUpdateCount: Int = 0,
     /** External-source updates; not counted, they update elsewhere. */
-    val externalUpdateCount = 0,
+    val externalUpdateCount: Int = 0,
     /** Total bytes of the waiting updates (known sizes only). */
-    val updateTotalBytes = 0L,
+    val updateTotalBytes: Long = 0L,
     val updates: List<WidgetUpdateItem> = emptyListEntry(),
     val recommendations: List<WidgetRecommendedItem> = emptyListEntry(),
 ) {

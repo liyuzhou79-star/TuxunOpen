@@ -69,9 +69,9 @@ enum class CatalogSubscriptionKind(val id: String, val label: String) {
 data class CatalogSubscription(
     val kind: CatalogSubscriptionKind,
     val value: String,
-    val createdAtMillis = 0L,
-    val notifyUpdates = false,
-    val lastAlertAtMillis = 0L,
+    val createdAtMillis: Long = 0L,
+    val notifyUpdates: Boolean = false,
+    val lastAlertAtMillis: Long = 0L,
 ) {
     // Perf (v6.40.0): the normalized value used to be
     // rebuilt on every key read and every matches() call
@@ -841,10 +841,10 @@ fun fromId(id: String?): PerfEventKind? {
 data class PerfSample(
 val kind: PerfEventKind,
 internal val durationMillis: Long,
-internal val timeMillis = 0L,
-val detail = "",
-val appCount = -1,
-val ok = true,
+internal val timeMillis: Long = 0L,
+val detail: String = "",
+val appCount: Int = -1,
+val ok: Boolean = true,
 ) {
 /** "目录本地加载 128 ms（缓存，46 个应用）" */
 fun summaryLine(): String {

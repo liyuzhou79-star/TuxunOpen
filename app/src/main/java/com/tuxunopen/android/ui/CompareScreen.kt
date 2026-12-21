@@ -346,7 +346,7 @@ private data class CompareRow(
     val label: String,
     val left: String,
     val right: String,
-    val winner = 0,
+    val winner: Int = 0,
 )
 
 /**

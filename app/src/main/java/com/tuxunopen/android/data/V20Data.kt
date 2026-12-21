@@ -134,8 +134,8 @@ data class FeatureChecklistItem(
     val description: String,
     val entry: String,
     val sinceVersion: String,
-    val note = "",
-    val iconId = "checklist",
+    val note: String = "",
+    val iconId: String = "checklist",
     val action: FeatureAction? = null,
 ) {
     /** "v0.6.0 起" for the row's version chip. */
@@ -1360,7 +1360,7 @@ data class CoverageMetric(
     val missingApps: List<CatalogApp>,
     val note: String,
     /** Counts toward the completeness score (core display data). */
-    val isCore = false,
+    val isCore: Boolean = false,
 ) {
     /** 0..100, or -1 when the field applies to no app at all. */
     val percent: Double
@@ -1474,13 +1474,13 @@ data class CatalogCoverageReport(
     val historyEntryTotal: Int,
     val duplicateGroups: List<CatalogDuplicateGroup>,
     /** Apps the crawler has quality-scored (quality >= 0). */
-    val qualityScoredCount = 0,
+    val qualityScoredCount: Int = 0,
     /** Mean quality over scored apps, -1 when none scored. */
-    val qualityAverage = -1,
+    val qualityAverage: Int = -1,
     /** Apps the crawler has health-scored (healthScore >= 0). */
-    val healthScoredCount = 0,
+    val healthScoredCount: Int = 0,
     /** Mean health over scored apps, -1 when none scored. */
-    val healthAverage = -1,
+    val healthAverage: Int = -1,
     /** Release-age buckets; see [CatalogFreshnessBuckets]. */
     val freshness: CatalogFreshnessBuckets =
         catalogFreshnessBucketsEntry(0, 0, 0, 0, 0),

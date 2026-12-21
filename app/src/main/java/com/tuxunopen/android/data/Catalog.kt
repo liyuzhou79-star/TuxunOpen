@@ -6349,7 +6349,7 @@ lastFetchFellBack(context = context)
 }
 
 /** When list images (icons, optionally screenshots) preload. */
-internal enum class ImagePreloadPolicy(
+enum class ImagePreloadPolicy(
     val id: String,
     val label: String,
     val description: String,
