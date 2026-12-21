@@ -8394,6 +8394,458 @@
         "repo": "libxzr/PerfMon-Plus",
         "type": "github"
       }
+    },
+    {
+      "author": "tonyantony300",
+      "category": "工具系统",
+      "description": "附近设备间快速传文件，也可跨网络分享。",
+      "iconUrl": "",
+      "id": "dashbeam",
+      "license": "AGPL-3.0",
+      "name": "DashBeam",
+      "packageName": "com.dashbeam.android",
+      "source": {
+        "assetInclude": "^DashBeam-v[\\d.]+-arm64\\.apk$",
+        "repo": "tonyantony300/dashbeam",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Bionus",
+      "category": "工具系统",
+      "description": "批量下载图站图片，规则可高度自定义。",
+      "iconUrl": "",
+      "id": "imgbrd-grabber",
+      "license": "Apache-2.0",
+      "name": "Grabber",
+      "packageName": "org.bionus.grabber",
+      "source": {
+        "assetInclude": "^Grabber_v[\\d.]+\\.apk$",
+        "repo": "Bionus/imgbrd-grabber",
+        "type": "github"
+      }
+    },
+    {
+      "author": "vicolo-dev",
+      "category": "生活安全",
+      "description": "时钟、闹钟、计时器与秒表合一。",
+      "iconUrl": "",
+      "id": "chrono",
+      "license": "GPL-3.0",
+      "name": "Chrono",
+      "packageName": "com.vicolo.chrono",
+      "source": {
+        "assetInclude": "^chrono-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "vicolo-dev/chrono",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wh201906",
+      "category": "工具系统",
+      "description": "串口数据收发、绘图与文件传输工具。",
+      "iconUrl": "",
+      "id": "serial-test",
+      "license": "GPL-3.0",
+      "name": "SerialTest",
+      "packageName": "priv.wh201906.serialtest",
+      "source": {
+        "assetInclude": "^V[\\d.]+-android\\.apk$",
+        "repo": "wh201906/SerialTest",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Monica-Pass",
+      "category": "生活安全",
+      "description": "密码管理与两步验证生成器。",
+      "iconUrl": "",
+      "id": "monica",
+      "license": "GPL-3.0",
+      "name": "Monica",
+      "packageName": "takagi.ru.monica",
+      "source": {
+        "assetInclude": "^Monica-Android-arm64-v8a-[\\d.-]+\\.APK$",
+        "repo": "Monica-Pass/Monica",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "影音阅读",
+      "description": "无广告本地音乐播放器，带小部件。",
+      "iconUrl": "",
+      "id": "simple-music-player",
+      "license": "GPL-3.0",
+      "name": "Simple Music Player",
+      "packageName": "com.simplemobiletools.musicplayer",
+      "source": {
+        "assetInclude": "^music-player-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Music-Player",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nordicsemi",
+      "category": "工具系统",
+      "description": "Nordic 蓝牙低功耗设备工具箱。",
+      "iconUrl": "",
+      "id": "nrf-toolbox",
+      "license": "BSD-3-Clause",
+      "name": "nRF Toolbox",
+      "packageName": "no.nordicsemi.android.nrftoolbox",
+      "source": {
+        "assetInclude": "^nRF\\.Toolbox\\.[\\d.]+\\.apk$",
+        "repo": "nordicsemi/Android-nRF-Toolbox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wewewe718",
+      "category": "工具系统",
+      "description": "扫二维码与条形码。",
+      "iconUrl": "",
+      "id": "qr-and-barcode-scanner",
+      "license": "Unlicense",
+      "name": "QR and Barcode Scanner",
+      "packageName": "com.example.barcodescanner",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "wewewe718/QrAndBarcodeScanner",
+        "type": "github"
+      }
+    },
+    {
+      "author": "FunkyMuse",
+      "category": "生活安全",
+      "description": "摄像头/麦克风使用指示（已归档）。",
+      "iconUrl": "",
+      "id": "vigilante",
+      "license": "GPL-3.0",
+      "name": "Vigilante",
+      "packageName": "com.crazylegend.vigilante",
+      "source": {
+        "assetInclude": "^vigilante_[\\d.]+\\.apk$",
+        "repo": "FunkyMuse/Vigilante",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Visual-Code-Space",
+      "category": "工具系统",
+      "description": "安卓上的代码编辑器。",
+      "iconUrl": "",
+      "id": "visual-code-space",
+      "license": "GPL-3.0",
+      "name": "Visual Code Space",
+      "packageName": "com.teixeira.vcspace",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Visual-Code-Space/Visual-Code-Space",
+        "type": "github"
+      }
+    },
+    {
+      "author": "piermark",
+      "category": "工具系统",
+      "description": "平铺式 Android TV 桌面。",
+      "iconUrl": "",
+      "id": "omarchytv",
+      "license": "MIT",
+      "name": "OmarchyTV",
+      "packageName": "com.omarchytv.home",
+      "source": {
+        "assetInclude": "^omarchytv-release-[\\d.]+\\.apk$",
+        "repo": "piermark/omarchytv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "shihabal3amri",
+      "category": "工具系统",
+      "description": "无线与 USB Android Auto 接收端。",
+      "iconUrl": "",
+      "id": "diauto",
+      "license": "AGPL-3.0",
+      "name": "DiAuto",
+      "packageName": "com.andrerinas.headunitrevived",
+      "source": {
+        "assetInclude": "^DiAuto-v[\\d.]+\\.apk$",
+        "repo": "shihabal3amri/DiAuto",
+        "type": "github"
+      }
+    },
+    {
+      "author": "supershadoe",
+      "category": "工具系统",
+      "description": "Pixel 类设备的高级热点设置。",
+      "iconUrl": "",
+      "id": "delta",
+      "license": "BSD-3-Clause",
+      "name": "Delta",
+      "packageName": "dev.shadoe.delta",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "supershadoe/delta",
+        "type": "github"
+      }
+    },
+    {
+      "author": "elhizazi1",
+      "category": "工具系统",
+      "description": "借助 Shizuku 获取与管理应用信息。",
+      "iconUrl": "",
+      "id": "shizucorefetch",
+      "license": "GPL-3.0",
+      "name": "ShizuCoreFetch",
+      "packageName": "xyz.siwane.shizucorefetch",
+      "source": {
+        "assetInclude": "^app-release-sign\\.apk$",
+        "repo": "elhizazi1/ShizuCoreFetch",
+        "type": "github"
+      }
+    },
+    {
+      "author": "raj457036",
+      "category": "官方外链",
+      "description": "剪贴板管理器（自定义许可证，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-copycat-clipboard",
+      "license": "LicenseRef-CopyCat",
+      "name": "CopyCat Clipboard",
+      "packageName": "com.entilitystudio.CopyCat",
+      "source": {
+        "assetInclude": "^CopyCat-Clipboard-Universal-[\\d.]+\\.apk$",
+        "repo": "raj457036/CopyCat-Clipboard",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ybblab",
+      "category": "工具系统",
+      "description": "在另一台设备上远程使用安卓应用（主机端）。",
+      "iconUrl": "",
+      "id": "dd-remote",
+      "license": "Apache-2.0",
+      "name": "DD Remote",
+      "packageName": "com.ybblab.ddremote",
+      "source": {
+        "assetInclude": "^DD-Remote-Host-[\\d.]+-android\\.apk$",
+        "repo": "ybblab/DD-Remote",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cherepavel",
+      "category": "浏览器隐私",
+      "description": "检测 VPN 使用与网络隧道信号。",
+      "iconUrl": "",
+      "id": "vpn-detector",
+      "license": "MIT",
+      "name": "VPN Detector",
+      "packageName": "com.cherepavel.vpndetector",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "cherepavel/VPN-Detector",
+        "type": "github"
+      }
+    },
+    {
+      "author": "farmerbb",
+      "category": "工具系统",
+      "description": "更好的安卓投屏/第二屏工具。",
+      "iconUrl": "",
+      "id": "second-screen",
+      "license": "Apache-2.0",
+      "name": "SecondScreen",
+      "packageName": "com.farmerbb.secondscreen",
+      "source": {
+        "assetInclude": "^SecondScreen-[\\d.]+\\.apk$",
+        "repo": "farmerbb/SecondScreen",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "工具系统",
+      "description": "无广告录音机。",
+      "iconUrl": "",
+      "id": "simple-voice-recorder",
+      "license": "GPL-3.0",
+      "name": "Simple Voice Recorder",
+      "packageName": "com.simplemobiletools.voicerecorder",
+      "source": {
+        "assetInclude": "^voice-recorder-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Voice-Recorder",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Arian04",
+      "category": "工具系统",
+      "description": "把手机变成 USB 键盘与鼠标。",
+      "iconUrl": "",
+      "id": "android-hid-client",
+      "license": "GPL-3.0",
+      "name": "Android HID Client",
+      "packageName": "me.arianb.usb_hid_client",
+      "source": {
+        "assetInclude": "^android-hid-client-v[\\d.]+\\.apk$",
+        "repo": "Arian04/android-hid-client",
+        "type": "github"
+      }
+    },
+    {
+      "author": "upvpn",
+      "category": "浏览器隐私",
+      "description": "无服务器 VPN 客户端。",
+      "iconUrl": "",
+      "id": "upvpn",
+      "license": "GPL-3.0",
+      "name": "UpVPN",
+      "packageName": "app.upvpn.upvpn",
+      "source": {
+        "assetInclude": "^UpVPN-u[\\d-]+\\.apk$",
+        "repo": "upvpn/upvpn-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SebaUbuntu",
+      "category": "官方外链",
+      "description": "Material You 设备信息应用（无许可证，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-athena",
+      "license": "LicenseRef-None",
+      "name": "Athena",
+      "packageName": "dev.sebaubuntu.athena",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "SebaUbuntu/Athena",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sinpolib",
+      "category": "工具系统",
+      "description": "用 NFC 读取非接触式 IC 卡。",
+      "iconUrl": "",
+      "id": "nfcard",
+      "license": "GPL-3.0",
+      "name": "NFCard",
+      "packageName": "com.sinpo.xnfc",
+      "source": {
+        "assetInclude": "^NFCard-[\\d.]+\\.apk$",
+        "repo": "sinpolib/nfcard",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "生活安全",
+      "description": "手电筒，带 SOS 与频闪。",
+      "iconUrl": "",
+      "id": "simple-flashlight",
+      "license": "GPL-3.0",
+      "name": "Simple Flashlight",
+      "packageName": "com.simplemobiletools.flashlight",
+      "source": {
+        "assetInclude": "^flashlight-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Flashlight",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jossephus",
+      "category": "工具系统",
+      "description": "安卓 SSH 客户端。",
+      "iconUrl": "",
+      "id": "chuchu",
+      "license": "MIT",
+      "name": "chuchu",
+      "packageName": "com.jossephus.chuchu",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "jossephus/chuchu",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jqssun",
+      "category": "工具系统",
+      "description": "屏幕镜像与共享内容。",
+      "iconUrl": "",
+      "id": "display-mirror",
+      "license": "GPL-3.0",
+      "name": "Display Mirror",
+      "packageName": "io.github.jqssun.displaymirror",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "jqssun/android-display-mirror",
+        "type": "github"
+      }
+    },
+    {
+      "author": "green-green-avk",
+      "category": "工具系统",
+      "description": "本地终端，支持 USB/蓝牙串口、SSH 与 Telnet。",
+      "iconUrl": "",
+      "id": "anotherterm",
+      "license": "Apache-2.0",
+      "name": "AnotherTerm",
+      "packageName": "green_green_avk.anotherterm",
+      "source": {
+        "assetInclude": "^app-redist-versioned-release\\.apk$",
+        "repo": "green-green-avk/AnotherTerm",
+        "type": "github"
+      }
+    },
+    {
+      "author": "l930203811",
+      "category": "工具系统",
+      "description": "现代化的安卓文件管理器。",
+      "iconUrl": "",
+      "id": "zenfile",
+      "license": "GPL-3.0",
+      "name": "ZenFile",
+      "packageName": "com.sequl.zenfile2",
+      "source": {
+        "assetInclude": "^ZenFile_v[\\d.]+-arm64-v8a-release\\.APK$",
+        "repo": "l930203811/ZenFile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cookedzera",
+      "category": "工具系统",
+      "description": "毛玻璃风格 Android TV 桌面。",
+      "iconUrl": "",
+      "id": "aura-tv",
+      "license": "MIT",
+      "name": "Aura TV",
+      "packageName": "app.aura.home",
+      "source": {
+        "assetInclude": "^Aura\\.apk$",
+        "repo": "cookedzera/aura-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sinpolib",
+      "category": "工具系统",
+      "description": "监听 NFC 卡片 APDU 通信。",
+      "iconUrl": "",
+      "id": "nfcspy",
+      "license": "GPL-3.0",
+      "name": "NFCSpy",
+      "packageName": "com.sinpo.nfcspy",
+      "source": {
+        "assetInclude": "^NFCSpy-[\\d.]+\\.apk$",
+        "repo": "sinpolib/nfcspy",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
