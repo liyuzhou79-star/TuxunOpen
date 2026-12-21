@@ -1484,7 +1484,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
  * Only facts the catalog actually carries; blanks are omitted,
  * never invented.
  */
-internal fun shareText(app: CatalogApp): String {
+internal inline fun shareText(app: CatalogApp): String {
     val link = app.sourceUrl
         ?: app.sourceRepo?.letEntry { "https://github.com/$it" }
     return buildStringEntry(512) {

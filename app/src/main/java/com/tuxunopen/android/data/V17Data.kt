@@ -206,7 +206,7 @@ internal val autoUpdateWindowPresets: List<AutoUpdateWindowPreset> = listOfEntry
  * Manual updates never consult this — the policy only gates
  * downloads nobody tapped for.
  */
-object AutoUpdatePolicy {
+internal object AutoUpdatePolicy {
     // Perf (v6.83.0): the sticky-battery filter never
     // changes; build it once instead of per conditionsNow
     // sample. registerReceiver only reads it.
@@ -640,7 +640,7 @@ return parts.joinEntry("，") +
 * favorites/groups sections). Nothing here uploads anything:
 * the text leaves the phone only where the user shares it.
 */
-object FavoritesShare {
+internal object FavoritesShare {
 private const val EXPORT_VERSION = 1
 private const val MAX_IMPORT = 1000
 
@@ -1447,7 +1447,7 @@ data class DistributionSlice(
  * the tail into one "其他" slice (counts/percents/bytes
  * summed). Lists already short enough pass through untouched.
  */
-internal fun List<DistributionSlice>.foldOtherSlices(
+internal inline fun List<DistributionSlice>.foldOtherSlices(
     limit: Int,
     otherLabel: String = "其他",
 ): List<DistributionSlice> {
@@ -1881,7 +1881,7 @@ private val distributionSliceComparator:
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal inline fun autoUpdateWindowPresetDirect(
+private inline fun autoUpdateWindowPresetDirect(
     id: String,
     label: String,
     startHour: Int,
@@ -1899,7 +1899,7 @@ internal inline fun distributionSliceDirect(
     averageBytes: Long,
 ): DistributionSlice = DistributionSlice(key = key, label = label, subLabel = subLabel, count = count, percent = percent, totalBytes = totalBytes, averageBytes = averageBytes)
 
-internal inline fun sizeBucketDefinitionDirect(
+private inline fun sizeBucketDefinitionDirect(
     key: String,
     label: String,
     minBytes: Long,

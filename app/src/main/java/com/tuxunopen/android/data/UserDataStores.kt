@@ -56,7 +56,7 @@ data class FavoriteGroupImportResult(
  *   group. [syncWithFavorites] drops such stale memberships for
  *   good when the UI wants them gone.
  */
-object FavoriteGroups {
+internal object FavoriteGroups {
     private const val PREFS = "tuxunopen-favorite-groups"
     private const val KEY = "groups"
     private const val MAX_GROUPS = 50
@@ -901,7 +901,7 @@ data class SavedSearch(
  * a condition identical to an existing one updates that entry
  * (name/pinned) instead of piling up duplicates.
  */
-object SavedSearches {
+internal object SavedSearches {
     private const val PREFS = "tuxunopen-saved-searches"
     private const val KEY = "searches"
     private const val MAX_SAVED = 50
@@ -1527,7 +1527,7 @@ internal inline fun personalRatingLabel(rating: Int): String = when (rating) {
  * - Clearing both the rating and the note deletes the entry.
  * - [list] is most-recently-edited first.
  */
-object PersonalNotesStore {
+internal object PersonalNotesStore {
     private const val PREFS = "tuxunopen-personal-notes"
     private const val KEY = "notes"
     private const val MAX_ENTRIES = 2000
@@ -2061,7 +2061,7 @@ private inline fun normalizeHomeSections(
  * the home page must show its own empty state in that case
  * instead of a blank screen.
  */
-object HomeSectionsStore {
+internal object HomeSectionsStore {
     private const val PREFS = "tuxunopen-home-sections"
     private const val KEY = "sections"
     private const val KEY_SLIM_V34 = "slim-v34-migrated"
@@ -2395,7 +2395,7 @@ data class InboxSummary(
  * - Backup merge dedupes by id/dedupeKey and never un-reads:
  *   read on either side stays read.
  */
-object NotificationInboxStore {
+internal object NotificationInboxStore {
     private const val PREFS = "tuxunopen-inbox"
     private const val KEY = "entries"
     private const val MAX_ENTRIES = 100
@@ -2925,7 +2925,7 @@ data class InstalledListSummary(
  * re-check after a reinstall). Pure; the UI supplies the
  * installed map it already computed.
  */
-object InstalledListExport {
+internal object InstalledListExport {
     private const val EXPORT_TYPE = "installed-list"
     private const val EXPORT_VERSION = 1
 
@@ -3231,7 +3231,7 @@ data class BatchOperationState(
  * batch update/uninstall/export so switching operation keeps
  * the same picks. Synced through the whole-store backup.
  */
-object BatchSelectionStore {
+internal object BatchSelectionStore {
     private const val PREFS = "tuxunopen-batch"
     private const val KEY = "selectedIds"
 
@@ -3330,7 +3330,7 @@ object BatchSelectionStore {
     }
 
     /** Drop selected ids the catalog no longer knows. */
-    internal fun prune(context: Context, validIds: Set<String>): Int {
+    internal inline fun prune(context: Context, validIds: Set<String>): Int {
         val current = load(context)
         val next = current intersect validIds
         save(context, next)
@@ -3351,7 +3351,7 @@ clean(ids = ids)
  * a state newer than the local one, so restoring an old backup
  * cannot resurrect a finished batch over a running one.
  */
-object BatchOperationStore {
+internal object BatchOperationStore {
     private const val PREFS = "tuxunopen-batch"
     private const val KEY = "operation"
 
@@ -3586,7 +3586,7 @@ private val personalNoteComparator: Comparator<PersonalAppNote> =
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal inline fun favoriteGroupDirect(
+private inline fun favoriteGroupDirect(
     id: String,
     name: String,
     appIds: List<String> = emptyListEntry(),
@@ -3595,7 +3595,7 @@ internal inline fun favoriteGroupDirect(
     sortOrder: Int = 0,
 ): FavoriteGroup = FavoriteGroup(id = id, name = name, appIds = appIds, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, sortOrder = sortOrder)
 
-internal inline fun favoriteGroupImportResultDirect(
+private inline fun favoriteGroupImportResultDirect(
     groupsAdded: Int,
     groupsMerged: Int,
     membersAdded: Int,
@@ -3616,7 +3616,7 @@ private fun savedSearchDirect(
     useCount: Int = 0,
 ): SavedSearch = SavedSearch(id = id, name = name, query = query, filter = filter, favoritesOnly = favoritesOnly, category = category, sort = sort, pinned = pinned, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, lastUsedAtMillis = lastUsedAtMillis, useCount = useCount)
 
-internal inline fun personalAppNoteDirect(
+private inline fun personalAppNoteDirect(
     appId: String,
     rating: Int = 0,
     note: String = "",
@@ -3624,13 +3624,13 @@ internal inline fun personalAppNoteDirect(
     updatedAtMillis: Long = 0L,
 ): PersonalAppNote = PersonalAppNote(appId = appId, rating = rating, note = note, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis)
 
-internal inline fun homeSectionSettingDirect(
+private inline fun homeSectionSettingDirect(
     section: HomeSection,
     visible: Boolean = true,
     sortOrder: Int = 0,
 ): HomeSectionSetting = HomeSectionSetting(section = section, visible = visible, sortOrder = sortOrder)
 
-internal inline fun inboxEntryDirect(
+private inline fun inboxEntryDirect(
     id: String,
     kind: InboxKind,
     title: String,

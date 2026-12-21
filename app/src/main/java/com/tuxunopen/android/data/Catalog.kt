@@ -687,7 +687,7 @@ internal inline fun isMonthKeyDirect(key: String): Boolean {
 
 // Same result as replace(Regex("\\s+"), " "): every run
 // of Java whitespace becomes one space.
-internal inline fun String.collapseWhitespaceDirect(): String {
+private inline fun String.collapseWhitespaceDirect(): String {
     var out: StringBuilder? = null
     var inRun = false
     for (index in indices) {
@@ -1391,7 +1391,7 @@ internal inline fun <K, V> MutableMap<K, V>.getOrPutDirect(
     return created
 }
 
-internal inline fun <T> List<T>.randomOrNullDirect(): T? =
+private inline fun <T> List<T>.randomOrNullDirect(): T? =
     if (isEmpty()) null
     else this[kotlin.random.Random.Default.nextInt(size)]
 
@@ -2895,6 +2895,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim35 = root.optInt("slim35", 0) == 1
+        // Slim (v10.145.0): thirty-sixth slim, bundled
+        // fallback only (top-level slim36
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim36 = root.optInt("slim36", 0) == 1
+        fun expandSlim36Text(value: String): String =
+            value
+                .replace("ƆM", "Open-")
+                .replace("ƆL", "cards")
+                .replace("ƆK", "queue")
+                .replace("ƆJ", "Build")
+                .replace("ƆI", "whole")
+                .replace("ƆH", "timer")
+                .replace("ƆG", "based")
+                .replace("ƆF", "Allow")
+                .replace("ƆE", "title")
+                .replace("ƆD", "saved")
+                .replace("ƆC", "again")
+                .replace("ƆB", "jyour")
+                .replace("ƆA", "model")
+                .replace("Ɔz", "pages")
+                .replace("Ɔy", "Notes")
+                .replace("Ɔx", "agent")
+                .replace("Ɔw", "Quick")
+                .replace("Ɔv", "Wi-Fi")
+                .replace("Ɔu", "works")
+                .replace("Ɔt", "quick")
+                .replace("Ɔs", "sheet")
+                .replace("Ɔr", "check")
+                .replace("Ɔq", "store")
+                .replace("Ɔp", "users")
+                .replace("Ɔo", "songs")
+                .replace("Ɔn", "could")
+                .replace("Ɔm", "speed")
+                .replace("Ɔl", "being")
+                .replace("Ɔk", "since")
+                .replace("Ɔj", "fixed")
+                .replace("Ɔi", "added")
+                .replace("Ɔh", "voice")
+                .replace("Ɔg", "Apple")
+                .replace("Ɔf", "color")
+                .replace("Ɔe", "track")
+                .replace("Ɔd", "keeps")
+                .replace("Ɔc", "theme")
+                .replace("Ɔb", "image")
+                .replace("Ɔa", "about")
+                .replace("Ɔ9", "icons")
+                .replace("Ɔ8", "links")
+                .replace("Ɔ7", "under")
+                .replace("Ɔ6", "Store")
+                .replace("Ɔ5", "start")
+                .replace("Ɔ4", "still")
+                .replace("Ɔ3", "error")
+                .replace("Ɔ2", "share")
+                .replace("Ɔ1", "align")
         fun expandSlim35Text(value: String): String =
             value
                 .replace("ŋF", "motion")
@@ -4082,6 +4141,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim36 && out.indexOf('Ɔ') >= 0) out = expandSlim36Text(out)
             if (slim35 && out.indexOf('ŋ') >= 0) out = expandSlim35Text(out)
             if (slim34 && out.indexOf('Ŋ') >= 0) out = expandSlim34Text(out)
             if (slim33 && out.indexOf('ħ') >= 0) out = expandSlim33Text(out)
@@ -4118,7 +4178,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -5358,7 +5418,7 @@ data class CatalogState(
         }
 }
 
-object CatalogRepository {
+internal object CatalogRepository {
 
     /** Every selectable source, official first, for the settings UI. */
     internal val sourceOptions: List<CatalogSource> = CatalogSource.entries
@@ -6109,7 +6169,7 @@ lastFetchFellBack(context = context)
 }
 
 /** When list images (icons, optionally screenshots) preload. */
-enum class ImagePreloadPolicy(
+internal enum class ImagePreloadPolicy(
     val id: String,
     val label: String,
     val description: String,
@@ -6277,7 +6337,7 @@ internal val downloadRetryBackoffSecondPresets: List<Int> = listOfEntry(1, 3, 5,
  * base wait doubled per retry, capped at 60 seconds so a long
  * retry chain never parks a download for minutes. Pure.
  */
-internal fun downloadRetryBackoffMillis(
+internal inline fun downloadRetryBackoffMillis(
     baseSeconds: Int,
     retryIndex: Int,
 ): Long {
@@ -6630,7 +6690,7 @@ object SettingsStore {
 }
 
 /** Debug log shared by the About page export. Honors the save-log switch. */
-object AppLog {
+internal object AppLog {
     // Perf (v6.35.0): one formatter per thread, not per
     // log line (log() is called from several threads).
     private val LOG_STAMP_FORMAT =
@@ -7313,7 +7373,7 @@ internal fun formatAge(iso: String?): String {
 
 /** True when the catalog release landed within the last 7 days
  *  (v2.7.0 本周新版 surfaces). Unknown dates are never fresh. */
-internal fun isFreshThisWeek(
+internal inline fun isFreshThisWeek(
     iso: String?,
     nowMillis: Long = nowMillisEntry(),
 ): Boolean {
@@ -7413,7 +7473,7 @@ internal fun formatStars(stars: Long): String {
 }
 
 /** Favorite app ids, persisted. */
-object FavoritesStore {
+internal object FavoritesStore {
     private const val PREFS = "tuxunopen-favorites"
     private const val EXPORT_VERSION = 1
     private const val MAX_IMPORT = 1000
@@ -7724,7 +7784,7 @@ private fun String.scanSegmentsDirect(
     }
 }
 
-object SearchHistoryStore {
+internal object SearchHistoryStore {
     private const val PREFS = "tuxunopen-search"
 
     // Perf (v10.20.0): every read re-scanned the
@@ -7850,7 +7910,7 @@ object SearchHistoryStore {
     }
 }
 
-object RecentlyViewedStore {
+internal object RecentlyViewedStore {
     private const val PREFS = "tuxunopen-recent"
 
     // Perf (v10.20.0): raw parse cache, same shape
@@ -7932,7 +7992,7 @@ object RecentlyViewedStore {
     }
 }
 
-object IgnoredUpdatesStore {
+internal object IgnoredUpdatesStore {
     private const val PREFS = "tuxunopen-ignored"
 
     // Perf (v10.20.0): raw parse cache, same shape
@@ -8007,7 +8067,7 @@ object IgnoredUpdatesStore {
  * the global notifyUpdates switch for that app; an ignored update
  * still wins over a subscription. See [shouldNotifyUpdate].
  */
-object UpdateSubscriptionStore {
+internal object UpdateSubscriptionStore {
     private const val PREFS = "tuxunopen-update-subscriptions"
 
     private inline fun prefs(context: Context) =
@@ -8551,7 +8611,7 @@ private inline fun catalogReleaseSignature(app: CatalogApp): String {
  * no difference adds no entry, and the very first snapshot only
  * sets the baseline.
  */
-object CatalogSnapshotStore {
+internal object CatalogSnapshotStore {
     private const val PREFS = "tuxunopen-catalog-snapshots"
     private const val MAX_SNAPSHOTS = 60
     private const val MAX_HISTORY = 50
@@ -9244,7 +9304,7 @@ data class BackupImportResult(
  * fields actually in the backup, so an old backup cannot reset
  * newer switches.
  */
-object SettingsBackup {
+internal object SettingsBackup {
     private const val BACKUP_VERSION = 2
 
     internal fun exportJson(
@@ -9928,7 +9988,7 @@ data class CatalogChangelog(
  * Malformed entries are skipped, never fatal: a broken changelog must
  * not take the whole catalog down with it.
  */
-object CatalogChangelogParser {
+internal object CatalogChangelogParser {
     private val ADDED_KEYS = listOfEntry(
         "added", "addedIds", "newlyAdded", "newlyAddedIds", "new",
     )
@@ -10335,7 +10395,7 @@ normalizeSource(raw = raw)
  * reflective so a missing/odd transliterator degrades to the
  * built-in initials table instead of crashing.
  */
-object SearchMatch {
+internal object SearchMatch {
     // Perf (v6.31.0): normalize runs per field per app per
     // keystroke; compiling this regex on every call was the
     // search hot path's biggest waste. Same pattern, once.
@@ -11535,7 +11595,7 @@ internal inline fun SharedPreferences.Editor.putStringDirect(
     value: String?,
 ): SharedPreferences.Editor = putString(key, value)
 
-internal inline fun SharedPreferences.Editor.putStringSetDirect(
+private inline fun SharedPreferences.Editor.putStringSetDirect(
     key: String?,
     values: Set<String>?,
 ): SharedPreferences.Editor = putStringSet(key, values)
@@ -11550,7 +11610,7 @@ internal inline fun SharedPreferences.Editor.putIntDirect(
     value: Int,
 ): SharedPreferences.Editor = putInt(key, value)
 
-internal inline fun SharedPreferences.Editor.putLongDirect(
+private inline fun SharedPreferences.Editor.putLongDirect(
     key: String?,
     value: Long,
 ): SharedPreferences.Editor = putLong(key, value)
@@ -11561,7 +11621,7 @@ internal inline fun SharedPreferences.getStringDirect(
     defValue: String?,
 ): String? = getString(key, defValue)
 
-internal inline fun SharedPreferences.getStringSetDirect(
+private inline fun SharedPreferences.getStringSetDirect(
     key: String?,
     defValues: Set<String>?,
 ): MutableSet<String>? = getStringSet(key, defValues)
@@ -11576,12 +11636,12 @@ internal inline fun SharedPreferences.getIntDirect(
     defValue: Int,
 ): Int = getInt(key, defValue)
 
-internal inline fun SharedPreferences.getLongDirect(
+private inline fun SharedPreferences.getLongDirect(
     key: String?,
     defValue: Long,
 ): Long = getLong(key, defValue)
 
-internal inline fun SharedPreferences.getFloatDirect(
+private inline fun SharedPreferences.getFloatDirect(
     key: String?,
     defValue: Float,
 ): Float = getFloat(key, defValue)
@@ -11690,7 +11750,7 @@ internal inline fun Char.isHighSurrogateDirect(): Boolean =
 
 internal inline fun Char.isISOControlDirect(): Boolean = isISOControl()
 
-internal inline fun Char.lowercaseCharDirect(): Char = lowercaseChar()
+private inline fun Char.lowercaseCharDirect(): Char = lowercaseChar()
 
 internal inline fun String.toByteArrayDirect(
     charset: java.nio.charset.Charset,
@@ -11716,7 +11776,7 @@ internal inline fun java.io.File.existsDirect(): Boolean = exists()
 
 internal inline fun java.io.File.mkdirsDirect(): Boolean = mkdirs()
 
-internal inline fun java.io.File.readTextDirect(): String = readText()
+private inline fun java.io.File.readTextDirect(): String = readText()
 
 internal inline fun java.io.File.writeTextDirect(text: String) {
     writeText(text)
@@ -11802,7 +11862,7 @@ internal inline fun android.content.Context.startActivityDirect(
     startActivity(intent)
 }
 
-internal inline fun Enum<*>.ordinalEntry(): Int = ordinal
+private inline fun Enum<*>.ordinalEntry(): Int = ordinal
 
 internal inline fun java.io.File.absolutePathDirect(): String =
     absolutePath
@@ -12235,7 +12295,7 @@ internal inline fun urlDirect(
     spec: String,
 ): java.net.URL = java.net.URL(context, spec)
 
-internal inline fun simpleDateFormatDirect(
+private inline fun simpleDateFormatDirect(
     pattern: String,
     locale: java.util.Locale,
 ): java.text.SimpleDateFormat =
@@ -12339,7 +12399,7 @@ private fun longArrayDirect(
     init: (Int) -> Long,
 ): LongArray = LongArray(size, init)
 
-internal inline fun byteArrayDirect(size: Int): ByteArray = ByteArray(size)
+private inline fun byteArrayDirect(size: Int): ByteArray = ByteArray(size)
 
 private fun byteArrayDirect(
     size: Int,
@@ -12397,9 +12457,9 @@ internal inline fun mutexDirect(
 ): kotlinx.coroutines.sync.Mutex =
     kotlinx.coroutines.sync.Mutex(locked)
 
-internal inline fun dateDirect(): java.util.Date = java.util.Date()
+private inline fun dateDirect(): java.util.Date = java.util.Date()
 
-internal inline fun dateDirect(millis: Long): java.util.Date =
+private inline fun dateDirect(millis: Long): java.util.Date =
     java.util.Date(millis)
 
 internal inline fun noSuchElementDirect(): NoSuchElementException =
@@ -12476,7 +12536,7 @@ internal inline fun formatTrafficSizeEntry(bytes: Long) =
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal inline fun catalogDirect(
+private inline fun catalogDirect(
     generatedAt: String,
     apps: List<CatalogApp>,
     changelog: CatalogChangelog? = null,
@@ -12491,7 +12551,7 @@ private fun catalogStateDirect(
     sourceFellBack: Boolean = false,
 ): CatalogState = CatalogState(catalog = catalog, origin = origin, fetchedAtMillis = fetchedAtMillis, refreshError = refreshError, source = source, sourceFellBack = sourceFellBack)
 
-internal inline fun installedInfoDirect(
+private inline fun installedInfoDirect(
     versionName: String?,
     versionCode: Long,
     certSha256: String?,
@@ -12499,7 +12559,7 @@ internal inline fun installedInfoDirect(
     permissions: List<String> = emptyListEntry(),
 ): InstalledInfo = InstalledInfo(versionName = versionName, versionCode = versionCode, certSha256 = certSha256, apkBytes = apkBytes, permissions = permissions)
 
-internal inline fun catalogCountSnapshotDirect(
+private inline fun catalogCountSnapshotDirect(
     dateMillis: Long,
     count: Int,
 ): CatalogCountSnapshot = CatalogCountSnapshot(dateMillis = dateMillis, count = count)
@@ -12514,7 +12574,7 @@ internal inline fun catalogDiffDirect(
     historyEntry: CatalogChangeEntry? = null,
 ): CatalogDiff = CatalogDiff(newlyAddedIds = newlyAddedIds, removedIds = removedIds, previousCount = previousCount, currentCount = currentCount, isFirstSnapshot = isFirstSnapshot, updatedIds = updatedIds, historyEntry = historyEntry)
 
-internal inline fun catalogChangeEntryDirect(
+private inline fun catalogChangeEntryDirect(
     timeMillis: Long,
     addedIds: List<String> = emptyListEntry(),
     removedIds: List<String> = emptyListEntry(),
@@ -12525,7 +12585,7 @@ internal inline fun catalogChangeEntryDirect(
     previousGeneratedAt: String? = null,
 ): CatalogChangeEntry = CatalogChangeEntry(timeMillis = timeMillis, addedIds = addedIds, removedIds = removedIds, updatedIds = updatedIds, previousCount = previousCount, currentCount = currentCount, generatedAt = generatedAt, previousGeneratedAt = previousGeneratedAt)
 
-internal inline fun catalogChangelogDirect(
+private inline fun catalogChangelogDirect(
     addedIds: List<String> = emptyListEntry(),
     removedIds: List<String> = emptyListEntry(),
     updatedIds: List<String> = emptyListEntry(),

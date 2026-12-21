@@ -196,7 +196,7 @@ import com.tuxunopen.android.data.runEntry
 import com.tuxunopen.android.data.coerceAtMostEntry
 
 /** Single UI state holder for the whole store. */
-class StoreState(private val context: Context, private val scope: CoroutineScope) {
+internal class StoreState(private val context: Context, private val scope: CoroutineScope) {
 
     var catalogState by mutableStateEntry<CatalogState?>(null)
         private set

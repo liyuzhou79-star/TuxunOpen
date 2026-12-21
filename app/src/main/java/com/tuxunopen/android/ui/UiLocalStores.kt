@@ -107,7 +107,7 @@ import com.tuxunopen.android.data.buildStringEntry
  * 标准 / 大 / 特大 / 超大 / 巨无霸. Levels 0-2 keep their old
  * factors so existing users see no change; 3-4 are new.
  */
-object FontScaleStore {
+internal object FontScaleStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY = "fontScaleLevel"
 
@@ -173,7 +173,7 @@ data class NewlyAddedEntry(
  * size points over time for the trend chart. The very first record
  * only sets the baseline — existing apps are never claimed as new.
  */
-object CatalogSnapshotStore {
+internal object CatalogSnapshotStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY_IDS = "knownCatalogIds"
     private const val KEY_LOG = "newlyAddedLog"
@@ -477,7 +477,7 @@ data class OfflinePackage(
  * "<appId>-<version>.apk" (plus ".part" while downloading) by the
  * downloader. Scan that folder directly; no data-layer help needed.
  */
-object OfflinePackages {
+internal object OfflinePackages {
     // Perf (v10.18.0): list() rebuilt the
     // "<id>-" prefix table over the whole catalog
     // on every offline-page / monthly-report
@@ -754,7 +754,7 @@ private inline fun groupPermissions(raw: List<String>): List<PermissionGroup> {
  * download-finished auto-install and AMOLED pure-black dark.
  * Same "tuxunopen-ui" prefs file as the font scale.
  */
-object UiPrefsStore {
+internal object UiPrefsStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY_AUTO_INSTALL = "autoInstall"
     private const val KEY_AMOLED = "amoledDark"
@@ -948,7 +948,7 @@ private inline fun notificationManager(
  * the toggle is a UI-local pref; channel and icon follow the
  * download-finished notification in the data layer.
  */
-object UpdateNotifier {
+internal object UpdateNotifier {
     private const val CHANNEL_ID = "updates"
     private const val NOTIFICATION_ID = 9101
 
@@ -1038,7 +1038,7 @@ object UpdateNotifier {
  * on its own channel so it can be muted separately from
  * update reminders.
  */
-object SubscriptionNotifier {
+internal object SubscriptionNotifier {
     private const val CHANNEL_ID = "subscriptions"
     private const val NOTIFICATION_ID = 9102
 
@@ -1139,7 +1139,7 @@ object SubscriptionNotifier {
  * Tags are user words; cap count/length so a paste accident cannot
  * bloat prefs.
  */
-object FavoriteTagsStore {
+internal object FavoriteTagsStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY = "favoriteTags"
     private const val MAX_TAGS_PER_APP = 6
@@ -1241,7 +1241,7 @@ object FavoriteTagsStore {
  * (StoreSettings / UpdateSubscriptionStore) and are NOT
  * duplicated here.
  */
-object V12Prefs {
+internal object V12Prefs {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY_COMPARE_IDS = "compareIds"
 
@@ -1374,7 +1374,7 @@ data class DownloadPlan(
     }
 }
 
-object DownloadPlanStore {
+internal object DownloadPlanStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY_ENABLED = "downloadPlanEnabled"
     private const val KEY_THRESHOLD = "downloadPlanThresholdMb"
@@ -1436,7 +1436,7 @@ object DownloadPlanStore {
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal inline fun snapshotPointDirect(
+private inline fun snapshotPointDirect(
     timeMillis: Long,
     total: Int,
     curated: Int,

@@ -137,7 +137,7 @@ private inline fun localMidnightOf(epochDay: Long): Long {
 }
 
 /** "2026-12" month key of a catalog date; null when invalid. */
-internal fun catalogMonthKey(raw: String?): String? {
+internal inline fun catalogMonthKey(raw: String?): String? {
     val millis = parseCatalogDateMillisEntry(raw) ?: return null
     return formatCatalogMonthEntry(millis)
 }

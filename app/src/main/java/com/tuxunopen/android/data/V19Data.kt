@@ -184,7 +184,7 @@ data class CatalogSubscriptionAlert(
  *   alerts (the user asked for both), but [allAlertedApps]
  *   dedupes for badge counts.
  */
-object CatalogSubscriptionAlerts {
+internal object CatalogSubscriptionAlerts {
 
     internal fun detect(
         subscriptions: List<CatalogSubscription>,
@@ -350,7 +350,7 @@ entryDiff(entry = entry)
  * subscription's update alerts off, so re-importing an older
  * backup cannot silently downgrade a choice made since.
  */
-object CatalogSubscriptionStore {
+internal object CatalogSubscriptionStore {
     private const val PREFS = "tuxunopen-catalog-subscriptions"
     private const val KEY = "subscriptions"
     private const val MAX_SUBSCRIPTIONS = 200
@@ -1022,7 +1022,7 @@ return sb.toStringEntry().trimEndEntry()
 * swallows storage errors, because a timing hook must never break
 * the startup or catalog load it is measuring.
 */
-object PerfAuditStore {
+internal object PerfAuditStore {
 private const val PREFS = "tuxunopen-perf-audit"
 private const val KEY = "samples"
 private const val MAX_SAMPLES = 200
@@ -1376,7 +1376,7 @@ record(context = context, kind = kind, durationMillis = durationMillis, detail =
 * re-marking after a record is ignored so configuration changes
 * do not mint extra "startups".
 */
-object PerfStartupTracker {
+internal object PerfStartupTracker {
 @Volatile
 private var startElapsedRealtime = -1L
 
@@ -1702,7 +1702,7 @@ private val catalogSubscriptionComparator:
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal inline fun perfSampleDirect(
+private inline fun perfSampleDirect(
     kind: PerfEventKind,
     durationMillis: Long,
     timeMillis: Long = 0L,
@@ -1711,12 +1711,12 @@ internal inline fun perfSampleDirect(
     ok: Boolean = true,
 ): PerfSample = PerfSample(kind = kind, durationMillis = durationMillis, timeMillis = timeMillis, detail = detail, appCount = appCount, ok = ok)
 
-internal inline fun shareCardFactDirect(
+private inline fun shareCardFactDirect(
     label: String,
     value: String,
 ): ShareCardFact = ShareCardFact(label = label, value = value)
 
-internal inline fun normalizeSubscriptionValueDirect(value: String): String =
+private inline fun normalizeSubscriptionValueDirect(value: String): String =
     normalizeSubscriptionValue(value = value)
 
 internal inline fun formatPerfMillisDirect(millis: Long): String =

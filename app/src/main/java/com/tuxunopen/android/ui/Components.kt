@@ -877,7 +877,7 @@ private fun AppIcon(app: CatalogApp, size: Int = 52) {
  *  UI-side from publishedAt, through the one shared parser
  *  (CatalogDate.kt) so the badge agrees with every other
  *  freshness surface on what a valid date is. */
-internal fun staleDays(
+internal inline fun staleDays(
     app: CatalogApp,
     nowMillis: Long = nowMillisEntry(),
 ): Long? = publishedAgeDaysEntry(app.publishedAt, nowMillis)
@@ -1379,7 +1379,7 @@ internal val SharedButtonContentPadding: PaddingValues =
 // what actually differs. Same components, same
 // values, same look and behaviour everywhere.
 @Composable
-internal fun AppButton(
+private fun AppButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -4992,7 +4992,7 @@ private inline fun uninstallIntentOrNull(
  * used to assume success silently; now it says 已复制, or
  * plainly that the copy failed, and never crashes.
  */
-internal fun android.content.Context.safeCopyText(
+internal inline fun android.content.Context.safeCopyText(
     clipboard: androidx.compose.ui.platform.ClipboardManager,
     text: String,
     doneMessage: String = "已复制",
@@ -5581,7 +5581,7 @@ private fun appCoroutineScope():
 internal fun appContext(): android.content.Context =
     androidx.compose.ui.platform.LocalContext.current
 
-internal fun androidx.compose.foundation.lazy.LazyItemScope
+private fun androidx.compose.foundation.lazy.LazyItemScope
     .sharedAnimateItem(): Modifier =
     Modifier.animateItem(
         SharedItemFadeSpec,
@@ -5589,7 +5589,7 @@ internal fun androidx.compose.foundation.lazy.LazyItemScope
         SharedItemFadeSpec,
     )
 
-internal fun androidx.compose.foundation.lazy.LazyItemScope
+private fun androidx.compose.foundation.lazy.LazyItemScope
     .sharedFillAnimateItem(): Modifier =
     SharedFillMaxWidth.animateItem(
         SharedItemFadeSpec,
@@ -5697,7 +5697,7 @@ private fun AppPlainText(text: String) {
 }
 
 @Composable
-internal fun AppColumn(
+private fun AppColumn(
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -5705,7 +5705,7 @@ internal fun AppColumn(
 }
 
 @Composable
-internal fun AppBox(
+private fun AppBox(
     modifier: Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -5996,7 +5996,7 @@ internal inline fun Modifier.heightDirect(
     height: androidx.compose.ui.unit.Dp,
 ): Modifier = height(height)
 
-internal inline fun Modifier.widthDirect(
+private inline fun Modifier.widthDirect(
     width: androidx.compose.ui.unit.Dp,
 ): Modifier = width(width)
 
@@ -6074,7 +6074,7 @@ internal inline fun Modifier.widthInDirect(
     max: Dp = Dp.Unspecified,
 ): Modifier = widthIn(min, max)
 
-internal inline fun Modifier.fillMaxWidthDirect(
+private inline fun Modifier.fillMaxWidthDirect(
     fraction: Float = 1f,
 ): Modifier = fillMaxWidth(fraction)
 
@@ -6082,7 +6082,7 @@ internal inline fun Modifier.fillMaxSizeDirect(
     fraction: Float = 1f,
 ): Modifier = fillMaxSize(fraction)
 
-internal inline fun Modifier.fillMaxHeightDirect(
+private inline fun Modifier.fillMaxHeightDirect(
     fraction: Float = 1f,
 ): Modifier = fillMaxHeight(fraction)
 
@@ -6171,7 +6171,7 @@ private fun AppRowDirect(
 }
 
 @Composable
-internal fun <S> AnimatedContentDirect(
+private fun <S> AnimatedContentDirect(
     targetState: S,
     modifier: Modifier = Modifier,
     transitionSpec: AnimatedContentTransitionScope<S>.() -> ContentTransform = {
@@ -6194,7 +6194,7 @@ internal fun <S> AnimatedContentDirect(
 }
 
 @Composable
-internal fun <T : Any> rememberSaveableDirect(
+private fun <T : Any> rememberSaveableDirect(
     vararg inputs: Any?,
     saver: Saver<T, out Any> = autoSaver(),
     key: String? = null,
@@ -6207,7 +6207,7 @@ internal fun <T : Any> rememberSaveableDirect(
 )
 
 @Composable
-internal fun <T> rememberSaveableDirect(
+private fun <T> rememberSaveableDirect(
     vararg inputs: Any?,
     stateSaver: Saver<T, out Any>,
     key: String? = null,
@@ -6482,7 +6482,7 @@ internal inline fun Modifier.heightInDirect(
     max: Dp = Dp.Unspecified,
 ): Modifier = heightIn(min, max)
 
-internal inline fun Modifier.clipDirect(shape: Shape): Modifier = clip(shape)
+private inline fun Modifier.clipDirect(shape: Shape): Modifier = clip(shape)
 
 internal inline fun Modifier.aspectRatioDirect(
     ratio: Float,
@@ -6499,7 +6499,7 @@ private fun Modifier.toggleableDirect(
     onValueChange = onValueChange,
 )
 
-internal inline fun Modifier.verticalScrollDirect(
+private inline fun Modifier.verticalScrollDirect(
     state: ScrollState,
     enabled: Boolean = true,
     flingBehavior: FlingBehavior? = null,
@@ -6510,7 +6510,7 @@ internal inline fun Modifier.verticalScrollDirect(
     reverseScrolling = reverseScrolling,
 )
 
-internal inline fun Modifier.horizontalScrollDirect(
+private inline fun Modifier.horizontalScrollDirect(
     state: ScrollState,
     enabled: Boolean = true,
     flingBehavior: FlingBehavior? = null,
@@ -6564,15 +6564,15 @@ internal inline fun roundedCornerShapeDirect(
     topStart, topEnd, bottomEnd, bottomStart,
 )
 
-internal inline fun paddingValuesDirect(all: Dp): PaddingValues =
+private inline fun paddingValuesDirect(all: Dp): PaddingValues =
     PaddingValues(all)
 
-internal inline fun paddingValuesDirect(
+private inline fun paddingValuesDirect(
     horizontal: Dp = 0.dpEntry(),
     vertical: Dp = 0.dpEntry(),
 ): PaddingValues = PaddingValues(horizontal, vertical)
 
-internal inline fun paddingValuesDirect(
+private inline fun paddingValuesDirect(
     start: Dp = 0.dpEntry(),
     top: Dp = 0.dpEntry(),
     end: Dp = 0.dpEntry(),
@@ -6583,7 +6583,7 @@ internal inline fun offsetDirect(x: Float, y: Float): Offset = Offset(x, y)
 
 internal val SharedOffsetZero: Offset = Offset.Zero
 
-internal inline fun spacedByDirect(
+private inline fun spacedByDirect(
     space: Dp,
 ): Arrangement.HorizontalOrVertical = Arrangement.spacedBy(space)
 

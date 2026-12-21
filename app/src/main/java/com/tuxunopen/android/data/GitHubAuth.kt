@@ -31,7 +31,7 @@ import javax.net.ssl.SSLException
  * text on disk), is only ever sent to api.github.com, and is
  * deleted on sign-out. All functions here block; call on IO.
  */
-object GitHubAuth {
+internal object GitHubAuth {
     // Public OAuth App client id (device flow enabled). This is
     // not a secret: it only names the app on GitHub's page.
     private const val CLIENT_ID = "Ov23lio7J5LIT41I2tDx"

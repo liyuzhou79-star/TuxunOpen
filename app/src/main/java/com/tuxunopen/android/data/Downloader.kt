@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.withLock
 
 /** Live state of one app's download, driven by the UI layer. */
-sealed interface DownloadState {
+internal sealed interface DownloadState {
     data object Idle : DownloadState
     @Immutable
     data class Downloading(
@@ -210,7 +210,7 @@ private fun listIdleEntry(context: Context): List<DownloadRecord> =
 list(context = context)
 }
 
-object NetworkCheck {
+internal object NetworkCheck {
 
     // Perf (v10.26.0): the connectivity service is
     // the same app-scoped object every time;
@@ -368,7 +368,7 @@ data class StorageCleanResult(
  * delete is not counted). Nothing here touches settings,
  * favorites, groups or saved searches.
  */
-object StorageManager {
+internal object StorageManager {
     // SharedPreferences files this store owns; their on-disk size
     // is the records footprint. Keep in sync when adding a store.
     private val PREFS_NAMES = listOfEntry(
@@ -858,7 +858,7 @@ cleanOfflinePackages(context = context, keep = keep, listed = listed)
  * use [StorageManager] for itemized numbers. Behavior is the
  * same files, now counted through the shared implementation.
  */
-object StorageCleaner {
+internal object StorageCleaner {
     // Perf (v6.76.0): same explicit-stack walk as
     // StorageManager (no walkTopDown sequence, symlinked
     // directories not entered).
@@ -899,7 +899,7 @@ object StorageCleaner {
      * Drop downloaded APKs past the retention policy (7 days by
      * default, matching the old hardcoded week; 0 = keep forever).
      */
-    internal fun cleanOldDownloads(context: Context) {
+    internal inline fun cleanOldDownloads(context: Context) {
         StorageManager.applyRetentionPolicyStorageManagerEntry(context)
     }
 }
@@ -2087,7 +2087,7 @@ data class CachedApk(
 )
 
 /** Offline package management over the download cache directory. */
-object OfflinePackages {
+internal object OfflinePackages {
     private inline fun downloadDir(context: Context): File =
         fileEntry(context.cacheDir, "downloads")
 
@@ -2293,7 +2293,7 @@ object OfflinePackages {
  * a preloaded icon is a cache hit there and vice versa. If that
  * naming ever changes, [cacheFile] must change with it.
  */
-object IconPreloader {
+internal object IconPreloader {
     private const val MAX_ICON_BYTES = 512L * 1024
 
     // Perf (v6.78.0): per-thread digest reuse for cache
@@ -2955,7 +2955,7 @@ internal inline fun downloadRecordDirect(
     note: String,
 ): DownloadRecord = DownloadRecord(appId = appId, appName = appName, version = version, timeMillis = timeMillis, ok = ok, note = note)
 
-internal inline fun storageCleanResultDirect(
+private inline fun storageCleanResultDirect(
     iconBytesFreed: Long = 0L,
     offlineBytesFreed: Long = 0L,
     offlinePackagesDeleted: Int = 0,

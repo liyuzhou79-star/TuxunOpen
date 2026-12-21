@@ -187,6 +187,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.145.0 · 3457" to "精简性能：离线目录第三十六轮瘦身、类型收成内部可见与本文件声明收成私有；样子不变。",
     "v10.144.0 · 3457" to "精简性能：离线目录第三十五轮瘦身、应用内声明收成内部可见；样子不变。",
     "v10.143.0 · 3457" to "精简性能：离线目录第三十四轮瘦身、小部件小函数直接展开；样子不变。",
     "v10.142.0 · 3457" to "精简性能：离线目录第三十三轮瘦身、嵌套成员收窄与冗余标注清理；样子不变。",
@@ -1083,7 +1084,7 @@ private data class GroupSummary(
     val representatives: String,
 )
 
-enum class MyPage {
+internal enum class MyPage {
     ROOT, QUEUE, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY,
     STATS, HEALTH, LICENSES, SETTINGS, ABOUT, STORAGE, CHANGELOG,
     RATINGS, CHANGES, HOME_LAYOUT, BATCH, INBOX,

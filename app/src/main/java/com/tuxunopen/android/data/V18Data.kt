@@ -46,7 +46,7 @@ import org.json.JSONObject
 * this compares catalog facts, not which app is better to use,
 * and that the quality score is record completeness.
 */
-object AppCompareExport {
+internal object AppCompareExport {
 
 /** Honest caveat every export format carries. */
 private const val CAVEAT: String =
@@ -464,7 +464,7 @@ data class MonthlyStorageSnapshot(
  * month and keeps the newer sample of each month, so
  * re-importing the same backup adds nothing.
  */
-object MonthlyStorageSnapshotStore {
+internal object MonthlyStorageSnapshotStore {
     private const val PREFS = "tuxunopen-monthly-usage"
     private const val KEY = "storageSnapshots"
     private const val MAX_MONTHS = 24
@@ -897,7 +897,7 @@ data class MonthlyUsageReport(
  * month, sample storage first so the report (and later
  * months' comparisons) always have a snapshot to stand on.
  */
-object MonthlyUsageReports {
+internal object MonthlyUsageReports {
 
     private inline fun monthStartMillis(monthKey: String): Long? =
         // Same strict parser as every other catalog date
@@ -1512,7 +1512,7 @@ empty(nowMillis = nowMillis)
  * the backup. Reading is tolerant: a corrupt or future-shape
  * value reads as null and the widget rebuilds.
  */
-object WidgetSnapshotStore {
+internal object WidgetSnapshotStore {
     private const val PREFS = "tuxunopen-widget"
     private const val KEY = "snapshot"
 
@@ -2002,7 +2002,7 @@ private fun widgetUpdateItemDirect(
     subscribed: Boolean = false,
 ): WidgetUpdateItem = WidgetUpdateItem(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, catalogVersion = catalogVersion, apkSize = apkSize, iconUrl = iconUrl, subscribed = subscribed)
 
-internal inline fun widgetRecommendedItemDirect(
+private inline fun widgetRecommendedItemDirect(
     appId: String,
     name: String,
     intro: String,

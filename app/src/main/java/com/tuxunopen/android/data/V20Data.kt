@@ -170,7 +170,7 @@ data class FeatureChecklistItem(
     }
 }
 
-object FeatureChecklist {
+internal object FeatureChecklist {
 
     /**
      * Every user-facing feature as of v2.3.0. Order inside a
@@ -1873,7 +1873,7 @@ data class CatalogCoverageReport(
     }
 }
 
-object CatalogCoverageReports {
+internal object CatalogCoverageReports {
 
     /**
      * Build the report from the apps on screen. Pure given
@@ -2202,7 +2202,7 @@ object CatalogCoverageReports {
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal inline fun featureChecklistItemDirect(
+private inline fun featureChecklistItemDirect(
     id: String,
     group: FeatureGroup,
     title: String,
@@ -2214,7 +2214,7 @@ internal inline fun featureChecklistItemDirect(
     action: FeatureAction? = null,
 ): FeatureChecklistItem = FeatureChecklistItem(id = id, group = group, title = title, description = description, entry = entry, sinceVersion = sinceVersion, note = note, iconId = iconId, action = action)
 
-internal inline fun catalogFreshnessBucketsDirect(
+private inline fun catalogFreshnessBucketsDirect(
     fresh30: Int,
     days31To90: Int,
     days91To365: Int,

@@ -310,7 +310,7 @@ internal fun isPermissionLight(app: CatalogApp): Boolean {
  * (GPL/AGPL/MPL...) simply is not in this bucket — that says
  * nothing bad about it, it only means changes stay open.
  */
-internal fun isPermissiveLicense(app: CatalogApp): Boolean {
+internal inline fun isPermissiveLicense(app: CatalogApp): Boolean {
     // Perf (v6.36.0): no uppercase copy per app;
     // case-insensitive prefix checks, same verdict.
     val id = app.license.trimEntry()
@@ -445,7 +445,7 @@ private const val HEALTH_LONG_UNUPDATED_DAYS = 365L
 /** Permission count at/above which an app is "权限偏多". */
 private const val HEALTH_MANY_PERMISSIONS = 25
 
-object AppHealthCheck {
+internal object AppHealthCheck {
     /**
      * Check every app in [apps] that is installed. [installed] is
      * keyed by catalog app id (see [installedById]); apps missing
@@ -1429,7 +1429,7 @@ private fun downloadTrafficStats(
  * the statistics page and the history export. Included in the
  * whole-store backup as the "downloadTraffic" section.
  */
-object DownloadTrafficStore {
+internal object DownloadTrafficStore {
     private const val PREFS = "tuxunopen-download-traffic"
     private const val KEY = "entries"
     private const val MAX_ENTRIES = 500
@@ -1670,7 +1670,7 @@ entryToJson(entry = entry)
  * log, as JSON (re-importable shape), CSV (spreadsheet) or plain
  * text (share sheet). Local data only; exporting is user-initiated.
  */
-object DownloadHistoryExport {
+internal object DownloadHistoryExport {
     internal fun exportJson(
         context: Context,
         exportedAtMillis: Long = nowMillisEntry(),
@@ -1731,7 +1731,7 @@ object DownloadHistoryExport {
     }
 
     /** Plain-text history + traffic summary for the share sheet. */
-    internal fun exportText(
+    internal inline fun exportText(
         context: Context,
         nowMillis: Long = nowMillisEntry(),
     ): String {
@@ -2174,7 +2174,7 @@ private val smallestBoardComparator: Comparator<CatalogApp> =
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal inline fun appHealthIssueDirect(
+private inline fun appHealthIssueDirect(
     kind: AppHealthIssueKind,
     severity: AppHealthSeverity,
     title: String,
@@ -2182,18 +2182,18 @@ internal inline fun appHealthIssueDirect(
     actionLabel: String,
 ): AppHealthIssue = AppHealthIssue(kind = kind, severity = severity, title = title, detail = detail, actionLabel = actionLabel)
 
-internal inline fun recommendationReasonDirect(
+private inline fun recommendationReasonDirect(
     kind: RecommendationReasonKind,
     text: String,
     weight: Int,
 ): RecommendationReason = RecommendationReason(kind = kind, text = text, weight = weight)
 
-internal inline fun recommendationResultDirect(
+private inline fun recommendationResultDirect(
     items: List<AppRecommendation>,
     profile: TasteProfile,
 ): RecommendationResult = RecommendationResult(items = items, profile = profile)
 
-internal inline fun downloadTrafficEntryDirect(
+private inline fun downloadTrafficEntryDirect(
     appId: String,
     appName: String,
     version: String,

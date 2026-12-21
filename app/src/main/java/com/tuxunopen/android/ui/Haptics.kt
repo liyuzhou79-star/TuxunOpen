@@ -22,7 +22,7 @@ import com.tuxunopen.android.data.alsoEntry
  * 全部走 VibrationEffect.createPredefined 预定义效果优先；
  * 总开关关时全部静默；强度档映射振幅（轻 80 / 中 160 / 重 255）。
  */
-object Haptics {
+internal object Haptics {
     private var vibrator: Vibrator? = null
     internal var enabled = true
     private var strength = "medium"

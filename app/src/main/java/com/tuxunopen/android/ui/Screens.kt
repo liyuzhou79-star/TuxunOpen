@@ -581,7 +581,7 @@ private fun HomeStat(value: String, label: String) {
     }
 }
 
-enum class QuickEntry {
+internal enum class QuickEntry {
     UPDATES, FAVORITES, QUEUE, OFFLINE_PACKAGES, COMPARE, SETTINGS,
 }
 

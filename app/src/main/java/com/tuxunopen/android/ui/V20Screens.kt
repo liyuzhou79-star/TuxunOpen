@@ -87,7 +87,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 */
 
 /** Where a help / feature row can actually take the user. */
-enum class V20Action {
+internal enum class V20Action {
     TAB_HOME, TAB_CATEGORY, TAB_UPDATES, TAB_MY,
     QUEUE, RECORDS, INSTALLED, FAVORITES, FAV_SHARE, OFFLINE,
     NEWLY, STATS, HEALTH, LICENSES, SETTINGS, ABOUT, STORAGE,
@@ -2719,6 +2719,11 @@ null, null, ),
     "性能",
     "只在应用内用的东西为什么收起来了？",
     "目录还在全力自动发现、向 6500 个推进；包内离线目录做了第三十五轮瘦身，只在应用内用的顶层和成员声明收成内部可见，打包时更容易去掉没用的部分；名单和样子逐条不变。",
+    "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "数据类为什么也收起来了？",
+    "目录还在全力自动发现、向 6500 个推进；包内离线目录做了第三十六轮瘦身，只在应用内用的类和对象收成内部可见，只在本文件用的声明收成私有，打包时更容易去掉没用的部分；名单和样子逐条不变。",
     "打开我的", V20Action.TAB_MY,
 ),
 )
