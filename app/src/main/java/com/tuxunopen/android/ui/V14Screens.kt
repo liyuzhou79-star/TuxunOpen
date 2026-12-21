@@ -752,7 +752,7 @@ fun CatalogChangesScreen(
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appsById = state.appsByIdEntry()
-    inline fun appOf(id: String): CatalogApp? = appsById[id]
+    fun appOf(id: String): CatalogApp? = appsById[id]
 
     AppColumnFillMaxSize {
         SubTopBarEntry("目录变更中心", onBack)

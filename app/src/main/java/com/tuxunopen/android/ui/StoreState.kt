@@ -243,7 +243,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsTickEntry()
     }
 
-    inline fun markViewed(app: CatalogApp) {
+    fun markViewed(app: CatalogApp) {
         recentlyViewed =
             com.tuxunopen.android.data.RecentlyViewedStore.add(context, app.id)
     }
@@ -727,7 +727,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             found
         }
 
-    inline fun refreshRatingNotes() {
+    fun refreshRatingNotes() {
         ratingNotes =
             com.tuxunopen.android.data.PersonalNotesStore.list(context)
     }
@@ -960,7 +960,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             out
         }
 
-    inline fun refreshHomeLayout() {
+    fun refreshHomeLayout() {
         homeLayout =
             com.tuxunopen.android.data.HomeSectionsStore.loadHomeSectionsStoreEntry(context)
     }

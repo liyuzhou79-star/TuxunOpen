@@ -7707,7 +7707,7 @@ data class AppComparison(
  * [AppFieldDiff.better]. Pure: no context, no installed-state lookup.
  */
 fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
-    inline fun row(
+    fun row(
         key: String,
         label: String,
         l: String,
@@ -7715,7 +7715,7 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         better: Int = 0,
         differs: Boolean = l != r,
     ) = AppFieldDiff(key, label, l, r, differs, better)
-    inline fun higherWins(l: Long?, r: Long?): Int =
+    fun higherWins(l: Long?, r: Long?): Int =
         if (l == null || r == null || l == r) 0 else if (l > r) 1 else -1
     fun known(v: String) = v.ifBlankDirect { "未知" }
     val versionCmp = compareVersionsEntry(left.version, right.version)

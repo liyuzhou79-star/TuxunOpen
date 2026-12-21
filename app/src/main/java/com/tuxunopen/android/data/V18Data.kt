@@ -720,7 +720,7 @@ data class StorageSlice(
 /** Itemized slices of a live [StorageUsage], biggest first. */
 fun storageSlices(usage: StorageUsage): List<StorageSlice> {
     val total = usage.totalBytes
-    inline fun slice(
+    fun slice(
         key: String,
         label: String,
         bytes: Long,
