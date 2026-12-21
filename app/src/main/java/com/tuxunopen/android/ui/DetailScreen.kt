@@ -49,7 +49,6 @@ import com.tuxunopen.android.data.removeEntry
 import com.tuxunopen.android.data.toDoubleEntry
 
 import com.tuxunopen.android.data.toStringEntry
-import com.tuxunopen.android.data.stringBuilderEntry
 import com.tuxunopen.android.data.mutableStateEntry
 import com.tuxunopen.android.data.launchEntry
 
@@ -1605,7 +1604,7 @@ private inline fun cleanReleaseNotes(raw: String): String {
     // Perf (v6.57.0): map + filter + take + join was
     // four passes; clean line by line straight into
     // the output and stop at 60 lines. Same output.
-    val out = stringBuilderEntry(1024)
+    val out = StringBuilder(1024)
     var kept = 0
     for (line in raw.linesEntry()) {
         val cleaned = line.trimEntry()

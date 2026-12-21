@@ -36,7 +36,6 @@ import com.tuxunopen.android.data.addEntry
 import com.tuxunopen.android.data.appendEntry
 
 import com.tuxunopen.android.data.toStringEntry
-import com.tuxunopen.android.data.stringBuilderEntry
 import androidx.compose.runtime.Immutable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1020,7 +1019,7 @@ private inline fun comparePlainNamesCached(
     }
     // Perf (v6.65.0): flatMap + joinToString
     // copied the names; join directly.
-    val sb = stringBuilderEntry(raw.sizeEntry() * 8 + 16)
+    val sb = StringBuilder(raw.sizeEntry() * 8 + 16)
     for (group in groupPermissionsEntry(raw)) {
         for (name in group.items) {
             if (sb.isNotEmptyEntry()) {

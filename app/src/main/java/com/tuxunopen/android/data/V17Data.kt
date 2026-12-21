@@ -655,7 +655,7 @@ private inline fun compactCode(ids: Collection<String>): String {
     // Perf (v6.60.0): map + filter + distinct +
     // joinToString built several lists; append deduped
     // ids straight into the builder. Same code text.
-    val out = stringBuilderEntry(COMPACT_PREFIX)
+    val out = StringBuilder(COMPACT_PREFIX)
     val seen = hashSetEntry<String>(ids.sizeEntry() * 2)
     for (raw in ids) {
         val id = raw.trimEntry()
@@ -803,7 +803,7 @@ for (app in catalog) {
 if (app.id in idSet) byId[app.id] = app
 }
 val grouped = hashSetEntry<String>()
-val sb = stringBuilderEntry()
+val sb = StringBuilder()
 sb.appendLineEntry("${title.trimEntry().ifBlankDirect { "我的收藏"}}")
 if (note.isNotBlankEntry()) sb.appendLineEntry(note.trimEntry())
 sb.appendLineEntry("共 ${cleanIds.sizeEntry()} 个开源 App：")
@@ -1557,7 +1557,7 @@ data class CatalogDistributionStats(
     val summary: String
         get() {
             if (isEmpty) return "目录是空的，还没有可统计的 App。"
-            val sb = stringBuilderEntry()
+            val sb = StringBuilder()
             sb.appendEntry("目录共 $totalCount 个 App")
             topLicense?.letEntry {
                 sb.appendEntry("，许可证以 ${it.label} 最多")

@@ -12,6 +12,7 @@ on:
       - "gradlew"
       - "gradlew.bat"
       - ".github/workflows/build.yaml"
+      - "tools/test_no_self_recursive_dex.py"
   workflow_dispatch:
 
 jobs:
@@ -82,6 +83,11 @@ jobs:
               sys.exit(1)
           print("fingerprint OK")
           PYEOF
+
+      - name: Guard against self-recursive dex helpers
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          python3 tools/test_no_self_recursive_dex.py "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

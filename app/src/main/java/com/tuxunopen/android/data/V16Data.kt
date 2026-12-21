@@ -225,7 +225,7 @@ data class AppHealthReport(
 
     /** Shareable plain-text report; derived data, safe to export. */
     fun toShareText(): String {
-        val sb = stringBuilderEntry()
+        val sb = StringBuilder()
         sb.appendLineEntry("TuxunOpen 应用健康体检")
         sb.appendLineEntry("体检时间：${formatDateTimeEntry(checkedAtMillis)}")
         sb.appendLineEntry(verdict)
@@ -1710,7 +1710,7 @@ internal object DownloadHistoryExport {
     internal fun exportCsv(context: Context): String {
         fun cell(value: String): String =
             "\"${value.replaceEntry("\"", "\"\"")}" + "\""
-        val sb = stringBuilderEntry()
+        val sb = StringBuilder()
         sb.appendLineEntry(
             "time,appId,appName,version,bytes,size,network,ok"
         )
@@ -1738,7 +1738,7 @@ internal object DownloadHistoryExport {
     ): String {
         val records = DownloadRecords.listDownloadRecordsEntry(context)
         val stats = DownloadTrafficStore.statsDownloadTrafficStoreEntry(context, nowMillis)
-        val sb = stringBuilderEntry()
+        val sb = StringBuilder()
         sb.appendLineEntry("TuxunOpen 下载历史")
         sb.appendLineEntry("导出时间：${formatDateTimeEntry(nowMillis)}")
         sb.appendLineEntry(stats.summary)

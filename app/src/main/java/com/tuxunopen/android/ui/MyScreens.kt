@@ -212,6 +212,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.185.0 · 3965" to "紧急修复：进店几秒崩溃的真正根源找到了，构建优化把一个小工具函数变成了自己调用自己，无限递归爆栈。已去掉该工具函数并关掉这项优化，目录 3965 个不变。",
     "v10.184.0 · 3965" to "紧急修复：进店约五秒崩溃。刷新后的后台工作加兜底；更新后首启安全模式只显示本地目录；崩溃记录自动存到下载文件夹并复制，下次打开先显示可复制的崩溃页。",
     "v10.181.0 · 3965" to "精简性能：离线目录第七十一轮瘦身、发现搜索词扩圈第十二批；样子不变。",
     "v10.180.0 · 3965" to "精简性能：离线目录第七十轮瘦身、发现搜索词扩圈第十一批；样子不变。",

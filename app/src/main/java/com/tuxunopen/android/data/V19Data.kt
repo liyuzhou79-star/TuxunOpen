@@ -971,7 +971,7 @@ val isEmpty get() = totalSamples == 0 && totalFailures == 0
 * — so it is safe to paste into a bug report as-is.
 */
 fun toShareText(): String {
-val sb = stringBuilderEntry()
+val sb = StringBuilder()
 sb.appendLineEntry("TuxunOpen 性能审计（${formatDateTimeEntry(generatedAtMillis)}）")
 if (isEmpty) {
 sb.appendLineEntry("还没有耗时记录。用几次商店、刷新几次目录后再看。")
@@ -1469,7 +1469,7 @@ appId.replaceFileUnsafeEntry('-')
 * the image is stripped or unreadable.
 */
 fun shareText(): String {
-val sb = stringBuilderEntry()
+val sb = StringBuilder()
 sb.appendLineEntry("$intro")
 sb.appendLineEntry("作者：$author · 分类：$category")
 for (fact in facts) {
@@ -1492,7 +1492,7 @@ return sb.toStringEntry()
 
 /** Markdown variant for notes/blogs; image stays separate. */
 fun markdown(): String {
-val sb = stringBuilderEntry()
+val sb = StringBuilder()
 sb.appendLineEntry("## $title")
 sb.appendLineEntry()
 sb.appendLineEntry(intro)

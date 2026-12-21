@@ -1215,7 +1215,7 @@ internal object FeatureChecklist {
     }
 
     private fun buildShareText(versionLabel: String): String {
-        val sb = stringBuilderEntry()
+        val sb = StringBuilder()
         sb.appendLineEntry(
             "TuxunOpen 全功能清单" +
                 if (versionLabel.isBlankEntry()) {
@@ -1258,7 +1258,7 @@ internal object FeatureChecklist {
     }
 
     private fun buildMarkdown(versionLabel: String): String {
-        val sb = stringBuilderEntry()
+        val sb = StringBuilder()
         sb.appendLineEntry(
             "# TuxunOpen 全功能清单" +
                 if (versionLabel.isBlankEntry()) {
@@ -1562,7 +1562,7 @@ data class CatalogCoverageReport(
     /** One plain paragraph for the report header. */
     fun summaryLine(): String {
         if (isEmpty) return "目录是空的，还没有可报告的收录。"
-        val sb = stringBuilderEntry()
+        val sb = StringBuilder()
         sb.appendEntry(
             "目录共 $totalCount 个 App、$categoryCount 个分类、" +
             "$authorCount 位作者、$licenseCount 种许可证；" +
@@ -1603,7 +1603,7 @@ data class CatalogCoverageReport(
         sourceFellBack: Boolean = false,
         refreshError: String = "",
     ): String {
-        val sb = stringBuilderEntry()
+        val sb = StringBuilder()
         sb.appendLineEntry("TuxunOpen 目录覆盖报告")
         if (storeVersion.isNotBlankEntry()) {
             sb.appendLineEntry("商店版本 v$storeVersion，目录共 $totalCount 个 App")
@@ -1708,7 +1708,7 @@ data class CatalogCoverageReport(
         sourceLabel: String = "",
         fetchedAtLabel: String = "",
     ): String {
-        val sb = stringBuilderEntry()
+        val sb = StringBuilder()
         sb.appendLineEntry("# TuxunOpen 目录覆盖报告")
         sb.appendLineEntry()
         if (storeVersion.isNotBlankEntry()) {

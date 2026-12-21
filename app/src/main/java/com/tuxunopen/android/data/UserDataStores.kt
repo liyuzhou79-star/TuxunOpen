@@ -2985,7 +2985,7 @@ internal object InstalledListExport {
         entries: List<InstalledListEntry>,
         exportedAtMillis: Long = nowMillisEntry(),
     ): String {
-        val out = stringBuilderEntry()
+        val out = StringBuilder()
         out.appendLineEntry("TuxunOpen 已装应用清单")
         out.appendLineEntry("导出于 ${formatDateTimeEntry(exportedAtMillis)}")
         out.appendLineEntry(summarize(entries).summaryText())

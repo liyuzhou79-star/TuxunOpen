@@ -127,7 +127,7 @@ includeInstalled: Boolean = false,
 exportedAtMillis: Long = nowMillisEntry(),
 ): String {
 val comparison = compareAppsEntry(left, right)
-val sb = stringBuilderEntry()
+val sb = StringBuilder()
 sb.appendLineEntry("${left.name} vs ${right.name}")
 sb.appendLineEntry("导出时间：${formatDateTimeEntry(exportedAtMillis)}")
 sb.appendLineEntry()
@@ -201,7 +201,7 @@ exportedAtMillis: Long = nowMillisEntry(),
 val comparison = compareAppsEntry(left, right)
 fun cell(value: String): String =
 value.replaceEntry("|", "\\|").replaceEntry("\n", " ")
-val sb = stringBuilderEntry()
+val sb = StringBuilder()
 sb.appendLineEntry("# 应用对比：${left.name} vs ${right.name}")
 sb.appendLineEntry()
 sb.appendLineEntry(
@@ -856,7 +856,7 @@ data class MonthlyUsageReport(
     /** One plain summary paragraph for the report header. */
     val summary: String
         get() {
-            val sb = stringBuilderEntry()
+            val sb = StringBuilder()
             sb.appendEntry(label)
             if (isCurrentMonth) sb.appendEntry("（还没过完）")
             if (trafficCount == 0) {
@@ -1173,7 +1173,7 @@ internal object MonthlyUsageReports {
 
     /** Plain-text monthly report for the share sheet. */
     internal fun exportText(report: MonthlyUsageReport): String {
-        val sb = stringBuilderEntry()
+        val sb = StringBuilder()
         sb.appendLineEntry("TuxunOpen 月报 · ${report.label}")
         sb.appendLineEntry(report.summary)
         sb.appendLineEntry()

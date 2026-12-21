@@ -293,7 +293,7 @@ private inline fun ByteArray.hexString(
     separator: String = "",
 ): String {
     val digits = if (upper) HEX_UPPER else HEX_LOWER
-    val sb = stringBuilderEntry(size * (2 + separator.lengthEntry()))
+    val sb = StringBuilder(size * (2 + separator.lengthEntry()))
     for (index in indices) {
         if (index > 0) sb.appendEntry(separator)
         val v = this[index].toIntEntry() and 0xFF
@@ -323,11 +323,11 @@ internal inline fun Iterable<String>.joinDirect(
     val sb = if (this is Collection<String>) {
         var total = 0
         for (part in this) total += part.lengthEntry()
-        stringBuilderEntry(
+        StringBuilder(
             total + separator.lengthEntry() * (size - 1).coerceAtLeastEntry(0)
         )
     } else {
-        stringBuilderEntry()
+        StringBuilder()
     }
     var first = true
     for (part in this) {
@@ -342,7 +342,7 @@ internal inline fun <T> Iterable<T>.joinDirect(
     separator: String,
     transform: (T) -> CharSequence,
 ): String {
-    val sb = stringBuilderEntry()
+    val sb = StringBuilder()
     var first = true
     for (item in this) {
         if (!first) sb.appendEntry(separator)
@@ -733,7 +733,7 @@ private inline fun String.collapseWhitespaceDirect(): String {
             ch == '\u000B' || ch == '\u000C' || ch == '\r'
         if (space) {
             if (out == null) {
-                out = stringBuilderEntry(length)
+                out = StringBuilder(length)
                 out.appendEntry(this, 0, index)
             }
             if (!inRun) out.appendEntry(' ')
@@ -773,7 +773,7 @@ internal inline fun String.replaceFileUnsafeDirect(repl: Char): String {
             out?.appendEntry(ch)
         } else {
             if (out == null) {
-                out = stringBuilderEntry(length)
+                out = StringBuilder(length)
                 out.appendEntry(this, 0, index)
             }
             out.appendEntry(repl)
@@ -797,7 +797,7 @@ internal inline fun String.replaceCompareUnsafeDirect(): String {
             ch == '\r'
         if (unsafe) {
             if (out == null) {
-                out = stringBuilderEntry(length)
+                out = StringBuilder(length)
                 out.appendEntry(this, 0, index)
             }
             if (!inRun) out.appendEntry('-')
@@ -1345,7 +1345,7 @@ internal inline fun String.repeatDirect(n: Int): String {
     requireEntry(n >= 0) { "Count 'n' must be non-negative, but was $n." }
     if (n == 0 || isEmpty()) return ""
     if (n == 1) return this
-    val out = stringBuilderEntry(length * n)
+    val out = StringBuilder(length * n)
     for (i in 0 until n) out.appendEntry(this)
     return out.toStringEntry()
 }
@@ -1355,7 +1355,7 @@ internal inline fun String.padStartDirect(
     padChar: Char = ' ',
 ): String {
     if (length <= lengthEntry()) return this
-    val out = stringBuilderEntry(length)
+    val out = StringBuilder(length)
     for (i in 0 until length - lengthEntry()) out.appendEntry(padChar)
     out.appendEntry(this)
     return out.toStringEntry()
@@ -1718,7 +1718,7 @@ internal inline fun <reified T> arrayOfDirect(
 internal inline fun buildStringDirect(
     builderAction: StringBuilder.() -> Unit,
 ): String {
-    val builder = stringBuilderEntry()
+    val builder = StringBuilder()
     builder.builderAction()
     return builder.toStringEntry()
 }
@@ -1731,7 +1731,7 @@ internal inline fun buildStringDirect(
     capacity: Int,
     builderAction: StringBuilder.() -> Unit,
 ): String {
-    val builder = stringBuilderEntry(capacity)
+    val builder = StringBuilder(capacity)
     builder.builderAction()
     return builder.toStringEntry()
 }
@@ -1988,7 +1988,7 @@ internal inline fun String.stripMdLinksDirect(): String {
         if (mid < 0) break
         val close = indexOf(')', mid + 2)
         if (close < 0) break
-        if (out == null) out = stringBuilderEntry(length)
+        if (out == null) out = StringBuilder(length)
         out.appendEntry(this, from, open)
         out.appendEntry(this, open + 1, mid)
         from = close + 1
@@ -2028,7 +2028,7 @@ internal inline fun String.replaceDirect(
     while (true) {
         val hit = indexOf(old, from)
         if (hit < 0) break
-        if (out == null) out = stringBuilderEntry(length)
+        if (out == null) out = StringBuilder(length)
         out.appendEntry(this, from, hit)
         out.appendEntry(new)
         from = hit + old.lengthEntry()
@@ -14143,7 +14143,7 @@ internal object SearchMatch {
                 // Perf (v6.65.0): filter copied the lowered
                 // text; build the compact form directly.
                 val lowered = text.lowercaseEntry()
-                val sb = stringBuilderEntry(lowered.lengthEntry())
+                val sb = StringBuilder(lowered.lengthEntry())
                 for (ch in lowered) {
                     if (ch.isLetterOrDigitEntry()) sb.appendEntry(ch)
                 }
@@ -14207,7 +14207,7 @@ internal object SearchMatch {
     internal fun initials(text: String): String {
         initialsCache[text]?.letEntry { return it }
         // Perf (v6.93.0): presized; same initials.
-        val out = stringBuilderEntry(minEntry(text.lengthEntry(), 32))
+        val out = StringBuilder(minEntry(text.lengthEntry(), 32))
         var wordStart = true
         for (ch in text) {
             when {
@@ -14250,7 +14250,7 @@ internal object SearchMatch {
                 // Perf (v6.65.0): filter copied the text;
                 // drop the CJK range while building.
                 runEntry {
-                    val sb = stringBuilderEntry(text.lengthEntry())
+                    val sb = StringBuilder(text.lengthEntry())
                     for (ch in text) {
                         if (ch.code !in 0x4E00..0x9FFF) {
                             sb.appendEntry(ch)
@@ -15010,17 +15010,6 @@ internal inline fun jsonArrayDirect(
 internal inline fun jsonArrayDirect(
     values: Collection<*>,
 ): JSONArray = JSONArray(values)
-
-internal inline fun stringBuilderDirect(): StringBuilder =
-    StringBuilder()
-
-internal inline fun stringBuilderDirect(
-    capacity: Int,
-): StringBuilder = StringBuilder(capacity)
-
-internal inline fun stringBuilderDirect(
-    text: CharSequence,
-): StringBuilder = StringBuilder(text)
 
 internal inline fun fileDirect(
     parent: File?,
@@ -17453,19 +17442,6 @@ internal inline fun String.startsWithEntry(
     prefix: Char,
 ): Boolean =
     this.startsWithDirect(prefix = prefix)
-
-internal inline fun stringBuilderEntry(): StringBuilder =
-    stringBuilderDirect()
-
-internal inline fun stringBuilderEntry(
-    capacity: Int,
-): StringBuilder =
-    stringBuilderDirect(capacity = capacity)
-
-internal inline fun stringBuilderEntry(
-    text: CharSequence,
-): StringBuilder =
-    stringBuilderDirect(text = text)
 
 internal inline fun String.substringBeforeEntry(
     delimiter: Char,

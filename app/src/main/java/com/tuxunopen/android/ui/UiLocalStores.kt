@@ -55,7 +55,6 @@ import com.tuxunopen.android.data.lengthEntry
 import com.tuxunopen.android.data.toStringEntry
 import com.tuxunopen.android.data.jsonObjectEntry
 import com.tuxunopen.android.data.jsonArrayEntry
-import com.tuxunopen.android.data.stringBuilderEntry
 import com.tuxunopen.android.data.fileEntry
 
 import com.tuxunopen.android.data.nowMillisEntry
@@ -299,7 +298,7 @@ internal object CatalogSnapshotStore {
         // id text runs ~24 chars per app; both
         // presized, same text and rows.
         val rows = arrayListEntry<String>(80)
-        val idsText = stringBuilderEntry(apps.sizeEntry() * 24)
+        val idsText = StringBuilder(apps.sizeEntry() * 24)
         var curatedCount = 0
         var autoCount = 0
         var externalCount = 0

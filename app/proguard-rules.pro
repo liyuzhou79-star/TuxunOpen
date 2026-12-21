@@ -11,3 +11,10 @@
 
 -keep class com.tuxunopen.android.StoreWidgetProvider { *; }
 -keep class com.tuxunopen.android.TuxunOpenApp { *; }
+
+# Hotfix v10.185.0: R8 outlining turned the StringBuilder
+# allocation helper into an unconditional self-call
+# (StackOverflowError on main thread, fk.a in dex).
+# Disable optimization until outlining is proven safe;
+# shrinking/obfuscation stay on.
+-dontoptimize
