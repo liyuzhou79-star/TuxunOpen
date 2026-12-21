@@ -211,6 +211,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.191.0 · 3965" to "安装包瘦身：安全重开代码与资源压缩，包从约 56MB 降到约 9MB；构建检查拦截一切无条件递归循环，样子和目录不变。",
     "v10.190.0 · 3965" to "精简性能：离线目录第七十五轮瘦身、短标记单趟还原第十批；样子不变。",
     "v10.189.0 · 3965" to "精简性能：离线目录第七十四轮瘦身、发现搜索词扩圈第十三批；样子不变。",
     "v10.188.0 · 3965" to "精简性能：离线目录第七十三轮瘦身、短标记单趟还原第九批；样子不变。",

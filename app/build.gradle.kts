@@ -19,8 +19,8 @@ android {
         applicationId = "com.tuxunopen.android"
         minSdk = 29
         targetSdk = 35
-        versionCode = 412
-        versionName = "10.190.0"
+        versionCode = 413
+        versionName = "10.191.0"
         resConfigs("en", "zh", "zh-rCN", "zh-rTW", "zh-rHK")
     }
 
@@ -43,13 +43,13 @@ android {
             signingConfig = signingConfigs.getByName("testPin")
         }
         release {
-            // Hotfix v10.186.0: R8 outlining created unconditional
-            // recursion cycles in dex (ix.v <-> ix.h mutual, pj1.h
-            // self) even with -dontoptimize, StackOverflowError on
-            // entry. Minify/shrink fully off until outlining is
-            // proven safe; CI dex guard checks every cycle.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // v10.191.0: minify/shrink back on after the
+            // recursion root cause (source helpers) was
+            // removed and v10.186.0 device-verified. Rules
+            // keep -dontoptimize (no outlining); CI dex
+            // guard fails on any unconditional cycle.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
