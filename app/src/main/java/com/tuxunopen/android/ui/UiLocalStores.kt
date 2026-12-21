@@ -1142,8 +1142,8 @@ object SubscriptionNotifier {
 object FavoriteTagsStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY = "favoriteTags"
-    const val MAX_TAGS_PER_APP = 6
-    const val MAX_TAG_LENGTH = 12
+    private const val MAX_TAGS_PER_APP = 6
+    private const val MAX_TAG_LENGTH = 12
 
     fun clean(tags: Collection<String>): List<String> {
         // Perf (v6.54.0): map + filter + map + distinct

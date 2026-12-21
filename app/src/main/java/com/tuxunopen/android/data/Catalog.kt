@@ -2859,6 +2859,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim31 = root.optInt("slim31", 0) == 1
+        // Slim (v10.141.0): thirty-second slim, bundled
+        // fallback only (top-level slim32
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim32 = root.optInt("slim32", 0) == 1
+        fun expandSlim32Text(value: String): String =
+            value
+                .replace("ĦM", "Xposed")
+                .replace("ĦL", "Liquid")
+                .replace("ĦK", "a-mabe")
+                .replace("ĦJ", "quotes")
+                .replace("ĦI", "German")
+                .replace("ĦH", "Gemini")
+                .replace("ĦG", "review")
+                .replace("ĦF", "Reddit")
+                .replace("ĦE", "labels")
+                .replace("ĦD", "errors")
+                .replace("ĦC", "Lyrics")
+                .replace("ĦB", "visual")
+                .replace("ĦA", "Polish")
+                .replace("Ħz", "header")
+                .replace("Ħy", "caused")
+                .replace("Ħx", "master")
+                .replace("Ħw", "Island")
+                .replace("Ħv", "speaker")
+                .replace("Ħu", "clearer")
+                .replace("Ħt", "compact")
+                .replace("Ħs", "overlay")
+                .replace("Ħr", "restart")
+                .replace("Ħq", "earlier")
+                .replace("Ħp", "picture")
+                .replace("Ħo", "effects")
+                .replace("Ħn", "problems")
+                .replace("Ħm", "Internet")
+                .replace("Ħl", "OpenHIIT")
+                .replace("Ħk", "NotallyX")
+                .replace("Ħj", "yourself")
+                .replace("Ħi", "Location")
+                .replace("Ħh", "beppe2880")
+                .replace("Ħg", "Classipod")
+                .replace("Ħf", "Beautiful")
+                .replace("Ħe", "Lightning")
+                .replace("Ħd", "Subtitles")
+                .replace("Ħc", "OpenMapper")
+                .replace("Ħb", "translated")
+                .replace("Ħa", "essentials")
+                .replace("Ħ9", "dictionaries")
+                .replace("Ħ8", "KiduyuTv_final")
+                .replace("Ħ7", "ferraridamiano")
+                .replace("Ħ6", "authentication")
+                .replace("Ħ5", "v26.7.13.C01-Dev")
+                .replace("Ħ4", "GPL-3.0-or-later")
+                .replace("Ħ3", "en.wikipedia.org")
+                .replace("Ħ2", "chenzhenyu-k0epm")
+                .replace("Ħ1", "DISALLOW_ASSIST_CONTENT")
         fun expandSlim31Text(value: String): String =
             value
                 .replace("þM", "starts")
@@ -3853,6 +3912,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim32 && out.indexOf('Ħ') >= 0) out = expandSlim32Text(out)
             if (slim31 && out.indexOf('þ') >= 0) out = expandSlim31Text(out)
             if (slim30 && out.indexOf('Þ') >= 0) out = expandSlim30Text(out)
             if (slim29 && out.indexOf('ð') >= 0) out = expandSlim29Text(out)
@@ -3885,7 +3945,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -5177,7 +5237,7 @@ object CatalogRepository {
         cacheGzFileCatalogRepositoryEntry(context).takeIfEntry { it.lengthEntry() > 0 }
             ?: cacheFileCatalogRepositoryEntry(context).takeIfEntry { it.lengthEntry() > 0 }
 
-    fun hasCatalogCache(context: Context): Boolean =
+    private fun hasCatalogCache(context: Context): Boolean =
         activeCacheFileCatalogRepositoryEntry(context) != null
 
     /** Bytes the catalog cache occupies, gz + legacy + meta. */
@@ -5344,7 +5404,7 @@ object CatalogRepository {
         context.cachedPrefsEntry("tuxunopen-catalog")
 
     /** The source the user picked in settings (official by default). */
-    fun selectedSource(context: Context): CatalogSource =
+    private fun selectedSource(context: Context): CatalogSource =
         SettingsStore.catalogSourceSettingsStoreEntry(context)
 
     /**
@@ -6716,7 +6776,7 @@ object InstalledApps {
      * Empty when the package is not installed or declares none; use
      * [info] first if the UI must tell those two apart.
      */
-    fun requestedPermissions(
+    private fun requestedPermissions(
         context: Context,
         packageName: String,
     ): List<String> {
@@ -7313,7 +7373,7 @@ object FavoritesStore {
      * fence from a paste is tolerated. Throws IllegalArgumentException
      * with a plain-language reason on anything malformed.
      */
-    fun parseImportIds(text: String): List<String> {
+    private fun parseImportIds(text: String): List<String> {
         // Cap (v9.6.0): same 2M-char paste ceiling as groups.
         if (text.lengthEntry() > 2_000_000) {
             throw illegalArgumentEntry(
@@ -7883,7 +7943,7 @@ object UpdateSubscriptionStore {
     }
 
     /** Set one app's subscription; returns the new subscribed state. */
-    fun setSubscribed(
+    private fun setSubscribed(
         context: Context,
         id: String,
         subscribed: Boolean,
@@ -8384,7 +8444,7 @@ object CatalogSnapshotStore {
         context.cachedPrefsEntry(PREFS)
 
     /** App ids from the last recorded catalog; empty before the first. */
-    fun lastSeenIds(context: Context): Set<String> {
+    private fun lastSeenIds(context: Context): Set<String> {
         // Perf (v6.54.0): split + filter + toSet was
         // three passes; fill the set directly.
         val raw = prefs(context).getStringEntry("lastSeenIds", "") ?: ""
@@ -8494,7 +8554,7 @@ object CatalogSnapshotStore {
     }
 
     /** Release signatures from the last recorded catalog, by id. */
-    fun lastSeenReleases(context: Context): Map<String, String> {
+    private fun lastSeenReleases(context: Context): Map<String, String> {
         val raw = prefs(context).getStringEntry("lastSeenReleases", "") ?: ""
         if (raw.isBlankEntry()) return emptyMapEntry()
         val cached = releasesCache
@@ -8539,7 +8599,7 @@ object CatalogSnapshotStore {
     }
 
     /** Catalog timestamp of the last recorded snapshot, if stated. */
-    fun lastSeenGeneratedAt(context: Context): String? =
+    private fun lastSeenGeneratedAt(context: Context): String? =
         prefs(context).getStringEntry("lastSeenGeneratedAt", null)
             ?.takeIfEntry { it.lengthEntry() <= 64 }
             ?.ifBlankOrNullDirect()
@@ -8661,7 +8721,7 @@ object CatalogSnapshotStore {
     }
 
     /** Most recent stored change, or null when none was observed. */
-    fun latestChange(context: Context): CatalogChangeEntry? =
+    private fun latestChange(context: Context): CatalogChangeEntry? =
         history(context, limit = 1).firstDirectOrNull()
 
     /**
@@ -10541,7 +10601,7 @@ object SearchMatch {
      * same-length window of it, so "obtaniun" hits "obtainium"
      * inside a longer name). Both sides compacted first.
      */
-    fun fuzzyMatches(query: String, text: String): Boolean =
+    private fun fuzzyMatches(query: String, text: String): Boolean =
         fuzzyCompactSearchMatchEntry(compact(query), compact(text))
 
     /**

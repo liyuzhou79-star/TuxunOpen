@@ -788,7 +788,7 @@ private suspend fun loadImageFromDiskOrNetwork(
 
 /** App icon: real icon from the catalog when present, letter tile otherwise. */
 @Composable
-fun AppIcon(app: CatalogApp, size: Int = 52) {
+private fun AppIcon(app: CatalogApp, size: Int = 52) {
     // Perf (v6.30.0): start from the memory cache so a row
     // scrolling back into view shows its icon immediately
     // instead of flashing the placeholder while an async
@@ -1009,19 +1009,19 @@ private fun cachedThemeShape(
 }
 
 @Composable
-internal fun appBackgroundColor(): Color =
+private fun appBackgroundColor(): Color =
     cachedThemeColorEntry("background") {
         appColorSchemeEntry().background
     }
 
 @Composable
-internal fun appErrorColor(): Color =
+private fun appErrorColor(): Color =
     cachedThemeColorEntry("error") {
         appColorSchemeEntry().error
     }
 
 @Composable
-internal fun appErrorContainerColor(): Color =
+private fun appErrorContainerColor(): Color =
     cachedThemeColorEntry("errorContainer") {
         appColorSchemeEntry().errorContainer
     }
@@ -1039,7 +1039,7 @@ internal fun appInverseSurfaceColor(): Color =
     }
 
 @Composable
-internal fun appOnErrorContainerColor(): Color =
+private fun appOnErrorContainerColor(): Color =
     cachedThemeColorEntry("onErrorContainer") {
         appColorSchemeEntry().onErrorContainer
     }
@@ -1054,61 +1054,61 @@ internal fun appOnErrorColor(): Color =
     }
 
 @Composable
-internal fun appTertiaryContainerColor(): Color =
+private fun appTertiaryContainerColor(): Color =
     cachedThemeColorEntry("tertiaryContainer") {
         appColorSchemeEntry().tertiaryContainer
     }
 
 @Composable
-internal fun appOnTertiaryContainerColor(): Color =
+private fun appOnTertiaryContainerColor(): Color =
     cachedThemeColorEntry("onTertiaryContainer") {
         appColorSchemeEntry().onTertiaryContainer
     }
 
 @Composable
-internal fun appOnPrimaryContainerColor(): Color =
+private fun appOnPrimaryContainerColor(): Color =
     cachedThemeColorEntry("onPrimaryContainer") {
         appColorSchemeEntry().onPrimaryContainer
     }
 
 @Composable
-internal fun appOnSecondaryContainerColor(): Color =
+private fun appOnSecondaryContainerColor(): Color =
     cachedThemeColorEntry("onSecondaryContainer") {
         appColorSchemeEntry().onSecondaryContainer
     }
 
 @Composable
-internal fun appOnSurfaceColor(): Color =
+private fun appOnSurfaceColor(): Color =
     cachedThemeColorEntry("onSurface") {
         appColorSchemeEntry().onSurface
     }
 
 @Composable
-internal fun appOnSurfaceVariantColor(): Color =
+private fun appOnSurfaceVariantColor(): Color =
     cachedThemeColorEntry("onSurfaceVariant") {
         appColorSchemeEntry().onSurfaceVariant
     }
 
 @Composable
-internal fun appOutlineVariantColor(): Color =
+private fun appOutlineVariantColor(): Color =
     cachedThemeColorEntry("outlineVariant") {
         appColorSchemeEntry().outlineVariant
     }
 
 @Composable
-internal fun appPrimaryColor(): Color =
+private fun appPrimaryColor(): Color =
     cachedThemeColorEntry("primary") {
         appColorSchemeEntry().primary
     }
 
 @Composable
-internal fun appPrimaryContainerColor(): Color =
+private fun appPrimaryContainerColor(): Color =
     cachedThemeColorEntry("primaryContainer") {
         appColorSchemeEntry().primaryContainer
     }
 
 @Composable
-internal fun appSecondaryContainerColor(): Color =
+private fun appSecondaryContainerColor(): Color =
     cachedThemeColorEntry("secondaryContainer") {
         appColorSchemeEntry().secondaryContainer
     }
@@ -1120,19 +1120,19 @@ internal fun appSurfaceColor(): Color =
     }
 
 @Composable
-internal fun appSurfaceContainerColor(): Color =
+private fun appSurfaceContainerColor(): Color =
     cachedThemeColorEntry("surfaceContainer") {
         appColorSchemeEntry().surfaceContainer
     }
 
 @Composable
-internal fun appSurfaceContainerHighColor(): Color =
+private fun appSurfaceContainerHighColor(): Color =
     cachedThemeColorEntry("surfaceContainerHigh") {
         appColorSchemeEntry().surfaceContainerHigh
     }
 
 @Composable
-internal fun appSurfaceContainerLowColor(): Color =
+private fun appSurfaceContainerLowColor(): Color =
     cachedThemeColorEntry("surfaceContainerLow") {
         appColorSchemeEntry().surfaceContainerLow
     }
@@ -1144,35 +1144,35 @@ internal fun appSurfaceContainerLowestColor(): Color =
     }
 
 @Composable
-internal fun appBodyLargeStyle():
+private fun appBodyLargeStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyleEntry("bodyLarge") {
         appTypographyEntry().bodyLarge
     }
 
 @Composable
-internal fun appBodyMediumStyle():
+private fun appBodyMediumStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyleEntry("bodyMedium") {
         appTypographyEntry().bodyMedium
     }
 
 @Composable
-internal fun appBodySmallStyle():
+private fun appBodySmallStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyleEntry("bodySmall") {
         appTypographyEntry().bodySmall
     }
 
 @Composable
-internal fun appLabelLargeStyle():
+private fun appLabelLargeStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyleEntry("labelLarge") {
         appTypographyEntry().labelLarge
     }
 
 @Composable
-internal fun appLabelMediumStyle():
+private fun appLabelMediumStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyleEntry("labelMedium") {
         appTypographyEntry().labelMedium
@@ -1186,45 +1186,45 @@ internal fun appLabelSmallStyle():
     }
 
 @Composable
-internal fun appTitleMediumStyle():
+private fun appTitleMediumStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyleEntry("titleMedium") {
         appTypographyEntry().titleMedium
     }
 
 @Composable
-internal fun appTitleSmallStyle():
+private fun appTitleSmallStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyleEntry("titleSmall") {
         appTypographyEntry().titleSmall
     }
 
 @Composable
-internal fun appExtraLargeShape(): Shape =
+private fun appExtraLargeShape(): Shape =
     cachedThemeShapeEntry("extraLarge") {
         appShapesEntry().extraLarge
     }
 
 @Composable
-internal fun appExtraSmallShape(): Shape =
+private fun appExtraSmallShape(): Shape =
     cachedThemeShapeEntry("extraSmall") {
         appShapesEntry().extraSmall
     }
 
 @Composable
-internal fun appLargeShape(): Shape =
+private fun appLargeShape(): Shape =
     cachedThemeShapeEntry("large") {
         appShapesEntry().large
     }
 
 @Composable
-internal fun appMediumShape(): Shape =
+private fun appMediumShape(): Shape =
     cachedThemeShapeEntry("medium") {
         appShapesEntry().medium
     }
 
 @Composable
-internal fun appSmallShape(): Shape =
+private fun appSmallShape(): Shape =
     cachedThemeShapeEntry("small") {
         appShapesEntry().small
     }
@@ -1268,7 +1268,7 @@ private var cachedAlertDialogShapeFor:
 private var cachedAlertDialogShape: Shape? = null
 
 @Composable
-internal fun appAlertDialogShape(): Shape {
+private fun appAlertDialogShape(): Shape {
     val shapes = appShapesEntry()
     val cached = cachedAlertDialogShape
     if (cached != null && cachedAlertDialogShapeFor === shapes) {
@@ -1281,43 +1281,43 @@ internal fun appAlertDialogShape(): Shape {
 }
 
 @Composable
-internal fun appAlertDialogContainerColor(): Color =
+private fun appAlertDialogContainerColor(): Color =
     sharedDefaultEntry("alertDialogContainerColor") {
         AlertDialogDefaults.containerColor
     }
 
 @Composable
-internal fun appAlertDialogIconColor(): Color =
+private fun appAlertDialogIconColor(): Color =
     sharedDefaultEntry("alertDialogIconColor") {
         AlertDialogDefaults.iconContentColor
     }
 
 @Composable
-internal fun appAlertDialogTitleColor(): Color =
+private fun appAlertDialogTitleColor(): Color =
     sharedDefaultEntry("alertDialogTitleColor") {
         AlertDialogDefaults.titleContentColor
     }
 
 @Composable
-internal fun appAlertDialogTextColor(): Color =
+private fun appAlertDialogTextColor(): Color =
     sharedDefaultEntry("alertDialogTextColor") {
         AlertDialogDefaults.textContentColor
     }
 
 @Composable
-internal fun appLinearProgressColor(): Color =
+private fun appLinearProgressColor(): Color =
     sharedDefaultEntry("linearProgressColor") {
         ProgressIndicatorDefaults.linearColor
     }
 
 @Composable
-internal fun appLinearProgressTrackColor(): Color =
+private fun appLinearProgressTrackColor(): Color =
     sharedDefaultEntry("linearProgressTrackColor") {
         ProgressIndicatorDefaults.linearTrackColor
     }
 
 @Composable
-internal fun appTopAppBarWindowInsets(): WindowInsets =
+private fun appTopAppBarWindowInsets(): WindowInsets =
     sharedDefaultEntry("topAppBarWindowInsets") {
         TopAppBarDefaults.windowInsets
     }
@@ -1399,7 +1399,7 @@ internal fun AppButton(
 }
 
 @Composable
-internal fun AppTextButton(
+private fun AppTextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -1417,7 +1417,7 @@ internal fun AppTextButton(
 }
 
 @Composable
-internal fun AppOutlinedButton(
+private fun AppOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -1437,7 +1437,7 @@ internal fun AppOutlinedButton(
 }
 
 @Composable
-internal fun AppFilterChip(
+private fun AppFilterChip(
     selected: Boolean,
     onClick: () -> Unit,
     label: @Composable () -> Unit,
@@ -1461,7 +1461,7 @@ internal fun AppFilterChip(
 }
 
 @Composable
-internal fun AppCard(
+private fun AppCard(
     modifier: Modifier = Modifier,
     shape: Shape,
     containerColor: Color,
@@ -1477,7 +1477,7 @@ internal fun AppCard(
 }
 
 @Composable
-internal fun AppCard(
+private fun AppCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -1497,7 +1497,7 @@ internal fun AppCard(
 }
 
 @Composable
-internal fun AppIconButton(
+private fun AppIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -1514,7 +1514,7 @@ internal fun AppIconButton(
 }
 
 @Composable
-internal fun AppAlertDialog(
+private fun AppAlertDialog(
     onDismissRequest: () -> Unit,
     confirmButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -1542,7 +1542,7 @@ internal fun AppAlertDialog(
 }
 
 @Composable
-internal fun AppLinearProgress(
+private fun AppLinearProgress(
     progress: (() -> Float)? = null,
     modifier: Modifier = Modifier,
     color: Color? = null,
@@ -1587,7 +1587,7 @@ internal fun AppLinearProgress(
 // unbounded, overflow Clip, tint LocalContentColor),
 // so look and behaviour are unchanged everywhere.
 @Composable
-internal fun AppBodyText(
+private fun AppBodyText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1609,7 +1609,7 @@ internal fun AppBodyText(
 }
 
 @Composable
-internal fun AppBodyText(
+private fun AppBodyText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1631,7 +1631,7 @@ internal fun AppBodyText(
 }
 
 @Composable
-internal fun AppSmallText(
+private fun AppSmallText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1653,7 +1653,7 @@ internal fun AppSmallText(
 }
 
 @Composable
-internal fun AppSmallText(
+private fun AppSmallText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1675,7 +1675,7 @@ internal fun AppSmallText(
 }
 
 @Composable
-internal fun AppLargeText(
+private fun AppLargeText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1697,7 +1697,7 @@ internal fun AppLargeText(
 }
 
 @Composable
-internal fun AppLargeText(
+private fun AppLargeText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1719,7 +1719,7 @@ internal fun AppLargeText(
 }
 
 @Composable
-internal fun AppTitleText(
+private fun AppTitleText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1741,7 +1741,7 @@ internal fun AppTitleText(
 }
 
 @Composable
-internal fun AppTitleText(
+private fun AppTitleText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1763,7 +1763,7 @@ internal fun AppTitleText(
 }
 
 @Composable
-internal fun AppTitleBoldText(
+private fun AppTitleBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1785,7 +1785,7 @@ internal fun AppTitleBoldText(
 }
 
 @Composable
-internal fun AppTitleBoldText(
+private fun AppTitleBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1807,7 +1807,7 @@ internal fun AppTitleBoldText(
 }
 
 @Composable
-internal fun AppTitleSemiBoldText(
+private fun AppTitleSemiBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1829,7 +1829,7 @@ internal fun AppTitleSemiBoldText(
 }
 
 @Composable
-internal fun AppTitleSemiBoldText(
+private fun AppTitleSemiBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1851,7 +1851,7 @@ internal fun AppTitleSemiBoldText(
 }
 
 @Composable
-internal fun AppBodySemiBoldText(
+private fun AppBodySemiBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1873,7 +1873,7 @@ internal fun AppBodySemiBoldText(
 }
 
 @Composable
-internal fun AppBodySemiBoldText(
+private fun AppBodySemiBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1895,7 +1895,7 @@ internal fun AppBodySemiBoldText(
 }
 
 @Composable
-internal fun AppHeadlineBoldText(
+private fun AppHeadlineBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1917,7 +1917,7 @@ internal fun AppHeadlineBoldText(
 }
 
 @Composable
-internal fun AppHeadlineBoldText(
+private fun AppHeadlineBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -1939,7 +1939,7 @@ internal fun AppHeadlineBoldText(
 }
 
 @Composable
-internal fun AppIcon(
+private fun AppIcon(
     imageVector: ImageVector,
     modifier: Modifier = Modifier,
     tint: Color = SharedColorUnspecified,
@@ -1957,7 +1957,7 @@ internal fun AppIcon(
 }
 
 @Composable
-internal fun AppCenterRow(
+private fun AppCenterRow(
     modifier: Modifier = Modifier,
     horizontalArrangement: Arrangement.Horizontal =
         Arrangement.Start,
@@ -1972,7 +1972,7 @@ internal fun AppCenterRow(
 }
 
 @Composable
-internal fun AppSwitch(
+private fun AppSwitch(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
@@ -1990,7 +1990,7 @@ internal fun AppSwitch(
 }
 
 @Composable
-internal fun AppCheckbox(
+private fun AppCheckbox(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
@@ -2023,7 +2023,7 @@ internal fun AppRadioButton(
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-internal fun AppTopAppBar(
+private fun AppTopAppBar(
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
@@ -2045,7 +2045,7 @@ internal fun AppTopAppBar(
 }
 
 @Composable
-internal fun AppAssistChip(
+private fun AppAssistChip(
     onClick: () -> Unit,
     label: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -2098,7 +2098,7 @@ private fun <T : Any> sharedDefault(
 }
 
 @Composable
-internal fun appNavigationBarItemColors():
+private fun appNavigationBarItemColors():
     NavigationBarItemColors =
     sharedDefaultEntry("navigationBarItemColors") {
         NavigationBarItemDefaults.colors()
@@ -2118,7 +2118,7 @@ private var cachedButtonColorsFor: ColorScheme? = null
 private var cachedButtonColors: ButtonColors? = null
 
 @Composable
-internal fun appButtonColors(): ButtonColors {
+private fun appButtonColors(): ButtonColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedButtonColors
     if (cached != null && cachedButtonColorsFor === scheme) {
@@ -2134,7 +2134,7 @@ private var cachedOutlinedButtonColorsFor: ColorScheme? = null
 private var cachedOutlinedButtonColors: ButtonColors? = null
 
 @Composable
-internal fun appOutlinedButtonColors(): ButtonColors {
+private fun appOutlinedButtonColors(): ButtonColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedOutlinedButtonColors
     if (cached != null && cachedOutlinedButtonColorsFor === scheme) {
@@ -2150,7 +2150,7 @@ private var cachedTextButtonColorsFor: ColorScheme? = null
 private var cachedTextButtonColors: ButtonColors? = null
 
 @Composable
-internal fun appTextButtonColors(): ButtonColors {
+private fun appTextButtonColors(): ButtonColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedTextButtonColors
     if (cached != null && cachedTextButtonColorsFor === scheme) {
@@ -2166,7 +2166,7 @@ private var cachedIconButtonColorsFor: ColorScheme? = null
 private var cachedIconButtonColors: IconButtonColors? = null
 
 @Composable
-internal fun appIconButtonColors(): IconButtonColors {
+private fun appIconButtonColors(): IconButtonColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedIconButtonColors
     if (cached != null && cachedIconButtonColorsFor === scheme) {
@@ -2182,7 +2182,7 @@ private var cachedFilterChipColorsFor: ColorScheme? = null
 private var cachedFilterChipColors: SelectableChipColors? = null
 
 @Composable
-internal fun appFilterChipColors(): SelectableChipColors {
+private fun appFilterChipColors(): SelectableChipColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedFilterChipColors
     if (cached != null && cachedFilterChipColorsFor === scheme) {
@@ -2198,7 +2198,7 @@ private var cachedAssistChipColorsFor: ColorScheme? = null
 private var cachedAssistChipColors: ChipColors? = null
 
 @Composable
-internal fun appAssistChipColors(): ChipColors {
+private fun appAssistChipColors(): ChipColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedAssistChipColors
     if (cached != null && cachedAssistChipColorsFor === scheme) {
@@ -2230,7 +2230,7 @@ private var cachedSwitchColorsFor: ColorScheme? = null
 private var cachedSwitchColors: SwitchColors? = null
 
 @Composable
-internal fun appSwitchColors(): SwitchColors {
+private fun appSwitchColors(): SwitchColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedSwitchColors
     if (cached != null && cachedSwitchColorsFor === scheme) {
@@ -2246,7 +2246,7 @@ private var cachedCheckboxColorsFor: ColorScheme? = null
 private var cachedCheckboxColors: CheckboxColors? = null
 
 @Composable
-internal fun appCheckboxColors(): CheckboxColors {
+private fun appCheckboxColors(): CheckboxColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedCheckboxColors
     if (cached != null && cachedCheckboxColorsFor === scheme) {
@@ -2262,7 +2262,7 @@ private var cachedRadioButtonColorsFor: ColorScheme? = null
 private var cachedRadioButtonColors: RadioButtonColors? = null
 
 @Composable
-internal fun appRadioButtonColors(): RadioButtonColors {
+private fun appRadioButtonColors(): RadioButtonColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedRadioButtonColors
     if (cached != null && cachedRadioButtonColorsFor === scheme) {
@@ -2278,7 +2278,7 @@ private var cachedOutlinedTextFieldColorsFor: ColorScheme? = null
 private var cachedOutlinedTextFieldColors: TextFieldColors? = null
 
 @Composable
-internal fun appOutlinedTextFieldColors(): TextFieldColors {
+private fun appOutlinedTextFieldColors(): TextFieldColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedOutlinedTextFieldColors
     if (cached != null && cachedOutlinedTextFieldColorsFor === scheme) {
@@ -2294,7 +2294,7 @@ private var cachedTopAppBarColorsFor: ColorScheme? = null
 private var cachedTopAppBarColors: TopAppBarColors? = null
 
 @Composable
-internal fun appTopAppBarColors(): TopAppBarColors {
+private fun appTopAppBarColors(): TopAppBarColors {
     val scheme = appColorSchemeEntry()
     val cached = cachedTopAppBarColors
     if (cached != null && cachedTopAppBarColorsFor === scheme) {
@@ -2342,7 +2342,7 @@ private val cachedCardColors2 =
     hashMapEntry<Long, HashMap<Long, CardColors>>()
 
 @Composable
-internal fun appCardColors(
+private fun appCardColors(
     containerColor: Color,
     contentColor: Color,
 ): CardColors {
@@ -2384,7 +2384,7 @@ private val cachedCardColors3 = HashMap<
     >()
 
 @Composable
-internal fun appCardColors(
+private fun appCardColors(
     containerColor: Color,
     disabledContainerColor: Color,
     disabledContentColor: Color,
@@ -2452,7 +2452,7 @@ private var cachedTextStylesFor: Typography? = null
 private val cachedTextStyles = hashMapEntry<Int, TextStyle>()
 
 @Composable
-internal fun sharedTextStyle(
+private fun sharedTextStyle(
     slot: Int,
     weight: FontWeight,
 ): TextStyle {
@@ -2782,7 +2782,7 @@ private val SharedItemPlacementSpec:
 // form, so every site keeps its own independent
 // state with the same initial value.
 @Composable
-internal fun rememberEmptyStringSetState() =
+private fun rememberEmptyStringSetState() =
     rememberEntry {
         mutableStateEntry<Set<String>>(emptySetEntry())
     }
@@ -2793,20 +2793,20 @@ internal fun rememberEmptyStringSetState() =
 // and saver as the inline form, so every site keeps its
 // own independent state and restore behaviour.
 @Composable
-internal fun rememberSaveableLazyListState(key: String) =
+private fun rememberSaveableLazyListState(key: String) =
     rememberSaveableEntry(
         key = key,
         saver = LazyListState.Saver,
     ) { LazyListState() }
 
 @Composable
-internal fun rememberSaveableScrollState() =
+private fun rememberSaveableScrollState() =
     rememberSaveableEntry(
         saver = ScrollState.Saver,
     ) { ScrollState(0) }
 
 @Composable
-internal fun rememberScrollbarAlpha() =
+private fun rememberScrollbarAlpha() =
     rememberEntry { Animatable(SCROLLBAR_IDLE_ALPHA) }
 
 // Perf (v10.72.0): every material icon access
@@ -2922,47 +2922,47 @@ internal val IconMirroredMenuBook: ImageVector = Icons.AutoMirrored.Filled.MenuB
 // receiver, so weight/align in children resolve
 // as before. Sizes, padding and look unchanged.
 @Composable
-internal fun SpacerH2() { AppSpacerEntry(SharedHeight2) }
+private fun SpacerH2() { AppSpacerEntry(SharedHeight2) }
 @Composable
-internal fun SpacerH3() { AppSpacerEntry(SharedHeight3) }
+private fun SpacerH3() { AppSpacerEntry(SharedHeight3) }
 @Composable
-internal fun SpacerH4() { AppSpacerEntry(SharedHeight4) }
+private fun SpacerH4() { AppSpacerEntry(SharedHeight4) }
 @Composable
-internal fun SpacerH5() { AppSpacerEntry(SharedHeight5) }
+private fun SpacerH5() { AppSpacerEntry(SharedHeight5) }
 @Composable
-internal fun SpacerH6() { AppSpacerEntry(SharedHeight6) }
+private fun SpacerH6() { AppSpacerEntry(SharedHeight6) }
 @Composable
-internal fun SpacerH8() { AppSpacerEntry(SharedHeight8) }
+private fun SpacerH8() { AppSpacerEntry(SharedHeight8) }
 @Composable
-internal fun SpacerH10() { AppSpacerEntry(SharedHeight10) }
+private fun SpacerH10() { AppSpacerEntry(SharedHeight10) }
 @Composable
-internal fun SpacerH12() { AppSpacerEntry(SharedHeight12) }
+private fun SpacerH12() { AppSpacerEntry(SharedHeight12) }
 @Composable
-internal fun SpacerH14() { AppSpacerEntry(SharedHeight14) }
+private fun SpacerH14() { AppSpacerEntry(SharedHeight14) }
 @Composable
-internal fun SpacerH16() { AppSpacerEntry(SharedHeight16) }
+private fun SpacerH16() { AppSpacerEntry(SharedHeight16) }
 @Composable
-internal fun SpacerH18() { AppSpacerEntry(SharedHeight18) }
+private fun SpacerH18() { AppSpacerEntry(SharedHeight18) }
 @Composable
-internal fun SpacerH24() { AppSpacerEntry(SharedHeight24) }
+private fun SpacerH24() { AppSpacerEntry(SharedHeight24) }
 @Composable
-internal fun SpacerH28() { AppSpacerEntry(SharedHeight28) }
+private fun SpacerH28() { AppSpacerEntry(SharedHeight28) }
 @Composable
-internal fun SpacerW4() { AppSpacerEntry(SharedWidth4) }
+private fun SpacerW4() { AppSpacerEntry(SharedWidth4) }
 @Composable
-internal fun SpacerW6() { AppSpacerEntry(SharedWidth6) }
+private fun SpacerW6() { AppSpacerEntry(SharedWidth6) }
 @Composable
-internal fun SpacerW8() { AppSpacerEntry(SharedWidth8) }
+private fun SpacerW8() { AppSpacerEntry(SharedWidth8) }
 @Composable
-internal fun SpacerW10() { AppSpacerEntry(SharedWidth10) }
+private fun SpacerW10() { AppSpacerEntry(SharedWidth10) }
 @Composable
-internal fun SpacerW12() { AppSpacerEntry(SharedWidth12) }
+private fun SpacerW12() { AppSpacerEntry(SharedWidth12) }
 @Composable
-internal fun SpacerW14() { AppSpacerEntry(SharedWidth14) }
+private fun SpacerW14() { AppSpacerEntry(SharedWidth14) }
 @Composable
-internal fun SpacerW16() { AppSpacerEntry(SharedWidth16) }
+private fun SpacerW16() { AppSpacerEntry(SharedWidth16) }
 @Composable
-internal fun SpacerW18() { AppSpacerEntry(SharedWidth18) }
+private fun SpacerW18() { AppSpacerEntry(SharedWidth18) }
 @Composable
 internal fun AppColumnFillMaxSize(
     content: @Composable ColumnScope.() -> Unit,
@@ -2976,7 +2976,7 @@ internal fun AppColumnFillMaxWidth(
     AppColumnEntry(modifier = SharedFillMaxWidth, content = content)
 }
 @Composable
-internal fun AppColumnFillMaxWidthPadding16(
+private fun AppColumnFillMaxWidthPadding16(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     AppColumnEntry(modifier = SharedFillMaxWidthPadding16, content = content)
@@ -3172,7 +3172,7 @@ internal fun AppFillRowSpaced10(
     )
 }
 @Composable
-internal fun AppFadeVisibility(
+private fun AppFadeVisibility(
     visible: Boolean,
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) {
@@ -3184,7 +3184,7 @@ internal fun AppFadeVisibility(
     )
 }
 @Composable
-internal fun AppExpandVisibility(
+private fun AppExpandVisibility(
     visible: Boolean,
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) {
@@ -3196,11 +3196,11 @@ internal fun AppExpandVisibility(
     )
 }
 @Composable
-internal fun AppLoading18() {
+private fun AppLoading18() {
     LoadingIndicator(modifier = SharedSize18)
 }
 @Composable
-internal fun AppLoading20() {
+private fun AppLoading20() {
     LoadingIndicator(modifier = SharedSize20)
 }
 @Composable
@@ -3228,7 +3228,7 @@ internal fun AppColumnSpaced8(
     )
 }
 @Composable
-internal fun AppColumnSpaced12(
+private fun AppColumnSpaced12(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -3365,7 +3365,7 @@ internal fun AppFlowRowSpaced10V8(
     )
 }
 @Composable
-internal fun AppFlowRowSpaced6(
+private fun AppFlowRowSpaced6(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
@@ -3377,7 +3377,7 @@ internal fun AppFlowRowSpaced6(
     )
 }
 @Composable
-internal fun AppFlowRowSpaced6V4(
+private fun AppFlowRowSpaced6V4(
     modifier: Modifier = Modifier,
     content: @Composable FlowRowScope.() -> Unit,
 ) {
@@ -3389,7 +3389,7 @@ internal fun AppFlowRowSpaced6V4(
     )
 }
 @Composable
-internal fun AppDescribedIcon(
+private fun AppDescribedIcon(
     imageVector: ImageVector,
     contentDescription: String?,
     modifier: Modifier = Modifier,
@@ -3407,7 +3407,7 @@ internal fun AppDescribedIcon(
     )
 }
 @Composable
-internal fun AppTitleSmallSemiBoldText(
+private fun AppTitleSmallSemiBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3426,7 +3426,7 @@ internal fun AppTitleSmallSemiBoldText(
     )
 }
 @Composable
-internal fun AppTitleSmallSemiBoldText(
+private fun AppTitleSmallSemiBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3445,7 +3445,7 @@ internal fun AppTitleSmallSemiBoldText(
     )
 }
 @Composable
-internal fun AppTitleSmallBoldText(
+private fun AppTitleSmallBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3464,7 +3464,7 @@ internal fun AppTitleSmallBoldText(
     )
 }
 @Composable
-internal fun AppTitleSmallBoldText(
+private fun AppTitleSmallBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3483,7 +3483,7 @@ internal fun AppTitleSmallBoldText(
     )
 }
 @Composable
-internal fun AppHeadlineSmallBoldText(
+private fun AppHeadlineSmallBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3502,7 +3502,7 @@ internal fun AppHeadlineSmallBoldText(
     )
 }
 @Composable
-internal fun AppHeadlineSmallBoldText(
+private fun AppHeadlineSmallBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3521,7 +3521,7 @@ internal fun AppHeadlineSmallBoldText(
     )
 }
 @Composable
-internal fun AppHeadlineMediumBoldText(
+private fun AppHeadlineMediumBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3540,7 +3540,7 @@ internal fun AppHeadlineMediumBoldText(
     )
 }
 @Composable
-internal fun AppHeadlineMediumBoldText(
+private fun AppHeadlineMediumBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3559,7 +3559,7 @@ internal fun AppHeadlineMediumBoldText(
     )
 }
 @Composable
-internal fun AppTitleSmallText(
+private fun AppTitleSmallText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3578,7 +3578,7 @@ internal fun AppTitleSmallText(
     )
 }
 @Composable
-internal fun AppTitleSmallText(
+private fun AppTitleSmallText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3597,7 +3597,7 @@ internal fun AppTitleSmallText(
     )
 }
 @Composable
-internal fun AppBoldText(
+private fun AppBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3616,7 +3616,7 @@ internal fun AppBoldText(
     )
 }
 @Composable
-internal fun AppBoldText(
+private fun AppBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
@@ -3809,11 +3809,11 @@ internal val SharedSize8: Modifier = Modifier.sizeEntry(8.dpEntry())
 // keys, initial values and saveable behaviour
 // are unchanged at every call site.
 @Composable
-internal fun rememberFalseState(vararg keys: Any?) =
+private fun rememberFalseState(vararg keys: Any?) =
     rememberEntry(*keys) { mutableStateEntry(false) }
 
 @Composable
-internal fun rememberSaveableFalseState(
+private fun rememberSaveableFalseState(
     vararg keys: Any?,
 ) = rememberSaveableEntry(*keys) { mutableStateEntry(false) }
 
@@ -3830,7 +3830,7 @@ internal fun rememberSaveableTrueState(
 // every call site delegates with `by`, initial
 // value and saveable behaviour are unchanged.
 @Composable
-internal fun rememberZeroIntState() =
+private fun rememberZeroIntState() =
     rememberEntry { mutableIntStateOf(0) }
 
 @Composable
@@ -3838,11 +3838,11 @@ internal fun rememberSaveableZeroIntState() =
     rememberSaveableEntry { mutableIntStateOf(0) }
 
 @Composable
-internal fun rememberEmptyStringState() =
+private fun rememberEmptyStringState() =
     rememberEntry { mutableStateEntry("") }
 
 @Composable
-internal fun rememberSaveableEmptyStringState() =
+private fun rememberSaveableEmptyStringState() =
     rememberSaveableEntry { mutableStateEntry("") }
 
 @Composable
@@ -3883,7 +3883,7 @@ private var cachedButtonShapesFor: Shapes? = null
 private var cachedButtonShapes: ButtonShapes? = null
 
 @Composable
-internal fun appButtonShapes(): ButtonShapes {
+private fun appButtonShapes(): ButtonShapes {
     val shapes = appShapesEntry()
     val cached = cachedButtonShapes
     if (cached != null && cachedButtonShapesFor === shapes) {
@@ -3926,7 +3926,7 @@ private fun cachedChipShapes(
 }
 
 @Composable
-internal fun appFilterChipShapes(): ChipShapes =
+private fun appFilterChipShapes(): ChipShapes =
     cachedChipShapes("filter") { FilterChipDefaults.shapes() }
 
 // AssistChip has no shapes overload in this
@@ -3936,7 +3936,7 @@ private var cachedAssistChipShapeFor: Shapes? = null
 private var cachedAssistChipShape: Shape? = null
 
 @Composable
-internal fun appAssistChipShape(): Shape {
+private fun appAssistChipShape(): Shape {
     val shapes = appShapesEntry()
     val cached = cachedAssistChipShape
     if (cached != null && cachedAssistChipShapeFor === shapes) {
@@ -3956,7 +3956,7 @@ private var cachedIconButtonShapesFor: Shapes? = null
 private var cachedIconButtonShapes: IconButtonShapes? = null
 
 @Composable
-internal fun appIconButtonShapes(): IconButtonShapes {
+private fun appIconButtonShapes(): IconButtonShapes {
     val shapes = appShapesEntry()
     val cached = cachedIconButtonShapes
     if (cached != null && cachedIconButtonShapesFor === shapes) {
@@ -3972,7 +3972,7 @@ private var cachedTextFieldShapeFor: Shapes? = null
 private var cachedTextFieldShape: Shape? = null
 
 @Composable
-internal fun appOutlinedTextFieldShape(): Shape {
+private fun appOutlinedTextFieldShape(): Shape {
     val shapes = appShapesEntry()
     val cached = cachedTextFieldShape
     if (cached != null && cachedTextFieldShapeFor === shapes) {
@@ -3990,7 +3990,7 @@ internal fun appOutlinedTextFieldShape(): Shape {
 // default shape, so fields that omitted shape are unchanged.
 // Defaults mirror the official component exactly.
 @Composable
-internal fun AppOutlinedTextField(
+private fun AppOutlinedTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -4062,26 +4062,26 @@ private fun <T : Any> cachedBorder(
 }
 
 @Composable
-internal fun appCardElevation(): CardElevation =
+private fun appCardElevation(): CardElevation =
     cachedBorderEntry("cardElevation") {
         CardDefaults.cardElevation()
     }
 
 @Composable
-internal fun appButtonElevation(): ButtonElevation =
+private fun appButtonElevation(): ButtonElevation =
     cachedBorderEntry("buttonElevation") {
         ButtonDefaults.buttonElevation()
     }
 
 @Composable
-internal fun appFilterChipElevation():
+private fun appFilterChipElevation():
     SelectableChipElevation =
     cachedBorderEntry("filterElevation") {
         FilterChipDefaults.filterChipElevation()
     }
 
 @Composable
-internal fun appAssistChipElevation(): ChipElevation =
+private fun appAssistChipElevation(): ChipElevation =
     cachedBorderEntry("assistElevation") {
         AssistChipDefaults.assistChipElevation()
     }
@@ -4094,14 +4094,14 @@ internal fun appInputChipElevation():
     }
 
 @Composable
-internal fun appOutlinedButtonBorder(
+private fun appOutlinedButtonBorder(
     enabled: Boolean,
 ): BorderStroke = cachedBorderEntry("outlined:$enabled") {
     ButtonDefaults.outlinedButtonBorder(enabled)
 }
 
 @Composable
-internal fun appFilterChipBorder(
+private fun appFilterChipBorder(
     enabled: Boolean,
     selected: Boolean,
 ): BorderStroke =
@@ -4110,7 +4110,7 @@ internal fun appFilterChipBorder(
     }
 
 @Composable
-internal fun appAssistChipBorder(
+private fun appAssistChipBorder(
     enabled: Boolean,
 ): BorderStroke = cachedBorderEntry("assist:$enabled") {
     AssistChipDefaults.assistChipBorder(enabled)
@@ -4130,7 +4130,7 @@ internal fun appInputChipBorder(
 // per color-scheme identity like the chip and
 // button borders above. Same 1.dp outline.
 @Composable
-internal fun appInfoChipBorder(): BorderStroke =
+private fun appInfoChipBorder(): BorderStroke =
     cachedBorderEntry("infoChip") {
         BorderStroke(1.dpEntry(), appOutlineVariantColor())
     }
@@ -4139,7 +4139,7 @@ private var cachedCardColorsFor: ColorScheme? = null
 private val cachedCardColors = hashMapEntry<Long, CardColors>()
 
 @Composable
-internal fun appCardColors(containerColor: Color): CardColors {
+private fun appCardColors(containerColor: Color): CardColors {
     val scheme = appColorSchemeEntry()
     if (cachedCardColorsFor !== scheme) {
         cachedCardColorsFor = scheme
@@ -4214,7 +4214,7 @@ private fun ScrollbarAlphaEffect(
 
 /** Right-edge thumb for a vertical [ScrollState] surface. */
 @Composable
-fun Modifier.verticalScrollbar(
+private fun Modifier.verticalScrollbar(
     state: ScrollState,
     reverseScrolling: Boolean = false,
 ): Modifier {
@@ -4267,7 +4267,7 @@ fun Modifier.verticalScrollbar(
 
 /** Bottom-edge thumb for a horizontal [ScrollState] surface. */
 @Composable
-fun Modifier.horizontalScrollbar(
+private fun Modifier.horizontalScrollbar(
     state: ScrollState,
     reverseScrolling: Boolean = false,
 ): Modifier {
@@ -4400,7 +4400,7 @@ private fun Modifier.lazyScrollbar(
 
 /** [LazyColumn] with the visible scrollbar thumb. */
 @Composable
-fun ScrollbarLazyColumn(
+private fun ScrollbarLazyColumn(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListStateEntry(),
     contentPadding: PaddingValues = ZeroContentPadding,
@@ -4430,7 +4430,7 @@ fun ScrollbarLazyColumn(
 
 /** [LazyRow] with the visible scrollbar thumb. */
 @Composable
-fun ScrollbarLazyRow(
+private fun ScrollbarLazyRow(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListStateEntry(),
     contentPadding: PaddingValues = ZeroContentPadding,
@@ -4464,7 +4464,7 @@ fun ScrollbarLazyRow(
  * away with the content.
  */
 @Composable
-fun Modifier.verticalScrollWithScrollbar(
+private fun Modifier.verticalScrollWithScrollbar(
     enabled: Boolean = true,
     reverseScrolling: Boolean = false,
     flingBehavior: FlingBehavior? = null,
@@ -4511,7 +4511,7 @@ fun Modifier.horizontalScrollWithScrollbar(
  * "this is a label" honestly; real actions keep real chips.
  */
 @Composable
-fun InfoChip(label: String, icon: ImageVector? = null) {
+private fun InfoChip(label: String, icon: ImageVector? = null) {
     // 大换新 (v6.98.0, Play data strip chips).
     Surface(
         shape = appMediumShape(),
@@ -5064,7 +5064,7 @@ private inline fun tryCopyText(
  * States: 安装 / 更新 / 打开 / 下载中% / 校验中 / 待安装 / 重试.
  */
 @Composable
-fun InstallButton(
+private fun InstallButton(
     app: CatalogApp,
     installed: InstalledInfo?,
     download: DownloadState,
@@ -5415,7 +5415,7 @@ fun AppRow(
 
 /** Proper empty state: icon + one line + optional action. Never a blank board. */
 @Composable
-fun EmptyState(
+private fun EmptyState(
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -5454,7 +5454,7 @@ fun EmptyState(
 }
 
 @Composable
-fun SectionTitle(text: String) {
+private fun SectionTitle(text: String) {
     AppTextEntry(
         text = text,
         // 大换新 (v6.97.0, Play section headers):
@@ -5566,7 +5566,7 @@ internal fun <T> rememberDirect(
 ): T = remember(*keys, calculation = calculation)
 
 @Composable
-internal fun launchedEffectDirect(
+private fun launchedEffectDirect(
     vararg keys: Any?,
     block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit,
 ) {
@@ -5574,7 +5574,7 @@ internal fun launchedEffectDirect(
 }
 
 @Composable
-internal fun appCoroutineScope():
+private fun appCoroutineScope():
     kotlinx.coroutines.CoroutineScope =
     androidx.compose.runtime.rememberCoroutineScope()
 
@@ -5602,16 +5602,16 @@ fun androidx.compose.foundation.lazy.LazyItemScope
 // spec values and constructors used across screens.
 // Values are the official ones, unchanged.
 @Composable
-internal fun appColorScheme():
+private fun appColorScheme():
     androidx.compose.material3.ColorScheme =
     androidx.compose.material3.MaterialTheme.colorScheme
 
 @Composable
-internal fun appShapes(): androidx.compose.material3.Shapes =
+private fun appShapes(): androidx.compose.material3.Shapes =
     androidx.compose.material3.MaterialTheme.shapes
 
 @Composable
-internal fun appTypography():
+private fun appTypography():
     androidx.compose.material3.Typography =
     androidx.compose.material3.MaterialTheme.typography
 
@@ -5668,7 +5668,7 @@ internal inline fun uriParseDirect(uriString: String): android.net.Uri =
     android.net.Uri.parse(uriString)
 
 @Composable
-internal fun animateFloatDirect(
+private fun animateFloatDirect(
     targetValue: Float,
     animationSpec:
         androidx.compose.animation.core.AnimationSpec<Float>,
@@ -5681,7 +5681,7 @@ internal fun animateFloatDirect(
     )
 
 @Composable
-internal fun rememberLazyListStateDirect():
+private fun rememberLazyListStateDirect():
     androidx.compose.foundation.lazy.LazyListState =
     androidx.compose.foundation.lazy.rememberLazyListState()
 
@@ -5693,7 +5693,7 @@ internal fun rememberLazyListStateDirect():
 // arguments are forwarded verbatim; same components,
 // same values, same look and behaviour everywhere.
 @Composable
-internal fun AppPlainText(text: String) {
+private fun AppPlainText(text: String) {
     AppTextEntry(text)
 }
 
@@ -5714,7 +5714,7 @@ internal fun AppBox(
 }
 
 @Composable
-internal fun AppCenterBox(
+private fun AppCenterBox(
     modifier: Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -5726,7 +5726,7 @@ internal fun AppCenterBox(
 }
 
 @Composable
-internal fun AppButtonFull(
+private fun AppButtonFull(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -5745,7 +5745,7 @@ internal fun AppButtonFull(
 }
 
 @Composable
-internal fun AppOutlinedButtonFull(
+private fun AppOutlinedButtonFull(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -5764,7 +5764,7 @@ internal fun AppOutlinedButtonFull(
 }
 
 @Composable
-internal fun RowScope.AppNavigationBarItem(
+private fun RowScope.AppNavigationBarItem(
     selected: Boolean,
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
@@ -5780,7 +5780,7 @@ internal fun RowScope.AppNavigationBarItem(
 }
 
 @Composable
-internal fun AppBadge(
+private fun AppBadge(
     containerColor: Color,
     contentColor: Color,
     content: @Composable RowScope.() -> Unit,
@@ -6027,7 +6027,7 @@ internal inline fun Modifier.sizeDirect(
 internal inline fun Modifier.sizeDirect(size: DpSize): Modifier = size(size)
 
 @Composable
-internal fun AppSpacerDirect(modifier: Modifier = Modifier) {
+private fun AppSpacerDirect(modifier: Modifier = Modifier) {
     Spacer(modifier)
 }
 
@@ -6036,7 +6036,7 @@ internal inline fun colorDirect(value: Long): Color = Color(value)
 private val SharedColorUnspecified: Color = Color.Unspecified
 
 @Composable
-internal fun AppColumnDirect(
+private fun AppColumnDirect(
     modifier: Modifier = Modifier,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
@@ -6046,7 +6046,7 @@ internal fun AppColumnDirect(
 }
 
 @Composable
-internal fun AppRowDirect(
+private fun AppRowDirect(
     modifier: Modifier = Modifier,
     horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
     verticalAlignment: Alignment.Vertical = Alignment.Top,
@@ -6056,7 +6056,7 @@ internal fun AppRowDirect(
 }
 
 @Composable
-internal fun AppBoxDirect(
+private fun AppBoxDirect(
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.TopStart,
     propagateMinConstraints: Boolean = false,
@@ -6094,12 +6094,12 @@ internal inline fun Modifier.fillMaxHeightDirect(
 // call it replaced with the same parameter names and
 // defaults; order, sizes and text unchanged.
 @Composable
-internal fun SectionTitleDirect(text: String) {
+private fun SectionTitleDirect(text: String) {
     SectionTitle(text)
 }
 
 @Composable
-internal fun MenuRowDirect(
+private fun MenuRowDirect(
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -6109,7 +6109,7 @@ internal fun MenuRowDirect(
 }
 
 @Composable
-internal fun EmptyStateDirect(
+private fun EmptyStateDirect(
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -6120,7 +6120,7 @@ internal fun EmptyStateDirect(
 }
 
 @Composable
-internal fun SubTopBarDirect(
+private fun SubTopBarDirect(
     title: String,
     onBack: () -> Unit,
 ) {
@@ -6128,7 +6128,7 @@ internal fun SubTopBarDirect(
 }
 
 @Composable
-internal fun SwitchRowDirect(
+private fun SwitchRowDirect(
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -6139,7 +6139,7 @@ internal fun SwitchRowDirect(
 }
 
 @Composable
-internal fun AppRowDirect(
+private fun AppRowDirect(
     app: com.tuxunopen.android.data.CatalogApp,
     installed: com.tuxunopen.android.data.InstalledInfo?,
     download: com.tuxunopen.android.data.DownloadState,
@@ -6221,7 +6221,7 @@ internal fun <T> rememberSaveableDirect(
 )
 
 @Composable
-internal fun CardDirect(
+private fun CardDirect(
     modifier: Modifier = Modifier,
     shape: Shape = CardDefaults.shape,
     colors: CardColors = CardDefaults.cardColors(),
@@ -6240,7 +6240,7 @@ internal fun CardDirect(
 }
 
 @Composable
-internal fun CardDirect(
+private fun CardDirect(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -6265,7 +6265,7 @@ internal fun CardDirect(
 }
 
 @Composable
-internal fun BadgeDirect(
+private fun BadgeDirect(
     modifier: Modifier = Modifier,
     containerColor: Color = BadgeDefaults.containerColor,
     contentColor: Color? = null,
@@ -6288,7 +6288,7 @@ internal fun BadgeDirect(
 }
 
 @Composable
-internal fun TextButtonDirect(
+private fun TextButtonDirect(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -6315,7 +6315,7 @@ internal fun TextButtonDirect(
 }
 
 @Composable
-internal fun IconDirect(
+private fun IconDirect(
     imageVector: ImageVector,
     contentDescription: String?,
     modifier: Modifier = Modifier,
@@ -6376,7 +6376,7 @@ private fun <T> LazyListScope.itemsIndexedDirect(
 }
 
 @Composable
-internal fun AppTextDirect(
+private fun AppTextDirect(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -6415,7 +6415,7 @@ internal fun AppTextDirect(
 }
 
 @Composable
-internal fun AppTextDirect(
+private fun AppTextDirect(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -6454,7 +6454,7 @@ internal fun AppTextDirect(
 }
 
 @Composable
-internal fun appClipboardManager(
+private fun appClipboardManager(
 ): androidx.compose.ui.platform.ClipboardManager =
     LocalClipboardManager.current
 
@@ -6463,7 +6463,7 @@ internal fun appDensity(): androidx.compose.ui.unit.Density =
     LocalDensity.current
 
 @Composable
-internal fun appContentColor(): Color = LocalContentColor.current
+private fun appContentColor(): Color = LocalContentColor.current
 
 internal inline fun Modifier.backgroundDirect(
     color: Color,
@@ -6532,7 +6532,7 @@ internal inline fun Modifier.nestedScrollDirect(
 ): Modifier = nestedScroll(connection, dispatcher)
 
 @Composable
-internal fun AppFlowRowDirect(
+private fun AppFlowRowDirect(
     modifier: Modifier = Modifier,
     horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
@@ -6609,7 +6609,7 @@ internal inline fun rectFDirect(): android.graphics.RectF =
     android.graphics.RectF()
 
 @Composable
-internal fun AppButtonDirect(
+private fun AppButtonDirect(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -6639,7 +6639,7 @@ internal fun AppButtonDirect(
 }
 
 @Composable
-internal fun AppTextButtonDirect(
+private fun AppTextButtonDirect(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -6669,7 +6669,7 @@ internal fun AppTextButtonDirect(
 }
 
 @Composable
-internal fun AppOutlinedButtonDirect(
+private fun AppOutlinedButtonDirect(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -7626,14 +7626,14 @@ internal fun appCoroutineScopeEntry(): kotlinx.coroutines.CoroutineScope =
     appCoroutineScope()
 
 @Composable
-internal fun cachedThemeColorEntry(
+private fun cachedThemeColorEntry(
     key: String,
     build: @Composable () -> Color,
 ): Color =
     cachedThemeColor(key = key, build = build)
 
 @Composable
-internal fun cachedThemeStyleEntry(
+private fun cachedThemeStyleEntry(
     key: String,
     build: @Composable () ->
         androidx.compose.ui.text.TextStyle,
@@ -7641,7 +7641,7 @@ internal fun cachedThemeStyleEntry(
     cachedThemeStyle(key = key, build = build)
 
 @Composable
-internal fun cachedThemeShapeEntry(
+private fun cachedThemeShapeEntry(
     key: String,
     build: @Composable () -> Shape,
 ): Shape =
@@ -7719,7 +7719,7 @@ internal fun InstallButtonEntry(
     InstallButton(app = app, installed = installed, download = download, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel, modifier = modifier)
 
 @Composable
-internal fun appTypographyEntry(): androidx.compose.material3.Typography =
+private fun appTypographyEntry(): androidx.compose.material3.Typography =
     appTypography()
 
 @Composable
@@ -7768,7 +7768,7 @@ internal inline fun android.content.Context.safeOpenUrlEntry(rawUrl: String?) =
     safeOpenUrl(rawUrl = rawUrl)
 
 @Composable
-internal fun appShapesEntry(): androidx.compose.material3.Shapes =
+private fun appShapesEntry(): androidx.compose.material3.Shapes =
     appShapes()
 
 private inline fun iconsDirEntry(
@@ -7822,7 +7822,7 @@ private fun <T : Any> cachedBorderEntry(
 cachedBorder(key = key, build = build)
 
 @Composable
-internal fun rememberScrollbarAlphaEntry() =
+private fun rememberScrollbarAlphaEntry() =
 rememberScrollbarAlpha()
 
 @Composable
@@ -7896,7 +7896,7 @@ internal fun AppRowEntry(
     AppRowDirect(app = app, installed = installed, download = download, favorite = favorite, pinned = pinned, compareSelected = compareSelected, onToggleCompare = onToggleCompare, modifier = modifier, onClick = onClick, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel)
 
 @Composable
-internal fun AppSpacerEntry(modifier: Modifier = Modifier) =
+private fun AppSpacerEntry(modifier: Modifier = Modifier) =
     AppSpacerDirect(modifier = modifier)
 
 @Composable
@@ -8000,7 +8000,7 @@ internal fun EmptyStateEntry(
     EmptyStateDirect(icon = icon, title = title, subtitle = subtitle, actionLabel = actionLabel, onAction = onAction)
 
 @Composable
-internal fun IconEntry(
+private fun IconEntry(
     imageVector: ImageVector,
     contentDescription: String?,
     modifier: Modifier = Modifier,
@@ -8400,7 +8400,7 @@ internal fun AppColumnAllEntry(
 }
 
 @Composable
-internal fun AppBoxAllEntry(
+private fun AppBoxAllEntry(
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.TopStart,
     propagateMinConstraints: Boolean = false,
@@ -8415,7 +8415,7 @@ internal fun AppBoxAllEntry(
 }
 
 @Composable
-internal fun AppButtonAllEntry(
+private fun AppButtonAllEntry(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -8473,7 +8473,7 @@ internal fun AppOutlinedButtonAllEntry(
 }
 
 @Composable
-internal fun AppTextButtonAllEntry(
+private fun AppTextButtonAllEntry(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -8514,7 +8514,7 @@ internal fun AppColumnBareEntry(
 }
 
 @Composable
-internal fun AppRowBareEntry(
+private fun AppRowBareEntry(
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(content = content)

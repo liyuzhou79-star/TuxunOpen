@@ -1179,13 +1179,13 @@ object Downloader {
     }
 
     fun cancel(appId: String) { cancelledIds.addDirect(appId) }
-    fun isCancelled(appId: String): Boolean = appId in cancelledIds
+    private fun isCancelled(appId: String): Boolean = appId in cancelledIds
 
     private inline fun downloadDir(context: Context): File =
         fileEntry(context.cacheDir, "downloads")
             .applyEntry { if (!exists()) mkdirs() }
 
-    fun targetFile(context: Context, app: CatalogApp): File {
+    private fun targetFile(context: Context, app: CatalogApp): File {
         // Sanitize id/version (v2.7.1): a tag like
         // "release/1.0" or "../" must never escape the
         // downloads dir or break FileProvider.

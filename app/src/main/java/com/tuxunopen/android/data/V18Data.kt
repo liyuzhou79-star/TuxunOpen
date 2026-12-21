@@ -1888,7 +1888,7 @@ object WidgetDataProvider {
      * in offline mode; the snapshot carries the catalog's
      * fetch time so staleness stays visible.
      */
-    fun snapshotFromLocalCatalog(
+    private fun snapshotFromLocalCatalog(
         context: Context,
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,

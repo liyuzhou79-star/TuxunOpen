@@ -271,7 +271,7 @@ private object HomeListsCache {
  * top, hides while scrolling down, returns on scroll up.
  */
 @Composable
-fun rememberTopBarVisible(listState: LazyListState): Boolean {
+private fun rememberTopBarVisible(listState: LazyListState): Boolean {
     var visible by rememberTrueState()
     launchedEffectEntry(listState) {
         var prevIndex = 0
@@ -3401,7 +3401,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
  * and a plain-words ETA. Hidden when nothing is in flight.
  */
 @Composable
-fun BatchProgressCard(state: StoreState) {
+private fun BatchProgressCard(state: StoreState) {
     // Slim (v6.4.0): this card recomposes on every progress
     // tick and used to run toList/mapNotNull/filter, two
     // counts and three sumOf passes. One pass now
@@ -4163,7 +4163,7 @@ fun UpdatesScreen(
  * real cards use; no fake text, no fake buttons.
  */
 @Composable
-fun HomeSkeleton() {
+private fun HomeSkeleton() {
     val transition = rememberInfiniteTransition(label = "skeleton")
     val alpha by transition.animateFloat(
         initialValue = 0.35f,
@@ -4690,7 +4690,7 @@ private fun CategoryStatDirect(value: String, label: String) {
 // and behaviour everywhere.
 
 @Composable
-internal fun rememberTopBarVisibleEntry(listState: LazyListState): Boolean =
+private fun rememberTopBarVisibleEntry(listState: LazyListState): Boolean =
     rememberTopBarVisible(listState = listState)
 
 internal inline fun categoryIconEntry(category: String) =

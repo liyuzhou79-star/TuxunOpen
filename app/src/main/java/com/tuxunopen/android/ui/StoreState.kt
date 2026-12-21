@@ -893,7 +893,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * AutoUpdatePolicy says every condition holds right now
      * (enabled + window + charging/Wi-Fi as set + online).
      */
-    fun maybeAutoDownloadUpdates() {
+    private fun maybeAutoDownloadUpdates() {
         if (offlineMode) return
         // Slim (v6.18.0): with auto-update off (the default),
         // evaluateNow still sampled the sticky battery intent
@@ -1192,7 +1192,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Automatic pass, policy-gated inside IconPreloader. */
-    fun autoPreload() {
+    private fun autoPreload() {
         val current = apps
         if (current.isEmptyEntry() || preloadRunning) return
         scope.launchIoEntry {
@@ -2582,7 +2582,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * after catalog refresh, returning from the installer, and
      * favorites changes; never touches the network.
      */
-    fun rebuildWidget() {
+    private fun rebuildWidget() {
         scope.launchIoEntry {
             com.tuxunopen.android.StoreWidgetProvider
                 .rebuildAndRefresh(context)

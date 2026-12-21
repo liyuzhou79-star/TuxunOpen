@@ -1122,7 +1122,7 @@ object LocalRecommendationEngine {
     }
 
     /** Taste summary from the same signals the engine ranks with. */
-    fun tasteProfile(
+    private fun tasteProfile(
         apps: List<CatalogApp>,
         signals: RecommendationSignals,
     ): TasteProfile {

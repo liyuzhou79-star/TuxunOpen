@@ -34,7 +34,7 @@ import javax.net.ssl.SSLException
 object GitHubAuth {
     // Public OAuth App client id (device flow enabled). This is
     // not a secret: it only names the app on GitHub's page.
-    const val CLIENT_ID = "Ov23lio7J5LIT41I2tDx"
+    private const val CLIENT_ID = "Ov23lio7J5LIT41I2tDx"
 
     // read:user for the account name/avatar, public_repo so
     // starring public repositories works. Nothing else.
@@ -76,7 +76,7 @@ object GitHubAuth {
     }
 
     /** Plain words for why a request never landed. */
-    fun plainNetworkMessage(e: Exception): String =
+    private fun plainNetworkMessage(e: Exception): String =
         when (e) {
             is SocketTimeoutException -> "连接超时"
             is UnknownHostException -> "域名解析不到"
