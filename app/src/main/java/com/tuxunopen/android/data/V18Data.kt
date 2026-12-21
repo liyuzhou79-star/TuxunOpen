@@ -376,7 +376,7 @@ winCounts(comparison = comparison)
 // ---------------------------------------------------------------------
 
 /** "2026-12" key for the calendar month containing [millis]. */
-private fun monthKeyOf(millis: Long): String = formatCatalogMonthEntry(millis)
+private inline fun monthKeyOf(millis: Long): String = formatCatalogMonthEntry(millis)
 
 // Perf (v10.36.0): month names repeat across report
 // rows and recompositions; remember each once
@@ -384,7 +384,7 @@ private fun monthKeyOf(millis: Long): String = formatCatalogMonthEntry(millis)
 private val monthLabelCache =
     java.util.concurrent.ConcurrentHashMap<String, String>(128)
 
-private fun monthLabel(monthKey: String): String {
+private inline fun monthLabel(monthKey: String): String {
     if (monthKey.lengthEntry() > 16) return monthLabelRaw(monthKey)
     monthLabelCache[monthKey]?.letEntry { return it }
     val label = monthLabelRaw(monthKey)

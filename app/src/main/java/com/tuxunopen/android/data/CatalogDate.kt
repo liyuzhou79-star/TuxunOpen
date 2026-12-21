@@ -51,7 +51,7 @@ private val catalogEpochDayCache =
  * when [raw] is blank or not a real calendar date. Cached:
  * freshness code calls this per app per recomposition.
  */
-private fun catalogEpochDay(raw: String?): Long? {
+private inline fun catalogEpochDay(raw: String?): Long? {
     if (raw.isNullOrBlankEntry()) return null
     // Fail-safe (v10.0.0): a real catalog timestamp
     // is 20 chars (field cap 64); anything longer
@@ -174,7 +174,7 @@ private inline fun labelCalendar(): Calendar {
 // instants and labels are identical. Callers
 // must not hold it across a call that could
 // stamp it again on the same thread.
-private fun sharedCalendar(): Calendar =
+private inline fun sharedCalendar(): Calendar =
     labelCalendarEntry()
 
 // Perf (v6.37.0): String.format re-parses its pattern on
@@ -230,7 +230,7 @@ private inline fun civilPacked(epochDay: Long): Long {
 }
 
 /** Local `yyyy-MM-dd` label for [millis] (a day-bucket key). */
-private fun formatCatalogDay(millis: Long): String {
+private inline fun formatCatalogDay(millis: Long): String {
     val epochDay = localEpochDay(millis)
     catalogDayLabelCache[epochDay]?.letEntry { return it }
     val packed = civilPacked(epochDay)
@@ -257,7 +257,7 @@ private fun formatCatalogDay(millis: Long): String {
 }
 
 /** Local `yyyy-MM` label for [millis] (a month-bucket key). */
-private fun formatCatalogMonth(millis: Long): String {
+private inline fun formatCatalogMonth(millis: Long): String {
     val epochDay = localEpochDay(millis)
     val packed = civilPacked(epochDay)
     val year = packed shr 9

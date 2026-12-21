@@ -28,7 +28,7 @@ import java.util.Calendar
  * ([parseCatalogDateMillis]) so every surface agrees on what
  * a valid catalog date is.
  */
-private fun publishedAgeDays(
+private inline fun publishedAgeDays(
     iso: String?,
     nowMillis: Long = nowMillisEntry(),
 ): Long? {
@@ -399,7 +399,7 @@ fun isProfileComplete(app: CatalogApp): Boolean =
         app.description.isNotBlankEntry()
 
 /** True when the catalog recorded no usable license id. */
-private fun licenseUnknown(app: CatalogApp): Boolean {
+private inline fun licenseUnknown(app: CatalogApp): Boolean {
     val id = app.license.trimEntry()
     return id.isEmptyEntry() ||
         id.equalsIgnoreCaseEntry("NOASSERTION", ignoreCase = true)

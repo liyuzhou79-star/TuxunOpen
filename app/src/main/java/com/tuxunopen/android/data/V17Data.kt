@@ -653,7 +653,7 @@ private const val SHARE_DATA_MARKER: String =
 private const val COMPACT_PREFIX: String = "TUXUNOPEN-FAV1:"
 
 /** One-line compact code for [ids] (no groups/names). */
-private fun compactCode(ids: Collection<String>): String {
+private inline fun compactCode(ids: Collection<String>): String {
     // Perf (v6.60.0): map + filter + distinct +
     // joinToString built several lists; append deduped
     // ids straight into the builder. Same code text.

@@ -2501,7 +2501,7 @@ internal fun sharedTextStyle(
 // main-thread only and the table is capped.
 private val cachedWeightModifiers = hashMapEntry<Int, Modifier>()
 
-private fun RowScope.sharedWeight(weight: Float): Modifier {
+private inline fun RowScope.sharedWeight(weight: Float): Modifier {
     val key = weight.toRawBits()
     val cached = cachedWeightModifiers[key]
     if (cached != null) return cached
@@ -2513,7 +2513,7 @@ private fun RowScope.sharedWeight(weight: Float): Modifier {
     return fresh
 }
 
-private fun ColumnScope.sharedWeight(weight: Float): Modifier {
+private inline fun ColumnScope.sharedWeight(weight: Float): Modifier {
     val key = weight.toRawBits()
     val cached = cachedWeightModifiers[key]
     if (cached != null) return cached
@@ -2535,7 +2535,7 @@ private fun ColumnScope.sharedWeight(weight: Float): Modifier {
 private val cachedClipModifiers =
     IdentityHashMap<Shape, Modifier>()
 
-private fun sharedClipModifier(shape: Shape): Modifier {
+private inline fun sharedClipModifier(shape: Shape): Modifier {
     val cached = cachedClipModifiers[shape]
     if (cached != null) return cached
     val fresh = Modifier.clipEntry(shape)
@@ -2555,7 +2555,7 @@ private fun sharedClipModifier(shape: Shape): Modifier {
 private val cachedThenClipModifiers =
     hashMapEntry<Pair<Modifier, Shape>, Modifier>()
 
-private fun sharedThenClip(
+private inline fun sharedThenClip(
     base: Modifier,
     shape: Shape,
 ): Modifier {
@@ -2573,7 +2573,7 @@ private fun sharedThenClip(
 private val cachedBackgroundModifiers =
     hashMapEntry<Long, Modifier>()
 
-private fun sharedBackgroundModifier(
+private inline fun sharedBackgroundModifier(
     color: Color,
 ): Modifier {
     val key = color.value.toLongEntry()
@@ -4976,7 +4976,7 @@ private fun android.content.Context.safeStartActivity(
  * package name is malformed; callers say so plainly instead
  * of silently doing nothing.
  */
-private fun uninstallIntentOrNull(
+private inline fun uninstallIntentOrNull(
     packageName: String,
 ): android.content.Intent? =
     if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
@@ -5041,7 +5041,7 @@ fun android.content.Context.safeCopyText(
  * limit; that used to crash the button handler
  * outright after already claiming success.
  */
-private fun tryCopyText(
+private inline fun tryCopyText(
     clipboard: androidx.compose.ui.platform.ClipboardManager,
     text: String,
 ): Boolean {
@@ -7668,7 +7668,7 @@ internal fun ScrollbarLazyRowEntry(
 ) =
     ScrollbarLazyRow(modifier = modifier, state = state, contentPadding = contentPadding, reverseLayout = reverseLayout, horizontalArrangement = horizontalArrangement, verticalAlignment = verticalAlignment, flingBehavior = flingBehavior, userScrollEnabled = userScrollEnabled, content = content)
 
-private fun markImageFailedEntry(url: String) =
+private inline fun markImageFailedEntry(url: String) =
     markImageFailed(url = url)
 
 @Composable
@@ -7771,7 +7771,7 @@ internal inline fun android.content.Context.safeOpenUrlEntry(rawUrl: String?) =
 internal fun appShapesEntry(): androidx.compose.material3.Shapes =
     appShapes()
 
-private fun iconsDirEntry(
+private inline fun iconsDirEntry(
     context: android.content.Context,
 ): java.io.File =
     iconsDir(context = context)

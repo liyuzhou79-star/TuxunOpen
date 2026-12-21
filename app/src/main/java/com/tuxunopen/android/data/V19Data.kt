@@ -104,7 +104,7 @@ data class CatalogSubscription(
 }
 
 /** Trim + lowercase; the one normalization matching/backup share. */
-private fun normalizeSubscriptionValue(value: String): String =
+private inline fun normalizeSubscriptionValue(value: String): String =
     value.trimEntry().lowercaseRootEntry()
 
 /**
@@ -867,7 +867,7 @@ if (parts.isEmptyEntry()) {
 private val formatPerfMillisCache =
     java.util.concurrent.ConcurrentHashMap<Long, String>(2048)
 
-private fun formatPerfMillis(millis: Long): String {
+private inline fun formatPerfMillis(millis: Long): String {
     formatPerfMillisCache[millis]?.letEntry { return it }
     val label = formatPerfMillisRaw(millis)
     if (formatPerfMillisCache.sizeEntry() > 2048) {

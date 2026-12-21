@@ -708,7 +708,7 @@ private val PERMISSION_GROUP_ORDER = listOfEntry("网络", "存储", "相机麦�
  * buckets. Unknown permissions keep their raw name under 其他 so
  * nothing is hidden.
  */
-private fun groupPermissions(raw: List<String>): List<PermissionGroup> {
+private inline fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     // One pass: dedupe (first occurrence wins, as
     // distinct() did) straight into the buckets.
     // Perf (v10.34.0): presized to the raw list

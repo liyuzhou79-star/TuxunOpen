@@ -207,7 +207,7 @@ private class SafePrefs(
     }
 }
 
-private fun Context.cachedPrefs(name: String): SharedPreferences {
+private inline fun Context.cachedPrefs(name: String): SharedPreferences {
     prefsCache[name]?.letEntry { return it }
     val prefs = SafePrefs(
         applicationContext
@@ -249,7 +249,7 @@ private const val HEX_UPPER = "0123456789ABCDEF"
  * path runs this for every list row / preload candidate).
  * [separator] goes between bytes, e.g. ":" for fingerprints.
  */
-private fun ByteArray.hexString(
+private inline fun ByteArray.hexString(
     upper: Boolean = false,
     separator: String = "",
 ): String {
@@ -901,17 +901,17 @@ internal inline fun CharSequence.isEmptyDirect(): Boolean = length == 0
 
 internal inline fun CharSequence.isNotEmptyDirect(): Boolean = length != 0
 
-internal fun Collection<*>.isEmptyDirect(): Boolean = size == 0
+internal inline fun Collection<*>.isEmptyDirect(): Boolean = size == 0
 
-internal fun Collection<*>.isNotEmptyDirect(): Boolean = size != 0
+internal inline fun Collection<*>.isNotEmptyDirect(): Boolean = size != 0
 
-internal fun Map<*, *>.isEmptyDirect(): Boolean = size == 0
+internal inline fun Map<*, *>.isEmptyDirect(): Boolean = size == 0
 
-internal fun Map<*, *>.isNotEmptyDirect(): Boolean = size != 0
+internal inline fun Map<*, *>.isNotEmptyDirect(): Boolean = size != 0
 
-internal fun Array<*>.isEmptyDirect(): Boolean = size == 0
+internal inline fun Array<*>.isEmptyDirect(): Boolean = size == 0
 
-internal fun Array<*>.isNotEmptyDirect(): Boolean = size != 0
+internal inline fun Array<*>.isNotEmptyDirect(): Boolean = size != 0
 
 internal inline fun LongArray.isEmptyDirect(): Boolean = size == 0
 
@@ -967,7 +967,7 @@ private inline fun hasNonAscii(text: CharSequence): Boolean {
     return false
 }
 
-private fun String.startsWithDirect(
+private inline fun String.startsWithDirect(
     prefix: String,
     ignoreCase: Boolean = false,
 ): Boolean {
@@ -990,7 +990,7 @@ private fun String.startsWithDirect(
     return true
 }
 
-private fun String.endsWithDirect(
+private inline fun String.endsWithDirect(
     suffix: String,
     ignoreCase: Boolean = false,
 ): Boolean {
@@ -1028,7 +1028,7 @@ internal inline fun String.removeSuffixDirect(suffix: String): String =
         this
     }
 
-private fun String.equalsIgnoreCaseDirect(
+private inline fun String.equalsIgnoreCaseDirect(
     other: String,
     ignoreCase: Boolean = true,
 ): Boolean {
@@ -1047,7 +1047,7 @@ private fun String.equalsIgnoreCaseDirect(
     return true
 }
 
-private fun String.containsDirect(
+private inline fun String.containsDirect(
     other: String,
     ignoreCase: Boolean = false,
 ): Boolean {
@@ -1242,7 +1242,7 @@ internal inline fun String.substringAfterLastDirect(
 // Same result as toLongOrNull: optional sign, digits
 // only, overflow or junk gives null. Non-ASCII digits
 // keep the original parser.
-private fun String.toLongOrNullDirect(): Long? {
+private inline fun String.toLongOrNullDirect(): Long? {
     if (isEmpty()) return null
     if (hasNonAsciiEntry(this)) return toLongOrNull()
     var index = 0
@@ -1273,7 +1273,7 @@ private fun String.toLongOrNullDirect(): Long? {
     return result
 }
 
-private fun String.toIntOrNullDirect(): Int? {
+private inline fun String.toIntOrNullDirect(): Int? {
     if (hasNonAsciiEntry(this)) return toIntOrNull()
     val value = toLongOrNullEntry() ?: return null
     if (value < SharedIntMinValue || value > SharedIntMaxValue) {
@@ -2841,6 +2841,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim29 = root.optInt("slim29", 0) == 1
+        // Slim (v10.139.0): thirtieth slim, bundled
+        // fallback only (top-level slim30
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim30 = root.optInt("slim30", 0) == 1
+        fun expandSlim30Text(value: String): String =
+            value
+                .replace("ÞM", "wallet")
+                .replace("ÞL", "colors")
+                .replace("ÞK", "a-Next")
+                .replace("ÞJ", "should")
+                .replace("ÞI", "format")
+                .replace("ÞH", "upload")
+                .replace("ÞG", "Browser")
+                .replace("ÞF", "testing")
+                .replace("ÞE", "archive")
+                .replace("ÞD", "eddyizm")
+                .replace("ÞC", "Expanded")
+                .replace("ÞB", "firewall")
+                .replace("ÞA", "verified")
+                .replace("Þz", "sparkles")
+                .replace("Þy", "response")
+                .replace("Þx", "applying")
+                .replace("Þw", "Mastodon")
+                .replace("Þv", "creation")
+                .replace("Þu", "Homebrew")
+                .replace("Þt", "Language")
+                .replace("Þs", "pershoot")
+                .replace("Þr", "overhaul")
+                .replace("Þq", "identity")
+                .replace("Þp", "netbirdio")
+                .replace("Þo", "thumb-key")
+                .replace("Þn", "variables")
+                .replace("Þm", "container")
+                .replace("Þl", "recommend")
+                .replace("Þk", "nyxiereal")
+                .replace("Þj", "ranobe-org")
+                .replace("Þi", "Everything")
+                .replace("Þh", "wangzhishou")
+                .replace("Þg", "Integration")
+                .replace("Þf", "overlapping")
+                .replace("Þe", "temperature")
+                .replace("Þd", "diegolmello")
+                .replace("Þc", "temporarily")
+                .replace("Þb", "flut-renamer")
+                .replace("Þa", "JellyBookOrg")
+                .replace("Þ9", "word-by-word")
+                .replace("Þ8", "optimization")
+                .replace("Þ7", "Localization")
+                .replace("Þ6", "optimizations")
+                .replace("Þ5", "Compatibility")
+                .replace("Þ4", "pocket-casts-")
+                .replace("Þ3", "allowInsecure")
+                .replace("Þ2", "tokenbar-v1.2.14-")
+                .replace("Þ1", "com.trianguloy.urlchecker")
         fun expandSlim29Text(value: String): String =
             value
                 .replace("ðM", "around")
@@ -3735,27 +3794,28 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
-            if (slim29) out = expandSlim29Text(out)
-            if (slim28) out = expandSlim28Text(out)
-            if (slim27) out = expandSlim27Text(out)
-            if (slim26) out = expandSlim26Text(out)
-            if (slim25) out = expandSlim25Text(out)
-            if (slim24) out = expandSlim24Text(out)
-            if (slim23) out = expandSlim23Text(out)
-            if (slim22) out = expandSlim22Text(out)
-            if (slim21) out = expandSlim21Text(out)
-            if (slim20) out = expandSlim20Text(out)
-            if (slim19) out = expandSlim19Text(out)
-            if (slim18) out = expandSlim18Text(out)
-            if (slim17) out = expandSlim17Text(out)
-            if (slim16) out = expandSlim16Text(out)
-            if (slim15) out = expandSlim15Text(out)
-            if (slim14) out = expandSlim14Text(out)
-            if (slim13) out = expandSlim13Text(out)
-            if (slim12) out = expandSlim12Text(out)
-            if (slim11) out = expandSlim11Text(out)
-            if (slim10) out = expandSlim10Text(out)
-            if (slim9) out = expandSlim9Text(out)
+            if (slim30 && out.indexOf('Þ') >= 0) out = expandSlim30Text(out)
+            if (slim29 && out.indexOf('ð') >= 0) out = expandSlim29Text(out)
+            if (slim28 && out.indexOf('Ð') >= 0) out = expandSlim28Text(out)
+            if (slim27 && out.indexOf('œ') >= 0) out = expandSlim27Text(out)
+            if (slim26 && out.indexOf('æ') >= 0) out = expandSlim26Text(out)
+            if (slim25 && out.indexOf('ø') >= 0) out = expandSlim25Text(out)
+            if (slim24 && out.indexOf('ß') >= 0) out = expandSlim24Text(out)
+            if (slim23 && out.indexOf('¡') >= 0) out = expandSlim23Text(out)
+            if (slim22 && out.indexOf('÷') >= 0) out = expandSlim22Text(out)
+            if (slim21 && out.indexOf('‰') >= 0) out = expandSlim21Text(out)
+            if (slim20 && out.indexOf('‡') >= 0) out = expandSlim20Text(out)
+            if (slim19 && out.indexOf('†') >= 0) out = expandSlim19Text(out)
+            if (slim18 && out.indexOf('º') >= 0) out = expandSlim18Text(out)
+            if (slim17 && out.indexOf('ª') >= 0) out = expandSlim17Text(out)
+            if (slim16 && out.indexOf('¢') >= 0) out = expandSlim16Text(out)
+            if (slim15 && out.indexOf('€') >= 0) out = expandSlim15Text(out)
+            if (slim14 && out.indexOf('£') >= 0) out = expandSlim14Text(out)
+            if (slim13 && out.indexOf('¥') >= 0) out = expandSlim13Text(out)
+            if (slim12 && out.indexOf('¤') >= 0) out = expandSlim12Text(out)
+            if (slim11 && out.indexOf('¶') >= 0) out = expandSlim11Text(out)
+            if (slim10 && out.indexOf('§') >= 0) out = expandSlim10Text(out)
+            if (slim9 && out.indexOf('~') >= 0) out = expandSlim9Text(out)
             return out
         }
         val seenIds = hashSetEntry<String>(scanCount * 2)
@@ -3765,7 +3825,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -6797,7 +6857,7 @@ fun compareVersions(a: String, b: String): Int {
  * half-up like "%.1f"/"%.0f" for these inputs and the
  * separator is always a dot, so labels are unchanged.
  */
-private fun formatFixed(value: Double, decimals: Int): String {
+private inline fun formatFixed(value: Double, decimals: Int): String {
     val scale = if (decimals == 1) 10L else 1L
     val scaled =
         kotlin.math.floor(value * scale + 0.5).toLongEntry()
@@ -6821,7 +6881,7 @@ private val pad2Labels = Array(100) {
  * Callers pass clock/day values in 0..59, where this is
  * exactly "%02d"; anything else prints as-is.
  */
-private fun formatPad2(value: Int): String =
+private inline fun formatPad2(value: Int): String =
     if (value in 0..99) pad2Labels[value]
     else value.toStringEntry()
 
@@ -6834,7 +6894,7 @@ private fun formatPad2(value: Int): String =
 private val percentLabelCache =
     java.util.concurrent.ConcurrentHashMap<Long, String>(512)
 
-private fun formatPercentLabel(percent: Double): String {
+private inline fun formatPercentLabel(percent: Double): String {
     val scaled =
         kotlin.math.floor(percent * 10.0 + 0.5).toLongEntry()
     percentLabelCache[scaled]?.letEntry { return it }
@@ -8179,7 +8239,7 @@ data class CatalogChangeEntry(
  * edits (intro, stars, screenshots) deliberately do not count as
  * an update. Pure.
  */
-private fun catalogReleaseSignature(app: CatalogApp): String {
+private inline fun catalogReleaseSignature(app: CatalogApp): String {
     val version = app.version.trimEntry().lowercaseEntry()
         .removePrefixEntry("v")
     val digest = app.digest?.trimEntry()?.lowercaseEntry().orEmptyEntry()
@@ -10906,7 +10966,7 @@ editDistance(a = a, b = b, maxDistance = maxDistance)
  * minus a stale penalty. Roughly 0..100; unknown facts score
  * low, never invented. Pure given [nowMillis].
  */
-private fun catalogActivityScore(
+private inline fun catalogActivityScore(
     app: CatalogApp,
     nowMillis: Long = nowMillisEntry(),
 ): Int {
@@ -11453,7 +11513,7 @@ internal inline fun android.content.Context.startActivityDirect(
     startActivity(intent)
 }
 
-fun Enum<*>.ordinalEntry(): Int = ordinal
+inline fun Enum<*>.ordinalEntry(): Int = ordinal
 
 internal inline fun java.io.File.absolutePathDirect(): String =
     absolutePath
@@ -11715,11 +11775,11 @@ internal val SharedTrafficNetworkKindWifi: TrafficNetworkKind = TrafficNetworkKi
 // v10.97.0 shared entries: size, length and indices
 // property spellings written once. Each forwards to
 // the exact property it replaced; values unchanged.
-internal fun Collection<*>.sizeEntry(): Int = size
+internal inline fun Collection<*>.sizeEntry(): Int = size
 
-internal fun Map<*, *>.sizeEntry(): Int = size
+internal inline fun Map<*, *>.sizeEntry(): Int = size
 
-internal fun Array<*>.sizeEntry(): Int = size
+internal inline fun Array<*>.sizeEntry(): Int = size
 
 internal inline fun ByteArray.sizeDirect(): Int = size
 
@@ -11739,7 +11799,7 @@ internal inline fun ShortArray.sizeDirect(): Int = size
 
 internal inline fun CharSequence.lengthDirect(): Int = length
 
-internal fun Array<*>.lengthDirect(): Int = size
+internal inline fun Array<*>.lengthDirect(): Int = size
 
 internal inline fun ByteArray.lengthDirect(): Int = size
 
@@ -11757,11 +11817,11 @@ internal inline fun BooleanArray.lengthDirect(): Int = size
 
 internal inline fun ShortArray.lengthDirect(): Int = size
 
-internal fun List<*>.indicesDirect(): IntRange = indices
+internal inline fun List<*>.indicesDirect(): IntRange = indices
 
 internal inline fun CharSequence.indicesDirect(): IntRange = indices
 
-internal fun Array<*>.indicesDirect(): IntRange = indices
+internal inline fun Array<*>.indicesDirect(): IntRange = indices
 
 internal inline fun ByteArray.indicesDirect(): IntRange = indices
 
@@ -11951,14 +12011,14 @@ internal inline fun <K, V> Map<K, V>.keysDirect(): Set<K> = keys
 
 internal inline fun <K, V> Map<K, V>.valuesDirect(): Collection<V> = values
 
-private fun <K, V> Map<K, V>.entriesDirect(): Set<Map.Entry<K, V>> =
+private inline fun <K, V> Map<K, V>.entriesDirect(): Set<Map.Entry<K, V>> =
     entries
 
-internal fun List<*>.lastIndexDirect(): Int = lastIndex
+internal inline fun List<*>.lastIndexDirect(): Int = lastIndex
 
 internal inline fun CharSequence.lastIndexDirect(): Int = lastIndex
 
-internal fun Array<*>.lastIndexDirect(): Int = lastIndex
+internal inline fun Array<*>.lastIndexDirect(): Int = lastIndex
 
 internal inline fun ByteArray.lastIndexDirect(): Int = lastIndex
 
@@ -12090,7 +12150,7 @@ internal inline fun downloadDownloadingDirect(
     percent, doneBytes, totalBytes, bytesPerSecond, attempt, note,
 )
 
-private fun downloadReadyDirect(
+private inline fun downloadReadyDirect(
     file: java.io.File,
 ): DownloadState.ReadyToInstall = DownloadState.ReadyToInstall(file)
 
@@ -13683,22 +13743,22 @@ internal inline fun <T> List<T>.firstEntry(): T =
 internal inline fun String.firstEntry(): Char =
     this.firstDirect()
 
-internal fun Collection<*>.isEmptyEntry(): Boolean =
+internal inline fun Collection<*>.isEmptyEntry(): Boolean =
     this.isEmptyDirect()
 
-internal fun Collection<*>.isNotEmptyEntry(): Boolean =
+internal inline fun Collection<*>.isNotEmptyEntry(): Boolean =
     this.isNotEmptyDirect()
 
-internal fun Map<*, *>.isEmptyEntry(): Boolean =
+internal inline fun Map<*, *>.isEmptyEntry(): Boolean =
     this.isEmptyDirect()
 
-internal fun Map<*, *>.isNotEmptyEntry(): Boolean =
+internal inline fun Map<*, *>.isNotEmptyEntry(): Boolean =
     this.isNotEmptyDirect()
 
-internal fun Array<*>.isEmptyEntry(): Boolean =
+internal inline fun Array<*>.isEmptyEntry(): Boolean =
     this.isEmptyDirect()
 
-internal fun Array<*>.isNotEmptyEntry(): Boolean =
+internal inline fun Array<*>.isNotEmptyEntry(): Boolean =
     this.isNotEmptyDirect()
 
 @OptIn(kotlin.contracts.ExperimentalContracts::class)
@@ -13725,13 +13785,13 @@ internal fun Array<*>?.isNullOrEmptyEntry(): Boolean {
     return this.isNullOrEmptyDirect()
 }
 
-internal fun Array<*>.lengthEntry(): Int =
+internal inline fun Array<*>.lengthEntry(): Int =
     this.lengthDirect()
 
-internal fun List<*>.indicesEntry(): IntRange =
+internal inline fun List<*>.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal fun Array<*>.indicesEntry(): IntRange =
+internal inline fun Array<*>.indicesEntry(): IntRange =
     this.indicesDirect()
 
 internal inline fun <A, B> Pair<A, B>.firstEntry(): A =
@@ -13740,10 +13800,10 @@ internal inline fun <A, B> Pair<A, B>.firstEntry(): A =
 internal inline fun <A, B, C> Triple<A, B, C>.firstEntry(): A =
     this.firstDirect()
 
-internal fun List<*>.lastIndexEntry(): Int =
+internal inline fun List<*>.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
-internal fun Array<*>.lastIndexEntry(): Int =
+internal inline fun Array<*>.lastIndexEntry(): Int =
     this.lastIndexDirect()
 
 // v10.111.0 shared entries: size/then/ordinal

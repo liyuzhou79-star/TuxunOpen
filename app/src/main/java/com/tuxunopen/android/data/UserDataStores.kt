@@ -2027,7 +2027,7 @@ data class HomeSectionSetting(
  * are appended visible in default order, and sort orders are
  * rewritten 0..n-1. Pure, so the UI and tests share one rule.
  */
-private fun normalizeHomeSections(
+private inline fun normalizeHomeSections(
     stored: List<HomeSectionSetting>,
 ): List<HomeSectionSetting> {
     val seen = hashSetEntry<HomeSection>(stored.sizeEntry() * 2)
