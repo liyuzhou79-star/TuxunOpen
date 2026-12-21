@@ -4974,7 +4974,7 @@ enum class CatalogSource(
             return OFFICIAL
         }
     
-private fun fromIdCatalogSourceEntry(id: String?): CatalogSource =
+fun fromIdCatalogSourceEntry(id: String?): CatalogSource =
 fromId(id = id)
 }
 }

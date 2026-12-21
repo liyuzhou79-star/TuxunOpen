@@ -483,7 +483,7 @@ data class FavoriteImportPreviewItem(
 val appId: String,
 val exportedName: String?,
 private val catalogName: String?,
-private val inCatalog: Boolean?,
+val inCatalog: Boolean?,
 val status: FavoriteImportItemStatus,
 val groupName: String?,
 ) {

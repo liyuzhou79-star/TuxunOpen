@@ -1459,7 +1459,7 @@ normalizeFilter(filter = filter)
 private fun loadRawSavedSearchesEntry(context: Context): List<SavedSearch> =
 loadRaw(context = context)
 
-private fun updateSavedSearchesEntry(
+fun updateSavedSearchesEntry(
         context: Context,
         id: String,
         name: String? = null,
@@ -2006,7 +2006,7 @@ enum class HomeSection(
             CATEGORY_GRID,
         )
     
-private fun fromIdHomeSectionEntry(id: String?): HomeSection? =
+fun fromIdHomeSectionEntry(id: String?): HomeSection? =
 fromId(id = id)
 }
 }
@@ -3556,7 +3556,7 @@ stateToJson(state = state)
 private fun prefsBatchOperationStoreEntry(context: Context) =
 prefs(context = context)
 
-private fun saveBatchOperationStoreEntry(context: Context, state: BatchOperationState) =
+fun saveBatchOperationStoreEntry(context: Context, state: BatchOperationState) =
 save(context = context, state = state)
 }
 

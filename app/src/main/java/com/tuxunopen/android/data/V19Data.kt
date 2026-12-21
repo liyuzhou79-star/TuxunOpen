@@ -765,7 +765,7 @@ deduped(subs = subs)
 private fun cleanValueCatalogSubscriptionStoreEntry(value: String): String =
 cleanValue(value = value)
 
-private fun getCatalogSubscriptionStoreEntry(
+fun getCatalogSubscriptionStoreEntry(
         context: Context,
         kind: CatalogSubscriptionKind,
         value: String,
@@ -897,7 +897,7 @@ else -> "${millis / 1000} 秒"
 data class PerfKindSummary(
 val kind: PerfEventKind,
 val sampleCount: Int,
-private val failureCount: Int,
+val failureCount: Int,
 val lastMillis: Long?,
 val lastAtMillis: Long,
 val averageMillis: Long?,
@@ -1354,7 +1354,7 @@ samples: List<PerfSample>,
 ): PerfKindSummary =
 summarize(kind = kind, samples = samples)
 
-private fun recordPerfAuditStoreEntry(
+fun recordPerfAuditStoreEntry(
 context: Context,
 kind: PerfEventKind,
 durationMillis: Long,
@@ -1543,7 +1543,7 @@ return jsonObjectEntry()
 * sheet — never a default.
 */
 object AppShareCards {
-private const val FOOTER: String =
+const val FOOTER: String =
 "—— 来自 TuxunOpen 图寻开源商店（GitHub 与 F-Droid 开源 App 精选）"
 
 /** Official link, same derivation as the v0.9.0 text share. */
