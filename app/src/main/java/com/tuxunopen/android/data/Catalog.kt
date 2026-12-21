@@ -3339,6 +3339,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim80 = root.optInt("slim80", 0) == 1
+        // Slim (v10.197.0): eighty-first slim, bundled
+        // fallback only (top-level slim81
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim81 = root.optInt("slim81", 0) == 1
+        fun expandSlim81Text(value: String): String =
+            value
+                .replace("⊗M", "sync.")
+                .replace("⊗L", "Block")
+                .replace("⊗K", "Levyra")
+                .replace("⊗J", "wrench")
+                .replace("⊗I", "Immich")
+                .replace("⊗H", "Target")
+                .replace("⊗G", "buffer")
+                .replace("⊗F", "height")
+                .replace("⊗E", "mostly")
+                .replace("⊗D", "bridge")
+                .replace("⊗C", "SECUSO")
+                .replace("⊗B", "swiping")
+                .replace("⊗A", "finance")
+                .replace("⊗z", "calorie")
+                .replace("⊗y", "Ad-free")
+                .replace("⊗x", "frosted")
+                .replace("⊗w", "pattern")
+                .replace("⊗v", "Refined")
+                .replace("⊗u", "Warning")
+                .replace("⊗t", "enhance")
+                .replace("⊗s", "jBrainz")
+                .replace("⊗r", "Mullvad")
+                .replace("⊗q", "Gauvino")
+                .replace("⊗p", "dismiss")
+                .replace("⊗o", "delayed")
+                .replace("⊗n", "Silicon")
+                .replace("⊗m", "markers")
+                .replace("⊗l", "Twitter")
+                .replace("⊗k", "convert")
+                .replace("⊗j", "Meshtastic")
+                .replace("⊗i", "Regression")
+                .replace("⊗h", "eliandoran")
+                .replace("⊗g", "treatments")
+                .replace("⊗f", "semver.org")
+                .replace("⊗e", "Belarusian")
+                .replace("⊗d", "mikropsoft")
+                .replace("⊗c", "Compatible")
+                .replace("⊗b", "PowerShell")
+                .replace("⊗a", "identifies")
+                .replace("⊗9", "telemarketing")
+                .replace("⊗8", "miscellaneous")
+                .replace("⊗7", "t-aarch64.zip")
+                .replace("⊗6", "What-are-the-")
+                .replace("⊗5", "oxchat-1.5.6-")
+                .replace("⊗4", "Benachrichtigungsleser")
+                .replace("⊗3", "Helligkeitseinstellung")
+                .replace("⊗2", "v3.0.1...v3.1.20260814")
+                .replace("⊗1", "oxchat-1.5.6-macos.zip")
         fun expandSlim80Text(value: String): String =
             value
                 .replace("⊕M", "First")
@@ -3389,56 +3448,78 @@ object CatalogParser {
                 .replace("⊕3", "scientific")
                 .replace("⊕2", "synchronously")
                 .replace("⊕1", "collaborators")
-        fun expandSlim79Text(value: String): String =
-            value
-                .replace("⊇M", "Theme")
-                .replace("⊇L", "board")
-                .replace("⊇K", "sizes")
-                .replace("⊇J", "Works")
-                .replace("⊇I", "Hyper")
-                .replace("⊇H", "Lumen")
-                .replace("⊇G", "Codex")
-                .replace("⊇F", "ships")
-                .replace("⊇E", "once.")
-                .replace("⊇D", "going")
-                .replace("⊇C", "Alpha")
-                .replace("⊇B", "quiet")
-                .replace("⊇A", "feeds")
-                .replace("⊇z", "round")
-                .replace("⊇y", "React")
-                .replace("⊇x", "stale")
-                .replace("⊇w", "email")
-                .replace("⊇v", "Swipe")
-                .replace("⊇u", "tbody")
-                .replace("⊇t", "finds")
-                .replace("⊇s", "Signal")
-                .replace("⊇r", "TXSpot")
-                .replace("⊇q", "mihomo")
-                .replace("⊇p", "timing")
-                .replace("⊇o", "breaks")
-                .replace("⊇n", "Rework")
-                .replace("⊇m", "OpenVPN")
-                .replace("⊇l", "mollyim")
-                .replace("⊇k", "in-game")
-                .replace("⊇j", "decimal")
-                .replace("⊇i", "cromite")
-                .replace("⊇h", "enrollment")
-                .replace("⊇g", "inconvenience")
-                .replace("⊇f", "libshizuku.so")
-                .replace("⊇e", "ERROR_INVALID_RESPONSE")
-                .replace("⊇d", "ERROR_CONNECTION_ERROR")
-                .replace("⊇c", "KeyEvent.KEYCODE_PASTE")
-                .replace("⊇b", "VibeSDR-11.0.19-599.apk")
-                .replace("⊇a", "iOS-Spracheinstellungen")
-                .replace("⊇9", "v0.8.2-rc0...v0.8.3-rc0")
-                .replace("⊇8", "EVENT_SYSTEM_FOREGROUND")
-                .replace("⊇7", "LRouteRegistry.BUILT_IN")
-                .replace("⊇6", "likhithkrishna1103-tech")
-                .replace("⊇5", "v2026.12.1...v2026.12.3")
-                .replace("⊇4", "v2.2.3-rc0...v2.2.4-rc0")
-                .replace("⊇3", "brave-core-ios-1.104.9.")
-                .replace("⊇2", "TachiyomiSY-v1.13.1.apk")
-                .replace("⊇1", "TachiyomiSY-v1.13.2.apk")
+        fun expandSlim79Text(value: String): String {
+            // Single-pass expansion (v10.176.0):
+            // one scan instead of 48 replace
+            // passes; output identical (no plain
+            // phrase contains the token prefix).
+            val out = StringBuilder(value.length + 64)
+            var i = 0
+            while (i < value.length) {
+                val c = value[i]
+                if (c == '⊇' && i + 1 < value.length) {
+                    val plain = when (value[i + 1]) {
+                        'M' -> "Theme"
+                        'L' -> "board"
+                        'K' -> "sizes"
+                        'J' -> "Works"
+                        'I' -> "Hyper"
+                        'H' -> "Lumen"
+                        'G' -> "Codex"
+                        'F' -> "ships"
+                        'E' -> "once."
+                        'D' -> "going"
+                        'C' -> "Alpha"
+                        'B' -> "quiet"
+                        'A' -> "feeds"
+                        'z' -> "round"
+                        'y' -> "React"
+                        'x' -> "stale"
+                        'w' -> "email"
+                        'v' -> "Swipe"
+                        'u' -> "tbody"
+                        't' -> "finds"
+                        's' -> "Signal"
+                        'r' -> "TXSpot"
+                        'q' -> "mihomo"
+                        'p' -> "timing"
+                        'o' -> "breaks"
+                        'n' -> "Rework"
+                        'm' -> "OpenVPN"
+                        'l' -> "mollyim"
+                        'k' -> "in-game"
+                        'j' -> "decimal"
+                        'i' -> "cromite"
+                        'h' -> "enrollment"
+                        'g' -> "inconvenience"
+                        'f' -> "libshizuku.so"
+                        'e' -> "ERROR_INVALID_RESPONSE"
+                        'd' -> "ERROR_CONNECTION_ERROR"
+                        'c' -> "KeyEvent.KEYCODE_PASTE"
+                        'b' -> "VibeSDR-11.0.19-599.apk"
+                        'a' -> "iOS-Spracheinstellungen"
+                        '9' -> "v0.8.2-rc0...v0.8.3-rc0"
+                        '8' -> "EVENT_SYSTEM_FOREGROUND"
+                        '7' -> "LRouteRegistry.BUILT_IN"
+                        '6' -> "likhithkrishna1103-tech"
+                        '5' -> "v2026.12.1...v2026.12.3"
+                        '4' -> "v2.2.3-rc0...v2.2.4-rc0"
+                        '3' -> "brave-core-ios-1.104.9."
+                        '2' -> "TachiyomiSY-v1.13.1.apk"
+                        '1' -> "TachiyomiSY-v1.13.2.apk"
+                        else -> null
+                    }
+                    if (plain != null) {
+                        out.append(plain)
+                        i += 2
+                        continue
+                    }
+                }
+                out.append(c)
+                i++
+            }
+            return out.toString()
+        }
         fun expandSlim78Text(value: String): String {
             // Single-pass expansion (v10.176.0):
             // one scan instead of 48 replace
@@ -8294,6 +8375,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim81 && out.indexOf('⊗') >= 0) out = expandSlim81Text(out)
             if (slim80 && out.indexOf('⊕') >= 0) out = expandSlim80Text(out)
             if (slim79 && out.indexOf('⊇') >= 0) out = expandSlim79Text(out)
             if (slim78 && out.indexOf('⊆') >= 0) out = expandSlim78Text(out)
@@ -8375,7 +8457,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
