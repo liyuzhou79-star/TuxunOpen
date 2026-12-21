@@ -106,7 +106,6 @@ import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.getOrPutEntry
 import com.tuxunopen.android.data.removeAtEntry
 import com.tuxunopen.android.data.mutableListOfEntry
-import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.alsoEntry
 import com.tuxunopen.android.data.runEntry
 
@@ -1493,7 +1492,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
 internal inline fun shareText(app: CatalogApp): String {
     val link = app.sourceUrl
         ?: app.sourceRepo?.letEntry { "https://github.com/$it" }
-    return buildStringEntry(512) {
+    return buildString(512) {
         appendLineEntry("【${app.name}" + "】${app.intro}")
         if (app.description.isNotBlankEntry() &&
             app.description.trimEntry() != app.intro.trimEntry()

@@ -69,7 +69,6 @@ import com.tuxunopen.android.data.coerceAtLeastEntry
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.sortWithEntry
 import com.tuxunopen.android.data.subListEntry
-import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.runEntry
 
 /**
@@ -1074,7 +1073,7 @@ internal fun CatalogChangesScreen(
                             fun nameLine(
                                 prefix: String,
                                 ids: List<String>,
-                            ): String = buildStringEntry {
+                            ): String = buildString {
                                 appendEntry(prefix)
                                 var first = true
                                 for (id in ids) {

@@ -55,7 +55,6 @@ import com.tuxunopen.android.data.coerceInEntry
 import com.tuxunopen.android.data.forEachEntry
 import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.runEntry
 
 /**
@@ -241,7 +240,7 @@ internal fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         feedback = if (result.isEmpty) {
             "$what 没有可清理的，已经是干净的。"
         } else {
-            buildStringEntry {
+            buildString {
                 appendEntry(what)
                 appendEntry("完成，释放 ")
                 appendEntry(formatSizeEntry(result.freedBytes))

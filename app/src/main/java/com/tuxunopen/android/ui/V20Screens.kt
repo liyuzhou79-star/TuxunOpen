@@ -76,7 +76,6 @@ import com.tuxunopen.android.data.getOrPutEntry
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.runEntry
 import com.tuxunopen.android.data.coerceAtMostEntry
 
@@ -3680,7 +3679,7 @@ internal fun CatalogCoverageScreen(
                                         // Perf (v6.66.0):
                                         // joinToString lambda
                                         // pass; build directly.
-                                        buildStringEntry {
+                                        buildString {
                                             var first = true
                                             for (app in group.apps) {
                                                 if (!first) {
@@ -4419,7 +4418,7 @@ private inline fun coverageShareCached(
     ) {
         return cached
     }
-    val built = buildStringEntry(1024) {
+    val built = buildString(1024) {
         appendLineEntry("商店版本 v$SharedAppVersionName")
         if (sourceLabel != null &&
             fetchedAtMillis != null

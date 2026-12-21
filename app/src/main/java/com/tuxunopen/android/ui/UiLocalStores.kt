@@ -98,7 +98,6 @@ import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.emptyMapEntry
 import com.tuxunopen.android.data.listOfEntry
 import com.tuxunopen.android.data.mapOfEntry
-import com.tuxunopen.android.data.buildStringEntry
 
 /**
  * UI-local persistence for v0.7.0 features that the data layer does not
@@ -900,7 +899,7 @@ internal object UiPrefsStore {
         // build the text directly. Same text.
         val sorted = arrayListEntry(keys)
         sorted.sortEntry()
-        val text = buildStringEntry(
+        val text = buildString(
             if (sorted.sizeEntry() > 10_000) 240_000
             else sorted.sizeEntry() * 24,
         ) {
@@ -995,7 +994,7 @@ internal object UpdateNotifier {
             // body; with many updates the text blew
             // past what a notification can carry and
             // the reminder silently never posted.
-            val names = buildStringEntry(1024) {
+            val names = buildString(1024) {
                 var shown = 0
                 for (app in apps) {
                     if (shown >= 20) break
@@ -1097,7 +1096,7 @@ internal object SubscriptionNotifier {
             // Cap (v10.6.0): same notification-body
             // ceiling as the update reminder above;
             // at most 20 alert lines, 4000 chars.
-            val lines = buildStringEntry(1024) {
+            val lines = buildString(1024) {
                 var shown = 0
                 for (alert in real) {
                     if (shown >= 20) break

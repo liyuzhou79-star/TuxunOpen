@@ -196,7 +196,6 @@ import com.tuxunopen.android.data.emptyListEntry
 import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.mutableListOfEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.runEntry
 import com.tuxunopen.android.data.coerceAtMostEntry
 
@@ -212,6 +211,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.186.0 · 3965" to "紧急修复：上一版还没修住，构建工具又生成了两个函数互相无限调用。已彻底关掉代码压缩混淆、去掉相关工具函数，并加构建检查拦截一切此类循环，目录 3965 个不变。",
     "v10.185.0 · 3965" to "紧急修复：进店几秒崩溃的真正根源找到了，构建优化把一个小工具函数变成了自己调用自己，无限递归爆栈。已去掉该工具函数并关掉这项优化，目录 3965 个不变。",
     "v10.184.0 · 3965" to "紧急修复：进店约五秒崩溃。刷新后的后台工作加兜底；更新后首启安全模式只显示本地目录；崩溃记录自动存到下载文件夹并复制，下次打开先显示可复制的崩溃页。",
     "v10.181.0 · 3965" to "精简性能：离线目录第七十一轮瘦身、发现搜索词扩圈第十二批；样子不变。",
@@ -1632,7 +1632,7 @@ private fun MyRoot(
                     installed.sortWithEntry(
                         catalogIndexComparator(shareIndex)
                     )
-                    val text = buildStringEntry(
+                    val text = buildString(
                         (favs.sizeEntry() + installed.sizeEntry()) * 48 + 96,
                     ) {
                         appendLineEntry("我在 TuxunOpen 的开源 App 清单")
@@ -2287,7 +2287,7 @@ internal inline fun queueRank(download: DownloadState): Int = when (download) {
 
 private inline fun queueStatusText(download: DownloadState): String =
     when (download) {
-        is DownloadState.Downloading -> buildStringEntry {
+        is DownloadState.Downloading -> buildString {
             appendEntry("下载中 ${download.percent}" + "%")
             if (download.totalBytes > 0) {
                 appendEntry(
@@ -3224,7 +3224,7 @@ private fun InstalledScreen(
                                             // Perf (v6.66.0):
                                             // joinToString lambda
                                             // pass; build directly.
-                                            buildStringEntry {
+                                            buildString {
                                                 var first = true
                                                 for (app in targets) {
                                                     if (!first) {
@@ -5205,7 +5205,7 @@ private fun FavoritesScreen(
                                             }
                                         }
                                         tagEditText =
-                                            buildStringEntry {
+                                            buildString {
                                                 var first = true
                                                 for (part in
                                                     tagParts) {

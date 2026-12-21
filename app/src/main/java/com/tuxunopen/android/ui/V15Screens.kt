@@ -78,7 +78,6 @@ import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.emptyListEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.runEntry
 
 /**
@@ -813,7 +812,7 @@ internal fun BatchManageScreen(
                     AppBodyTextEntry(
                         // Perf (v6.66.0): joinToString
                         // lambda pass; build directly.
-                        buildStringEntry {
+                        buildString {
                             var first = true
                             for (app in selected) {
                                 if (!first) appendEntry('、')
@@ -1726,7 +1725,7 @@ private inline fun batchConfirmCached(
     }
     // Perf (v6.66.0): joinToString lambda pass;
     // build directly.
-    val names = buildStringEntry {
+    val names = buildString {
         var first = true
         for (app in selectedUpdatable) {
             if (!first) appendEntry('、')

@@ -1715,26 +1715,7 @@ internal inline fun <reified T> arrayOfDirect(
     vararg elements: T,
 ): Array<T> = Array(elements.sizeEntry()) { elements[it] }
 
-internal inline fun buildStringDirect(
-    builderAction: StringBuilder.() -> Unit,
-): String {
-    val builder = StringBuilder()
-    builder.builderAction()
-    return builder.toStringEntry()
-}
 
-// Perf (v10.71.0): large share / export /
-// notification texts started from the default
-// 16-char buffer and doubled repeatedly. Callers
-// with a known bound presize; text identical.
-internal inline fun buildStringDirect(
-    capacity: Int,
-    builderAction: StringBuilder.() -> Unit,
-): String {
-    val builder = StringBuilder(capacity)
-    builder.builderAction()
-    return builder.toStringEntry()
-}
 
 internal inline fun requireDirect(value: Boolean) {
     if (!value) throw illegalArgumentEntry(
@@ -7785,7 +7766,7 @@ object CatalogParser {
             // occurrence keeps the original id.
             var entryId = rawId
             if (!seenIds.addEntry(entryId)) {
-                val repoSlug = buildStringEntry {
+                val repoSlug = buildString {
                     for (ch in capText(
                         sourceRepoRaw ?: "",
                         200,
@@ -11673,7 +11654,7 @@ internal object UpdateSubscriptionStore {
             "entries",
             // Perf (v6.66.0): joinToString lambda
             // pass; build directly. Same text.
-            buildStringEntry {
+            buildString {
                 var first = true
                 for (entry in sorted) {
                     if (!first) appendEntry("\n")
@@ -12734,7 +12715,7 @@ internal object CatalogSnapshotStore {
                     }
                     // Perf (v6.66.0): joinToString
                     // lambda pass; build directly.
-                    buildStringEntry {
+                    buildString {
                         var first = true
                         for (snapshot in snapshots) {
                             if (!first) appendEntry("\n")
@@ -17758,16 +17739,7 @@ internal inline fun <T> T.applyEntry(
 internal inline fun SharedPreferences.Editor.applyEntry() =
     applyDirect()
 
-internal inline fun buildStringEntry(
-    builderAction: StringBuilder.() -> Unit,
-): String =
-    buildStringDirect(builderAction = builderAction)
 
-internal inline fun buildStringEntry(
-    capacity: Int,
-    builderAction: StringBuilder.() -> Unit,
-): String =
-    buildStringDirect(capacity = capacity, builderAction = builderAction)
 
 internal inline fun Int.coerceAtLeastEntry(min: Int): Int =
     coerceAtLeastDirect(min)

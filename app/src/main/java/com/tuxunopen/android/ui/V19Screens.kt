@@ -128,7 +128,6 @@ import com.tuxunopen.android.data.getOrPutEntry
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.sortWithEntry
-import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.runEntry
 
 /**
@@ -754,7 +753,7 @@ internal fun SubscriptionManageScreen(
                             // Perf (v6.66.0): take +
                             // joinToString copied; build
                             // the first three directly.
-                            buildStringEntry {
+                            buildString {
                                 var shown = 0
                                 for (app in apps) {
                                     if (shown >= 3) break

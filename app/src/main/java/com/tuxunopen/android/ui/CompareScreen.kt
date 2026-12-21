@@ -60,7 +60,6 @@ import com.tuxunopen.android.data.trimCharsEntry
 import com.tuxunopen.android.data.orEmptyEntry
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.applyEntry
-import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.takeEntry
 
 /**
@@ -896,7 +895,7 @@ internal fun CompareTray(state: StoreState, onOpen: () -> Unit) {
             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleSmallBoldTextEntry(// Perf (v6.66.0): joinToString
                     // lambda pass; build directly.
-                    "对比：" + buildStringEntry {
+                    "对比：" + buildString {
                         var first = true
                         for (app in picked) {
                             if (!first) appendEntry(" vs ")

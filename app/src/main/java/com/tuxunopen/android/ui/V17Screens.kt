@@ -90,7 +90,6 @@ import com.tuxunopen.android.data.emptyListEntry
 import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.mutableListOfEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.runEntry
 import com.tuxunopen.android.data.coerceAtMostEntry
 
@@ -1725,7 +1724,7 @@ internal fun CatalogVizScreen(
                     SpacerH12Entry()
                     AppOutlinedButtonEntry(
                         onClick = {
-                            val text = buildStringEntry(slices.sizeEntry() * 48 + 128) {
+                            val text = buildString(slices.sizeEntry() * 48 + 128) {
                                 appendLineEntry(
                                     "TuxunOpen 目录分布 · " +
                                         dimensions[dimension]

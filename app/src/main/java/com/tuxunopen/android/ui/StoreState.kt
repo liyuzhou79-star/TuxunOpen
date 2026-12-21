@@ -202,7 +202,6 @@ import com.tuxunopen.android.data.emptySetEntry
 import com.tuxunopen.android.data.emptyMapEntry
 import com.tuxunopen.android.data.mutableMapOfEntry
 import com.tuxunopen.android.data.listOfEntry
-import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.removeAtEntry
@@ -2351,7 +2350,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                             sourceNote.ifBlankOrNullDirect()
                         added == 0 && updated == 0 && removed == 0 ->
                             sourceNote.ifBlankOrNullDirect()
-                        else -> buildStringEntry {
+                        else -> buildString {
                             appendEntry("目录刚更新：")
                             val parts = arrayListEntry<String>(3)
                             if (added > 0) parts += "新增 $added 个"
