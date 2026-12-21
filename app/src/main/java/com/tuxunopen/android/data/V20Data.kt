@@ -134,15 +134,15 @@ data class FeatureChecklistItem(
     val description: String,
     val entry: String,
     val sinceVersion: String,
-    val note: String = "",
-    val iconId: String = "checklist",
+    val note = "",
+    val iconId = "checklist",
     val action: FeatureAction? = null,
 ) {
     /** "v0.6.0 起" for the row's version chip. */
-    val sinceLabel: String get() = "v$sinceVersion 起"
+    val sinceLabel get() = "v$sinceVersion 起"
 
     /** True when tapping the row navigates somewhere real. */
-    val isNavigable: Boolean get() = action != null
+    val isNavigable get() = action != null
 
     // Lowercased once per item (first search), not once per
     // keystroke per field: the page re-filters on every input.
@@ -1065,7 +1065,7 @@ internal object FeatureChecklist {
         ),
     )
 
-    val totalCount: Int get() = items.sizeEntry()
+    val totalCount get() = items.sizeEntry()
 
     /** Rows that navigate somewhere when tapped. */
     internal val navigableCount: Int by lazy {
@@ -1360,7 +1360,7 @@ data class CoverageMetric(
     val missingApps: List<CatalogApp>,
     val note: String,
     /** Counts toward the completeness score (core display data). */
-    val isCore: Boolean = false,
+    val isCore = false,
 ) {
     /** 0..100, or -1 when the field applies to no app at all. */
     val percent: Double
@@ -1474,24 +1474,24 @@ data class CatalogCoverageReport(
     val historyEntryTotal: Int,
     val duplicateGroups: List<CatalogDuplicateGroup>,
     /** Apps the crawler has quality-scored (quality >= 0). */
-    val qualityScoredCount: Int = 0,
+    val qualityScoredCount = 0,
     /** Mean quality over scored apps, -1 when none scored. */
-    val qualityAverage: Int = -1,
+    val qualityAverage = -1,
     /** Apps the crawler has health-scored (healthScore >= 0). */
-    val healthScoredCount: Int = 0,
+    val healthScoredCount = 0,
     /** Mean health over scored apps, -1 when none scored. */
-    val healthAverage: Int = -1,
+    val healthAverage = -1,
     /** Release-age buckets; see [CatalogFreshnessBuckets]. */
     val freshness: CatalogFreshnessBuckets =
         catalogFreshnessBucketsEntry(0, 0, 0, 0, 0),
 ) {
-    val isEmpty: Boolean get() = totalCount == 0
+    val isEmpty get() = totalCount == 0
 
     /** Sum of known APK sizes (delegates to [distribution]). */
     val apkTotalBytes: Long get() = distribution.totalKnownBytes
 
     /** Apps with a known APK size. */
-    val apkSizedCount: Int get() = distribution.knownSizeCount
+    val apkSizedCount get() = distribution.knownSizeCount
 
     /** Median known APK size, 0 when none known. */
     val apkMedianBytes: Long get() = distribution.medianSizeBytes

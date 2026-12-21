@@ -69,9 +69,9 @@ enum class CatalogSubscriptionKind(val id: String, val label: String) {
 data class CatalogSubscription(
     val kind: CatalogSubscriptionKind,
     val value: String,
-    val createdAtMillis: Long = 0L,
-    val notifyUpdates: Boolean = false,
-    val lastAlertAtMillis: Long = 0L,
+    val createdAtMillis = 0L,
+    val notifyUpdates = false,
+    val lastAlertAtMillis = 0L,
 ) {
     // Perf (v6.40.0): the normalized value used to be
     // rebuilt on every key read and every matches() call
@@ -81,10 +81,10 @@ data class CatalogSubscription(
     }
 
     /** Stable identity, e.g. "category:工具系统". */
-    val key: String get() = "${kind.id}:$normalizedValue"
+    val key get() = "${kind.id}:$normalizedValue"
 
     /** "分类「工具系统」" / "作者「someone」", for rows and alerts. */
-    val displayLabel: String get() = "${kind.label}「$value」"
+    val displayLabel get() = "${kind.label}「$value」"
 
     /** True when [app] falls under this subscription. Pure. */
     fun matches(app: CatalogApp): Boolean {
@@ -125,8 +125,8 @@ data class CatalogSubscriptionAlert(
     val newApps: List<CatalogApp> = emptyListEntry(),
     val updatedApps: List<CatalogApp> = emptyListEntry(),
 ) {
-    val isEmpty: Boolean get() = newApps.isEmptyEntry() && updatedApps.isEmptyEntry()
-    val totalCount: Int get() = newApps.sizeEntry() + updatedApps.sizeEntry()
+    val isEmpty get() = newApps.isEmptyEntry() && updatedApps.isEmptyEntry()
+    val totalCount get() = newApps.sizeEntry() + updatedApps.sizeEntry()
 
     /** One plain-language line, e.g. "分类「游戏」新收录 2 个". */
     fun summary(): String {
@@ -841,10 +841,10 @@ fun fromId(id: String?): PerfEventKind? {
 data class PerfSample(
 val kind: PerfEventKind,
 internal val durationMillis: Long,
-internal val timeMillis: Long = 0L,
-val detail: String = "",
-val appCount: Int = -1,
-val ok: Boolean = true,
+internal val timeMillis = 0L,
+val detail = "",
+val appCount = -1,
+val ok = true,
 ) {
 /** "目录本地加载 128 ms（缓存，46 个应用）" */
 fun summaryLine(): String {
@@ -911,7 +911,7 @@ internal val maxMillis: Long?,
 */
 private val trendPercent: Int?,
 ) {
-val isEmpty: Boolean get() = sampleCount == 0 && failureCount == 0
+val isEmpty get() = sampleCount == 0 && failureCount == 0
 
 /** True when the median sits within the reference line. */
 val withinReference: Boolean?
@@ -961,9 +961,9 @@ out[1] += summary.failureCount
 }
 out
 }
-val totalSamples: Int get() = totals[0]
-val totalFailures: Int get() = totals[1]
-val isEmpty: Boolean get() = totalSamples == 0 && totalFailures == 0
+val totalSamples get() = totals[0]
+val totalFailures get() = totals[1]
+val isEmpty get() = totalSamples == 0 && totalFailures == 0
 
 /**
 * Shareable plain-text report. Contains timings and catalog

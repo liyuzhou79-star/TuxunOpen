@@ -123,7 +123,7 @@ data class AppHealthEntry(
     val highRiskPermissions: List<String>,
     val catalogAgeDays: Long?,
 ) {
-    val isHealthy: Boolean get() = issues.isEmptyEntry()
+    val isHealthy get() = issues.isEmptyEntry()
     val worstSeverity: AppHealthSeverity?
         get() = issues.minByDirectOrNull { it.severity.ordinalEntry() }?.severity
     val gradeLabel: String
@@ -144,7 +144,7 @@ data class AppHealthReport(
     val entries: List<AppHealthEntry>,
     val checkedAtMillis: Long,
 ) {
-    val checkedCount: Int get() = entries.sizeEntry()
+    val checkedCount get() = entries.sizeEntry()
     // Slim (v6.9.0): nine getters each rescanned the entries
     // (the verdict line alone read four of them); one lazy
     // pass now serves them all, numbers unchanged.
@@ -191,14 +191,14 @@ data class AppHealthReport(
         }
         out
     }
-    val healthyCount: Int get() = totals.healthy
-    val problemCount: Int get() = checkedCount - healthyCount
-    val issueCount: Int get() = totals.issues
-    val urgentCount: Int get() = totals.urgent
-    val updateCount: Int get() = totals.update
-    val staleCount: Int get() = totals.stale
-    val permissionRiskCount: Int get() = totals.permissionRisk
-    val oversizedCount: Int get() = totals.oversized
+    val healthyCount get() = totals.healthy
+    val problemCount get() = checkedCount - healthyCount
+    val issueCount get() = totals.issues
+    val urgentCount get() = totals.urgent
+    val updateCount get() = totals.update
+    val staleCount get() = totals.stale
+    val permissionRiskCount get() = totals.permissionRisk
+    val oversizedCount get() = totals.oversized
     val averageScore: Int
         get() = if (entries.isEmptyEntry()) {
             100
@@ -1265,7 +1265,7 @@ data class DownloadTrafficStats(
     val byApp: List<TrafficBucket>,
     val byDay: List<TrafficBucket>,
 ) {
-    val isEmpty: Boolean get() = totalCount == 0
+    val isEmpty get() = totalCount == 0
 
     /** One plain-language summary line, estimate caveat included. */
     val summary: String

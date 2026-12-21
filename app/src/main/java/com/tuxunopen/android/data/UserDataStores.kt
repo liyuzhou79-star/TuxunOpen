@@ -24,9 +24,9 @@ data class FavoriteGroup(
     val id: String,
     val name: String,
     val appIds: List<String> = emptyListEntry(),
-    val createdAtMillis: Long = 0L,
-    val updatedAtMillis: Long = 0L,
-    val sortOrder: Int = 0,
+    val createdAtMillis = 0L,
+    val updatedAtMillis = 0L,
+    val sortOrder = 0,
 ) {
 }
 
@@ -809,16 +809,16 @@ internal object FavoriteGroups {
 data class SavedSearch(
     val id: String,
     val name: String,
-    val query: String = "",
+    val query = "",
     val filter: CatalogSearchFilter = catalogSearchFilterEntry(),
-    val favoritesOnly: Boolean = false,
+    val favoritesOnly = false,
     val category: String? = null,
     val sort: String? = null,
-    val pinned: Boolean = false,
-    val createdAtMillis: Long = 0L,
-    val updatedAtMillis: Long = 0L,
-    val lastUsedAtMillis: Long = 0L,
-    val useCount: Int = 0,
+    val pinned = false,
+    val createdAtMillis = 0L,
+    val updatedAtMillis = 0L,
+    val lastUsedAtMillis = 0L,
+    val useCount = 0,
 ) {
     /** True when this condition restricts anything at all. */
     val isMeaningful: Boolean
@@ -1485,14 +1485,14 @@ update(context = context, id = id, name = name, query = query, filter = filter, 
 @Immutable
 data class PersonalAppNote(
     val appId: String,
-    val rating: Int = 0,
-    val note: String = "",
-    val createdAtMillis: Long = 0L,
-    val updatedAtMillis: Long = 0L,
+    val rating = 0,
+    val note = "",
+    val createdAtMillis = 0L,
+    val updatedAtMillis = 0L,
 ) {
-    val hasRating: Boolean get() = rating in 1..5
-    val hasNote: Boolean get() = note.isNotBlankEntry()
-    val isEmpty: Boolean get() = !hasRating && !hasNote
+    val hasRating get() = rating in 1..5
+    val hasNote get() = note.isNotBlankEntry()
+    val isEmpty get() = !hasRating && !hasNote
 }
 
 /** Outcome of merging imported personal notes; see the store. */
@@ -2015,8 +2015,8 @@ fromId(id = id)
 @Immutable
 data class HomeSectionSetting(
     val section: HomeSection,
-    val visible: Boolean = true,
-    val sortOrder: Int = 0,
+    val visible = true,
+    val sortOrder = 0,
 )
 
 /**
@@ -2359,11 +2359,11 @@ data class InboxEntry(
     val id: String,
     val kind: InboxKind,
     val title: String,
-    val body: String = "",
+    val body = "",
     val appId: String? = null,
-    val timeMillis: Long = 0L,
-    val read: Boolean = false,
-    val dedupeKey: String = "",
+    val timeMillis = 0L,
+    val read = false,
+    val dedupeKey = "",
 )
 
 /** Inbox badge/header numbers; [byKind] counts every kind. */
@@ -2374,7 +2374,7 @@ data class InboxSummary(
     val unreadByKind: Map<InboxKind, Int>,
     val latest: InboxEntry?,
 ) {
-    val isEmpty: Boolean get() = total == 0
+    val isEmpty get() = total == 0
 }
 
 /**
@@ -2899,10 +2899,10 @@ data class InstalledListEntry(
     val installedVersionCode: Long,
     val catalogVersion: String,
     val hasUpdate: Boolean,
-    val apkBytes: Long = 0L,
-    val sourceType: String = "",
-    val license: String = "",
-    val category: String = "",
+    val apkBytes = 0L,
+    val sourceType = "",
+    val license = "",
+    val category = "",
 )
 
 /** Totals over an [InstalledListEntry] list, for headers. */
@@ -3163,11 +3163,11 @@ data class BatchOperationState(
     val operation: BatchOperation,
     val appIds: List<String>,
     val statuses: Map<String, BatchItemStatus> = emptyMapEntry(),
-    val startedAtMillis: Long = 0L,
-    val updatedAtMillis: Long = 0L,
-    val note: String = "",
+    val startedAtMillis = 0L,
+    val updatedAtMillis = 0L,
+    val note = "",
 ) {
-    val total: Int get() = appIds.sizeEntry()
+    val total get() = appIds.sizeEntry()
     fun statusOf(appId: String): BatchItemStatus =
         statuses[appId] ?: SharedBatchItemStatusPending
     // Slim (v6.9.0): each count getter rescanned the ids
@@ -3186,11 +3186,11 @@ data class BatchOperationState(
         }
         out
     }
-    val doneCount: Int get() = counts[0]
-    val failedCount: Int get() = counts[1]
-    val skippedCount: Int get() = counts[2]
-    val pendingCount: Int get() = counts[3]
-    val finishedCount: Int get() = counts[4]
+    val doneCount get() = counts[0]
+    val failedCount get() = counts[1]
+    val skippedCount get() = counts[2]
+    val pendingCount get() = counts[3]
+    val finishedCount get() = counts[4]
     val isFinished: Boolean
         get() = total > 0 && finishedCount == total
     val progressPercent: Int

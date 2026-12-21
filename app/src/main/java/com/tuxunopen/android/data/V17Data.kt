@@ -91,8 +91,8 @@ enum class AutoUpdateBlockReason(
 data class AutoUpdateConditions(
     val minuteOfDay: Int,
     val isCharging: Boolean,
-    val batteryPercent: Int = -1,
-    val pluggedLabel: String = "",
+    val batteryPercent = -1,
+    val pluggedLabel = "",
     val isWifi: Boolean,
     val isOnline: Boolean,
     val offlineMode: Boolean,
@@ -533,7 +533,7 @@ val sourceType: String,
 val items: List<FavoriteImportPreviewItem>,
 val groups: List<FavoriteImportGroupPreview>,
 ) {
-val totalCount: Int get() = items.sizeEntry()
+val totalCount get() = items.sizeEntry()
 // Slim (v6.9.0): each count getter rescanned the items;
 // one lazy pass now serves all three, numbers unchanged.
 private val counts: IntArray by lazy {
@@ -547,10 +547,10 @@ FavoriteImportItemStatus.UNKNOWN_IN_CATALOG -> out[2]++
 }
 out
 }
-val newCount: Int get() = counts[0]
-private val alreadyCount: Int get() = counts[1]
-val unknownCount: Int get() = counts[2]
-val isEmpty: Boolean get() = items.isEmptyEntry()
+val newCount get() = counts[0]
+private val alreadyCount get() = counts[1]
+val unknownCount get() = counts[2]
+val isEmpty get() = items.isEmptyEntry()
 
 /** Ids the import would newly favorite, in preview order. */
 val newIds: List<String>
@@ -1427,7 +1427,7 @@ compactCode(ids = ids)
 data class DistributionSlice(
     val key: String,
     val label: String,
-    val subLabel: String = "",
+    val subLabel = "",
     val count: Int,
     val percent: Double,
     val totalBytes: Long,
@@ -1497,7 +1497,7 @@ data class SizeBucketDefinition(
     val maxBytesExclusive: Long?,
 )
 
-private const val MIB: Long = 1024L * 1024L
+private const val MIB = 1024L * 1024L
 
 /**
  * Size buckets for the depth chart, sized to this catalog
@@ -1545,7 +1545,7 @@ data class CatalogDistributionStats(
     val byCategory: List<DistributionSlice>,
     val bySizeBucket: List<DistributionSlice>,
 ) {
-    val isEmpty: Boolean get() = totalCount == 0
+    val isEmpty get() = totalCount == 0
 
     /** Most common license slice, for a headline stat. */
     val topLicense: DistributionSlice?

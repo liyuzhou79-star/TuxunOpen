@@ -1322,11 +1322,11 @@ internal object V12Prefs {
  */
 @Immutable
 data class DownloadPlan(
-    val enabled: Boolean = false,
-    val thresholdMb: Int = 50,
-    val windowEnabled: Boolean = false,
-    val startHour: Int = 0,
-    val endHour: Int = 7,
+    val enabled = false,
+    val thresholdMb = 50,
+    val windowEnabled = false,
+    val startHour = 0,
+    val endHour = 7,
 ) {
     /** True when [hour] (0-23) is inside the window; wraps midnight. */
     fun inWindow(hour: Int): Boolean {

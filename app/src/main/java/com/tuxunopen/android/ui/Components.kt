@@ -5807,161 +5807,161 @@ internal inline fun hapticsDoubleClickDirect() {
     Haptics.doubleClickHapticsEntry()
 }
 
-internal val SharedMyPageAbout: MyPage = MyPage.ABOUT
+internal val SharedMyPageAbout = MyPage.ABOUT
 
-internal val SharedMyPageAppHealth: MyPage = MyPage.APP_HEALTH
+internal val SharedMyPageAppHealth = MyPage.APP_HEALTH
 
-internal val SharedMyPageBatch: MyPage = MyPage.BATCH
+internal val SharedMyPageBatch = MyPage.BATCH
 
-internal val SharedMyPageCatalogViz: MyPage = MyPage.CATALOG_VIZ
+internal val SharedMyPageCatalogViz = MyPage.CATALOG_VIZ
 
-internal val SharedMyPageChangelog: MyPage = MyPage.CHANGELOG
+internal val SharedMyPageChangelog = MyPage.CHANGELOG
 
-internal val SharedMyPageChanges: MyPage = MyPage.CHANGES
+internal val SharedMyPageChanges = MyPage.CHANGES
 
-internal val SharedMyPageCoverage: MyPage = MyPage.COVERAGE
+internal val SharedMyPageCoverage = MyPage.COVERAGE
 
-internal val SharedMyPageFavShare: MyPage = MyPage.FAV_SHARE
+internal val SharedMyPageFavShare = MyPage.FAV_SHARE
 
-internal val SharedMyPageFavorites: MyPage = MyPage.FAVORITES
+internal val SharedMyPageFavorites = MyPage.FAVORITES
 
-internal val SharedMyPageFeatures: MyPage = MyPage.FEATURES
+internal val SharedMyPageFeatures = MyPage.FEATURES
 
-internal val SharedMyPageGithub: MyPage = MyPage.GITHUB
+internal val SharedMyPageGithub = MyPage.GITHUB
 
-internal val SharedMyPageHealth: MyPage = MyPage.HEALTH
+internal val SharedMyPageHealth = MyPage.HEALTH
 
-internal val SharedMyPageHelp: MyPage = MyPage.HELP
+internal val SharedMyPageHelp = MyPage.HELP
 
-internal val SharedMyPageHomeLayout: MyPage = MyPage.HOME_LAYOUT
+internal val SharedMyPageHomeLayout = MyPage.HOME_LAYOUT
 
-internal val SharedMyPageInbox: MyPage = MyPage.INBOX
+internal val SharedMyPageInbox = MyPage.INBOX
 
-internal val SharedMyPageInstalled: MyPage = MyPage.INSTALLED
+internal val SharedMyPageInstalled = MyPage.INSTALLED
 
-internal val SharedMyPageLicenses: MyPage = MyPage.LICENSES
+internal val SharedMyPageLicenses = MyPage.LICENSES
 
-internal val SharedMyPageMonthly: MyPage = MyPage.MONTHLY
+internal val SharedMyPageMonthly = MyPage.MONTHLY
 
-internal val SharedMyPageNewly: MyPage = MyPage.NEWLY
+internal val SharedMyPageNewly = MyPage.NEWLY
 
-internal val SharedMyPageOffline: MyPage = MyPage.OFFLINE
+internal val SharedMyPageOffline = MyPage.OFFLINE
 
-internal val SharedMyPagePerformance: MyPage = MyPage.PERFORMANCE
+internal val SharedMyPagePerformance = MyPage.PERFORMANCE
 
-internal val SharedMyPageQueue: MyPage = MyPage.QUEUE
+internal val SharedMyPageQueue = MyPage.QUEUE
 
-internal val SharedMyPageRatings: MyPage = MyPage.RATINGS
+internal val SharedMyPageRatings = MyPage.RATINGS
 
-internal val SharedMyPageRecommend: MyPage = MyPage.RECOMMEND
+internal val SharedMyPageRecommend = MyPage.RECOMMEND
 
-internal val SharedMyPageRecords: MyPage = MyPage.RECORDS
+internal val SharedMyPageRecords = MyPage.RECORDS
 
-internal val SharedMyPageRoot: MyPage = MyPage.ROOT
+internal val SharedMyPageRoot = MyPage.ROOT
 
-internal val SharedMyPageSettings: MyPage = MyPage.SETTINGS
+internal val SharedMyPageSettings = MyPage.SETTINGS
 
-internal val SharedMyPageStats: MyPage = MyPage.STATS
+internal val SharedMyPageStats = MyPage.STATS
 
-internal val SharedMyPageStorage: MyPage = MyPage.STORAGE
+internal val SharedMyPageStorage = MyPage.STORAGE
 
-internal val SharedMyPageSubscriptions: MyPage = MyPage.SUBSCRIPTIONS
+internal val SharedMyPageSubscriptions = MyPage.SUBSCRIPTIONS
 
-internal val SharedMyPageTraffic: MyPage = MyPage.TRAFFIC
+internal val SharedMyPageTraffic = MyPage.TRAFFIC
 
-internal val SharedMyPageUpdatePolicy: MyPage = MyPage.UPDATE_POLICY
+internal val SharedMyPageUpdatePolicy = MyPage.UPDATE_POLICY
 
-internal val SharedMyPageWidget: MyPage = MyPage.WIDGET
+internal val SharedMyPageWidget = MyPage.WIDGET
 
-internal val SharedQuickEntryCompare: QuickEntry = QuickEntry.COMPARE
+internal val SharedQuickEntryCompare = QuickEntry.COMPARE
 
-internal val SharedQuickEntryFavorites: QuickEntry = QuickEntry.FAVORITES
+internal val SharedQuickEntryFavorites = QuickEntry.FAVORITES
 
-internal val SharedQuickEntryOfflinePackages: QuickEntry = QuickEntry.OFFLINE_PACKAGES
+internal val SharedQuickEntryOfflinePackages = QuickEntry.OFFLINE_PACKAGES
 
-internal val SharedQuickEntryQueue: QuickEntry = QuickEntry.QUEUE
+internal val SharedQuickEntryQueue = QuickEntry.QUEUE
 
-internal val SharedQuickEntrySettings: QuickEntry = QuickEntry.SETTINGS
+internal val SharedQuickEntrySettings = QuickEntry.SETTINGS
 
-internal val SharedQuickEntryUpdates: QuickEntry = QuickEntry.UPDATES
+internal val SharedQuickEntryUpdates = QuickEntry.UPDATES
 
-internal val SharedV20ActionAbout: V20Action = V20Action.ABOUT
+internal val SharedV20ActionAbout = V20Action.ABOUT
 
-internal val SharedV20ActionAppHealth: V20Action = V20Action.APP_HEALTH
+internal val SharedV20ActionAppHealth = V20Action.APP_HEALTH
 
-internal val SharedV20ActionBatch: V20Action = V20Action.BATCH
+internal val SharedV20ActionBatch = V20Action.BATCH
 
-internal val SharedV20ActionCatalogViz: V20Action = V20Action.CATALOG_VIZ
+internal val SharedV20ActionCatalogViz = V20Action.CATALOG_VIZ
 
-internal val SharedV20ActionCategoryDepth: V20Action = V20Action.CATEGORY_DEPTH
+internal val SharedV20ActionCategoryDepth = V20Action.CATEGORY_DEPTH
 
-internal val SharedV20ActionChangelog: V20Action = V20Action.CHANGELOG
+internal val SharedV20ActionChangelog = V20Action.CHANGELOG
 
-internal val SharedV20ActionChanges: V20Action = V20Action.CHANGES
+internal val SharedV20ActionChanges = V20Action.CHANGES
 
-internal val SharedV20ActionCompare: V20Action = V20Action.COMPARE
+internal val SharedV20ActionCompare = V20Action.COMPARE
 
-internal val SharedV20ActionCoverage: V20Action = V20Action.COVERAGE
+internal val SharedV20ActionCoverage = V20Action.COVERAGE
 
-internal val SharedV20ActionFavShare: V20Action = V20Action.FAV_SHARE
+internal val SharedV20ActionFavShare = V20Action.FAV_SHARE
 
-internal val SharedV20ActionFavorites: V20Action = V20Action.FAVORITES
+internal val SharedV20ActionFavorites = V20Action.FAVORITES
 
-internal val SharedV20ActionFeatures: V20Action = V20Action.FEATURES
+internal val SharedV20ActionFeatures = V20Action.FEATURES
 
-internal val SharedV20ActionHealth: V20Action = V20Action.HEALTH
+internal val SharedV20ActionHealth = V20Action.HEALTH
 
-internal val SharedV20ActionHelp: V20Action = V20Action.HELP
+internal val SharedV20ActionHelp = V20Action.HELP
 
-internal val SharedV20ActionHomeLayout: V20Action = V20Action.HOME_LAYOUT
+internal val SharedV20ActionHomeLayout = V20Action.HOME_LAYOUT
 
-internal val SharedV20ActionInbox: V20Action = V20Action.INBOX
+internal val SharedV20ActionInbox = V20Action.INBOX
 
-internal val SharedV20ActionInstalled: V20Action = V20Action.INSTALLED
+internal val SharedV20ActionInstalled = V20Action.INSTALLED
 
-internal val SharedV20ActionLicenses: V20Action = V20Action.LICENSES
+internal val SharedV20ActionLicenses = V20Action.LICENSES
 
-internal val SharedV20ActionMonthly: V20Action = V20Action.MONTHLY
+internal val SharedV20ActionMonthly = V20Action.MONTHLY
 
-internal val SharedV20ActionNewly: V20Action = V20Action.NEWLY
+internal val SharedV20ActionNewly = V20Action.NEWLY
 
-internal val SharedV20ActionOffline: V20Action = V20Action.OFFLINE
+internal val SharedV20ActionOffline = V20Action.OFFLINE
 
-internal val SharedV20ActionPerformance: V20Action = V20Action.PERFORMANCE
+internal val SharedV20ActionPerformance = V20Action.PERFORMANCE
 
-internal val SharedV20ActionQueue: V20Action = V20Action.QUEUE
+internal val SharedV20ActionQueue = V20Action.QUEUE
 
-internal val SharedV20ActionRatings: V20Action = V20Action.RATINGS
+internal val SharedV20ActionRatings = V20Action.RATINGS
 
-internal val SharedV20ActionRecommend: V20Action = V20Action.RECOMMEND
+internal val SharedV20ActionRecommend = V20Action.RECOMMEND
 
-internal val SharedV20ActionRecords: V20Action = V20Action.RECORDS
+internal val SharedV20ActionRecords = V20Action.RECORDS
 
-internal val SharedV20ActionRefreshCatalog: V20Action = V20Action.REFRESH_CATALOG
+internal val SharedV20ActionRefreshCatalog = V20Action.REFRESH_CATALOG
 
-internal val SharedV20ActionReopenOnboarding: V20Action = V20Action.REOPEN_ONBOARDING
+internal val SharedV20ActionReopenOnboarding = V20Action.REOPEN_ONBOARDING
 
-internal val SharedV20ActionSettings: V20Action = V20Action.SETTINGS
+internal val SharedV20ActionSettings = V20Action.SETTINGS
 
-internal val SharedV20ActionStats: V20Action = V20Action.STATS
+internal val SharedV20ActionStats = V20Action.STATS
 
-internal val SharedV20ActionStorage: V20Action = V20Action.STORAGE
+internal val SharedV20ActionStorage = V20Action.STORAGE
 
-internal val SharedV20ActionSubscriptions: V20Action = V20Action.SUBSCRIPTIONS
+internal val SharedV20ActionSubscriptions = V20Action.SUBSCRIPTIONS
 
-internal val SharedV20ActionTabCategory: V20Action = V20Action.TAB_CATEGORY
+internal val SharedV20ActionTabCategory = V20Action.TAB_CATEGORY
 
-internal val SharedV20ActionTabHome: V20Action = V20Action.TAB_HOME
+internal val SharedV20ActionTabHome = V20Action.TAB_HOME
 
-internal val SharedV20ActionTabMy: V20Action = V20Action.TAB_MY
+internal val SharedV20ActionTabMy = V20Action.TAB_MY
 
-internal val SharedV20ActionTabUpdates: V20Action = V20Action.TAB_UPDATES
+internal val SharedV20ActionTabUpdates = V20Action.TAB_UPDATES
 
-internal val SharedV20ActionTraffic: V20Action = V20Action.TRAFFIC
+internal val SharedV20ActionTraffic = V20Action.TRAFFIC
 
-internal val SharedV20ActionUpdatePolicy: V20Action = V20Action.UPDATE_POLICY
+internal val SharedV20ActionUpdatePolicy = V20Action.UPDATE_POLICY
 
-internal val SharedV20ActionWidget: V20Action = V20Action.WIDGET
+internal val SharedV20ActionWidget = V20Action.WIDGET
 
 // v10.98.0 shared entries: Modifier then/padding/
 // height/width/clickable spellings written once.

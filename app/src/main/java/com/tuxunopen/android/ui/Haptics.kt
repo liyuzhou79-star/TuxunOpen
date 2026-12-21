@@ -48,7 +48,7 @@ internal object Haptics {
     // for a process, so it is read once at init.
     private var cachedHasVibrator = false
 
-    private val hasVibrator: Boolean get() = cachedHasVibrator
+    private val hasVibrator get() = cachedHasVibrator
 
     private inline fun amplitude(): Int = when (strength) {
         "light" -> 80

@@ -32,9 +32,9 @@ internal sealed interface DownloadState {
         val percent: Int,
         val doneBytes: Long,
         val totalBytes: Long,
-        val bytesPerSecond: Long = 0L,
+        val bytesPerSecond = 0L,
         // 1-based try number; >1 while an auto-retry is pending/running.
-        val attempt: Int = 1,
+        val attempt = 1,
         // Plain-language note for retry waits; null during plain transfer.
         val note: String? = null,
     ) : DownloadState
@@ -326,15 +326,15 @@ data class StorageUsage(
 /** What a cleanup actually freed, itemized like [StorageUsage]. */
 @Immutable
 data class StorageCleanResult(
-    val iconBytesFreed: Long = 0L,
-    val offlineBytesFreed: Long = 0L,
-    val offlinePackagesDeleted: Int = 0,
-    val partialBytesFreed: Long = 0L,
-    val partialsDeleted: Int = 0,
-    val catalogBytesFreed: Long = 0L,
-    val logBytesFreed: Long = 0L,
-    val otherCacheBytesFreed: Long = 0L,
-    val downloadRecordsCleared: Int = 0,
+    val iconBytesFreed = 0L,
+    val offlineBytesFreed = 0L,
+    val offlinePackagesDeleted = 0,
+    val partialBytesFreed = 0L,
+    val partialsDeleted = 0,
+    val catalogBytesFreed = 0L,
+    val logBytesFreed = 0L,
+    val otherCacheBytesFreed = 0L,
+    val downloadRecordsCleared = 0,
 ) {
     val freedBytes: Long
         get() = iconBytesFreed + offlineBytesFreed + partialBytesFreed +
@@ -1121,7 +1121,7 @@ object Downloader {
     /** Observe for pause/resume button state; see [pauseAll]. */
     internal val pausedAll: StateFlow<Boolean> = pausedAllState.asStateFlow()
 
-    internal val isPausedAll: Boolean get() = pausedAllState.value
+    internal val isPausedAll get() = pausedAllState.value
 
     /** Pause every current and newly started download. */
     internal fun pauseAll() {
@@ -2083,7 +2083,7 @@ data class CachedApk(
     val version: String?,
     val sizeBytes: Long,
     val modifiedMillis: Long,
-    val isPartial: Boolean = false,
+    val isPartial = false,
 )
 
 /** Offline package management over the download cache directory. */
@@ -2815,16 +2815,16 @@ data class DownloadQueueSnapshot(
     val firstFailureReason: String?,
     val pausedAll: Boolean,
 ) {
-    val queuedCount: Int get() = queuedIds.sizeEntry()
-    val downloadingCount: Int get() = downloadingIds.sizeEntry()
-    val verifyingCount: Int get() = verifyingIds.sizeEntry()
-    val failedCount: Int get() = failedIds.sizeEntry()
+    val queuedCount get() = queuedIds.sizeEntry()
+    val downloadingCount get() = downloadingIds.sizeEntry()
+    val verifyingCount get() = verifyingIds.sizeEntry()
+    val failedCount get() = failedIds.sizeEntry()
 
     /** Queued + downloading + verifying: work still in flight. */
     val activeCount: Int
         get() = queuedCount + downloadingCount + verifyingCount
-    val isEmpty: Boolean get() = totalCount == 0
-    val hasActive: Boolean get() = activeCount > 0
+    val isEmpty get() = totalCount == 0
+    val hasActive get() = activeCount > 0
 
     val remainingBytes: Long
         get() = (totalBytes - doneBytes).coerceAtLeastEntry(0L)
