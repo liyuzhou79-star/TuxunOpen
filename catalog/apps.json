@@ -7037,6 +7037,459 @@
         "repo": "nunchuk-io/nunchuk-android",
         "type": "github"
       }
+    },
+    {
+      "author": "lizongying",
+      "category": "官方外链",
+      "description": "电视直播应用（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-my-tv",
+      "license": "NOASSERTION",
+      "name": "MyTV",
+      "packageName": "com.lizongying.mytv",
+      "source": {
+        "assetInclude": "^my-tv-v[\\d.]+\\.apk$",
+        "repo": "lizongying/my-tv",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "DuarteSantos8",
+      "category": "生活安全",
+      "description": "健身训练记录应用。",
+      "iconUrl": "",
+      "id": "opengym",
+      "license": "AGPL-3.0",
+      "name": "openGym",
+      "packageName": "ch.duartesantos.opengym",
+      "source": {
+        "assetInclude": "^openGym-[\\d.]+\\.apk$",
+        "repo": "DuarteSantos8/openGym",
+        "type": "github"
+      }
+    },
+    {
+      "author": "alipay",
+      "category": "工具系统",
+      "description": "安卓自动化测试与性能工具（harness 包）。",
+      "iconUrl": "",
+      "id": "solopi",
+      "license": "Apache-2.0",
+      "name": "SoloPi",
+      "packageName": "com.alipay.pi",
+      "source": {
+        "assetInclude": "^SoloPiHarness-[\\d.]+\\.apk$",
+        "repo": "alipay/SoloPi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dovecoteescapee",
+      "category": "浏览器隐私",
+      "description": "绕过 DPI 审查的本地代理工具。",
+      "iconUrl": "",
+      "id": "byedpi",
+      "license": "GPL-3.0",
+      "name": "ByeDPI",
+      "packageName": "io.github.dovecoteescapee.byedpi",
+      "source": {
+        "assetInclude": "^byedpi-[\\d.]+\\.apk$",
+        "repo": "dovecoteescapee/ByeDPIAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MewX",
+      "category": "影音阅读",
+      "description": "轻小说文库第三方阅读应用。",
+      "iconUrl": "",
+      "id": "wenku8",
+      "license": "GPL-2.0",
+      "name": "轻小说文库",
+      "packageName": "org.mewx.wenku8",
+      "source": {
+        "assetInclude": "^app-v2-default-release\\.v[\\d.]+\\.apk$",
+        "repo": "MewX/light-novel-library_Wenku8_Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "limboemu",
+      "category": "工具系统",
+      "description": "基于 QEMU 的安卓虚拟机模拟器（ARM 版）。",
+      "iconUrl": "",
+      "id": "limbo-emulator",
+      "license": "GPL-2.0",
+      "name": "Limbo Emulator",
+      "packageName": "com.limbo.emu.main.arm",
+      "source": {
+        "assetInclude": "^limbo-android-arm-[\\d.]+-qemu-[\\d.]+\\.apk$",
+        "repo": "limboemu/limbo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "UnevenSoftware",
+      "category": "影音阅读",
+      "description": "开源相册应用（当前 release 为 beta 版）。",
+      "iconUrl": "",
+      "id": "leafpic",
+      "license": "GPL-3.0",
+      "name": "LeafPic",
+      "packageName": "org.horaapps.leafpic",
+      "source": {
+        "assetInclude": "^app-noGPlay-release\\.apk$",
+        "repo": "UnevenSoftware/LeafPic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "JackyAndroid",
+      "category": "工具系统",
+      "description": "安卓电视桌面启动器。",
+      "iconUrl": "",
+      "id": "android-tv-launcher",
+      "license": "GPL-3.0",
+      "name": "Android TV Launcher",
+      "packageName": "com.jacky.launcher",
+      "source": {
+        "assetInclude": "^app\\.apk$",
+        "repo": "JackyAndroid/AndroidTVLauncher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "udhaykumarbala",
+      "category": "工具系统",
+      "description": "安卓电视清理与管理工具。",
+      "iconUrl": "",
+      "id": "cleanyourtv",
+      "license": "MIT",
+      "name": "CleanYourTV",
+      "packageName": "tv.cleanyour.app",
+      "source": {
+        "assetInclude": "^cleanyourtv-[\\d.]+\\.apk$",
+        "repo": "udhaykumarbala/cleanyourtv-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "orgzly",
+      "category": "生活安全",
+      "description": "Org-mode 笔记与待办应用。",
+      "iconUrl": "",
+      "id": "orgzly",
+      "license": "GPL-3.0",
+      "name": "Orgzly",
+      "packageName": "com.orgzly",
+      "source": {
+        "assetInclude": "^orgzly-[\\d.]+\\.apk$",
+        "repo": "orgzly/orgzly-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "vpnhood",
+      "category": "浏览器隐私",
+      "description": "开源 VPN 客户端（Web 版包）。",
+      "iconUrl": "",
+      "id": "vpnhood",
+      "license": "LGPL-2.1",
+      "name": "VpnHood",
+      "packageName": "com.vpnhood.client.android.web",
+      "source": {
+        "assetInclude": "^VpnHoodClient-android-web\\.apk$",
+        "repo": "vpnhood/VpnHood",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dstark5",
+      "category": "影音阅读",
+      "description": "开源电子书阅读应用。",
+      "iconUrl": "",
+      "id": "openlib",
+      "license": "GPL-3.0",
+      "name": "Openlib",
+      "packageName": "com.app.openlib",
+      "source": {
+        "assetInclude": "^openlib-arm64-v8a-release\\.apk$",
+        "repo": "dstark5/Openlib",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AngelAuraMC",
+      "category": "游戏",
+      "description": "安卓上运行 Minecraft Java 版的启动器。",
+      "iconUrl": "",
+      "id": "amethyst-launcher",
+      "license": "LGPL-3.0",
+      "name": "Amethyst",
+      "packageName": "org.angelauramc.amethyst",
+      "source": {
+        "assetInclude": "^Amethyst\\.apk$",
+        "repo": "AngelAuraMC/Amethyst-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "barbeau",
+      "category": "工具系统",
+      "description": "GPS/GNSS 卫星信号测试工具（Google flavor）。",
+      "iconUrl": "",
+      "id": "gpstest",
+      "license": "Apache-2.0",
+      "name": "GPSTest",
+      "packageName": "com.android.gpstest",
+      "source": {
+        "assetInclude": "^googleRelease-v[\\d.]+\\.apk$",
+        "repo": "barbeau/gpstest",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MMRLApp",
+      "category": "工具系统",
+      "description": "Magisk 模块仓库管理器（official 包）。",
+      "iconUrl": "",
+      "id": "mmrl",
+      "license": "GPL-3.0",
+      "name": "MMRL",
+      "packageName": "com.dergoogler.mmrl",
+      "source": {
+        "assetInclude": "^MMRL-v\\d+-release-official\\.apk$",
+        "repo": "MMRLApp/MMRL",
+        "type": "github"
+      }
+    },
+    {
+      "author": "meganz",
+      "category": "官方外链",
+      "description": "MEGA 云盘官方应用（Code Review Licence，非 OSI，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-mega",
+      "license": "NOASSERTION",
+      "name": "MEGA",
+      "packageName": "mega.privacy.android.app",
+      "source": {
+        "assetInclude": "^v[\\d.]+-gms-release\\.apk$",
+        "repo": "meganz/android",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "niuhuan",
+      "category": "影音阅读",
+      "description": "跨平台漫画阅读应用。",
+      "iconUrl": "",
+      "id": "kobi",
+      "license": "MPL-2.0",
+      "name": "Kobi",
+      "packageName": "opensource.kobi",
+      "source": {
+        "assetInclude": "^kobi-v[\\d.]+-arm64\\.apk$",
+        "repo": "niuhuan/kobi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Suwayomi",
+      "category": "影音阅读",
+      "description": "Suwayomi 漫画阅读客户端，已归档。",
+      "iconUrl": "",
+      "id": "sorayomi",
+      "license": "MPL-2.0",
+      "name": "Sorayomi",
+      "packageName": "com.suwayomi.tachidesk_sorayomi",
+      "source": {
+        "assetInclude": "^tachidesk-sorayomi-[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "Suwayomi/Tachidesk-Sorayomi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "j4velin",
+      "category": "生活安全",
+      "description": "计步器应用。",
+      "iconUrl": "",
+      "id": "pedometer",
+      "license": "Apache-2.0",
+      "name": "Pedometer",
+      "packageName": "de.j4velin.pedometer",
+      "source": {
+        "assetInclude": "^Pedometer-[\\d.]+\\.apk$",
+        "repo": "j4velin/Pedometer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Raival-e",
+      "category": "工具系统",
+      "description": "Compose 文件管理器。",
+      "iconUrl": "",
+      "id": "prism-file-explorer",
+      "license": "GPL-3.0",
+      "name": "Prism File Explorer",
+      "packageName": "com.raival.compose.file.explorer",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Raival-e/Prism-File-Explorer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BobbyESP",
+      "category": "影音阅读",
+      "description": "音乐下载应用，已归档。",
+      "iconUrl": "",
+      "id": "spowlo",
+      "license": "GPL-3.0",
+      "name": "Spowlo",
+      "packageName": "com.bobbyesp.spowlo",
+      "source": {
+        "assetInclude": "^Spowlo-[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "BobbyESP/Spowlo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KeyRotate",
+      "category": "影音阅读",
+      "description": "开源电视直播应用。",
+      "iconUrl": "",
+      "id": "libretv",
+      "license": "Apache-2.0",
+      "name": "LibreTV",
+      "packageName": "com.libretv.app",
+      "source": {
+        "assetInclude": "^libretv-v[\\d.]+-android-universal\\.apk$",
+        "repo": "KeyRotate/LibreTV-App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xiaoyvyv",
+      "category": "官方外链",
+      "description": "Bangumi 第三方客户端（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-bangumi",
+      "license": "NOASSERTION",
+      "name": "Bangumi",
+      "packageName": "com.xiaoyv.bangumi",
+      "source": {
+        "assetInclude": "^android-arm64-v8a-release\\.apk$",
+        "repo": "xiaoyvyv/bangumi",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "RyensX",
+      "category": "影音阅读",
+      "description": "开源媒体聚合应用。",
+      "iconUrl": "",
+      "id": "mediabox",
+      "license": "GPL-3.0",
+      "name": "MediaBox",
+      "packageName": "com.su.mediabox",
+      "source": {
+        "assetInclude": "^MediaBox_release_github_[\\d.]+_\\d+\\.apk$",
+        "repo": "RyensX/MediaBox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "VoltiusApp",
+      "category": "工具系统",
+      "description": "SSH 客户端工具。",
+      "iconUrl": "",
+      "id": "voltius",
+      "license": "AGPL-3.0",
+      "name": "Voltius",
+      "packageName": "com.voltius.app",
+      "source": {
+        "assetInclude": "^Voltius_[\\d.]+_aarch64\\.apk$",
+        "repo": "VoltiusApp/voltius",
+        "type": "github"
+      }
+    },
+    {
+      "author": "patzly",
+      "category": "工具系统",
+      "description": "开源动态壁纸应用。",
+      "iconUrl": "",
+      "id": "doodle",
+      "license": "GPL-3.0",
+      "name": "Doodle",
+      "packageName": "xyz.zedler.patrick.doodle",
+      "source": {
+        "assetInclude": "^Doodle-Android-v[\\d.]+\\.apk$",
+        "repo": "patzly/doodle-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "danilkinkin",
+      "category": "生活安全",
+      "description": "日常开支预算记录应用。",
+      "iconUrl": "",
+      "id": "buckwheat",
+      "license": "GPL-3.0",
+      "name": "Buckwheat",
+      "packageName": "com.danilkinkin.buckwheat",
+      "source": {
+        "assetInclude": "^buckwheat_v[\\d.]+\\.apk$",
+        "repo": "danilkinkin/buckwheat",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bmaroti9",
+      "category": "生活安全",
+      "description": "开源天气应用。",
+      "iconUrl": "",
+      "id": "overmorrow",
+      "license": "GPL-3.0",
+      "name": "Overmorrow",
+      "packageName": "com.marotidev.overmorrow",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "bmaroti9/Overmorrow",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SinaXhpm",
+      "category": "工具系统",
+      "description": "SSH/SFTP 与远程桌面客户端。",
+      "iconUrl": "",
+      "id": "submarine",
+      "license": "MIT",
+      "name": "Submarine",
+      "packageName": "com.submarine.app",
+      "source": {
+        "assetInclude": "^Submarine-v[\\d.]+-app-universal-release\\.apk$",
+        "repo": "SinaXhpm/Submarine",
+        "type": "github"
+      }
+    },
+    {
+      "author": "inaturalist",
+      "category": "生活安全",
+      "description": "自然观察记录与物种识别应用。",
+      "iconUrl": "",
+      "id": "inaturalist",
+      "license": "MIT",
+      "name": "iNaturalist",
+      "packageName": "org.inaturalist.android",
+      "source": {
+        "assetInclude": "^iNaturalist-release\\.apk$",
+        "repo": "inaturalist/iNaturalistAndroid",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
