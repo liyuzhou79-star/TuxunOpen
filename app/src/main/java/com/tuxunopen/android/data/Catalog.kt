@@ -3357,6 +3357,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim82 = root.optInt("slim82", 0) == 1
+        // Slim (v10.199.0): eighty-third slim, bundled
+        // fallback only (top-level slim83
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim83 = root.optInt("slim83", 0) == 1
+        fun expandSlim83Text(value: String): String =
+            value
+                .replace("⊥M", "luames")
+                .replace("⊥L", "Cortex")
+                .replace("⊥K", "olcRTC")
+                .replace("⊥J", "cicada")
+                .replace("⊥I", "proper")
+                .replace("⊥H", "v2.3.0")
+                .replace("⊥G", "holding")
+                .replace("⊥F", "Bytevc2")
+                .replace("⊥E", "Blazify")
+                .replace("⊥D", "Wrapped")
+                .replace("⊥C", "carrier")
+                .replace("⊥B", "filling")
+                .replace("⊥A", "operate")
+                .replace("⊥z", "awesome")
+                .replace("⊥y", "partial")
+                .replace("⊥x", "Setting")
+                .replace("⊥w", "Routing")
+                .replace("⊥v", "Shebyyy")
+                .replace("⊥u", "one-tap")
+                .replace("⊥t", "overlapped")
+                .replace("⊥s", "strategies")
+                .replace("⊥r", "discord.gg")
+                .replace("⊥q", "Phonograph")
+                .replace("⊥p", "rendezvous")
+                .replace("⊥o", "Lithuanian")
+                .replace("⊥n", "zhongshen6")
+                .replace("⊥m", "Winnie0408")
+                .replace("⊥l", "discussion")
+                .replace("⊥k", "glanceable")
+                .replace("⊥j", "afdian.com")
+                .replace("⊥i", "Television")
+                .replace("⊥h", "Australian")
+                .replace("⊥g", "refinement")
+                .replace("⊥f", "jhelumcorp")
+                .replace("⊥e", "Persistent")
+                .replace("⊥d", "censorship")
+                .replace("⊥c", "limpbrains")
+                .replace("⊥b", "cumulative")
+                .replace("⊥a", "corresponding")
+                .replace("⊥9", "FreeDroidWarn")
+                .replace("⊥8", "freekiosk.app")
+                .replace("⊥7", "SuperLyricApi")
+                .replace("⊥6", "high-fidelity")
+                .replace("⊥5", "magnetometer.")
+                .replace("⊥4", "bggRGjQaUbCoE")
+                .replace("⊥3", "zOnMainThreadException")
+                .replace("⊥2", "THIRD_PARTY_NOTICES.md")
+                .replace("⊥1", "PatternSyntaxException")
         fun expandSlim82Text(value: String): String =
             value
                 .replace("⊙M", "Hidden")
@@ -3407,56 +3466,78 @@ object CatalogParser {
                 .replace("⊙3", "NatsuCamellia")
                 .replace("⊙2", "kylecorry.com")
                 .replace("⊙1", "v4.2.8.26102417...main")
-        fun expandSlim81Text(value: String): String =
-            value
-                .replace("⊗M", "sync.")
-                .replace("⊗L", "Block")
-                .replace("⊗K", "Levyra")
-                .replace("⊗J", "wrench")
-                .replace("⊗I", "Immich")
-                .replace("⊗H", "Target")
-                .replace("⊗G", "buffer")
-                .replace("⊗F", "height")
-                .replace("⊗E", "mostly")
-                .replace("⊗D", "bridge")
-                .replace("⊗C", "SECUSO")
-                .replace("⊗B", "swiping")
-                .replace("⊗A", "finance")
-                .replace("⊗z", "calorie")
-                .replace("⊗y", "Ad-free")
-                .replace("⊗x", "frosted")
-                .replace("⊗w", "pattern")
-                .replace("⊗v", "Refined")
-                .replace("⊗u", "Warning")
-                .replace("⊗t", "enhance")
-                .replace("⊗s", "jBrainz")
-                .replace("⊗r", "Mullvad")
-                .replace("⊗q", "Gauvino")
-                .replace("⊗p", "dismiss")
-                .replace("⊗o", "delayed")
-                .replace("⊗n", "Silicon")
-                .replace("⊗m", "markers")
-                .replace("⊗l", "Twitter")
-                .replace("⊗k", "convert")
-                .replace("⊗j", "Meshtastic")
-                .replace("⊗i", "Regression")
-                .replace("⊗h", "eliandoran")
-                .replace("⊗g", "treatments")
-                .replace("⊗f", "semver.org")
-                .replace("⊗e", "Belarusian")
-                .replace("⊗d", "mikropsoft")
-                .replace("⊗c", "Compatible")
-                .replace("⊗b", "PowerShell")
-                .replace("⊗a", "identifies")
-                .replace("⊗9", "telemarketing")
-                .replace("⊗8", "miscellaneous")
-                .replace("⊗7", "t-aarch64.zip")
-                .replace("⊗6", "What-are-the-")
-                .replace("⊗5", "oxchat-1.5.6-")
-                .replace("⊗4", "Benachrichtigungsleser")
-                .replace("⊗3", "Helligkeitseinstellung")
-                .replace("⊗2", "v3.0.1...v3.1.20260814")
-                .replace("⊗1", "oxchat-1.5.6-macos.zip")
+        fun expandSlim81Text(value: String): String {
+            // Single-pass expansion (v10.176.0):
+            // one scan instead of 48 replace
+            // passes; output identical (no plain
+            // phrase contains the token prefix).
+            val out = StringBuilder(value.length + 64)
+            var i = 0
+            while (i < value.length) {
+                val c = value[i]
+                if (c == '⊗' && i + 1 < value.length) {
+                    val plain = when (value[i + 1]) {
+                        'M' -> "sync."
+                        'L' -> "Block"
+                        'K' -> "Levyra"
+                        'J' -> "wrench"
+                        'I' -> "Immich"
+                        'H' -> "Target"
+                        'G' -> "buffer"
+                        'F' -> "height"
+                        'E' -> "mostly"
+                        'D' -> "bridge"
+                        'C' -> "SECUSO"
+                        'B' -> "swiping"
+                        'A' -> "finance"
+                        'z' -> "calorie"
+                        'y' -> "Ad-free"
+                        'x' -> "frosted"
+                        'w' -> "pattern"
+                        'v' -> "Refined"
+                        'u' -> "Warning"
+                        't' -> "enhance"
+                        's' -> "jBrainz"
+                        'r' -> "Mullvad"
+                        'q' -> "Gauvino"
+                        'p' -> "dismiss"
+                        'o' -> "delayed"
+                        'n' -> "Silicon"
+                        'm' -> "markers"
+                        'l' -> "Twitter"
+                        'k' -> "convert"
+                        'j' -> "Meshtastic"
+                        'i' -> "Regression"
+                        'h' -> "eliandoran"
+                        'g' -> "treatments"
+                        'f' -> "semver.org"
+                        'e' -> "Belarusian"
+                        'd' -> "mikropsoft"
+                        'c' -> "Compatible"
+                        'b' -> "PowerShell"
+                        'a' -> "identifies"
+                        '9' -> "telemarketing"
+                        '8' -> "miscellaneous"
+                        '7' -> "t-aarch64.zip"
+                        '6' -> "What-are-the-"
+                        '5' -> "oxchat-1.5.6-"
+                        '4' -> "Benachrichtigungsleser"
+                        '3' -> "Helligkeitseinstellung"
+                        '2' -> "v3.0.1...v3.1.20260814"
+                        '1' -> "oxchat-1.5.6-macos.zip"
+                        else -> null
+                    }
+                    if (plain != null) {
+                        out.append(plain)
+                        i += 2
+                        continue
+                    }
+                }
+                out.append(c)
+                i++
+            }
+            return out.toString()
+        }
         fun expandSlim80Text(value: String): String {
             // Single-pass expansion (v10.176.0):
             // one scan instead of 48 replace
@@ -8456,6 +8537,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim83 && out.indexOf('⊥') >= 0) out = expandSlim83Text(out)
             if (slim82 && out.indexOf('⊙') >= 0) out = expandSlim82Text(out)
             if (slim81 && out.indexOf('⊗') >= 0) out = expandSlim81Text(out)
             if (slim80 && out.indexOf('⊕') >= 0) out = expandSlim80Text(out)
@@ -8539,7 +8621,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -8676,14 +8758,43 @@ object CatalogParser {
             if (!a.hasEntry("versionCode") && a.hasEntry("vc")) {
                 a.putEntry("versionCode", a.removeEntry("vc"))
             }
+            // Slim (v10.199.0): the last long per-app
+            // keys are stored short in the bundled
+            // fallback too; restore the long names
+            // only when absent, so online and older
+            // shapes read exactly as before and every
+            // cap/host check below runs unchanged.
+            if (!a.hasEntry("iconUrl") && a.hasEntry("iu")) {
+                a.putEntry("iconUrl", a.removeEntry("iu"))
+            }
+            if (!a.hasEntry("sourceUrl") && a.hasEntry("su")) {
+                a.putEntry("sourceUrl", a.removeEntry("su"))
+            }
+            if (!a.hasEntry("publishedAt") && a.hasEntry("pa")) {
+                a.putEntry("publishedAt", a.removeEntry("pa"))
+            }
+            if (!a.hasEntry("apk") && a.hasEntry("ak")) {
+                a.putEntry("apk", a.removeEntry("ak"))
+            }
             // Cap (v9.3.0): id/package/version/url/
             // license fields were uncapped; a hostile
             // mirror could park megabyte strings per
             // app. Caps sit far above real entries
             // (id<=64, package<=56, version<=54,
             // urls<=162), so real text is identical.
+            // Slim (v10.199.0): bundled ids starting
+            // "auto-" are stored as "~<slug>"; restore
+            // the prefix before dedupe, ids unchanged.
             val rawId = capText(
-                a.optStringEntry("id").trimEntry(), 200
+                a.optStringEntry("id").trimEntry()
+                    .letEntry { v ->
+                        if (v.startsWithEntry('~')) {
+                            "auto-" + v.substringEntry(1)
+                        } else {
+                            v
+                        }
+                    },
+                200
             )
             if (rawId.isEmptyEntry()) continue
             val source = a.optJSONObjectEntry("source")
@@ -9003,12 +9114,17 @@ object CatalogParser {
                                 // F-Droid package-page
                                 // marker "~/s/"; any other
                                 // number reads blank.
-                                is Number ->
-                                    if (sv.toIntEntry() == 1) {
-                                        "~/s/"
-                                    } else {
-                                        ""
-                                    }
+                                is Number -> when (
+                                    sv.toIntEntry()
+                                ) {
+                                    1 -> "~/s/"
+                                    // Slim (v10.199.0):
+                                    // 2 means the source
+                                    // url is exactly the
+                                    // apk download slot.
+                                    2 -> apkArrStr(2) ?: ""
+                                    else -> ""
+                                }
                                 is String -> sv
                                 else -> ""
                             }).trimEntry(),
@@ -9179,11 +9295,26 @@ object CatalogParser {
                     ) { intern(it) },
                     // Tolerate both plain strings and {"name": "..."}
                     // objects, whichever shape the crawler emits.
-                    permissions = permissionList(
-                        a.optJSONArrayEntry("permissions"),
-                        permDict,
-                        packageName,
-                    ) { intern(it) },
+                    permissions = when (
+                        val pmv = a.optEntry("permissions")
+                    ) {
+                        // Slim (v10.199.0): all-index
+                        // permission lists are packed
+                        // two chars per index+1; the
+                        // array shape reads as before.
+                        is String -> permissionPackedList(
+                            pmv,
+                            permDict,
+                            packageName,
+                        ) { intern(it) }
+                        else -> permissionList(
+                            a.optJSONArrayEntry(
+                                "permissions"
+                            ),
+                            permDict,
+                            packageName,
+                        ) { intern(it) }
+                    },
                     quality = if (a.hasEntry("quality") && !a.isNullEntry("quality")) {
                         a.optIntEntry("quality", -1).coerceInEntry(-1, 100)
                     } else {
@@ -9574,6 +9705,37 @@ object CatalogParser {
             )
         }
         return compactList(out)
+    }
+
+    // Slim (v10.199.0): decode the packed
+    // permission-index string (two base64-alphabet
+    // chars per index+1, so -1 dynamic-receiver
+    // fits) back to the exact index list, then the
+    // same permissionList rules apply. Malformed
+    // pairs read blank, never a guessed name.
+    private fun permissionPackedList(
+        packed: String,
+        permDict: List<String>,
+        packageName: String,
+        intern: (String) -> String,
+    ): List<String> {
+        val alphabet =
+            "0123456789abcdefghijklmnopqrstuvwxyz" +
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZ-_"
+        val arr = org.json.JSONArray()
+        var j = 0
+        while (j + 1 < packed.lengthEntry() &&
+            arr.lengthEntry() < 200
+        ) {
+            val hi = alphabet.indexOfEntry(packed[j])
+            val lo = alphabet.indexOfEntry(packed[j + 1])
+            if (hi < 0 || lo < 0) break
+            arr.putEntry(hi * 64 + lo - 1)
+            j += 2
+        }
+        return permissionList(
+            arr, permDict, packageName, intern
+        )
     }
 
     private fun permissionList(

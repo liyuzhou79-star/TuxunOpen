@@ -23,6 +23,10 @@ CATALOG_KT = ROOT / "app/src/main/java/com/tuxunopen/android/data/Catalog.kt"
 
 # Fields CatalogParser reads via ifBlankDirect { null }.
 NULLABLE_FIELDS = ["iconUrl", "sourceUrl", "publishedAt"]
+# v10.199.0: bundled fallback stores these keys
+# short (iu/su/pa); parser restores long names.
+NULLABLE_SHORT = {"iconUrl": "iu", "sourceUrl": "su",
+                  "publishedAt": "pa"}
 
 
 def main():
@@ -46,7 +50,11 @@ def main():
     apps = kept
     # The crash input: non-blank values through ifBlank { null }.
     hits = {
-        f: sum(1 for a in apps if str(a.get(f) or "").strip())
+        f: sum(
+            1 for a in apps
+            if str(a.get(f) or a.get(NULLABLE_SHORT[f])
+                   or "").strip()
+        )
         for f in NULLABLE_FIELDS
     }
     if not any(hits.values()):
