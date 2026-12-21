@@ -4511,6 +4511,436 @@
     "package": "io.horizontalsystems.bankwallet",
     "type": "fdroid"
    }
+  },
+  {
+   "author": "gkd-kit",
+   "category": "工具系统",
+   "description": "基于无障碍的自动跳过开屏广告与弹窗规则工具。",
+   "iconUrl": "",
+   "id": "gkd",
+   "license": "GPL-3.0",
+   "name": "GKD",
+   "packageName": "li.songe.gkd",
+   "source": {
+    "type": "github",
+    "repo": "gkd-kit/gkd",
+    "assetInclude": "^gkd-v[\\d.]+\\.apk$"
+   }
+  },
+  {
+   "author": "guozhigq",
+   "category": "影音阅读",
+   "description": "哔哩哔哩第三方客户端（已归档）。",
+   "iconUrl": "https://raw.githubusercontent.com/guozhigq/pilipala/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "pilipala",
+   "license": "GPL-3.0",
+   "name": "PiliPala",
+   "packageName": "com.guozhigq.pilipala",
+   "source": {
+    "type": "github",
+    "repo": "guozhigq/pilipala",
+    "assetInclude": "^app-arm64-v8a-[\\d.]+\\.apk$"
+   }
+  },
+  {
+   "author": "a-ghorbani",
+   "category": "工具系统",
+   "description": "在手机本地离线运行大语言模型的聊天应用。",
+   "iconUrl": "https://raw.githubusercontent.com/a-ghorbani/pocketpal-ai/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "pocketpal-ai",
+   "license": "MIT",
+   "name": "PocketPal AI",
+   "packageName": "com.pocketpalai",
+   "source": {
+    "type": "github",
+    "repo": "a-ghorbani/pocketpal-ai",
+    "assetInclude": "^app-prod-release\\.apk$"
+   }
+  },
+  {
+   "author": "PojavLauncherTeam",
+   "category": "游戏",
+   "description": "在安卓上运行 Minecraft Java 版的启动器。",
+   "iconUrl": "",
+   "id": "pojavlauncher",
+   "license": "LGPL-3.0",
+   "name": "PojavLauncher",
+   "packageName": "net.kdt.pojavlaunch",
+   "source": {
+    "type": "github",
+    "repo": "PojavLauncherTeam/PojavLauncher",
+    "assetInclude": "^PojavLauncher\\.apk$"
+   }
+  },
+  {
+   "author": "vfsfitvnm",
+   "category": "影音阅读",
+   "description": "YouTube Music 第三方客户端，支持离线缓存与歌词。",
+   "iconUrl": "https://raw.githubusercontent.com/vfsfitvnm/ViMusic/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "vimusic",
+   "license": "GPL-3.0",
+   "name": "ViMusic",
+   "packageName": "it.vfsfitvnm.vimusic",
+   "source": {
+    "type": "github",
+    "repo": "vfsfitvnm/ViMusic",
+    "assetInclude": "^app-release\\.apk$"
+   }
+  },
+  {
+   "author": "aniyomiorg",
+   "category": "影音阅读",
+   "description": "漫画与动画二合一阅读/观看应用，支持扩展源。",
+   "iconUrl": "https://raw.githubusercontent.com/aniyomiorg/aniyomi/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "aniyomi",
+   "license": "Apache-2.0",
+   "name": "Aniyomi",
+   "packageName": "xyz.jmir.tachiyomi.mi",
+   "source": {
+    "type": "github",
+    "repo": "aniyomiorg/aniyomi",
+    "assetInclude": "^aniyomi-arm64-v8a-v[\\d.]+\\.apk$"
+   }
+  },
+  {
+   "author": "bromite",
+   "category": "浏览器隐私",
+   "description": "注重隐私的 Chromium 分支（已停更，后继为 Cromite）。",
+   "iconUrl": "",
+   "id": "bromite",
+   "license": "GPL-3.0",
+   "name": "Bromite",
+   "packageName": "org.bromite.bromite",
+   "source": {
+    "type": "github",
+    "repo": "bromite/bromite",
+    "assetInclude": "^arm64_ChromePublic\\.apk$",
+    "assetExclude": "SystemWebView"
+   }
+  },
+  {
+   "author": "jay3-yy",
+   "category": "影音阅读",
+   "description": "哔哩哔哩第三方客户端，Material You 界面。",
+   "iconUrl": "",
+   "id": "bilipai",
+   "license": "GPL-3.0",
+   "name": "BiliPai",
+   "packageName": "com.android.purebilibili",
+   "source": {
+    "type": "github",
+    "repo": "jay3-yy/BiliPai",
+    "assetInclude": "^BiliPai-[\\d.]+\\.apk$"
+   }
+  },
+  {
+   "author": "Jays2Kings",
+   "category": "影音阅读",
+   "description": "Tachiyomi 分支漫画阅读器，界面与追踪功能增强。",
+   "iconUrl": "",
+   "id": "tachiyomij2k",
+   "license": "Apache-2.0",
+   "name": "TachiyomiJ2K",
+   "packageName": "eu.kanade.tachiyomi.j2k",
+   "source": {
+    "type": "github",
+    "repo": "Jays2Kings/tachiyomiJ2K",
+    "assetInclude": "^tachiyomij2k-arm64-v8a-v[\\d.]+\\.apk$"
+   }
+  },
+  {
+   "author": "FCL-Team",
+   "category": "游戏",
+   "description": "安卓 Minecraft Java 版启动器，支持整合包与模组。",
+   "iconUrl": "",
+   "id": "foldcraftlauncher",
+   "license": "GPL-3.0",
+   "name": "Fold Craft Launcher",
+   "packageName": "com.tungsten.fcl",
+   "source": {
+    "type": "github",
+    "repo": "FCL-Team/FoldCraftLauncher",
+    "assetInclude": "^FCL-release-[\\d.]+-arm64-v8a\\.apk$"
+   }
+  },
+  {
+   "author": "home-assistant",
+   "category": "生活安全",
+   "description": "Home Assistant 智能家居官方伴侣应用。",
+   "iconUrl": "https://raw.githubusercontent.com/home-assistant/android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "home-assistant",
+   "license": "Apache-2.0",
+   "name": "Home Assistant",
+   "packageName": "io.homeassistant.companion.android",
+   "source": {
+    "type": "github",
+    "repo": "home-assistant/android",
+    "assetInclude": "^app-full-release\\.apk$",
+    "assetExclude": "minimal|wear|automotive"
+   }
+  },
+  {
+   "author": "zacharee",
+   "category": "工具系统",
+   "description": "带高级选项的 APK 安装器（降级、绕过低目标版本等）。",
+   "iconUrl": "https://raw.githubusercontent.com/zacharee/InstallWithOptions/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "install-with-options",
+   "license": "MIT",
+   "name": "Install with Options",
+   "packageName": "dev.zwander.installwithoptions",
+   "source": {
+    "type": "github",
+    "repo": "zacharee/InstallWithOptions",
+    "assetInclude": "^InstallWithOptions_[\\d.]+-release\\.apk$"
+   }
+  },
+  {
+   "author": "Ivy-Apps",
+   "category": "生活安全",
+   "description": "开源记账应用（已归档）。",
+   "iconUrl": "",
+   "id": "ivy-wallet",
+   "license": "GPL-3.0",
+   "name": "Ivy Wallet",
+   "packageName": "com.ivy.wallet",
+   "source": {
+    "type": "github",
+    "repo": "Ivy-Apps/ivy-wallet",
+    "assetInclude": "^Ivy-Wallet-v[\\d.-]+\\.apk$"
+   }
+  },
+  {
+   "author": "Vali-98",
+   "category": "工具系统",
+   "description": "本地大模型与云端 API 兼容的 AI 聊天前端。",
+   "iconUrl": "",
+   "id": "chatterui",
+   "license": "AGPL-3.0",
+   "name": "ChatterUI",
+   "packageName": "com.Vali98.ChatterUI",
+   "source": {
+    "type": "github",
+    "repo": "Vali-98/ChatterUI",
+    "assetInclude": "^ChatterUI_v[\\d.]+\\.apk$"
+   }
+  },
+  {
+   "author": "lihenggui",
+   "category": "工具系统",
+   "description": "管理应用组件（活动/服务/广播）启停的玩机工具。",
+   "iconUrl": "https://raw.githubusercontent.com/lihenggui/blocker/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "blocker",
+   "license": "Apache-2.0",
+   "name": "Blocker",
+   "packageName": "com.merxury.blocker",
+   "source": {
+    "type": "github",
+    "repo": "lihenggui/blocker",
+    "assetInclude": "^Blocker-[\\d.]+-release\\.apk$",
+    "assetExclude": "ExtensionPack"
+   }
+  },
+  {
+   "author": "iiordanov",
+   "category": "工具系统",
+   "description": "VNC 远程桌面客户端。",
+   "iconUrl": "",
+   "id": "bvnc",
+   "license": "GPL-3.0",
+   "name": "bVNC",
+   "packageName": "com.iiordanov.freebVNC",
+   "source": {
+    "type": "github",
+    "repo": "iiordanov/remote-desktop-clients",
+    "assetInclude": "^freebVNC-v[\\d._]+-arm64-v8a\\.apk$",
+    "assetExclude": "aRDP|aSPICE|Hakko"
+   }
+  },
+  {
+   "author": "tyron12233",
+   "category": "工具系统",
+   "description": "安卓端代码编辑器与 IDE。",
+   "iconUrl": "",
+   "id": "codeassist",
+   "license": "GPL-3.0",
+   "name": "CodeAssist",
+   "packageName": "com.tyron.codeassist",
+   "source": {
+    "type": "github",
+    "repo": "tyron12233/CodeAssist",
+    "assetInclude": "^CodeAssist-[\\d.]+\\.apk$"
+   }
+  },
+  {
+   "author": "mozilla-mobile",
+   "category": "浏览器隐私",
+   "description": "Firefox Focus 隐私浏览器（仓库已归档）。",
+   "iconUrl": "",
+   "id": "firefox-focus",
+   "license": "MPL-2.0",
+   "name": "Firefox Focus",
+   "packageName": "org.mozilla.focus",
+   "source": {
+    "type": "github",
+    "repo": "mozilla-mobile/focus-android",
+    "assetInclude": "^focus-[\\d.]+-arm64-v8a\\.apk$",
+    "assetExclude": "klar"
+   }
+  },
+  {
+   "author": "robertodoering",
+   "category": "生活安全",
+   "description": "第三方社交客户端。",
+   "iconUrl": "",
+   "id": "harpy",
+   "license": "GPL-3.0",
+   "name": "Harpy",
+   "packageName": "com.robertodoering.harpy.pro",
+   "source": {
+    "type": "github",
+    "repo": "robertodoering/harpy",
+    "assetInclude": "^app-arm64-v8a-pro-release\\.apk$"
+   }
+  },
+  {
+   "author": "BiglySoftware",
+   "category": "工具系统",
+   "description": "BitTorrent 客户端（F-Droid 版）。",
+   "iconUrl": "",
+   "id": "biglybt",
+   "license": "GPL-2.0",
+   "name": "BiglyBT",
+   "packageName": "com.biglybt.android.client",
+   "source": {
+    "type": "fdroid",
+    "package": "com.biglybt.android.client"
+   }
+  },
+  {
+   "author": "null2264",
+   "category": "影音阅读",
+   "description": "Tachiyomi 分支漫画阅读器。",
+   "iconUrl": "",
+   "id": "yokai",
+   "license": "Apache-2.0",
+   "name": "Yokai",
+   "packageName": "eu.kanade.tachiyomi.yokai",
+   "source": {
+    "type": "github",
+    "repo": "null2264/yokai",
+    "assetInclude": "^yokai-arm64-v8a-v[\\d.]+\\.apk$"
+   }
+  },
+  {
+   "author": "jonjomckay",
+   "category": "生活安全",
+   "description": "第三方社交客户端，免登录浏览。",
+   "iconUrl": "https://raw.githubusercontent.com/jonjomckay/fritter/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "fritter",
+   "license": "MIT",
+   "name": "Fritter",
+   "packageName": "com.jonjomckay.fritter",
+   "source": {
+    "type": "github",
+    "repo": "jonjomckay/fritter",
+    "assetInclude": "^fritter-v[\\d.]+-beta\\d+_arm64-v8a\\.apk$"
+   }
+  },
+  {
+   "author": "Dr-TSNG",
+   "category": "工具系统",
+   "description": "检测应用列表读取行为的玩机工具。",
+   "iconUrl": "",
+   "id": "applistdetector",
+   "license": "Apache-2.0",
+   "name": "ApplistDetector",
+   "packageName": "icu.nullptr.applistdetector",
+   "source": {
+    "type": "github",
+    "repo": "Dr-TSNG/ApplistDetector",
+    "assetInclude": "^ApplistDetector\\.V[\\d.]+\\.apk$"
+   }
+  },
+  {
+   "author": "SmartPack",
+   "category": "工具系统",
+   "description": "内核参数调校管理器（已归档）。",
+   "iconUrl": "https://raw.githubusercontent.com/SmartPack/SmartPack-Kernel-Manager/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "id": "smartpack-kernel-manager",
+   "license": "GPL-3.0",
+   "name": "SmartPack-Kernel Manager",
+   "packageName": "com.smartpack.kernelmanager",
+   "source": {
+    "type": "github",
+    "repo": "SmartPack/SmartPack-Kernel-Manager",
+    "assetInclude": "^app-fdroid-release\\.apk$"
+   }
+  },
+  {
+   "author": "GrapheneOS",
+   "category": "工具系统",
+   "description": "GrapheneOS 官方应用商店客户端。",
+   "iconUrl": "",
+   "id": "grapheneos-app-store",
+   "license": "MIT",
+   "name": "GrapheneOS App Store",
+   "packageName": "app.grapheneos.apps",
+   "source": {
+    "type": "github",
+    "repo": "GrapheneOS/AppStore",
+    "assetInclude": "^AppStore-\\d+\\.apk$"
+   }
+  },
+  {
+   "author": "CleverRaven",
+   "category": "官方外链",
+   "description": "末日生存 Roguelike 游戏（CC-BY-SA 许可证，仅外链）。",
+   "iconUrl": "",
+   "id": "ext-cataclysm-dda",
+   "license": "CC-BY-SA-3.0",
+   "name": "Cataclysm: Dark Days Ahead",
+   "packageName": "com.cleverraven.cataclysmdda",
+   "source": {
+    "type": "github",
+    "repo": "CleverRaven/Cataclysm-DDA",
+    "assetInclude": "^cdda-android-x64-.*\\.apk$",
+    "assetExclude": "x32"
+   },
+   "downloadPolicy": "external"
+  },
+  {
+   "author": "TwidereProject",
+   "category": "官方外链",
+   "description": "第三方社交客户端（仓库无许可证文件，仅外链）。",
+   "iconUrl": "",
+   "id": "ext-twidere",
+   "license": "NOASSERTION",
+   "name": "Twidere X",
+   "packageName": "org.mariotaku.twidere",
+   "source": {
+    "type": "github",
+    "repo": "TwidereProject/Twidere-Android",
+    "assetInclude": "^twidere-fdroid-release\\.apk$",
+    "assetExclude": "google"
+   },
+   "downloadPolicy": "external"
+  },
+  {
+   "author": "aiselp",
+   "category": "官方外链",
+   "description": "JavaScript 自动化脚本工具（MPL-2.0 附加非商业条款，仅外链）。",
+   "iconUrl": "",
+   "id": "ext-autox",
+   "license": "NOASSERTION",
+   "name": "AutoX",
+   "packageName": "org.autojs.autoxjs.v7",
+   "source": {
+    "type": "github",
+    "repo": "aiselp/AutoX",
+    "assetInclude": "^Autox-v7-arm64-v8a-release-v[\\d.]+\\.apk$",
+    "assetExclude": "mini|template"
+   },
+   "downloadPolicy": "external"
   }
  ],
  "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
