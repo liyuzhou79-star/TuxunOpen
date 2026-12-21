@@ -6169,7 +6169,7 @@ lastFetchFellBack(context = context)
 }
 
 /** When list images (icons, optionally screenshots) preload. */
-internal enum class ImagePreloadPolicy(
+enum class ImagePreloadPolicy(
     val id: String,
     val label: String,
     val description: String,
@@ -11862,7 +11862,7 @@ internal inline fun android.content.Context.startActivityDirect(
     startActivity(intent)
 }
 
-private inline fun Enum<*>.ordinalEntry(): Int = ordinal
+internal inline fun Enum<*>.ordinalEntry(): Int = ordinal
 
 internal inline fun java.io.File.absolutePathDirect(): String =
     absolutePath
