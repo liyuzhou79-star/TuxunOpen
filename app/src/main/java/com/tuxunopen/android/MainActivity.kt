@@ -398,11 +398,15 @@ private fun StoreRoot(shortcut: String? = null) {
                 WidgetDataProvider
                     .refreshAndStore(context.applicationContext)
             }
-        } catch (e: Exception) {
-            AppLog.log(
-                context,
-                "小部件数据刷新失败：${e.messageEntry()}"
-            )
+        } catch (e: Throwable) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            try {
+                AppLog.log(
+                    context,
+                    "小部件数据刷新失败：${e.messageEntry()}"
+                )
+            } catch (_: Throwable) {
+            }
         }
     }
     // Coming back from the system installer: re-read what's installed.
@@ -468,8 +472,14 @@ private fun StoreRoot(shortcut: String? = null) {
         }
         launchedEffectEntry(Unit) {
             crashNotice = withIoEntry {
-                AppLog
-                    .lastCrash(context)
+                // Hotfix (v10.179.0): read-and-clear, so
+                // one crash record cannot re-pop every
+                // entry while startup is still heavy.
+                val text = AppLog.lastCrash(context)
+                if (text != null) {
+                    AppLog.clearLastCrash(context)
+                }
+                text
             }
         }
         if (crashNotice != null) {

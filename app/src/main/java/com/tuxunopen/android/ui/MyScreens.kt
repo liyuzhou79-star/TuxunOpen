@@ -212,6 +212,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.179.0 · 3965" to "紧急修复：进店约五秒崩溃循环。已安装查询改一次快照、启动后台工作加兜底、崩溃提示读后即清、图标预载延后。",
     "v10.178.0 · 3965" to "精简性能：离线目录第六十九轮瘦身、发现搜索词扩圈第十批；样子不变。",
     "v10.177.0 · 3965" to "精简性能：离线目录第六十八轮瘦身、发现搜索词扩圈第九批；样子不变。",
     "v10.176.0 · 3965" to "精简性能：离线目录第六十七轮瘦身、短标记单趟还原第六批；样子不变。",

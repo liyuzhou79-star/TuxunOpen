@@ -74,6 +74,7 @@ import com.tuxunopen.android.data.toggleBatchSelectionStoreEntry
 import com.tuxunopen.android.data.toggleCatalogSubscriptionStoreEntry
 import com.tuxunopen.android.data.togglePinSavedSearchesEntry
 import com.tuxunopen.android.data.toggleUpdateSubscriptionStoreEntry
+import com.tuxunopen.android.data.clearVersionSnapshotInstalledAppsEntry
 import com.tuxunopen.android.data.versionInfoInstalledAppsEntry
 
 import com.tuxunopen.android.data.hasUpdateEntry
@@ -2056,10 +2057,14 @@ internal class StoreState(private val context: Context, private val scope: Corou
             // must log, never kill the store.
             try {
                 startInner()
-            } catch (e: Exception) {
-                AppLog.log(
-                    context, "启动加载失败：${e.messageEntry()}"
-                )
+            } catch (e: Throwable) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                try {
+                    AppLog.log(
+                        context, "启动加载失败：${e.messageEntry()}"
+                    )
+                } catch (_: Throwable) {
+                }
             }
         }
     }
@@ -2094,13 +2099,17 @@ internal class StoreState(private val context: Context, private val scope: Corou
             // Both are background work now; neither gates the
             // first screen or the catalog pull.
             scope.launchIoEntry {
-                StorageCleaner
-                    .cleanOldDownloads(context)
-                if (local != null) {
-                    recordCatalog(local.catalog)
-                    checkCatalogSubscriptionAlerts(
-                        local.catalog.apps
-                    )
+                try {
+                    StorageCleaner
+                        .cleanOldDownloads(context)
+                    if (local != null) {
+                        recordCatalog(local.catalog)
+                        checkCatalogSubscriptionAlerts(
+                            local.catalog.apps
+                        )
+                    }
+                } catch (e: Throwable) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
                 }
             }
             // Warm list images from the cached catalog right
@@ -2111,10 +2120,18 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 // and catalog refresh are not competing with
                 // dozens of icon downloads on entry.
                 scope.launchIoEntry {
-                    delayEntry(2_000)
-                    IconPreloader.preloadCatalogImagesIconPreloaderEntry(
-                        context, local.catalog.apps
-                    )
+                    // Hotfix (v10.179.0): 2s landed in the
+                    // middle of startup heavy work; wait
+                    // until the store is idle, and never
+                    // let preload kill the process.
+                    delayEntry(15_000)
+                    try {
+                        IconPreloader.preloadCatalogImagesIconPreloaderEntry(
+                            context, local.catalog.apps
+                        )
+                    } catch (e: Throwable) {
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                    }
                 }
             }
             if (settings.autoRefresh && !offlineMode) refresh(silent = true)
@@ -2346,8 +2363,12 @@ internal class StoreState(private val context: Context, private val scope: Corou
                         )
                     }
                 }
-            } catch (e: Exception) {
-                AppLog.logAppLogEntry(context, "目录刷新失败：${e.messageEntry()}")
+            } catch (e: Throwable) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                try {
+                    AppLog.logAppLogEntry(context, "目录刷新失败：${e.messageEntry()}")
+                } catch (_: Throwable) {
+                }
                 withMainEntry {
                     val current = catalogState
                     if (current != null) {
@@ -2356,7 +2377,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                                 "现在没网，显示的是${originText(current.origin)}目录。"
                             } else {
                                 "目录刷新失败：" +
-                                    plainRefreshReason(e) +
+                                    plainRefreshReason(e as? Exception ?: Exception(e.message)) +
                                     "，显示的是旧目录。"
                             }
                         )
@@ -2587,6 +2608,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
 
     /** Re-read installed state (after returning from the system installer). */
     internal fun refreshInstalled() {
+        InstalledApps.clearVersionSnapshotInstalledAppsEntry()
         installedTick++
         rebuildWidget()
     }
@@ -2599,8 +2621,12 @@ internal class StoreState(private val context: Context, private val scope: Corou
      */
     private fun rebuildWidget() {
         scope.launchIoEntry {
-            StoreWidgetProvider
-                .rebuildAndRefresh(context)
+            try {
+                StoreWidgetProvider
+                    .rebuildAndRefresh(context)
+            } catch (e: Throwable) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+            }
         }
     }
 

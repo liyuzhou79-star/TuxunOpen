@@ -10234,22 +10234,46 @@ object InstalledApps {
      * versionCode/versionName, so this asks PackageManager
      * for nothing extra. Detail surfaces still use [info].
      */
+    // Hotfix (v10.179.0): update checks used to call
+    // getPackageInfo once per catalog app (3965 binder
+    // IPCs + NameNotFoundExceptions, on the main thread
+    // for the badge, repeated every startup tick).
+    // One installed-packages snapshot serves the whole
+    // catalog; refreshInstalled clears it.
+    @Volatile
+    private var versionSnapshot: Map<String, InstalledInfo>? = null
+
+    internal fun clearVersionSnapshot() {
+        versionSnapshot = null
+    }
+
     internal fun versionInfo(
         context: Context,
         packageName: String,
     ): InstalledInfo? {
-        val pkg = try {
-            context.packageManager.getPackageInfo(packageName, 0)
-        } catch (_: PackageManager.NameNotFoundException) {
-            return null
+        var snap = versionSnapshot
+        if (snap == null) {
+            val built = HashMap<String, InstalledInfo>()
+            try {
+                for (pkg in context.packageManager
+                    .getInstalledPackages(0)) {
+                    val code = if (SharedSdkInt >=
+                        SharedVersionCodeP) {
+                        pkg.longVersionCode
+                    } else {
+                        @Suppress("DEPRECATION")
+                        pkg.versionCode.toLongEntry()
+                    }
+                    built[pkg.packageName] =
+                        installedInfoEntry(
+                            pkg.versionName, code, null)
+                }
+            } catch (_: Throwable) {
+            }
+            snap = built
+            versionSnapshot = built
         }
-        val code = if (SharedSdkInt >= SharedVersionCodeP) {
-            pkg.longVersionCode
-        } else {
-            @Suppress("DEPRECATION")
-            pkg.versionCode.toLongEntry()
-        }
-        return installedInfoEntry(pkg.versionName, code, null)
+        return snap[packageName]
     }
 
     internal fun signingCertSha256(pkg: PackageInfo): String? {
@@ -16008,6 +16032,9 @@ internal inline fun AppLog.clearLastCrashAppLogEntry(context: Context) =
 
 internal inline fun InstalledApps.infoInstalledAppsEntry(context: Context, packageName: String): InstalledInfo? =
     info(context, packageName)
+
+internal inline fun InstalledApps.clearVersionSnapshotInstalledAppsEntry() =
+    clearVersionSnapshot()
 
 internal inline fun InstalledApps.versionInfoInstalledAppsEntry(
         context: Context,
