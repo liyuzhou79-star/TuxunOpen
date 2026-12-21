@@ -1,10 +1,18 @@
 @file:OptIn(
-    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.tuxunopen.android.data.HistoryEntry
 
 import com.tuxunopen.android.data.formatAgeEntry
 
@@ -677,7 +685,7 @@ internal fun DetailScreen(
                             InfoRowEntry("包名", app.packageName)
                             val clipboard = androidx.compose.ui.platform
                                 .LocalClipboardManager.current
-                            androidx.compose.material3.TextButton(
+                            TextButton(
                                 onClick = {
                                     linkContext.safeCopyText(
                                         clipboard,
@@ -1125,7 +1133,7 @@ internal fun DetailScreen(
  * Fit (not Crop) so nothing of the screenshot is cut off.
  */
 @OptIn(
-    androidx.compose.foundation.ExperimentalFoundationApi::class,
+    ExperimentalFoundationApi::class,
 )
 @Composable
 private fun ScreenshotGallery(
@@ -1167,9 +1175,9 @@ private fun ScreenshotGallery(
         zoomOffset = SharedOffsetZero
     }
     val galleryScope = appCoroutineScopeEntry()
-    androidx.compose.ui.window.Dialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(
+        properties = DialogProperties(
             usePlatformDefaultWidth = false,
         ),
     ) {
@@ -1177,7 +1185,7 @@ private fun ScreenshotGallery(
             modifier = SharedFillMaxSize
                 .thenEntry(sharedBackgroundModifierEntry(appBackgroundColorEntry())),
         ) {
-            androidx.compose.foundation.pager.HorizontalPager(
+            HorizontalPager(
                 state = pagerState,
                 modifier = SharedFillMaxSize,
                 userScrollEnabled = zoomScale <= 1.01f,
@@ -1626,11 +1634,11 @@ private var permGroupsCache: List<PermissionGroup>? = null
 private var cleanNotesSource: String? = null
 private var cleanNotesCache: String? = null
 private var historySource:
-    List<com.tuxunopen.android.data.HistoryEntry>? = null
+    List<HistoryEntry>? = null
 private var historyVersion: String? = null
 private var historyNotes: String? = null
 private var historyCache: Pair<
-    List<com.tuxunopen.android.data.HistoryEntry>,
+    List<HistoryEntry>,
     List<String>,
     >? = null
 
@@ -1661,7 +1669,7 @@ private inline fun cleanNotesCached(raw: String): String {
 private inline fun historyPairCached(
     app: CatalogApp,
 ): Pair<
-    List<com.tuxunopen.android.data.HistoryEntry>,
+    List<HistoryEntry>,
     List<String>,
     >? {
     val cached = historyCache
@@ -1679,7 +1687,7 @@ private inline fun historyPairCached(
 private inline fun historyPairStore(
     app: CatalogApp,
     built: Pair<
-        List<com.tuxunopen.android.data.HistoryEntry>,
+        List<HistoryEntry>,
         List<String>,
         >,
 ) {
@@ -1696,19 +1704,19 @@ private inline fun historyPairStore(
 // history rows. Same text, same rows.
 // UI-thread callers only (composition).
 private var dateChipApp:
-    com.tuxunopen.android.data.CatalogApp? = null
+    CatalogApp? = null
 private var dateChipDay = -1L
 private var dateChipCache: String? = null
 private var restApp:
-    com.tuxunopen.android.data.CatalogApp? = null
+    CatalogApp? = null
 private var restCache: String? = null
 private var shownHistorySource: List<
-    com.tuxunopen.android.data.HistoryEntry>? = null
+    HistoryEntry>? = null
 private var shownHistoryCache: List<
-    com.tuxunopen.android.data.HistoryEntry>? = null
+    HistoryEntry>? = null
 
 private inline fun detailDateChipCached(
-    app: com.tuxunopen.android.data.CatalogApp,
+    app: CatalogApp,
 ): String {
     val day = todayEpochDayEntry()
     val cached = dateChipCache
@@ -1727,7 +1735,7 @@ private inline fun detailDateChipCached(
 }
 
 private inline fun detailRestCached(
-    app: com.tuxunopen.android.data.CatalogApp,
+    app: CatalogApp,
 ): String {
     val cached = restCache
     if (cached != null && restApp === app) {
@@ -1743,8 +1751,8 @@ private inline fun detailRestCached(
 
 private inline fun detailShownHistoryCached(
     olderHistory: List<
-        com.tuxunopen.android.data.HistoryEntry>,
-): List<com.tuxunopen.android.data.HistoryEntry> {
+        HistoryEntry>,
+): List<HistoryEntry> {
     val cached = shownHistoryCache
     if (cached != null &&
         shownHistorySource === olderHistory
@@ -1754,7 +1762,7 @@ private inline fun detailShownHistoryCached(
     // Perf (v6.63.0): take copied per
     // recomposition; cap-stop collect.
     val out = ArrayList<
-        com.tuxunopen.android.data.HistoryEntry>()
+        HistoryEntry>()
     for (entry in olderHistory) {
         if (out.sizeEntry() >= 3) break
         out.addEntry(entry)

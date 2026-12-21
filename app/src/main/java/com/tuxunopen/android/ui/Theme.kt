@@ -1,9 +1,15 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 
 import com.tuxunopen.android.data.dpEntry
 import com.tuxunopen.android.data.SharedSdkInt
@@ -176,20 +182,20 @@ internal fun TuxunOpenTheme(
     val motionScheme = rememberEntry {
         MotionScheme.expressive()
     }
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    val density = LocalDensity.current
     val factor = when {
         fontScale != 1f -> fontScale
         largeFont -> 1.18f
         else -> 1f
     }
     val scaled = rememberEntry(density, factor) {
-        androidx.compose.ui.unit.Density(
+        Density(
             density = density.density,
             fontScale = density.fontScale * factor,
         )
     }
-    androidx.compose.runtime.CompositionLocalProvider(
-        androidx.compose.ui.platform.LocalDensity provides scaled,
+    CompositionLocalProvider(
+        LocalDensity provides scaled,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,

@@ -1,5 +1,7 @@
 package com.tuxunopen.android.data
 
+import java.util.Arrays
+
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
@@ -59,7 +61,7 @@ private inline fun medianPositive(
         }
     }
     if (kept == 0) return 0L
-    java.util.Arrays.sort(values, 0, kept)
+    Arrays.sort(values, 0, kept)
     val mid = kept / 2
     return if (kept % 2 == 1) {
         values[mid]

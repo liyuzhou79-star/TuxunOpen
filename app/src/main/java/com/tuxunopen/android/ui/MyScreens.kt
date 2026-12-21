@@ -1,9 +1,35 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import android.content.Context
+import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.ui.platform.LocalClipboardManager
+import com.tuxunopen.android.data.AutoUpdatePolicy
+import com.tuxunopen.android.data.BatchOperationStore
+import com.tuxunopen.android.data.CatalogSnapshotStore
+import com.tuxunopen.android.data.CatalogSource
+import com.tuxunopen.android.data.CatalogSubscriptionStore
+import com.tuxunopen.android.data.DownloadRecord
+import com.tuxunopen.android.data.FavoriteGroup
+import com.tuxunopen.android.data.FavoriteGroups
+import com.tuxunopen.android.data.FavoritesStore
+import com.tuxunopen.android.data.HomeSectionsStore
+import com.tuxunopen.android.data.InstalledInfo
+import com.tuxunopen.android.data.NotificationInboxStore
+import com.tuxunopen.android.data.PersonalNotesStore
+import com.tuxunopen.android.data.SavedSearches
+import com.tuxunopen.android.data.SearchHistoryStore
+import com.tuxunopen.android.data.StorageCleaner
+import com.tuxunopen.android.data.StorageManager
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.net.HttpURLConnection
 
 import com.tuxunopen.android.data.applyAuthHeaderGitHubAuthEntry
 import com.tuxunopen.android.data.cachedUserGitHubAuthEntry
@@ -187,6 +213,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.152.0 · 3457" to "精简性能：离线目录第四十三轮瘦身、全限定名缩短；样子不变。",
     "v10.151.0 · 3457" to "精简性能：离线目录第四十二轮瘦身、冗余类型标注再清理；样子不变。",
     "v10.150.0 · 3457" to "精简性能：离线目录第四十一轮瘦身、冗余类型标注再清理；样子不变。",
     "v10.149.0 · 3457" to "精简性能：离线目录第四十轮瘦身；样子不变。",
@@ -1531,7 +1558,7 @@ private fun MyRoot(
             GroupCard {
                 val cleanContext = appContextEntry()
                 val storageUsage = rememberEntry(state.apps) {
-                    com.tuxunopen.android.data.StorageManager
+                    StorageManager
                         .usage(cleanContext)
                 }
                 MenuRowEntry(
@@ -1695,7 +1722,7 @@ private fun MyRoot(
                 MenuRowEntry(
                     IconSystemUpdate,
                     "更新策略",
-                    com.tuxunopen.android.data.AutoUpdatePolicy
+                    AutoUpdatePolicy
                         .summary(state.settings),
                 ) {
                     onPage(SharedMyPageUpdatePolicy)
@@ -2666,8 +2693,8 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         SubTopBarEntry("下载记录", onBack)
         val recordsContext = appContextEntry()
         AppRowEnd(modifier = SharedFillMaxWidthPaddingH16V2) {
-            androidx.compose.material3.TextButton(onClick = {
-                com.tuxunopen.android.data.DownloadRecords
+            TextButton(onClick = {
+                DownloadRecords
                     .clear(recordsContext)
                 recordsTick++
             }, shapes = appButtonShapesEntry(), contentPadding = SharedButtonContentPadding, colors = appTextButtonColorsEntry()) { AppPlainTextEntry("清空记录") }
@@ -2803,7 +2830,7 @@ private fun InstalledScreen(
         mutableStateEntry<List<CatalogApp>>(emptyListEntry())
     }
     var uninstallLauncher:
-        androidx.activity.result.ActivityResultLauncher<Intent>? = null
+        ActivityResultLauncher<Intent>? = null
     uninstallLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
     ) {
@@ -3342,7 +3369,7 @@ private fun SettingsScreen(
                 MenuRowEntry(
                     IconSystemUpdate,
                     "更新策略",
-                    com.tuxunopen.android.data.AutoUpdatePolicy.summary(state.settings),
+                    AutoUpdatePolicy.summary(state.settings),
                 ) {
                     onOpenUpdatePolicy()
                 }
@@ -3592,14 +3619,14 @@ private fun SettingsScreen(
                                     // Never silent (v3.0.0
                                     // external-jump audit).
                                     try {
-                                        android.widget.Toast
+                                        Toast
                                             .makeText(
                                                 notifContext,
                                                 "没打开通知设置，" +
                                                     "请到系统设置里" +
                                                     "给 TuxunOpen " +
                                                     "开通知",
-                                                android.widget.Toast
+                                                Toast
                                                     .LENGTH_SHORT,
                                             ).showEntry()
                                     } catch (_: Exception) {
@@ -3704,7 +3731,7 @@ private fun DataManagementCard(state: StoreState) {
     @Suppress("UNUSED_EXPRESSION")
     tick
     val cacheBytes = rememberEntry(tick) {
-        com.tuxunopen.android.data.StorageCleaner.cacheBytes(context)
+        StorageCleaner.cacheBytes(context)
     }
     val recordCount = rememberEntry(tick) {
         // Perf (v10.10.0): count() answers without
@@ -3712,7 +3739,7 @@ private fun DataManagementCard(state: StoreState) {
         DownloadRecords.countDownloadRecordsEntry(context)
     }
     val searchCount = rememberEntry(tick) {
-        com.tuxunopen.android.data.SearchHistoryStore.load(context).sizeEntry()
+        SearchHistoryStore.load(context).sizeEntry()
     }
     GroupCard {
         MenuRowEntry(
@@ -3722,7 +3749,7 @@ private fun DataManagementCard(state: StoreState) {
                 com.tuxunopen.android.data.formatSize(cacheBytes) +
                 "，点一下清掉",
         ) {
-            val freed = com.tuxunopen.android.data.StorageCleaner
+            val freed = StorageCleaner
                 .clean(context)
             feedback = "已清理 " +
                 com.tuxunopen.android.data.formatSize(freed) +
@@ -3735,7 +3762,7 @@ private fun DataManagementCard(state: StoreState) {
             "清理图标缓存",
             "只删缓存的 App 图标和截图，下次打开重新加载",
         ) {
-            val freed = com.tuxunopen.android.data.StorageCleaner
+            val freed = StorageCleaner
                 .cleanIcons(context)
             feedback = "图标缓存已清理 " +
                 com.tuxunopen.android.data.formatSize(freed) + "。"
@@ -3962,7 +3989,7 @@ private fun AboutScreen(
                                 "https://api.github.com/repos/" +
                                     "liyuzhou79-star/TuxunOpen/releases/latest",
                             ).openConnectionEntry()
-                                as java.net.HttpURLConnection).applyEntry {
+                                as HttpURLConnection).applyEntry {
                                 connectTimeout = 10_000
                                 readTimeout = 15_000
                                 // Hardening (v10.9.0): this
@@ -3992,7 +4019,7 @@ private fun AboutScreen(
                             val body = try {
                                 conn.inputStreamEntry().use { input ->
                                     val out =
-                                        java.io.ByteArrayOutputStream(
+                                        ByteArrayOutputStream(
                                             32 * 1024,
                                         )
                                     val buf =
@@ -4010,7 +4037,7 @@ private fun AboutScreen(
                                         if (out.sizeEntry() + n >
                                             512 * 1024
                                         ) {
-                                            throw java.io.IOException(
+                                            throw IOException(
                                                 "response too large",
                                             )
                                         }
@@ -4033,7 +4060,7 @@ private fun AboutScreen(
                             // the updates page's own
                             // comparator; tag is capped.
                             if (httpCode !in 200..299) {
-                                throw java.io.IOException(
+                                throw IOException(
                                     "http " + httpCode,
                                 )
                             }
@@ -4209,7 +4236,7 @@ private fun AboutScreen(
                     if (crashText != null) showCrash = true
                 }
                 if (showCrash && crashText != null) {
-                    androidx.compose.material3.AlertDialog(
+                    AlertDialog(
                         onDismissRequest = { showCrash = false },
                         title = { AppPlainTextEntry("上次崩溃记录") },
                         text = {
@@ -4223,7 +4250,7 @@ private fun AboutScreen(
                             }
                         },
                         confirmButton = {
-                            androidx.compose.material3.TextButton(
+                            TextButton(
                                 onClick = {
                                     // Guard (v10.30.0):
                                     // this copy bypassed
@@ -4236,7 +4263,7 @@ private fun AboutScreen(
                                     // words as safeCopy.
                                     val cm = context
                                         .getSystemServiceEntry(
-                                            android.content.Context
+                                            Context
                                                 .CLIPBOARD_SERVICE,
                                         ) as? android.content
                                             .ClipboardManager
@@ -4261,7 +4288,7 @@ private fun AboutScreen(
                                     }
                                     if (!copied) {
                                         try {
-                                            android.widget.Toast
+                                            Toast
                                                 .makeText(
                                                     context,
                                                     "内容太长，复制发不出去，改用导出日志",
@@ -4279,7 +4306,7 @@ private fun AboutScreen(
                             ) { AppPlainTextEntry("复制") }
                         },
                         dismissButton = {
-                            androidx.compose.material3.TextButton(
+                            TextButton(
                                 onClick = {
                                     AppLog.clearLastCrashAppLogEntry(context)
                                     crashTick += 1
@@ -4297,7 +4324,7 @@ private fun AboutScreen(
     }
 }
 
-private inline fun openUrl(context: android.content.Context, url: String) {
+private inline fun openUrl(context: Context, url: String) {
     // One guarded door for every web link (v2.8.0 audit).
     context.safeOpenUrlEntry(url)
 }
@@ -4350,10 +4377,10 @@ private fun FavoritesScreen(
     var groupNameText by rememberSaveableEmptyStringStateEntry()
     var groupError by rememberNullState<String>()
     var renameGroupTarget by rememberEntry {
-        mutableStateEntry<com.tuxunopen.android.data.FavoriteGroup?>(null)
+        mutableStateEntry<FavoriteGroup?>(null)
     }
     var deleteGroupTarget by rememberEntry {
-        mutableStateEntry<com.tuxunopen.android.data.FavoriteGroup?>(null)
+        mutableStateEntry<FavoriteGroup?>(null)
     }
     var moveGroupApp by rememberNullState<CatalogApp>()
     var tagEditApp by rememberNullState<CatalogApp>()
@@ -4363,7 +4390,7 @@ private fun FavoritesScreen(
     var importError by rememberNullState<String>()
     var favFeedback by rememberNullState<String>()
     val favContext = appContextEntry()
-    val favClipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val favClipboard = LocalClipboardManager.current
     // Slim (v5.2.0): filter/sort/tag summary used to re-run
     // over the whole list on every recomposition; cache them
     // and only recompute when favorites/tags/groups change.
@@ -5352,10 +5379,10 @@ private fun FavoritesScreen(
  */
 private inline fun favoritesExportText(
     state: StoreState,
-    context: android.content.Context,
+    context: Context,
 ): String {
     val root = jsonObjectEntry(
-        com.tuxunopen.android.data.FavoritesStore
+        FavoritesStore
             .exportJson(context, state.apps),
     )
     val favorites = root.optJSONArrayEntry("favorites")
@@ -6482,7 +6509,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
             )
         }
         SpacerH4Entry()
-        androidx.compose.material3.LinearProgressIndicator(
+        LinearProgressIndicator(
             progress = { animatedFraction },
             modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry()),
         )
@@ -6839,7 +6866,7 @@ private fun HealthGapSection(
 @Composable
 private fun SettingsBackupCard(state: StoreState) {
     val context = appContextEntry()
-    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val clipboard = LocalClipboardManager.current
     var showImport by rememberFalseStateEntry()
     var importText by rememberEmptyStringStateEntry()
     var importError by rememberNullState<String>()
@@ -6985,7 +7012,7 @@ private fun SettingsBackupCard(state: StoreState) {
 
 private fun settingsBackupText(
     state: StoreState,
-    context: android.content.Context,
+    context: Context,
 ): String {
     val s = state.settings
     val settings = jsonObjectEntry()
@@ -7044,37 +7071,37 @@ private fun settingsBackupText(
         .putEntry("subscriptions", subscriptions)
         .putEntry(
             "catalogSubscriptions",
-            com.tuxunopen.android.data.CatalogSubscriptionStore
+            CatalogSubscriptionStore
                 .exportJsonArray(context),
         )
         .putEntry(
             "favoriteGroups",
-            com.tuxunopen.android.data.FavoriteGroups
+            FavoriteGroups
                 .exportJsonArray(context),
         )
         .putEntry(
             "savedSearches",
-            com.tuxunopen.android.data.SavedSearches
+            SavedSearches
                 .exportJsonArray(context),
         )
         .putEntry(
             "personalNotes",
-            com.tuxunopen.android.data.PersonalNotesStore
+            PersonalNotesStore
                 .exportJsonArray(context),
         )
         .putEntry(
             "homeSections",
-            com.tuxunopen.android.data.HomeSectionsStore
+            HomeSectionsStore
                 .exportJsonArray(context),
         )
         .putEntry(
             "catalogChangeHistory",
-            com.tuxunopen.android.data.CatalogSnapshotStore
+            CatalogSnapshotStore
                 .exportHistoryJsonArray(context),
         )
         .putEntry(
             "notificationInbox",
-            com.tuxunopen.android.data.NotificationInboxStore
+            NotificationInboxStore
                 .exportJsonArray(context),
         )
         .putEntry(
@@ -7086,7 +7113,7 @@ private fun settingsBackupText(
         )
         .putEntry(
             "batchOperation",
-            com.tuxunopen.android.data.BatchOperationStore
+            BatchOperationStore
                 .exportJsonObject(context) ?: SharedJsonNull,
         )
         .toStringEntry()
@@ -7095,7 +7122,7 @@ private fun settingsBackupText(
 /** Returns a plain-words summary, or null when nothing parsed. */
 private fun applySettingsBackup(
     state: StoreState,
-    context: android.content.Context,
+    context: Context,
     raw: String,
 ): String? {
     val start = raw.indexOfEntry('{')
@@ -7149,7 +7176,7 @@ private fun applySettingsBackup(
                         cur.downloadSpeedLimitKbps
                     },
                 catalogSource = if (settings.hasEntry("catalogSource")) {
-                    com.tuxunopen.android.data.CatalogSource
+                    CatalogSource
                         .fromId(settings.optStringEntry("catalogSource"))
                         .id
                 } else {
@@ -7330,11 +7357,11 @@ private fun applySettingsBackup(
             applied++
         }
     }
-    val groups = com.tuxunopen.android.data.FavoriteGroups
+    val groups = FavoriteGroups
         .parseJsonArray(root.optJSONArrayEntry("favoriteGroups"))
     var addedGroups = 0
     if (groups.isNotEmptyEntry()) {
-        val result = com.tuxunopen.android.data.FavoriteGroups
+        val result = FavoriteGroups
             .mergeImported(
                 context, groups, knownIds,
             )
@@ -7353,20 +7380,20 @@ private fun applySettingsBackup(
         state.refreshCatalogSubscriptionsEntry()
         applied++
     }
-    val searches = com.tuxunopen.android.data.SavedSearches
+    val searches = SavedSearches
         .parseJsonArray(root.optJSONArrayEntry("savedSearches"))
     var addedSearches = 0
     if (searches.isNotEmptyEntry()) {
-        addedSearches = com.tuxunopen.android.data.SavedSearches
+        addedSearches = SavedSearches
             .mergeImported(context, searches)
         state.refreshSavedSearchesEntry()
         applied++
     }
-    val personalNotes = com.tuxunopen.android.data.PersonalNotesStore
+    val personalNotes = PersonalNotesStore
         .parseJsonArray(root.optJSONArrayEntry("personalNotes"))
     var addedNotes = 0
     if (personalNotes.isNotEmptyEntry()) {
-        val result = com.tuxunopen.android.data.PersonalNotesStore
+        val result = PersonalNotesStore
             .mergeImported(
                 context, personalNotes,
                 // Catalog not loaded yet: keep everything
@@ -7377,10 +7404,10 @@ private fun applySettingsBackup(
         state.refreshRatingNotesEntry()
         applied++
     }
-    val homeSections = com.tuxunopen.android.data.HomeSectionsStore
+    val homeSections = HomeSectionsStore
         .parseJsonArray(root.optJSONArrayEntry("homeSections"))
     if (homeSections.isNotEmptyEntry() &&
-        com.tuxunopen.android.data.HomeSectionsStore
+        HomeSectionsStore
             .replaceAll(context, homeSections)
     ) {
         state.refreshHomeLayoutEntry()
@@ -7392,7 +7419,7 @@ private fun applySettingsBackup(
             root.optJSONArrayEntry("catalogChangeHistory"),
         )
     if (changeHistory.isNotEmptyEntry()) {
-        com.tuxunopen.android.data.CatalogSnapshotStore
+        CatalogSnapshotStore
             .mergeImportedHistory(context, changeHistory)
         state.refreshChangeHistoryEntry()
         applied++
@@ -7496,7 +7523,7 @@ private var queueEntriesCache:
     List<Pair<CatalogApp, DownloadState>>? = null
 private var installedPairsSource:
     List<Pair<CatalogApp,
-        com.tuxunopen.android.data.InstalledInfo>>? =
+        InstalledInfo>>? =
     null
 private var installedIgnoredSource: Set<String>? = null
 private var installedTripleCache:
@@ -7632,7 +7659,7 @@ private inline fun groupIndexStore(
 }
 
 private inline fun estimatedBytesCached(
-    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    records: List<DownloadRecord>,
     apps: List<CatalogApp>,
 ): Long? {
     val cached = estimatedBytesCache
@@ -7647,7 +7674,7 @@ private inline fun estimatedBytesCached(
 }
 
 private inline fun estimatedBytesStore(
-    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    records: List<DownloadRecord>,
     apps: List<CatalogApp>,
     built: Long,
 ) {
@@ -7657,7 +7684,7 @@ private inline fun estimatedBytesStore(
 }
 
 private inline fun topAppsCached(
-    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    records: List<DownloadRecord>,
 ): List<Map.Entry<String, Int>>? {
     val cached = topAppsCache
     return if (cached != null && topAppsSource === records) {
@@ -7668,7 +7695,7 @@ private inline fun topAppsCached(
 }
 
 private inline fun topAppsStore(
-    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    records: List<DownloadRecord>,
     built: List<Map.Entry<String, Int>>,
 ) {
     topAppsSource = records
@@ -7676,7 +7703,7 @@ private inline fun topAppsStore(
 }
 
 private inline fun failNotesCached(
-    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    records: List<DownloadRecord>,
 ): List<Map.Entry<String, Int>>? {
     val cached = failNotesCache
     return if (cached != null && failNotesSource === records) {
@@ -7687,7 +7714,7 @@ private inline fun failNotesCached(
 }
 
 private inline fun failNotesStore(
-    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    records: List<DownloadRecord>,
     built: List<Map.Entry<String, Int>>,
 ) {
     failNotesSource = records
@@ -7695,7 +7722,7 @@ private inline fun failNotesStore(
 }
 
 private inline fun recordsOkCached(
-    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    records: List<DownloadRecord>,
 ): Int? {
     val cached = recordsOkCache
     return if (cached != null && recordsOkSource === records) {
@@ -7706,7 +7733,7 @@ private inline fun recordsOkCached(
 }
 
 private inline fun recordsOkStore(
-    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    records: List<DownloadRecord>,
     built: Int,
 ) {
     recordsOkSource = records
@@ -7794,12 +7821,12 @@ internal inline fun queueRankEntry(download: DownloadState): Int =
 private inline fun queueStatusTextEntry(download: DownloadState): String =
     queueStatusText(download = download)
 
-private inline fun openUrlEntry(context: android.content.Context, url: String) =
+private inline fun openUrlEntry(context: Context, url: String) =
     openUrl(context = context, url = url)
 
 private inline fun favoritesExportTextEntry(
     state: StoreState,
-    context: android.content.Context,
+    context: Context,
 ): String =
     favoritesExportText(state = state, context = context)
 
@@ -7808,7 +7835,7 @@ internal fun licenseFamilyEntry(spdx: String): String =
 
 private inline fun settingsBackupTextEntry(
     state: StoreState,
-    context: android.content.Context,
+    context: Context,
 ): String =
     settingsBackupText(state = state, context = context)
 

@@ -1,10 +1,15 @@
 @file:OptIn(
-    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.OutlinedButton
+import com.tuxunopen.android.data.SearchHistoryStore
 
 import com.tuxunopen.android.data.searchSearchMatchEntry
 import com.tuxunopen.android.data.suggestionsSearchMatchEntry
@@ -232,14 +237,14 @@ private data class HomeLists(
 private object HomeListsCache {
     private var source: List<CatalogApp>? = null
     private var sections:
-        List<com.tuxunopen.android.data.HomeSection>? =
+        List<HomeSection>? =
         null
     private var lists: HomeLists? = null
 
     fun get(
         apps: List<CatalogApp>,
         visible: List<
-            com.tuxunopen.android.data.HomeSection,
+            HomeSection,
         >,
     ): HomeLists? {
         val cached = lists
@@ -255,7 +260,7 @@ private object HomeListsCache {
     fun put(
         apps: List<CatalogApp>,
         visible: List<
-            com.tuxunopen.android.data.HomeSection,
+            HomeSection,
         >,
         built: HomeLists,
     ) {
@@ -409,7 +414,7 @@ private inline fun searchSuggestionsCached(
  * one-pass count; they share it now, numbers identical.
  */
 internal fun countCategories(
-    apps: List<com.tuxunopen.android.data.CatalogApp>,
+    apps: List<CatalogApp>,
 ): Map<String, Int> {
     val counts = hashMapEntry<String, Int>(32)
     for (app in apps) {
@@ -689,27 +694,27 @@ internal fun HomeScreen(
                             .HomeSection,
                     ) = section in visible
                     val needById = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .RECENTLY_VIEWED,
                     ) || shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .NEWLY_ADDED,
                     )
                     val needPicks = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .FEATURED_CARDS,
                     ) || shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .TODAY_PICK,
                     ) || shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .CURATED,
                     )
                     val needCategories = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .CATEGORY_GRID,
                     ) || shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .CATEGORY_LISTS,
                     )
                     // Perf (v6.36.0): section visibility is
@@ -717,47 +722,47 @@ internal fun HomeScreen(
                     // set 11x per app (220 apps) was waste.
                     // Hoist to booleans, same sections.
                     val showCurated = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .CURATED,
                     )
                     val showAutoNew = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .AUTO_NEW,
                     )
                     val showPopular = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .POPULAR,
                     )
                     val showShotRich = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .SCREENSHOT_RICH,
                     )
                     val showDescRich = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .DESCRIPTION_RICH,
                     )
                     val showProfileComplete = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .PROFILE_COMPLETE,
                     )
                     val showActive = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .ACTIVE_PICKS,
                     )
                     val showFresh = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .FRESH_WEEK,
                     )
                     val showLight = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .PERMISSION_LIGHT,
                     )
                     val showPermissive = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .PERMISSIVE_PICKS,
                     )
                     val showSmallApps = shown(
-                        com.tuxunopen.android.data.HomeSection
+                        HomeSection
                             .SMALL_APPS,
                     )
                     // Slim (v6.17.0): sections below only ever
@@ -1824,7 +1829,7 @@ internal fun HomeScreen(
                                 AppBoxEntry(modifier = sharedWeightEntry(1f)) {
                                     SectionTitleEntry("最近看过")
                                 }
-                                androidx.compose.material3.TextButton(
+                                TextButton(
                                     onClick = { state.clearRecentlyViewedEntry() },
                                     shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
@@ -1903,7 +1908,7 @@ internal fun HomeScreen(
                             },
                             SharedHomeSectionRandomPick to {
                     itemEntry(key = "random-pick", contentType = "random-pick") {
-                        androidx.compose.material3.OutlinedButton(
+                        OutlinedButton(
                             onClick = pickRandomHome,
                             shapes = appButtonShapesEntry(),
                             modifier = SharedFillMaxWidthHeightInMin52, border = appOutlinedButtonBorderEntry(true),
@@ -2800,7 +2805,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     val context = appContextEntry()
     var history by rememberEntry {
         mutableStateEntry(
-            com.tuxunopen.android.data.SearchHistoryStore.load(context),
+            SearchHistoryStore.load(context),
         )
     }
     AppColumnFillMaxSize {
@@ -2868,7 +2873,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 AppFilterChipEntry(
                     selected = false,
                     onClick = {
-                        com.tuxunopen.android.data.SearchHistoryStore.clear(context)
+                        SearchHistoryStore.clear(context)
                         history = emptyListEntry()
                     },
                     label = { AppPlainTextEntry("清空") }, border = appFilterChipBorderEntry(true, false),
@@ -3549,7 +3554,7 @@ private fun BatchProgressCard(state: StoreState) {
                     if (downloading.isNotEmptyEntry() ||
                         queuedIds.isNotEmptyEntry()
                     ) {
-                        androidx.compose.material3.TextButton(
+                        TextButton(
                             onClick = {
                                 if (state.pausedAll) {
                                     state.resumePausedDownloadsEntry()
@@ -3579,7 +3584,7 @@ private fun BatchProgressCard(state: StoreState) {
                         }
                     }
                     if (active > 0) {
-                        androidx.compose.material3.TextButton(
+                        TextButton(
                             onClick = {
                                 // Perf (v10.16.0): the
                                 // few active ids resolve
@@ -3994,7 +3999,7 @@ internal fun UpdatesScreen(
                                     modifier = SharedPaddingStart8Top4,
                                 )
                             }
-                            androidx.compose.material3.TextButton(
+                            TextButton(
                                 onClick = { state.toggleIgnoredEntry(app) },
                                 shapes = appButtonShapesEntry(),
                                 contentPadding = SharedButtonContentPadding,
@@ -4004,7 +4009,7 @@ internal fun UpdatesScreen(
                     }
                     if (shownUpdates.sizeEntry() > 15) {
                         itemEntry(key = "updates-expand", contentType = "updates-expand") {
-                            androidx.compose.material3.TextButton(
+                            TextButton(
                                 onClick = {
                                     showAllUpdates = !showAllUpdates
                                     hapticsTickEntry()
@@ -4028,7 +4033,7 @@ internal fun UpdatesScreen(
                         itemEntry(key = "ignored-title", contentType = "ignored-title") {
                             Column {
                                 SectionTitleEntry("已忽略的更新")
-                                androidx.compose.material3.TextButton(
+                                TextButton(
                                     onClick = { state.setIgnoredEntry(emptySetEntry()) },
                                     shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
@@ -4052,7 +4057,7 @@ internal fun UpdatesScreen(
                                     onOpen = { state.openEntry(app) },
                                     onCancel = { state.cancelDownloadEntry(app) },
                                 )
-                                androidx.compose.material3.TextButton(
+                                TextButton(
                                     onClick = { state.toggleIgnoredEntry(app) },
                                     shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
@@ -4062,7 +4067,7 @@ internal fun UpdatesScreen(
                         }
                         if (ignored.sizeEntry() > 10) {
                             itemEntry(key = "ignored-toggle", contentType = "ignored-toggle") {
-                                androidx.compose.material3.TextButton(
+                                TextButton(
                                     onClick = {
                                         ignoredExpanded =
                                             !ignoredExpanded
@@ -4127,7 +4132,7 @@ internal fun UpdatesScreen(
                         }
                         if (upToDate.sizeEntry() > 10) {
                             itemEntry(key = "uptodate-toggle", contentType = "uptodate-toggle") {
-                                androidx.compose.material3.TextButton(
+                                TextButton(
                                     onClick = {
                                         upToDateExpanded =
                                             !upToDateExpanded

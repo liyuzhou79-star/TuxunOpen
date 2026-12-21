@@ -1,5 +1,21 @@
 package com.tuxunopen.android.ui
 
+import android.os.SystemClock
+import com.tuxunopen.android.StoreWidgetProvider
+import com.tuxunopen.android.data.AutoUpdatePolicy
+import com.tuxunopen.android.data.Catalog
+import com.tuxunopen.android.data.CatalogChangeEntry
+import com.tuxunopen.android.data.CatalogCountSnapshot
+import com.tuxunopen.android.data.CatalogSnapshotStore
+import com.tuxunopen.android.data.HomeSection
+import com.tuxunopen.android.data.HomeSectionsStore
+import com.tuxunopen.android.data.IgnoredUpdatesStore
+import com.tuxunopen.android.data.PersonalAppNote
+import com.tuxunopen.android.data.PersonalNotesStore
+import com.tuxunopen.android.data.RecentlyViewedStore
+import com.tuxunopen.android.data.StorageCleaner
+import java.util.concurrent.atomic.AtomicBoolean
+
 import com.tuxunopen.android.data.addCatalogChangeNotificationInboxStoreEntry
 import com.tuxunopen.android.data.addUpdateNotificationInboxStoreEntry
 import com.tuxunopen.android.data.canInstallDownloaderEntry
@@ -206,7 +222,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     // spinner flag; silent auto-refresh never set
     // refreshing, so manual+silent ran concurrently.
     private val refreshInFlight =
-        java.util.concurrent.atomic.AtomicBoolean(false)
+        AtomicBoolean(false)
     var settings by mutableStateEntry(SettingsStore.loadSettingsStoreEntry(context))
         private set
     var installedTick by mutableIntStateOf(0)
@@ -216,7 +232,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     var favorites by mutableStateEntry(FavoritesStore.loadFavoritesStoreEntry(context))
         private set
     var recentlyViewed by mutableStateEntry(
-        com.tuxunopen.android.data.RecentlyViewedStore.list(context),
+        RecentlyViewedStore.list(context),
     )
         private set
     // Slim (v6.22.0): read in the background backfill
@@ -245,7 +261,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
 
     internal fun markViewed(app: CatalogApp) {
         recentlyViewed =
-            com.tuxunopen.android.data.RecentlyViewedStore.add(context, app.id)
+            RecentlyViewedStore.add(context, app.id)
     }
 
     var refreshNote by mutableStateEntry<String?>(null)
@@ -704,19 +720,19 @@ internal class StoreState(private val context: Context, private val scope: Corou
     /** Personal rating notes (v1.4.0, data store): stars 1-5
      *  plus a free-text note per app, only on this phone. */
     var ratingNotes by mutableStateEntry<
-        List<com.tuxunopen.android.data.PersonalAppNote>>(
+        List<PersonalAppNote>>(
         emptyListEntry(),
     )
         private set
 
     internal fun ratingNoteOf(
         app: CatalogApp,
-    ): com.tuxunopen.android.data.PersonalAppNote? =
+    ): PersonalAppNote? =
         // Perf (v6.66.0): firstOrNull lambda pass;
         // scan directly to the hit.
         runEntry {
             var found:
-                com.tuxunopen.android.data.PersonalAppNote? =
+                PersonalAppNote? =
                 null
             for (note in ratingNotes) {
                 if (note.appId == app.id) {
@@ -729,7 +745,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
 
     internal fun refreshRatingNotes() {
         ratingNotes =
-            com.tuxunopen.android.data.PersonalNotesStore.list(context)
+            PersonalNotesStore.list(context)
     }
 
     /** Save stars+note together; both empty removes the entry.
@@ -739,7 +755,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         stars: Int,
         note: String,
     ): String? = try {
-        com.tuxunopen.android.data.PersonalNotesStore.save(
+        PersonalNotesStore.save(
             context, app.id, stars, note,
         )
         refreshRatingNotes()
@@ -750,7 +766,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     }
 
     internal fun clearRatingNote(appId: String) {
-        com.tuxunopen.android.data.PersonalNotesStore
+        PersonalNotesStore
             .remove(context, appId)
         refreshRatingNotes()
         hapticsTickEntry()
@@ -900,7 +916,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         // and the network on every refresh just to say no.
         // The settings preview still evaluates on demand.
         if (!settings.autoUpdateEnabled) return
-        val decision = com.tuxunopen.android.data.AutoUpdatePolicy
+        val decision = AutoUpdatePolicy
             .evaluateNow(context, settings)
         if (!decision.allowed) return
         // Slim (v6.18.0): the pending scan asks the system
@@ -939,7 +955,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     /** Home section layout (v1.4.0, data store): complete
      *  ordered layout, hidden sections included. */
     var homeLayout by mutableStateEntry(
-        com.tuxunopen.android.data.HomeSectionsStore.loadHomeSectionsStoreEntry(context),
+        HomeSectionsStore.loadHomeSectionsStoreEntry(context),
     )
         private set
 
@@ -947,12 +963,12 @@ internal class StoreState(private val context: Context, private val scope: Corou
     // filter+map; derivedStateOf recomputes only when the
     // layout itself changes. Same sections, same order.
     val visibleHomeSections:
-        List<com.tuxunopen.android.data.HomeSection>
+        List<HomeSection>
         by derivedStateOf {
             // Perf (v6.62.0): filter + map was two
             // passes; collect visible sections in one.
             val out = ArrayList<
-                com.tuxunopen.android.data.HomeSection,
+                HomeSection,
             >()
             for (entry in homeLayout) {
                 if (entry.visible) out.addEntry(entry.section)
@@ -962,20 +978,20 @@ internal class StoreState(private val context: Context, private val scope: Corou
 
     internal fun refreshHomeLayout() {
         homeLayout =
-            com.tuxunopen.android.data.HomeSectionsStore.loadHomeSectionsStoreEntry(context)
+            HomeSectionsStore.loadHomeSectionsStoreEntry(context)
     }
 
     internal fun moveHomeSection(
-        section: com.tuxunopen.android.data.HomeSection,
+        section: HomeSection,
         delta: Int,
     ) {
-        homeLayout = com.tuxunopen.android.data.HomeSectionsStore
+        homeLayout = HomeSectionsStore
             .move(context, section, delta)
         hapticsTickEntry()
     }
 
     internal fun toggleHomeSection(
-        section: com.tuxunopen.android.data.HomeSection,
+        section: HomeSection,
     ) {
         // Perf (v6.66.0): firstOrNull lambda pass;
         // scan directly to the hit.
@@ -986,13 +1002,13 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 break
             }
         }
-        homeLayout = com.tuxunopen.android.data.HomeSectionsStore
+        homeLayout = HomeSectionsStore
             .setVisible(context, section, !visible)
         hapticsTickEntry()
     }
 
     internal fun resetHomeLayout() {
-        com.tuxunopen.android.data.HomeSectionsStore.reset(context)
+        HomeSectionsStore.reset(context)
         refreshHomeLayout()
         hapticsDoubleClickEntry()
     }
@@ -1001,14 +1017,14 @@ internal class StoreState(private val context: Context, private val scope: Corou
      *  observation history recorded by CatalogRepository on
      *  every successful fetch, newest first. */
     var changeHistory by mutableStateEntry<
-        List<com.tuxunopen.android.data.CatalogChangeEntry>>(
+        List<CatalogChangeEntry>>(
         emptyListEntry(),
     )
         private set
 
     /** Catalog-size trend points from the data store. */
     var catalogCountSnapshots by mutableStateEntry<
-        List<com.tuxunopen.android.data.CatalogCountSnapshot>>(
+        List<CatalogCountSnapshot>>(
         emptyListEntry(),
     )
         private set
@@ -1018,14 +1034,14 @@ internal class StoreState(private val context: Context, private val scope: Corou
         private set
 
     internal fun refreshChangeHistory() {
-        val store = com.tuxunopen.android.data.CatalogSnapshotStore
+        val store = CatalogSnapshotStore
         changeHistory = store.history(context)
         catalogCountSnapshots = store.countSnapshots(context)
         dataNewlyAddedIds = store.lastNewlyAddedIds(context)
     }
 
     internal fun clearChangeHistory() {
-        com.tuxunopen.android.data.CatalogSnapshotStore
+        CatalogSnapshotStore
             .clearHistory(context)
         refreshChangeHistory()
         hapticsTickEntry()
@@ -1265,7 +1281,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     private val recordCatalogLock = Any()
 
     private fun recordCatalog(
-        catalog: com.tuxunopen.android.data.Catalog,
+        catalog: Catalog,
         recordDataSnapshot: Boolean = false,
     ) = synchronizedEntry(recordCatalogLock) {
         // Perf (v6.17.0): the data snapshot write used to run
@@ -1274,7 +1290,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         // background bookkeeping; history/trend still update.
         if (recordDataSnapshot) {
             try {
-                com.tuxunopen.android.data.CatalogSnapshotStore
+                CatalogSnapshotStore
                     .record(context, catalog)
             } catch (e: Exception) {
                 AppLog.logAppLogEntry(
@@ -1290,13 +1306,13 @@ internal class StoreState(private val context: Context, private val scope: Corou
     }
 
     internal fun clearRecentlyViewed() {
-        com.tuxunopen.android.data.RecentlyViewedStore.clear(context)
+        RecentlyViewedStore.clear(context)
         recentlyViewed = emptyListEntry()
     }
 
     internal fun setIgnored(ids: Set<String>) {
         ignoredUpdates = ids
-        com.tuxunopen.android.data.IgnoredUpdatesStore.save(context, ids)
+        IgnoredUpdatesStore.save(context, ids)
     }
 
     // Live download jobs + a per-app generation token. Cancelling a
@@ -1480,7 +1496,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
 
     internal fun toggleIgnored(app: CatalogApp) {
         ignoredUpdates =
-            com.tuxunopen.android.data.IgnoredUpdatesStore.toggle(context, app.id)
+            IgnoredUpdatesStore.toggle(context, app.id)
     }
 
     internal fun toggleFavorite(app: CatalogApp) {
@@ -1979,13 +1995,13 @@ internal class StoreState(private val context: Context, private val scope: Corou
     private var healthyApps: List<CatalogApp>? = null
     private var healthyTick = -1
     private var healthyVisible:
-        List<com.tuxunopen.android.data.HomeSection>? =
+        List<HomeSection>? =
         null
     private var healthyCache: List<CatalogApp>? = null
 
     internal fun healthyPicks(
         visible: List<
-            com.tuxunopen.android.data.HomeSection>,
+            HomeSection>,
     ): List<CatalogApp> {
         val current = apps
         val tick = installedTick
@@ -1998,7 +2014,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             return cached
         }
         val top = if (
-            com.tuxunopen.android.data.HomeSection
+            HomeSection
                 .HEALTHY_PICKS !in visible
         ) {
             emptyListEntry()
@@ -2042,7 +2058,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             try {
                 startInner()
             } catch (e: Exception) {
-                com.tuxunopen.android.data.AppLog.log(
+                AppLog.log(
                     context, "启动加载失败：${e.messageEntry()}",
                 )
             }
@@ -2079,7 +2095,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             // Both are background work now; neither gates the
             // first screen or the catalog pull.
             scope.launchIoEntry {
-                com.tuxunopen.android.data.StorageCleaner
+                StorageCleaner
                     .cleanOldDownloads(context)
                 if (local != null) {
                     recordCatalog(local.catalog)
@@ -2180,7 +2196,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 // that actually landed starts the
                 // 30-minute auto-refresh quiet period.
                 lastRefreshElapsed =
-                    android.os.SystemClock
+                    SystemClock
                         .elapsedRealtime()
                 val unchanged = oldCatalog != null &&
                     oldCatalog.generatedAt.isNotBlankEntry() &&
@@ -2322,7 +2338,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                     checkCatalogSubscriptionAlerts(
                         fresh.catalog.apps,
                     )
-                    com.tuxunopen.android.StoreWidgetProvider
+                    StoreWidgetProvider
                         .rebuildAndRefresh(context)
                     notifyNewUpdates(fresh.catalog.apps)
                     if (!unchanged) {
@@ -2584,7 +2600,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
      */
     private fun rebuildWidget() {
         scope.launchIoEntry {
-            com.tuxunopen.android.StoreWidgetProvider
+            StoreWidgetProvider
                 .rebuildAndRefresh(context)
         }
     }
@@ -3042,7 +3058,7 @@ internal inline fun StoreState.groupOfEntry(app: CatalogApp): FavoriteGroup? =
 
 internal inline fun StoreState.healthyPicksEntry(
         visible: List<
-            com.tuxunopen.android.data.HomeSection>,
+            HomeSection>,
     ): List<CatalogApp> =
     healthyPicks(visible = visible)
 
@@ -3092,7 +3108,7 @@ internal inline fun StoreState.moveFavoriteToGroupEntry(app: CatalogApp, groupId
     moveFavoriteToGroup(app = app, groupId = groupId)
 
 internal inline fun StoreState.moveHomeSectionEntry(
-        section: com.tuxunopen.android.data.HomeSection,
+        section: HomeSection,
         delta: Int,
     ) =
     moveHomeSection(section = section, delta = delta)
@@ -3114,7 +3130,7 @@ internal inline fun StoreState.queuePendingUpdatesEntry(): Int =
 
 internal inline fun StoreState.ratingNoteOfEntry(
         app: CatalogApp,
-    ): com.tuxunopen.android.data.PersonalAppNote? =
+    ): PersonalAppNote? =
     ratingNoteOf(app = app)
 
 internal inline fun StoreState.refreshEntry(silent: Boolean = false) =
@@ -3244,7 +3260,7 @@ internal inline fun StoreState.toggleFavoriteEntry(app: CatalogApp) =
     toggleFavorite(app = app)
 
 internal inline fun StoreState.toggleHomeSectionEntry(
-        section: com.tuxunopen.android.data.HomeSection,
+        section: HomeSection,
     ) =
     toggleHomeSection(section = section)
 

@@ -1,9 +1,14 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
+import com.tuxunopen.android.data.StorageUsage
 
 import com.tuxunopen.android.data.formatRetentionDaysEntry
 
@@ -98,7 +103,7 @@ internal fun CatalogSourceCard(state: StoreState) {
                 )
             }
             if (state.refreshing) {
-                androidx.compose.material3.LoadingIndicator(
+                LoadingIndicator(
                     modifier = SharedSize24,
                 )
             }
@@ -848,11 +853,11 @@ private inline fun changelogActiveCached(
 // object identity. Same rows, same text.
 // UI-thread callers only (composition).
 private var storageUsageSource:
-    com.tuxunopen.android.data.StorageUsage? = null
+    StorageUsage? = null
 private var storageRowsCache: List<StorageRowSpec>? = null
 
 private inline fun storageRowsCached(
-    usage: com.tuxunopen.android.data.StorageUsage,
+    usage: StorageUsage,
 ): List<StorageRowSpec>? {
     val cached = storageRowsCache
     return if (cached != null &&
@@ -865,7 +870,7 @@ private inline fun storageRowsCached(
 }
 
 private inline fun storageRowsStore(
-    usage: com.tuxunopen.android.data.StorageUsage,
+    usage: StorageUsage,
     rows: List<StorageRowSpec>,
 ) {
     storageUsageSource = usage

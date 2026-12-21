@@ -1,9 +1,13 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.ui.graphics.ImageBitmap
 
 import com.tuxunopen.android.data.cachedUserGitHubAuthEntry
 import com.tuxunopen.android.data.clearGitHubAuthEntry
@@ -545,7 +549,7 @@ private fun GitHubAvatar(url: String?) {
     // once instead of flashing the placeholder
     // while the effect re-checks the same cache.
     var bitmap by rememberEntry(url) {
-        mutableStateEntry<androidx.compose.ui.graphics.ImageBitmap?>(
+        mutableStateEntry<ImageBitmap?>(
             if (url == null) null else peekImageCacheEntry(url, 256),
         )
     }

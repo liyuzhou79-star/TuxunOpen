@@ -1,10 +1,23 @@
 @file:OptIn(
-    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import com.tuxunopen.android.data.DownloadTrafficEntry
+import com.tuxunopen.android.data.MonthlyUsageReport
+import com.tuxunopen.android.data.StorageSlice
+import com.tuxunopen.android.data.StorageUsage
+import com.tuxunopen.android.data.TrafficBucket
+import java.io.OutputStreamWriter
 
 import com.tuxunopen.android.data.storageSlicesEntry
 
@@ -138,13 +151,13 @@ private var monthEntriesSource:
         .DownloadTrafficEntry>? = null
 private val monthEntriesCache = HashMap<
     String,
-    List<com.tuxunopen.android.data.DownloadTrafficEntry>,
+    List<DownloadTrafficEntry>,
 >()
 
 private inline fun monthEntriesCached(
-    context: android.content.Context,
+    context: Context,
     monthKey: String,
-): List<com.tuxunopen.android.data.DownloadTrafficEntry> {
+): List<DownloadTrafficEntry> {
     val traffic = DownloadTrafficStore.listDownloadTrafficStoreEntry(context)
     if (monthEntriesSource !== traffic) {
         monthEntriesSource = traffic
@@ -153,7 +166,7 @@ private inline fun monthEntriesCached(
     val cached = monthEntriesCache[monthKey]
     if (cached != null) return cached
     val out = ArrayList<
-        com.tuxunopen.android.data.DownloadTrafficEntry>()
+        DownloadTrafficEntry>()
     for (entry in traffic) {
         if (monthKeyOfEntry(entry.timeMillis) == monthKey) {
             out.addEntry(entry)
@@ -185,7 +198,7 @@ internal fun MonthlyReportScreen(
                 ?.use { out ->
                     // Perf (v6.79.0): stream instead of copying
                     // the whole export into a byte array.
-                    java.io.OutputStreamWriter(out, SharedUtf8)
+                    OutputStreamWriter(out, SharedUtf8)
                         .use { writer -> writer.writeEntry(pendingSave) }
                 } != null
         } catch (_: Exception) {
@@ -868,10 +881,10 @@ internal fun WidgetScreen(
     val appById = state.appsByIdEntry()
     val placedCount = rememberEntry(tick) {
         try {
-            android.appwidget.AppWidgetManager
+            AppWidgetManager
                 .getInstance(context)
                 .getAppWidgetIds(
-                    android.content.ComponentName(
+                    ComponentName(
                         context,
                         com.tuxunopen.android
                             .StoreWidgetProvider::class.java,
@@ -883,7 +896,7 @@ internal fun WidgetScreen(
     }
     val pinSupported = rememberEntry {
         try {
-            android.appwidget.AppWidgetManager
+            AppWidgetManager
                 .getInstance(context)
                 .isRequestPinAppWidgetSupported
         } catch (_: Exception) {
@@ -1222,7 +1235,7 @@ private var monthExportSource: Any? = null
 private var monthExportCache: String? = null
 private var monthDaysSource: Any? = null
 private var monthDaysCache:
-    List<com.tuxunopen.android.data.TrafficBucket>? =
+    List<TrafficBucket>? =
     null
 
 private inline fun monthExportCached(report: Any): String {
@@ -1234,7 +1247,7 @@ private inline fun monthExportCached(report: Any): String {
     }
     val built = MonthlyUsageReports.exportTextMonthlyUsageReportsEntry(
         report as
-            com.tuxunopen.android.data.MonthlyUsageReport,
+            MonthlyUsageReport,
     )
     monthExportSource = report
     monthExportCache = built
@@ -1243,7 +1256,7 @@ private inline fun monthExportCached(report: Any): String {
 
 private inline fun monthActiveDaysCached(
     report: Any,
-): List<com.tuxunopen.android.data.TrafficBucket>? {
+): List<TrafficBucket>? {
     val cached = monthDaysCache
     return if (cached != null &&
         monthDaysSource === report
@@ -1256,7 +1269,7 @@ private inline fun monthActiveDaysCached(
 
 private inline fun monthActiveDaysStore(
     report: Any,
-    built: List<com.tuxunopen.android.data.TrafficBucket>,
+    built: List<TrafficBucket>,
 ) {
     monthDaysSource = report
     monthDaysCache = built
@@ -1268,16 +1281,16 @@ private inline fun monthActiveDaysStore(
 // source identity. Same rows, same order, same
 // max. UI-thread callers only (composition).
 private var monthLiveSource:
-    com.tuxunopen.android.data.StorageUsage? = null
+    StorageUsage? = null
 private var monthLiveCache: Pair<
-    List<com.tuxunopen.android.data.StorageSlice>,
+    List<StorageSlice>,
     Long,
     >? = null
 
 private inline fun monthLiveSlicesCached(
-    live: com.tuxunopen.android.data.StorageUsage,
+    live: StorageUsage,
 ): Pair<
-    List<com.tuxunopen.android.data.StorageSlice>,
+    List<StorageSlice>,
     Long,
     > {
     val cached = monthLiveCache
@@ -1286,7 +1299,7 @@ private inline fun monthLiveSlicesCached(
     }
     // Keep + max in one pass, exactly as before.
     val kept = ArrayList<
-        com.tuxunopen.android.data.StorageSlice>(8)
+        StorageSlice>(8)
     var maxBytes = 0L
     for (slice in storageSlicesEntry(live)) {
         if (slice.bytes > 0L) {

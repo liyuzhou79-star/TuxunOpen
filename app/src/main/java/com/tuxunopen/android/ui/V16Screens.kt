@@ -1,9 +1,15 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import com.tuxunopen.android.data.InstalledInfo
+import com.tuxunopen.android.data.RecommendationResult
 
 import com.tuxunopen.android.data.clearDownloadTrafficStoreEntry
 import com.tuxunopen.android.data.currentNetworkKindDownloadTrafficStoreEntry
@@ -148,7 +154,7 @@ private fun InfoCard(title: String, body: String) {
 }
 
 private inline fun shareText(
-    context: android.content.Context,
+    context: Context,
     title: String,
     text: String,
 ) {
@@ -192,7 +198,7 @@ internal fun AppHealthScreen(
         // report sorts by score/name/id, so map
         // order never showed. Same report.
         val installed = LinkedHashMap<String,
-            com.tuxunopen.android.data.InstalledInfo>()
+            InstalledInfo>()
         for ((app, info) in state.installedPairsEntry()) {
             installed[app.id] = info
         }
@@ -538,7 +544,7 @@ private class RecommendCacheEntry(
     val recentlyViewed: List<String>,
     val day: Long,
     val result:
-        com.tuxunopen.android.data.RecommendationResult,
+        RecommendationResult,
 )
 
 private val recommendCache =
@@ -547,7 +553,7 @@ private val recommendCache =
 private inline fun recommendCached(
     state: StoreState,
     limit: Int,
-): com.tuxunopen.android.data.RecommendationResult {
+): RecommendationResult {
     val day = todayEpochDayEntry()
     val cached = recommendCache[limit]
     if (cached != null &&
@@ -1621,7 +1627,7 @@ private fun RankingRowsDirect(
 private inline fun recommendCachedEntry(
     state: StoreState,
     limit: Int,
-): com.tuxunopen.android.data.RecommendationResult =
+): RecommendationResult =
     recommendCached(state = state, limit = limit)
 
 // v10.109.0 shared entries: UI direct

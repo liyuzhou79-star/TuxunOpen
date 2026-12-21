@@ -1,5 +1,12 @@
 package com.tuxunopen.android.ui
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+import com.tuxunopen.android.R
+
 import com.tuxunopen.android.data.cachedPrefsEntry
 
 import com.tuxunopen.android.data.getValueEntry
@@ -929,15 +936,15 @@ internal object UiPrefsStore {
 // comes back.
 @Volatile
 private var cachedNotificationManager:
-    android.app.NotificationManager? = null
+    NotificationManager? = null
 
 private inline fun notificationManager(
     context: Context,
-): android.app.NotificationManager {
+): NotificationManager {
     cachedNotificationManager?.letEntry { return it }
     val manager = context.applicationContext
         .getSystemServiceEntry(SharedNotificationService)
-        as android.app.NotificationManager
+        as NotificationManager
     cachedNotificationManager = manager
     return manager
 }
@@ -960,7 +967,7 @@ internal object UpdateNotifier {
                 SharedVersionCodeO
             ) {
                 manager.createNotificationChannel(
-                    android.app.NotificationChannel(
+                    NotificationChannel(
                         CHANNEL_ID,
                         "更新提醒",
                         SharedNotificationImportanceDefault,
@@ -972,12 +979,12 @@ internal object UpdateNotifier {
             val pending = if (launch == null) {
                 null
             } else {
-                android.app.PendingIntent.getActivity(
+                PendingIntent.getActivity(
                     context,
                     NOTIFICATION_ID,
                     launch.addFlagsEntry(
                         SharedIntentFlagNewTask or
-                            android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP,
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP,
                     ),
                     SharedPendingFlagUpdateCurrent or
                         SharedPendingFlagImmutable,
@@ -1012,13 +1019,13 @@ internal object UpdateNotifier {
                     appendEntry(" 等 ${apps.sizeEntry()} 个")
                 }
             }.takeEntry(4000)
-            val builder = androidx.core.app.NotificationCompat
+            val builder = NotificationCompat
                 .Builder(context, CHANNEL_ID)
-                .setSmallIcon(com.tuxunopen.android.R.mipmap.ic_launcher)
+                .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle("有 ${apps.sizeEntry()} 个 App 出了新版")
                 .setContentText(names)
                 .setStyle(
-                    androidx.core.app.NotificationCompat.BigTextStyle()
+                    NotificationCompat.BigTextStyle()
                         .bigText(names + "\n打开 TuxunOpen 的「更新」页就能装。"),
                 )
                 .setAutoCancel(true)
@@ -1061,10 +1068,10 @@ internal object SubscriptionNotifier {
                 SharedVersionCodeO
             ) {
                 manager.createNotificationChannel(
-                    android.app.NotificationChannel(
+                    NotificationChannel(
                         CHANNEL_ID,
                         "订阅提醒",
-                        android.app.NotificationManager
+                        NotificationManager
                             .IMPORTANCE_DEFAULT,
                     ),
                 )
@@ -1074,12 +1081,12 @@ internal object SubscriptionNotifier {
             val pending = if (launch == null) {
                 null
             } else {
-                android.app.PendingIntent.getActivity(
+                PendingIntent.getActivity(
                     context,
                     NOTIFICATION_ID,
                     launch.addFlagsEntry(
                         SharedIntentFlagNewTask or
-                            android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP,
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP,
                     ),
                     SharedPendingFlagUpdateCurrent or
                         SharedPendingFlagImmutable,
@@ -1110,15 +1117,15 @@ internal object SubscriptionNotifier {
                     appendEntry("\n等 ${real.sizeEntry()} 条订阅提醒")
                 }
             }.takeEntry(4000)
-            val builder = androidx.core.app.NotificationCompat
+            val builder = NotificationCompat
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(
-                    com.tuxunopen.android.R.mipmap.ic_launcher,
+                    R.mipmap.ic_launcher,
                 )
                 .setContentTitle(headline)
                 .setContentText(lines.firstLineEntry() ?: "")
                 .setStyle(
-                    androidx.core.app.NotificationCompat.BigTextStyle()
+                    NotificationCompat.BigTextStyle()
                         .bigText(
                             lines +
                                 "\n打开 TuxunOpen 的通知中心就能看详情。",

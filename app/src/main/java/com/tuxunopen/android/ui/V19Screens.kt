@@ -1,10 +1,18 @@
 @file:OptIn(
-    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import android.app.ActivityManager
+import android.graphics.Path
+import android.os.Debug
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import com.tuxunopen.android.data.CatalogChangeEntry
 
 import com.tuxunopen.android.data.cleanIconsStorageCleanerEntry
 import com.tuxunopen.android.data.countCachedIconsIconPreloaderEntry
@@ -1124,11 +1132,11 @@ private inline fun readMemorySnapshot(context: Context): MemorySnapshot {
     val heapUsed = runtime.totalMemory() - runtime.freeMemory()
     val manager = context.getSystemServiceEntry(
         SharedActivityService,
-    ) as? android.app.ActivityManager
-    val info = android.app.ActivityManager.MemoryInfo()
+    ) as? ActivityManager
+    val info = ActivityManager.MemoryInfo()
     manager?.getMemoryInfo(info)
-    val debugInfo = android.os.Debug.MemoryInfo()
-    android.os.Debug.getMemoryInfo(debugInfo)
+    val debugInfo = Debug.MemoryInfo()
+    Debug.getMemoryInfo(debugInfo)
     return MemorySnapshot(
         heapUsedBytes = heapUsed,
         heapMaxBytes = runtime.maxMemory(),
@@ -1915,8 +1923,8 @@ private inline fun drawRoundedBitmap(
     dest: RectF,
     radius: Float,
 ) {
-    val path = android.graphics.Path().applyEntry {
-        addRoundRect(dest, radius, radius, android.graphics.Path.Direction.CW)
+    val path = Path().applyEntry {
+        addRoundRect(dest, radius, radius, Path.Direction.CW)
     }
     canvas.save()
     canvas.clipPath(path)
@@ -2087,9 +2095,9 @@ private fun renderShareCardBitmap(
     var badgeX = margin
     val badgeRowTop = y
     for (badge in shownBadges) {
-        val badgeText = android.text.TextUtils.ellipsize(
+        val badgeText = TextUtils.ellipsize(
             badge, badgePaint, contentWidth - 44f,
-            android.text.TextUtils.TruncateAt.END,
+            TextUtils.TruncateAt.END,
         ).toStringEntry()
         val textWidth = badgePaint.measureText(badgeText)
         val pillWidth = (textWidth + 44f)
@@ -2570,7 +2578,7 @@ private var matchedAuthorsCache: List<
 private var recentHitsSubsSource:
     List<CatalogSubscription>? = null
 private var recentHitsHistorySource: List<
-    com.tuxunopen.android.data.CatalogChangeEntry>? = null
+    CatalogChangeEntry>? = null
 private var recentHitsAppsSource: List<CatalogApp>? = null
 private var recentHitsCache:
     List<Pair<CatalogApp, Long>>? = null

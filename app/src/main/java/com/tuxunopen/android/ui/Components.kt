@@ -1,10 +1,50 @@
 @file:OptIn(
-    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.graphics.Paint
+import android.graphics.RectF
+import android.net.Uri
+import android.util.LruCache
+import android.widget.Toast
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.runtime.State
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
+import androidx.compose.ui.platform.ClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
+import com.tuxunopen.android.data.SettingsStore
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
 
 import com.tuxunopen.android.data.hexStringEntry
 
@@ -389,7 +429,7 @@ import com.tuxunopen.android.data.substringEntry
  * screenshot-heavy session cannot grow without bound.
  */
 private val imageMemoryCache =
-    object : android.util.LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
+    object : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap): Int =
             (value.width.toLongEntry() * value.height.toLongEntry() * 4L)
                 .coerceInEntry(1L, SharedIntMaxValue.toLongEntry()).toIntEntry()
@@ -409,7 +449,7 @@ private class ImageLoadGate {
 }
 
 private val imageLoadMutexes =
-    java.util.concurrent.ConcurrentHashMap<String, ImageLoadGate>(256)
+    ConcurrentHashMap<String, ImageLoadGate>(256)
 
 // Perf (v10.7.0): failed image URLs are remembered
 // for 3 minutes. Before this a dead icon/screenshot
@@ -419,7 +459,7 @@ private val imageLoadMutexes =
 // still read first, and the entry expires on its
 // own so a transient network fault self-heals.
 private val imageFailureUntil =
-    java.util.concurrent.ConcurrentHashMap<String, Long>(256)
+    ConcurrentHashMap<String, Long>(256)
 
 private inline fun markImageFailed(url: String) {
     if (imageFailureUntil.sizeEntry() > 1024) {
@@ -462,7 +502,7 @@ private fun peekImageCache(
  * identical, so existing disk entries still hit.
  */
 private val imageDiskKeyCache =
-    java.util.concurrent.ConcurrentHashMap<String, String>(8192)
+    ConcurrentHashMap<String, String>(8192)
 
 private val SHA256 = threadLocalEntry {
     messageDigestEntry("SHA-256")
@@ -483,7 +523,7 @@ private inline fun imageDiskKey(url: String): String {
 
 private fun decodeSampled(
     bytes: ByteArray?,
-    file: java.io.File?,
+    file: File?,
     maxDimensionPx: Int,
 ): ImageBitmap? {
     // v2.8.1: a zero/negative cap from any future caller must
@@ -561,7 +601,7 @@ private fun decodeSampled(
  * original 1024px, screenshots never need 4K in a card).
  */
 internal suspend fun loadImageCached(
-    context: android.content.Context,
+    context: Context,
     url: String,
     maxDimensionPx: Int = 1024,
 ): ImageBitmap? {
@@ -611,11 +651,11 @@ internal suspend fun loadImageCached(
 // so a cleaned-away directory is recreated
 // exactly as before.
 @Volatile
-private var cachedIconsDir: java.io.File? = null
+private var cachedIconsDir: File? = null
 
 private fun iconsDir(
-    context: android.content.Context,
-): java.io.File {
+    context: Context,
+): File {
     cachedIconsDir?.letEntry { return it }
     val dir = fileEntry(context.cacheDir, "icons")
     cachedIconsDir = dir
@@ -623,7 +663,7 @@ private fun iconsDir(
 }
 
 private suspend fun loadImageFromDiskOrNetwork(
-    context: android.content.Context,
+    context: Context,
     url: String,
     maxDimensionPx: Int,
 ): ImageBitmap? = withIoEntry {
@@ -639,7 +679,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     }
     // Offline mode (v1.2.0): cache hits above still show, but
     // nothing new is fetched over the network.
-    if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) return@withIoEntry null
+    if (SettingsStore.offlineModeEnabled(context)) return@withIoEntry null
     if (imageRecentlyFailed(url)) return@withIoEntry null
     // Catalog image URLs are remote data: https only
     // (v9.3.0; every real icon/shot is https), so a
@@ -708,7 +748,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                     val hint = conn.contentLengthLong
                         .coerceInEntry(64L * 1024, 16L * 1024 * 1024)
                         .toIntEntry()
-                    val out = java.io.ByteArrayOutputStream(hint)
+                    val out = ByteArrayOutputStream(hint)
                     val buf = com.tuxunopen.android.data
                         .ioBuffer()
                     while (true) {
@@ -947,11 +987,11 @@ internal val PageSpacedBy10 = spacedByEntry(10.dpEntry())
 private var cachedTokenScheme: ColorScheme? = null
 private val cachedTokenColors = hashMapEntry<String, Color>()
 private var cachedTokenTypography:
-    androidx.compose.material3.Typography? = null
+    Typography? = null
 private val cachedTokenStyles =
-    hashMapEntry<String, androidx.compose.ui.text.TextStyle>()
+    hashMapEntry<String, TextStyle>()
 private var cachedTokenShapes:
-    androidx.compose.material3.Shapes? = null
+    Shapes? = null
 private val cachedTokenShapesByName =
     hashMapEntry<String, Shape>()
 
@@ -976,8 +1016,8 @@ private fun cachedThemeColor(
 private fun cachedThemeStyle(
     key: String,
     build: @Composable () ->
-        androidx.compose.ui.text.TextStyle,
-): androidx.compose.ui.text.TextStyle {
+        TextStyle,
+): TextStyle {
     val typography = appTypographyEntry()
     if (cachedTokenTypography !== typography) {
         cachedTokenTypography = typography
@@ -1144,56 +1184,56 @@ internal fun appSurfaceContainerLowestColor(): Color =
 
 @Composable
 private fun appBodyLargeStyle():
-    androidx.compose.ui.text.TextStyle =
+    TextStyle =
     cachedThemeStyleEntry("bodyLarge") {
         appTypographyEntry().bodyLarge
     }
 
 @Composable
 private fun appBodyMediumStyle():
-    androidx.compose.ui.text.TextStyle =
+    TextStyle =
     cachedThemeStyleEntry("bodyMedium") {
         appTypographyEntry().bodyMedium
     }
 
 @Composable
 private fun appBodySmallStyle():
-    androidx.compose.ui.text.TextStyle =
+    TextStyle =
     cachedThemeStyleEntry("bodySmall") {
         appTypographyEntry().bodySmall
     }
 
 @Composable
 private fun appLabelLargeStyle():
-    androidx.compose.ui.text.TextStyle =
+    TextStyle =
     cachedThemeStyleEntry("labelLarge") {
         appTypographyEntry().labelLarge
     }
 
 @Composable
 private fun appLabelMediumStyle():
-    androidx.compose.ui.text.TextStyle =
+    TextStyle =
     cachedThemeStyleEntry("labelMedium") {
         appTypographyEntry().labelMedium
     }
 
 @Composable
 internal fun appLabelSmallStyle():
-    androidx.compose.ui.text.TextStyle =
+    TextStyle =
     cachedThemeStyleEntry("labelSmall") {
         appTypographyEntry().labelSmall
     }
 
 @Composable
 private fun appTitleMediumStyle():
-    androidx.compose.ui.text.TextStyle =
+    TextStyle =
     cachedThemeStyleEntry("titleMedium") {
         appTypographyEntry().titleMedium
     }
 
 @Composable
 private fun appTitleSmallStyle():
-    androidx.compose.ui.text.TextStyle =
+    TextStyle =
     cachedThemeStyleEntry("titleSmall") {
         appTypographyEntry().titleSmall
     }
@@ -1234,11 +1274,11 @@ private fun appSmallShape(): Shape =
 // recomposition. Cache one wrapper; it reads
 // live insets values, so padding is unchanged.
 private var cachedScaffoldInsets:
-    androidx.compose.foundation.layout.WindowInsets? = null
+    WindowInsets? = null
 
 @Composable
 internal fun appScaffoldContentWindowInsets():
-    androidx.compose.foundation.layout.WindowInsets {
+    WindowInsets {
     val cached = cachedScaffoldInsets
     if (cached != null) return cached
     val fresh = ScaffoldDefaults.contentWindowInsets
@@ -1263,7 +1303,7 @@ internal val SharedDialogProperties =
     DialogProperties()
 
 private var cachedAlertDialogShapeFor:
-    androidx.compose.material3.Shapes? = null
+    Shapes? = null
 private var cachedAlertDialogShape: Shape? = null
 
 @Composable
@@ -1591,7 +1631,7 @@ private fun AppBodyText(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1609,11 +1649,11 @@ private fun AppBodyText(
 
 @Composable
 private fun AppBodyText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1635,7 +1675,7 @@ private fun AppSmallText(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1653,11 +1693,11 @@ private fun AppSmallText(
 
 @Composable
 private fun AppSmallText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1679,7 +1719,7 @@ private fun AppLargeText(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1697,11 +1737,11 @@ private fun AppLargeText(
 
 @Composable
 private fun AppLargeText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1723,7 +1763,7 @@ private fun AppTitleText(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1741,11 +1781,11 @@ private fun AppTitleText(
 
 @Composable
 private fun AppTitleText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1767,7 +1807,7 @@ private fun AppTitleBoldText(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1785,11 +1825,11 @@ private fun AppTitleBoldText(
 
 @Composable
 private fun AppTitleBoldText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1811,7 +1851,7 @@ private fun AppTitleSemiBoldText(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1829,11 +1869,11 @@ private fun AppTitleSemiBoldText(
 
 @Composable
 private fun AppTitleSemiBoldText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1855,7 +1895,7 @@ private fun AppBodySemiBoldText(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1873,11 +1913,11 @@ private fun AppBodySemiBoldText(
 
 @Composable
 private fun AppBodySemiBoldText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1899,7 +1939,7 @@ private fun AppHeadlineBoldText(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1917,11 +1957,11 @@ private fun AppHeadlineBoldText(
 
 @Composable
 private fun AppHeadlineBoldText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -1948,7 +1988,7 @@ private fun AppIcon(
         contentDescription = null,
         modifier = modifier,
         tint = if (tint == SharedColorUnspecified) {
-            androidx.compose.material3.LocalContentColor.current
+            LocalContentColor.current
         } else {
             tint
         },
@@ -1978,7 +2018,7 @@ private fun AppSwitch(
     enabled: Boolean = true,
     thumbContent: (@Composable () -> Unit)? = null,
 ) {
-    androidx.compose.material3.Switch(
+    Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
         modifier = modifier,
@@ -1995,7 +2035,7 @@ private fun AppCheckbox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    androidx.compose.material3.Checkbox(
+    Checkbox(
         checked = checked,
         onCheckedChange = onCheckedChange,
         modifier = modifier,
@@ -2011,7 +2051,7 @@ internal fun AppRadioButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    androidx.compose.material3.RadioButton(
+    RadioButton(
         selected = selected,
         onClick = onClick,
         modifier = modifier,
@@ -2020,19 +2060,19 @@ internal fun AppRadioButton(
     )
 }
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppTopAppBar(
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    windowInsets: androidx.compose.foundation.layout.WindowInsets =
-        androidx.compose.material3.TopAppBarDefaults.windowInsets,
+    windowInsets: WindowInsets =
+        TopAppBarDefaults.windowInsets,
     scrollBehavior:
-        androidx.compose.material3.TopAppBarScrollBehavior? = null,
+        TopAppBarScrollBehavior? = null,
 ) {
-    androidx.compose.material3.TopAppBar(
+    TopAppBar(
         title = title,
         modifier = modifier,
         navigationIcon = navigationIcon,
@@ -2052,7 +2092,7 @@ private fun AppAssistChip(
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
-    androidx.compose.material3.AssistChip(
+    AssistChip(
         onClick = onClick,
         label = label,
         modifier = modifier,
@@ -3399,7 +3439,7 @@ private fun AppDescribedIcon(
         contentDescription = contentDescription,
         modifier = modifier,
         tint = if (tint == SharedColorUnspecified) {
-            androidx.compose.material3.LocalContentColor.current
+            LocalContentColor.current
         } else {
             tint
         },
@@ -3410,7 +3450,7 @@ private fun AppTitleSmallSemiBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3426,10 +3466,10 @@ private fun AppTitleSmallSemiBoldText(
 }
 @Composable
 private fun AppTitleSmallSemiBoldText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3448,7 +3488,7 @@ private fun AppTitleSmallBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3464,10 +3504,10 @@ private fun AppTitleSmallBoldText(
 }
 @Composable
 private fun AppTitleSmallBoldText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3486,7 +3526,7 @@ private fun AppHeadlineSmallBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3502,10 +3542,10 @@ private fun AppHeadlineSmallBoldText(
 }
 @Composable
 private fun AppHeadlineSmallBoldText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3524,7 +3564,7 @@ private fun AppHeadlineMediumBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3540,10 +3580,10 @@ private fun AppHeadlineMediumBoldText(
 }
 @Composable
 private fun AppHeadlineMediumBoldText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3562,7 +3602,7 @@ private fun AppTitleSmallText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3578,10 +3618,10 @@ private fun AppTitleSmallText(
 }
 @Composable
 private fun AppTitleSmallText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3600,7 +3640,7 @@ private fun AppBoldText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -3616,10 +3656,10 @@ private fun AppBoldText(
 }
 @Composable
 private fun AppBoldText(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -4223,7 +4263,7 @@ private fun Modifier.verticalScrollbar(
     // converted to px on every draw frame;
     // convert once per density instead.
     val density =
-        androidx.compose.ui.platform.LocalDensity.current
+        LocalDensity.current
     val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
             withEntry(density) { 28.dpEntry().toPx() },
@@ -4276,7 +4316,7 @@ private fun Modifier.horizontalScrollbar(
     // converted to px on every draw frame;
     // convert once per density instead.
     val density =
-        androidx.compose.ui.platform.LocalDensity.current
+        LocalDensity.current
     val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
             withEntry(density) { 28.dpEntry().toPx() },
@@ -4332,7 +4372,7 @@ private fun Modifier.lazyScrollbar(
     // converted to px on every draw frame;
     // convert once per density instead.
     val density =
-        androidx.compose.ui.platform.LocalDensity.current
+        LocalDensity.current
     val thumbMetrics = rememberEntry(density) {
         floatArrayOf(
             withEntry(density) { 28.dpEntry().toPx() },
@@ -4574,7 +4614,7 @@ internal fun SourceBadge(app: CatalogApp) {
  * with a plain toast instead of an ActivityNotFound crash.
  */
 
-private fun android.content.Context.safeOpenUrl(rawUrl: String?) {
+private fun Context.safeOpenUrl(rawUrl: String?) {
     val url = rawUrl?.trimEntry().orEmptyEntry()
     if (url.isEmptyEntry()) {
         // External-jump audit (v3.3.0): an empty link used to
@@ -4883,7 +4923,7 @@ private fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                 SharedIntentActionView,
                 uriParseEntry(normalized),
             ).applyEntry {
-                if (this@safeOpenUrl !is android.app.Activity) {
+                if (this@safeOpenUrl !is Activity) {
                     addFlags(
                         SharedIntentFlagNewTask,
                     )
@@ -4906,8 +4946,8 @@ private fun android.content.Context.safeOpenUrl(rawUrl: String?) {
  * export / chooser jump goes through here so a missing handler
  * app shows a plain toast instead of exiting the store.
  */
-private fun android.content.Context.safeStartActivity(
-    intent: android.content.Intent,
+private fun Context.safeStartActivity(
+    intent: Intent,
     failMessage: String = "打不开这个操作，可能没有可用的应用",
 ) {
     // Fail-safe (v10.9.0): a share text past the
@@ -4920,8 +4960,8 @@ private fun android.content.Context.safeStartActivity(
     try {
         @Suppress("DEPRECATION")
         val target = intent.getParcelableExtra(
-            android.content.Intent.EXTRA_INTENT,
-        ) as? android.content.Intent ?: intent
+            Intent.EXTRA_INTENT,
+        ) as? Intent ?: intent
         val shareText = target.getStringExtraEntry(
             SharedIntentExtraText,
         )
@@ -4942,7 +4982,7 @@ private fun android.content.Context.safeStartActivity(
             toastMakeTextEntry(
                 this,
                 "内容太长，分享发不出去，改用复制或导出文件",
-                android.widget.Toast.LENGTH_LONG,
+                Toast.LENGTH_LONG,
             ).showEntry()
             return
         }
@@ -4951,7 +4991,7 @@ private fun android.content.Context.safeStartActivity(
         // the guarded start below still runs.
     }
     try {
-        if (this !is android.app.Activity) {
+        if (this !is Activity) {
             intent.addFlagsEntry(
                 SharedIntentFlagNewTask,
             )
@@ -4977,10 +5017,10 @@ private fun android.content.Context.safeStartActivity(
  */
 private inline fun uninstallIntentOrNull(
     packageName: String,
-): android.content.Intent? =
+): Intent? =
     if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
         intentEntry(
-            android.content.Intent.ACTION_DELETE,
+            Intent.ACTION_DELETE,
             uriParseEntry("package:" + packageName),
         )
     } else {
@@ -4992,8 +5032,8 @@ private inline fun uninstallIntentOrNull(
  * used to assume success silently; now it says 已复制, or
  * plainly that the copy failed, and never crashes.
  */
-internal inline fun android.content.Context.safeCopyText(
-    clipboard: androidx.compose.ui.platform.ClipboardManager,
+internal inline fun Context.safeCopyText(
+    clipboard: ClipboardManager,
     text: String,
     doneMessage: String = "已复制",
 ) {
@@ -5007,7 +5047,7 @@ internal inline fun android.content.Context.safeCopyText(
             toastMakeTextEntry(
                 this,
                 "内容太长，复制发不出去，改用导出文件",
-                android.widget.Toast.LENGTH_LONG,
+                Toast.LENGTH_LONG,
             ).showEntry()
         } catch (_: Exception) {
         }
@@ -5015,7 +5055,7 @@ internal inline fun android.content.Context.safeCopyText(
     }
     try {
         clipboard.setText(
-            androidx.compose.ui.text.AnnotatedString(text),
+            AnnotatedString(text),
         )
         toastMakeTextEntry(
             this, doneMessage,
@@ -5041,7 +5081,7 @@ internal inline fun android.content.Context.safeCopyText(
  * outright after already claiming success.
  */
 private inline fun tryCopyText(
-    clipboard: androidx.compose.ui.platform.ClipboardManager,
+    clipboard: ClipboardManager,
     text: String,
 ): Boolean {
     // v10.24.0: same clipboard ceiling as
@@ -5050,7 +5090,7 @@ private inline fun tryCopyText(
     if (text.lengthEntry() > 400_000) return false
     return try {
         clipboard.setText(
-            androidx.compose.ui.text.AnnotatedString(text),
+            AnnotatedString(text),
         )
         true
     } catch (_: Exception) {
@@ -5076,7 +5116,7 @@ private fun InstallButton(
     if (app.isExternal) {
         // License does not allow in-store download: jump to official page.
         val context = appContextEntry()
-        if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) {
+        if (SettingsStore.offlineModeEnabled(context)) {
             // Offline mode (v1.2.0): do not jump out to the
             // browser either; say why the button is inert.
             AppOutlinedButtonEntry(
@@ -5567,21 +5607,21 @@ internal fun <T> rememberDirect(
 @Composable
 private fun launchedEffectDirect(
     vararg keys: Any?,
-    block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit,
+    block: suspend CoroutineScope.() -> Unit,
 ) {
     LaunchedEffect(*keys, block = block)
 }
 
 @Composable
 private fun appCoroutineScope():
-    kotlinx.coroutines.CoroutineScope =
+    CoroutineScope =
     androidx.compose.runtime.rememberCoroutineScope()
 
 @Composable
-internal fun appContext(): android.content.Context =
-    androidx.compose.ui.platform.LocalContext.current
+internal fun appContext(): Context =
+    LocalContext.current
 
-internal fun androidx.compose.foundation.lazy.LazyItemScope
+internal fun LazyItemScope
     .sharedAnimateItem(): Modifier =
     Modifier.animateItem(
         SharedItemFadeSpec,
@@ -5589,7 +5629,7 @@ internal fun androidx.compose.foundation.lazy.LazyItemScope
         SharedItemFadeSpec,
     )
 
-internal fun androidx.compose.foundation.lazy.LazyItemScope
+internal fun LazyItemScope
     .sharedFillAnimateItem(): Modifier =
     SharedFillMaxWidth.animateItem(
         SharedItemFadeSpec,
@@ -5602,77 +5642,77 @@ internal fun androidx.compose.foundation.lazy.LazyItemScope
 // Values are the official ones, unchanged.
 @Composable
 private fun appColorScheme():
-    androidx.compose.material3.ColorScheme =
-    androidx.compose.material3.MaterialTheme.colorScheme
+    ColorScheme =
+    MaterialTheme.colorScheme
 
 @Composable
-private fun appShapes(): androidx.compose.material3.Shapes =
-    androidx.compose.material3.MaterialTheme.shapes
+private fun appShapes(): Shapes =
+    MaterialTheme.shapes
 
 @Composable
 private fun appTypography():
-    androidx.compose.material3.Typography =
-    androidx.compose.material3.MaterialTheme.typography
+    Typography =
+    MaterialTheme.typography
 
 internal val SharedOverflowEllipsis =
-    androidx.compose.ui.text.style.TextOverflow.Ellipsis
+    TextOverflow.Ellipsis
 
 private val SharedOverflowClip =
-    androidx.compose.ui.text.style.TextOverflow.Clip
+    TextOverflow.Clip
 
 internal val SharedFontWeightBold =
-    androidx.compose.ui.text.font.FontWeight.Bold
+    FontWeight.Bold
 
 internal val SharedFontWeightSemiBold =
-    androidx.compose.ui.text.font.FontWeight.SemiBold
+    FontWeight.SemiBold
 
 internal val SharedFontWeightMedium =
-    androidx.compose.ui.text.font.FontWeight.Medium
+    FontWeight.Medium
 
 internal val SharedFontWeightNormal =
-    androidx.compose.ui.text.font.FontWeight.Normal
+    FontWeight.Normal
 
 internal val SharedRoleButton =
-    androidx.compose.ui.semantics.Role.Button
+    Role.Button
 
 internal val SharedRoleSwitch =
-    androidx.compose.ui.semantics.Role.Switch
+    Role.Switch
 
 internal val SharedRoleRadioButton =
-    androidx.compose.ui.semantics.Role.RadioButton
+    Role.RadioButton
 
 private val SharedAlignmentCenter =
-    androidx.compose.ui.Alignment.Center
+    Alignment.Center
 
 internal val SharedTextAlignCenter =
-    androidx.compose.ui.text.style.TextAlign.Center
+    TextAlign.Center
 
 internal val SharedContentScaleFit =
-    androidx.compose.ui.layout.ContentScale.Fit
+    ContentScale.Fit
 
 internal val SharedToastLengthShort =
-    android.widget.Toast.LENGTH_SHORT
+    Toast.LENGTH_SHORT
 
 internal inline fun toastMakeTextDirect(
-    context: android.content.Context,
+    context: Context,
     text: CharSequence,
     duration: Int,
-): android.widget.Toast =
-    android.widget.Toast.makeText(context, text, duration)
+): Toast =
+    Toast.makeText(context, text, duration)
 
-internal inline fun sendIntentDirect(): android.content.Intent =
+internal inline fun sendIntentDirect(): Intent =
     intentEntry(SharedIntentActionSend)
 
-internal inline fun uriParseDirect(uriString: String): android.net.Uri =
-    android.net.Uri.parse(uriString)
+internal inline fun uriParseDirect(uriString: String): Uri =
+    Uri.parse(uriString)
 
 @Composable
 private fun animateFloatDirect(
     targetValue: Float,
     animationSpec:
-        androidx.compose.animation.core.AnimationSpec<Float>,
+        AnimationSpec<Float>,
     label: String,
-): androidx.compose.runtime.State<Float> =
+): State<Float> =
     androidx.compose.animation.core.animateFloatAsState(
         targetValue = targetValue,
         animationSpec = animationSpec,
@@ -5681,7 +5721,7 @@ private fun animateFloatDirect(
 
 @Composable
 private fun rememberLazyListStateDirect():
-    androidx.compose.foundation.lazy.LazyListState =
+    LazyListState =
     androidx.compose.foundation.lazy.rememberLazyListState()
 
 // Perf (v10.93.0): remaining plain Text, modifier-only
@@ -5973,19 +6013,19 @@ internal inline fun Modifier.thenDirect(
 ): Modifier = then(other)
 
 internal inline fun Modifier.paddingDirect(
-    all: androidx.compose.ui.unit.Dp,
+    all: Dp,
 ): Modifier = padding(all)
 
 internal inline fun Modifier.paddingDirect(
-    horizontal: androidx.compose.ui.unit.Dp = 0.dp,
-    vertical: androidx.compose.ui.unit.Dp = 0.dp,
+    horizontal: Dp = 0.dp,
+    vertical: Dp = 0.dp,
 ): Modifier = padding(horizontal, vertical)
 
 internal inline fun Modifier.paddingDirect(
-    start: androidx.compose.ui.unit.Dp = 0.dp,
-    top: androidx.compose.ui.unit.Dp = 0.dp,
-    end: androidx.compose.ui.unit.Dp = 0.dp,
-    bottom: androidx.compose.ui.unit.Dp = 0.dp,
+    start: Dp = 0.dp,
+    top: Dp = 0.dp,
+    end: Dp = 0.dp,
+    bottom: Dp = 0.dp,
 ): Modifier = padding(start, top, end, bottom)
 
 internal inline fun Modifier.paddingDirect(
@@ -5993,17 +6033,17 @@ internal inline fun Modifier.paddingDirect(
 ): Modifier = padding(paddingValues)
 
 internal inline fun Modifier.heightDirect(
-    height: androidx.compose.ui.unit.Dp,
+    height: Dp,
 ): Modifier = height(height)
 
 private inline fun Modifier.widthDirect(
-    width: androidx.compose.ui.unit.Dp,
+    width: Dp,
 ): Modifier = width(width)
 
 private fun Modifier.clickableDirect(
     enabled: Boolean = true,
     onClickLabel: String? = null,
-    role: androidx.compose.ui.semantics.Role? = null,
+    role: Role? = null,
     onClick: () -> Unit,
 ): Modifier = clickable(
     enabled = enabled,
@@ -6139,9 +6179,9 @@ private fun SwitchRowDirect(
 
 @Composable
 private fun AppRowDirect(
-    app: com.tuxunopen.android.data.CatalogApp,
-    installed: com.tuxunopen.android.data.InstalledInfo?,
-    download: com.tuxunopen.android.data.DownloadState,
+    app: CatalogApp,
+    installed: InstalledInfo?,
+    download: DownloadState,
     favorite: Boolean = false,
     pinned: Boolean = false,
     compareSelected: Boolean = false,
@@ -6379,26 +6419,26 @@ private fun AppTextDirect(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
-    fontSize: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
+    fontSize: TextUnit =
+        TextUnit.Unspecified,
+    fontStyle: FontStyle? = null,
     fontWeight: FontWeight? = null,
-    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
-    letterSpacing: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    lineHeight: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
+    fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit =
+        TextUnit.Unspecified,
+    textDecoration: TextDecoration? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit =
+        TextUnit.Unspecified,
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     onTextLayout: (
-        androidx.compose.ui.text.TextLayoutResult,
+        TextLayoutResult,
     ) -> Unit = {},
     style: TextStyle =
-        androidx.compose.material3.LocalTextStyle.current,
+        LocalTextStyle.current,
 ) {
     Text(
         text = text, modifier = modifier, color = color,
@@ -6415,29 +6455,29 @@ private fun AppTextDirect(
 
 @Composable
 private fun AppTextDirect(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
-    fontSize: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
+    fontSize: TextUnit =
+        TextUnit.Unspecified,
+    fontStyle: FontStyle? = null,
     fontWeight: FontWeight? = null,
-    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
-    letterSpacing: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    lineHeight: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
+    fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit =
+        TextUnit.Unspecified,
+    textDecoration: TextDecoration? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit =
+        TextUnit.Unspecified,
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     onTextLayout: (
-        androidx.compose.ui.text.TextLayoutResult,
+        TextLayoutResult,
     ) -> Unit = {},
     style: TextStyle =
-        androidx.compose.material3.LocalTextStyle.current,
+        LocalTextStyle.current,
 ) {
     Text(
         text = text, modifier = modifier, color = color,
@@ -6454,11 +6494,11 @@ private fun AppTextDirect(
 
 @Composable
 private fun appClipboardManager(
-): androidx.compose.ui.platform.ClipboardManager =
+): ClipboardManager =
     LocalClipboardManager.current
 
 @Composable
-internal fun appDensity(): androidx.compose.ui.unit.Density =
+internal fun appDensity(): Density =
     LocalDensity.current
 
 @Composable
@@ -6467,13 +6507,13 @@ private fun appContentColor(): Color = LocalContentColor.current
 internal inline fun Modifier.backgroundDirect(
     color: Color,
     shape: Shape =
-        androidx.compose.ui.graphics.RectangleShape,
+        RectangleShape,
 ): Modifier = background(color, shape)
 
 internal inline fun Modifier.backgroundDirect(
-    brush: androidx.compose.ui.graphics.Brush,
+    brush: Brush,
     shape: Shape =
-        androidx.compose.ui.graphics.RectangleShape,
+        RectangleShape,
     alpha: Float = 1f,
 ): Modifier = background(brush, shape, alpha)
 
@@ -6492,7 +6532,7 @@ internal inline fun Modifier.aspectRatioDirect(
 private fun Modifier.toggleableDirect(
     value: Boolean,
     enabled: Boolean = true,
-    role: androidx.compose.ui.semantics.Role? = null,
+    role: Role? = null,
     onValueChange: (Boolean) -> Unit,
 ): Modifier = toggleable(
     value = value, enabled = enabled, role = role,
@@ -6523,9 +6563,9 @@ private inline fun Modifier.horizontalScrollDirect(
 
 internal inline fun Modifier.nestedScrollDirect(
     connection:
-        androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
+        NestedScrollConnection,
     dispatcher:
-        androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher =
+        NestedScrollDispatcher =
         androidx.compose.ui.input.nestedscroll
             .NestedScrollDispatcher(),
 ): Modifier = nestedScroll(connection, dispatcher)
@@ -6589,23 +6629,23 @@ private inline fun spacedByDirect(
 
 internal inline fun Color.toArgbDirect(): Int = toArgb()
 
-internal inline fun paintDirect(flags: Int): android.graphics.Paint =
-    android.graphics.Paint(flags)
+internal inline fun paintDirect(flags: Int): Paint =
+    Paint(flags)
 
-internal inline fun paintDirect(): android.graphics.Paint =
-    android.graphics.Paint()
+internal inline fun paintDirect(): Paint =
+    Paint()
 
 internal inline fun rectFDirect(
     left: Float,
     top: Float,
     right: Float,
     bottom: Float,
-): android.graphics.RectF = android.graphics.RectF(
+): RectF = RectF(
     left, top, right, bottom,
 )
 
-internal inline fun rectFDirect(): android.graphics.RectF =
-    android.graphics.RectF()
+internal inline fun rectFDirect(): RectF =
+    RectF()
 
 @Composable
 private fun AppButtonDirect(
@@ -6717,7 +6757,7 @@ internal fun AppBodyTextEntry(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6726,11 +6766,11 @@ internal fun AppBodyTextEntry(
 
 @Composable
 internal fun AppBodyTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6743,7 +6783,7 @@ internal fun AppSmallTextEntry(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6752,11 +6792,11 @@ internal fun AppSmallTextEntry(
 
 @Composable
 internal fun AppSmallTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6769,7 +6809,7 @@ internal fun AppTitleTextEntry(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6778,11 +6818,11 @@ internal fun AppTitleTextEntry(
 
 @Composable
 internal fun AppTitleTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6795,7 +6835,7 @@ internal fun AppTitleBoldTextEntry(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6804,11 +6844,11 @@ internal fun AppTitleBoldTextEntry(
 
 @Composable
 internal fun AppTitleBoldTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6821,7 +6861,7 @@ internal fun AppTitleSemiBoldTextEntry(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6830,11 +6870,11 @@ internal fun AppTitleSemiBoldTextEntry(
 
 @Composable
 internal fun AppTitleSemiBoldTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6846,7 +6886,7 @@ internal fun AppTitleSmallSemiBoldTextEntry(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6855,10 +6895,10 @@ internal fun AppTitleSmallSemiBoldTextEntry(
 
 @Composable
 internal fun AppTitleSmallSemiBoldTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6871,7 +6911,7 @@ internal fun AppBodySemiBoldTextEntry(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6880,11 +6920,11 @@ internal fun AppBodySemiBoldTextEntry(
 
 @Composable
 internal fun AppBodySemiBoldTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6897,7 +6937,7 @@ internal fun AppLargeTextEntry(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6906,11 +6946,11 @@ internal fun AppLargeTextEntry(
 
 @Composable
 internal fun AppLargeTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6922,7 +6962,7 @@ internal fun AppBoldTextEntry(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6931,10 +6971,10 @@ internal fun AppBoldTextEntry(
 
 @Composable
 internal fun AppBoldTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6947,7 +6987,7 @@ internal fun AppHeadlineBoldTextEntry(
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6956,11 +6996,11 @@ internal fun AppHeadlineBoldTextEntry(
 
 @Composable
 internal fun AppHeadlineBoldTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6972,7 +7012,7 @@ internal fun AppHeadlineSmallBoldTextEntry(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -6981,10 +7021,10 @@ internal fun AppHeadlineSmallBoldTextEntry(
 
 @Composable
 internal fun AppHeadlineSmallBoldTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
@@ -7400,7 +7440,7 @@ internal fun appContextEntry() =
     appContext()
 
 internal inline fun tryCopyTextEntry(
-    clipboard: androidx.compose.ui.platform.ClipboardManager,
+    clipboard: ClipboardManager,
     text: String,
 ) =
     tryCopyText(clipboard = clipboard, text = text)
@@ -7449,7 +7489,7 @@ internal fun AppHeadlineMediumBoldTextEntry(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
@@ -7457,10 +7497,10 @@ internal fun AppHeadlineMediumBoldTextEntry(
 
 @Composable
 internal fun AppHeadlineMediumBoldTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
@@ -7497,7 +7537,7 @@ internal fun AppTitleSmallBoldTextEntry(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
@@ -7505,10 +7545,10 @@ internal fun AppTitleSmallBoldTextEntry(
 
 @Composable
 internal fun AppTitleSmallBoldTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
@@ -7516,7 +7556,7 @@ internal fun AppTitleSmallBoldTextEntry(
 
 internal inline fun uninstallIntentOrNullEntry(
     packageName: String,
-): android.content.Intent? =
+): Intent? =
     uninstallIntentOrNull(packageName = packageName)
 
 @Composable
@@ -7533,7 +7573,7 @@ internal fun RowScope.AppNavigationBarItemEntry(
     AppNavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label)
 
 @Composable
-internal fun appLabelMediumStyleEntry(): androidx.compose.ui.text.TextStyle =
+internal fun appLabelMediumStyleEntry(): TextStyle =
     appLabelMediumStyle()
 
 @Composable
@@ -7563,11 +7603,11 @@ internal fun ScrollbarLazyColumnEntry(
 
 @Composable
 internal fun appClipboardManagerEntry(
-): androidx.compose.ui.platform.ClipboardManager =
+): ClipboardManager =
     appClipboardManager()
 
 @Composable
-internal fun appLabelLargeStyleEntry(): androidx.compose.ui.text.TextStyle =
+internal fun appLabelLargeStyleEntry(): TextStyle =
     appLabelLargeStyle()
 
 @Composable
@@ -7597,7 +7637,7 @@ internal fun AppTitleSmallTextEntry(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
@@ -7605,23 +7645,23 @@ internal fun AppTitleSmallTextEntry(
 
 @Composable
 internal fun AppTitleSmallTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = SharedColorUnspecified,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    textAlign: TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
     AppTitleSmallText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
 
-internal inline fun android.content.Context.safeStartActivityEntry(
-    intent: android.content.Intent,
+internal inline fun Context.safeStartActivityEntry(
+    intent: Intent,
     failMessage: String = "打不开这个操作，可能没有可用的应用",
 ) =
     safeStartActivity(intent = intent, failMessage = failMessage)
 
 @Composable
-internal fun appCoroutineScopeEntry(): kotlinx.coroutines.CoroutineScope =
+internal fun appCoroutineScopeEntry(): CoroutineScope =
     appCoroutineScope()
 
 @Composable
@@ -7635,8 +7675,8 @@ private fun cachedThemeColorEntry(
 private fun cachedThemeStyleEntry(
     key: String,
     build: @Composable () ->
-        androidx.compose.ui.text.TextStyle,
-): androidx.compose.ui.text.TextStyle =
+        TextStyle,
+): TextStyle =
     cachedThemeStyle(key = key, build = build)
 
 @Composable
@@ -7718,7 +7758,7 @@ internal fun InstallButtonEntry(
     InstallButton(app = app, installed = installed, download = download, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel, modifier = modifier)
 
 @Composable
-private fun appTypographyEntry(): androidx.compose.material3.Typography =
+private fun appTypographyEntry(): Typography =
     appTypography()
 
 @Composable
@@ -7730,17 +7770,17 @@ internal fun AppButtonFullEntry(
 ) =
     AppButtonFull(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppTopAppBarEntry(
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    windowInsets: androidx.compose.foundation.layout.WindowInsets =
-        androidx.compose.material3.TopAppBarDefaults.windowInsets,
+    windowInsets: WindowInsets =
+        TopAppBarDefaults.windowInsets,
     scrollBehavior:
-        androidx.compose.material3.TopAppBarScrollBehavior? = null,
+        TopAppBarScrollBehavior? = null,
 ) =
     AppTopAppBar(title = title, modifier = modifier, navigationIcon = navigationIcon, actions = actions, windowInsets = windowInsets, scrollBehavior = scrollBehavior)
 
@@ -7763,16 +7803,16 @@ internal fun AppCheckboxEntry(
 ) =
     AppCheckbox(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled)
 
-internal inline fun android.content.Context.safeOpenUrlEntry(rawUrl: String?) =
+internal inline fun Context.safeOpenUrlEntry(rawUrl: String?) =
     safeOpenUrl(rawUrl = rawUrl)
 
 @Composable
-private fun appShapesEntry(): androidx.compose.material3.Shapes =
+private fun appShapesEntry(): Shapes =
     appShapes()
 
 private inline fun iconsDirEntry(
-    context: android.content.Context,
-): java.io.File =
+    context: Context,
+): File =
     iconsDir(context = context)
 
 @Composable
@@ -7794,7 +7834,7 @@ internal inline fun isStaleEntry(
     isStale(app = app, nowMillis = nowMillis)
 
 internal suspend fun loadImageCachedEntry(
-    context: android.content.Context,
+    context: Context,
     url: String,
     maxDimensionPx: Int = 1024,
 ): ImageBitmap? =
@@ -7825,7 +7865,7 @@ private fun rememberScrollbarAlphaEntry() =
 rememberScrollbarAlpha()
 
 @Composable
-internal fun appTitleSmallStyleEntry(): androidx.compose.ui.text.TextStyle =
+internal fun appTitleSmallStyleEntry(): TextStyle =
 appTitleSmallStyle()
 
 @Composable
@@ -7878,9 +7918,9 @@ internal fun AppRowEntry(
 
 @Composable
 internal fun AppRowEntry(
-    app: com.tuxunopen.android.data.CatalogApp,
-    installed: com.tuxunopen.android.data.InstalledInfo?,
-    download: com.tuxunopen.android.data.DownloadState,
+    app: CatalogApp,
+    installed: InstalledInfo?,
+    download: DownloadState,
     favorite: Boolean = false,
     pinned: Boolean = false,
     compareSelected: Boolean = false,
@@ -7903,54 +7943,54 @@ internal fun AppTextEntry(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
-    fontSize: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
+    fontSize: TextUnit =
+        TextUnit.Unspecified,
+    fontStyle: FontStyle? = null,
     fontWeight: FontWeight? = null,
-    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
-    letterSpacing: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    lineHeight: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
+    fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit =
+        TextUnit.Unspecified,
+    textDecoration: TextDecoration? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit =
+        TextUnit.Unspecified,
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     onTextLayout: (
-        androidx.compose.ui.text.TextLayoutResult,
+        TextLayoutResult,
     ) -> Unit = {},
     style: TextStyle =
-        androidx.compose.material3.LocalTextStyle.current,
+        LocalTextStyle.current,
 ) =
     AppTextDirect(text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
 
 @Composable
 internal fun AppTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
-    fontSize: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
+    fontSize: TextUnit =
+        TextUnit.Unspecified,
+    fontStyle: FontStyle? = null,
     fontWeight: FontWeight? = null,
-    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
-    letterSpacing: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    lineHeight: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
+    fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit =
+        TextUnit.Unspecified,
+    textDecoration: TextDecoration? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit =
+        TextUnit.Unspecified,
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     onTextLayout: (
-        androidx.compose.ui.text.TextLayoutResult,
+        TextLayoutResult,
     ) -> Unit = {},
     style: TextStyle =
-        androidx.compose.material3.LocalTextStyle.current,
+        LocalTextStyle.current,
 ) =
     AppTextDirect(text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
 
@@ -8056,22 +8096,22 @@ internal fun TextButtonEntry(
 internal fun animateFloatEntry(
     targetValue: Float,
     animationSpec:
-        androidx.compose.animation.core.AnimationSpec<Float>,
+        AnimationSpec<Float>,
     label: String,
-): androidx.compose.runtime.State<Float> =
+): State<Float> =
     animateFloatDirect(targetValue = targetValue, animationSpec = animationSpec, label = label)
 
 internal inline fun Modifier.backgroundEntry(
     color: Color,
     shape: Shape =
-        androidx.compose.ui.graphics.RectangleShape,
+        RectangleShape,
 ): Modifier =
     this.backgroundDirect(color = color, shape = shape)
 
 internal inline fun Modifier.backgroundEntry(
-    brush: androidx.compose.ui.graphics.Brush,
+    brush: Brush,
     shape: Shape =
-        androidx.compose.ui.graphics.RectangleShape,
+        RectangleShape,
     alpha: Float = 1f,
 ): Modifier =
     this.backgroundDirect(brush = brush, shape = shape, alpha = alpha)
@@ -8079,7 +8119,7 @@ internal inline fun Modifier.backgroundEntry(
 internal fun Modifier.clickableEntry(
     enabled: Boolean = true,
     onClickLabel: String? = null,
-    role: androidx.compose.ui.semantics.Role? = null,
+    role: Role? = null,
     onClick: () -> Unit,
 ): Modifier =
     this.clickableDirect(enabled = enabled, onClickLabel = onClickLabel, role = role, onClick = onClick)
@@ -8107,7 +8147,7 @@ internal inline fun hapticsTickEntry() =
     hapticsTickDirect()
 
 internal inline fun Modifier.heightEntry(
-    height: androidx.compose.ui.unit.Dp,
+    height: Dp,
 ): Modifier =
     this.heightDirect(height = height)
 
@@ -8154,7 +8194,7 @@ internal fun <T> LazyListScope.itemsIndexedEntry(
 @Composable
 internal fun launchedEffectEntry(
     vararg keys: Any?,
-    block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit,
+    block: suspend CoroutineScope.() -> Unit,
 ) =
     launchedEffectDirect(*keys, block = block)
 
@@ -8162,21 +8202,21 @@ internal inline fun offsetEntry(x: Float, y: Float): Offset =
     offsetDirect(x = x, y = y)
 
 internal inline fun Modifier.paddingEntry(
-    all: androidx.compose.ui.unit.Dp,
+    all: Dp,
 ): Modifier =
     this.paddingDirect(all = all)
 
 internal inline fun Modifier.paddingEntry(
-    horizontal: androidx.compose.ui.unit.Dp = 0.dp,
-    vertical: androidx.compose.ui.unit.Dp = 0.dp,
+    horizontal: Dp = 0.dp,
+    vertical: Dp = 0.dp,
 ): Modifier =
     this.paddingDirect(horizontal = horizontal, vertical = vertical)
 
 internal inline fun Modifier.paddingEntry(
-    start: androidx.compose.ui.unit.Dp = 0.dp,
-    top: androidx.compose.ui.unit.Dp = 0.dp,
-    end: androidx.compose.ui.unit.Dp = 0.dp,
-    bottom: androidx.compose.ui.unit.Dp = 0.dp,
+    start: Dp = 0.dp,
+    top: Dp = 0.dp,
+    end: Dp = 0.dp,
+    bottom: Dp = 0.dp,
 ): Modifier =
     this.paddingDirect(start = start, top = top, end = end, bottom = bottom)
 
@@ -8202,10 +8242,10 @@ private inline fun paddingValuesEntry(
 ): PaddingValues =
     paddingValuesDirect(start = start, top = top, end = end, bottom = bottom)
 
-internal inline fun paintEntry(flags: Int): android.graphics.Paint =
+internal inline fun paintEntry(flags: Int): Paint =
     paintDirect(flags = flags)
 
-internal inline fun paintEntry(): android.graphics.Paint =
+internal inline fun paintEntry(): Paint =
     paintDirect()
 
 internal inline fun rectFEntry(
@@ -8213,10 +8253,10 @@ internal inline fun rectFEntry(
     top: Float,
     right: Float,
     bottom: Float,
-): android.graphics.RectF =
+): RectF =
     rectFDirect(left = left, top = top, right = right, bottom = bottom)
 
-internal inline fun rectFEntry(): android.graphics.RectF =
+internal inline fun rectFEntry(): RectF =
     rectFDirect()
 
 @Composable
@@ -8227,7 +8267,7 @@ internal fun <T> rememberEntry(
     rememberDirect(*keys, calculation = calculation)
 
 @Composable
-internal fun rememberLazyListStateEntry(): androidx.compose.foundation.lazy.LazyListState =
+internal fun rememberLazyListStateEntry(): LazyListState =
     rememberLazyListStateDirect()
 
 @Composable
@@ -8272,7 +8312,7 @@ internal fun Modifier.semanticsEntry(
 ): Modifier =
     this.semanticsDirect(mergeDescendants = mergeDescendants, properties = properties)
 
-internal inline fun sendIntentEntry(): android.content.Intent =
+internal inline fun sendIntentEntry(): Intent =
     sendIntentDirect()
 
 private inline fun spacedByEntry(
@@ -8284,25 +8324,25 @@ internal inline fun Color.toArgbEntry(): Int =
     this.toArgbDirect()
 
 internal inline fun toastMakeTextEntry(
-    context: android.content.Context,
+    context: Context,
     text: CharSequence,
     duration: Int,
-): android.widget.Toast =
+): Toast =
     toastMakeTextDirect(context = context, text = text, duration = duration)
 
 internal fun Modifier.toggleableEntry(
     value: Boolean,
     enabled: Boolean = true,
-    role: androidx.compose.ui.semantics.Role? = null,
+    role: Role? = null,
     onValueChange: (Boolean) -> Unit,
 ): Modifier =
     this.toggleableDirect(value = value, enabled = enabled, role = role, onValueChange = onValueChange)
 
-internal inline fun uriParseEntry(uriString: String): android.net.Uri =
+internal inline fun uriParseEntry(uriString: String): Uri =
     uriParseDirect(uriString = uriString)
 
 private inline fun Modifier.widthEntry(
-    width: androidx.compose.ui.unit.Dp,
+    width: Dp,
 ): Modifier =
     this.widthDirect(width = width)
 
@@ -8360,9 +8400,9 @@ private inline fun Modifier.horizontalScrollEntry(
 
 internal inline fun Modifier.nestedScrollEntry(
     connection:
-        androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
+        NestedScrollConnection,
     dispatcher:
-        androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher =
+        NestedScrollDispatcher =
         androidx.compose.ui.input.nestedscroll
             .NestedScrollDispatcher(),
 ): Modifier =

@@ -1,5 +1,7 @@
 package com.tuxunopen.android.data
 
+import java.util.concurrent.ConcurrentHashMap
+
 
 
 import androidx.compose.runtime.Immutable
@@ -382,7 +384,7 @@ private inline fun monthKeyOf(millis: Long): String = formatCatalogMonthEntry(mi
 // rows and recompositions; remember each once
 // computed, bounded, overlong junk never a key.
 private val monthLabelCache =
-    java.util.concurrent.ConcurrentHashMap<String, String>(128)
+    ConcurrentHashMap<String, String>(128)
 
 private inline fun monthLabel(monthKey: String): String {
     if (monthKey.lengthEntry() > 16) return monthLabelRaw(monthKey)

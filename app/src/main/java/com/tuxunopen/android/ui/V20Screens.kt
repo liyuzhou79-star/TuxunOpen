@@ -1,10 +1,15 @@
 @file:OptIn(
-    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import com.tuxunopen.android.data.FeatureChecklistItem
 
 import com.tuxunopen.android.data.buildCatalogCoverageReportsEntry
 import com.tuxunopen.android.data.searchFeatureChecklistEntry
@@ -2755,6 +2760,11 @@ null, null, ),
     "类型标注为什么又清了一轮？",
     "包内带着一份离线目录，断网也能看全；说明文字里重复出现的词用短标记代替，打开时再还原成原文，包就小一些。能从初值直接看出来的冗余类型标注也再清一轮，目录向 6500 个推进，名单和样子逐条不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "全限定名缩短会不会改样子？",
+    "包内带着一份离线目录，断网也能看全；说明文字里重复出现的词用短标记代替，打开时再还原成原文，包就小一些。代码里写全的长类型名也缩短成短名，目录向 6500 个推进，名单和样子逐条不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -4294,7 +4304,7 @@ private inline fun coverageShareCached(
 private var featureShownQuery: String? = null
 private var featureShownGroup: String? = null
 private var featureShownCache: Pair<
-    List<com.tuxunopen.android.data.FeatureChecklistItem>,
+    List<FeatureChecklistItem>,
     LinkedHashMap<
         FeatureGroup,
         ArrayList<
@@ -4305,7 +4315,7 @@ private inline fun featureShownCached(
     query: String,
     group: String?,
 ): Pair<
-    List<com.tuxunopen.android.data.FeatureChecklistItem>,
+    List<FeatureChecklistItem>,
     LinkedHashMap<
         FeatureGroup,
         ArrayList<

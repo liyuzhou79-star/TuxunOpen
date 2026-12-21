@@ -1,5 +1,45 @@
 package com.tuxunopen.android.data
 
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.Signature
+import android.graphics.Paint
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.os.SystemClock
+import android.widget.Toast
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.io.OutputStreamWriter
+import java.io.PrintWriter
+import java.io.RandomAccessFile
+import java.io.StringWriter
+import java.io.Writer
+import java.lang.Math
+import java.lang.reflect.Method
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.URLConnection
+import java.net.UnknownHostException
+import java.nio.charset.Charset
+import java.util.Arrays
+import java.util.Calendar
+import java.util.Collections
+import java.util.Comparator
+import java.util.IdentityHashMap
+import java.util.TimeZone
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.contracts.ExperimentalContracts
+import kotlin.random.Random
+import kotlinx.coroutines.sync.Mutex
+
 
 import androidx.compose.ui.unit.sp
 
@@ -49,88 +89,88 @@ internal const val SharedLongMinValue = Long.MIN_VALUE
 
 internal val SharedJsonNull: Any = org.json.JSONObject.NULL
 
-internal val SharedUtf8: java.nio.charset.Charset = Charsets.UTF_8
+internal val SharedUtf8: Charset = Charsets.UTF_8
 
 internal val SharedCaseInsensitiveOrder:
-    java.util.Comparator<String> = String.CASE_INSENSITIVE_ORDER
+    Comparator<String> = String.CASE_INSENSITIVE_ORDER
 
 internal val SharedAppVersionName =
-    com.tuxunopen.android.BuildConfig.VERSION_NAME
+    BuildConfig.VERSION_NAME
 
 internal const val SharedIntentExtraText =
-    android.content.Intent.EXTRA_TEXT
+    Intent.EXTRA_TEXT
 
 internal const val SharedIntentExtraSubject =
-    android.content.Intent.EXTRA_SUBJECT
+    Intent.EXTRA_SUBJECT
 
 internal const val SharedIntentActionView =
-    android.content.Intent.ACTION_VIEW
+    Intent.ACTION_VIEW
 
 internal const val SharedIntentActionSend =
-    android.content.Intent.ACTION_SEND
+    Intent.ACTION_SEND
 
 internal const val SharedIntentFlagNewTask =
-    android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+    Intent.FLAG_ACTIVITY_NEW_TASK
 
 internal const val SharedIntentFlagGrantRead =
-    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+    Intent.FLAG_GRANT_READ_URI_PERMISSION
 
 internal const val SharedPendingFlagUpdateCurrent =
-    android.app.PendingIntent.FLAG_UPDATE_CURRENT
+    PendingIntent.FLAG_UPDATE_CURRENT
 
 internal const val SharedPendingFlagImmutable =
-    android.app.PendingIntent.FLAG_IMMUTABLE
+    PendingIntent.FLAG_IMMUTABLE
 
 internal const val SharedCalendarMonth =
-    java.util.Calendar.MONTH
+    Calendar.MONTH
 
 internal const val SharedCalendarDayOfMonth =
-    java.util.Calendar.DAY_OF_MONTH
+    Calendar.DAY_OF_MONTH
 
 internal const val SharedCalendarYear =
-    java.util.Calendar.YEAR
+    Calendar.YEAR
 
 internal const val SharedCalendarHourOfDay =
-    java.util.Calendar.HOUR_OF_DAY
+    Calendar.HOUR_OF_DAY
 
 internal const val SharedCalendarMinute =
-    java.util.Calendar.MINUTE
+    Calendar.MINUTE
 
 internal const val SharedCalendarSecond =
-    java.util.Calendar.SECOND
+    Calendar.SECOND
 
 internal const val SharedPaintAntiAliasFlag =
-    android.graphics.Paint.ANTI_ALIAS_FLAG
+    Paint.ANTI_ALIAS_FLAG
 
 internal const val SharedNotificationImportanceDefault =
-    android.app.NotificationManager.IMPORTANCE_DEFAULT
+    NotificationManager.IMPORTANCE_DEFAULT
 
 internal const val SharedNotificationService =
-    android.content.Context.NOTIFICATION_SERVICE
+    Context.NOTIFICATION_SERVICE
 
 internal const val SharedConnectivityService =
-    android.content.Context.CONNECTIVITY_SERVICE
+    Context.CONNECTIVITY_SERVICE
 
 internal const val SharedActivityService =
-    android.content.Context.ACTIVITY_SERVICE
+    Context.ACTIVITY_SERVICE
 
 internal const val SharedVibratorManagerService =
-    android.content.Context.VIBRATOR_MANAGER_SERVICE
+    Context.VIBRATOR_MANAGER_SERVICE
 
 internal const val SharedVibratorService =
-    android.content.Context.VIBRATOR_SERVICE
+    Context.VIBRATOR_SERVICE
 
 internal const val SharedTransportWifi =
-    android.net.NetworkCapabilities.TRANSPORT_WIFI
+    NetworkCapabilities.TRANSPORT_WIFI
 
 internal const val SharedTransportEthernet =
-    android.net.NetworkCapabilities.TRANSPORT_ETHERNET
+    NetworkCapabilities.TRANSPORT_ETHERNET
 
 internal const val SharedTransportCellular =
-    android.net.NetworkCapabilities.TRANSPORT_CELLULAR
+    NetworkCapabilities.TRANSPORT_CELLULAR
 
 internal const val SharedTransportVpn =
-    android.net.NetworkCapabilities.TRANSPORT_VPN
+    NetworkCapabilities.TRANSPORT_VPN
 
 /**
  * SharedPreferences instance cache (v6.80.0): every store
@@ -141,7 +181,7 @@ internal const val SharedTransportVpn =
  * memoized per name for the process.
  */
 private val prefsCache =
-    java.util.concurrent.ConcurrentHashMap<String, SharedPreferences>()
+    ConcurrentHashMap<String, SharedPreferences>()
 
 // Fail-safe (v9.4.0): one key stored with the
 // wrong type (damaged restore, old migration,
@@ -345,7 +385,7 @@ internal inline fun <T> List<T>.takeDirect(n: Int): List<T> {
 // must not mutate the returned slice.
 private val takeSliceLock = Any()
 private val takeSliceCache =
-    java.util.IdentityHashMap<List<*>, Triple<Int, Int, List<*>>>()
+    IdentityHashMap<List<*>, Triple<Int, Int, List<*>>>()
 
 private fun <T> List<T>.takeCachedDirect(n: Int): List<T> {
     if (n <= 0) return emptyListEntry()
@@ -831,7 +871,7 @@ internal inline fun String.lowercaseRootDirect(): String {
         if (ch.isUpperCase() || ch.isTitleCase() ||
             ch == 'İ'
         ) {
-            return lowercase(java.util.Locale.ROOT)
+            return lowercase(Locale.ROOT)
         }
     }
     return this
@@ -889,7 +929,7 @@ internal inline fun CharSequence.isBlankDirect(): Boolean {
 internal inline fun CharSequence.isNotBlankDirect(): Boolean =
     !isBlankEntry()
 
-@OptIn(kotlin.contracts.ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class)
 private fun CharSequence?.isNullOrBlankDirect(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrBlankDirect != null)
@@ -925,7 +965,7 @@ internal inline fun ByteArray.isEmptyDirect(): Boolean = size == 0
 
 internal inline fun ByteArray.isNotEmptyDirect(): Boolean = size != 0
 
-@OptIn(kotlin.contracts.ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class)
 private fun CharSequence?.isNullOrEmptyDirect(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyDirect != null)
@@ -933,7 +973,7 @@ private fun CharSequence?.isNullOrEmptyDirect(): Boolean {
     return this == null || length == 0
 }
 
-@OptIn(kotlin.contracts.ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class)
 internal fun Collection<*>?.isNullOrEmptyDirect(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyDirect != null)
@@ -941,7 +981,7 @@ internal fun Collection<*>?.isNullOrEmptyDirect(): Boolean {
     return this == null || size == 0
 }
 
-@OptIn(kotlin.contracts.ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class)
 internal fun Map<*, *>?.isNullOrEmptyDirect(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyDirect != null)
@@ -949,7 +989,7 @@ internal fun Map<*, *>?.isNullOrEmptyDirect(): Boolean {
     return this == null || size == 0
 }
 
-@OptIn(kotlin.contracts.ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class)
 internal fun Array<*>?.isNullOrEmptyDirect(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyDirect != null)
@@ -1393,7 +1433,7 @@ internal inline fun <K, V> MutableMap<K, V>.getOrPutDirect(
 
 private inline fun <T> List<T>.randomOrNullDirect(): T? =
     if (isEmpty()) null
-    else this[kotlin.random.Random.Default.nextInt(size)]
+    else this[Random.Default.nextInt(size)]
 
 // Random without immediate repeat (v7.3.0): every
 // 随机 entry used to be able to hand back the very
@@ -1521,13 +1561,13 @@ internal inline fun <T> T.alsoDirect(
 }
 
 internal inline fun <T : Comparable<T>> MutableList<T>.sortDirect() {
-    java.util.Collections.sort(this)
+    Collections.sort(this)
 }
 
 internal inline fun <T> MutableList<T>.sortWithDirect(
     comparator: Comparator<in T>,
 ) {
-    java.util.Collections.sort(this, comparator)
+    Collections.sort(this, comparator)
 }
 
 // Same tail removal as subList(from, to).clear(), by index.
@@ -1631,7 +1671,7 @@ internal inline fun <K, V> mutableMapOfDirect(
 
 internal inline fun <T> listOfDirect(vararg elements: T): List<T> =
     if (elements.isEmptyEntry()) emptyListEntry()
-    else java.util.Arrays.asList(*elements)
+    else Arrays.asList(*elements)
 
 internal inline fun <T> setOfDirect(vararg elements: T): Set<T> {
     if (elements.isEmptyEntry()) return emptySetEntry()
@@ -2096,16 +2136,16 @@ internal inline fun maxDirect(a: Long, b: Long): Long =
     if (a >= b) a else b
 
 internal inline fun minDirect(a: Float, b: Float): Float =
-    java.lang.Math.min(a, b)
+    Math.min(a, b)
 
 internal inline fun maxDirect(a: Float, b: Float): Float =
-    java.lang.Math.max(a, b)
+    Math.max(a, b)
 
 internal inline fun minDirect(a: Double, b: Double): Double =
-    java.lang.Math.min(a, b)
+    Math.min(a, b)
 
 internal inline fun maxDirect(a: Double, b: Double): Double =
-    java.lang.Math.max(a, b)
+    Math.max(a, b)
 
 internal inline fun minDirect(a: Int, b: Int, c: Int): Int =
     minDirect(minDirect(a, b), c)
@@ -2958,6 +2998,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim42 = root.optInt("slim42", 0) == 1
+        // Slim (v10.152.0): forty-third slim, bundled
+        // fallback only (top-level slim43
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim43 = root.optInt("slim43", 0) == 1
+        fun expandSlim43Text(value: String): String =
+            value
+                .replace("λM", "newer")
+                .replace("λL", "games")
+                .replace("λK", "logic")
+                .replace("λJ", "ation")
+                .replace("λI", "minima")
+                .replace("λH", "develop")
+                .replace("λG", "scaling")
+                .replace("λF", "applied")
+                .replace("λE", "applies")
+                .replace("λD", "extract")
+                .replace("λC", "tahaak67")
+                .replace("λB", "FreeTurn")
+                .replace("λA", "StradaOS")
+                .replace("λz", "Contacts")
+                .replace("λy", "compiled")
+                .replace("λx", "KonerDev")
+                .replace("λw", "renovate")
+                .replace("λv", "markdown")
+                .replace("λu", "patterns")
+                .replace("λt", "gsantner")
+                .replace("λs", "sponsors")
+                .replace("λr", "www.simp")
+                .replace("λq", "consider")
+                .replace("λp", "override")
+                .replace("λo", "ZeroDroid")
+                .replace("λn", "Abestanis")
+                .replace("λm", "JellyBook")
+                .replace("λl", "Wayfinder")
+                .replace("λk", "Instagram")
+                .replace("λj", "crossfade")
+                .replace("λi", "intuitive")
+                .replace("λh", "Downgrade")
+                .replace("λg", "Prevented")
+                .replace("λf", "Listening")
+                .replace("λe", "FairEmail")
+                .replace("λd", "Elopteryx")
+                .replace("λc", "recurring")
+                .replace("λb", "milestone")
+                .replace("λa", "Equalizer")
+                .replace("λ9", "extractor")
+                .replace("λ8", "LICENSING.md")
+                .replace("λ7", "side-by-side")
+                .replace("λ6", "organization")
+                .replace("λ5", "marmalade-tts-")
+                .replace("λ4", "mullvadvpn-app")
+                .replace("λ3", "Authentication")
+                .replace("λ2", "SapphireRhodonite")
+                .replace("λ1", "RetroAchievements")
         fun expandSlim42Text(value: String): String =
             value
                 .replace("ʒM", "sCode")
@@ -4495,6 +4594,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim43 && out.indexOf('λ') >= 0) out = expandSlim43Text(out)
             if (slim42 && out.indexOf('ʒ') >= 0) out = expandSlim42Text(out)
             if (slim41 && out.indexOf('ʃ') >= 0) out = expandSlim41Text(out)
             if (slim40 && out.indexOf('ƒ') >= 0) out = expandSlim40Text(out)
@@ -4538,7 +4638,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -5234,7 +5334,7 @@ object CatalogParser {
         out: ArrayList<T>,
     ): List<T> = when (out.sizeEntry()) {
         0 -> emptyListEntry()
-        1 -> java.util.Collections.singletonList(out[0])
+        1 -> Collections.singletonList(out[0])
         else -> {
             out.trimToSize()
             out
@@ -5887,14 +5987,14 @@ internal object CatalogRepository {
     /** Bounded read: catalog text over the cap is not a
      *  catalog we can trust; refuse instead of OOM. */
     private inline fun readBounded(
-        input: java.io.InputStream,
+        input: InputStream,
         expectedBytes: Int = 1024 * 1024,
     ): String {
         // Perf (v6.77.0/v6.79.0): presize to the expected
         // catalog size (cache file length / Content-Length)
         // instead of doubling-and-copying up from a small
         // buffer on every cold read.
-        val out = java.io.ByteArrayOutputStream(
+        val out = ByteArrayOutputStream(
             expectedBytes.coerceInEntry(64 * 1024, MAX_CATALOG_BYTES),
         )
         val buf = ioBufferEntry()
@@ -5908,7 +6008,7 @@ internal object CatalogRepository {
                 // one more 64KB in memory. Exactly
                 // at the cap still reads, as before.
                 if (out.sizeEntry() + n > MAX_CATALOG_BYTES) {
-                    throw java.io.IOException(
+                    throw IOException(
                         "目录文件超过 64MB 上限，已拒绝",
                     )
                 }
@@ -5977,7 +6077,7 @@ internal object CatalogRepository {
         // instead of materializing a second full-catalog
         // byte array just to compress it. Same UTF-8 bytes.
         try {
-            java.io.OutputStreamWriter(
+            OutputStreamWriter(
                 GZIPOutputStream(
                     tmp.outputStream().bufferedEntry(64 * 1024),
                     64 * 1024,
@@ -6390,11 +6490,11 @@ internal object CatalogRepository {
     /** Plain-language reason a catalog fetch failed. */
     private inline fun plainCatalogError(e: Exception): String =
         when (e) {
-            is java.net.SocketTimeoutException ->
+            is SocketTimeoutException ->
                 "连接超时，目录有十几 MB，网络慢时容易断，换个网络再试"
-            is java.net.UnknownHostException ->
+            is UnknownHostException ->
                 "找不到目录服务器，多半是没网或 DNS 被拦"
-            is java.net.ConnectException ->
+            is ConnectException ->
                 "连不上目录服务器，检查网络或代理后再试"
             is javax.net.ssl.SSLException ->
                 "安全连接失败，可能是网络拦截，换个网络再试"
@@ -6482,7 +6582,7 @@ private fun readCacheTextCatalogRepositoryEntry(file: File): String =
 readCacheText(file = file)
 
 private fun readBoundedCatalogRepositoryEntry(
-        input: java.io.InputStream,
+        input: InputStream,
         expectedBytes: Int = 1024 * 1024,
     ): String =
 readBounded(input = input, expectedBytes = expectedBytes)
@@ -6712,7 +6812,7 @@ internal inline fun downloadRetryBackoffMillis(
 // built instead of re-concatenating per
 // recomposition. Same text.
 private val retrySummaryCache =
-    java.util.concurrent.ConcurrentHashMap<Int, String>(64)
+    ConcurrentHashMap<Int, String>(64)
 
 /** One plain-language line describing the retry policy in effect. */
 internal fun downloadRetrySummary(settings: StoreSettings): String {
@@ -7116,7 +7216,7 @@ internal object AppLog {
         val size = (length - start).toIntEntry()
         if (size <= 0) return ""
         val bytes = byteArrayEntry(size)
-        java.io.RandomAccessFile(f, "r").use { raf ->
+        RandomAccessFile(f, "r").use { raf ->
             raf.seek(start)
             raf.readFully(bytes)
         }
@@ -7186,8 +7286,8 @@ internal object AppLog {
                 // (deep recursion) can be megabytes;
                 // keep the head, which names the
                 // crash, and bound both files.
-                val trace = java.io.StringWriter().alsoEntry { sw ->
-                    error.printStackTrace(java.io.PrintWriter(sw))
+                val trace = StringWriter().alsoEntry { sw ->
+                    error.printStackTrace(PrintWriter(sw))
                 }.toStringEntry().takeEntry(65_536)
                 crashFileAppLogEntry(appContext).writeTextEntry(
                     "[$stamp] thread=" +
@@ -7320,7 +7420,7 @@ object InstalledApps {
         return installedInfoEntry(pkg.versionName, code, null)
     }
 
-    internal fun signingCertSha256(pkg: android.content.pm.PackageInfo): String? {
+    internal fun signingCertSha256(pkg: PackageInfo): String? {
         val bytes: ByteArray? = if (SharedSdkInt >= SharedVersionCodeP) {
             pkg.signingInfo?.apkContentsSigners?.firstOrNullEntry()?.toByteArrayEntry()
         } else {
@@ -7423,7 +7523,7 @@ private val EMPTY_VERSION_PARTS = intArrayEntry(0)
 // compareVersions; bounded like the label
 // memos, a racing clear only costs a re-parse.
 private val versionParseCache =
-    java.util.concurrent.ConcurrentHashMap<
+    ConcurrentHashMap<
         String, ParsedVersion,
     >(4096)
 
@@ -7605,7 +7705,7 @@ private inline fun formatPad2(value: Int): String =
 // session. Remember by the scaled tenth,
 // bounded with a clear past 2048. Same text.
 private val percentLabelCache =
-    java.util.concurrent.ConcurrentHashMap<Long, String>(512)
+    ConcurrentHashMap<Long, String>(512)
 
 private inline fun formatPercentLabel(percent: Double): String {
     val scaled =
@@ -7627,7 +7727,7 @@ private inline fun formatPercentLabel(percent: Double): String {
 // clear only costs a recompute). Labels are
 // byte-for-byte identical.
 private val formatSizeCache =
-    java.util.concurrent.ConcurrentHashMap<Long, String>(4096)
+    ConcurrentHashMap<Long, String>(4096)
 
 internal fun formatSize(bytes: Long): String {
     if (bytes <= 0) return "大小未知"
@@ -7689,7 +7789,7 @@ internal inline fun formatRetentionDays(days: Int): String = when (days) {
 // computed, bounded with a clear past 4096, and
 // overlong junk never becomes a key. Same text.
 private val formatDateCache =
-    java.util.concurrent.ConcurrentHashMap<String, String>(4096)
+    ConcurrentHashMap<String, String>(4096)
 
 /** "2026-12-18T17:56:45Z" -> "2026-12-18" for display; raw text if odd. */
 internal fun formatDate(iso: String?): String {
@@ -7766,7 +7866,7 @@ private val MONTH_DAY_FORMAT =
 // time-zone change clears the table so labels
 // always match the current zone. Same text.
 private val minuteLabelCache =
-    java.util.concurrent.ConcurrentHashMap<Long, String>(2048)
+    ConcurrentHashMap<Long, String>(2048)
 @Volatile
 private var minuteLabelZone: String? = null
 
@@ -7812,7 +7912,7 @@ internal fun formatMonthDay(millis: Long): String =
 // catalog. Remember each label once computed,
 // bounded with a clear past 4096. Same text.
 private val formatStarsCache =
-    java.util.concurrent.ConcurrentHashMap<Long, String>(4096)
+    ConcurrentHashMap<Long, String>(4096)
 
 /** 12345 -> "1.2万", 999 -> "999". */
 internal fun formatStars(stars: Long): String {
@@ -8843,7 +8943,7 @@ private fun comparePerms(
 // name once computed, bounded, overlong junk never
 // becomes a key. Same text.
 private val licenseFullNameCache =
-    java.util.concurrent.ConcurrentHashMap<String, String>(256)
+    ConcurrentHashMap<String, String>(256)
 
 internal fun licenseFullName(spdx: String): String {
     if (spdx.lengthEntry() > 64) return licenseFullNameRaw(spdx)
@@ -10899,7 +10999,7 @@ internal object SearchMatch {
     // Perf (v6.31.0): cache the Method too — transliterate
     // runs per Chinese character on the initials path and
     // re-ran getMethod reflection on every call.
-    private val transliterator: Pair<Any, java.lang.reflect.Method>? by lazy {
+    private val transliterator: Pair<Any, Method>? by lazy {
         try {
             val cls = Class.forName("android.icu.text.Transliterator")
             val instance = cls
@@ -11893,8 +11993,8 @@ private suspend fun <T> withNonCancellableDirect(
 ): T = withContext(NonCancellable, block)
 
 // v10.92.0 shared entry: random id source, unchanged.
-internal inline fun randomUuidDirect(): java.util.UUID =
-    java.util.UUID.randomUUID()
+internal inline fun randomUuidDirect(): UUID =
+    UUID.randomUUID()
 
 // v10.94.0 shared entries: collection, text-builder,
 // preferences, JSON-read and numeric-conversion
@@ -11911,7 +12011,7 @@ internal inline fun <T> MutableList<T>.addDirect(
     add(index, element)
 }
 
-internal inline fun java.util.Calendar.addDirect(
+internal inline fun Calendar.addDirect(
     field: Int,
     amount: Int,
 ) {
@@ -12014,7 +12114,7 @@ internal inline fun <K, V> MutableMap<K, V>.removeDirect(
     key: K,
 ): V? = remove(key)
 
-internal inline fun <K, V> java.util.concurrent.ConcurrentHashMap<K, V>.removeDirect(
+internal inline fun <K, V> ConcurrentHashMap<K, V>.removeDirect(
     key: K,
     value: V,
 ): Boolean = remove(key, value)
@@ -12049,7 +12149,7 @@ internal inline fun JSONArray.optDirect(
     index: Int,
 ): Any? = opt(index)
 
-internal inline fun java.io.ByteArrayOutputStream.sizeDirect(
+internal inline fun ByteArrayOutputStream.sizeDirect(
 ): Int = size()
 
 internal inline fun Number.toIntDirect(): Int = toInt()
@@ -12087,10 +12187,10 @@ internal inline fun String.toDoubleDirect(): Double = toDouble()
 internal inline fun Char.toIntDirect(): Int = code
 
 internal inline fun createChooserDirect(
-    target: android.content.Intent,
+    target: Intent,
     title: CharSequence? = null,
-): android.content.Intent =
-    android.content.Intent.createChooser(target, title)
+): Intent =
+    Intent.createChooser(target, title)
 
 internal inline fun <T : Comparable<T>> T.compareToDirect(
     other: T,
@@ -12113,91 +12213,91 @@ internal inline fun Char.isISOControlDirect(): Boolean = isISOControl()
 private inline fun Char.lowercaseCharDirect(): Char = lowercaseChar()
 
 internal inline fun String.toByteArrayDirect(
-    charset: java.nio.charset.Charset,
+    charset: Charset,
 ): ByteArray = toByteArray(charset)
 
-internal inline fun java.io.ByteArrayOutputStream.toByteArrayDirect(
+internal inline fun ByteArrayOutputStream.toByteArrayDirect(
 ): ByteArray = toByteArray()
 
-internal inline fun android.content.pm.Signature.toByteArrayDirect(
+internal inline fun Signature.toByteArrayDirect(
 ): ByteArray = toByteArray()
 
-internal inline fun java.io.File.listFilesDirect(
-): Array<java.io.File>? = listFiles()
+internal inline fun File.listFilesDirect(
+): Array<File>? = listFiles()
 
-internal inline fun java.io.File.renameToDirect(
-    dest: java.io.File,
+internal inline fun File.renameToDirect(
+    dest: File,
 ): Boolean = renameTo(dest)
 
-internal inline fun java.io.File.lastModifiedDirect(): Long =
+internal inline fun File.lastModifiedDirect(): Long =
     lastModified()
 
-internal inline fun java.io.File.existsDirect(): Boolean = exists()
+internal inline fun File.existsDirect(): Boolean = exists()
 
-internal inline fun java.io.File.mkdirsDirect(): Boolean = mkdirs()
+internal inline fun File.mkdirsDirect(): Boolean = mkdirs()
 
-private inline fun java.io.File.readTextDirect(): String = readText()
+private inline fun File.readTextDirect(): String = readText()
 
-internal inline fun java.io.File.writeTextDirect(text: String) {
+internal inline fun File.writeTextDirect(text: String) {
     writeText(text)
 }
 
-internal inline fun java.io.File.copyToDirect(
-    target: java.io.File,
+internal inline fun File.copyToDirect(
+    target: File,
     overwrite: Boolean = false,
-): java.io.File = copyTo(target, overwrite)
+): File = copyTo(target, overwrite)
 
-internal inline fun java.io.InputStream.bufferedDirect(
+internal inline fun InputStream.bufferedDirect(
     bufferSize: Int,
-): java.io.BufferedInputStream = buffered(bufferSize)
+): BufferedInputStream = buffered(bufferSize)
 
-internal inline fun java.io.OutputStream.bufferedDirect(
+internal inline fun OutputStream.bufferedDirect(
     bufferSize: Int,
-): java.io.BufferedOutputStream = buffered(bufferSize)
+): BufferedOutputStream = buffered(bufferSize)
 
-internal inline fun java.security.MessageDigest.digestDirect(
+internal inline fun MessageDigest.digestDirect(
     input: ByteArray,
 ): ByteArray = digest(input)
 
-internal inline fun java.security.MessageDigest.digestDirect(
+internal inline fun MessageDigest.digestDirect(
 ): ByteArray = digest()
 
-internal inline fun android.net.NetworkCapabilities.hasTransportDirect(
+internal inline fun NetworkCapabilities.hasTransportDirect(
     transportType: Int,
 ): Boolean = hasTransport(transportType)
 
-internal inline fun android.content.Context.getSystemServiceDirect(
+internal inline fun Context.getSystemServiceDirect(
     name: String,
 ): Any? = getSystemService(name)
 
-internal inline fun android.content.Intent.addFlagsDirect(
+internal inline fun Intent.addFlagsDirect(
     flags: Int,
-): android.content.Intent = addFlags(flags)
+): Intent = addFlags(flags)
 
-internal inline fun android.content.Intent.getStringExtraDirect(
+internal inline fun Intent.getStringExtraDirect(
     name: String,
 ): String? = getStringExtra(name)
 
-internal inline fun android.content.Intent.getIntExtraDirect(
+internal inline fun Intent.getIntExtraDirect(
     name: String,
     defaultValue: Int,
 ): Int = getIntExtra(name, defaultValue)
 
-internal inline fun java.net.URLConnection.setRequestPropertyDirect(
+internal inline fun URLConnection.setRequestPropertyDirect(
     key: String,
     value: String?,
 ) {
     setRequestProperty(key, value)
 }
 
-internal inline fun java.net.URLConnection.getHeaderFieldDirect(
+internal inline fun URLConnection.getHeaderFieldDirect(
     name: String,
 ): String? = getHeaderField(name)
 
-internal inline fun java.net.URL.openConnectionDirect(
-): java.net.URLConnection = openConnection()
+internal inline fun URL.openConnectionDirect(
+): URLConnection = openConnection()
 
-internal inline fun java.net.HttpURLConnection.disconnectDirect() {
+internal inline fun HttpURLConnection.disconnectDirect() {
     disconnect()
 }
 
@@ -12208,82 +12308,82 @@ internal inline fun <T> Iterator<T>.hasNextDirect(): Boolean = hasNext()
 
 internal inline fun <T> Iterator<T>.nextDirect(): T = next()
 
-internal inline fun android.widget.Toast.showDirect() {
+internal inline fun Toast.showDirect() {
     show()
 }
 
-internal inline fun kotlinx.coroutines.Job.cancelDirect() {
+internal inline fun Job.cancelDirect() {
     cancel()
 }
 
-internal inline fun android.content.Context.startActivityDirect(
-    intent: android.content.Intent,
+internal inline fun Context.startActivityDirect(
+    intent: Intent,
 ) {
     startActivity(intent)
 }
 
 internal inline fun Enum<*>.ordinalEntry(): Int = ordinal
 
-internal inline fun java.io.File.absolutePathDirect(): String =
+internal inline fun File.absolutePathDirect(): String =
     absolutePath
 
-internal inline fun java.io.File.canonicalPathDirect(): String =
+internal inline fun File.canonicalPathDirect(): String =
     canonicalPath
 
-internal inline fun java.io.File.parentFileDirect(): java.io.File? =
+internal inline fun File.parentFileDirect(): File? =
     parentFile
 
-internal inline fun java.io.File.isFileDirect(): Boolean = isFile
+internal inline fun File.isFileDirect(): Boolean = isFile
 
-internal inline fun java.io.File.isDirectoryDirect(): Boolean =
+internal inline fun File.isDirectoryDirect(): Boolean =
     isDirectory
 
-internal inline fun java.net.HttpURLConnection.responseCodeDirect(
+internal inline fun HttpURLConnection.responseCodeDirect(
 ): Int = responseCode
 
-internal inline fun java.net.URLConnection.inputStreamDirect(
-): java.io.InputStream = inputStream
+internal inline fun URLConnection.inputStreamDirect(
+): InputStream = inputStream
 
-internal inline fun java.net.URLConnection.outputStreamDirect(
-): java.io.OutputStream = outputStream
+internal inline fun URLConnection.outputStreamDirect(
+): OutputStream = outputStream
 
 // v10.96.0 shared entries: own enum constants, SDK
 // level / version codes and remaining platform
 // spellings written once. Each forwards to the exact
 // value or call it replaced; values unchanged.
-internal val SharedSdkInt = android.os.Build.VERSION.SDK_INT
+internal val SharedSdkInt = Build.VERSION.SDK_INT
 
 internal const val SharedVersionCodeO =
-    android.os.Build.VERSION_CODES.O
+    Build.VERSION_CODES.O
 
 internal const val SharedVersionCodeP =
-    android.os.Build.VERSION_CODES.P
+    Build.VERSION_CODES.P
 
 internal const val SharedVersionCodeQ =
-    android.os.Build.VERSION_CODES.Q
+    Build.VERSION_CODES.Q
 
 internal const val SharedVersionCodeS =
-    android.os.Build.VERSION_CODES.S
+    Build.VERSION_CODES.S
 
 internal const val SharedVersionCodeTiramisu =
-    android.os.Build.VERSION_CODES.TIRAMISU
+    Build.VERSION_CODES.TIRAMISU
 
-internal val SharedFileSeparator = java.io.File.separator
+internal val SharedFileSeparator = File.separator
 
 internal inline fun nanoTimeDirect(): Long = System.nanoTime()
 
 internal inline fun currentThreadDirect(): Thread = Thread.currentThread()
 
 inline fun elapsedRealtimeDirect(): Long =
-    android.os.SystemClock.elapsedRealtime()
+    SystemClock.elapsedRealtime()
 
 internal inline fun messageDigestDirect(
     algorithm: String,
-): java.security.MessageDigest =
-    java.security.MessageDigest.getInstance(algorithm)
+): MessageDigest =
+    MessageDigest.getInstance(algorithm)
 
-internal inline fun timeZoneDefaultDirect(): java.util.TimeZone =
-    java.util.TimeZone.getDefault()
+internal inline fun timeZoneDefaultDirect(): TimeZone =
+    TimeZone.getDefault()
 
 internal val SharedAppHealthSeverityAttention = AppHealthSeverity.ATTENTION
 
@@ -12633,33 +12733,33 @@ internal inline fun illegalStateDirect(
 
 internal inline fun intentDirect(
     action: String,
-): android.content.Intent = android.content.Intent(action)
+): Intent = Intent(action)
 
 internal inline fun intentDirect(
     action: String,
-    uri: android.net.Uri,
-): android.content.Intent =
-    android.content.Intent(action, uri)
+    uri: Uri,
+): Intent =
+    Intent(action, uri)
 
 internal inline fun intentDirect(
-    context: android.content.Context,
+    context: Context,
     cls: Class<*>,
-): android.content.Intent =
-    android.content.Intent(context, cls)
+): Intent =
+    Intent(context, cls)
 
-internal inline fun urlDirect(spec: String): java.net.URL =
-    java.net.URL(spec)
+internal inline fun urlDirect(spec: String): URL =
+    URL(spec)
 
 internal inline fun urlDirect(
-    context: java.net.URL,
+    context: URL,
     spec: String,
-): java.net.URL = java.net.URL(context, spec)
+): URL = URL(context, spec)
 
 private inline fun simpleDateFormatDirect(
     pattern: String,
-    locale: java.util.Locale,
-): java.text.SimpleDateFormat =
-    java.text.SimpleDateFormat(pattern, locale)
+    locale: Locale,
+): SimpleDateFormat =
+    SimpleDateFormat(pattern, locale)
 
 // v10.100.0 shared entries: map/set constructors,
 // Map keys/values/entries, lastIndex and primitive
@@ -12776,7 +12876,7 @@ internal inline fun Throwable.messageDirect(): String? = message
 
 internal inline fun <K, V> Map<K, V>.getValueDirect(key: K): V = getValue(key)
 
-internal inline fun java.io.OutputStream.writeDirect(
+internal inline fun OutputStream.writeDirect(
     bytes: ByteArray,
     offset: Int,
     length: Int,
@@ -12784,19 +12884,19 @@ internal inline fun java.io.OutputStream.writeDirect(
     write(bytes, offset, length)
 }
 
-internal inline fun java.io.OutputStream.writeDirect(bytes: ByteArray) {
+internal inline fun OutputStream.writeDirect(bytes: ByteArray) {
     write(bytes)
 }
 
-internal inline fun java.io.OutputStream.writeDirect(value: Int) {
+internal inline fun OutputStream.writeDirect(value: Int) {
     write(value)
 }
 
-internal inline fun java.io.Writer.writeDirect(text: String) {
+internal inline fun Writer.writeDirect(text: String) {
     write(text)
 }
 
-internal inline fun java.io.Writer.writeDirect(
+internal inline fun Writer.writeDirect(
     text: String,
     offset: Int,
     length: Int,
@@ -12814,13 +12914,13 @@ private suspend fun delayDirect(timeMillis: Long) {
 
 internal inline fun mutexDirect(
     locked: Boolean = false,
-): kotlinx.coroutines.sync.Mutex =
-    kotlinx.coroutines.sync.Mutex(locked)
+): Mutex =
+    Mutex(locked)
 
-private inline fun dateDirect(): java.util.Date = java.util.Date()
+private inline fun dateDirect(): Date = Date()
 
-private inline fun dateDirect(millis: Long): java.util.Date =
-    java.util.Date(millis)
+private inline fun dateDirect(millis: Long): Date =
+    Date(millis)
 
 internal inline fun noSuchElementDirect(): NoSuchElementException =
     NoSuchElementException()
@@ -12829,17 +12929,17 @@ internal inline fun noSuchElementDirect(
     message: String,
 ): NoSuchElementException = NoSuchElementException(message)
 
-internal inline fun ioExceptionDirect(): java.io.IOException =
-    java.io.IOException()
+internal inline fun ioExceptionDirect(): IOException =
+    IOException()
 
 internal inline fun ioExceptionDirect(
     message: String,
-): java.io.IOException = java.io.IOException(message)
+): IOException = IOException(message)
 
 internal inline fun ioExceptionDirect(
     message: String,
     cause: Throwable,
-): java.io.IOException = java.io.IOException(message, cause)
+): IOException = IOException(message, cause)
 
 internal val SharedDownloadIdle: DownloadState = DownloadState.Idle
 
@@ -12860,7 +12960,7 @@ internal inline fun downloadDownloadingDirect(
 )
 
 private inline fun downloadReadyDirect(
-    file: java.io.File,
+    file: File,
 ): DownloadState.ReadyToInstall = DownloadState.ReadyToInstall(file)
 
 internal inline fun downloadFailedDirect(
@@ -13082,7 +13182,7 @@ internal inline fun InstalledApps.versionInfoInstalledAppsEntry(
     ): InstalledInfo? =
     versionInfo(context = context, packageName = packageName)
 
-internal inline fun InstalledApps.signingCertSha256InstalledAppsEntry(pkg: android.content.pm.PackageInfo): String? =
+internal inline fun InstalledApps.signingCertSha256InstalledAppsEntry(pkg: PackageInfo): String? =
     signingCertSha256(pkg = pkg)
 
 internal inline fun InstalledApps.launchIntentInstalledAppsEntry(context: Context, packageName: String) =
@@ -13187,7 +13287,7 @@ formatPad2(value = value)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal inline fun java.io.File.absolutePathEntry(): String =
+internal inline fun File.absolutePathEntry(): String =
     this.absolutePathDirect()
 
 internal inline fun <T> MutableCollection<T>.addAllEntry(
@@ -13206,15 +13306,15 @@ internal inline fun <T> MutableList<T>.addEntry(
 ) =
     this.addDirect(index = index, element = element)
 
-internal inline fun java.util.Calendar.addEntry(
+internal inline fun Calendar.addEntry(
     field: Int,
     amount: Int,
 ) =
     this.addDirect(field = field, amount = amount)
 
-internal inline fun android.content.Intent.addFlagsEntry(
+internal inline fun Intent.addFlagsEntry(
     flags: Int,
-): android.content.Intent =
+): Intent =
     this.addFlagsDirect(flags = flags)
 
 internal inline fun StringBuilder.appendEntry(
@@ -13242,14 +13342,14 @@ internal inline fun <T> arrayListEntry(
 ): ArrayList<T> =
     arrayListDirect(elements = elements)
 
-internal inline fun java.io.InputStream.bufferedEntry(
+internal inline fun InputStream.bufferedEntry(
     bufferSize: Int,
-): java.io.BufferedInputStream =
+): BufferedInputStream =
     this.bufferedDirect(bufferSize = bufferSize)
 
-internal inline fun java.io.OutputStream.bufferedEntry(
+internal inline fun OutputStream.bufferedEntry(
     bufferSize: Int,
-): java.io.BufferedOutputStream =
+): BufferedOutputStream =
     this.bufferedDirect(bufferSize = bufferSize)
 
 private inline fun byteArrayEntry(size: Int): ByteArray =
@@ -13261,10 +13361,10 @@ private fun byteArrayEntry(
 ): ByteArray =
     byteArrayDirect(size = size, init = init)
 
-internal inline fun kotlinx.coroutines.Job.cancelEntry() =
+internal inline fun Job.cancelEntry() =
     this.cancelDirect()
 
-internal inline fun java.io.File.canonicalPathEntry(): String =
+internal inline fun File.canonicalPathEntry(): String =
     this.canonicalPathDirect()
 
 internal inline fun catalogActivityScoreEntry(
@@ -13372,25 +13472,25 @@ internal inline fun String.containsEntry(
 ): Boolean =
     this.containsDirect(other = other, ignoreCase = ignoreCase)
 
-internal inline fun java.io.File.copyToEntry(
-    target: java.io.File,
+internal inline fun File.copyToEntry(
+    target: File,
     overwrite: Boolean = false,
-): java.io.File =
+): File =
     this.copyToDirect(target = target, overwrite = overwrite)
 
 internal inline fun createChooserEntry(
-    target: android.content.Intent,
+    target: Intent,
     title: CharSequence? = null,
-): android.content.Intent =
+): Intent =
     createChooserDirect(target = target, title = title)
 
 internal inline fun currentThreadEntry(): Thread =
     currentThreadDirect()
 
-private inline fun dateEntry(): java.util.Date =
+private inline fun dateEntry(): Date =
     dateDirect()
 
-private inline fun dateEntry(millis: Long): java.util.Date =
+private inline fun dateEntry(millis: Long): Date =
     dateDirect(millis = millis)
 
 internal suspend fun delayEntry(timeMillis: Long) =
@@ -13399,16 +13499,16 @@ internal suspend fun delayEntry(timeMillis: Long) =
 internal inline fun File.deleteEntry(): Boolean =
     this.deleteDirect()
 
-internal inline fun java.security.MessageDigest.digestEntry(
+internal inline fun MessageDigest.digestEntry(
     input: ByteArray,
 ): ByteArray =
     this.digestDirect(input = input)
 
-internal inline fun java.security.MessageDigest.digestEntry(
+internal inline fun MessageDigest.digestEntry(
 ): ByteArray =
     this.digestDirect()
 
-internal inline fun java.net.HttpURLConnection.disconnectEntry() =
+internal inline fun HttpURLConnection.disconnectEntry() =
     this.disconnectDirect()
 
 internal inline fun downloadDownloadingEntry(
@@ -13495,7 +13595,7 @@ internal inline fun SharedPreferences.getBooleanEntry(
 ): Boolean =
     this.getBooleanDirect(key = key, defValue = defValue)
 
-internal inline fun java.net.URLConnection.getHeaderFieldEntry(
+internal inline fun URLConnection.getHeaderFieldEntry(
     name: String,
 ): String? =
     this.getHeaderFieldDirect(name = name)
@@ -13506,7 +13606,7 @@ internal inline fun SharedPreferences.getIntEntry(
 ): Int =
     this.getIntDirect(key = key, defValue = defValue)
 
-internal inline fun android.content.Intent.getIntExtraEntry(
+internal inline fun Intent.getIntExtraEntry(
     name: String,
     defaultValue: Int,
 ): Int =
@@ -13526,7 +13626,7 @@ internal inline fun SharedPreferences.getStringEntry(
 ): String? =
     this.getStringDirect(key = key, defValue = defValue)
 
-internal inline fun android.content.Intent.getStringExtraEntry(
+internal inline fun Intent.getStringExtraEntry(
     name: String,
 ): String? =
     this.getStringExtraDirect(name = name)
@@ -13537,7 +13637,7 @@ private inline fun SharedPreferences.getStringSetEntry(
 ): MutableSet<String>? =
     this.getStringSetDirect(key = key, defValues = defValues)
 
-internal inline fun android.content.Context.getSystemServiceEntry(
+internal inline fun Context.getSystemServiceEntry(
     name: String,
 ): Any? =
     this.getSystemServiceDirect(name = name)
@@ -13556,7 +13656,7 @@ internal inline fun <T> Iterator<T>.hasNextEntry(): Boolean =
 private inline fun hasNonAsciiEntry(text: CharSequence): Boolean =
     hasNonAsciiDirect(text = text)
 
-internal inline fun android.net.NetworkCapabilities.hasTransportEntry(
+internal inline fun NetworkCapabilities.hasTransportEntry(
     transportType: Int,
 ): Boolean =
     this.hasTransportDirect(transportType = transportType)
@@ -13628,8 +13728,8 @@ internal inline fun BooleanArray.indicesEntry(): IntRange =
 internal inline fun ShortArray.indicesEntry(): IntRange =
     this.indicesDirect()
 
-internal inline fun java.net.URLConnection.inputStreamEntry(
-): java.io.InputStream =
+internal inline fun URLConnection.inputStreamEntry(
+): InputStream =
     this.inputStreamDirect()
 
 private inline fun installedInfoEntry(
@@ -13652,36 +13752,36 @@ internal fun intArrayEntry(
 
 internal inline fun intentEntry(
     action: String,
-): android.content.Intent =
+): Intent =
     intentDirect(action = action)
 
 internal inline fun intentEntry(
     action: String,
-    uri: android.net.Uri,
-): android.content.Intent =
+    uri: Uri,
+): Intent =
     intentDirect(action = action, uri = uri)
 
 internal inline fun intentEntry(
-    context: android.content.Context,
+    context: Context,
     cls: Class<*>,
-): android.content.Intent =
+): Intent =
     intentDirect(context = context, cls = cls)
 
 internal inline fun ioBufferEntry(): ByteArray =
     ioBufferDirect()
 
-internal inline fun ioExceptionEntry(): java.io.IOException =
+internal inline fun ioExceptionEntry(): IOException =
     ioExceptionDirect()
 
 internal inline fun ioExceptionEntry(
     message: String,
-): java.io.IOException =
+): IOException =
     ioExceptionDirect(message = message)
 
 internal inline fun ioExceptionEntry(
     message: String,
     cause: Throwable,
-): java.io.IOException =
+): IOException =
     ioExceptionDirect(message = message, cause = cause)
 
 internal inline fun CharSequence.isBlankEntry(): Boolean =
@@ -13690,7 +13790,7 @@ internal inline fun CharSequence.isBlankEntry(): Boolean =
 internal inline fun Char.isDigitEntry(): Boolean =
     this.isDigitDirect()
 
-internal inline fun java.io.File.isDirectoryEntry(): Boolean =
+internal inline fun File.isDirectoryEntry(): Boolean =
     this.isDirectoryDirect()
 
 internal inline fun CharSequence.isEmptyEntry(): Boolean =
@@ -13705,7 +13805,7 @@ internal inline fun IntArray.isEmptyEntry(): Boolean =
 internal inline fun ByteArray.isEmptyEntry(): Boolean =
     this.isEmptyDirect()
 
-internal inline fun java.io.File.isFileEntry(): Boolean =
+internal inline fun File.isFileEntry(): Boolean =
     this.isFileDirect()
 
 internal inline fun Char.isHighSurrogateEntry(): Boolean =
@@ -13742,7 +13842,7 @@ internal inline fun JSONArray.isNullEntry(
 ): Boolean =
     this.isNullDirect(index = index)
 
-@OptIn(kotlin.contracts.ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class)
 internal fun CharSequence?.isNullOrBlankEntry(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrBlankEntry != null)
@@ -13750,7 +13850,7 @@ internal fun CharSequence?.isNullOrBlankEntry(): Boolean {
     return this.isNullOrBlankDirect()
 }
 
-@OptIn(kotlin.contracts.ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class)
 internal fun CharSequence?.isNullOrEmptyEntry(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyEntry != null)
@@ -13825,7 +13925,7 @@ internal inline fun ShortArray.lastIndexEntry(): Int =
 internal inline fun String.lastIndexOfEntry(ch: Char): Int =
     this.lastIndexOfDirect(ch = ch)
 
-internal inline fun java.io.File.lastModifiedEntry(): Long =
+internal inline fun File.lastModifiedEntry(): Long =
     this.lastModifiedDirect()
 
 internal inline fun JSONObject.lengthEntry(): Int =
@@ -13884,8 +13984,8 @@ internal inline fun <T> linkedHashSetEntry(
 ): LinkedHashSet<T> =
     linkedHashSetDirect(elements = elements)
 
-internal inline fun java.io.File.listFilesEntry(
-): Array<java.io.File>? =
+internal inline fun File.listFilesEntry(
+): Array<File>? =
     this.listFilesDirect()
 
 internal inline fun <T> listOfEntry(vararg elements: T): List<T> =
@@ -13916,7 +14016,7 @@ internal inline fun <K, V> mapOfEntry(
 
 internal inline fun messageDigestEntry(
     algorithm: String,
-): java.security.MessageDigest =
+): MessageDigest =
     messageDigestDirect(algorithm = algorithm)
 
 internal inline fun Throwable.messageEntry(): String? =
@@ -13929,7 +14029,7 @@ internal inline fun <T> mutableStateEntry(
 
 internal inline fun mutexEntry(
     locked: Boolean = false,
-): kotlinx.coroutines.sync.Mutex =
+): Mutex =
     mutexDirect(locked = locked)
 
 internal inline fun nanoTimeEntry(): Long =
@@ -13949,8 +14049,8 @@ internal inline fun noSuchElementEntry(
 internal inline fun nowMillisEntry(): Long =
     nowMillisDirect()
 
-internal inline fun java.net.URL.openConnectionEntry(
-): java.net.URLConnection =
+internal inline fun URL.openConnectionEntry(
+): URLConnection =
     this.openConnectionDirect()
 
 internal inline fun JSONObject.optBooleanEntry(
@@ -14083,7 +14183,7 @@ internal inline fun String.padStartEntry(
 ): String =
     this.padStartDirect(length = length, padChar = padChar)
 
-internal inline fun java.io.File.parentFileEntry(): java.io.File? =
+internal inline fun File.parentFileEntry(): File? =
     this.parentFileDirect()
 
 internal inline fun SharedPreferences.Editor.putBooleanEntry(
@@ -14124,10 +14224,10 @@ internal fun <T> List<T>.randomAvoidingEntry(
 private inline fun <T> List<T>.randomOrNullEntry(): T? =
     this.randomOrNullDirect()
 
-internal inline fun randomUuidEntry(): java.util.UUID =
+internal inline fun randomUuidEntry(): UUID =
     randomUuidDirect()
 
-private inline fun java.io.File.readTextEntry(): String =
+private inline fun File.readTextEntry(): String =
     this.readTextDirect()
 
 internal inline fun <T> MutableList<T>.removeAtEntry(index: Int): T =
@@ -14143,7 +14243,7 @@ internal inline fun <K, V> MutableMap<K, V>.removeEntry(
 ): V? =
     this.removeDirect(key = key)
 
-internal inline fun <K, V> java.util.concurrent.ConcurrentHashMap<K, V>.removeEntry(
+internal inline fun <K, V> ConcurrentHashMap<K, V>.removeEntry(
     key: K,
     value: V,
 ): Boolean =
@@ -14165,8 +14265,8 @@ internal inline fun String.removePrefixEntry(prefix: String): String =
 internal inline fun String.removeSuffixEntry(suffix: String): String =
     this.removeSuffixDirect(suffix = suffix)
 
-internal inline fun java.io.File.renameToEntry(
-    dest: java.io.File,
+internal inline fun File.renameToEntry(
+    dest: File,
 ): Boolean =
     this.renameToDirect(dest = dest)
 
@@ -14179,7 +14279,7 @@ internal inline fun String.replaceEntry(
 internal inline fun String.replaceFileUnsafeEntry(repl: Char): String =
     this.replaceFileUnsafeDirect(repl = repl)
 
-internal inline fun java.net.HttpURLConnection.responseCodeEntry(
+internal inline fun HttpURLConnection.responseCodeEntry(
 ): Int =
     this.responseCodeDirect()
 
@@ -14199,19 +14299,19 @@ internal inline fun <A, B, C> Triple<A, B, C>.secondEntry(): B =
 internal inline fun <T> setOfEntry(vararg elements: T): Set<T> =
     setOfDirect(*elements)
 
-internal inline fun java.net.URLConnection.setRequestPropertyEntry(
+internal inline fun URLConnection.setRequestPropertyEntry(
     key: String,
     value: String?,
 ) =
     this.setRequestPropertyDirect(key = key, value = value)
 
-internal inline fun android.widget.Toast.showEntry() =
+internal inline fun Toast.showEntry() =
     this.showDirect()
 
 private inline fun simpleDateFormatEntry(
     pattern: String,
-    locale: java.util.Locale,
-): java.text.SimpleDateFormat =
+    locale: Locale,
+): SimpleDateFormat =
     simpleDateFormatDirect(pattern = pattern, locale = locale)
 
 internal inline fun <T : Comparable<T>> MutableList<T>.sortEntry() =
@@ -14243,8 +14343,8 @@ internal inline fun String.splitEntry(sep: Char): List<String> =
 internal inline fun String.splitTagEntry(): List<String> =
     this.splitTagDirect()
 
-internal inline fun android.content.Context.startActivityEntry(
-    intent: android.content.Intent,
+internal inline fun Context.startActivityEntry(
+    intent: Intent,
 ) =
     this.startActivityDirect(intent = intent)
 
@@ -14303,19 +14403,19 @@ internal inline fun <T> List<T>.takeLastEntry(n: Int): List<T> =
 internal inline fun String.takeLastEntry(n: Int): String =
     this.takeLastDirect(n = n)
 
-internal inline fun timeZoneDefaultEntry(): java.util.TimeZone =
+internal inline fun timeZoneDefaultEntry(): TimeZone =
     timeZoneDefaultDirect()
 
 internal inline fun String.toByteArrayEntry(
-    charset: java.nio.charset.Charset,
+    charset: Charset,
 ): ByteArray =
     this.toByteArrayDirect(charset = charset)
 
-internal inline fun java.io.ByteArrayOutputStream.toByteArrayEntry(
+internal inline fun ByteArrayOutputStream.toByteArrayEntry(
 ): ByteArray =
     this.toByteArrayDirect()
 
-internal inline fun android.content.pm.Signature.toByteArrayEntry(
+internal inline fun Signature.toByteArrayEntry(
 ): ByteArray =
     this.toByteArrayDirect()
 
@@ -14403,42 +14503,42 @@ internal inline fun <A, B, C> tripleEntry(
 ): Triple<A, B, C> =
     tripleDirect(first = first, second = second, third = third)
 
-internal inline fun urlEntry(spec: String): java.net.URL =
+internal inline fun urlEntry(spec: String): URL =
     urlDirect(spec = spec)
 
 internal inline fun urlEntry(
-    context: java.net.URL,
+    context: URL,
     spec: String,
-): java.net.URL =
+): URL =
     urlDirect(context = context, spec = spec)
 
 internal inline fun <K, V> Map<K, V>.valuesEntry(): Collection<V> =
     this.valuesDirect()
 
-internal inline fun java.io.OutputStream.writeEntry(
+internal inline fun OutputStream.writeEntry(
     bytes: ByteArray,
     offset: Int,
     length: Int,
 ) =
     this.writeDirect(bytes = bytes, offset = offset, length = length)
 
-internal inline fun java.io.OutputStream.writeEntry(bytes: ByteArray) =
+internal inline fun OutputStream.writeEntry(bytes: ByteArray) =
     this.writeDirect(bytes = bytes)
 
-internal inline fun java.io.OutputStream.writeEntry(value: Int) =
+internal inline fun OutputStream.writeEntry(value: Int) =
     this.writeDirect(value = value)
 
-internal inline fun java.io.Writer.writeEntry(text: String) =
+internal inline fun Writer.writeEntry(text: String) =
     this.writeDirect(text = text)
 
-internal inline fun java.io.Writer.writeEntry(
+internal inline fun Writer.writeEntry(
     text: String,
     offset: Int,
     length: Int,
 ) =
     this.writeDirect(text = text, offset = offset, length = length)
 
-internal inline fun java.io.File.writeTextEntry(text: String) =
+internal inline fun File.writeTextEntry(text: String) =
     this.writeTextDirect(text = text)
 
 // v10.110.0 fix: entries for receivers
@@ -14470,7 +14570,7 @@ internal inline fun Array<*>.isEmptyEntry(): Boolean =
 internal inline fun Array<*>.isNotEmptyEntry(): Boolean =
     this.isNotEmptyDirect()
 
-@OptIn(kotlin.contracts.ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class)
 internal fun Collection<*>?.isNullOrEmptyEntry(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyEntry != null)
@@ -14478,7 +14578,7 @@ internal fun Collection<*>?.isNullOrEmptyEntry(): Boolean {
     return this.isNullOrEmptyDirect()
 }
 
-@OptIn(kotlin.contracts.ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class)
 internal fun Map<*, *>?.isNullOrEmptyEntry(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyEntry != null)
@@ -14486,7 +14586,7 @@ internal fun Map<*, *>?.isNullOrEmptyEntry(): Boolean {
     return this.isNullOrEmptyDirect()
 }
 
-@OptIn(kotlin.contracts.ExperimentalContracts::class)
+@OptIn(ExperimentalContracts::class)
 internal fun Array<*>?.isNullOrEmptyEntry(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyEntry != null)
@@ -14535,7 +14635,7 @@ internal inline fun BooleanArray.sizeEntry(): Int = sizeDirect()
 
 internal inline fun ShortArray.sizeEntry(): Int = sizeDirect()
 
-internal inline fun java.io.ByteArrayOutputStream.sizeEntry(
+internal inline fun ByteArrayOutputStream.sizeEntry(
 ): Int = sizeDirect()
 
 internal inline fun <T> Comparator<T>.thenEntry(
@@ -14920,14 +15020,14 @@ internal suspend fun <T> withNonCancellableEntry(
 
 
 internal inline fun downloadReadyEntry(
-    file: java.io.File,
+    file: File,
 ): DownloadState.ReadyToInstall =
     downloadReadyDirect(file = file)
 
 internal inline fun <T> List<T>.dropLastEntry(n: Int): List<T> =
     this.dropLastDirect(n = n)
 
-internal inline fun java.io.File.existsEntry(): Boolean =
+internal inline fun File.existsEntry(): Boolean =
     this.existsDirect()
 
 internal inline fun <K, V> Map<K, V>.filterKeysEntry(
@@ -14975,7 +15075,7 @@ internal inline fun String.linesEntry(): List<String> =
     this.linesDirect()
 
 
-internal inline fun java.io.File.mkdirsEntry(): Boolean =
+internal inline fun File.mkdirsEntry(): Boolean =
     this.mkdirsDirect()
 
 internal inline fun <T> mutableSetOfEntry(
@@ -14983,8 +15083,8 @@ internal inline fun <T> mutableSetOfEntry(
 ): MutableSet<T> =
     mutableSetOfDirect(*elements)
 
-internal inline fun java.net.URLConnection.outputStreamEntry(
-): java.io.OutputStream =
+internal inline fun URLConnection.outputStreamEntry(
+): OutputStream =
     this.outputStreamDirect()
 
 private inline fun SharedPreferences.Editor.putLongEntry(

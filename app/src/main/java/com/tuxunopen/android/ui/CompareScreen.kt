@@ -1,9 +1,15 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import com.tuxunopen.android.data.AppCompareExport
+import com.tuxunopen.android.data.AppComparison
+import java.io.OutputStreamWriter
 
 import com.tuxunopen.android.data.hasUpdateEntry
 import com.tuxunopen.android.data.compareAppsEntry
@@ -569,7 +575,7 @@ private fun CompareExportCard(
                 ?.use { out ->
                     // Perf (v6.79.0): stream instead of copying
                     // the whole export into a byte array.
-                    java.io.OutputStreamWriter(out, SharedUtf8)
+                    OutputStreamWriter(out, SharedUtf8)
                         .use { writer -> writer.writeEntry(pendingSave) }
                 } != null
         } catch (_: Exception) {
@@ -582,7 +588,7 @@ private fun CompareExportCard(
         }
     }
     fun shareText(): String =
-        com.tuxunopen.android.data.AppCompareExport.shareText(
+        AppCompareExport.shareText(
             a, b,
             installedLeft = state.installedEntry(a),
             installedRight = state.installedEntry(b),
@@ -987,12 +993,12 @@ private inline fun comparePickedCached(
 private var diffA: CatalogApp? = null
 private var diffB: CatalogApp? = null
 private var diffCache:
-    com.tuxunopen.android.data.AppComparison? = null
+    AppComparison? = null
 
 private inline fun compareDiffCached(
     a: CatalogApp,
     b: CatalogApp,
-): com.tuxunopen.android.data.AppComparison {
+): AppComparison {
     val cached = diffCache
     if (cached != null && diffA === a && diffB === b) {
         return cached

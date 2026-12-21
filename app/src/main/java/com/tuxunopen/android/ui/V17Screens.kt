@@ -1,9 +1,15 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import com.tuxunopen.android.data.AutoUpdateWindowPreset
+import com.tuxunopen.android.data.StoreSettings
 
 import com.tuxunopen.android.data.evaluateNowAutoUpdatePolicyEntry
 import com.tuxunopen.android.data.matchingPresetAutoUpdatePolicyEntry
@@ -114,7 +120,7 @@ private fun V17Card(content: @Composable () -> Unit) {
 }
 
 private inline fun sharePlainText(
-    context: android.content.Context,
+    context: Context,
     title: String,
     text: String,
 ) {
@@ -1807,7 +1813,7 @@ internal fun CatalogVizScreen(
 // by source identities. Same lists, total and
 // preset. UI-thread callers only.
 private var importPreviewSource:
-    com.tuxunopen.android.data.FavoriteImportPreview? = null
+    FavoriteImportPreview? = null
 private var importPartitionCache: Pair<
     List<com.tuxunopen.android.data
         .FavoriteImportPreviewItem>,
@@ -1817,7 +1823,7 @@ private var importPartitionCache: Pair<
 private var pendingBytesSource: List<CatalogApp>? = null
 private var pendingBytesCache: Long? = null
 private var presetSettingsSource:
-    com.tuxunopen.android.data.StoreSettings? = null
+    StoreSettings? = null
 private var presetCache:
     com.tuxunopen.android.data
         .AutoUpdateWindowPreset? = null
@@ -1825,7 +1831,7 @@ private var presetCacheValid = false
 
 private inline fun importPartitionCached(
     preview:
-        com.tuxunopen.android.data.FavoriteImportPreview?,
+        FavoriteImportPreview?,
 ): Pair<
     List<com.tuxunopen.android.data
         .FavoriteImportPreviewItem>,
@@ -1844,7 +1850,7 @@ private inline fun importPartitionCached(
 
 private inline fun importPartitionStore(
     preview:
-        com.tuxunopen.android.data.FavoriteImportPreview?,
+        FavoriteImportPreview?,
     built: Pair<
         List<com.tuxunopen.android.data
             .FavoriteImportPreviewItem>,
@@ -1878,8 +1884,8 @@ private inline fun pendingBytesStore(
 }
 
 private inline fun matchingPresetCached(
-    settings: com.tuxunopen.android.data.StoreSettings,
-): com.tuxunopen.android.data.AutoUpdateWindowPreset? {
+    settings: StoreSettings,
+): AutoUpdateWindowPreset? {
     if (presetCacheValid &&
         presetSettingsSource === settings
     ) {
@@ -1988,7 +1994,7 @@ private fun CompactAppRowDirect(
 // and behaviour everywhere.
 
 private inline fun sharePlainTextEntry(
-    context: android.content.Context,
+    context: Context,
     title: String,
     text: String,
 ) =

@@ -1,9 +1,14 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android.ui
+
+import androidx.activity.result.ActivityResultLauncher
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import com.tuxunopen.android.data.InboxEntry
 
 import com.tuxunopen.android.data.cleanIconsStorageManagerEntry
 import com.tuxunopen.android.data.countCachedIconsIconPreloaderEntry
@@ -253,7 +258,7 @@ internal fun BatchManageScreen(
         mutableStateEntry<List<CatalogApp>>(emptyListEntry())
     }
     var uninstallLauncher:
-        androidx.activity.result.ActivityResultLauncher<Intent>? =
+        ActivityResultLauncher<Intent>? =
         null
     uninstallLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -886,7 +891,7 @@ internal fun BatchManageScreen(
         // fill the installed map directly instead
         // of mapNotNull pairs + toMap.
         val installedById = LinkedHashMap<String,
-            com.tuxunopen.android.data.InstalledInfo>()
+            InstalledInfo>()
         for (app in exportApps) {
             val info = state.installedEntry(app) ?: continue
             installedById[app.id] = info
@@ -1520,18 +1525,18 @@ internal fun PreloadSettingsCard(state: StoreState) {
 // (marking read swaps the list). Same rows,
 // same unread number. UI-thread only.
 private var inboxSource:
-    List<com.tuxunopen.android.data.InboxEntry>? = null
+    List<InboxEntry>? = null
 private var inboxUnreadOnly = false
 private var inboxCache: Pair<
-    List<com.tuxunopen.android.data.InboxEntry>,
+    List<InboxEntry>,
     Int,
     >? = null
 
 private inline fun inboxCached(
-    all: List<com.tuxunopen.android.data.InboxEntry>,
+    all: List<InboxEntry>,
     unreadOnly: Boolean,
 ): Pair<
-    List<com.tuxunopen.android.data.InboxEntry>,
+    List<InboxEntry>,
     Int,
     > {
     val cached = inboxCache
@@ -1543,7 +1548,7 @@ private inline fun inboxCached(
     var unread = 0
     val visible = if (unreadOnly) {
         val out = ArrayList<
-            com.tuxunopen.android.data.InboxEntry>()
+            InboxEntry>()
         for (entry in all) {
             if (!entry.read) {
                 out.addEntry(entry)
@@ -1696,14 +1701,14 @@ private inline fun batchListsStore(
 // selected list + ignored set identity. Same
 // numbers, same text. UI-thread callers only.
 private var batchConfirmSource:
-    List<com.tuxunopen.android.data.CatalogApp>? = null
+    List<CatalogApp>? = null
 private var batchConfirmIgnored: Set<String>? = null
 private var batchConfirmCache:
     Triple<Long, Int, String>? = null
 
 private inline fun batchConfirmCached(
     selectedUpdatable:
-        List<com.tuxunopen.android.data.CatalogApp>,
+        List<CatalogApp>,
     ignoredUpdates: Set<String>,
 ): Triple<Long, Int, String> {
     val cached = batchConfirmCache

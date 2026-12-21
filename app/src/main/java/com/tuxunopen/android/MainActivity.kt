@@ -1,9 +1,25 @@
 @file:OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 
 package com.tuxunopen.android
+
+import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.tuxunopen.android.data.AppLog
+import com.tuxunopen.android.data.PerfStartupTracker
+import com.tuxunopen.android.data.WidgetDataProvider
 
 import com.tuxunopen.android.ui.factorFontScaleStoreEntry
 import com.tuxunopen.android.ui.finishOnboardingEntry
@@ -122,11 +138,11 @@ class TuxunOpenApp : Application() {
         super.onCreate()
         // Performance audit (v1.9.0): earliest mark we can take;
         // the first-frame sample is recorded in StoreRoot.
-        com.tuxunopen.android.data.PerfStartupTracker
+        PerfStartupTracker
             .markProcessStart()
         // Record uncaught crashes to the in-app log so a
         // flash-exit leaves a stack trace (v2.7.0).
-        com.tuxunopen.android.data.AppLog.installCrashCapture(this)
+        AppLog.installCrashCapture(this)
         Haptics.initHapticsEntry(this)
     }
 }
@@ -180,7 +196,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onNewIntent(intent: android.content.Intent) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Guard (v9.8.0): MainActivity is exported, so
         // any app can send an explicit intent here.
@@ -211,7 +227,7 @@ class MainActivity : ComponentActivity() {
     private fun installDynamicShortcuts() {
         try {
             val manager = getSystemService(
-                android.content.pm.ShortcutManager::class.java,
+                ShortcutManager::class.java,
             ) ?: return
             // Perf (v10.24.0): every cold start
             // re-installed the same four dynamic
@@ -255,18 +271,18 @@ class MainActivity : ComponentActivity() {
                 id: String,
                 label: String,
                 iconRes: Int,
-            ): android.content.pm.ShortcutInfo {
+            ): ShortcutInfo {
                 val target = intentEntry(
                     this, MainActivity::class.java,
                 ).applyEntry {
                     action = SharedIntentActionView
                     putExtra(EXTRA_SHORTCUT, id)
                 }
-                return android.content.pm.ShortcutInfo.Builder(this, id)
+                return ShortcutInfo.Builder(this, id)
                     .setShortLabel(label)
                     .setLongLabel(label)
                     .setIcon(
-                        android.graphics.drawable.Icon
+                        Icon
                             .createWithResource(this, iconRes),
                     )
                     .setIntent(target)
@@ -291,7 +307,7 @@ class MainActivity : ComponentActivity() {
                 ),
             ).takeEntry(manager.maxShortcutCountPerActivity)
         } catch (e: Exception) {
-            com.tuxunopen.android.data.AppLog.log(
+            AppLog.log(
                 this, "快捷方式设置失败：${e.messageEntry()}",
             )
         }
@@ -359,7 +375,7 @@ private fun StoreRoot(shortcut: String? = null) {
         // First frame on screen: record the startup sample once
         // per process (the tracker itself guards repeats).
         androidx.compose.runtime.withFrameNanos { }
-        com.tuxunopen.android.data.PerfStartupTracker
+        PerfStartupTracker
             .recordFirstFrame(
                 context.applicationContext,
                 appCount = state.apps.sizeEntry()
@@ -379,21 +395,21 @@ private fun StoreRoot(shortcut: String? = null) {
         if (state.apps.isEmptyEntry()) return@launchedEffectEntry
         try {
             withIoEntry {
-                com.tuxunopen.android.data.WidgetDataProvider
+                WidgetDataProvider
                     .refreshAndStore(context.applicationContext)
             }
         } catch (e: Exception) {
-            com.tuxunopen.android.data.AppLog.log(
+            AppLog.log(
                 context,
                 "小部件数据刷新失败：${e.messageEntry()}",
             )
         }
     }
     // Coming back from the system installer: re-read what's installed.
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
                 state.refreshInstalledEntry()
                 state.refreshIfStaleEntry()
             }
@@ -452,14 +468,14 @@ private fun StoreRoot(shortcut: String? = null) {
         }
         launchedEffectEntry(Unit) {
             crashNotice = withIoEntry {
-                com.tuxunopen.android.data.AppLog
+                AppLog
                     .lastCrash(context)
             }
         }
         if (crashNotice != null) {
-            androidx.compose.material3.AlertDialog(
+            AlertDialog(
                 onDismissRequest = {
-                    com.tuxunopen.android.data.AppLog
+                    AppLog
                         .clearLastCrash(context)
                     crashNotice = null
                 },
@@ -472,9 +488,9 @@ private fun StoreRoot(shortcut: String? = null) {
                     )
                 },
                 confirmButton = {
-                    androidx.compose.material3.TextButton(
+                    TextButton(
                         onClick = {
-                            com.tuxunopen.android.data.AppLog
+                            AppLog
                                 .clearLastCrash(context)
                             crashNotice = null
                         },

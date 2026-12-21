@@ -1,5 +1,12 @@
 package com.tuxunopen.android.data
 
+import android.os.StatFs
+import java.io.ByteArrayOutputStream
+import java.nio.file.Files
+import java.util.Collections
+import java.util.concurrent.CancellationException
+import java.util.concurrent.atomic.AtomicInteger
+
 
 
 import androidx.compose.runtime.Immutable
@@ -1063,12 +1070,12 @@ object Downloader {
     // 1s base) reproduce the old fixed 3-try behaviour.
 
     private val cancelledIds =
-        java.util.Collections.synchronizedSet(mutableSetOfEntry<String>())
+        Collections.synchronizedSet(mutableSetOfEntry<String>())
 
     // Downloads currently transferring; the speed cap is shared
     // across all of them, so chunk sizing divides by this.
     private val activeDownloads =
-        java.util.concurrent.atomic.AtomicInteger(0)
+        AtomicInteger(0)
 
     // Global pacing gate for the speed cap: each written chunk
     // reserves the next time slot under the lock, then sleeps
@@ -1100,13 +1107,13 @@ object Downloader {
         var remaining = waitMs
         while (remaining > 0) {
             if (isCancelled()) {
-                throw java.util.concurrent.CancellationException("cancelled")
+                throw CancellationException("cancelled")
             }
             try {
                 Thread.sleep(minEntry(remaining, 100L))
             } catch (_: InterruptedException) {
                 currentThreadEntry().interrupt()
-                throw java.util.concurrent.CancellationException("cancelled")
+                throw CancellationException("cancelled")
             }
             remaining -= 100L
         }
@@ -1152,17 +1159,17 @@ object Downloader {
         onPaused()
         while (isPausedAll) {
             if (isCancelled(appId)) {
-                throw java.util.concurrent.CancellationException("cancelled")
+                throw CancellationException("cancelled")
             }
             try {
                 Thread.sleep(200L)
             } catch (_: InterruptedException) {
                 currentThreadEntry().interrupt()
-                throw java.util.concurrent.CancellationException("cancelled")
+                throw CancellationException("cancelled")
             }
         }
         if (isCancelled(appId)) {
-            throw java.util.concurrent.CancellationException("cancelled")
+            throw CancellationException("cancelled")
         }
         return (nanoTimeEntry() - since) / 1_000_000L
     }
@@ -1242,7 +1249,7 @@ object Downloader {
             val needed = (app.apkSize - keptBytes)
                 .coerceAtLeastEntry(0L) + 8L * 1024 * 1024
             val usable = try {
-                android.os.StatFs(
+                StatFs(
                     target.parentFileEntry()?.absolutePathEntry()
                         ?: context.cacheDir.absolutePathEntry(),
                 ).availableBytes
@@ -1294,7 +1301,7 @@ object Downloader {
                     )
                     while (isPausedAll) {
                         if (isCancelled(app.id)) {
-                            throw java.util.concurrent.CancellationException(
+                            throw CancellationException(
                                 "cancelled",
                             )
                         }
@@ -1374,7 +1381,7 @@ object Downloader {
                             attemptSeenBytes = sessionBytes
                         }
                         if (isCancelled(app.id)) {
-                            throw java.util.concurrent.CancellationException(
+                            throw CancellationException(
                                 "cancelled",
                             )
                         }
@@ -1428,7 +1435,7 @@ object Downloader {
                         }
                     }
                     break
-                } catch (e: java.util.concurrent.CancellationException) {
+                } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     // Retry count 0 in settings means this throw is
@@ -1460,7 +1467,7 @@ object Downloader {
                         ),
                     )
                     if (isCancelled(app.id)) {
-                        throw java.util.concurrent.CancellationException(
+                        throw CancellationException(
                             "cancelled",
                         )
                     }
@@ -1468,7 +1475,7 @@ object Downloader {
                 }
             }
             if (isCancelled(app.id)) {
-                throw java.util.concurrent.CancellationException("cancelled")
+                throw CancellationException("cancelled")
             }
             onState(SharedDownloadVerifying)
             val problem = verify(context, app, target)
@@ -1500,7 +1507,7 @@ object Downloader {
             val ready = downloadReadyEntry(target)
             onState(ready)
             return ready
-        } catch (e: java.util.concurrent.CancellationException) {
+        } catch (e: CancellationException) {
             // Explicit cancel: the partial file goes away with it.
             part.deleteEntry()
             target.deleteEntry()
@@ -1563,7 +1570,7 @@ object Downloader {
 
     /** HTTP failure carrying its status code for the retry decision. */
     private class HttpStatusException(val code: Int) :
-        java.io.IOException("服务器返回 $code")
+        IOException("服务器返回 $code")
 
     /** Start byte of a Content-Range header, or null when absent/odd. */
     private inline fun contentRangeStart(header: String?): Long? {
@@ -2656,7 +2663,7 @@ internal object IconPreloader {
                 val hint = conn.contentLengthLong
                     .coerceInEntry(16L * 1024, MAX_ICON_BYTES)
                     .toIntEntry()
-                val out = java.io.ByteArrayOutputStream(hint)
+                val out = ByteArrayOutputStream(hint)
                 val buffer = ioBufferEntry()
                 while (true) {
                     // Same 16KB bites as before.
@@ -3163,7 +3170,7 @@ private fun walkFilesEntry(
         val children = dir.listFilesEntry() ?: continue
         for (child in children) {
             if (child.isDirectoryEntry()) {
-                if (!java.nio.file.Files.isSymbolicLink(
+                if (!Files.isSymbolicLink(
                         child.toPath(),
                     )
                 ) {

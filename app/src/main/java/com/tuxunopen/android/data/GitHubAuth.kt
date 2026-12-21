@@ -661,7 +661,7 @@ internal object GitHubAuth {
                     // Early stop (v10.38.0): same
                     // cap, judged before the write.
                     if (out.sizeEntry() + n > 2 * 1024 * 1024) {
-                        throw java.io.IOException("response too large")
+                        throw IOException("response too large")
                     }
                     out.writeEntry(buf, 0, n)
                 }

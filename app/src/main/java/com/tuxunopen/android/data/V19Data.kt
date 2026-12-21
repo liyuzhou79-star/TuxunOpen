@@ -1,5 +1,7 @@
 package com.tuxunopen.android.data
 
+import java.util.concurrent.ConcurrentHashMap
+
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
@@ -865,7 +867,7 @@ if (parts.isEmptyEntry()) {
 // and per recomposition; remember each once
 // computed, bounded with a clear past 2048.
 private val formatPerfMillisCache =
-    java.util.concurrent.ConcurrentHashMap<Long, String>(2048)
+    ConcurrentHashMap<Long, String>(2048)
 
 private inline fun formatPerfMillis(millis: Long): String {
     formatPerfMillisCache[millis]?.letEntry { return it }
