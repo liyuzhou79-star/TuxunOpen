@@ -186,7 +186,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         private var linesSnapshot: WidgetSnapshot? = null
         private var linesCache: String? = null
 
-        private fun widgetLinesCached(
+        private inline fun widgetLinesCached(
             snapshot: WidgetSnapshot,
         ): String {
             val cached = linesCache
