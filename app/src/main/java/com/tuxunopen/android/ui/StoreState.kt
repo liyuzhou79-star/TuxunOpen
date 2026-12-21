@@ -1291,7 +1291,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             try {
                 com.tuxunopen.android.data.CatalogSnapshotStore
                     .record(context, catalog)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 AppLog.logAppLogEntry(
                     context, "目录变更记录失败：${e.messageEntry()}",
                 )
@@ -2056,7 +2056,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             // must log, never kill the store.
             try {
                 startInner()
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 AppLog.log(
                     context, "启动加载失败：${e.messageEntry()}",
                 )
@@ -2633,7 +2633,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         // When woken, the slot was already counted for us by the waker.
         try {
             waiter.deferred.await()
-        } catch (e: CancellationException) {
+        } catch (_: CancellationException) {
             // Cancelled while queued (or just as the slot was granted):
             // leave the queue, and if the slot was already counted for
             // us, hand it on so the queue never stalls or leaks.

@@ -1437,7 +1437,7 @@ object Downloader {
                     break
                 } catch (e: CancellationException) {
                     throw e
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     // Retry count 0 in settings means this throw is
                     // immediate: no automatic retry at all, the
                     // .part file waits for a manual retry.
@@ -1507,7 +1507,7 @@ object Downloader {
             val ready = downloadReadyEntry(target)
             onState(ready)
             return ready
-        } catch (e: CancellationException) {
+        } catch (_: CancellationException) {
             // Explicit cancel: the partial file goes away with it.
             part.deleteEntry()
             target.deleteEntry()
@@ -1524,7 +1524,7 @@ object Downloader {
             )
             onState(SharedDownloadIdle)
             return SharedDownloadIdle
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             // Network failure keeps the .part file on purpose: the next
             // manual retry resumes from it instead of starting over.
             AppLog.logAppLogEntry(context, "下载失败 ${app.name}：${e.messageEntry()}")

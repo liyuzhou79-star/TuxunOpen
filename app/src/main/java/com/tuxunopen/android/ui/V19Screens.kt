@@ -2449,7 +2449,7 @@ internal fun ShareCardDialog(
                                     ),
                                 )
                                 hapticsTickEntry()
-                            } catch (e: Exception) {
+                            } catch (_: Exception) {
                                 note = "调起图片分享失败：" +
                                     (e.messageEntry() ?: "未知错误") +
                                     "。可以先保存到相册再发。"
@@ -2531,7 +2531,7 @@ internal fun ShareCardDialog(
                                     ),
                                 )
                                 hapticsTickEntry()
-                            } catch (e: Exception) {
+                            } catch (_: Exception) {
                                 note = "调起文字分享失败：" +
                                     (e.messageEntry() ?: "未知错误")
                             }

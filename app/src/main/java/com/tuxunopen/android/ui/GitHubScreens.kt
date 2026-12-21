@@ -176,7 +176,7 @@ internal fun GitHubScreen(
                 } else {
                     message = "星标名单没拉下来（${e.code}），点重试"
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 message = GitHubAuth.plainFailureGitHubAuthEntry(
                     "星标名单没拉下来", e,
                 ) + "，点重试"
@@ -220,7 +220,7 @@ internal fun GitHubScreen(
                 withIoEntry {
                     GitHubAuth.requestDeviceCodeGitHubAuthEntry()
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 busy = false
                 message = GitHubAuth.plainFailureGitHubAuthEntry(
                     "没拿到验证码", e,
@@ -650,7 +650,7 @@ internal fun GitHubStarButton(app: CatalogApp) {
                         } else {
                             "没成功（${e.code}），再试一次"
                         }
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         note = GitHubAuth.plainFailureGitHubAuthEntry(
                             "没成功", e,
                         )

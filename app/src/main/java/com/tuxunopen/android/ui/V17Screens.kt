@@ -293,7 +293,7 @@ internal fun FavoritesShareScreen(
             preview = result
             selectedIds = linkedHashSetEntry(result.newIds)
             hapticsTickEntry()
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             preview = null
             error = e.messageEntry() ?: "导入内容读不懂，请粘贴分享的完整文本。"
             hapticsTickEntry()

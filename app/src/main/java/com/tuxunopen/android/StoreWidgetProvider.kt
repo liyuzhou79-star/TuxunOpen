@@ -57,7 +57,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         // the fresh snapshot lands.
         val stored = try {
             WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
         val snapshot = stored ?: WidgetSnapshot.emptyWidgetSnapshotEntry()
@@ -102,7 +102,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 try {
                     WidgetDataProvider
                         .refreshAndStore(appContext)
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     // Keep showing the old snapshot;
                     // its timestamp already says
                     // how old it is.
@@ -240,7 +240,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
                         // not starve the others.
                     }
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // No widget placed / launcher quirk: nothing to do.
             }
         }
@@ -249,7 +249,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         internal fun rebuildAndRefresh(context: Context) {
             try {
                 WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(context)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // Old snapshot stays; timestamp shows its age.
             }
             refreshAllStoreWidgetProviderEntry(context)

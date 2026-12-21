@@ -3083,6 +3083,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim49 = root.optInt("slim49", 0) == 1
+        // Slim (v10.159.0): fiftieth slim, bundled
+        // fallback only (top-level slim50
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim50 = root.optInt("slim50", 0) == 1
+        fun expandSlim50Text(value: String): String =
+            value
+                .replace("∀M", "mode.")
+                .replace("∀L", "making")
+                .replace("∀K", "beside")
+                .replace("∀J", "tunnel")
+                .replace("∀I", "merged")
+                .replace("∀H", "Ubuntu")
+                .replace("∀G", "series")
+                .replace("∀F", "Reading")
+                .replace("∀E", "sticker")
+                .replace("∀D", "forward")
+                .replace("∀C", "Firefox")
+                .replace("∀B", "kosumic")
+                .replace("∀A", "Trilium")
+                .replace("∀z", "NekoSurf")
+                .replace("∀y", "combined")
+                .replace("∀x", "provides")
+                .replace("∀w", "stickers")
+                .replace("∀v", "Bookmarks")
+                .replace("∀u", "Dedicated")
+                .replace("∀t", "libxposed")
+                .replace("∀s", "questions")
+                .replace("∀r", "handhelds")
+                .replace("∀q", "meetube-tv")
+                .replace("∀p", "yashoncode")
+                .replace("∀o", "PowerPoint")
+                .replace("∀n", "preserving")
+                .replace("∀m", "seamlessly")
+                .replace("∀l", "navigating")
+                .replace("∀k", "percentage")
+                .replace("∀j", "responsive")
+                .replace("∀i", "SoundCloud")
+                .replace("∀h", "dual-sub-re")
+                .replace("∀g", "environment")
+                .replace("∀f", "note-taking")
+                .replace("∀e", "hookecho.io")
+                .replace("∀d", "Independent")
+                .replace("∀c", "discussions")
+                .replace("∀b", "azimul-kabir")
+                .replace("∀a", "hoangkien1703")
+                .replace("∀9", "rajput-hemant")
+                .replace("∀8", "aaronbamblett")
+                .replace("∀7", "jenny-3.1.0.apk")
+                .replace("∀6", "anti-censorship")
+                .replace("∀5", "app.hookecho.io")
+                .replace("∀4", "Bili.Libre.Speed")
+                .replace("∀3", "OMP-0.30.7-webOS.ipk")
+                .replace("∀2", "censorship-resilience")
+                .replace("∀1", "READ_MEDIA_VISUAL_USER_SELECTED")
         fun expandSlim49Text(value: String): String =
             value
                 .replace("↑M", "Voice")
@@ -4969,6 +5028,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim50 && out.indexOf('∀') >= 0) out = expandSlim50Text(out)
             if (slim49 && out.indexOf('↑') >= 0) out = expandSlim49Text(out)
             if (slim48 && out.indexOf('≠') >= 0) out = expandSlim48Text(out)
             if (slim47 && out.indexOf('∞') >= 0) out = expandSlim47Text(out)
@@ -5019,7 +5079,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -6927,7 +6987,7 @@ internal object CatalogRepository {
         if (!selected.isMirror) {
             return try {
                 fetchFromCatalogRepositoryEntry(context, selected, false)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 throw illegalStateEntry(
                     plainCatalogErrorCatalogRepositoryEntry(e), e,
                 )
@@ -6935,14 +6995,14 @@ internal object CatalogRepository {
         }
         return try {
             fetchFromCatalogRepositoryEntry(context, selected, false)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             AppLog.logAppLogEntry(
                 context,
                 "${selected.label}拉目录失败（${e.messageEntry()}），自动切回官方源",
             )
             try {
                 fetchFromCatalogRepositoryEntry(context, SharedCatalogSourceOfficial, true)
-            } catch (officialError: Exception) {
+            } catch (_: Exception) {
                 throw illegalStateEntry(
                     "${selected.label}和官方源都没拉到目录：" +
                         plainCatalogErrorCatalogRepositoryEntry(officialError) +
@@ -8492,7 +8552,7 @@ internal object FavoritesStore {
             }
         } catch (e: IllegalArgumentException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             throw illegalArgumentEntry(
                 "导入内容读不懂，请粘贴导出的完整文本。",
             )
