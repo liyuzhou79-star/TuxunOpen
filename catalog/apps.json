@@ -7490,6 +7490,459 @@
         "repo": "inaturalist/iNaturalistAndroid",
         "type": "github"
       }
+    },
+    {
+      "author": "appshubcc",
+      "category": "浏览器隐私",
+      "description": "基于 ClashMeta 的网络工具箱，支持多种代理协议。",
+      "iconUrl": "",
+      "id": "bettbox",
+      "license": "GPL-3.0",
+      "name": "Bettbox",
+      "packageName": "com.appshub.bettbox",
+      "source": {
+        "assetInclude": "^Bettbox-[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "appshubcc/Bettbox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RookieEnough",
+      "category": "工具系统",
+      "description": "基于 Shizuku 的应用商店与安装管理工具。",
+      "iconUrl": "",
+      "id": "orion-store",
+      "license": "GPL-3.0",
+      "name": "Orion Store",
+      "packageName": "com.orion.store",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "RookieEnough/Orion-Store",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SteveTheKiller",
+      "category": "工具系统",
+      "description": "带自研 PDF 引擎的编辑器，支持批注、OCR、涂黑与签名。",
+      "iconUrl": "",
+      "id": "killerpdf",
+      "license": "GPL-3.0",
+      "name": "KillerPDF",
+      "packageName": "net.killerpdf",
+      "source": {
+        "assetInclude": "^KillerPDF\\.apk$",
+        "repo": "SteveTheKiller/KillerPDF",
+        "type": "github"
+      }
+    },
+    {
+      "author": "JZ-Darkal",
+      "category": "工具系统",
+      "description": "抓包与网络诊断工具，查看应用 HTTP 请求。",
+      "iconUrl": "",
+      "id": "android-http-capture",
+      "license": "MIT",
+      "name": "AndroidHttpCapture",
+      "packageName": "cn.darkal.networkdiagnosis",
+      "source": {
+        "assetInclude": "^demo\\.apk$",
+        "repo": "JZ-Darkal/AndroidHttpCapture",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kuddev",
+      "category": "工具系统",
+      "description": "GPU 加速终端与 SSH 工作区（当前为 preview 包）。",
+      "iconUrl": "",
+      "id": "pebrel",
+      "license": "GPL-3.0",
+      "name": "Pebrel",
+      "packageName": "io.github.kuddev.pebrel.mobile.preview",
+      "source": {
+        "assetInclude": "^Pebrel-v[\\d.]+-android-universal-preview\\.apk$",
+        "repo": "Kuddev/pebrel",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cSploit",
+      "category": "工具系统",
+      "description": "安卓网络安全工具箱，含扫描、嗅探等渗透测试功能。",
+      "iconUrl": "",
+      "id": "csploit",
+      "license": "GPL-3.0",
+      "name": "cSploit",
+      "packageName": "org.csploit.android",
+      "source": {
+        "assetInclude": "^cSploit-release\\.apk$",
+        "repo": "cSploit/android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "weihuoya",
+      "category": "游戏",
+      "description": "任天堂 3DS 模拟器 Citra 的安卓优化分支。",
+      "iconUrl": "",
+      "id": "citra-mmj",
+      "license": "GPL-2.0",
+      "name": "Citra MMJ",
+      "packageName": "org.citra.emu",
+      "source": {
+        "assetInclude": "^Citra_MMJ_\\d+\\.apk$",
+        "repo": "weihuoya/citra",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ActivityLauncher",
+      "category": "工具系统",
+      "description": "为任意已装应用及其隐藏 Activity 创建桌面快捷方式。",
+      "iconUrl": "",
+      "id": "activity-launcher",
+      "license": "ISC",
+      "name": "Activity Launcher",
+      "packageName": "de.szalkowski.activitylauncher.oss",
+      "source": {
+        "assetInclude": "^app-oss-noads-release\\.apk$",
+        "repo": "ActivityLauncher/ActivityLauncher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rRemix",
+      "category": "影音阅读",
+      "description": "本地音乐播放器（FOSS 版包）。",
+      "iconUrl": "",
+      "id": "aplayer",
+      "license": "GPL-3.0",
+      "name": "APlayer",
+      "packageName": "remix.myplayer",
+      "source": {
+        "assetInclude": "^2-APlayer-v[\\d.]+-foss-release\\.apk$",
+        "repo": "rRemix/APlayer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "armanlife",
+      "category": "浏览器隐私",
+      "description": "非官方 Firefox VPN 客户端，使用 Mozilla 账号登录。",
+      "iconUrl": "",
+      "id": "arman-vpn",
+      "license": "GPL-3.0",
+      "name": "Arman VPN",
+      "packageName": "com.arman.firefoxvpn",
+      "source": {
+        "assetInclude": "^Arman-VPN-Android-arm64-v8a\\.apk$",
+        "repo": "armanlife/arman-vpn-client",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mrrfv",
+      "category": "工具系统",
+      "description": "无需 Root 的设备备份伴侣应用，支持加密与压缩。",
+      "iconUrl": "",
+      "id": "open-android-backup",
+      "license": "GPL-3.0",
+      "name": "Open Android Backup",
+      "packageName": "mrrfv.backup.companion",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "mrrfv/open-android-backup",
+        "type": "github"
+      }
+    },
+    {
+      "author": "iTXTech",
+      "category": "浏览器隐私",
+      "description": "免 Root 的 DNS 修改与 Hosts 解析工具。",
+      "iconUrl": "",
+      "id": "daedalus",
+      "license": "GPL-3.0",
+      "name": "Daedalus",
+      "packageName": "org.itxtech.daedalus",
+      "source": {
+        "assetInclude": "^org\\.itxtech\\.daedalus_[\\d.]+_[0-9a-f]+-pure-release\\.apk$",
+        "repo": "iTXTech/Daedalus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MatteCarra",
+      "category": "工具系统",
+      "description": "编辑 ACC 充电控制配置并用磁贴启停守护进程，需 Root。",
+      "iconUrl": "",
+      "id": "acca",
+      "license": "GPL-3.0",
+      "name": "AccA",
+      "packageName": "mattecarra.accapp",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "MatteCarra/AccA",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ligi",
+      "category": "生活安全",
+      "description": "离线野外生存手册，内容可完全离线查阅。",
+      "iconUrl": "",
+      "id": "survival-manual",
+      "license": "GPL-3.0",
+      "name": "Survival Manual",
+      "packageName": "org.ligi.survivalmanual",
+      "source": {
+        "assetInclude": "^SurvivalManual-[\\d.]+\\.apk$",
+        "repo": "ligi/SurvivalManual",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cryptomator",
+      "category": "生活安全",
+      "description": "为云存储文件加密的保险库客户端，兼容主流网盘。",
+      "iconUrl": "",
+      "id": "cryptomator",
+      "license": "GPL-3.0",
+      "name": "Cryptomator",
+      "packageName": "org.cryptomator",
+      "source": {
+        "assetInclude": "^Cryptomator-[\\d.]+_signed\\.apk$",
+        "repo": "cryptomator/android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "javiersantos",
+      "category": "工具系统",
+      "description": "Material 设计的应用管理器，可提取与分享 APK。",
+      "iconUrl": "",
+      "id": "mlmanager",
+      "license": "GPL-3.0",
+      "name": "MLManager",
+      "packageName": "com.javiersantos.mlmanager",
+      "source": {
+        "assetInclude": "^com\\.javiersantos\\.mlmanager_[\\d.]+\\.apk$",
+        "repo": "javiersantos/MLManager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sogonov",
+      "category": "工具系统",
+      "description": "按 VPN 连接状态自动冻结/解冻应用组的管理器。",
+      "iconUrl": "",
+      "id": "anubis",
+      "license": "MIT",
+      "name": "Anubis",
+      "packageName": "sgnv.anubis.app",
+      "source": {
+        "assetInclude": "^anubis-[\\d.]+-release\\.apk$",
+        "repo": "sogonov/anubis",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Davidona",
+      "category": "官方外链",
+      "description": "电视优先的 IPTV 播放器（非商业源代码可用许可证，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-streamvault",
+      "license": "NOASSERTION",
+      "name": "StreamVault",
+      "packageName": "com.streamvault.app",
+      "source": {
+        "assetInclude": "^StreamVault-[\\d.]+\\.apk$",
+        "repo": "Davidona/StreamVault-IPTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "karasevm",
+      "category": "浏览器隐私",
+      "description": "用快捷设置磁贴快速切换私人 DNS 服务器。",
+      "iconUrl": "",
+      "id": "private-dns-toggle",
+      "license": "MIT",
+      "name": "Private DNS Toggle",
+      "packageName": "ru.karasevm.privatednstoggle",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "karasevm/PrivateDNSAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kuingsmile",
+      "category": "工具系统",
+      "description": "云存储与图床管理工具，支持 WebDAV、S3、OSS 等平台。",
+      "iconUrl": "",
+      "id": "pichoro",
+      "license": "MIT",
+      "name": "PicHoro",
+      "packageName": "com.example.horopic",
+      "source": {
+        "assetInclude": "^PicHoro_V[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "Kuingsmile/PicHoro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Emrodev",
+      "category": "影音阅读",
+      "description": "面向安卓电视的免费 IPTV 播放器。",
+      "iconUrl": "",
+      "id": "ipvio-stream",
+      "license": "GPL-3.0",
+      "name": "IPVIO Stream",
+      "packageName": "com.ipvio.stream",
+      "source": {
+        "assetInclude": "^IPVIO-Stream\\.apk$",
+        "repo": "Emrodev/IPVIO-Stream",
+        "type": "github"
+      }
+    },
+    {
+      "author": "polodarb",
+      "category": "工具系统",
+      "description": "修改 Google 服务参数以开关其隐藏功能的工具（已归档）。",
+      "iconUrl": "",
+      "id": "gms-flags",
+      "license": "MIT",
+      "name": "GMS Flags",
+      "packageName": "ua.polodarb.gmsflags",
+      "source": {
+        "assetInclude": "^gms_flags_[\\d.]+\\.apk$",
+        "repo": "polodarb/GMS-Flags",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bannedbook",
+      "category": "浏览器隐私",
+      "description": "内置免费服务器的 V2Ray 与 Shadowsocks 客户端（F-Droid 版包）。",
+      "iconUrl": "",
+      "id": "v2ray-vpn",
+      "license": "GPL-3.0",
+      "name": "V2Ray VPN",
+      "packageName": "free.v2ray.proxy.VPN.fdroid",
+      "source": {
+        "assetInclude": "^v2ray\\.vpn_[\\d.]+-fdroid_arm64-v8a\\.apk$",
+        "repo": "bannedbook/v2ray.vpn",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jahirfiquitiva",
+      "category": "官方外链",
+      "description": "壁纸应用的仪表盘框架（CC-BY-SA-4.0 许可证，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-frames",
+      "license": "CC-BY-SA-4.0",
+      "name": "Frames",
+      "packageName": "dev.jahir.frames.app",
+      "source": {
+        "assetInclude": "^Frames-[\\d.]+\\.apk$",
+        "repo": "jahirfiquitiva/Frames",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OpenIoTHub",
+      "category": "工具系统",
+      "description": "内网穿透客户端，远程访问局域网服务与设备。",
+      "iconUrl": "",
+      "id": "openiothub",
+      "license": "MIT",
+      "name": "OpenIoTHub",
+      "packageName": "com.iotserv.openiothub",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "OpenIoTHub/OpenIoTHub",
+        "type": "github"
+      }
+    },
+    {
+      "author": "immaghzbad",
+      "category": "官方外链",
+      "description": "多协议 VPN 客户端（仓库为专有许可证，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-aetherst",
+      "license": "NOASSERTION",
+      "name": "AetherST",
+      "packageName": "io.github.immaghzbad.aetherst",
+      "source": {
+        "assetInclude": "^AetherST-Tunnel-v[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "immaghzbad/AetherST",
+        "type": "github"
+      }
+    },
+    {
+      "author": "V2Ray-Android",
+      "category": "浏览器隐私",
+      "description": "第三方 V2Ray 安卓客户端。",
+      "iconUrl": "",
+      "id": "actinium",
+      "license": "GPL-3.0",
+      "name": "Actinium",
+      "packageName": "com.v2ray.actinium",
+      "source": {
+        "assetInclude": "^app-universal-release_aligned_signed\\.apk$",
+        "repo": "V2Ray-Android/Actinium",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ggsava",
+      "category": "浏览器隐私",
+      "description": "本地 VPN 方式拦截广告与追踪域名。",
+      "iconUrl": "",
+      "id": "block-this",
+      "license": "GPL-3.0",
+      "name": "Block This",
+      "packageName": "com.savageorgiev.blockthis",
+      "source": {
+        "assetInclude": "^block-this-latest\\.apk$",
+        "repo": "ggsava/block-this",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hazuki0x0",
+      "category": "浏览器隐私",
+      "description": "高度可定制的安卓浏览器，支持手势与扩展式菜单。",
+      "iconUrl": "",
+      "id": "yuzu-browser",
+      "license": "Apache-2.0",
+      "name": "Yuzu Browser",
+      "packageName": "jp.hazuki.yuzubrowser",
+      "source": {
+        "assetInclude": "^jp\\.hazuki\\.yuzubrowser_v[\\d.]+_\\d+\\.apk$",
+        "repo": "hazuki0x0/YuzuBrowser",
+        "type": "github"
+      }
+    },
+    {
+      "author": "trebleshot",
+      "category": "工具系统",
+      "description": "无网点对点文件传输工具，也可经浏览器收发（已归档）。",
+      "iconUrl": "",
+      "id": "trebleshot",
+      "license": "GPL-2.0",
+      "name": "TrebleShot",
+      "packageName": "com.genonbeta.TrebleShot",
+      "source": {
+        "assetInclude": "^app-fossReliant-release\\.apk$",
+        "repo": "trebleshot/android",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
