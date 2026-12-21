@@ -1245,7 +1245,7 @@ for (sample in samples) {
 if (sample.kind == kind) mine.addEntry(sample)
 }
 mine.sortByLongDescendingEntry { it.timeMillis}
-private val okSamples = arrayListEntry<PerfSample>(mine.sizeEntry())
+val okSamples = arrayListEntry<PerfSample>(mine.sizeEntry())
 val durations = arrayListEntry<Long>(mine.sizeEntry())
 for (sample in mine) {
 if (sample.ok) {
@@ -1255,19 +1255,19 @@ durations.addEntry(sample.durationMillis)
 }
 durations.sortEntry()
 // Trend: newest half (at most 10) vs the half before it.
-private val recentSize = minEntry(10, okSamples.sizeEntry())
-private val earlierSize = minEntry(10, okSamples.sizeEntry() - recentSize)
+val recentSize = minEntry(10, okSamples.sizeEntry())
+val earlierSize = minEntry(10, okSamples.sizeEntry() - recentSize)
 val trend = if (recentSize >= 3 && earlierSize >= 3) {
-private var recentSum = 0.0
+var recentSum = 0.0
 for (i in 0 until recentSize) {
 recentSum += okSamples[i].durationMillis
 }
-private val recentAvg = recentSum / recentSize
-private var earlierSum = 0.0
+val recentAvg = recentSum / recentSize
+var earlierSum = 0.0
 for (i in recentSize until recentSize + earlierSize) {
 earlierSum += okSamples[i].durationMillis
 }
-private val earlierAvg = earlierSum / earlierSize
+val earlierAvg = earlierSum / earlierSize
 if (earlierAvg > 0) {
 ((recentAvg - earlierAvg) / earlierAvg * 100)
 .toIntEntry()
@@ -1511,7 +1511,7 @@ return sb.toStringEntry()
 
 /** Machine-readable form of exactly what the card shows. */
 fun toJson(): JSONObject {
-private val factsArr = jsonArrayOfEntry(facts) { fact ->
+val factsArr = jsonArrayOfEntry(facts) { fact ->
 jsonObjectEntry()
 .putEntry("label", fact.label)
 .putEntry("value", fact.value)

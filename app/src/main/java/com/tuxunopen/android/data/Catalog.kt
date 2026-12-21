@@ -11453,7 +11453,7 @@ internal inline fun android.content.Context.startActivityDirect(
     startActivity(intent)
 }
 
-private fun Enum<*>.ordinalEntry(): Int = ordinal
+fun Enum<*>.ordinalEntry(): Int = ordinal
 
 internal inline fun java.io.File.absolutePathDirect(): String =
     absolutePath

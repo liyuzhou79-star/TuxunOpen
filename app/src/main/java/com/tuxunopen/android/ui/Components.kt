@@ -5582,7 +5582,7 @@ internal fun appCoroutineScope():
 internal fun appContext(): android.content.Context =
     androidx.compose.ui.platform.LocalContext.current
 
-private fun androidx.compose.foundation.lazy.LazyItemScope
+fun androidx.compose.foundation.lazy.LazyItemScope
     .sharedAnimateItem(): Modifier =
     Modifier.animateItem(
         SharedItemFadeSpec,
@@ -5590,7 +5590,7 @@ private fun androidx.compose.foundation.lazy.LazyItemScope
         SharedItemFadeSpec,
     )
 
-private fun androidx.compose.foundation.lazy.LazyItemScope
+fun androidx.compose.foundation.lazy.LazyItemScope
     .sharedFillAnimateItem(): Modifier =
     SharedFillMaxWidth.animateItem(
         SharedItemFadeSpec,

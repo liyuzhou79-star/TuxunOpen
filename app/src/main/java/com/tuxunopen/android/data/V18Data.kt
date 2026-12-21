@@ -138,8 +138,8 @@ sb.appendLineEntry("· ${right.name}：${right.intro}")
 sb.appendLineEntry()
 for (row in comparison.rows) {
 if (row.key == "name") continue
-private val leftMark = if (row.better == 1) " ✓" else ""
-private val rightMark = if (row.better == -1) " ✓" else ""
+val leftMark = if (row.better == 1) " ✓" else ""
+val rightMark = if (row.better == -1) " ✓" else ""
 sb.appendLineEntry(
 "${row.label}：${row.left}$leftMark" +
 " | ${row.right}$rightMark",
@@ -220,9 +220,9 @@ sb.appendLineEntry(
 sb.appendLineEntry("| --- | --- | --- |")
 for (row in comparison.rows) {
 if (row.key == "name") continue
-private val leftCell = cell(row.left) +
+val leftCell = cell(row.left) +
 if (row.better == 1) " ✓" else ""
-private val rightCell = cell(row.right) +
+val rightCell = cell(row.right) +
 if (row.better == -1) " ✓" else ""
 sb.appendLineEntry(
 "| ${cell(row.label)} | $leftCell | $rightCell |",

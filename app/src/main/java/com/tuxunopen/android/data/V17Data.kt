@@ -699,8 +699,8 @@ exportedAtMillis: Long = nowMillisEntry(),
 // Perf (v6.61.0): map + filter + distinct + toSet
 // built several lists; one pass trims, checks and
 // dedupes into the list and its set together.
-private val cleanIds = arrayListEntry<String>(ids.sizeEntry())
-private val idSet = linkedHashSetEntry<String>(ids.sizeEntry() * 2)
+val cleanIds = arrayListEntry<String>(ids.sizeEntry())
+val idSet = linkedHashSetEntry<String>(ids.sizeEntry() * 2)
 for (raw in ids) {
 val id = raw.trimEntry()
 if (id.lengthEntry() in 1..128 && isValidIdEntry(id) &&
@@ -727,7 +727,7 @@ entry.putEntry("version", app.versionName)
 }
 entry
 }
-private val groupsArray = jsonArrayOfEntry(groups) { group ->
+val groupsArray = jsonArrayOfEntry(groups) { group ->
 // Perf (v6.64.0): filter copied the members;
 // collect directly. Same members.
 val members = runEntry {
@@ -785,8 +785,8 @@ exportedAtMillis: Long = nowMillisEntry(),
 // Perf (v6.61.0): map + filter + distinct + toSet
 // built several lists; one pass trims, checks and
 // dedupes into the list and its set together.
-private val cleanIds = arrayListEntry<String>(ids.sizeEntry())
-private val idSet = linkedHashSetEntry<String>(ids.sizeEntry() * 2)
+val cleanIds = arrayListEntry<String>(ids.sizeEntry())
+val idSet = linkedHashSetEntry<String>(ids.sizeEntry() * 2)
 for (raw in ids) {
 val id = raw.trimEntry()
 if (id.lengthEntry() in 1..128 && isValidIdEntry(id) &&
@@ -897,10 +897,10 @@ note = note,
 }
 val group = FavoriteGroups.getFavoriteGroupsEntry(context, groupId)
 ?: throw illegalArgumentEntry("这个分组已经不存在了。")
-private val memberIds = FavoriteGroups.appIdsInGroupFavoriteGroupsEntry(context, groupId)
+val memberIds = FavoriteGroups.appIdsInGroupFavoriteGroupsEntry(context, groupId)
 // Perf (v6.64.0): filter copied the member ids;
 // collect directly. Same ids, same order.
-private val memberList = arrayListEntry<String>(group.appIds.sizeEntry())
+val memberList = arrayListEntry<String>(group.appIds.sizeEntry())
 for (id in group.appIds) if (id in memberIds) memberList.addEntry(id)
 return shareTextFavoritesShareEntry(
 ids = memberList,
@@ -924,7 +924,7 @@ val groups: List<FavoriteGroup>,
 
 private fun extractJsonText(text: String): String {
 var raw = text.trimEntry()
-private val markerAt = raw.indexOfEntry(SHARE_DATA_MARKER)
+val markerAt = raw.indexOfEntry(SHARE_DATA_MARKER)
 if (markerAt >= 0) {
 raw = raw.substringEntry(markerAt + SHARE_DATA_MARKER.lengthEntry())
 .trimEntry()
@@ -947,7 +947,7 @@ throw illegalArgumentEntry(
 }
 
 private fun parseRaw(text: String): ParsedShare {
-private val compactAt = text.indexOfEntry(COMPACT_PREFIX)
+val compactAt = text.indexOfEntry(COMPACT_PREFIX)
 if (compactAt >= 0 && !text.containsEntry(SHARE_DATA_MARKER)) {
 val tail = text.substringEntry(compactAt + COMPACT_PREFIX.lengthEntry())
 // Perf (v6.55.0): split + map + filter + distinct +
@@ -1021,8 +1021,8 @@ throw illegalArgumentEntry(
 "这不是 TuxunOpen 的收藏分享内容。",
 )
 }
-private val maxVersion = if (type == "settings-backup") 2 else 1
-private val shareVersion = root.optIntEntry("version", 1)
+val maxVersion = if (type == "settings-backup") 2 else 1
+val shareVersion = root.optIntEntry("version", 1)
 if (shareVersion < 1 || shareVersion > maxVersion) {
 throw illegalArgumentEntry(
 "这份收藏是更新版本导出的，当前版本读不了。",
@@ -1164,9 +1164,9 @@ throw illegalArgumentEntry(
 // the index, names and members; build all of
 // them directly in the same passes.
 val items = arrayListEntry<FavoriteImportPreviewItem>(entries.sizeEntry())
-private val itemById = hashMapEntry<String, FavoriteImportPreviewItem>((entries.sizeEntry() * 2).coerceAtMostEntry(512))
+val itemById = hashMapEntry<String, FavoriteImportPreviewItem>((entries.sizeEntry() * 2).coerceAtMostEntry(512))
 for ((id, exportedName) in entries) {
-private val inCatalog = if (catalog.isEmptyEntry()) {
+val inCatalog = if (catalog.isEmptyEntry()) {
 null
 } else {
 id in byId
@@ -1189,9 +1189,9 @@ groupName = groupOf[id],
 items.addEntry(item)
 itemById[id] = item
 }
-private val localNames = hashSetEntry<String>(currentGroupNames.sizeEntry() * 2)
+val localNames = hashSetEntry<String>(currentGroupNames.sizeEntry() * 2)
 for (name in currentGroupNames) localNames.addEntry(name.lowercaseEntry())
-private val groupPreviews = arrayListEntry<FavoriteImportGroupPreview>(parsed.groups.sizeEntry())
+val groupPreviews = arrayListEntry<FavoriteImportGroupPreview>(parsed.groups.sizeEntry())
 for (group in parsed.groups) {
 val members = arrayListEntry<FavoriteImportPreviewItem>(group.appIds.sizeEntry())
 for (id in group.appIds) {
@@ -1201,9 +1201,9 @@ itemById[id]?.letEntry { members.addEntry(it) }
 }
 // Slim (v6.9.0): three count passes over the members;
 // one pass now, numbers unchanged.
-private var newMembers = 0
-private var alreadyMembers = 0
-private var unknownMembers = 0
+var newMembers = 0
+var alreadyMembers = 0
+var unknownMembers = 0
 for (member in members) {
 when (member.status) {
 FavoriteImportItemStatus.NEW -> newMembers++
@@ -1282,8 +1282,8 @@ throw illegalArgumentEntry(
 // copied the selection four times; one pass
 // counts the selection and collects the
 // importable ids. Same checks, same ids.
-private var selectedCount = 0
-private val importableIds = hashSetEntry<String>(preview.items.sizeEntry() * 2)
+var selectedCount = 0
+val importableIds = hashSetEntry<String>(preview.items.sizeEntry() * 2)
 for (item in preview.items) {
 if (selectedIds == null || item.appId in selectedIds) {
 selectedCount++
@@ -1328,7 +1328,7 @@ groups.addEntry(group.copy(appIds = members))
 val before = FavoritesStore.loadFavoritesStoreEntry(context)
 var groupsAdded = 0
 var groupsMerged = 0
-private var groupMembersAdded = 0
+var groupMembersAdded = 0
 if (replace) {
 FavoritesStore.saveFavoritesStoreEntry(context, importableIds)
 val kept = FavoriteGroups.replaceAllFavoriteGroupsEntry(context, groups)
@@ -1337,7 +1337,7 @@ groupsAdded = kept.sizeEntry()
 // walked the kept groups three times; one
 // pass counts and collects. Same numbers.
 val members = hashSetEntry<String>(kept.sizeEntry() * 2)
-private var keptMembers = 0
+var keptMembers = 0
 for (group in kept) {
 keptMembers += group.appIds.sizeEntry()
 members.addAllEntry(group.appIds)
