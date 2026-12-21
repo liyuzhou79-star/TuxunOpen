@@ -2002,7 +2002,7 @@ internal fun widgetUpdateItemDirect(
     subscribed: Boolean = false,
 ): WidgetUpdateItem = WidgetUpdateItem(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, catalogVersion = catalogVersion, apkSize = apkSize, iconUrl = iconUrl, subscribed = subscribed)
 
-internal fun widgetRecommendedItemDirect(
+internal inline fun widgetRecommendedItemDirect(
     appId: String,
     name: String,
     intro: String,
@@ -2042,7 +2042,7 @@ internal inline fun monthKeyOfDirect(millis: Long): String =
 internal inline fun MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context: Context): List<MonthlyStorageSnapshot> =
     list(context = context)
 
-internal fun MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
+internal inline fun MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
         context: Context,
         nowMillis: Long = nowMillisEntry(),
         liveUsage: StorageUsage? = null,
@@ -2063,7 +2063,7 @@ internal inline fun MonthlyStorageSnapshotStore.mergeImportedMonthlyStorageSnaps
     ): Int =
     mergeImported(context = context, imported = imported)
 
-internal fun MonthlyUsageReports.reportsMonthlyUsageReportsEntry(
+internal inline fun MonthlyUsageReports.reportsMonthlyUsageReportsEntry(
         context: Context,
         months: Int = 6,
         nowMillis: Long = nowMillisEntry(),
@@ -2079,7 +2079,7 @@ internal inline fun WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context: Co
 internal inline fun WidgetSnapshotStore.saveWidgetSnapshotStoreEntry(context: Context, snapshot: WidgetSnapshot) =
     save(context = context, snapshot = snapshot)
 
-internal fun WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(
+internal inline fun WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(
         context: Context,
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
@@ -2087,7 +2087,7 @@ internal fun WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(
     ): WidgetSnapshot =
     refreshAndStore(context = context, updateLimit = updateLimit, recommendationLimit = recommendationLimit, nowMillis = nowMillis)
 
-internal fun WidgetDataProvider.currentWidgetDataProviderEntry(
+internal inline fun WidgetDataProvider.currentWidgetDataProviderEntry(
         context: Context,
         maxAgeMillis: Long = WidgetSnapshot.DEFAULT_MAX_AGE_MILLIS,
         nowMillis: Long = nowMillisEntry(),
@@ -2124,7 +2124,7 @@ internal fun monthlyStorageSnapshotEntry(
 ): MonthlyStorageSnapshot =
     monthlyStorageSnapshotDirect(monthKey = monthKey, recordedAtMillis = recordedAtMillis, totalBytes = totalBytes, cacheBytes = cacheBytes, offlineBytes = offlineBytes, catalogCacheBytes = catalogCacheBytes, logBytes = logBytes, recordsBytes = recordsBytes, cleanableBytes = cleanableBytes, iconCacheCount = iconCacheCount, offlinePackageCount = offlinePackageCount, partialCount = partialCount, downloadRecordCount = downloadRecordCount)
 
-internal fun widgetRecommendedItemEntry(
+internal inline fun widgetRecommendedItemEntry(
     appId: String,
     name: String,
     intro: String,

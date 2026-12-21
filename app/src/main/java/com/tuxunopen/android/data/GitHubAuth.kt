@@ -601,7 +601,7 @@ object GitHubAuth {
 
     // ---- plumbing ----
 
-    private fun request(
+    private inline fun request(
         method: String,
         url: String,
         form: Map<String, String>?,

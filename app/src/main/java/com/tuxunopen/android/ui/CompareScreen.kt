@@ -122,7 +122,7 @@ private var pickerExpandedCache = false
 private var pickerCache:
     Pair<List<CatalogApp>, Int>? = null
 
-private fun compareCandidatesCached(
+private inline fun compareCandidatesCached(
     apps: List<CatalogApp>,
     q: String,
     expanded: Boolean,
@@ -1038,7 +1038,7 @@ private inline fun comparePlainNamesCached(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-private fun compareRowDirect(
+private inline fun compareRowDirect(
     label: String,
     left: String,
     right: String,
@@ -1065,7 +1065,7 @@ private inline fun comparePickedCachedEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-private fun compareRowEntry(
+private inline fun compareRowEntry(
     label: String,
     left: String,
     right: String,

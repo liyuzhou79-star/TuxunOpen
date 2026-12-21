@@ -2202,7 +2202,7 @@ object CatalogCoverageReports {
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun featureChecklistItemDirect(
+internal inline fun featureChecklistItemDirect(
     id: String,
     group: FeatureGroup,
     title: String,
@@ -2239,20 +2239,20 @@ internal inline fun FeatureChecklist.searchFeatureChecklistEntry(
     ): List<FeatureChecklistItem> =
     search(query = query, group = group)
 
-internal fun FeatureChecklist.toShareTextFeatureChecklistEntry(versionLabel: String = ""): String =
+internal inline fun FeatureChecklist.toShareTextFeatureChecklistEntry(versionLabel: String = ""): String =
     toShareText(versionLabel = versionLabel)
 
-internal fun FeatureChecklist.toMarkdownFeatureChecklistEntry(versionLabel: String = ""): String =
+internal inline fun FeatureChecklist.toMarkdownFeatureChecklistEntry(versionLabel: String = ""): String =
     toMarkdown(versionLabel = versionLabel)
 
-internal fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
+internal inline fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
         apps: List<CatalogApp>,
         generatedAt: String = "",
         nowMillis: Long = nowMillisEntry(),
     ): CatalogCoverageReport =
     build(apps = apps, generatedAt = generatedAt, nowMillis = nowMillis)
 
-internal fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
+internal inline fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
         catalog: Catalog,
         nowMillis: Long = nowMillisEntry(),
     ): CatalogCoverageReport =
@@ -2274,7 +2274,7 @@ internal inline fun catalogFreshnessBucketsEntry(
 ): CatalogFreshnessBuckets =
     catalogFreshnessBucketsDirect(fresh30 = fresh30, days31To90 = days31To90, days91To365 = days91To365, olderThan365 = olderThan365, unknownDate = unknownDate)
 
-internal fun featureChecklistItemEntry(
+internal inline fun featureChecklistItemEntry(
     id: String,
     group: FeatureGroup,
     title: String,

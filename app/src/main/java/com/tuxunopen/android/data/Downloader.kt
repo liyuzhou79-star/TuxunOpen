@@ -918,7 +918,7 @@ object StorageCleaner {
  * domain (f-droid.org, github.com, ...), so real links
  * are untouched.
  */
-internal fun isSafeHttpsAuthority(url: String): Boolean {
+internal inline fun isSafeHttpsAuthority(url: String): Boolean {
     if (url.lengthEntry() !in 9..8192) return false
     if (!url.startsWithEntry("https://", true)) return false
     for (ch in url) {
@@ -2955,7 +2955,7 @@ internal inline fun downloadRecordDirect(
     note: String,
 ): DownloadRecord = DownloadRecord(appId = appId, appName = appName, version = version, timeMillis = timeMillis, ok = ok, note = note)
 
-internal fun storageCleanResultDirect(
+internal inline fun storageCleanResultDirect(
     iconBytesFreed: Long = 0L,
     offlineBytesFreed: Long = 0L,
     offlinePackagesDeleted: Int = 0,
@@ -3025,7 +3025,7 @@ internal inline fun StorageManager.cleanIconsStorageManagerEntry(context: Contex
 internal fun StorageManager.cleanPartialsStorageManagerEntry(context: Context): StorageCleanResult =
     cleanPartials(context = context)
 
-internal fun StorageManager.cleanAllStorageManagerEntry(
+internal inline fun StorageManager.cleanAllStorageManagerEntry(
         context: Context,
         includeCatalogCache: Boolean = false,
         includeRecords: Boolean = false,
@@ -3040,7 +3040,7 @@ internal fun StorageManager.applyRetentionPolicyStorageManagerEntry(
     ): StorageCleanResult =
     applyRetentionPolicy(context = context, keep = keep, nowMillis = nowMillis)
 
-internal fun StorageManager.autoCleanAfterDownloadStorageManagerEntry(
+internal inline fun StorageManager.autoCleanAfterDownloadStorageManagerEntry(
         context: Context,
         appId: String?,
         keep: File?,
@@ -3134,7 +3134,7 @@ internal inline fun downloadRecordEntry(
 internal inline fun isSafeHttpsAuthorityEntry(url: String): Boolean =
     isSafeHttpsAuthorityDirect(url = url)
 
-internal fun storageCleanResultEntry(
+internal inline fun storageCleanResultEntry(
     iconBytesFreed: Long = 0L,
     offlineBytesFreed: Long = 0L,
     offlinePackagesDeleted: Int = 0,

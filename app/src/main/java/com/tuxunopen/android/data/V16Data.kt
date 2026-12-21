@@ -531,7 +531,7 @@ object AppHealthCheck {
         return result
     }
 
-    private fun checkOne(
+    private inline fun checkOne(
         app: CatalogApp,
         info: InstalledInfo,
         medianBytes: Long,
@@ -1878,7 +1878,7 @@ private fun rankingEntries(
     return rows
 }
 
-private fun categoryTrend(
+private inline fun categoryTrend(
     apps: List<CatalogApp>,
     nowMillis: Long,
     months: Int,
@@ -2209,7 +2209,7 @@ internal inline fun trafficBucketDirect(
     count: Int,
 ): TrafficBucket = TrafficBucket(label = label, bytes = bytes, count = count)
 
-internal fun publishedAgeDaysDirect(
+internal inline fun publishedAgeDaysDirect(
     iso: String?,
     nowMillis: Long = nowMillisEntry(),
 ): Long? =
@@ -2236,7 +2236,7 @@ internal inline fun AppHealthCheck.installedByIdAppHealthCheckEntry(
     ): Map<String, InstalledInfo> =
     installedById(context = context, apps = apps)
 
-internal fun LocalRecommendationEngine.recommendLocalRecommendationEngineEntry(
+internal inline fun LocalRecommendationEngine.recommendLocalRecommendationEngineEntry(
         apps: List<CatalogApp>,
         signals: RecommendationSignals,
         limit: Int = 10,
@@ -2247,7 +2247,7 @@ internal fun LocalRecommendationEngine.recommendLocalRecommendationEngineEntry(
 internal inline fun DownloadTrafficStore.listDownloadTrafficStoreEntry(context: Context): List<DownloadTrafficEntry> =
     list(context = context)
 
-internal fun DownloadTrafficStore.recordDownloadTrafficStoreEntry(
+internal inline fun DownloadTrafficStore.recordDownloadTrafficStoreEntry(
         context: Context,
         app: CatalogApp,
         bytes: Long,
@@ -2259,7 +2259,7 @@ internal fun DownloadTrafficStore.recordDownloadTrafficStoreEntry(
 internal inline fun DownloadTrafficStore.clearDownloadTrafficStoreEntry(context: Context) =
     clear(context = context)
 
-internal fun DownloadTrafficStore.statsDownloadTrafficStoreEntry(
+internal inline fun DownloadTrafficStore.statsDownloadTrafficStoreEntry(
         context: Context,
         nowMillis: Long = nowMillisEntry(),
     ): DownloadTrafficStats =
@@ -2313,7 +2313,7 @@ internal inline fun downloadTrafficEntryEntry(
 ): DownloadTrafficEntry =
     downloadTrafficEntryDirect(appId = appId, appName = appName, version = version, timeMillis = timeMillis, bytes = bytes, networkKind = networkKind, ok = ok)
 
-internal fun publishedAgeDaysEntry(
+internal inline fun publishedAgeDaysEntry(
     iso: String?,
     nowMillis: Long = nowMillisEntry(),
 ): Long? =

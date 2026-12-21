@@ -2792,7 +2792,7 @@ private fun PerfBarEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-private fun textPaintEntry(
+private inline fun textPaintEntry(
     sizePx: Float,
     color: Int,
     bold: Boolean = false,

@@ -2665,6 +2665,11 @@ null, null, ),
     "为什么又发一版内部精简？",
     "包内离线目录做了第二十四轮瘦身、一批带分支的小函数改成直接展开少绕一层；名单内容、顺序、数字和样子与以前逐条一样，目录继续向 6500 个推进。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "目录现在有多少个了？",
+    "目录还在全力自动发现、向 6500 个推进；包内离线目录做了第二十五轮瘦身、一批带分支的小函数改成直接展开少绕一层；名单内容、顺序、数字和样子与以前逐条一样，目录继续向 6500 个推进。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -3767,7 +3772,7 @@ private fun featureIcon(iconId: String): ImageVector = when (iconId) {
  * A null item action stays null: the row shows its entry
  * text and no arrow, never a dead tap target.
  */
-private fun featureAction(action: FeatureAction?): V20Action? =
+private inline fun featureAction(action: FeatureAction?): V20Action? =
     when (action) {
         null -> null
         FeatureAction.TAB_HOME -> SharedV20ActionTabHome
@@ -4320,7 +4325,7 @@ private inline fun coverageLabelsCached(
 
 // v10.101.0 shared entry: FAQ entry spelling once,
 // same defaults as the entry itself.
-private fun faqItemEntry(
+private inline fun faqItemEntry(
     group: String,
     question: String,
     answer: String,

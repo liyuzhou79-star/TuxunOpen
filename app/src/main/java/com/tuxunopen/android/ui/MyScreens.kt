@@ -187,6 +187,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.134.0 · 3457" to "精简性能：离线目录第二十五轮瘦身、一批带分支小函数直接展开；样子不变。",
     "v10.133.0 · 3457" to "精简性能：离线目录第二十四轮瘦身、一批带分支小函数直接展开；样子不变。",
     "v10.132.0 · 3457" to "精简性能：离线目录第二十三轮瘦身、一批带分支小函数直接展开；样子不变。",
     "v10.131.0 · 3457" to "爬虫卡死修复：搜索星标分段、限速平滑重试、目录刷新与发现解耦；离线目录第二十二轮瘦身。",
@@ -2210,7 +2211,7 @@ internal fun queueRank(download: DownloadState): Int = when (download) {
     DownloadState.Idle -> 5
 }
 
-private fun queueStatusText(download: DownloadState): String =
+private inline fun queueStatusText(download: DownloadState): String =
     when (download) {
         is DownloadState.Downloading -> buildStringEntry {
             appendEntry("下载中 " + download.percent + "%")

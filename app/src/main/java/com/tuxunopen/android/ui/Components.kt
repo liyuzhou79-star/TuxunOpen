@@ -5977,12 +5977,12 @@ internal inline fun Modifier.paddingDirect(
     all: androidx.compose.ui.unit.Dp,
 ): Modifier = padding(all)
 
-internal fun Modifier.paddingDirect(
+internal inline fun Modifier.paddingDirect(
     horizontal: androidx.compose.ui.unit.Dp = 0.dp,
     vertical: androidx.compose.ui.unit.Dp = 0.dp,
 ): Modifier = padding(horizontal, vertical)
 
-internal fun Modifier.paddingDirect(
+internal inline fun Modifier.paddingDirect(
     start: androidx.compose.ui.unit.Dp = 0.dp,
     top: androidx.compose.ui.unit.Dp = 0.dp,
     end: androidx.compose.ui.unit.Dp = 0.dp,
@@ -6070,20 +6070,20 @@ internal fun Modifier.semanticsDirect(
     properties: SemanticsPropertyReceiver.() -> Unit,
 ): Modifier = semantics(mergeDescendants, properties)
 
-internal fun Modifier.widthInDirect(
+internal inline fun Modifier.widthInDirect(
     min: Dp = Dp.Unspecified,
     max: Dp = Dp.Unspecified,
 ): Modifier = widthIn(min, max)
 
-internal fun Modifier.fillMaxWidthDirect(
+internal inline fun Modifier.fillMaxWidthDirect(
     fraction: Float = 1f,
 ): Modifier = fillMaxWidth(fraction)
 
-internal fun Modifier.fillMaxSizeDirect(
+internal inline fun Modifier.fillMaxSizeDirect(
     fraction: Float = 1f,
 ): Modifier = fillMaxSize(fraction)
 
-internal fun Modifier.fillMaxHeightDirect(
+internal inline fun Modifier.fillMaxHeightDirect(
     fraction: Float = 1f,
 ): Modifier = fillMaxHeight(fraction)
 
@@ -6478,14 +6478,14 @@ internal inline fun Modifier.backgroundDirect(
     alpha: Float = 1f,
 ): Modifier = background(brush, shape, alpha)
 
-internal fun Modifier.heightInDirect(
+internal inline fun Modifier.heightInDirect(
     min: Dp = Dp.Unspecified,
     max: Dp = Dp.Unspecified,
 ): Modifier = heightIn(min, max)
 
 internal inline fun Modifier.clipDirect(shape: Shape): Modifier = clip(shape)
 
-internal fun Modifier.aspectRatioDirect(
+internal inline fun Modifier.aspectRatioDirect(
     ratio: Float,
     matchHeightConstraintsFirst: Boolean = false,
 ): Modifier = aspectRatio(ratio, matchHeightConstraintsFirst)
@@ -6500,7 +6500,7 @@ internal fun Modifier.toggleableDirect(
     onValueChange = onValueChange,
 )
 
-internal fun Modifier.verticalScrollDirect(
+internal inline fun Modifier.verticalScrollDirect(
     state: ScrollState,
     enabled: Boolean = true,
     flingBehavior: FlingBehavior? = null,
@@ -6511,7 +6511,7 @@ internal fun Modifier.verticalScrollDirect(
     reverseScrolling = reverseScrolling,
 )
 
-internal fun Modifier.horizontalScrollDirect(
+internal inline fun Modifier.horizontalScrollDirect(
     state: ScrollState,
     enabled: Boolean = true,
     flingBehavior: FlingBehavior? = null,
@@ -6568,12 +6568,12 @@ internal inline fun roundedCornerShapeDirect(
 internal inline fun paddingValuesDirect(all: Dp): PaddingValues =
     PaddingValues(all)
 
-internal fun paddingValuesDirect(
+internal inline fun paddingValuesDirect(
     horizontal: Dp = 0.dpEntry(),
     vertical: Dp = 0.dpEntry(),
 ): PaddingValues = PaddingValues(horizontal, vertical)
 
-internal fun paddingValuesDirect(
+internal inline fun paddingValuesDirect(
     start: Dp = 0.dpEntry(),
     top: Dp = 0.dpEntry(),
     end: Dp = 0.dpEntry(),
@@ -7615,7 +7615,7 @@ internal fun AppTitleSmallTextEntry(
 ) =
     AppTitleSmallText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
 
-internal fun android.content.Context.safeStartActivityEntry(
+internal inline fun android.content.Context.safeStartActivityEntry(
     intent: android.content.Intent,
     failMessage: String = "打不开这个操作，可能没有可用的应用",
 ) =
@@ -7788,7 +7788,7 @@ internal fun AppBadgeEntry(
 ) =
     AppBadge(containerColor = containerColor, contentColor = contentColor, content = content)
 
-internal fun isStaleEntry(
+internal inline fun isStaleEntry(
     app: CatalogApp,
     nowMillis: Long = nowMillisEntry(),
 ): Boolean =
@@ -8091,12 +8091,12 @@ internal inline fun Modifier.clipEntry(shape: Shape): Modifier =
 internal inline fun colorEntry(value: Long): Color =
     colorDirect(value = value)
 
-internal fun Modifier.fillMaxSizeEntry(
+internal inline fun Modifier.fillMaxSizeEntry(
     fraction: Float = 1f,
 ): Modifier =
     this.fillMaxSizeDirect(fraction = fraction)
 
-internal fun Modifier.fillMaxWidthEntry(
+internal inline fun Modifier.fillMaxWidthEntry(
     fraction: Float = 1f,
 ): Modifier =
     this.fillMaxWidthDirect(fraction = fraction)
@@ -8112,7 +8112,7 @@ internal inline fun Modifier.heightEntry(
 ): Modifier =
     this.heightDirect(height = height)
 
-internal fun Modifier.heightInEntry(
+internal inline fun Modifier.heightInEntry(
     min: Dp = Dp.Unspecified,
     max: Dp = Dp.Unspecified,
 ): Modifier =
@@ -8167,13 +8167,13 @@ internal inline fun Modifier.paddingEntry(
 ): Modifier =
     this.paddingDirect(all = all)
 
-internal fun Modifier.paddingEntry(
+internal inline fun Modifier.paddingEntry(
     horizontal: androidx.compose.ui.unit.Dp = 0.dp,
     vertical: androidx.compose.ui.unit.Dp = 0.dp,
 ): Modifier =
     this.paddingDirect(horizontal = horizontal, vertical = vertical)
 
-internal fun Modifier.paddingEntry(
+internal inline fun Modifier.paddingEntry(
     start: androidx.compose.ui.unit.Dp = 0.dp,
     top: androidx.compose.ui.unit.Dp = 0.dp,
     end: androidx.compose.ui.unit.Dp = 0.dp,
@@ -8189,13 +8189,13 @@ internal inline fun Modifier.paddingEntry(
 internal inline fun paddingValuesEntry(all: Dp): PaddingValues =
     paddingValuesDirect(all = all)
 
-internal fun paddingValuesEntry(
+internal inline fun paddingValuesEntry(
     horizontal: Dp = 0.dpEntry(),
     vertical: Dp = 0.dpEntry(),
 ): PaddingValues =
     paddingValuesDirect(horizontal = horizontal, vertical = vertical)
 
-internal fun paddingValuesEntry(
+internal inline fun paddingValuesEntry(
     start: Dp = 0.dpEntry(),
     top: Dp = 0.dpEntry(),
     end: Dp = 0.dpEntry(),
@@ -8307,7 +8307,7 @@ internal inline fun Modifier.widthEntry(
 ): Modifier =
     this.widthDirect(width = width)
 
-internal fun Modifier.widthInEntry(
+internal inline fun Modifier.widthInEntry(
     min: Dp = Dp.Unspecified,
     max: Dp = Dp.Unspecified,
 ): Modifier =
@@ -8340,18 +8340,18 @@ internal inline fun Modifier.thenEntry(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun Modifier.aspectRatioEntry(
+internal inline fun Modifier.aspectRatioEntry(
     ratio: Float,
     matchHeightConstraintsFirst: Boolean = false,
 ): Modifier =
     this.aspectRatioDirect(ratio = ratio, matchHeightConstraintsFirst = matchHeightConstraintsFirst)
 
-internal fun Modifier.fillMaxHeightEntry(
+internal inline fun Modifier.fillMaxHeightEntry(
     fraction: Float = 1f,
 ): Modifier =
     this.fillMaxHeightDirect(fraction = fraction)
 
-internal fun Modifier.horizontalScrollEntry(
+internal inline fun Modifier.horizontalScrollEntry(
     state: ScrollState,
     enabled: Boolean = true,
     flingBehavior: FlingBehavior? = null,
@@ -8369,7 +8369,7 @@ internal inline fun Modifier.nestedScrollEntry(
 ): Modifier =
     this.nestedScrollDirect(connection = connection, dispatcher = dispatcher)
 
-internal fun Modifier.verticalScrollEntry(
+internal inline fun Modifier.verticalScrollEntry(
     state: ScrollState,
     enabled: Boolean = true,
     flingBehavior: FlingBehavior? = null,

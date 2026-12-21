@@ -1657,7 +1657,7 @@ return parts.joinEntry(" · ").ifBlankOrNullDirect()
 * and therefore needs [context] — without one it is ignored
 * rather than guessed.
 */
-fun build(
+inline fun build(
 app: CatalogApp,
 context: Context? = null,
 installed: InstalledInfo? = null,
@@ -1702,7 +1702,7 @@ private val catalogSubscriptionComparator:
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun perfSampleDirect(
+internal inline fun perfSampleDirect(
     kind: PerfEventKind,
     durationMillis: Long,
     timeMillis: Long = 0L,
@@ -1767,7 +1767,7 @@ internal inline fun CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(
     ): List<CatalogSubscription> =
     list(context = context, kind = kind)
 
-internal fun CatalogSubscriptionStore.toggleCatalogSubscriptionStoreEntry(
+internal inline fun CatalogSubscriptionStore.toggleCatalogSubscriptionStoreEntry(
         context: Context,
         kind: CatalogSubscriptionKind,
         value: String,
@@ -1786,7 +1786,7 @@ internal inline fun CatalogSubscriptionStore.setNotifyUpdatesCatalogSubscription
 internal inline fun CatalogSubscriptionStore.clearCatalogSubscriptionStoreEntry(context: Context) =
     clear(context = context)
 
-internal fun CatalogSubscriptionStore.recordAlertsCatalogSubscriptionStoreEntry(
+internal inline fun CatalogSubscriptionStore.recordAlertsCatalogSubscriptionStoreEntry(
         context: Context,
         alerts: List<CatalogSubscriptionAlert>,
         nowMillis: Long = nowMillisEntry(),
@@ -1820,7 +1820,7 @@ internal inline fun formatPerfMillisEntry(millis: Long): String =
 internal inline fun normalizeSubscriptionValueEntry(value: String): String =
     normalizeSubscriptionValueDirect(value = value)
 
-internal fun perfSampleEntry(
+internal inline fun perfSampleEntry(
     kind: PerfEventKind,
     durationMillis: Long,
     timeMillis: Long = 0L,

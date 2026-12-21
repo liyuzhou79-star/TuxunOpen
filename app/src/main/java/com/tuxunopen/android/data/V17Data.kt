@@ -1889,7 +1889,7 @@ internal inline fun autoUpdateWindowPresetDirect(
     description: String,
 ): AutoUpdateWindowPreset = AutoUpdateWindowPreset(id = id, label = label, startHour = startHour, endHour = endHour, description = description)
 
-internal fun distributionSliceDirect(
+internal inline fun distributionSliceDirect(
     key: String,
     label: String,
     subLabel: String = "",
@@ -1925,7 +1925,7 @@ internal inline fun AutoUpdatePolicy.matchingPresetAutoUpdatePolicyEntry(
 internal inline fun AutoUpdatePolicy.summaryAutoUpdatePolicyEntry(settings: StoreSettings): String =
     summary(settings = settings)
 
-internal fun AutoUpdatePolicy.evaluateNowAutoUpdatePolicyEntry(
+internal inline fun AutoUpdatePolicy.evaluateNowAutoUpdatePolicyEntry(
         context: Context,
         settings: StoreSettings = SettingsStore.load(context),
         nowMillis: Long = nowMillisEntry(),
@@ -1948,7 +1948,7 @@ internal inline fun autoUpdateWindowPresetEntry(
 ): AutoUpdateWindowPreset =
     autoUpdateWindowPresetDirect(id = id, label = label, startHour = startHour, endHour = endHour, description = description)
 
-internal fun distributionSliceEntry(
+internal inline fun distributionSliceEntry(
     key: String,
     label: String,
     subLabel: String = "",

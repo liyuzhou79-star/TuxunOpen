@@ -1603,7 +1603,7 @@ internal inline fun <T> jsonArrayOfDirect(
     return jsonArrayEntry(out)
 }
 
-internal fun <T> mutableListOfDirect(
+internal inline fun <T> mutableListOfDirect(
     vararg elements: T,
 ): MutableList<T> {
     val out = arrayListEntry<T>(elements.sizeEntry())
@@ -1611,7 +1611,7 @@ internal fun <T> mutableListOfDirect(
     return out
 }
 
-internal fun <T> mutableSetOfDirect(
+internal inline fun <T> mutableSetOfDirect(
     vararg elements: T,
 ): MutableSet<T> {
     // Perf (v6.87.0): presized by element count;
@@ -1621,7 +1621,7 @@ internal fun <T> mutableSetOfDirect(
     return out
 }
 
-internal fun <K, V> mutableMapOfDirect(
+internal inline fun <K, V> mutableMapOfDirect(
     vararg pairs: Pair<K, V>,
 ): MutableMap<K, V> {
     val out = linkedHashMapEntry<K, V>(pairs.sizeEntry() * 2)
@@ -1629,18 +1629,18 @@ internal fun <K, V> mutableMapOfDirect(
     return out
 }
 
-internal fun <T> listOfDirect(vararg elements: T): List<T> =
+internal inline fun <T> listOfDirect(vararg elements: T): List<T> =
     if (elements.isEmptyEntry()) emptyListEntry()
     else java.util.Arrays.asList(*elements)
 
-internal fun <T> setOfDirect(vararg elements: T): Set<T> {
+internal inline fun <T> setOfDirect(vararg elements: T): Set<T> {
     if (elements.isEmptyEntry()) return emptySetEntry()
     val out = linkedHashSetEntry<T>(elements.sizeEntry() * 2)
     for (element in elements) out.addEntry(element)
     return out
 }
 
-internal fun <K, V> mapOfDirect(
+internal inline fun <K, V> mapOfDirect(
     vararg pairs: Pair<K, V>,
 ): Map<K, V> {
     if (pairs.isEmptyEntry()) return emptyMapEntry()
@@ -2006,7 +2006,7 @@ internal fun String.ifBlankOrNullDirect(): String? {
     return null
 }
 
-internal fun String.trimCharsDirect(
+internal inline fun String.trimCharsDirect(
     vararg chars: Char,
 ): String {
     var start = 0
@@ -2222,7 +2222,7 @@ object CatalogParser {
      * [alias] is passed in prebuilt: this runs per app on the
      * startup path, so no list/string building per call.
      */
-    private fun optFlag(
+    private inline fun optFlag(
         a: JSONObject,
         key: String,
         alias: String,
@@ -2796,6 +2796,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim24 = root.optInt("slim24", 0) == 1
+        // Slim (v10.134.0): twenty-fifth slim, bundled
+        // fallback only (top-level slim25
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim25 = root.optInt("slim25", 0) == 1
+        fun expandSlim25Text(value: String): String =
+            value
+                .replace("øM", "output")
+                .replace("øL", "enable")
+                .replace("øK", "Mobile")
+                .replace("øJ", "Choose")
+                .replace("øI", "Please")
+                .replace("øH", "stopped")
+                .replace("øG", "capture")
+                .replace("øF", "jHosted")
+                .replace("øE", "chapter")
+                .replace("øD", "command")
+                .replace("øC", "cizable")
+                .replace("øB", "nothing")
+                .replace("øA", "prevent")
+                .replace("øz", "upgrade")
+                .replace("øy", "Restore")
+                .replace("øx", "against")
+                .replace("øw", "protocol")
+                .replace("øv", "chapters")
+                .replace("øu", "ImranR98")
+                .replace("øt", "Privacy-")
+                .replace("øs", "pia-foss")
+                .replace("ør", "Advanced")
+                .replace("øq", "included")
+                .replace("øp", "favorite")
+                .replace("øo", "Real-time")
+                .replace("øn", "directory")
+                .replace("øm", "upgrading")
+                .replace("øl", "AirBridge")
+                .replace("øk", "VSCodroid")
+                .replace("øj", "MorpheApp")
+                .replace("øi", "Automated")
+                .replace("øh", "published")
+                .replace("øg", "Appearance")
+                .replace("øf", "imashnake0")
+                .replace("øe", "Compressor")
+                .replace("ød", "automation")
+                .replace("øc", "MilosKozak")
+                .replace("øb", "appearance")
+                .replace("øa", "OpenRouter")
+                .replace("ø9", "FireflyVPN-")
+                .replace("ø8", "v0.10.10-beta")
+                .replace("ø7", "abdallahmehiz")
+                .replace("ø6", "comprehensive")
+                .replace("ø5", "SilentCoderHere")
+                .replace("ø4", "PiPixiv-v2.9.2-")
+                .replace("ø3", "ShizuCallRecorder")
+                .replace("ø2", "EhViewer-NekoInverter")
+                .replace("ø1", "com.dimtion.shaarlier")
         fun expandSlim24Text(value: String): String =
             value
                 .replace("ßM", "single")
@@ -3440,6 +3499,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim25) out = expandSlim25Text(out)
             if (slim24) out = expandSlim24Text(out)
             if (slim23) out = expandSlim23Text(out)
             if (slim22) out = expandSlim22Text(out)
@@ -3465,7 +3525,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -9404,7 +9464,7 @@ object CatalogChangelogParser {
             .ifBlankOrNullDirect()
 
     /** Ids under the first present key of [keys]; strings or objects. */
-    private fun idsOf(obj: JSONObject, keys: List<String>): List<String> {
+    private inline fun idsOf(obj: JSONObject, keys: List<String>): List<String> {
         for (key in keys) {
             val arr = obj.optJSONArrayEntry(key) ?: continue
             val ids = linkedHashSetEntry<String>()
@@ -10207,7 +10267,7 @@ object SearchMatch {
     }
 
     /** Score of one query word against one app; 0 = no match. */
-    private fun wordScore(
+    private inline fun wordScore(
         prepared: PreparedWord,
         app: CatalogApp,
     ): Int {
@@ -11017,7 +11077,7 @@ internal inline fun String.toDoubleDirect(): Double = toDouble()
 
 internal inline fun Char.toIntDirect(): Int = code
 
-internal fun createChooserDirect(
+internal inline fun createChooserDirect(
     target: android.content.Intent,
     title: CharSequence? = null,
 ): android.content.Intent =
@@ -11073,7 +11133,7 @@ internal inline fun java.io.File.writeTextDirect(text: String) {
     writeText(text)
 }
 
-internal fun java.io.File.copyToDirect(
+internal inline fun java.io.File.copyToDirect(
     target: java.io.File,
     overwrite: Boolean = false,
 ): java.io.File = copyTo(target, overwrite)
@@ -11743,7 +11803,7 @@ internal suspend fun delayDirect(timeMillis: Long) {
     kotlinx.coroutines.delay(timeMillis)
 }
 
-internal fun mutexDirect(
+internal inline fun mutexDirect(
     locked: Boolean = false,
 ): kotlinx.coroutines.sync.Mutex =
     kotlinx.coroutines.sync.Mutex(locked)
@@ -11779,7 +11839,7 @@ internal val SharedDownloadQueued: DownloadState = DownloadState.Queued
 internal val SharedDownloadVerifying: DownloadState =
     DownloadState.Verifying
 
-internal fun downloadDownloadingDirect(
+internal inline fun downloadDownloadingDirect(
     percent: Int,
     doneBytes: Long,
     totalBytes: Long,
@@ -11827,7 +11887,7 @@ internal inline fun formatTrafficSizeEntry(bytes: Long) =
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun catalogDirect(
+internal inline fun catalogDirect(
     generatedAt: String,
     apps: List<CatalogApp>,
     changelog: CatalogChangelog? = null,
@@ -11842,7 +11902,7 @@ internal fun catalogStateDirect(
     sourceFellBack: Boolean = false,
 ): CatalogState = CatalogState(catalog = catalog, origin = origin, fetchedAtMillis = fetchedAtMillis, refreshError = refreshError, source = source, sourceFellBack = sourceFellBack)
 
-internal fun installedInfoDirect(
+internal inline fun installedInfoDirect(
     versionName: String?,
     versionCode: Long,
     certSha256: String?,
@@ -11855,7 +11915,7 @@ internal inline fun catalogCountSnapshotDirect(
     count: Int,
 ): CatalogCountSnapshot = CatalogCountSnapshot(dateMillis = dateMillis, count = count)
 
-internal fun catalogDiffDirect(
+internal inline fun catalogDiffDirect(
     newlyAddedIds: List<String>,
     removedIds: List<String>,
     previousCount: Int,
@@ -11865,7 +11925,7 @@ internal fun catalogDiffDirect(
     historyEntry: CatalogChangeEntry? = null,
 ): CatalogDiff = CatalogDiff(newlyAddedIds = newlyAddedIds, removedIds = removedIds, previousCount = previousCount, currentCount = currentCount, isFirstSnapshot = isFirstSnapshot, updatedIds = updatedIds, historyEntry = historyEntry)
 
-internal fun catalogChangeEntryDirect(
+internal inline fun catalogChangeEntryDirect(
     timeMillis: Long,
     addedIds: List<String> = emptyListEntry(),
     removedIds: List<String> = emptyListEntry(),
@@ -11876,7 +11936,7 @@ internal fun catalogChangeEntryDirect(
     previousGeneratedAt: String? = null,
 ): CatalogChangeEntry = CatalogChangeEntry(timeMillis = timeMillis, addedIds = addedIds, removedIds = removedIds, updatedIds = updatedIds, previousCount = previousCount, currentCount = currentCount, generatedAt = generatedAt, previousGeneratedAt = previousGeneratedAt)
 
-internal fun catalogChangelogDirect(
+internal inline fun catalogChangelogDirect(
     addedIds: List<String> = emptyListEntry(),
     removedIds: List<String> = emptyListEntry(),
     updatedIds: List<String> = emptyListEntry(),
@@ -11884,7 +11944,7 @@ internal fun catalogChangelogDirect(
     previousGeneratedAt: String? = null,
 ): CatalogChangelog = CatalogChangelog(addedIds = addedIds, removedIds = removedIds, updatedIds = updatedIds, generatedAt = generatedAt, previousGeneratedAt = previousGeneratedAt)
 
-internal fun catalogSearchFilterDirect(
+internal inline fun catalogSearchFilterDirect(
     sources: Set<String> = emptySetEntry(),
     licenses: Set<String> = emptySetEntry(),
     minSizeBytes: Long? = null,
@@ -11918,7 +11978,7 @@ internal inline fun compareAppsDirect(left: CatalogApp, right: CatalogApp): AppC
 internal inline fun licenseFullNameDirect(spdx: String): String =
     licenseFullName(spdx = spdx)
 
-internal fun catalogActivityScoreDirect(
+internal inline fun catalogActivityScoreDirect(
     app: CatalogApp,
     nowMillis: Long = nowMillisEntry(),
 ): Int =
@@ -12064,14 +12124,14 @@ internal inline fun CatalogChangelogParser.parseCatalogChangelogParserEntry(text
 internal inline fun CatalogChangelogParser.parseCatalogChangelogParserEntry(root: JSONObject): CatalogChangelog? =
     parse(root = root)
 
-internal fun SearchMatch.searchSearchMatchEntry(
+internal inline fun SearchMatch.searchSearchMatchEntry(
         apps: List<CatalogApp>,
         query: String,
         limit: Int = SharedIntMaxValue,
     ): List<CatalogApp> =
     search(apps = apps, query = query, limit = limit)
 
-internal fun SearchMatch.suggestionsSearchMatchEntry(
+internal inline fun SearchMatch.suggestionsSearchMatchEntry(
         apps: List<CatalogApp>,
         query: String,
         limit: Int = 3,
@@ -12081,7 +12141,7 @@ internal fun SearchMatch.suggestionsSearchMatchEntry(
 internal inline fun Context.cachedPrefsEntry(name: String): SharedPreferences =
     cachedPrefs(name = name)
 
-internal fun ByteArray.hexStringEntry(
+internal inline fun ByteArray.hexStringEntry(
     upper: Boolean = false,
     separator: String = "",
 ): String =
@@ -12198,13 +12258,13 @@ internal inline fun kotlinx.coroutines.Job.cancelEntry() =
 internal inline fun java.io.File.canonicalPathEntry(): String =
     this.canonicalPathDirect()
 
-internal fun catalogActivityScoreEntry(
+internal inline fun catalogActivityScoreEntry(
     app: CatalogApp,
     nowMillis: Long = nowMillisEntry(),
 ): Int =
     catalogActivityScoreDirect(app = app, nowMillis = nowMillis)
 
-internal fun catalogChangeEntryEntry(
+internal inline fun catalogChangeEntryEntry(
     timeMillis: Long,
     addedIds: List<String> = emptyListEntry(),
     removedIds: List<String> = emptyListEntry(),
@@ -12216,7 +12276,7 @@ internal fun catalogChangeEntryEntry(
 ): CatalogChangeEntry =
     catalogChangeEntryDirect(timeMillis = timeMillis, addedIds = addedIds, removedIds = removedIds, updatedIds = updatedIds, previousCount = previousCount, currentCount = currentCount, generatedAt = generatedAt, previousGeneratedAt = previousGeneratedAt)
 
-internal fun catalogChangelogEntry(
+internal inline fun catalogChangelogEntry(
     addedIds: List<String> = emptyListEntry(),
     removedIds: List<String> = emptyListEntry(),
     updatedIds: List<String> = emptyListEntry(),
@@ -12231,7 +12291,7 @@ internal inline fun catalogCountSnapshotEntry(
 ): CatalogCountSnapshot =
     catalogCountSnapshotDirect(dateMillis = dateMillis, count = count)
 
-internal fun catalogDiffEntry(
+internal inline fun catalogDiffEntry(
     newlyAddedIds: List<String>,
     removedIds: List<String>,
     previousCount: Int,
@@ -12242,14 +12302,14 @@ internal fun catalogDiffEntry(
 ): CatalogDiff =
     catalogDiffDirect(newlyAddedIds = newlyAddedIds, removedIds = removedIds, previousCount = previousCount, currentCount = currentCount, isFirstSnapshot = isFirstSnapshot, updatedIds = updatedIds, historyEntry = historyEntry)
 
-internal fun catalogEntry(
+internal inline fun catalogEntry(
     generatedAt: String,
     apps: List<CatalogApp>,
     changelog: CatalogChangelog? = null,
 ): Catalog =
     catalogDirect(generatedAt = generatedAt, apps = apps, changelog = changelog)
 
-internal fun catalogSearchFilterEntry(
+internal inline fun catalogSearchFilterEntry(
     sources: Set<String> = emptySetEntry(),
     licenses: Set<String> = emptySetEntry(),
     minSizeBytes: Long? = null,
@@ -12297,19 +12357,19 @@ internal inline fun <T : Comparable<T>> T.compareToEntry(
 internal inline fun compareVersionsEntry(a: String, b: String): Int =
     compareVersionsDirect(a = a, b = b)
 
-internal fun String.containsEntry(
+internal inline fun String.containsEntry(
     other: String,
     ignoreCase: Boolean = false,
 ): Boolean =
     this.containsDirect(other = other, ignoreCase = ignoreCase)
 
-internal fun java.io.File.copyToEntry(
+internal inline fun java.io.File.copyToEntry(
     target: java.io.File,
     overwrite: Boolean = false,
 ): java.io.File =
     this.copyToDirect(target = target, overwrite = overwrite)
 
-internal fun createChooserEntry(
+internal inline fun createChooserEntry(
     target: android.content.Intent,
     title: CharSequence? = null,
 ): android.content.Intent =
@@ -12342,7 +12402,7 @@ internal inline fun java.security.MessageDigest.digestEntry(
 internal inline fun java.net.HttpURLConnection.disconnectEntry() =
     this.disconnectDirect()
 
-internal fun downloadDownloadingEntry(
+internal inline fun downloadDownloadingEntry(
     percent: Int,
     doneBytes: Long,
     totalBytes: Long,
@@ -12385,7 +12445,7 @@ internal inline fun <K, V> emptyMapEntry(): Map<K, V> =
 internal inline fun <T> emptySetEntry(): Set<T> =
     emptySetDirect()
 
-internal fun String.endsWithEntry(
+internal inline fun String.endsWithEntry(
     suffix: String,
     ignoreCase: Boolean = false,
 ): Boolean =
@@ -12394,7 +12454,7 @@ internal fun String.endsWithEntry(
 internal inline fun <K, V> Map<K, V>.entriesEntry(): Set<Map.Entry<K, V>> =
     this.entriesDirect()
 
-internal fun String.equalsIgnoreCaseEntry(
+internal inline fun String.equalsIgnoreCaseEntry(
     other: String,
     ignoreCase: Boolean = true,
 ): Boolean =
@@ -12520,13 +12580,13 @@ internal inline fun illegalStateEntry(
 internal inline fun <T> List<T>.indexOfEntry(element: T): Int =
     this.indexOfDirect(element = element)
 
-internal fun String.indexOfEntry(
+internal inline fun String.indexOfEntry(
     ch: Char,
     startIndex: Int = 0,
 ): Int =
     this.indexOfDirect(ch = ch, startIndex = startIndex)
 
-internal fun String.indexOfEntry(
+internal inline fun String.indexOfEntry(
     other: String,
     startIndex: Int = 0,
 ): Int =
@@ -12563,7 +12623,7 @@ internal inline fun java.net.URLConnection.inputStreamEntry(
 ): java.io.InputStream =
     this.inputStreamDirect()
 
-internal fun installedInfoEntry(
+internal inline fun installedInfoEntry(
     versionName: String?,
     versionCode: Long,
     certSha256: String?,
@@ -12819,7 +12879,7 @@ internal inline fun java.io.File.listFilesEntry(
 ): Array<java.io.File>? =
     this.listFilesDirect()
 
-internal fun <T> listOfEntry(vararg elements: T): List<T> =
+internal inline fun <T> listOfEntry(vararg elements: T): List<T> =
     listOfDirect(*elements)
 
 internal inline fun longArrayEntry(size: Int): LongArray =
@@ -12840,7 +12900,7 @@ internal inline fun String.lowercaseEntry(): String =
 internal inline fun String.lowercaseRootEntry(): String =
     this.lowercaseRootDirect()
 
-internal fun <K, V> mapOfEntry(
+internal inline fun <K, V> mapOfEntry(
     vararg pairs: Pair<K, V>,
 ): Map<K, V> =
     mapOfDirect(*pairs)
@@ -12858,7 +12918,7 @@ internal inline fun <T> mutableStateEntry(
 ): MutableState<T> =
     mutableStateDirect(value = value)
 
-internal fun mutexEntry(
+internal inline fun mutexEntry(
     locked: Boolean = false,
 ): kotlinx.coroutines.sync.Mutex =
     mutexDirect(locked = locked)
@@ -13008,7 +13068,7 @@ internal inline fun String?.orEmptyEntry(): String =
 internal inline fun <T> List<T>?.orEmptyEntry(): List<T> =
     this.orEmptyDirect()
 
-internal fun String.padStartEntry(
+internal inline fun String.padStartEntry(
     length: Int,
     padChar: Char = ' ',
 ): String =
@@ -13127,7 +13187,7 @@ internal inline fun <A, B> Pair<A, B>.secondEntry(): B =
 internal inline fun <A, B, C> Triple<A, B, C>.secondEntry(): B =
     this.secondDirect()
 
-internal fun <T> setOfEntry(vararg elements: T): Set<T> =
+internal inline fun <T> setOfEntry(vararg elements: T): Set<T> =
     setOfDirect(*elements)
 
 internal inline fun java.net.URLConnection.setRequestPropertyEntry(
@@ -13179,7 +13239,7 @@ internal inline fun android.content.Context.startActivityEntry(
 ) =
     this.startActivityDirect(intent = intent)
 
-internal fun String.startsWithEntry(
+internal inline fun String.startsWithEntry(
     prefix: String,
     ignoreCase: Boolean = false,
 ): Boolean =
@@ -13198,13 +13258,13 @@ internal inline fun stringBuilderEntry(
 ): StringBuilder =
     stringBuilderDirect(text = text)
 
-internal fun String.substringBeforeEntry(
+internal inline fun String.substringBeforeEntry(
     delimiter: Char,
     missingDelimiterValue: String = this,
 ): String =
     this.substringBeforeDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
-internal fun String.substringBeforeEntry(
+internal inline fun String.substringBeforeEntry(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String =
@@ -13316,7 +13376,7 @@ internal inline fun <T> Collection<T>.toSetEntry(): Set<T> =
 internal inline fun Any?.toStringEntry(): String =
     this.toStringDirect()
 
-internal fun String.trimCharsEntry(
+internal inline fun String.trimCharsEntry(
     vararg chars: Char,
 ): String =
     this.trimCharsDirect(*chars)
@@ -13745,12 +13805,12 @@ internal inline fun minEntry(a: Double, b: Double): Double =
 internal inline fun minEntry(a: Int, b: Int, c: Int): Int =
     minDirect(a = a, b = b, c = c)
 
-internal fun <T> mutableListOfEntry(
+internal inline fun <T> mutableListOfEntry(
     vararg elements: T,
 ): MutableList<T> =
     mutableListOfDirect(*elements)
 
-internal fun <K, V> mutableMapOfEntry(
+internal inline fun <K, V> mutableMapOfEntry(
     vararg pairs: Pair<K, V>,
 ): MutableMap<K, V> =
     mutableMapOfDirect(*pairs)
@@ -13894,7 +13954,7 @@ internal inline fun SharedPreferences.getLongEntry(
 internal inline fun hasSchemePrefixEntry(lower: String): Boolean =
     hasSchemePrefixDirect(lower = lower)
 
-internal fun String.importIdsEntry(
+internal inline fun String.importIdsEntry(
     maxParts: Int = SharedIntMaxValue,
 ): List<String> =
     this.importIdsDirect(maxParts = maxParts)
@@ -13909,7 +13969,7 @@ internal inline fun String.linesEntry(): List<String> =
 internal inline fun java.io.File.mkdirsEntry(): Boolean =
     this.mkdirsDirect()
 
-internal fun <T> mutableSetOfEntry(
+internal inline fun <T> mutableSetOfEntry(
     vararg elements: T,
 ): MutableSet<T> =
     mutableSetOfDirect(*elements)
@@ -13948,13 +14008,13 @@ internal inline fun Iterable<String>.sortedJoinEntry(
 ): String =
     this.sortedJoinDirect(separator = separator)
 
-internal fun String.splitCharsEntry(
+internal inline fun String.splitCharsEntry(
     vararg seps: Char,
     maxParts: Int = SharedIntMaxValue,
 ): List<String> =
     this.splitCharsDirect(*seps, maxParts = maxParts)
 
-internal fun String.splitImportEntry(
+internal inline fun String.splitImportEntry(
     maxParts: Int = SharedIntMaxValue,
 ): List<String> =
     this.splitImportDirect(maxParts = maxParts)
@@ -13971,25 +14031,25 @@ internal inline fun <T> List<T>.subListEntry(
 ): List<T> =
     this.subListDirect(fromIndex = fromIndex, toIndex = toIndex)
 
-internal fun String.substringAfterEntry(
+internal inline fun String.substringAfterEntry(
     delimiter: Char,
     missingDelimiterValue: String = this,
 ): String =
     this.substringAfterDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
-internal fun String.substringAfterEntry(
+internal inline fun String.substringAfterEntry(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String =
     this.substringAfterDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
-internal fun String.substringAfterLastEntry(
+internal inline fun String.substringAfterLastEntry(
     delimiter: Char,
     missingDelimiterValue: String = this,
 ): String =
     this.substringAfterLastDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
-internal fun String.substringAfterLastEntry(
+internal inline fun String.substringAfterLastEntry(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String =

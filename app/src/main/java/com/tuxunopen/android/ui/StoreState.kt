@@ -2376,7 +2376,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
     }
 
-    private fun notifyNewUpdates(apps: List<CatalogApp>) {
+    private inline fun notifyNewUpdates(apps: List<CatalogApp>) {
         if (!updateNotify && subscriptions.isEmptyEntry()) return
         // Filter: ignored wins over everything, a subscription
         // notifies even with the global switch off, otherwise
@@ -3001,7 +3001,7 @@ internal inline fun StoreState.clearCompareEntry() =
 internal inline fun StoreState.clearFavoritesEntry() =
     clearFavorites()
 
-internal fun StoreState.clearInboxEntry(kind: InboxKind? = null): Int =
+internal inline fun StoreState.clearInboxEntry(kind: InboxKind? = null): Int =
     clearInbox(kind = kind)
 
 internal inline fun StoreState.clearRatingNoteEntry(appId: String) =
@@ -3117,7 +3117,7 @@ internal inline fun StoreState.ratingNoteOfEntry(
     ): com.tuxunopen.android.data.PersonalAppNote? =
     ratingNoteOf(app = app)
 
-internal fun StoreState.refreshEntry(silent: Boolean = false) =
+internal inline fun StoreState.refreshEntry(silent: Boolean = false) =
     refresh(silent = silent)
 
 internal inline fun StoreState.refreshBatchEntry() =
