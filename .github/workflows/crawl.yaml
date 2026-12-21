@@ -10,15 +10,19 @@ permissions:
   contents: write
 
 concurrency:
-  # Same group as Discover (v3.4.0): serialize the two
-  # catalog writers so their commits cannot collide.
+  # Own group (disjoint files from Discover since v10.131):
+  # one crawl at a time, one pending; newer dispatch replaces
+  # the pending run, which is fine -- it reads fresher lists.
   group: catalog-refresh
   cancel-in-progress: false
 
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Hard top only: crawl.py budgets itself to 40min soft
+    # (v10.158) and always writes the catalog; the old 60min
+    # top cancelled whole runs before the commit step.
+    timeout-minutes: 75
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,6 +43,8 @@ jobs:
       - name: Crawl official sources and rebuild catalog
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CRAWL_BUDGET_MINUTES: "40"
+          CRAWL_WORKERS: "24"
         run: python3 tools/crawl.py
 
       - name: Commit catalog if it changed

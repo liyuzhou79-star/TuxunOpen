@@ -2771,6 +2771,41 @@ def crawl_tor(app, etags, token, previous_entry=None):
     }
 
 
+def crawl_priority(apps, previous, rotate=0):
+    """Processing order for one crawl run (v10.158).
+
+    New apps (not in the previous catalog -- fresh discovery finds)
+    go first so they convert into the catalog even when the run hits
+    its soft budget; existing apps follow, rotated by `rotate` so a
+    budget-deferred tail is not the same apps every run. Returns
+    (ordered_apps, new_ids); the caller restores list order for the
+    written catalog."""
+    new = [a for a in apps if a.get("id") not in previous]
+    old = [a for a in apps if a.get("id") in previous]
+    if old and rotate:
+        k = rotate % len(old)
+        old = old[k:] + old[:k]
+    return new + old, [a["id"] for a in new]
+
+
+def crawl_budget_seconds(env=None):
+    """Soft budget for one crawl run in seconds (v10.158).
+
+    The 60-minute job timeout used to cancel whole runs at
+    catalog 3457 (3928 listed apps, ~930 yielded in 31 min), so
+    discovery finds never converted. The run now budgets itself
+    well under the hard timeout and always writes the catalog:
+    per-app work gets 65% of the budget, patrols are deferred
+    past 80%. CRAWL_BUDGET_MINUTES overrides (tests/local)."""
+    raw = (env if env is not None else os.environ).get(
+        "CRAWL_BUDGET_MINUTES", "")
+    try:
+        minutes = float(raw) if raw else 40.0
+    except (TypeError, ValueError):
+        minutes = 40.0
+    return max(60.0, minutes * 60.0)
+
+
 def main():
     token = os.environ.get("GITHUB_TOKEN") or None
     apps = json.loads(APPS_FILE.read_text(encoding="utf-8"))["apps"]
@@ -2816,6 +2851,10 @@ def main():
             pass
     _t0 = time.monotonic()
     _lap_at = [_t0]
+    budget_s = crawl_budget_seconds()
+    per_app_deadline = _t0 + budget_s * 0.65
+    patrol_deadline = _t0 + budget_s * 0.80
+    deferred_apps = []
 
     def lap(name):
         now_s = time.monotonic()
@@ -2834,6 +2873,12 @@ def main():
         (name/category/description/license) always overlay, so a
         re-filed category or fixed description still lands."""
         failures_local = []
+        if time.monotonic() > per_app_deadline:
+            # Soft budget spent: do not start new network work.
+            # Existing apps keep their previous entry wholesale;
+            # a new app is deferred (never listed unverified) and
+            # converts next run -- it sorts first, so this is rare.
+            return ("__deferred__", app), failures_local
         prev_entry = previous.get(app["id"]) or {}
         entry = {k: app[k] for k in (
             "id", "name", "author", "category", "description",
@@ -2976,18 +3021,47 @@ def main():
             entry["history"] = previous[app["id"]].get("history", [])
         return entry, failures_local
 
-    # Parallel per-app crawl (16 workers): icon/screenshot probes and
-    # release fetches are network-bound; sequential took 20+ min.
-    # Order preserved; etags keys are per-URL distinct.
+    # Parallel per-app crawl: icon/screenshot probes and release
+    # fetches are network-bound; sequential took 20+ min. New apps
+    # first (discovery conversion), existing rotated; completion
+    # order via as_completed (pool.map head-of-line blocked the
+    # progress -- and the new apps at the tail -- for 30+ min).
+    # Written order is restored to list order below.
+    from concurrent.futures import as_completed
+    rotate = int(time.time() // 3600) * 613
+    ordered, new_ids = crawl_priority(apps, previous, rotate)
+    list_index = {a["id"]: i for i, a in enumerate(apps)}
+    try:
+        workers = max(4, min(48, int(
+            os.environ.get("CRAWL_WORKERS", "24"))))
+    except ValueError:
+        workers = 24
     done_count = 0
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        for entry, app_failures in pool.map(process_app, apps):
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(process_app, a) for a in ordered]
+        for fut in as_completed(futures):
+            entry, app_failures = fut.result()
             done_count += 1
             failures.extend(app_failures)
-            if entry is not None:
+            if isinstance(entry, tuple) and entry[0] == "__deferred__":
+                app = entry[1]
+                deferred_apps.append(app["id"])
+                if app["id"] in previous:
+                    results.append(dict(previous[app["id"]]))
+            elif entry is not None:
                 results.append(entry)
-            if done_count % 10 == 0 or done_count == len(apps):
-                print(f"catalog refresh: {done_count}/{len(apps)} apps", flush=True)
+            if done_count % 50 == 0 or done_count == len(apps):
+                print(f"catalog refresh: {done_count}/{len(apps)} apps "
+                      f"({time.monotonic() - _t0:.0f}s, "
+                      f"deferred {len(deferred_apps)})", flush=True)
+    results.sort(key=lambda e: list_index.get(e.get("id"), 1 << 30))
+    converted_new = [i for i in new_ids
+                     if i not in deferred_apps
+                     and any(e.get("id") == i for e in results)]
+    print(f"crawl budget: {budget_s:.0f}s, per-app "
+          f"{time.monotonic() - _t0:.0f}s, new {len(new_ids)} "
+          f"converted {len(converted_new)}, "
+          f"deferred {len(deferred_apps)}", flush=True)
 
     lap(f"per-app refresh {len(apps)} apps")
     # Final pass over every entry, kept-previous ones included, so
@@ -3012,14 +3086,26 @@ def main():
             f"{(kept_entry.get('source') or {}).get('type')})")
     # Icon/screenshot/history backfill happens per app above; permissions
     # backfill here, once every entry's final version is known.
-    backfill_permissions(
-        results, {a["id"]: a for a in apps}, previous, etags, token)
+    deferred_patrols = []
+    if time.monotonic() <= patrol_deadline:
+        backfill_permissions(
+            results, {a["id"]: a for a in apps}, previous, etags, token)
+    else:
+        deferred_patrols.append("permissions")
+        for entry in results:
+            entry["permissions"] = normalize_permissions(
+                entry.get("permissions"))
     lap("permissions backfill")
     # Gap-targeted second pass: expanded official image paths only
     # for entries still missing icon/screenshots (dead carried-over
     # URLs dropped and re-probed), before quality/gaps are stamped.
-    gap_backfill = backfill_image_gaps(
-        results, {a["id"]: a for a in apps}, previous, token)
+    if time.monotonic() <= patrol_deadline:
+        gap_backfill = backfill_image_gaps(
+            results, {a["id"]: a for a in apps}, previous, token)
+    else:
+        deferred_patrols.append("imageGapBackfill")
+        gap_backfill = previous_catalog.get("gapBackfill") or \
+            backfill_image_gaps([], {}, previous, token)
     lap("image gap backfill")
     for entry in results:
         entry["quality"] = quality_score(entry)
@@ -3038,7 +3124,12 @@ def main():
                 f"{e['sourceType']}:{e['source']})"
                 for e in group["entries"])
             + " — kept all, needs a human look")
-    screenshot_quality = screenshot_quality_report(results)
+    if time.monotonic() <= patrol_deadline:
+        screenshot_quality = screenshot_quality_report(results)
+    else:
+        deferred_patrols.append("screenshotQuality")
+        screenshot_quality = previous_catalog.get(
+            "screenshotQuality") or screenshot_quality_report([])
     lap("screenshot quality patrol")
     # Changelog versus the previous catalog and download health over
     # the final (deduped) list, so both describe what actually ships.
@@ -3056,10 +3147,15 @@ def main():
     # the run log and stays listed until a human (or the next
     # gap-backfill) fixes it.
     generated_at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-    link_health = link_health_report(
-        results,
-        previous_link_health=previous_catalog.get("linkHealth"),
-        previous_generated_at=previous_generated_at)
+    if time.monotonic() <= patrol_deadline:
+        link_health = link_health_report(
+            results,
+            previous_link_health=previous_catalog.get("linkHealth"),
+            previous_generated_at=previous_generated_at)
+    else:
+        deferred_patrols.append("linkHealth")
+        link_health = previous_catalog.get("linkHealth") or \
+            link_health_report([])
     lap("link health patrol")
     mark_entry_health(results, link_health, screenshot_quality)
     featured_count = mark_featured(results)
@@ -3114,6 +3210,16 @@ def main():
         "healthSort": health_sort,
         "catalogHealth": catalog_health,
         "coverage": coverage,
+        "crawlRun": {
+            "budgetSeconds": round(budget_s),
+            "elapsedSeconds": round(time.monotonic() - _t0),
+            "listedApps": len(apps),
+            "newApps": len(new_ids),
+            "convertedNewApps": len(converted_new),
+            "deferredApps": deferred_apps[:200],
+            "deferredAppCount": len(deferred_apps),
+            "deferredPatrols": deferred_patrols,
+        },
         "repairClosure": link_health["repairClosure"],
         "healthTrend": catalog_health["trend"],
         "apps": results,

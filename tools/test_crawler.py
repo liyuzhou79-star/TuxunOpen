@@ -1182,6 +1182,26 @@ class ManualSpeedTest(unittest.TestCase):
             self.assertEqual(
                 crawl.probe_screenshots(app, previous), shots)
 
+    def test_crawl_priority_new_first_and_rotates(self):
+        apps = [{"id": x} for x in "abcde"]
+        prev = {"a": {}, "b": {}, "c": {}}
+        ordered, new = crawl.crawl_priority(apps, prev, rotate=1)
+        self.assertEqual(new, ["d", "e"])
+        self.assertEqual([a["id"] for a in ordered],
+                         ["d", "e", "b", "c", "a"])
+        ordered, new = crawl.crawl_priority(apps, prev)
+        self.assertEqual([a["id"] for a in ordered],
+                         ["d", "e", "a", "b", "c"])
+
+    def test_crawl_budget_seconds(self):
+        self.assertEqual(crawl.crawl_budget_seconds({}), 2400.0)
+        self.assertEqual(crawl.crawl_budget_seconds(
+            {"CRAWL_BUDGET_MINUTES": "2"}), 120.0)
+        self.assertEqual(crawl.crawl_budget_seconds(
+            {"CRAWL_BUDGET_MINUTES": "junk"}), 2400.0)
+        self.assertEqual(crawl.crawl_budget_seconds(
+            {"CRAWL_BUDGET_MINUTES": "0"}), 60.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
