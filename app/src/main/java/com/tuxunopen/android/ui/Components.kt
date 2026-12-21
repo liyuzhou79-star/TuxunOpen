@@ -851,7 +851,7 @@ private fun AppIcon(app: CatalogApp, size: Int = 52) {
     launchedEffectEntry(app.iconUrl, maxDimensionPx) {
         if (bitmap != null) return@launchedEffectEntry
         val url = app.iconUrl ?: return@launchedEffectEntry
-        bitmap = loadImageCachedEntry(iconContext, url, maxDimensionPx = maxDimensionPx)
+        bitmap = loadImageCachedEntry(iconContext, url, maxDimensionPx)
     }
     val shape = appLargeShapeEntry()
     val bmp = bitmap
@@ -1636,9 +1636,9 @@ private fun AppBodyText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1658,9 +1658,9 @@ private fun AppBodyText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1680,9 +1680,9 @@ private fun AppSmallText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1702,9 +1702,9 @@ private fun AppSmallText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1724,9 +1724,9 @@ private fun AppLargeText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1746,9 +1746,9 @@ private fun AppLargeText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1768,9 +1768,9 @@ private fun AppTitleText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1790,9 +1790,9 @@ private fun AppTitleText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1812,9 +1812,9 @@ private fun AppTitleBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1834,9 +1834,9 @@ private fun AppTitleBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1856,9 +1856,9 @@ private fun AppTitleSemiBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1878,9 +1878,9 @@ private fun AppTitleSemiBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1900,9 +1900,9 @@ private fun AppBodySemiBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1922,9 +1922,9 @@ private fun AppBodySemiBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1944,9 +1944,9 @@ private fun AppHeadlineBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1966,9 +1966,9 @@ private fun AppHeadlineBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         fontWeight = fontWeight,
         textAlign = textAlign,
         overflow = overflow,
@@ -1984,7 +1984,7 @@ private fun AppIcon(
     tint: Color = SharedColorUnspecified,
 ) {
     IconEntry(
-        imageVector = imageVector,
+        imageVector,
         contentDescription = null,
         modifier = modifier,
         tint = if (tint == SharedColorUnspecified) {
@@ -3115,7 +3115,7 @@ internal fun AppColumnSpaced10(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnAllEntry(modifier = modifier,
+    AppColumnAllEntry(modifier,
         verticalArrangement = PageSpacedBy10,
         content = content)
 }
@@ -3135,7 +3135,7 @@ internal fun AppFlowRowSpaced8(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
     AppFlowRowEntry(
-        modifier = modifier,
+        modifier,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
         content = content,
@@ -3261,7 +3261,7 @@ internal fun AppColumnSpaced8(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     AppColumnAllEntry(
-        modifier = modifier,
+        modifier,
         verticalArrangement = SpacedBy8,
         content = content,
     )
@@ -3272,7 +3272,7 @@ private fun AppColumnSpaced12(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     AppColumnAllEntry(
-        modifier = modifier,
+        modifier,
         verticalArrangement = SpacedBy12,
         content = content,
     )
@@ -3283,7 +3283,7 @@ internal fun AppColumnSpaced6(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     AppColumnAllEntry(
-        modifier = modifier,
+        modifier,
         verticalArrangement = SpacedBy6,
         content = content,
     )
@@ -3294,7 +3294,7 @@ internal fun AppColumnSpaced14(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     AppColumnAllEntry(
-        modifier = modifier,
+        modifier,
         verticalArrangement = SpacedBy14,
         content = content,
     )
@@ -3305,7 +3305,7 @@ internal fun AppColumnCentered(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     AppColumnAllEntry(
-        modifier = modifier,
+        modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,
     )
@@ -3316,7 +3316,7 @@ internal fun AppColumnCenterBoth(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     AppColumnAllEntry(
-        modifier = modifier,
+        modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         content = content,
@@ -3385,7 +3385,7 @@ internal fun AppFlowRowSpaced8V4(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
     AppFlowRowEntry(
-        modifier = modifier,
+        modifier,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy4,
         content = content,
@@ -3397,7 +3397,7 @@ internal fun AppFlowRowSpaced10V8(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
     AppFlowRowEntry(
-        modifier = modifier,
+        modifier,
         horizontalArrangement = PageSpacedBy10,
         verticalArrangement = SpacedBy8,
         content = content,
@@ -3409,7 +3409,7 @@ private fun AppFlowRowSpaced6(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
     AppFlowRowEntry(
-        modifier = modifier,
+        modifier,
         horizontalArrangement = SpacedBy6,
         verticalArrangement = SpacedBy6,
         content = content,
@@ -3421,7 +3421,7 @@ private fun AppFlowRowSpaced6V4(
     content: @Composable FlowRowScope.() -> Unit,
 ) {
     AppFlowRowEntry(
-        modifier = modifier,
+        modifier,
         horizontalArrangement = SpacedBy6,
         verticalArrangement = SpacedBy4,
         content = content,
@@ -3435,9 +3435,9 @@ private fun AppDescribedIcon(
     tint: Color = SharedColorUnspecified,
 ) {
     IconEntry(
-        imageVector = imageVector,
-        contentDescription = contentDescription,
-        modifier = modifier,
+        imageVector,
+        contentDescription,
+        modifier,
         tint = if (tint == SharedColorUnspecified) {
             LocalContentColor.current
         } else {
@@ -3455,9 +3455,9 @@ private fun AppTitleSmallSemiBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3474,9 +3474,9 @@ private fun AppTitleSmallSemiBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3493,9 +3493,9 @@ private fun AppTitleSmallBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3512,9 +3512,9 @@ private fun AppTitleSmallBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3531,9 +3531,9 @@ private fun AppHeadlineSmallBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3550,9 +3550,9 @@ private fun AppHeadlineSmallBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3569,9 +3569,9 @@ private fun AppHeadlineMediumBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3588,9 +3588,9 @@ private fun AppHeadlineMediumBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3607,9 +3607,9 @@ private fun AppTitleSmallText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3626,9 +3626,9 @@ private fun AppTitleSmallText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3645,9 +3645,9 @@ private fun AppBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -3664,9 +3664,9 @@ private fun AppBoldText(
     maxLines: Int = SharedIntMaxValue,
 ) {
     AppTextEntry(
-        text = text,
-        modifier = modifier,
-        color = color,
+        text,
+        modifier,
+        color,
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
@@ -5161,7 +5161,7 @@ private fun InstallButton(
     AnimatedContentEntry(targetState = kind, label = "install-button", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) {
         when (val state = download) {
             is DownloadState.Downloading -> {
-                AppColumnEntry(modifier = modifier) {
+                AppColumnEntry(modifier) {
                     AppButtonEntry(
                         onClick = onCancel,
                     ) {
@@ -5439,10 +5439,10 @@ internal fun AppRow(
         }
             SpacerH12Entry()
             InstallButtonEntry(
-                app = app,
-                installed = installed,
-                download = download,
-                onDownload = onDownload,
+                app,
+                installed,
+                download,
+                onDownload,
                 onInstall = onInstall,
                 onOpen = onOpen,
                 onCancel = onCancel,
@@ -5495,7 +5495,7 @@ private fun EmptyState(
 @Composable
 private fun SectionTitle(text: String) {
     AppTextEntry(
-        text = text,
+        text,
         // 大换新 (v6.97.0, Play section headers):
         style = sharedTextStyleEntry(3, SharedFontWeightBold),
         modifier = SharedPaddingStart4Top24Bottom12
@@ -5741,7 +5741,7 @@ private fun AppColumn(
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    AppColumnAllEntry(modifier = modifier, content = content)
+    AppColumnAllEntry(modifier, content = content)
 }
 
 @Composable
@@ -5749,7 +5749,7 @@ private fun AppBox(
     modifier: Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
-    AppBoxAllEntry(modifier = modifier, content = content)
+    AppBoxAllEntry(modifier, content = content)
 }
 
 @Composable
@@ -5758,7 +5758,7 @@ private fun AppCenterBox(
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     AppBoxAllEntry(
-        modifier = modifier,
+        modifier,
         contentAlignment = SharedAlignmentCenter,
         content = content,
     )
@@ -6194,13 +6194,13 @@ private fun AppRowDirect(
     onCancel: () -> Unit = {},
 ) {
     AppRow(
-        app = app,
-        installed = installed,
-        download = download,
-        favorite = favorite,
-        pinned = pinned,
-        compareSelected = compareSelected,
-        onToggleCompare = onToggleCompare,
+        app,
+        installed,
+        download,
+        favorite,
+        pinned,
+        compareSelected,
+        onToggleCompare,
         modifier = modifier,
         onClick = onClick,
         onDownload = onDownload,
@@ -6340,7 +6340,7 @@ private fun TextButtonDirect(
     content: @Composable RowScope.() -> Unit,
 ) {
     AppTextButtonAllEntry(
-        onClick = onClick,
+        onClick,
         modifier = modifier,
         enabled = enabled,
         shapes = shapes,
@@ -6748,7 +6748,7 @@ private fun AppOutlinedButtonDirect(
 // unchanged.
 @Composable
 internal fun AppPlainTextEntry(text: String) {
-    AppPlainText(text = text)
+    AppPlainText(text)
 }
 
 @Composable
@@ -6761,7 +6761,7 @@ internal fun AppBodyTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppBodyText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppBodyText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6774,7 +6774,7 @@ internal fun AppBodyTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppBodyText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppBodyText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6787,7 +6787,7 @@ internal fun AppSmallTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppSmallText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppSmallText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6800,7 +6800,7 @@ internal fun AppSmallTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppSmallText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppSmallText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6813,7 +6813,7 @@ internal fun AppTitleTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTitleText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6826,7 +6826,7 @@ internal fun AppTitleTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTitleText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6839,7 +6839,7 @@ internal fun AppTitleBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTitleBoldText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleBoldText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6852,7 +6852,7 @@ internal fun AppTitleBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTitleBoldText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleBoldText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6865,7 +6865,7 @@ internal fun AppTitleSemiBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTitleSemiBoldText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleSemiBoldText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6878,7 +6878,7 @@ internal fun AppTitleSemiBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTitleSemiBoldText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleSemiBoldText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6890,7 +6890,7 @@ internal fun AppTitleSmallSemiBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTitleSmallSemiBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleSmallSemiBoldText(text, modifier, color, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6902,7 +6902,7 @@ internal fun AppTitleSmallSemiBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppTitleSmallSemiBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleSmallSemiBoldText(text, modifier, color, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6915,7 +6915,7 @@ internal fun AppBodySemiBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppBodySemiBoldText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppBodySemiBoldText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6928,7 +6928,7 @@ internal fun AppBodySemiBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppBodySemiBoldText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppBodySemiBoldText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6941,7 +6941,7 @@ internal fun AppLargeTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppLargeText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppLargeText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6954,7 +6954,7 @@ internal fun AppLargeTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppLargeText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppLargeText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6966,7 +6966,7 @@ internal fun AppBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppBoldText(text, modifier, color, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6978,7 +6978,7 @@ internal fun AppBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppBoldText(text, modifier, color, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -6991,7 +6991,7 @@ internal fun AppHeadlineBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppHeadlineBoldText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppHeadlineBoldText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -7004,7 +7004,7 @@ internal fun AppHeadlineBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppHeadlineBoldText(text = text, modifier = modifier, color = color, fontWeight = fontWeight, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppHeadlineBoldText(text, modifier, color, fontWeight, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -7016,7 +7016,7 @@ internal fun AppHeadlineSmallBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppHeadlineSmallBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppHeadlineSmallBoldText(text, modifier, color, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -7028,7 +7028,7 @@ internal fun AppHeadlineSmallBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) {
-    AppHeadlineSmallBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppHeadlineSmallBoldText(text, modifier, color, textAlign, overflow, maxLines)
 }
 
 @Composable
@@ -7052,7 +7052,7 @@ internal fun AppCenterRowEntry(
         Arrangement.Start,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppCenterRow(modifier = modifier, horizontalArrangement = horizontalArrangement, content = content)
+    AppCenterRow(modifier, horizontalArrangement, content)
 }
 
 @Composable
@@ -7062,7 +7062,7 @@ internal fun AppTextButtonEntry(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppTextButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+    AppTextButton(onClick, modifier = modifier, enabled = enabled, content = content)
 }
 
 @Composable
@@ -7070,7 +7070,7 @@ internal fun AppColumnEntry(
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    AppColumn(modifier = modifier, content = content)
+    AppColumn(modifier, content)
 }
 
 @Composable
@@ -7081,7 +7081,7 @@ internal fun AppOutlinedButtonEntry(
     borderEnabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppOutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, borderEnabled = borderEnabled, content = content)
+    AppOutlinedButton(onClick, modifier = modifier, enabled = enabled, borderEnabled = borderEnabled, content = content)
 }
 
 @Composable
@@ -7116,7 +7116,7 @@ internal fun AppFilterChipEntry(
     leadingIcon: (@Composable () -> Unit)? = null,
     border: BorderStroke? = null,
 ) {
-    AppFilterChip(selected = selected, onClick = onClick, label = label, modifier = modifier, enabled = enabled, leadingIcon = leadingIcon, border = border)
+    AppFilterChip(selected, onClick, label = label, modifier = modifier, enabled = enabled, leadingIcon = leadingIcon, border = border)
 }
 
 @Composable
@@ -7126,7 +7126,7 @@ internal fun AppButtonEntry(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+    AppButton(onClick, modifier = modifier, enabled = enabled, content = content)
 }
 
 @Composable
@@ -7136,7 +7136,7 @@ internal fun AppDescribedIconEntry(
     modifier: Modifier = Modifier,
     tint: Color = SharedColorUnspecified,
 ) {
-    AppDescribedIcon(imageVector = imageVector, contentDescription = contentDescription, modifier = modifier, tint = tint)
+    AppDescribedIcon(imageVector, contentDescription, modifier, tint)
 }
 
 @Composable
@@ -7146,7 +7146,7 @@ internal fun AppIconButtonEntry(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    AppIconButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+    AppIconButton(onClick, modifier = modifier, enabled = enabled, content = content)
 }
 
 @Composable
@@ -7159,7 +7159,7 @@ internal fun AppAlertDialogEntry(
     title: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
 ) {
-    AppAlertDialog(onDismissRequest = onDismissRequest, confirmButton = confirmButton, modifier = modifier, dismissButton = dismissButton, icon = icon, title = title, text = text)
+    AppAlertDialog(onDismissRequest, confirmButton = confirmButton, modifier = modifier, dismissButton = dismissButton, icon = icon, title = title, text = text)
 }
 
 @Composable
@@ -7167,7 +7167,7 @@ internal fun AppFadeVisibilityEntry(
     visible: Boolean,
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) {
-    AppFadeVisibility(visible = visible, content = content)
+    AppFadeVisibility(visible, content)
 }
 
 @Composable
@@ -7175,7 +7175,7 @@ internal fun AppBoxEntry(
     modifier: Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
-    AppBox(modifier = modifier, content = content)
+    AppBox(modifier, content)
 }
 
 @Composable
@@ -7183,7 +7183,7 @@ internal fun AppCenterBoxEntry(
     modifier: Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
-    AppCenterBox(modifier = modifier, content = content)
+    AppCenterBox(modifier, content)
 }
 
 @Composable
@@ -7201,7 +7201,7 @@ internal fun AppOutlinedTextFieldEntry(
     minLines: Int = 1,
     shape: Shape = appOutlinedTextFieldShape(),
 ) {
-    AppOutlinedTextField(value = value, onValueChange = onValueChange, modifier = modifier, label = label, placeholder = placeholder, leadingIcon = leadingIcon, trailingIcon = trailingIcon, supportingText = supportingText, singleLine = singleLine, maxLines = maxLines, minLines = minLines, shape = shape)
+    AppOutlinedTextField(value, onValueChange, modifier = modifier, label = label, placeholder = placeholder, leadingIcon = leadingIcon, trailingIcon = trailingIcon, supportingText = supportingText, singleLine = singleLine, maxLines = maxLines, minLines = minLines, shape = shape)
 }
 
 @Composable
@@ -7210,7 +7210,7 @@ internal fun AppLinearProgressEntry(
     modifier: Modifier = Modifier,
     color: Color? = null,
 ) {
-    AppLinearProgress(progress = progress, modifier = modifier, color = color)
+    AppLinearProgress(progress, modifier = modifier, color = color)
 }
 
 @Composable
@@ -7221,7 +7221,7 @@ internal fun AppSwitchEntry(
     enabled: Boolean = true,
     thumbContent: (@Composable () -> Unit)? = null,
 ) {
-    AppSwitch(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled, thumbContent = thumbContent)
+    AppSwitch(checked, onCheckedChange, modifier = modifier, enabled = enabled, thumbContent = thumbContent)
 }
 
 @Composable
@@ -7229,7 +7229,7 @@ internal fun AppColumnSpaced10Entry(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppColumnSpaced10(modifier = modifier, content = content)
+    AppColumnSpaced10(modifier, content)
 }
 
 @Composable
@@ -7239,7 +7239,7 @@ internal fun AppOutlinedButtonFullEntry(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    AppOutlinedButtonFull(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+    AppOutlinedButtonFull(onClick, modifier = modifier, enabled = enabled, content = content)
 }
 
 @Composable
@@ -7493,7 +7493,7 @@ internal fun AppHeadlineMediumBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
-    AppHeadlineMediumBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppHeadlineMediumBoldText(text, modifier, color, textAlign, overflow, maxLines)
 
 @Composable
 internal fun AppHeadlineMediumBoldTextEntry(
@@ -7504,7 +7504,7 @@ internal fun AppHeadlineMediumBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
-    AppHeadlineMediumBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppHeadlineMediumBoldText(text, modifier, color, textAlign, overflow, maxLines)
 
 @Composable
 internal fun appOnErrorContainerColorEntry(): Color =
@@ -7541,7 +7541,7 @@ internal fun AppTitleSmallBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
-    AppTitleSmallBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleSmallBoldText(text, modifier, color, textAlign, overflow, maxLines)
 
 @Composable
 internal fun AppTitleSmallBoldTextEntry(
@@ -7552,7 +7552,7 @@ internal fun AppTitleSmallBoldTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
-    AppTitleSmallBoldText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleSmallBoldText(text, modifier, color, textAlign, overflow, maxLines)
 
 internal inline fun uninstallIntentOrNullEntry(
     packageName: String,
@@ -7570,7 +7570,7 @@ internal fun RowScope.AppNavigationBarItemEntry(
     icon: @Composable () -> Unit,
     label: @Composable () -> Unit,
 ) =
-    AppNavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label)
+    AppNavigationBarItem(selected, onClick, icon = icon, label = label)
 
 @Composable
 internal fun appLabelMediumStyleEntry(): TextStyle =
@@ -7581,7 +7581,7 @@ internal fun AppExpandVisibilityEntry(
     visible: Boolean,
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) =
-    AppExpandVisibility(visible = visible, content = content)
+    AppExpandVisibility(visible, content)
 
 @Composable
 internal fun ScrollbarLazyColumnEntry(
@@ -7599,7 +7599,7 @@ internal fun ScrollbarLazyColumnEntry(
     userScrollEnabled: Boolean = true,
     content: LazyListScope.() -> Unit,
 ) =
-    ScrollbarLazyColumn(modifier = modifier, state = state, contentPadding = contentPadding, reverseLayout = reverseLayout, verticalArrangement = verticalArrangement, horizontalAlignment = horizontalAlignment, flingBehavior = flingBehavior, userScrollEnabled = userScrollEnabled, content = content)
+    ScrollbarLazyColumn(modifier, state, contentPadding, reverseLayout, verticalArrangement, horizontalAlignment, flingBehavior, userScrollEnabled, content)
 
 @Composable
 internal fun appClipboardManagerEntry(
@@ -7623,14 +7623,14 @@ internal fun AppColumnSpaced12Entry(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) =
-    AppColumnSpaced12(modifier = modifier, content = content)
+    AppColumnSpaced12(modifier, content)
 
 @Composable
 internal fun AppColumnCenteredEntry(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) =
-    AppColumnCentered(modifier = modifier, content = content)
+    AppColumnCentered(modifier, content)
 
 @Composable
 internal fun AppTitleSmallTextEntry(
@@ -7641,7 +7641,7 @@ internal fun AppTitleSmallTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
-    AppTitleSmallText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleSmallText(text, modifier, color, textAlign, overflow, maxLines)
 
 @Composable
 internal fun AppTitleSmallTextEntry(
@@ -7652,7 +7652,7 @@ internal fun AppTitleSmallTextEntry(
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
 ) =
-    AppTitleSmallText(text = text, modifier = modifier, color = color, textAlign = textAlign, overflow = overflow, maxLines = maxLines)
+    AppTitleSmallText(text, modifier, color, textAlign, overflow, maxLines)
 
 internal inline fun Context.safeStartActivityEntry(
     intent: Intent,
@@ -7705,7 +7705,7 @@ internal fun ScrollbarLazyRowEntry(
     userScrollEnabled: Boolean = true,
     content: LazyListScope.() -> Unit,
 ) =
-    ScrollbarLazyRow(modifier = modifier, state = state, contentPadding = contentPadding, reverseLayout = reverseLayout, horizontalArrangement = horizontalArrangement, verticalAlignment = verticalAlignment, flingBehavior = flingBehavior, userScrollEnabled = userScrollEnabled, content = content)
+    ScrollbarLazyRow(modifier, state, contentPadding, reverseLayout, horizontalArrangement, verticalAlignment, flingBehavior, userScrollEnabled, content)
 
 private inline fun markImageFailedEntry(url: String) =
     markImageFailed(url)
@@ -7723,14 +7723,14 @@ internal fun AppAssistChipEntry(
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
 ) =
-    AppAssistChip(onClick = onClick, label = label, modifier = modifier, enabled = enabled, leadingIcon = leadingIcon, trailingIcon = trailingIcon)
+    AppAssistChip(onClick, label = label, modifier = modifier, enabled = enabled, leadingIcon = leadingIcon, trailingIcon = trailingIcon)
 
 @Composable
 internal fun appCardColorsEntry(
     containerColor: Color,
     contentColor: Color,
 ): CardColors =
-    appCardColors(containerColor = containerColor, contentColor = contentColor)
+    appCardColors(containerColor, contentColor = contentColor)
 
 @Composable
 internal fun appCardColorsEntry(
@@ -7738,11 +7738,11 @@ internal fun appCardColorsEntry(
     disabledContainerColor: Color,
     disabledContentColor: Color,
 ): CardColors =
-    appCardColors(containerColor = containerColor, disabledContainerColor = disabledContainerColor, disabledContentColor = disabledContentColor)
+    appCardColors(containerColor, disabledContainerColor = disabledContainerColor, disabledContentColor = disabledContentColor)
 
 @Composable
 internal fun appCardColorsEntry(containerColor: Color): CardColors =
-    appCardColors(containerColor = containerColor)
+    appCardColors(containerColor)
 
 @Composable
 internal fun InstallButtonEntry(
@@ -7755,7 +7755,7 @@ internal fun InstallButtonEntry(
     onCancel: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) =
-    InstallButton(app = app, installed = installed, download = download, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel, modifier = modifier)
+    InstallButton(app, installed, download, onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel, modifier = modifier)
 
 @Composable
 private fun appTypographyEntry(): Typography =
@@ -7768,7 +7768,7 @@ internal fun AppButtonFullEntry(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) =
-    AppButtonFull(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+    AppButtonFull(onClick, modifier = modifier, enabled = enabled, content = content)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -7782,13 +7782,13 @@ internal fun AppTopAppBarEntry(
     scrollBehavior:
         TopAppBarScrollBehavior? = null,
 ) =
-    AppTopAppBar(title = title, modifier = modifier, navigationIcon = navigationIcon, actions = actions, windowInsets = windowInsets, scrollBehavior = scrollBehavior)
+    AppTopAppBar(title, modifier = modifier, navigationIcon = navigationIcon, actions = actions, windowInsets = windowInsets, scrollBehavior = scrollBehavior)
 
 internal inline fun RowScope.sharedWeightEntry(weight: Float): Modifier =
-    sharedWeight(weight = weight)
+    sharedWeight(weight)
 
 internal inline fun ColumnScope.sharedWeightEntry(weight: Float): Modifier =
-    sharedWeight(weight = weight)
+    sharedWeight(weight)
 
 @Composable
 internal fun AppLoading20Entry() =
@@ -7801,7 +7801,7 @@ internal fun AppCheckboxEntry(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) =
-    AppCheckbox(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled)
+    AppCheckbox(checked, onCheckedChange, modifier = modifier, enabled = enabled)
 
 internal inline fun Context.safeOpenUrlEntry(rawUrl: String?) =
     safeOpenUrl(rawUrl)
@@ -7813,11 +7813,11 @@ private fun appShapesEntry(): Shapes =
 private inline fun iconsDirEntry(
     context: Context,
 ): File =
-    iconsDir(context = context)
+    iconsDir(context)
 
 @Composable
 internal fun InfoChipEntry(label: String, icon: ImageVector? = null) =
-    InfoChip(label = label, icon = icon)
+    InfoChip(label, icon)
 
 @Composable
 internal fun AppBadgeEntry(
@@ -7825,7 +7825,7 @@ internal fun AppBadgeEntry(
     contentColor: Color,
     content: @Composable RowScope.() -> Unit,
 ) =
-    AppBadge(containerColor = containerColor, contentColor = contentColor, content = content)
+    AppBadge(containerColor, contentColor, content)
 
 internal inline fun isStaleEntry(
     app: CatalogApp,
@@ -7895,7 +7895,7 @@ internal fun <S> AnimatedContentEntry(
     label: String = "AnimatedContent",
     content: @Composable AnimatedContentScope.(targetState: S) -> Unit,
 ) =
-    AnimatedContentDirect(targetState = targetState, modifier = modifier, transitionSpec = transitionSpec, contentAlignment = contentAlignment, contentKey = contentKey, label = label, content = content)
+    AnimatedContentDirect(targetState, modifier, transitionSpec, contentAlignment = contentAlignment, contentKey = contentKey, label = label, content = content)
 
 @Composable
 internal fun AppFlowRowEntry(
@@ -7905,7 +7905,7 @@ internal fun AppFlowRowEntry(
     maxItemsInEachRow: Int = Int.MAX_VALUE,
     content: @Composable FlowRowScope.() -> Unit,
 ) =
-    AppFlowRowDirect(modifier = modifier, horizontalArrangement = horizontalArrangement, verticalArrangement = verticalArrangement, maxItemsInEachRow = maxItemsInEachRow, content = content)
+    AppFlowRowDirect(modifier, horizontalArrangement, verticalArrangement, maxItemsInEachRow, content)
 
 @Composable
 internal fun AppRowEntry(
@@ -7936,7 +7936,7 @@ internal fun AppRowEntry(
 
 @Composable
 private fun AppSpacerEntry(modifier: Modifier = Modifier) =
-    AppSpacerDirect(modifier = modifier)
+    AppSpacerDirect(modifier)
 
 @Composable
 internal fun AppTextEntry(
@@ -7964,7 +7964,7 @@ internal fun AppTextEntry(
     style: TextStyle =
         LocalTextStyle.current,
 ) =
-    AppTextDirect(text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
+    AppTextDirect(text, modifier, color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style = style)
 
 @Composable
 internal fun AppTextEntry(
@@ -7992,7 +7992,7 @@ internal fun AppTextEntry(
     style: TextStyle =
         LocalTextStyle.current,
 ) =
-    AppTextDirect(text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
+    AppTextDirect(text, modifier, color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style = style)
 
 @Composable
 internal fun BadgeEntry(
@@ -8001,7 +8001,7 @@ internal fun BadgeEntry(
     contentColor: Color? = null,
     content: @Composable RowScope.() -> Unit = {},
 ) =
-    BadgeDirect(modifier = modifier, containerColor = containerColor, contentColor = contentColor, content = content)
+    BadgeDirect(modifier, containerColor, contentColor, content)
 
 @Composable
 internal fun CardEntry(
@@ -8036,7 +8036,7 @@ internal fun EmptyStateEntry(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) =
-    EmptyStateDirect(icon = icon, title = title, subtitle = subtitle, actionLabel = actionLabel, onAction = onAction)
+    EmptyStateDirect(icon, title, subtitle, actionLabel, onAction)
 
 @Composable
 private fun IconEntry(
@@ -8045,7 +8045,7 @@ private fun IconEntry(
     modifier: Modifier = Modifier,
     tint: Color = appContentColor(),
 ) =
-    IconDirect(imageVector = imageVector, contentDescription = contentDescription, modifier = modifier, tint = tint)
+    IconDirect(imageVector, contentDescription, modifier, tint)
 
 @Composable
 internal fun MenuRowEntry(
@@ -8054,18 +8054,18 @@ internal fun MenuRowEntry(
     subtitle: String,
     onClick: () -> Unit,
 ) =
-    MenuRowDirect(icon = icon, title = title, subtitle = subtitle, onClick = onClick)
+    MenuRowDirect(icon, title, subtitle, onClick)
 
 @Composable
 internal fun SectionTitleEntry(text: String) =
-    SectionTitleDirect(text = text)
+    SectionTitleDirect(text)
 
 @Composable
 internal fun SubTopBarEntry(
     title: String,
     onBack: () -> Unit,
 ) =
-    SubTopBarDirect(title = title, onBack = onBack)
+    SubTopBarDirect(title, onBack)
 
 @Composable
 internal fun SwitchRowEntry(
@@ -8075,7 +8075,7 @@ internal fun SwitchRowEntry(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) =
-    SwitchRowDirect(icon = icon, title = title, subtitle = subtitle, checked = checked, onCheckedChange = onCheckedChange)
+    SwitchRowDirect(icon, title, subtitle, checked, onCheckedChange)
 
 @Composable
 internal fun TextButtonEntry(
@@ -8090,7 +8090,7 @@ internal fun TextButtonEntry(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) =
-    TextButtonDirect(onClick = onClick, modifier = modifier, enabled = enabled, shapes = shapes, colors = colors, elevation = elevation, border = border, contentPadding = contentPadding, interactionSource = interactionSource, content = content)
+    TextButtonDirect(onClick, modifier = modifier, enabled = enabled, shapes = shapes, colors = colors, elevation = elevation, border = border, contentPadding = contentPadding, interactionSource = interactionSource, content = content)
 
 @Composable
 internal fun animateFloatEntry(
@@ -8189,14 +8189,14 @@ internal fun <T> LazyListScope.itemsIndexedEntry(
         item: T,
     ) -> Unit,
 ) =
-    itemsIndexedDirect(list = list, key = key, contentType = contentType, itemContent = itemContent)
+    itemsIndexedDirect(list, key, contentType = contentType, itemContent = itemContent)
 
 @Composable
 internal fun launchedEffectEntry(
     vararg keys: Any?,
     block: suspend CoroutineScope.() -> Unit,
 ) =
-    launchedEffectDirect(*keys, block = block)
+    launchedEffectDirect(*keys, block)
 
 internal inline fun offsetEntry(x: Float, y: Float): Offset =
     offsetDirect(x, y)
@@ -8264,7 +8264,7 @@ internal fun <T> rememberEntry(
     vararg keys: Any?,
     calculation: () -> T,
 ): T =
-    rememberDirect(*keys, calculation = calculation)
+    rememberDirect(*keys, calculation)
 
 @Composable
 internal fun rememberLazyListStateEntry(): LazyListState =
@@ -8431,10 +8431,10 @@ internal fun AppColumnAllEntry(
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     AppColumnDirect(
-        modifier = modifier,
-        verticalArrangement = verticalArrangement,
-        horizontalAlignment = horizontalAlignment,
-        content = content,
+        modifier,
+        verticalArrangement,
+        horizontalAlignment,
+        content,
     )
 }
 
@@ -8446,10 +8446,10 @@ private fun AppBoxAllEntry(
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     AppBoxDirect(
-        modifier = modifier,
-        contentAlignment = contentAlignment,
-        propagateMinConstraints = propagateMinConstraints,
-        content = content,
+        modifier,
+        contentAlignment,
+        propagateMinConstraints,
+        content,
     )
 }
 
@@ -8469,7 +8469,7 @@ private fun AppButtonAllEntry(
     content: @Composable RowScope.() -> Unit,
 ) {
     AppButtonDirect(
-        onClick = onClick,
+        onClick,
         modifier = modifier,
         enabled = enabled,
         shapes = shapes,
@@ -8498,7 +8498,7 @@ internal fun AppOutlinedButtonAllEntry(
     content: @Composable RowScope.() -> Unit,
 ) {
     AppOutlinedButtonDirect(
-        onClick = onClick,
+        onClick,
         modifier = modifier,
         enabled = enabled,
         shapes = shapes,
@@ -8527,7 +8527,7 @@ private fun AppTextButtonAllEntry(
     content: @Composable RowScope.() -> Unit,
 ) {
     AppTextButtonDirect(
-        onClick = onClick,
+        onClick,
         modifier = modifier,
         enabled = enabled,
         shapes = shapes,

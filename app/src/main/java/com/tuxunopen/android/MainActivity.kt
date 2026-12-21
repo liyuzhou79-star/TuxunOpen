@@ -720,7 +720,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             },
                         )
                         else -> MyScreen(
-                            state = state,
+                            state,
                             page = myPage,
                             onPage = { myPage = it },
                             onApp = { detailApp = it },

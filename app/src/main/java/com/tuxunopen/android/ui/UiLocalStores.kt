@@ -577,8 +577,8 @@ internal object OfflinePackages {
             }
             out.addEntry(
                 OfflinePackage(
-                    file = file,
-                    app = app,
+                    file,
+                    app,
                     versionLabel = version,
                     sizeBytes = file.lengthEntry(),
                     modifiedMillis = file.lastModifiedEntry(),
@@ -745,7 +745,7 @@ private inline fun groupPermissions(raw: List<String>): List<PermissionGroup> {
         items.sortEntry()
         groups.addEntry(
             PermissionGroup(
-                title = title,
+                title,
                 explanation =
                     PERMISSION_EXPLANATIONS.getValueEntry(title),
                 items = items,
@@ -1449,7 +1449,7 @@ private inline fun snapshotPointDirect(
     curated: Int,
     auto: Int,
     external: Int,
-): SnapshotPoint = SnapshotPoint(timeMillis = timeMillis, total = total, curated = curated, auto = auto, external = external)
+): SnapshotPoint = SnapshotPoint(timeMillis, total, curated, auto, external)
 
 // v10.107.0 shared entries: StoreState,
 // object-store, extension and screen-helper

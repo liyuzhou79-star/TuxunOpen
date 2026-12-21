@@ -850,14 +850,14 @@ private fun cleanOfflinePackagesStorageManagerEntry(
         context: Context,
         keep: File? = null,
     ): StorageCleanResult =
-cleanOfflinePackages(context = context, keep = keep)
+cleanOfflinePackages(context, keep)
 
 private fun cleanOfflinePackagesStorageManagerEntry(
         context: Context,
         keep: File?,
         listed: List<CachedApk>,
     ): StorageCleanResult =
-cleanOfflinePackages(context = context, keep = keep, listed = listed)
+cleanOfflinePackages(context, keep, listed = listed)
 }
 
 /**
@@ -1429,7 +1429,7 @@ object Downloader {
                                 downloadDownloadingEntry(
                                     percent, done, total,
                                     speed,
-                                    attempt = attempt,
+                                    attempt,
                                 ),
                             )
                         }
@@ -2180,9 +2180,9 @@ internal object OfflinePackages {
             val (appId, version) = parseName(baseName, knownIds)
             out.addEntry(
                 CachedApk(
-                    file = file,
-                    appId = appId,
-                    version = version,
+                    file,
+                    appId,
+                    version,
                     sizeBytes = file.lengthEntry(),
                     modifiedMillis = file.lastModifiedEntry(),
                     isPartial = isPartial,
@@ -2774,7 +2774,7 @@ internal object IconPreloader {
     }
 
 private fun iconsDirIconPreloaderEntry(context: Context): File =
-iconsDir(context = context)
+iconsDir(context)
 
 private fun cacheNameIconPreloaderEntry(url: String): String =
 cacheName(url)
@@ -2960,7 +2960,7 @@ internal inline fun downloadRecordDirect(
     timeMillis: Long,
     ok: Boolean,
     note: String,
-): DownloadRecord = DownloadRecord(appId = appId, appName = appName, version = version, timeMillis = timeMillis, ok = ok, note = note)
+): DownloadRecord = DownloadRecord(appId, appName, version, timeMillis, ok, note)
 
 private inline fun storageCleanResultDirect(
     iconBytesFreed: Long = 0L,
@@ -2972,7 +2972,7 @@ private inline fun storageCleanResultDirect(
     logBytesFreed: Long = 0L,
     otherCacheBytesFreed: Long = 0L,
     downloadRecordsCleared: Int = 0,
-): StorageCleanResult = StorageCleanResult(iconBytesFreed = iconBytesFreed, offlineBytesFreed = offlineBytesFreed, offlinePackagesDeleted = offlinePackagesDeleted, partialBytesFreed = partialBytesFreed, partialsDeleted = partialsDeleted, catalogBytesFreed = catalogBytesFreed, logBytesFreed = logBytesFreed, otherCacheBytesFreed = otherCacheBytesFreed, downloadRecordsCleared = downloadRecordsCleared)
+): StorageCleanResult = StorageCleanResult(iconBytesFreed, offlineBytesFreed, offlinePackagesDeleted, partialBytesFreed, partialsDeleted, catalogBytesFreed, logBytesFreed, otherCacheBytesFreed, downloadRecordsCleared)
 
 internal inline fun isSafeHttpsAuthorityDirect(url: String): Boolean =
     isSafeHttpsAuthority(url)
@@ -2986,7 +2986,7 @@ internal inline fun isSafeHttpsAuthorityDirect(url: String): Boolean =
 // and behaviour everywhere.
 
 internal inline fun DownloadRecords.countDownloadRecordsEntry(context: Context): Int =
-    count(context = context)
+    count(context)
 
 internal inline fun DownloadRecords.listDownloadRecordsEntry(context: Context): List<DownloadRecord> =
     list(context = context)
@@ -2998,7 +2998,7 @@ internal inline fun DownloadRecords.replaceAllDownloadRecordsEntry(
         context: Context,
         records: List<DownloadRecord>,
     ): List<DownloadRecord> =
-    replaceAll(context = context, records = records)
+    replaceAll(context, records = records)
 
 private inline fun DownloadRecords.addDownloadRecordsEntry(context: Context, record: DownloadRecord) =
     add(context = context, record = record)
@@ -3018,7 +3018,7 @@ internal inline fun NetworkCheck.isWifiNetworkCheckEntry(context: Context): Bool
     isWifi(context)
 
 internal inline fun NetworkCheck.snapshotNetworkCheckEntry(context: Context): Pair<Boolean, Boolean> =
-    snapshot(context = context)
+    snapshot(context)
 
 internal inline fun StorageManager.iconCacheBytesStorageManagerEntry(context: Context): Long =
     iconCacheBytes(context)
@@ -3027,10 +3027,10 @@ internal inline fun StorageManager.usageStorageManagerEntry(context: Context): S
     usage(context)
 
 internal inline fun StorageManager.cleanIconsStorageManagerEntry(context: Context): StorageCleanResult =
-    cleanIcons(context = context)
+    cleanIcons(context)
 
 internal fun StorageManager.cleanPartialsStorageManagerEntry(context: Context): StorageCleanResult =
-    cleanPartials(context = context)
+    cleanPartials(context)
 
 internal inline fun StorageManager.cleanAllStorageManagerEntry(
         context: Context,
@@ -3045,7 +3045,7 @@ internal fun StorageManager.applyRetentionPolicyStorageManagerEntry(
         keep: File? = null,
         nowMillis: Long = nowMillisEntry(),
     ): StorageCleanResult =
-    applyRetentionPolicy(context = context, keep = keep, nowMillis = nowMillis)
+    applyRetentionPolicy(context, keep, nowMillis)
 
 private inline fun StorageManager.autoCleanAfterDownloadStorageManagerEntry(
         context: Context,
@@ -3054,10 +3054,10 @@ private inline fun StorageManager.autoCleanAfterDownloadStorageManagerEntry(
         force: Boolean = false,
         nowMillis: Long = nowMillisEntry(),
     ): StorageCleanResult =
-    autoCleanAfterDownload(context = context, appId = appId, keep = keep, force = force, nowMillis = nowMillis)
+    autoCleanAfterDownload(context, appId = appId, keep = keep, force = force, nowMillis = nowMillis)
 
 internal inline fun StorageCleaner.cleanIconsStorageCleanerEntry(context: Context): Long =
-    cleanIcons(context = context)
+    cleanIcons(context)
 
 internal inline fun Downloader.pauseAllDownloaderEntry() =
     pauseAll()

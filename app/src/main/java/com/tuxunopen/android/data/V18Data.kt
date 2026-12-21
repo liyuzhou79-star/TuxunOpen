@@ -364,7 +364,7 @@ private fun installedTextAppCompareExportEntry(
 app: CatalogApp,
 installed: InstalledInfo?,
 ): String =
-installedText(app = app, installed = installed)
+installedText(app, installed = installed)
 
 private fun appJsonAppCompareExportEntry(app: CatalogApp): JSONObject =
 appJson(app)
@@ -613,7 +613,7 @@ internal object MonthlyStorageSnapshotStore {
                 continue
             }
             val snapshot = monthlyStorageSnapshotEntry(
-                monthKey = monthKey,
+                monthKey,
                 recordedAtMillis = recordedAt,
                 totalBytes = bytes(obj, "totalBytes"),
                 cacheBytes = bytes(obj, "cacheBytes"),
@@ -696,7 +696,7 @@ private fun snapshotToJsonMonthlyStorageSnapshotStoreEntry(
 snapshotToJson(snapshot)
 
 private fun prefsMonthlyStorageSnapshotStoreEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 
 private fun persistMonthlyStorageSnapshotStoreEntry(
         context: Context,
@@ -728,8 +728,8 @@ private fun storageSlices(usage: StorageUsage): List<StorageSlice> {
         bytes: Long,
         count: Int,
     ): StorageSlice = StorageSlice(
-        key = key,
-        label = label,
+        key,
+        label,
         bytes = bytes.coerceAtLeastEntry(0L),
         count = count,
         percent = if (total > 0) {
@@ -1038,7 +1038,7 @@ internal object MonthlyUsageReports {
             if (bucket.count > 0) activeDayCount++
         }
         return MonthlyUsageReport(
-            monthKey = monthKey,
+            monthKey,
             isCurrentMonth = isCurrent,
             trafficBytes = trafficBytes,
             trafficCount = trafficCount,
@@ -1705,7 +1705,7 @@ internal object WidgetSnapshotStore {
     }
 
 private fun prefsWidgetSnapshotStoreEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 }
 
 /**
@@ -1898,7 +1898,7 @@ object WidgetDataProvider {
     ): WidgetSnapshot {
         val local = CatalogRepository.loadLocalCatalogRepositoryEntry(context)
         return snapshot(
-            context = context,
+            context,
             apps = local.catalog.apps,
             catalogFetchedAtMillis = local.fetchedAtMillis,
             catalogOriginLabel = local.sourceLabel,
@@ -1931,10 +1931,10 @@ object WidgetDataProvider {
         nowMillis: Long = nowMillisEntry(),
     ): WidgetSnapshot = synchronizedEntry(refreshLock) {
         val snapshot = snapshotFromLocalCatalog(
-            context = context,
-            updateLimit = updateLimit,
-            recommendationLimit = recommendationLimit,
-            nowMillis = nowMillis,
+            context,
+            updateLimit,
+            recommendationLimit,
+            nowMillis,
         )
         WidgetSnapshotStore.saveWidgetSnapshotStoreEntry(context, snapshot)
         snapshot
@@ -1991,7 +1991,7 @@ private fun monthlyStorageSnapshotDirect(
     offlinePackageCount: Int = 0,
     partialCount: Int = 0,
     downloadRecordCount: Int = 0,
-): MonthlyStorageSnapshot = MonthlyStorageSnapshot(monthKey = monthKey, recordedAtMillis = recordedAtMillis, totalBytes = totalBytes, cacheBytes = cacheBytes, offlineBytes = offlineBytes, catalogCacheBytes = catalogCacheBytes, logBytes = logBytes, recordsBytes = recordsBytes, cleanableBytes = cleanableBytes, iconCacheCount = iconCacheCount, offlinePackageCount = offlinePackageCount, partialCount = partialCount, downloadRecordCount = downloadRecordCount)
+): MonthlyStorageSnapshot = MonthlyStorageSnapshot(monthKey, recordedAtMillis, totalBytes, cacheBytes, offlineBytes, catalogCacheBytes, logBytes, recordsBytes, cleanableBytes, iconCacheCount, offlinePackageCount, partialCount, downloadRecordCount)
 
 private fun widgetUpdateItemDirect(
     appId: String,
@@ -2002,7 +2002,7 @@ private fun widgetUpdateItemDirect(
     apkSize: Long,
     iconUrl: String?,
     subscribed: Boolean = false,
-): WidgetUpdateItem = WidgetUpdateItem(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, catalogVersion = catalogVersion, apkSize = apkSize, iconUrl = iconUrl, subscribed = subscribed)
+): WidgetUpdateItem = WidgetUpdateItem(appId, name, packageName, installedVersion, catalogVersion, apkSize, iconUrl, subscribed)
 
 private inline fun widgetRecommendedItemDirect(
     appId: String,
@@ -2014,7 +2014,7 @@ private inline fun widgetRecommendedItemDirect(
     iconUrl: String?,
     reason: String,
     score: Int = 0,
-): WidgetRecommendedItem = WidgetRecommendedItem(appId = appId, name = name, intro = intro, category = category, versionName = versionName, apkSize = apkSize, iconUrl = iconUrl, reason = reason, score = score)
+): WidgetRecommendedItem = WidgetRecommendedItem(appId, name, intro, category, versionName, apkSize, iconUrl, reason, score)
 
 private fun widgetSnapshotDirect(
     generatedAtMillis: Long,
@@ -2028,7 +2028,7 @@ private fun widgetSnapshotDirect(
     updateTotalBytes: Long = 0L,
     updates: List<WidgetUpdateItem> = emptyListEntry(),
     recommendations: List<WidgetRecommendedItem> = emptyListEntry(),
-): WidgetSnapshot = WidgetSnapshot(generatedAtMillis = generatedAtMillis, catalogCount = catalogCount, catalogFetchedAtMillis = catalogFetchedAtMillis, catalogOriginLabel = catalogOriginLabel, installedCount = installedCount, updateCount = updateCount, ignoredUpdateCount = ignoredUpdateCount, externalUpdateCount = externalUpdateCount, updateTotalBytes = updateTotalBytes, updates = updates, recommendations = recommendations)
+): WidgetSnapshot = WidgetSnapshot(generatedAtMillis, catalogCount, catalogFetchedAtMillis, catalogOriginLabel, installedCount, updateCount, ignoredUpdateCount, externalUpdateCount, updateTotalBytes, updates, recommendations)
 
 internal inline fun monthKeyOfDirect(millis: Long): String =
     monthKeyOf(millis)
@@ -2052,18 +2052,18 @@ private inline fun MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotSt
     recordNow(context, nowMillis, liveUsage)
 
 internal inline fun MonthlyStorageSnapshotStore.exportJsonArrayMonthlyStorageSnapshotStoreEntry(context: Context): JSONArray =
-    exportJsonArray(context = context)
+    exportJsonArray(context)
 
 internal inline fun MonthlyStorageSnapshotStore.parseJsonArrayMonthlyStorageSnapshotStoreEntry(
         arr: JSONArray?,
     ): List<MonthlyStorageSnapshot> =
-    parseJsonArray(arr = arr)
+    parseJsonArray(arr)
 
 internal inline fun MonthlyStorageSnapshotStore.mergeImportedMonthlyStorageSnapshotStoreEntry(
         context: Context,
         imported: List<MonthlyStorageSnapshot>,
     ): Int =
-    mergeImported(context = context, imported = imported)
+    mergeImported(context, imported)
 
 internal inline fun MonthlyUsageReports.reportsMonthlyUsageReportsEntry(
         context: Context,

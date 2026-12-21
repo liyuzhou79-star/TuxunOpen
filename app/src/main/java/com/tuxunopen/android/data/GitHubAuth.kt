@@ -321,8 +321,8 @@ internal object GitHubAuth {
         val uri = json.optStringEntry("verification_uri")
             .trimEntry()
         return DeviceCode(
-            userCode = userCode,
-            deviceCode = deviceCode,
+            userCode,
+            deviceCode,
             verificationUri = if (
                 uri.lengthEntry() <= 512 &&
                 uri.startsWithEntry(

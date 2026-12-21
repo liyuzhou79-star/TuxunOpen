@@ -383,8 +383,8 @@ internal object CatalogSubscriptionStore {
         val value = cleanValueCatalogSubscriptionStoreEntry(obj.optStringEntry("value"))
         if (value.isEmptyEntry()) return null
         return CatalogSubscription(
-            kind = kind,
-            value = value,
+            kind,
+            value,
             // Fail-safe (v10.1.0): a far-future
             // lastAlert would silence update alerts
             // for good; clamp both times to today+2d.
@@ -554,7 +554,7 @@ internal object CatalogSubscriptionStore {
         val stored = existing?.copy(
             notifyUpdates = existing.notifyUpdates || notifyUpdates,
         ) ?: CatalogSubscription(
-            kind = kind,
+            kind,
             value = clean,
             createdAtMillis = nowMillis,
             notifyUpdates = notifyUpdates,
@@ -748,7 +748,7 @@ private fun subscriptionToJsonCatalogSubscriptionStoreEntry(
 subscriptionToJson(sub)
 
 private fun prefsCatalogSubscriptionStoreEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 
 private fun persistCatalogSubscriptionStoreEntry(
         context: Context,
@@ -757,7 +757,7 @@ private fun persistCatalogSubscriptionStoreEntry(
 persist(context = context, subs = subs)
 
 private fun loadRawCatalogSubscriptionStoreEntry(context: Context): List<CatalogSubscription> =
-loadRaw(context = context)
+loadRaw(context)
 
 private fun dedupedCatalogSubscriptionStoreEntry(
         subs: List<CatalogSubscription>,
@@ -1057,7 +1057,7 @@ time > nowMillisEntry() + 172_800_000L) {
 return null
 }
 return perfSampleEntry(
-kind = kind,
+kind,
 durationMillis = duration,
 timeMillis = time,
 detail = obj.optStringEntry("detail").trimEntry().takeEntry(MAX_DETAIL),
@@ -1146,8 +1146,8 @@ nowMillis: Long = nowMillisEntry(),
 ): PerfSample? {
 if (durationMillis!in 0..MAX_DURATION_MILLIS) return null
 val sample = perfSampleEntry(
-kind = kind,
-durationMillis = durationMillis,
+kind,
+durationMillis,
 timeMillis = nowMillis,
 detail = detail.trimEntry().takeEntry(MAX_DETAIL),
 appCount = appCount.coerceInEntry(-1, 1_000_000),
@@ -1214,8 +1214,8 @@ ok = false
 throw e
 } finally {
 recordPerfAuditStoreEntry(
-context = context,
-kind = kind,
+context,
+kind,
 durationMillis =
 elapsedRealtimeEntry() - started,
 detail = runCatching { detail()}.getOrDefaultEntry(""),
@@ -1280,7 +1280,7 @@ null
 null
 }
 return PerfKindSummary(
-kind = kind,
+kind,
 sampleCount = okSamples.sizeEntry(),
 failureCount = mine.sizeEntry() - okSamples.sizeEntry(),
 lastMillis = okSamples.firstDirectOrNull()?.durationMillis,
@@ -1342,13 +1342,13 @@ recentSamples = samples.takeEntry(recentLimit.coerceAtLeastEntry(0)),
 }
 
 private fun prefsPerfAuditStoreEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 
 private fun percentilePerfAuditStoreEntry(sortedAsc: List<Long>, fraction: Double): Long =
 percentile(sortedAsc, fraction)
 
 private fun loadRawPerfAuditStoreEntry(context: Context): List<PerfSample> =
-loadRaw(context = context)
+loadRaw(context)
 
 private fun summarizePerfAuditStoreEntry(
 kind: PerfEventKind,
@@ -1365,7 +1365,7 @@ appCount: Int = -1,
 ok: Boolean = true,
 nowMillis: Long = nowMillisEntry(),
 ): PerfSample? =
-record(context = context, kind = kind, durationMillis = durationMillis, detail = detail, appCount = appCount, ok = ok, nowMillis = nowMillis)
+record(context, kind = kind, durationMillis = durationMillis, detail = detail, appCount = appCount, ok = ok, nowMillis = nowMillis)
 }
 
 /**
@@ -1711,12 +1711,12 @@ private inline fun perfSampleDirect(
     detail: String = "",
     appCount: Int = -1,
     ok: Boolean = true,
-): PerfSample = PerfSample(kind = kind, durationMillis = durationMillis, timeMillis = timeMillis, detail = detail, appCount = appCount, ok = ok)
+): PerfSample = PerfSample(kind, durationMillis, timeMillis, detail, appCount, ok)
 
 private inline fun shareCardFactDirect(
     label: String,
     value: String,
-): ShareCardFact = ShareCardFact(label = label, value = value)
+): ShareCardFact = ShareCardFact(label, value)
 
 private inline fun normalizeSubscriptionValueDirect(value: String): String =
     normalizeSubscriptionValue(value)
@@ -1737,28 +1737,28 @@ internal inline fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEnt
         apps: List<CatalogApp>,
         diff: CatalogDiff,
     ): List<CatalogSubscriptionAlert> =
-    detect(subscriptions = subscriptions, apps = apps, diff = diff)
+    detect(subscriptions, apps = apps, diff = diff)
 
 internal inline fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
         subscriptions: List<CatalogSubscription>,
         apps: List<CatalogApp>,
         entry: CatalogChangeEntry,
     ): List<CatalogSubscriptionAlert> =
-    detect(subscriptions = subscriptions, apps = apps, entry = entry)
+    detect(subscriptions, apps = apps, entry = entry)
 
 internal inline fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
         subscriptions: List<CatalogSubscription>,
         byId: Map<String, CatalogApp>,
         diff: CatalogDiff,
     ): List<CatalogSubscriptionAlert> =
-    detect(subscriptions = subscriptions, byId = byId, diff = diff)
+    detect(subscriptions, byId = byId, diff = diff)
 
 internal inline fun CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
         subscriptions: List<CatalogSubscription>,
         byId: Map<String, CatalogApp>,
         entry: CatalogChangeEntry,
     ): List<CatalogSubscriptionAlert> =
-    detect(subscriptions = subscriptions, byId = byId, entry = entry)
+    detect(subscriptions, byId = byId, entry = entry)
 
 internal inline fun CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context: Context): List<CatalogSubscription> =
     list(context = context)
@@ -1775,7 +1775,7 @@ internal inline fun CatalogSubscriptionStore.toggleCatalogSubscriptionStoreEntry
         value: String,
         notifyUpdates: Boolean = false,
     ): Boolean =
-    toggle(context = context, kind = kind, value = value, notifyUpdates = notifyUpdates)
+    toggle(context, kind = kind, value = value, notifyUpdates = notifyUpdates)
 
 internal inline fun CatalogSubscriptionStore.setNotifyUpdatesCatalogSubscriptionStoreEntry(
         context: Context,
@@ -1796,18 +1796,18 @@ internal inline fun CatalogSubscriptionStore.recordAlertsCatalogSubscriptionStor
     recordAlerts(context, alerts, nowMillis)
 
 internal inline fun CatalogSubscriptionStore.exportJsonArrayCatalogSubscriptionStoreEntry(context: Context): JSONArray =
-    exportJsonArray(context = context)
+    exportJsonArray(context)
 
 internal inline fun CatalogSubscriptionStore.parseJsonArrayCatalogSubscriptionStoreEntry(
         arr: JSONArray?,
     ): List<CatalogSubscription> =
-    parseJsonArray(arr = arr)
+    parseJsonArray(arr)
 
 internal inline fun CatalogSubscriptionStore.mergeImportedCatalogSubscriptionStoreEntry(
         context: Context,
         imported: List<CatalogSubscription>,
     ): Int =
-    mergeImported(context = context, imported = imported)
+    mergeImported(context, imported)
 
 // v10.110.0 shared entries: data direct
 // spellings written once. Signatures

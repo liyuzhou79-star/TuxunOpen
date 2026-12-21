@@ -891,7 +891,7 @@ private inline fun storageRowSpecDirect(
     detail: String,
     bytes: Long,
     cleanLabel: String?,
-): StorageRowSpec = StorageRowSpec(key = key, icon = icon, title = title, detail = detail, bytes = bytes, cleanLabel = cleanLabel)
+): StorageRowSpec = StorageRowSpec(key, icon, title, detail, bytes, cleanLabel)
 
 // v10.109.0 shared entries: UI direct
 // spellings written once. Signatures

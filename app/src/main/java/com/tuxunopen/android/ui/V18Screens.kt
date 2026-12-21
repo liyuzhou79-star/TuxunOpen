@@ -1363,7 +1363,7 @@ private fun monthSnapshotRowsCached(
 
 @Composable
 private fun ReportBarDirect(label: String, bytes: Long, maxBytes: Long) {
-    ReportBar(label = label, bytes = bytes, maxBytes = maxBytes)
+    ReportBar(label, bytes, maxBytes)
 }
 
 // v10.109.0 shared entries: UI direct
@@ -1375,4 +1375,4 @@ private fun ReportBarDirect(label: String, bytes: Long, maxBytes: Long) {
 
 @Composable
 private fun ReportBarEntry(label: String, bytes: Long, maxBytes: Long) =
-    ReportBarDirect(label = label, bytes = bytes, maxBytes = maxBytes)
+    ReportBarDirect(label, bytes, maxBytes)

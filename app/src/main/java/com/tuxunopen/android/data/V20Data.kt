@@ -1934,8 +1934,8 @@ internal object CatalogCoverageReports {
                 missing.addEntry(pair.secondEntry())
             }
             return CoverageMetric(
-                id = id,
-                label = label,
+                id,
+                label,
                 coveredCount = applicable.sizeEntry() - missing.sizeEntry(),
                 applicableCount = applicable.sizeEntry(),
                 missingApps = missing,
@@ -2147,7 +2147,7 @@ internal object CatalogCoverageReports {
             }
         }
         return CatalogCoverageReport(
-            generatedAt = generatedAt,
+            generatedAt,
             totalCount = apps.sizeEntry(),
             distribution = catalogDistributionStats(apps),
             metrics = metrics,
@@ -2178,7 +2178,7 @@ internal object CatalogCoverageReports {
                 healthSum / healthScored
             },
             freshness = catalogFreshnessBucketsEntry(
-                fresh30 = fresh30,
+                fresh30,
                 days31To90 = fresh90,
                 days91To365 = fresh365,
                 olderThan365 = older,
@@ -2212,7 +2212,7 @@ private inline fun featureChecklistItemDirect(
     note: String = "",
     iconId: String = "checklist",
     action: FeatureAction? = null,
-): FeatureChecklistItem = FeatureChecklistItem(id = id, group = group, title = title, description = description, entry = entry, sinceVersion = sinceVersion, note = note, iconId = iconId, action = action)
+): FeatureChecklistItem = FeatureChecklistItem(id, group, title, description, entry, sinceVersion, note, iconId, action)
 
 private inline fun catalogFreshnessBucketsDirect(
     fresh30: Int,
@@ -2220,7 +2220,7 @@ private inline fun catalogFreshnessBucketsDirect(
     days91To365: Int,
     olderThan365: Int,
     unknownDate: Int,
-): CatalogFreshnessBuckets = CatalogFreshnessBuckets(fresh30 = fresh30, days31To90 = days31To90, days91To365 = days91To365, olderThan365 = olderThan365, unknownDate = unknownDate)
+): CatalogFreshnessBuckets = CatalogFreshnessBuckets(fresh30, days31To90, days91To365, olderThan365, unknownDate)
 
 // v10.107.0 shared entries: StoreState,
 // object-store, extension and screen-helper

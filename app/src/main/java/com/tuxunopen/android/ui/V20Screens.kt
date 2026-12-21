@@ -219,8 +219,8 @@ private fun V20SearchField(
     placeholder: String,
 ) {
     AppOutlinedTextFieldEntry(
-        value = value,
-        onValueChange = onValueChange,
+        value,
+        onValueChange,
         label = { AppPlainTextEntry(label) },
         placeholder = { AppPlainTextEntry(placeholder) },
         leadingIcon = {
@@ -2785,6 +2785,11 @@ null, null, ),
     "单字符为什么不用字符串了？",
     "包内带着一份离线目录，断网也能看全；说明文字里重复出现的词用短标记代替，打开时再还原成原文，包就小一些。只找一个字符的地方也换成字符写法，判定结果逐条不变，目录向 6500 个推进，名单和样子逐条不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "同名参数为什么省了名字？",
+    "包内带着一份离线目录，断网也能看全；说明文字里重复出现的词用短标记代替，打开时再还原成原文，包就小一些。调用处和参数同名的重复名字也省掉了，传的值逐个不变，目录向 6500 个推进，名单和样子逐条不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -4447,11 +4452,11 @@ private inline fun faqItemEntry(
     actionLabel: String? = "打开我的",
     action: V20Action? = SharedV20ActionTabMy,
 ): FaqItem = FaqItem(
-    group = group,
-    question = question,
-    answer = answer,
-    actionLabel = actionLabel,
-    action = action,
+    group,
+    question,
+    answer,
+    actionLabel,
+    action,
 )
 
 // v10.105.0 shared entries: constructors,
@@ -4467,7 +4472,7 @@ private fun V20HeroEntry(
     title: String,
     body: String,
 ) {
-    V20Hero(icon = icon, title = title, body = body)
+    V20Hero(icon, title, body)
 }
 
 @Composable
@@ -4476,7 +4481,7 @@ private fun V20ChipRowEntry(
     selected: String?,
     onSelect: (String?) -> Unit,
 ) {
-    V20ChipRow(labels = labels, selected = selected, onSelect = onSelect)
+    V20ChipRow(labels, selected, onSelect)
 }
 
 @Composable
@@ -4487,12 +4492,12 @@ private fun V20BarEntry(
     note: String? = null,
     valueLabel: String? = null,
 ) {
-    V20Bar(label = label, count = count, total = total, note = note, valueLabel = valueLabel)
+    V20Bar(label, count, total, note, valueLabel)
 }
 
 @Composable
 private fun V20FactRowEntry(label: String, value: String) {
-    V20FactRow(label = label, value = value)
+    V20FactRow(label, value)
 }
 
 // v10.107.0 shared entries: StoreState,
@@ -4504,7 +4509,7 @@ private fun V20FactRowEntry(label: String, value: String) {
 // and behaviour everywhere.
 
 private inline fun sharePlainTextEntry(context: Context, title: String, text: String) =
-    sharePlainText(context = context, title = title, text = text)
+    sharePlainText(context, title, text)
 
 private fun runV20ActionEntry(
     action: V20Action,
@@ -4514,7 +4519,7 @@ private fun runV20ActionEntry(
     onCompare: () -> Unit,
     onCategoryDepth: () -> Unit,
 ) =
-    runV20Action(action = action, state = state, onPage = onPage, onOpenTab = onOpenTab, onCompare = onCompare, onCategoryDepth = onCategoryDepth)
+    runV20Action(action, state, onPage, onOpenTab = onOpenTab, onCompare = onCompare, onCategoryDepth = onCategoryDepth)
 
 // v10.109.0 shared entries: UI direct
 // spellings written once. Signatures

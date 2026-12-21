@@ -233,9 +233,9 @@ internal fun DetailScreen(
                                 )
                                 SpacerH18Entry()
                                 InstallButtonEntry(
-                                    app = app,
-                                    installed = installed,
-                                    download = download,
+                                    app,
+                                    installed,
+                                    download,
                                     onDownload = {
                                         state.downloadEntry(app)
                                     },
@@ -334,9 +334,9 @@ internal fun DetailScreen(
                     SpacerH18Entry()
                     AppCenterRowEntry() {
                         InstallButtonEntry(
-                            app = app,
-                            installed = installed,
-                            download = download,
+                            app,
+                            installed,
+                            download,
                             onDownload = { state.downloadEntry(app) },
                             onInstall = { state.installEntry(app) },
                             onOpen = { state.openEntry(app) },
@@ -1781,12 +1781,12 @@ private inline fun detailShownHistoryCached(
 
 @Composable
 private fun InfoRowDirect(label: String, value: String) {
-    InfoRow(label = label, value = value)
+    InfoRow(label, value)
 }
 
 @Composable
 private fun HelpRowDirect(label: String, value: String, helpTitle: String, helpBody: String) {
-    HelpRow(label = label, value = value, helpTitle = helpTitle, helpBody = helpBody)
+    HelpRow(label, value, helpTitle, helpBody)
 }
 
 // v10.107.0 shared entries: StoreState,
@@ -1817,8 +1817,8 @@ private inline fun permissionGroupsCachedEntry(
 
 @Composable
 private fun HelpRowEntry(label: String, value: String, helpTitle: String, helpBody: String) =
-    HelpRowDirect(label = label, value = value, helpTitle = helpTitle, helpBody = helpBody)
+    HelpRowDirect(label, value, helpTitle, helpBody)
 
 @Composable
 private fun InfoRowEntry(label: String, value: String) =
-    InfoRowDirect(label = label, value = value)
+    InfoRowDirect(label, value)

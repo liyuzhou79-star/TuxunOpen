@@ -2367,8 +2367,8 @@ internal fun HomeScreen(
                     // signals only, reasons on every card.
                     itemEntry(key = "smart-recommend", contentType = "smart-recommend") {
                         SmartRecommendSection(
-                            state = state,
-                            onApp = onApp,
+                            state,
+                            onApp,
                             onOpenAll = onOpenRecommend,
                         )
                     }
@@ -2508,7 +2508,7 @@ internal fun CategoryScreen(
                     if (featured.isNotEmptyEntry()) {
                         itemEntry(key = "category-featured-${category}", contentType = "category-featured-${category}") {
                             CategoryFeaturedRow(
-                                state = state,
+                                state,
                                 apps = featured,
                                 onApp = onApp,
                             )
@@ -2781,7 +2781,7 @@ private fun CategoryFeaturedRow(
                         )
                         SpacerH12Entry()
                         InstallButtonEntry(
-                            app = app,
+                            app,
                             installed = state.installedEntry(app),
                             download = state.downloads[app.id]
                                 ?: SharedDownloadIdle,
@@ -4678,12 +4678,12 @@ private val categoryFeaturedComparator =
 
 @Composable
 private fun HomeStatDirect(value: String, label: String) {
-    HomeStat(value = value, label = label)
+    HomeStat(value, label)
 }
 
 @Composable
 private fun CategoryStatDirect(value: String, label: String) {
-    CategoryStat(value = value, label = label)
+    CategoryStat(value, label)
 }
 
 // v10.107.0 shared entries: StoreState,
@@ -4710,8 +4710,8 @@ internal inline fun categoryIconEntry(category: String) =
 
 @Composable
 private fun CategoryStatEntry(value: String, label: String) =
-    CategoryStatDirect(value = value, label = label)
+    CategoryStatDirect(value, label)
 
 @Composable
 private fun HomeStatEntry(value: String, label: String) =
-    HomeStatDirect(value = value, label = label)
+    HomeStatDirect(value, label)

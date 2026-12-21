@@ -523,8 +523,8 @@ internal fun SubscriptionManageScreen(
                 }
                 itemsEntry(shownSubs, key = { "mine-${it.key}" }, contentType = { "app" }) { sub ->
                     SubscriptionRow(
-                        state = state,
-                        sub = sub,
+                        state,
+                        sub,
                         expanded = expandedKey == sub.key,
                         onToggleExpand = {
                             expandedKey = if (expandedKey == sub.key) {
@@ -2779,7 +2779,7 @@ private val authorTripleComparator:
 
 @Composable
 private fun V19SectionTitleEntry(text: String) {
-    V19SectionTitle(text = text)
+    V19SectionTitle(text)
 }
 
 @Composable
@@ -2789,7 +2789,7 @@ private fun PerfBarEntry(
     fraction: Float,
     over: Boolean = false,
 ) {
-    PerfBar(label = label, valueText = valueText, fraction = fraction, over = over)
+    PerfBar(label, valueText, fraction, over)
 }
 
 // v10.107.0 shared entries: StoreState,

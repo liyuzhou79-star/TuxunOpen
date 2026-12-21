@@ -1681,7 +1681,7 @@ private fun ChangeAppRowDirect(
     badge: String,
     onApp: (CatalogApp) -> Unit,
 ) {
-    ChangeAppRow(app = app, badge = badge, onApp = onApp)
+    ChangeAppRow(app, badge, onApp)
 }
 
 // v10.109.0 shared entries: UI direct
@@ -1697,4 +1697,4 @@ private fun ChangeAppRowEntry(
     badge: String,
     onApp: (CatalogApp) -> Unit,
 ) =
-    ChangeAppRowDirect(app = app, badge = badge, onApp = onApp)
+    ChangeAppRowDirect(app, badge, onApp)

@@ -789,7 +789,7 @@ private fun CompareHeadCard(
             )
             SpacerH12Entry()
             InstallButtonEntry(
-                app = app,
+                app,
                 installed = state.installedEntry(app),
                 download = state.downloads[app.id]
                     ?: SharedDownloadIdle,
@@ -838,7 +838,7 @@ private fun CompareCell(
     modifier: Modifier = Modifier,
 ) {
     AppCenterRowEntry(
-        modifier = modifier,
+        modifier,
         horizontalArrangement = Arrangement.Center,
     ) {
         if (winner) {
@@ -1049,7 +1049,7 @@ private inline fun compareRowDirect(
     left: String,
     right: String,
     winner: Int = 0,
-): CompareRow = CompareRow(label = label, left = left, right = right, winner = winner)
+): CompareRow = CompareRow(label, left, right, winner)
 
 // v10.107.0 shared entries: StoreState,
 // object-store, extension and screen-helper

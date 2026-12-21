@@ -506,8 +506,8 @@ internal object AppHealthCheck {
             val info = installed[app.id] ?: continue
             entries.addEntry(
                 checkOne(
-                    app = app,
-                    info = info,
+                    app,
+                    info,
                     medianBytes = categoryMedian[app.category]
                         ?.takeIfEntry { it > 0 } ?: overallMedian,
                     nowMillis = nowMillis,
@@ -727,7 +727,7 @@ internal object AppHealthCheck {
         )
         val sortedIssues = issues
         return AppHealthEntry(
-            app = app,
+            app,
             installed = info,
             score = score.coerceInEntry(0, 100),
             issues = sortedIssues,
@@ -1390,7 +1390,7 @@ private fun downloadTrafficStats(
     }
     byNetwork.sortByLongDescendingEntry { it.bytes }
     return DownloadTrafficStats(
-        totalBytes = totalBytes,
+        totalBytes,
         totalCount = entries.sizeEntry(),
         successCount = successCount,
         successBytes = successBytes,
@@ -1655,7 +1655,7 @@ internal object DownloadTrafficStore {
     }
 
 private fun prefsDownloadTrafficStoreEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 
 private fun persistDownloadTrafficStoreEntry(
         context: Context,
@@ -1664,7 +1664,7 @@ private fun persistDownloadTrafficStoreEntry(
 persist(context = context, entries = entries)
 
 private fun entryToJsonDownloadTrafficStoreEntry(entry: DownloadTrafficEntry): JSONObject =
-entryToJson(entry = entry)
+entryToJson(entry)
 }
 
 /**
@@ -2017,7 +2017,7 @@ internal fun categoryBoard(
     }
     val tail = catalogNameTailComparator
     return CategoryBoard(
-        category = category,
+        category,
         appCount = group.sizeEntry(),
         totalBytes = totalBytes,
         // Perf (v6.61.0): collect sizes directly.
@@ -2182,18 +2182,18 @@ private inline fun appHealthIssueDirect(
     title: String,
     detail: String,
     actionLabel: String,
-): AppHealthIssue = AppHealthIssue(kind = kind, severity = severity, title = title, detail = detail, actionLabel = actionLabel)
+): AppHealthIssue = AppHealthIssue(kind, severity, title, detail, actionLabel)
 
 private inline fun recommendationReasonDirect(
     kind: RecommendationReasonKind,
     text: String,
     weight: Int,
-): RecommendationReason = RecommendationReason(kind = kind, text = text, weight = weight)
+): RecommendationReason = RecommendationReason(kind, text, weight)
 
 private inline fun recommendationResultDirect(
     items: List<AppRecommendation>,
     profile: TasteProfile,
-): RecommendationResult = RecommendationResult(items = items, profile = profile)
+): RecommendationResult = RecommendationResult(items, profile)
 
 private inline fun downloadTrafficEntryDirect(
     appId: String,
@@ -2203,13 +2203,13 @@ private inline fun downloadTrafficEntryDirect(
     bytes: Long,
     networkKind: TrafficNetworkKind,
     ok: Boolean,
-): DownloadTrafficEntry = DownloadTrafficEntry(appId = appId, appName = appName, version = version, timeMillis = timeMillis, bytes = bytes, networkKind = networkKind, ok = ok)
+): DownloadTrafficEntry = DownloadTrafficEntry(appId, appName, version, timeMillis, bytes, networkKind, ok)
 
 internal inline fun trafficBucketDirect(
     label: String,
     bytes: Long,
     count: Int,
-): TrafficBucket = TrafficBucket(label = label, bytes = bytes, count = count)
+): TrafficBucket = TrafficBucket(label, bytes, count)
 
 internal inline fun publishedAgeDaysDirect(
     iso: String?,
@@ -2222,7 +2222,7 @@ private fun rankingEntriesDirect(
     scoreOf: (CatalogApp) -> Int,
     labelOf: (CatalogApp) -> String,
 ): List<CategoryRankingEntry> =
-    rankingEntries(apps = apps, scoreOf = scoreOf, labelOf = labelOf)
+    rankingEntries(apps, scoreOf, labelOf = labelOf)
 
 // v10.107.0 shared entries: StoreState,
 // object-store, extension and screen-helper
@@ -2256,7 +2256,7 @@ internal inline fun DownloadTrafficStore.recordDownloadTrafficStoreEntry(
         ok: Boolean,
         nowMillis: Long = nowMillisEntry(),
     ) =
-    record(context = context, app = app, bytes = bytes, ok = ok, nowMillis = nowMillis)
+    record(context, app = app, bytes = bytes, ok = ok, nowMillis = nowMillis)
 
 internal inline fun DownloadTrafficStore.clearDownloadTrafficStoreEntry(context: Context) =
     clear(context = context)
@@ -2271,16 +2271,16 @@ internal inline fun DownloadTrafficStore.currentNetworkKindDownloadTrafficStoreE
     currentNetworkKind(context)
 
 internal inline fun DownloadTrafficStore.exportJsonArrayDownloadTrafficStoreEntry(context: Context): JSONArray =
-    exportJsonArray(context = context)
+    exportJsonArray(context)
 
 internal inline fun DownloadTrafficStore.parseJsonArrayDownloadTrafficStoreEntry(arr: JSONArray?): List<DownloadTrafficEntry> =
-    parseJsonArray(arr = arr)
+    parseJsonArray(arr)
 
 internal inline fun DownloadTrafficStore.mergeImportedDownloadTrafficStoreEntry(
         context: Context,
         imported: List<DownloadTrafficEntry>,
     ): Int =
-    mergeImported(context = context, imported = imported)
+    mergeImported(context, imported)
 
 private fun medianPositiveEntry(
     values: LongArray,
@@ -2326,7 +2326,7 @@ private fun rankingEntriesEntry(
     scoreOf: (CatalogApp) -> Int,
     labelOf: (CatalogApp) -> String,
 ): List<CategoryRankingEntry> =
-    rankingEntriesDirect(apps = apps, scoreOf = scoreOf, labelOf = labelOf)
+    rankingEntriesDirect(apps, scoreOf, labelOf = labelOf)
 
 private inline fun recommendationReasonEntry(
     kind: RecommendationReasonKind,

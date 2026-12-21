@@ -421,7 +421,7 @@ internal object AutoUpdatePolicy {
         val (onlineNow, wifiNow) =
             NetworkCheck.snapshotNetworkCheckEntry(context)
         return AutoUpdateConditions(
-            minuteOfDay = minuteOfDay,
+            minuteOfDay,
             isCharging = plugged != 0 ||
                 status == BatteryManager.BATTERY_STATUS_CHARGING ||
                 status == BatteryManager.BATTERY_STATUS_FULL,
@@ -439,7 +439,7 @@ internal object AutoUpdatePolicy {
         settings: StoreSettings = SettingsStore.loadSettingsStoreEntry(context),
         nowMillis: Long = nowMillisEntry(),
     ): AutoUpdateDecision = evaluate(
-        settings = settings,
+        settings,
         conditions = conditionsNow(context, nowMillis),
         nowMillis = nowMillis,
     )
@@ -1239,8 +1239,8 @@ context: Context,
 text: String,
 catalog: List<CatalogApp> = emptyListEntry(),
 ): FavoriteImportPreview = parsePreview(
-text = text,
-catalog = catalog,
+text,
+catalog,
 currentFavoriteIds = FavoritesStore.loadFavoritesStoreEntry(context),
 currentGroupNames = runEntry {
 // Perf (v6.64.0): map + toSet copied twice;
@@ -1671,10 +1671,10 @@ private fun distributionSlices(
         val (label, subLabel) = labelOf(key, firsts.getValueEntry(key))
         slices.addEntry(
             distributionSliceEntry(
-                key = key,
-                label = label,
-                subLabel = subLabel,
-                count = count,
+                key,
+                label,
+                subLabel,
+                count,
                 percent = count * 100.0 / apps.sizeEntry(),
                 totalBytes = bytes,
                 averageBytes = bytes / count,
@@ -1887,7 +1887,7 @@ private inline fun autoUpdateWindowPresetDirect(
     startHour: Int,
     endHour: Int,
     description: String,
-): AutoUpdateWindowPreset = AutoUpdateWindowPreset(id = id, label = label, startHour = startHour, endHour = endHour, description = description)
+): AutoUpdateWindowPreset = AutoUpdateWindowPreset(id, label, startHour, endHour, description)
 
 internal inline fun distributionSliceDirect(
     key: String,
@@ -1897,14 +1897,14 @@ internal inline fun distributionSliceDirect(
     percent: Double,
     totalBytes: Long,
     averageBytes: Long,
-): DistributionSlice = DistributionSlice(key = key, label = label, subLabel = subLabel, count = count, percent = percent, totalBytes = totalBytes, averageBytes = averageBytes)
+): DistributionSlice = DistributionSlice(key, label, subLabel, count, percent, totalBytes, averageBytes)
 
 private inline fun sizeBucketDefinitionDirect(
     key: String,
     label: String,
     minBytes: Long,
     maxBytesExclusive: Long?,
-): SizeBucketDefinition = SizeBucketDefinition(key = key, label = label, minBytes = minBytes, maxBytesExclusive = maxBytesExclusive)
+): SizeBucketDefinition = SizeBucketDefinition(key, label, minBytes, maxBytesExclusive)
 
 private fun percentileOfDirect(sorted: List<Long>, percent: Int): Long =
     percentileOf(sorted, percent)

@@ -628,7 +628,7 @@ internal fun BatchManageScreen(
                         modifier = SharedPaddingH14V12,
                     ) {
                         AppCheckboxEntry(
-                            checked = checked,
+                            checked,
                             onCheckedChange = {
                                 state.toggleBatchSelectionEntry(app)
                             },

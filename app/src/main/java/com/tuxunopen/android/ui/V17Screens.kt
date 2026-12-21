@@ -1781,7 +1781,7 @@ internal fun CatalogVizScreen(
                 contentType = { _, _ -> "viz" },
             ) { _, slice ->
                 VizSliceCard(
-                    slice = slice,
+                    slice,
                     apps = if (expandedKey == slice.key) {
                         expandedApps
                     } else {
@@ -1982,7 +1982,7 @@ private fun CompactAppRowDirect(
     trailing: String,
     onApp: (CatalogApp) -> Unit,
 ) {
-    CompactAppRow(app = app, trailing = trailing, onApp = onApp)
+    CompactAppRow(app, trailing, onApp)
 }
 
 // v10.107.0 shared entries: StoreState,
@@ -1998,7 +1998,7 @@ private inline fun sharePlainTextEntry(
     title: String,
     text: String,
 ) =
-    sharePlainText(context = context, title = title, text = text)
+    sharePlainText(context, title, text)
 
 private inline fun qualityBucketLabelEntry(quality: Int): String =
     qualityBucketLabel(quality)
@@ -2031,4 +2031,4 @@ private fun CompactAppRowEntry(
     trailing: String,
     onApp: (CatalogApp) -> Unit,
 ) =
-    CompactAppRowDirect(app = app, trailing = trailing, onApp = onApp)
+    CompactAppRowDirect(app, trailing, onApp)

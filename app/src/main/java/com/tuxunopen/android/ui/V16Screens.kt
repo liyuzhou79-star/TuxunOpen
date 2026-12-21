@@ -703,9 +703,9 @@ internal fun SmartRecommendSection(
         ) {
             itemsEntry(result.items, key = { "rec-${it.app.listKey}" }, contentType = { "app" }) { rec ->
                 RecommendCard(
-                    state = state,
-                    rec = rec,
-                    onApp = onApp,
+                    state,
+                    rec,
+                    onApp,
                     modifier = Modifier.widthInEntry(min = 240.dpEntry(), max = 300.dpEntry()),
                 )
             }
@@ -756,9 +756,9 @@ internal fun SmartRecommendScreen(
             )
             itemsEntry(shownRec, key = { "recpage-${it.app.listKey}" }, contentType = { "app" }) { rec ->
                 RecommendCard(
-                    state = state,
-                    rec = rec,
-                    onApp = onApp,
+                    state,
+                    rec,
+                    onApp,
                     modifier = SharedFillMaxWidth,
                 )
             }
@@ -1603,7 +1603,7 @@ private inline fun recommendShownCached(
 
 @Composable
 private fun StatBarDirect(label: String, valueText: String, fraction: Float) {
-    StatBar(label = label, valueText = valueText, fraction = fraction)
+    StatBar(label, valueText, fraction)
 }
 
 @Composable
@@ -1613,7 +1613,7 @@ private fun RankingRowsDirect(
     rows: List<CategoryRankingEntry>,
     onApp: (CatalogApp) -> Unit,
 ) {
-    RankingRows(state = state, title = title, rows = rows, onApp = onApp)
+    RankingRows(state, title, rows, onApp)
 }
 
 // v10.107.0 shared entries: StoreState,
@@ -1644,8 +1644,8 @@ private fun RankingRowsEntry(
     rows: List<CategoryRankingEntry>,
     onApp: (CatalogApp) -> Unit,
 ) =
-    RankingRowsDirect(state = state, title = title, rows = rows, onApp = onApp)
+    RankingRowsDirect(state, title, rows, onApp)
 
 @Composable
 private fun StatBarEntry(label: String, valueText: String, fraction: Float) =
-    StatBarDirect(label = label, valueText = valueText, fraction = fraction)
+    StatBarDirect(label, valueText, fraction)

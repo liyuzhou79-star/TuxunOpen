@@ -213,6 +213,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.157.0 · 3457" to "精简性能：离线目录第四十八轮瘦身、同名参数省名字；样子不变。",
     "v10.156.0 · 3457" to "精简性能：离线目录第四十七轮瘦身、单字符换字符写法；样子不变。",
     "v10.155.0 · 3457" to "精简性能：离线目录第四十六轮瘦身、文字拼接换模板；样子不变。",
     "v10.154.0 · 3457" to "精简性能：离线目录第四十五轮瘦身、多余 this 清理；样子不变。",
@@ -3119,7 +3120,7 @@ private fun InstalledScreen(
                             SpacerH12Entry()
                             AppColumnSpaced8 {
                                 InstallButtonEntry(
-                                    app = app,
+                                    app,
                                     installed = info,
                                     download = state.downloads[app.id]
                                         ?: SharedDownloadIdle,
@@ -3333,7 +3334,7 @@ internal fun SwitchRow(
             )
         }
         AppSwitchEntry(
-            checked = checked,
+            checked,
             onCheckedChange = null,
             modifier = Modifier.semanticsEntry {
                 contentDescription = title
@@ -5578,9 +5579,9 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
         }
         sizedSizes.sortEntry()
         CatalogStatsCounts(
-            curated = curated,
-            auto = auto,
-            external = external,
+            curated,
+            auto,
+            external,
             totalStars = stars,
             screenshot = screenshot,
             icon = icon,
@@ -5704,7 +5705,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 }
                             }
                             DownloadRecordCounts(
-                                ok = ok,
+                                ok,
                                 distinctApps = seenApps.sizeEntry(),
                                 last7 = recent7,
                                 last30 = recent30,
@@ -5956,9 +5957,9 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             }
                         }
                         CatalogMakeupCounts(
-                            curated = curated,
-                            auto = auto,
-                            external = external,
+                            curated,
+                            auto,
+                            external,
                             biggest = biggestApp,
                             smallest = smallestApp,
                             newest = newestApp,
@@ -7799,7 +7800,7 @@ private inline fun groupSummaryDirect(
     count: Int,
     stars: Long,
     representatives: String,
-): GroupSummary = GroupSummary(label = label, count = count, stars = stars, representatives = representatives)
+): GroupSummary = GroupSummary(label, count, stars, representatives)
 
 @Composable
 private fun HealthGapSectionDirect(
@@ -7808,7 +7809,7 @@ private fun HealthGapSectionDirect(
     note: String,
     onApp: (CatalogApp) -> Unit,
 ) {
-    HealthGapSection(title = title, gap = gap, note = note, onApp = onApp)
+    HealthGapSection(title, gap, note, onApp)
 }
 
 // v10.107.0 shared entries: StoreState,
@@ -7871,7 +7872,7 @@ private fun HealthGapSectionEntry(
     note: String,
     onApp: (CatalogApp) -> Unit,
 ) =
-    HealthGapSectionDirect(title = title, gap = gap, note = note, onApp = onApp)
+    HealthGapSectionDirect(title, gap, note, onApp)
 
 @Composable
 private fun StatRowEntry(
@@ -7879,7 +7880,7 @@ private fun StatRowEntry(
     count: Int,
     total: Int,
 ) =
-    StatRowDirect(label = label, count = count, total = total)
+    StatRowDirect(label, count, total)
 
 private inline fun groupSummaryEntry(
     label: String,

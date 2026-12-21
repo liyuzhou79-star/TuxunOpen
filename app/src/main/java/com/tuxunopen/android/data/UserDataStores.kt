@@ -96,7 +96,7 @@ internal object FavoriteGroups {
             out
         }
         return favoriteGroupEntry(
-            id = id,
+            id,
             name = name.takeEntry(MAX_NAME),
             appIds = appIds,
             // Fail-safe (v10.1.0): future times skew
@@ -929,8 +929,8 @@ internal object SavedSearches {
             if (trimmed.isNotEmptyEntry()) licenses.addEntry(trimmed)
         }
         return catalogSearchFilterEntry(
-            sources = sources,
-            licenses = licenses,
+            sources,
+            licenses,
             minSizeBytes = if (lo != null && hi != null) {
                 minEntry(lo, hi)
             } else {
@@ -1015,7 +1015,7 @@ internal object SavedSearches {
             ),
         )
         val search = savedSearchEntry(
-            id = id,
+            id,
             name = obj.optStringEntry("name").trimEntry().takeEntry(MAX_NAME),
             query = obj.optStringEntry("query").trimEntry().takeEntry(MAX_QUERY),
             filter = filter,
@@ -1247,7 +1247,7 @@ internal object SavedSearches {
         if (name.isBlankEntry()) {
             throw illegalArgumentEntry("名字不能为空。")
         }
-        return updateSavedSearchesEntry(context, id, name = name)
+        return updateSavedSearchesEntry(context, id, name)
     }
 
     inline fun setPinned(
@@ -1441,7 +1441,7 @@ private fun sameConditionSavedSearchesEntry(a: SavedSearch, b: SavedSearch): Boo
 sameCondition(a, b)
 
 private fun prefsSavedSearchesEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 
 private fun persistSavedSearchesEntry(context: Context, searches: List<SavedSearch>) =
 persist(context = context, searches = searches)
@@ -1457,7 +1457,7 @@ private fun normalizeFilterSavedSearchesEntry(
 normalizeFilter(filter)
 
 private fun loadRawSavedSearchesEntry(context: Context): List<SavedSearch> =
-loadRaw(context = context)
+loadRaw(context)
 
 fun updateSavedSearchesEntry(
         context: Context,
@@ -1569,7 +1569,7 @@ internal object PersonalNotesStore {
             return null
         }
         val entry = personalAppNoteEntry(
-            appId = appId,
+            appId,
             rating = obj.optIntEntry("rating").coerceInEntry(0, 5),
             note = cleanNotePersonalNotesStoreEntry(obj.optStringEntry("note")),
             createdAtMillis = obj.optLongEntry("createdAtMillis")
@@ -1815,7 +1815,7 @@ internal object PersonalNotesStore {
             }
         }
         if (added > 0 || updated > 0) persistPersonalNotesStoreEntry(context, entries)
-        return PersonalNoteImportResult(added = added, updated = updated)
+        return PersonalNoteImportResult(added, updated)
     }
 
     /** Entries as a JSON array, for backup export. */
@@ -1846,7 +1846,7 @@ internal object PersonalNotesStore {
     }
 
 private fun prefsPersonalNotesStoreEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 
 private fun persistPersonalNotesStoreEntry(context: Context, entries: List<PersonalAppNote>) =
 persist(context = context, entries = entries)
@@ -1855,7 +1855,7 @@ private fun noteToJsonPersonalNotesStoreEntry(entry: PersonalAppNote): JSONObjec
 noteToJson(entry)
 
 private fun loadRawPersonalNotesStoreEntry(context: Context): List<PersonalAppNote> =
-loadRaw(context = context)
+loadRaw(context)
 
 private fun cleanNotePersonalNotesStoreEntry(note: String): String =
 cleanNote(note)
@@ -2007,7 +2007,7 @@ enum class HomeSection(
         )
     
 fun fromIdHomeSectionEntry(id: String?): HomeSection? =
-fromId(id = id)
+fromId(id)
 }
 }
 
@@ -2113,7 +2113,7 @@ internal object HomeSectionsStore {
                         ?: continue
                 if (!seen.addEntry(section)) continue
                 out.addEntry(homeSectionSettingEntry(
-                    section = section,
+                    section,
                     visible = obj.optBooleanEntry("visible", true),
                 ))
             }
@@ -2286,7 +2286,7 @@ internal object HomeSectionsStore {
                 ?: continue
             if (!seen.addEntry(section)) continue
             out.addEntry(homeSectionSettingEntry(
-                section = section,
+                section,
                 visible = obj.optBooleanEntry("visible", true),
             ))
         }
@@ -2311,7 +2311,7 @@ private fun settingToJsonHomeSectionsStoreEntry(setting: HomeSectionSetting): JS
 settingToJson(setting)
 
 private fun prefsHomeSectionsStoreEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 
 private fun persistHomeSectionsStoreEntry(
         context: Context,
@@ -2872,16 +2872,16 @@ internal object NotificationInboxStore {
     }
 
 private fun prefsNotificationInboxStoreEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 
 private fun persistNotificationInboxStoreEntry(context: Context, entries: List<InboxEntry>) =
 persist(context = context, entries = entries)
 
 private fun loadRawNotificationInboxStoreEntry(context: Context): List<InboxEntry> =
-loadRaw(context = context)
+loadRaw(context)
 
 private fun entryToJsonNotificationInboxStoreEntry(entry: InboxEntry): JSONObject =
-entryToJson(entry = entry)
+entryToJson(entry)
 }
 
 /**
@@ -3083,9 +3083,9 @@ internal object InstalledListExport {
                 continue
             }
             out.addEntry(installedListEntryEntry(
-                appId = appId,
-                name = name,
-                packageName = packageName,
+                appId,
+                name,
+                packageName,
                 installedVersion = obj.optStringEntry("installedVersion")
                     .trimEntry().takeEntry(64)
                     .ifBlankOrNullDirect(),
@@ -3338,7 +3338,7 @@ internal object BatchSelectionStore {
     }
 
 private fun prefsBatchSelectionStoreEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 
 private fun cleanBatchSelectionStoreEntry(ids: Collection<String>): Set<String> =
 clean(ids = ids)
@@ -3404,9 +3404,9 @@ internal object BatchOperationStore {
             }
         }
         return BatchOperationState(
-            operation = operation,
-            appIds = appIds,
-            statuses = statuses,
+            operation,
+            appIds,
+            statuses,
             startedAtMillis = obj.optLongEntry("startedAt")
                 .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             updatedAtMillis = obj.optLongEntry("updatedAt")
@@ -3474,7 +3474,7 @@ internal object BatchOperationStore {
             }
         }
         val state = BatchOperationState(
-            operation = operation,
+            operation,
             appIds = ids,
             startedAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
@@ -3554,7 +3554,7 @@ private fun stateToJsonBatchOperationStoreEntry(state: BatchOperationState): JSO
 stateToJson(state)
 
 private fun prefsBatchOperationStoreEntry(context: Context) =
-prefs(context = context)
+prefs(context)
 
 fun saveBatchOperationStoreEntry(context: Context, state: BatchOperationState) =
 save(context = context, state = state)
@@ -3593,13 +3593,13 @@ private inline fun favoriteGroupDirect(
     createdAtMillis: Long = 0L,
     updatedAtMillis: Long = 0L,
     sortOrder: Int = 0,
-): FavoriteGroup = FavoriteGroup(id = id, name = name, appIds = appIds, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, sortOrder = sortOrder)
+): FavoriteGroup = FavoriteGroup(id, name, appIds, createdAtMillis, updatedAtMillis, sortOrder)
 
 private inline fun favoriteGroupImportResultDirect(
     groupsAdded: Int,
     groupsMerged: Int,
     membersAdded: Int,
-): FavoriteGroupImportResult = FavoriteGroupImportResult(groupsAdded = groupsAdded, groupsMerged = groupsMerged, membersAdded = membersAdded)
+): FavoriteGroupImportResult = FavoriteGroupImportResult(groupsAdded, groupsMerged, membersAdded)
 
 private fun savedSearchDirect(
     id: String,
@@ -3614,7 +3614,7 @@ private fun savedSearchDirect(
     updatedAtMillis: Long = 0L,
     lastUsedAtMillis: Long = 0L,
     useCount: Int = 0,
-): SavedSearch = SavedSearch(id = id, name = name, query = query, filter = filter, favoritesOnly = favoritesOnly, category = category, sort = sort, pinned = pinned, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, lastUsedAtMillis = lastUsedAtMillis, useCount = useCount)
+): SavedSearch = SavedSearch(id, name, query, filter, favoritesOnly, category, sort, pinned, createdAtMillis, updatedAtMillis, lastUsedAtMillis, useCount)
 
 private inline fun personalAppNoteDirect(
     appId: String,
@@ -3622,13 +3622,13 @@ private inline fun personalAppNoteDirect(
     note: String = "",
     createdAtMillis: Long = 0L,
     updatedAtMillis: Long = 0L,
-): PersonalAppNote = PersonalAppNote(appId = appId, rating = rating, note = note, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis)
+): PersonalAppNote = PersonalAppNote(appId, rating, note, createdAtMillis, updatedAtMillis)
 
 private inline fun homeSectionSettingDirect(
     section: HomeSection,
     visible: Boolean = true,
     sortOrder: Int = 0,
-): HomeSectionSetting = HomeSectionSetting(section = section, visible = visible, sortOrder = sortOrder)
+): HomeSectionSetting = HomeSectionSetting(section, visible, sortOrder)
 
 private inline fun inboxEntryDirect(
     id: String,
@@ -3639,7 +3639,7 @@ private inline fun inboxEntryDirect(
     timeMillis: Long = 0L,
     read: Boolean = false,
     dedupeKey: String = "",
-): InboxEntry = InboxEntry(id = id, kind = kind, title = title, body = body, appId = appId, timeMillis = timeMillis, read = read, dedupeKey = dedupeKey)
+): InboxEntry = InboxEntry(id, kind, title, body, appId, timeMillis, read, dedupeKey)
 
 private fun installedListEntryDirect(
     appId: String,
@@ -3653,7 +3653,7 @@ private fun installedListEntryDirect(
     sourceType: String = "",
     license: String = "",
     category: String = "",
-): InstalledListEntry = InstalledListEntry(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, installedVersionCode = installedVersionCode, catalogVersion = catalogVersion, hasUpdate = hasUpdate, apkBytes = apkBytes, sourceType = sourceType, license = license, category = category)
+): InstalledListEntry = InstalledListEntry(appId, name, packageName, installedVersion, installedVersionCode, catalogVersion, hasUpdate, apkBytes, sourceType, license, category)
 
 // v10.107.0 shared entries: StoreState,
 // object-store, extension and screen-helper
@@ -3682,7 +3682,7 @@ internal inline fun FavoriteGroups.renameFavoriteGroupsEntry(
         name: String,
         nowMillis: Long = nowMillisEntry(),
     ): FavoriteGroup? =
-    rename(context = context, groupId = groupId, name = name, nowMillis = nowMillis)
+    rename(context, groupId = groupId, name = name, nowMillis = nowMillis)
 
 internal inline fun FavoriteGroups.deleteFavoriteGroupsEntry(context: Context, groupId: String): Boolean =
     delete(context = context, groupId = groupId)
@@ -3708,7 +3708,7 @@ internal inline fun FavoriteGroups.replaceAllFavoriteGroupsEntry(
         context: Context,
         groups: List<FavoriteGroup>,
     ): List<FavoriteGroup> =
-    replaceAll(context = context, groups = groups)
+    replaceAll(context, groups = groups)
 
 internal inline fun FavoriteGroups.mergeImportedFavoriteGroupsEntry(
         context: Context,
@@ -3716,13 +3716,13 @@ internal inline fun FavoriteGroups.mergeImportedFavoriteGroupsEntry(
         validIds: Set<String>? = null,
         nowMillis: Long = nowMillisEntry(),
     ): FavoriteGroupImportResult =
-    mergeImported(context = context, imported = imported, validIds = validIds, nowMillis = nowMillis)
+    mergeImported(context, imported, validIds = validIds, nowMillis = nowMillis)
 
 internal inline fun FavoriteGroups.exportJsonArrayFavoriteGroupsEntry(context: Context): JSONArray =
-    exportJsonArray(context = context)
+    exportJsonArray(context)
 
 internal inline fun FavoriteGroups.parseJsonArrayFavoriteGroupsEntry(arr: JSONArray?): List<FavoriteGroup> =
-    parseJsonArray(arr = arr)
+    parseJsonArray(arr)
 
 internal inline fun SavedSearches.listSavedSearchesEntry(context: Context): List<SavedSearch> =
     list(context = context)
@@ -3757,13 +3757,13 @@ internal inline fun SavedSearches.mergeImportedSavedSearchesEntry(
         context: Context,
         imported: List<SavedSearch>,
     ): Int =
-    mergeImported(context = context, imported = imported)
+    mergeImported(context, imported)
 
 internal inline fun SavedSearches.exportJsonArraySavedSearchesEntry(context: Context): JSONArray =
-    exportJsonArray(context = context)
+    exportJsonArray(context)
 
 internal inline fun SavedSearches.parseJsonArraySavedSearchesEntry(arr: JSONArray?): List<SavedSearch> =
-    parseJsonArray(arr = arr)
+    parseJsonArray(arr)
 
 internal inline fun PersonalNotesStore.getPersonalNotesStoreEntry(context: Context, appId: String): PersonalAppNote? =
     get(context = context, appId = appId)
@@ -3773,25 +3773,25 @@ internal inline fun PersonalNotesStore.mergeImportedPersonalNotesStoreEntry(
         imported: List<PersonalAppNote>,
         validIds: Set<String>? = null,
     ): PersonalNoteImportResult =
-    mergeImported(context = context, imported = imported, validIds = validIds)
+    mergeImported(context, imported, validIds = validIds)
 
 internal inline fun PersonalNotesStore.exportJsonArrayPersonalNotesStoreEntry(context: Context): JSONArray =
-    exportJsonArray(context = context)
+    exportJsonArray(context)
 
 internal inline fun PersonalNotesStore.parseJsonArrayPersonalNotesStoreEntry(arr: JSONArray?): List<PersonalAppNote> =
-    parseJsonArray(arr = arr)
+    parseJsonArray(arr)
 
 internal inline fun HomeSectionsStore.exportJsonArrayHomeSectionsStoreEntry(context: Context): JSONArray =
-    exportJsonArray(context = context)
+    exportJsonArray(context)
 
 internal inline fun HomeSectionsStore.parseJsonArrayHomeSectionsStoreEntry(arr: JSONArray?): List<HomeSectionSetting> =
-    parseJsonArray(arr = arr)
+    parseJsonArray(arr)
 
 internal inline fun HomeSectionsStore.replaceAllHomeSectionsStoreEntry(
         context: Context,
         imported: List<HomeSectionSetting>,
     ): Boolean =
-    replaceAll(context = context, imported = imported)
+    replaceAll(context, imported = imported)
 
 internal inline fun NotificationInboxStore.listNotificationInboxStoreEntry(
         context: Context,
@@ -3825,7 +3825,7 @@ internal inline fun NotificationInboxStore.addCatalogChangeNotificationInboxStor
         entry: CatalogChangeEntry,
         nowMillis: Long = entry.timeMillis,
     ): InboxEntry? =
-    addCatalogChange(context = context, entry = entry, nowMillis = nowMillis)
+    addCatalogChange(context, entry = entry, nowMillis = nowMillis)
 
 internal inline fun NotificationInboxStore.addCatalogChangeNotificationInboxStoreEntry(
         context: Context,
@@ -3836,7 +3836,7 @@ internal inline fun NotificationInboxStore.addCatalogChangeNotificationInboxStor
         generatedAt: String? = null,
         nowMillis: Long = nowMillisEntry(),
     ): InboxEntry? =
-    addCatalogChange(context = context, added = added, updated = updated, removed = removed, currentCount = currentCount, generatedAt = generatedAt, nowMillis = nowMillis)
+    addCatalogChange(context, added = added, updated = updated, removed = removed, currentCount = currentCount, generatedAt = generatedAt, nowMillis = nowMillis)
 
 internal inline fun NotificationInboxStore.markReadNotificationInboxStoreEntry(context: Context, id: String): Boolean =
     markRead(context, id)
@@ -3857,16 +3857,16 @@ internal inline fun NotificationInboxStore.clearNotificationInboxStoreEntry(cont
     clear(context = context, kind = kind)
 
 internal inline fun NotificationInboxStore.exportJsonArrayNotificationInboxStoreEntry(context: Context): JSONArray =
-    exportJsonArray(context = context)
+    exportJsonArray(context)
 
 internal inline fun NotificationInboxStore.parseJsonArrayNotificationInboxStoreEntry(arr: JSONArray?): List<InboxEntry> =
-    parseJsonArray(arr = arr)
+    parseJsonArray(arr)
 
 internal inline fun NotificationInboxStore.mergeImportedNotificationInboxStoreEntry(
         context: Context,
         imported: List<InboxEntry>,
     ): Int =
-    mergeImported(context = context, imported = imported)
+    mergeImported(context, imported)
 
 internal fun InstalledListExport.summarizeInstalledListExportEntry(entries: List<InstalledListEntry>): InstalledListSummary =
     summarize(entries = entries)
@@ -3878,7 +3878,7 @@ internal inline fun BatchSelectionStore.saveBatchSelectionStoreEntry(context: Co
     save(context = context, ids = ids)
 
 internal inline fun BatchSelectionStore.toggleBatchSelectionStoreEntry(context: Context, appId: String): Set<String> =
-    toggle(context = context, appId = appId)
+    toggle(context, appId = appId)
 
 internal inline fun BatchSelectionStore.selectAllBatchSelectionStoreEntry(
         context: Context,
@@ -3896,7 +3896,7 @@ internal inline fun BatchSelectionStore.clearBatchSelectionStoreEntry(context: C
     clear(context = context)
 
 internal inline fun BatchSelectionStore.pruneBatchSelectionStoreEntry(context: Context, validIds: Set<String>): Int =
-    prune(context = context, validIds = validIds)
+    prune(context, validIds)
 
 internal inline fun BatchOperationStore.loadBatchOperationStoreEntry(context: Context): BatchOperationState? =
     load(context = context)
@@ -3937,7 +3937,7 @@ internal inline fun BatchOperationStore.mergeImportedBatchOperationStoreEntry(
         context: Context,
         imported: BatchOperationState,
     ): Boolean =
-    mergeImported(context = context, imported = imported)
+    mergeImported(context, imported)
 
 private inline fun normalizeHomeSectionsEntry(
     stored: List<HomeSectionSetting>,
