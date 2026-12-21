@@ -164858,7 +164858,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 93,
+        "daysSinceRelease": 94,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -281883,7 +281883,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 26,
+        "daysSinceRelease": 27,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -281989,7 +281989,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 2,
+        "daysSinceRelease": 3,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -293762,7 +293762,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 8,
+        "daysSinceRelease": 9,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -322122,7 +322122,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 20,
+        "daysSinceRelease": 21,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -322251,7 +322251,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 14,
+        "daysSinceRelease": 15,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -341288,7 +341288,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 0,
+        "daysSinceRelease": 1,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -341396,7 +341396,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 4,
+        "daysSinceRelease": 5,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -349612,9 +349612,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-opend2k",
+          "name": "opend2k",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-cannoli",
@@ -349694,9 +349710,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-cannoli",
+          "name": "cannoli",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     }
   ]
 }
