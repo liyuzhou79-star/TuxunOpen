@@ -696,6 +696,24 @@ class CategoryCompletionTest(unittest.TestCase):
         self.assertEqual(discover.MAX_ADD_PER_RUN, 600)
         self.assertEqual(discover.QUERIES_PER_RUN, 128)
 
+    def test_query_pool_expansion_v10169(self):
+        # v10.169.0: tranche-4 queries widen the
+        # search surface toward 6500; gates and
+        # caps are unchanged.
+        self.assertGreaterEqual(len(discover.QUERIES), 530)
+        self.assertEqual(len(discover.QUERIES),
+                         len(set(discover.QUERIES)))
+        for q in ("topic:blazor android",
+                  "android topic:dj-app",
+                  "android topic:dns-over-https",
+                  "android topic:pomodoro",
+                  "android topic:hex-editor"):
+            self.assertIn(q, discover.QUERIES)
+        self.assertIn("android topic:pinball-game",
+                      discover.CATEGORY_QUERIES["游戏"])
+        self.assertEqual(discover.MAX_ADD_PER_RUN, 600)
+        self.assertEqual(discover.QUERIES_PER_RUN, 128)
+
     def test_gap_queries_fill_their_slots(self):
         # v10.123.0: gap slots must actually fill with
         # thin-category queries (was one per category).
