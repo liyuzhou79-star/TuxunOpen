@@ -61,7 +61,7 @@ data class DownloadRecord(
     val version: String,
     val timeMillis: Long,
     val ok: Boolean,
-    val note: String,
+    val note: String
 )
 
 object DownloadRecords {
@@ -94,7 +94,7 @@ object DownloadRecords {
     // callers only iterate the returned list.
     private class RecordsCache(
         val raw: String,
-        val records: List<DownloadRecord>,
+        val records: List<DownloadRecord>
     )
 
     @Volatile
@@ -128,7 +128,7 @@ object DownloadRecords {
                         ?: 0L).coerceAtLeastEntry(0L),
                     ok = p[4] == "1",
                     note = p[5],
-                ),
+                )
             )
             if (out.sizeEntry() >= 50) break
         }
@@ -364,7 +364,7 @@ data class StorageCleanResult(
             otherCacheBytesFreed =
                 otherCacheBytesFreed + other.otherCacheBytesFreed,
             downloadRecordsCleared =
-                downloadRecordsCleared + other.downloadRecordsCleared,
+                downloadRecordsCleared + other.downloadRecordsCleared
         )
 }
 
@@ -398,7 +398,7 @@ internal object StorageManager {
         "tuxunopen-batch",
         "tuxunopen-download-traffic",
         "tuxunopen-monthly-usage",
-        "tuxunopen-widget",
+        "tuxunopen-widget"
     )
 
     private fun fileBytes(file: File): Long =
@@ -513,7 +513,7 @@ internal object StorageManager {
             logBytes = fileBytesStorageManagerEntry(fileEntry(context.filesDir, "tuxunopen.log")),
             recordsBytes = recordsBytes(context),
             downloadRecordCount = DownloadRecords.countDownloadRecordsEntry(context),
-            otherCacheBytes = otherCache,
+            otherCacheBytes = otherCache
         )
     }
 
@@ -555,7 +555,7 @@ internal object StorageManager {
         context: Context,
         keep: File? = null,
     ): StorageCleanResult = cleanOfflinePackagesStorageManagerEntry(
-        context, keep, OfflinePackages.list(context),
+        context, keep, OfflinePackages.list(context)
     )
 
     // Perf (v6.46.0): cleanAll lists the download dir
@@ -588,7 +588,7 @@ internal object StorageManager {
         }
         return storageCleanResultEntry(
             offlineBytesFreed = freed,
-            offlinePackagesDeleted = deleted,
+            offlinePackagesDeleted = deleted
         )
     }
 
@@ -615,7 +615,7 @@ internal object StorageManager {
         }
         return storageCleanResultEntry(
             partialBytesFreed = freed,
-            partialsDeleted = deleted,
+            partialsDeleted = deleted
         )
     }
 
@@ -627,14 +627,14 @@ internal object StorageManager {
     internal fun cleanCatalogCache(context: Context): StorageCleanResult =
         storageCleanResultEntry(
             catalogBytesFreed =
-                CatalogRepository.clearCatalogCacheFilesCatalogRepositoryEntry(context),
+                CatalogRepository.clearCatalogCacheFilesCatalogRepositoryEntry(context)
         )
 
     internal fun cleanLog(context: Context): StorageCleanResult {
         val file = fileEntry(context.filesDir, "tuxunopen.log")
         val size = fileBytesStorageManagerEntry(file)
         return storageCleanResultEntry(
-            logBytesFreed = if (size > 0 && file.deleteEntry()) size else 0L,
+            logBytesFreed = if (size > 0 && file.deleteEntry()) size else 0L
         )
     }
 
@@ -714,7 +714,7 @@ internal object StorageManager {
         if (!result.isEmpty) {
             AppLog.logAppLogEntry(
                 context,
-                "存储清理：释放 ${formatSizeEntry(result.freedBytes)}",
+                "存储清理：释放 ${formatSizeEntry(result.freedBytes)}"
             )
         }
         return result
@@ -731,7 +731,7 @@ internal object StorageManager {
         keep: File? = null,
         nowMillis: Long = nowMillisEntry(),
     ): StorageCleanResult = applyRetentionPolicy(
-        context, keep, nowMillis, null,
+        context, keep, nowMillis, null
     )
 
     // Perf (v6.47.0): autoCleanAfterDownload lists the
@@ -775,7 +775,7 @@ internal object StorageManager {
             offlineBytesFreed = offlineFreed,
             offlinePackagesDeleted = offlineDeleted,
             partialBytesFreed = partialFreed,
-            partialsDeleted = partialsDeleted,
+            partialsDeleted = partialsDeleted
         )
     }
 
@@ -825,16 +825,16 @@ internal object StorageManager {
             }
             result += storageCleanResultEntry(
                 offlineBytesFreed = freed,
-                offlinePackagesDeleted = deleted,
+                offlinePackagesDeleted = deleted
             )
         }
         result += applyRetentionPolicy(
-            context, keep, nowMillis, listed,
+            context, keep, nowMillis, listed
         )
         if (!result.isEmpty) {
             AppLog.logAppLogEntry(
                 context,
-                "下载后自动清理：释放 ${formatSizeEntry(result.freedBytes)}",
+                "下载后自动清理：释放 ${formatSizeEntry(result.freedBytes)}"
             )
         }
         return result
@@ -1200,7 +1200,7 @@ object Downloader {
             .takeEntry(80).ifBlankDirect { "app" }
         return fileEntry(
             downloadDir(context),
-            "${clean(app.id)}-${clean(app.version)}.apk",
+            "${clean(app.id)}-${clean(app.version)}.apk"
         )
     }
 
@@ -1221,7 +1221,7 @@ object Downloader {
                 context, app,
                 "离线模式已开启，不能下载。关掉离线模式后再下，" +
                     "已下载的安装包在离线包里还能装。",
-                onState,
+                onState
             )
         }
         // Perf (v10.10.0): one network snapshot for
@@ -1235,7 +1235,7 @@ object Downloader {
             return failDownloaderEntry(
                 context, app,
                 "你开了「仅 Wi-Fi 下载」，现在不是 Wi-Fi。连上 Wi-Fi，或去设置里关掉这个开关。",
-                onState,
+                onState
             )
         }
         val target = targetFile(context, app)
@@ -1264,7 +1264,7 @@ object Downloader {
                         formatSizeEntry(usable) +
                         "。清一点空间再下载，已下载的部分" +
                         "会保留续传。",
-                    onState,
+                    onState
                 )
             }
         }
@@ -1297,12 +1297,12 @@ object Downloader {
                             bytesPerSecond = 0L,
                             attempt = attempt,
                             note = "已全部暂停，点继续恢复下载",
-                        ),
+                        )
                     )
                     while (isPausedAll) {
                         if (isCancelled(app.id)) {
                             throw CancellationException(
-                                "cancelled",
+                                "cancelled"
                             )
                         }
                         delayEntry(200L)
@@ -1317,7 +1317,7 @@ object Downloader {
                 if (SettingsStore.offlineModeEnabledSettingsStoreEntry(context)) {
                     throw illegalStateEntry(
                         "离线模式已开启，不能下载。关掉离线模式后再下，" +
-                            "已下载的安装包在离线包里还能装。",
+                            "已下载的安装包在离线包里还能装。"
                     )
                 }
                 if (SettingsStore.wifiOnlyEnabledSettingsStoreEntry(context) &&
@@ -1325,7 +1325,7 @@ object Downloader {
                 ) {
                     throw illegalStateEntry(
                         "你开了「仅 Wi-Fi 下载」，现在不是 Wi-Fi。" +
-                            "连上 Wi-Fi，或去设置里关掉这个开关。",
+                            "连上 Wi-Fi，或去设置里关掉这个开关。"
                     )
                 }
                 val kept = part.lengthEntry()
@@ -1339,7 +1339,7 @@ object Downloader {
                         } else {
                             null
                         },
-                    ),
+                    )
                 )
                 // Monotonic (v10.31.0): speed
                 // elapsed below; wall-clock jumps
@@ -1382,7 +1382,7 @@ object Downloader {
                         }
                         if (isCancelled(app.id)) {
                             throw CancellationException(
-                                "cancelled",
+                                "cancelled"
                             )
                         }
                         // Global pause gate, checked on every chunk:
@@ -1396,7 +1396,7 @@ object Downloader {
                                     bytesPerSecond = 0L,
                                     attempt = attempt,
                                     note = "已全部暂停，点继续恢复下载",
-                                ),
+                                )
                             )
                         }
                         val percent = percentOfDownloaderEntry(done, total)
@@ -1430,7 +1430,7 @@ object Downloader {
                                     percent, done, total,
                                     speed,
                                     attempt,
-                                ),
+                                )
                             )
                         }
                     }
@@ -1446,7 +1446,7 @@ object Downloader {
                     }
                     AppLog.logAppLogEntry(
                         context,
-                        "下载第 $attempt 次失败，准备重试 ${app.name}：${e.messageEntry()}",
+                        "下载第 $attempt 次失败，准备重试 ${app.name}：${e.messageEntry()}"
                     )
                     val keptNow = part.lengthEntry()
                     onState(
@@ -1457,18 +1457,18 @@ object Downloader {
                             attempt = attempt + 1,
                             note = "网络中断，正在重试" +
                                 "（第 ${attempt + 1}/${maxAttempts()} 次）…",
-                        ),
+                        )
                     )
                     delayEntry(
                         downloadRetryBackoffMillis(
                             SettingsStore
                                 .downloadRetryBackoffSeconds(context),
                             retryIndex = attempt,
-                        ),
+                        )
                     )
                     if (isCancelled(app.id)) {
                         throw CancellationException(
-                            "cancelled",
+                            "cancelled"
                         )
                     }
                     attempt++
@@ -1483,7 +1483,7 @@ object Downloader {
                 target.deleteEntry()
                 return failDownloaderEntry(
                     context, app, problem, onState,
-                    transferredBytes = transferredBytes,
+                    transferredBytes = transferredBytes
                 )
             }
             AppLog.logAppLogEntry(context, "下载并校验通过：${app.name} ${app.version}")
@@ -1491,17 +1491,17 @@ object Downloader {
             // expired offline packages go now; the verified file
             // itself is kept for installing. No-op when off.
             StorageManager.autoCleanAfterDownloadStorageManagerEntry(
-                context, appId = app.id, keep = target,
+                context, appId = app.id, keep = target
             )
             DownloadRecords.addDownloadRecordsEntry(
                 context,
                 downloadRecordEntry(
                     app.id, app.name, app.version,
                     nowMillisEntry(), true, "已校验，待安装",
-                ),
+                )
             )
             DownloadTrafficStore.recordDownloadTrafficStoreEntry(
-                context, app, transferredBytes, ok = true,
+                context, app, transferredBytes, ok = true
             )
             if (settings.notifyDone) notifyDone(context, app, target)
             val ready = downloadReadyEntry(target)
@@ -1517,10 +1517,10 @@ object Downloader {
                 downloadRecordEntry(
                     app.id, app.name, app.version,
                     nowMillisEntry(), false, "你取消了下载",
-                ),
+                )
             )
             DownloadTrafficStore.recordDownloadTrafficStoreEntry(
-                context, app, transferredBytes, ok = false,
+                context, app, transferredBytes, ok = false
             )
             onState(SharedDownloadIdle)
             return SharedDownloadIdle
@@ -1537,7 +1537,7 @@ object Downloader {
             }
             return failDownloaderEntry(
                 context, app, reason, onState,
-                transferredBytes = transferredBytes,
+                transferredBytes = transferredBytes
             )
         } finally {
             activeDownloads.decrementAndGet()
@@ -1554,14 +1554,14 @@ object Downloader {
         // Bytes that really crossed the network before failing;
         // zero for blocks that never connected (offline, Wi-Fi only).
         DownloadTrafficStore.recordDownloadTrafficStoreEntry(
-            context, app, transferredBytes, ok = false,
+            context, app, transferredBytes, ok = false
         )
         DownloadRecords.addDownloadRecordsEntry(
             context,
             downloadRecordEntry(
                 app.id, app.name, app.version,
                 nowMillisEntry(), false, reason,
-            ),
+            )
         )
         val state = downloadFailedEntry(reason)
         onState(state)
@@ -1642,13 +1642,13 @@ object Downloader {
             // downloads are untouched. IllegalState
             // is not transient: no pointless retries.
             if (!current.startsWithEntry(
-                    "https://", true,
+                    "https://", true
                 )
             ) {
                 throw illegalStateEntry(
                     "下载地址不是 https 安全链接，" +
                         "已拦下不下。去详情页的官方页面" +
-                        "手动下载，或等目录更新链接。",
+                        "手动下载，或等目录更新链接。"
                 )
             }
             // Host guard (v9.6.0, bypasses closed
@@ -1661,7 +1661,7 @@ object Downloader {
                 throw illegalStateEntry(
                     "下载地址的主机不是官方来源，" +
                         "已拦下不下。去详情页的官方页面" +
-                        "手动下载。",
+                        "手动下载。"
                 )
             }
             // Parsed only after the guards above
@@ -1688,7 +1688,7 @@ object Downloader {
                             it.isNotEmptyEntry()
                         }
                         ?: throw illegalStateEntry(
-                            "下载地址跳转失败",
+                            "下载地址跳转失败"
                         )
                     if (++redirects > 8) {
                         throw illegalStateEntry("下载地址跳转太多")
@@ -1713,13 +1713,13 @@ object Downloader {
                 val contentType = conn.contentType
                     .orEmptyEntry()
                 if (contentType.startsWithEntry(
-                        "text/html", true,
+                        "text/html", true
                     )
                 ) {
                     throw illegalStateEntry(
                         "官方下载地址返回的是网页而不是安装包，" +
                             "链接可能已失效。稍后再试，或去" +
-                            "详情页的官方页面手动下载。",
+                            "详情页的官方页面手动下载。"
                     )
                 }
                 val rangeHeader = conn.getHeaderFieldEntry("Content-Range")
@@ -1734,7 +1734,7 @@ object Downloader {
                     if (existing > 0 && start == null) {
                         if (restartClean) {
                             throw ioExceptionEntry(
-                                "服务器续传响应异常",
+                                "服务器续传响应异常"
                             )
                         }
                         tmp.deleteEntry()
@@ -1818,7 +1818,7 @@ object Downloader {
                                         "不像安装包，已拦下" +
                                         "不下。稍后再试，或去" +
                                         "详情页的官方页面手动" +
-                                        "下载。",
+                                        "下载。"
                                 )
                             }
                             if (expectedTotal > 0 &&
@@ -1830,7 +1830,7 @@ object Downloader {
                                         "的安装包还大，已拦下" +
                                         "不下。稍后再试，或去" +
                                         "详情页的官方页面手动" +
-                                        "下载。",
+                                        "下载。"
                                 )
                             }
                             output.writeEntry(buffer, 0, read)
@@ -1923,7 +1923,7 @@ object Downloader {
             }
             val actual = sha256(file)
             if (!actual.equalsIgnoreCaseEntry(
-                    hex, ignoreCase = true,
+                    hex, ignoreCase = true
                 )
             ) {
                 return "文件校验值对不上，下载可能损坏或被换过。已拦下不装，点重试重新下。"
@@ -1990,7 +1990,7 @@ object Downloader {
 
     internal fun installIntent(context: Context, file: File): Intent {
         val uri = FileProvider.getUriForFile(
-            context, "${context.packageName}.fileprovider", file,
+            context, "${context.packageName}.fileprovider", file
         )
         return intentEntry(SharedIntentActionView).applyEntry {
             setDataAndType(uri, "application/vnd.android.package-archive")
@@ -2032,20 +2032,20 @@ object Downloader {
                 manager.createNotificationChannel(
                     NotificationChannel(
                         channelId, "下载完成", SharedNotificationImportanceDefault,
-                    ),
+                    )
                 )
             }
             val pending = PendingIntent.getActivity(
                 context, app.id.hashCode(), installIntent(context, file),
-                SharedPendingFlagUpdateCurrent or SharedPendingFlagImmutable,
+                SharedPendingFlagUpdateCurrent or SharedPendingFlagImmutable
             )
             val notification = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(
-                    app.name.takeEntry(100) + " 下载好了",
+                    app.name.takeEntry(100) + " 下载好了"
                 )
                 .setContentText(
-                    "点这里安装 ${app.version.takeEntry(50)}",
+                    "点这里安装 ${app.version.takeEntry(50)}"
                 )
                 .setContentIntent(pending)
                 .setAutoCancel(true)
@@ -2090,7 +2090,7 @@ data class CachedApk(
     val version: String?,
     val sizeBytes: Long,
     val modifiedMillis: Long,
-    val isPartial: Boolean = false,
+    val isPartial: Boolean = false
 )
 
 /** Offline package management over the download cache directory. */
@@ -2186,7 +2186,7 @@ internal object OfflinePackages {
                     sizeBytes = file.lengthEntry(),
                     modifiedMillis = file.lastModifiedEntry(),
                     isPartial = isPartial,
-                ),
+                )
             )
         }
         out.sortByLongDescendingEntry { it.modifiedMillis }
@@ -2415,7 +2415,7 @@ internal object IconPreloader {
     private class IconNameCache(
         val apps: List<CatalogApp>,
         val all: List<String>,
-        val nonBlank: List<String>,
+        val nonBlank: List<String>
     )
 
     @Volatile
@@ -2492,7 +2492,7 @@ internal object IconPreloader {
         policySummary(
             SettingsStore.imagePreloadPolicySettingsStoreEntry(context),
             SettingsStore.imagePreloadCountSettingsStoreEntry(context),
-            SettingsStore.preloadScreenshotsSettingsStoreEntry(context),
+            SettingsStore.preloadScreenshotsSettingsStoreEntry(context)
         )
 
     /**
@@ -2524,7 +2524,7 @@ internal object IconPreloader {
     // see a mismatched pair.
     private class QualityOrderCache(
         val apps: List<CatalogApp>,
-        val ordered: List<CatalogApp>,
+        val ordered: List<CatalogApp>
     )
 
     @Volatile
@@ -2635,7 +2635,7 @@ internal object IconPreloader {
                     readTimeout = 20_000
                     instanceFollowRedirects = false
                     setRequestProperty(
-                        "User-Agent", USER_AGENT,
+                        "User-Agent", USER_AGENT
                     )
                 }
                 code = conn.responseCodeEntry()
@@ -2687,7 +2687,7 @@ internal object IconPreloader {
             // other's tmp. Same target file.
             val tmp = fileEntry(
                 target.parentFileEntry(),
-                target.name + ".${nanoTimeEntry()}" + ".tmp",
+                target.name + ".${nanoTimeEntry()}" + ".tmp"
             )
             // Cleanup (v10.38.0): same stranded-tmp
             // guard as the UI image loader.
@@ -2769,7 +2769,7 @@ internal object IconPreloader {
         return preload(
             context,
             urls,
-            maxCount = SettingsStore.imagePreloadCountSettingsStoreEntry(context),
+            maxCount = SettingsStore.imagePreloadCountSettingsStoreEntry(context)
         )
     }
 
@@ -2916,7 +2916,7 @@ private fun downloadQueueSnapshot(
         bytesPerSecond = speed,
         retryingCount = retrying,
         firstFailureReason = firstFailure,
-        pausedAll = pausedAll,
+        pausedAll = pausedAll
     )
 }
 
@@ -2934,7 +2934,7 @@ private fun downloadQueueSnapshot(
     // queued bytes, same snapshot numbers.
     runEntry {
         val sizes = linkedHashMapEntry<String, Long>(
-            states.sizeEntry() * 2,
+            states.sizeEntry() * 2
         )
         for (app in apps) {
             if (app.id in states) {
@@ -2943,7 +2943,7 @@ private fun downloadQueueSnapshot(
         }
         sizes
     },
-    pausedAll,
+    pausedAll
 )
 
 // v10.105.0 shared entries: constructors,
@@ -3171,7 +3171,7 @@ private fun walkFilesEntry(
         for (child in children) {
             if (child.isDirectoryEntry()) {
                 if (!Files.isSymbolicLink(
-                        child.toPath(),
+                        child.toPath()
                     )
                 ) {
                     stack.addEntry(child)

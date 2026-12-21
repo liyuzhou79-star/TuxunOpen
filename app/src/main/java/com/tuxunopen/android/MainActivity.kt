@@ -1,6 +1,6 @@
 @file:OptIn(
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android
@@ -174,7 +174,7 @@ class MainActivity : ComponentActivity() {
                         it == "favorites" ||
                         it == "recommend" ||
                         it == "fav-share"
-                },
+                }
             )
         }
         // Slim (v6.22.0): shortcut install (IPC) and the
@@ -190,7 +190,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 requestPermissions(
                     arrayOfDirect(Manifest.permission.POST_NOTIFICATIONS),
-                    1,
+                    1
                 )
             }
         }
@@ -243,7 +243,7 @@ class MainActivity : ComponentActivity() {
                 "recommend" to "为你推荐",
                 "fav-share" to "收藏夹分享",
             ).takeEntry(
-                manager.maxShortcutCountPerActivity,
+                manager.maxShortcutCountPerActivity
             )
             val installed = manager.dynamicShortcuts
             var alreadyRight =
@@ -283,7 +283,7 @@ class MainActivity : ComponentActivity() {
                     .setLongLabel(label)
                     .setIcon(
                         Icon
-                            .createWithResource(this, iconRes),
+                            .createWithResource(this, iconRes)
                     )
                     .setIntent(target)
                     .build()
@@ -308,7 +308,7 @@ class MainActivity : ComponentActivity() {
             ).takeEntry(manager.maxShortcutCountPerActivity)
         } catch (e: Exception) {
             AppLog.log(
-                this, "快捷方式设置失败：${e.messageEntry()}",
+                this, "快捷方式设置失败：${e.messageEntry()}"
             )
         }
     }
@@ -330,7 +330,7 @@ private data class NavTarget(
     val comparing: Boolean,
     val depthOpen: Boolean,
     val recommendOpen: Boolean,
-    val depthInitial: String?,
+    val depthInitial: String?
 )
 
 @Composable
@@ -346,7 +346,7 @@ private fun StoreRoot(shortcut: String? = null) {
                 "updates" -> Tab.UPDATES
                 "favorites", "fav-share" -> Tab.MY
                 else -> Tab.HOME
-            },
+            }
         )
     }
     var detailApp by rememberEntry { mutableStateEntry<CatalogApp?>(null) }
@@ -357,7 +357,7 @@ private fun StoreRoot(shortcut: String? = null) {
                 "favorites" -> SharedMyPageFavorites
                 "fav-share" -> SharedMyPageFavShare
                 else -> SharedMyPageRoot
-            },
+            }
         )
     }
     var comparing by rememberFalseStateEntry()
@@ -379,7 +379,7 @@ private fun StoreRoot(shortcut: String? = null) {
             .recordFirstFrame(
                 context.applicationContext,
                 appCount = state.apps.sizeEntry()
-                    .takeIfEntry { it > 0 } ?: -1,
+                    .takeIfEntry { it > 0 } ?: -1
             )
     }
     // v1.8.0 widget data: keep the stored snapshot (update
@@ -401,7 +401,7 @@ private fun StoreRoot(shortcut: String? = null) {
         } catch (e: Exception) {
             AppLog.log(
                 context,
-                "小部件数据刷新失败：${e.messageEntry()}",
+                "小部件数据刷新失败：${e.messageEntry()}"
             )
         }
     }
@@ -484,7 +484,7 @@ private fun StoreRoot(shortcut: String? = null) {
                     AppPlainTextEntry(
                         "商店上次异常退出了，原因已写进日志。" +
                             "到「我的 → 关于 → 导出日志」" +
-                            "把日志发出来，就能定位是哪一步崩的。",
+                            "把日志发出来，就能定位是哪一步崩的。"
                     )
                 },
                 confirmButton = {
@@ -497,7 +497,7 @@ private fun StoreRoot(shortcut: String? = null) {
                         colors = appTextButtonColorsEntry(),
                         shapes = appButtonShapesEntry(),
                     ) { AppPlainTextEntry("知道了") }
-                },
+                }
             )
         }
         if (!state.onboardingDone) {
@@ -529,7 +529,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 hapticsTickEntry()
                             },
                             icon = { AppDescribedIconEntry(Icons.Filled.Home, contentDescription = "首页") },
-                            label = { AppPlainTextEntry("首页") },
+                            label = { AppPlainTextEntry("首页") }
                         )
                         AppNavigationBarItemEntry(
                             selected = tab == Tab.CATEGORY,
@@ -540,7 +540,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             icon = {
                                 AppDescribedIconEntry(Icons.Filled.Category, contentDescription = "分类")
                             },
-                            label = { AppPlainTextEntry("分类") },
+                            label = { AppPlainTextEntry("分类") }
                         )
                         AppNavigationBarItemEntry(
                             selected = tab == Tab.UPDATES,
@@ -558,11 +558,11 @@ private fun StoreRoot(shortcut: String? = null) {
                                 ) {
                                     AppDescribedIconEntry(
                                         Icons.Filled.SystemUpdate,
-                                        contentDescription = "更新",
+                                        contentDescription = "更新"
                                     )
                                 }
                             },
-                            label = { AppPlainTextEntry("更新") },
+                            label = { AppPlainTextEntry("更新") }
                         )
                         AppNavigationBarItemEntry(
                             selected = tab == Tab.MY,
@@ -577,7 +577,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                             BadgeEntry {
                                                 AppPlainTextEntry(
                                                     state.inboxUnread
-                                                        .toStringEntry(),
+                                                        .toStringEntry()
                                                 )
                                             }
                                         }
@@ -585,11 +585,11 @@ private fun StoreRoot(shortcut: String? = null) {
                                 ) {
                                     AppDescribedIconEntry(
                                         Icons.Filled.Person,
-                                        contentDescription = "我的",
+                                        contentDescription = "我的"
                                     )
                                 }
                             },
-                            label = { AppPlainTextEntry("我的") },
+                            label = { AppPlainTextEntry("我的") }
                         )
                     }
                 }
@@ -699,7 +699,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             onOpenRecommend = {
                                 recommendOpen = true
                             },
-                            onSearch = { searching = true },
+                            onSearch = { searching = true }
                         )
                         currentTab == Tab.CATEGORY -> CategoryScreen(
                             state,
@@ -717,7 +717,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             onOpenChangelog = {
                                 myPage = SharedMyPageChangelog
                                 tab = Tab.MY
-                            },
+                            }
                         )
                         else -> MyScreen(
                             state,
@@ -743,7 +743,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                     "my" -> Tab.MY
                                     else -> Tab.HOME
                                 }
-                            },
+                            }
                         )
                     }
                 }

@@ -1,7 +1,7 @@
 @file:OptIn(
     ExperimentalLayoutApi::class,
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android.ui
@@ -223,7 +223,7 @@ private data class HomeLists(
     // category grid each used to rescan all
     // 2919 apps for these two numbers.
     val externalCount: Int,
-    val categoryCounts: Map<String, Int>,
+    val categoryCounts: Map<String, Int>
 )
 
 // Perf (v10.12.0): the home shelves were only
@@ -320,7 +320,7 @@ internal val CATEGORIES = listOfEntry("工具系统", "浏览器隐私", "影音
 // Perf (v10.2.0): one shared hot-keyword list;
 // both search surfaces rebuilt it per recomposition.
 private val HOT_KEYWORDS = listOfEntry(
-    "浏览器", "播放器", "下载", "密码", "聊天", "文件", "键盘",
+    "浏览器", "播放器", "下载", "密码", "聊天", "文件", "键盘"
 )
 
 /**
@@ -452,10 +452,10 @@ internal fun orderedCategories(
         }
     }
     unknownPairs.sortWithEntry(
-        countPairComparator,
+        countPairComparator
     )
     val out = arrayListEntry<String>(
-        known.sizeEntry() + unknownPairs.sizeEntry(),
+        known.sizeEntry() + unknownPairs.sizeEntry()
     )
     out.addAllEntry(known)
     for (pair in unknownPairs) out.addEntry(pair.firstEntry())
@@ -470,7 +470,7 @@ internal val CATEGORY_INTROS = mapOfEntry(
     "游戏" to "开源游戏，免费玩、没内购套路。",
     "全部" to "商店里全部 App，都在这里。",
     "自动发现" to "爬虫按严格门槛自动收录的开源 App，来源和许可证都核对过。",
-    "官方外链" to "许可证不允许商店内下载的项目，点开去作者官方页面获取。",
+    "官方外链" to "许可证不允许商店内下载的项目，点开去作者官方页面获取。"
 )
 
 /** Icon per home category shortcut; proven icon set only. */
@@ -515,13 +515,13 @@ internal fun CatalogFreshness(state: StoreState) {
                         appOnErrorContainerColorEntry()
                     } else {
                         appOnPrimaryContainerColorEntry()
-                    },
+                    }
                 )
             }
             SpacerW12Entry()
             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleBoldTextEntry(
-                    text = "共 ${cs.catalog.apps.sizeEntry()} 个开源 App",
+                    text = "共 ${cs.catalog.apps.sizeEntry()} 个开源 App"
                 )
                 AppSmallTextEntry(
                     text = cs.refreshError
@@ -532,7 +532,7 @@ internal fun CatalogFreshness(state: StoreState) {
                             } else {
                                 "（包内自带，联网后自动更新）"
                             }),
-                    color = appOnSurfaceVariantColorEntry(),
+                    color = appOnSurfaceVariantColorEntry()
                 )
             }
             if (state.refreshing) {
@@ -552,19 +552,19 @@ internal fun CatalogFreshness(state: StoreState) {
                 AppIconEntry(
                     IconNewReleases,
                     tint = appPrimaryColorEntry(),
-                    modifier = SharedSize18,
+                    modifier = SharedSize18
                 )
                 SpacerW8Entry()
                 AppBodySemiBoldTextEntry(
                     text = state.refreshNote ?: "",
                     color = appPrimaryColorEntry(),
-                    modifier = sharedWeightEntry(1f),
+                    modifier = sharedWeightEntry(1f)
                 )
                 AppIconButtonEntry( onClick = { state.dismissRefreshNoteEntry() }) {
                     AppDescribedIconEntry(
                         IconClose,
                         contentDescription = "关掉目录更新提示",
-                        modifier = SharedSize18,
+                        modifier = SharedSize18
                     )
                 }
             }
@@ -581,7 +581,7 @@ private fun HomeStat(value: String, label: String) {
         AppHeadlineMediumBoldTextEntry(value)
         AppTextEntry(
             label,
-            style = appLabelMediumStyleEntry(),
+            style = appLabelMediumStyleEntry()
         )
     }
 }
@@ -631,13 +631,13 @@ internal fun HomeScreen(
                 AppIconButtonEntry( onClick = onCustomizeHome) {
                     AppDescribedIconEntry(
                         IconTune,
-                        contentDescription = "排首页区块",
+                        contentDescription = "排首页区块"
                     )
                 }
                 AppIconButtonEntry( onClick = pickRandomHome) {
                     AppDescribedIconEntry(
                         IconShuffle,
-                        contentDescription = "随机 App",
+                        contentDescription = "随机 App"
                     )
                 }
                 AppIconButtonEntry( onClick = onSearch) {
@@ -645,7 +645,7 @@ internal fun HomeScreen(
                 }
             },
             scrollBehavior = scrollBehavior,
-            windowInsets = appTopAppBarWindowInsetsEntry(),
+            windowInsets = appTopAppBarWindowInsetsEntry()
         )
         PullToRefreshBox(
             isRefreshing = state.refreshing,
@@ -663,7 +663,7 @@ internal fun HomeScreen(
                     title = "目录还没加载出来",
                     subtitle = "联网后点刷新，商店会把最新目录拉下来。",
                     actionLabel = "刷新目录",
-                    onAction = { state.refreshEntry() },
+                    onAction = { state.refreshEntry() }
                 )
             } else {
                 // Warm the icon cache for the cards below so the
@@ -698,7 +698,7 @@ internal fun HomeScreen(
                             .RECENTLY_VIEWED,
                     ) || shown(
                         HomeSection
-                            .NEWLY_ADDED,
+                            .NEWLY_ADDED
                     )
                     val needPicks = shown(
                         HomeSection
@@ -708,14 +708,14 @@ internal fun HomeScreen(
                             .TODAY_PICK,
                     ) || shown(
                         HomeSection
-                            .CURATED,
+                            .CURATED
                     )
                     val needCategories = shown(
                         HomeSection
                             .CATEGORY_GRID,
                     ) || shown(
                         HomeSection
-                            .CATEGORY_LISTS,
+                            .CATEGORY_LISTS
                     )
                     // Perf (v6.36.0): section visibility is
                     // fixed for the whole pass; checking the
@@ -723,47 +723,47 @@ internal fun HomeScreen(
                     // Hoist to booleans, same sections.
                     val showCurated = shown(
                         HomeSection
-                            .CURATED,
+                            .CURATED
                     )
                     val showAutoNew = shown(
                         HomeSection
-                            .AUTO_NEW,
+                            .AUTO_NEW
                     )
                     val showPopular = shown(
                         HomeSection
-                            .POPULAR,
+                            .POPULAR
                     )
                     val showShotRich = shown(
                         HomeSection
-                            .SCREENSHOT_RICH,
+                            .SCREENSHOT_RICH
                     )
                     val showDescRich = shown(
                         HomeSection
-                            .DESCRIPTION_RICH,
+                            .DESCRIPTION_RICH
                     )
                     val showProfileComplete = shown(
                         HomeSection
-                            .PROFILE_COMPLETE,
+                            .PROFILE_COMPLETE
                     )
                     val showActive = shown(
                         HomeSection
-                            .ACTIVE_PICKS,
+                            .ACTIVE_PICKS
                     )
                     val showFresh = shown(
                         HomeSection
-                            .FRESH_WEEK,
+                            .FRESH_WEEK
                     )
                     val showLight = shown(
                         HomeSection
-                            .PERMISSION_LIGHT,
+                            .PERMISSION_LIGHT
                     )
                     val showPermissive = shown(
                         HomeSection
-                            .PERMISSIVE_PICKS,
+                            .PERMISSIVE_PICKS
                     )
                     val showSmallApps = shown(
                         HomeSection
-                            .SMALL_APPS,
+                            .SMALL_APPS
                     )
                     // Slim (v6.17.0): sections below only ever
                     // show the top few by stars; a bounded
@@ -824,7 +824,7 @@ internal fun HomeScreen(
                     // it; do not size it for the whole
                     // catalog otherwise. Same lookups.
                     val byId = hashMapEntry<String, CatalogApp>(
-                        if (needById) apps.sizeEntry() * 2 else 0,
+                        if (needById) apps.sizeEntry() * 2 else 0
                     )
                     // Perf (v9.2.0): icon preload only
                     // ever wanted the top 12 non-external
@@ -844,13 +844,13 @@ internal fun HomeScreen(
                     // on the default four-section home).
                     // Shown sections keep the presize.
                     val popular = arrayListEntry<CatalogApp>(
-                        if (showPopular) 256 else 0,
+                        if (showPopular) 256 else 0
                     )
                     val shotRich = arrayListEntry<CatalogApp>(
-                        if (showShotRich) 256 else 0,
+                        if (showShotRich) 256 else 0
                     )
                     val descRich = arrayListEntry<CatalogApp>(
-                        if (showDescRich) 256 else 0,
+                        if (showDescRich) 256 else 0
                     )
                     val profileComplete =
                         arrayListEntry<CatalogApp>(
@@ -858,37 +858,37 @@ internal fun HomeScreen(
                                 256
                             } else {
                                 0
-                            },
+                            }
                         )
                     val active =
                         arrayListEntry<Pair<CatalogApp, Int>>(
-                            if (showActive) 256 else 0,
+                            if (showActive) 256 else 0
                         )
                     val fresh = arrayListEntry<CatalogApp>(
-                        if (showFresh) 256 else 0,
+                        if (showFresh) 256 else 0
                     )
                     val light = arrayListEntry<CatalogApp>(
-                        if (showLight) 256 else 0,
+                        if (showLight) 256 else 0
                     )
                     val permissive = arrayListEntry<CatalogApp>(
-                        if (showPermissive) 256 else 0,
+                        if (showPermissive) 256 else 0
                     )
                     val smallApps = arrayListEntry<CatalogApp>(
-                        if (showSmallApps) 256 else 0,
+                        if (showSmallApps) 256 else 0
                     )
                     val curated = arrayListEntry<CatalogApp>(
-                        if (showCurated) 64 else 0,
+                        if (showCurated) 64 else 0
                     )
                     val featuredApps = arrayListEntry<CatalogApp>(
-                        if (needPicks) 64 else 0,
+                        if (needPicks) 64 else 0
                     )
                     val external = arrayListEntry<CatalogApp>(8)
                     val newAuto = arrayListEntry<CatalogApp>(
-                        if (showAutoNew) 8 else 0,
+                        if (showAutoNew) 8 else 0
                     )
                     val byCategory =
                         hashMapEntry<String, ArrayList<CatalogApp>>(
-                            if (needCategories) 16 else 0,
+                            if (needCategories) 16 else 0
                         )
                     // Perf (v10.5.0): activity score
                     // and fresh-this-week each read
@@ -915,7 +915,7 @@ internal fun HomeScreen(
                                 preloadTop.addEntry(preloadPos, app)
                                 if (preloadTop.sizeEntry() > 12) {
                                     preloadTop.removeAtEntry(
-                                        preloadTop.lastIndexEntry(),
+                                        preloadTop.lastIndexEntry()
                                     )
                                 }
                             }
@@ -948,14 +948,14 @@ internal fun HomeScreen(
                         ) {
                             val score =
                                 catalogActivityScoreEntry(
-                                    app, homeNow,
+                                    app, homeNow
                                 )
                             if (score >= 70) {
                                 active.addEntry(app to score)
                             }
                         }
                         if (showFresh && isFreshThisWeek(
-                                app.publishedAt, homeNow,
+                                app.publishedAt, homeNow
                             )
                         ) {
                             fresh.addEntry(app)
@@ -1042,7 +1042,7 @@ internal fun HomeScreen(
                         // collect directly. Same urls.
                         preloadUrls = runEntry {
                             val out = arrayListEntry<String>(
-                                preloadTop.sizeEntry(),
+                                preloadTop.sizeEntry()
                             )
                             for (app in preloadTop) {
                                 val url = app.iconUrl
@@ -1067,7 +1067,7 @@ internal fun HomeScreen(
                                 // the whole table around.
                                 val fresh =
                                     arrayListEntry<CatalogApp>(
-                                        apps.sizeEntry(),
+                                        apps.sizeEntry()
                                     )
                                 for (app in apps) {
                                     if (!app.isExternal &&
@@ -1085,7 +1085,7 @@ internal fun HomeScreen(
                         recent = if (shown(
                                 com.tuxunopen.android.data
                                     .HomeSection
-                                    .RECENTLY_UPDATED,
+                                    .RECENTLY_UPDATED
                             )
                         ) {
                             topBounded(apps, 5) { a, b ->
@@ -1103,7 +1103,7 @@ internal fun HomeScreen(
                         // directly. Same categories.
                         gridCategories = runEntry {
                             val out = arrayListEntry<String>(
-                                categoryGroups.sizeEntry(),
+                                categoryGroups.sizeEntry()
                             )
                             for (group in categoryGroups) {
                                 out.addEntry(group.firstEntry())
@@ -1163,7 +1163,7 @@ internal fun HomeScreen(
                         },
                     ).alsoEntry { built ->
                         HomeListsCache.put(
-                            apps, visibleSections, built,
+                            apps, visibleSections, built
                         )
                     }
                     }
@@ -1202,7 +1202,7 @@ internal fun HomeScreen(
                         if (out.sizeEntry() >= 5) break
                     }
                     homeRecentStore(
-                        homeLists, state.recentlyViewed, out,
+                        homeLists, state.recentlyViewed, out
                     )
                     out
                     }
@@ -1236,7 +1236,7 @@ internal fun HomeScreen(
                         if (out.sizeEntry() >= 5) break
                     }
                     homeNewlyStore(
-                        homeLists, state.newlyAddedLog, out,
+                        homeLists, state.newlyAddedLog, out
                     )
                     out
                     }
@@ -1293,19 +1293,19 @@ internal fun HomeScreen(
                                 // already carries total +
                                 // updated-at + refresh.
                                 AppBodyTextEntry(
-                                    "GitHub 与 F-Droid 精选，直连官方渠道。",
+                                    "GitHub 与 F-Droid 精选，直连官方渠道。"
                                 )
                                 AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
                                     HomeStatEntry(
                                         "${apps.sizeEntry() - externalCount}",
-                                        "店内直装",
+                                        "店内直装"
                                     )
                                     HomeStatEntry(
-                                        "$externalCount", "官方外链",
+                                        "$externalCount", "官方外链"
                                     )
                                     HomeStatEntry(
                                         "${CATEGORIES.sizeEntry() - 1}",
-                                        "分类",
+                                        "分类"
                                     )
                                 }
                                 AppButtonEntry(
@@ -1313,7 +1313,7 @@ internal fun HomeScreen(
                                     modifier = SharedFillMaxWidth,
                                 ) {
                                     AppIconEntry(
-                                        IconSearch,
+                                        IconSearch
                                     )
                                     SpacerW8Entry()
                                     AppPlainTextEntry("搜索 App")
@@ -1335,7 +1335,7 @@ internal fun HomeScreen(
                                     ) {
                                     AppIconEntry(
                                         IconCloudOff,
-                                        tint = appOnErrorContainerColorEntry(),
+                                        tint = appOnErrorContainerColorEntry()
                                     )
                                     SpacerW12Entry()
                                     AppColumnEntry(
@@ -1343,11 +1343,11 @@ internal fun HomeScreen(
                                     ) {
                                         AppTitleBoldTextEntry(
                                             "离线模式开着",
-                                            color = appOnErrorContainerColorEntry(),
+                                            color = appOnErrorContainerColorEntry()
                                         )
                                         AppBodyTextEntry(
                                             "目录不刷新、新下载会被拦下。",
-                                            color = appOnErrorContainerColorEntry(),
+                                            color = appOnErrorContainerColorEntry()
                                         )
                                     }
                                     }
@@ -1412,7 +1412,7 @@ internal fun HomeScreen(
                                 }
                             }
                             queueActiveStore(
-                                state.downloads, count,
+                                state.downloads, count
                             )
                             count
                                 }
@@ -1468,7 +1468,7 @@ internal fun HomeScreen(
                                 } else {
                                     "已选 ${state.compareIds.sizeEntry()} 个"
                                 },
-                            ) to SharedQuickEntryCompare,
+                            ) to SharedQuickEntryCompare
                         )
                         // FlowRow (v2.7.0 audit): quick-entry
                         // cards wrap fully visible instead of
@@ -1506,18 +1506,18 @@ internal fun HomeScreen(
                                             AppDescribedIconEntry(
                                                 icon,
                                                 contentDescription = label,
-                                                tint = appOnSecondaryContainerColorEntry(),
+                                                tint = appOnSecondaryContainerColorEntry()
                                             )
                                         }
                                         SpacerH8Entry()
                                         AppTitleBoldTextEntry(
                                             label,
-                                            maxLines = 2,
+                                            maxLines = 2
                                         )
                                         AppSmallTextEntry(
                                             sub,
                                             color = appOnSurfaceVariantColorEntry(),
-                                            maxLines = 2,
+                                            maxLines = 2
                                         )
                                     }
                                 }
@@ -1542,18 +1542,18 @@ internal fun HomeScreen(
                                         AppDescribedIconEntry(
                                             IconShuffle,
                                             contentDescription = "随便逛逛",
-                                            tint = appOnSecondaryContainerColorEntry(),
+                                            tint = appOnSecondaryContainerColorEntry()
                                         )
                                     }
                                     SpacerH8Entry()
                                     AppTitleBoldTextEntry(
                                         "随便逛逛",
-                                        maxLines = 2,
+                                        maxLines = 2
                                     )
                                     AppSmallTextEntry(
                                         "随机看一个",
                                         color = appOnSurfaceVariantColorEntry(),
-                                        maxLines = 2,
+                                        maxLines = 2
                                     )
                                 }
                             }
@@ -1618,18 +1618,18 @@ internal fun HomeScreen(
                                                     ) {
                                                         AppIconEntry(
                                                             categoryIconEntry(cat),
-                                                            tint = appOnSecondaryContainerColorEntry(),
+                                                            tint = appOnSecondaryContainerColorEntry()
                                                         )
                                                     }
                                                     AppSpacer(
-                                                        SharedHeight8,
+                                                        SharedHeight8
                                                     )
                                                     AppTitleBoldTextEntry(
-                                                        cat,
+                                                        cat
                                                     )
                                                     AppBodyTextEntry(
                                                         "$count 个 App",
-                                                        color = appOnSurfaceVariantColorEntry(),
+                                                        color = appOnSurfaceVariantColorEntry()
                                                     )
                                                 }
                                             }
@@ -1685,7 +1685,7 @@ internal fun HomeScreen(
                                                 app.name,
                                                 maxLines = 2,
                                                 overflow =
-                                                    SharedOverflowEllipsis,
+                                                    SharedOverflowEllipsis
                                             )
                                             if (app.intro.isNotBlankEntry()) {
                                                 AppBodyTextEntry(
@@ -1694,7 +1694,7 @@ internal fun HomeScreen(
                                                     maxLines = 2,
                                                     overflow =
                                                         TextOverflow
-                                                            .Ellipsis,
+                                                            .Ellipsis
                                                 )
                                             }
                                             SpacerH8Entry()
@@ -1715,7 +1715,7 @@ internal fun HomeScreen(
                                                 color = appPrimaryColorEntry(),
                                                 maxLines = 2,
                                                 overflow =
-                                                    SharedOverflowEllipsis,
+                                                    SharedOverflowEllipsis
                                             )
                                         }
                                     }
@@ -1750,7 +1750,7 @@ internal fun HomeScreen(
                                     onOpen = { state.openEntry(app) },
                                     onCancel = {
                                         state.cancelDownloadEntry(app)
-                                    },
+                                    }
                                 )
                                 AppSmallTextEntry(
                                     text = "新收录于 " +
@@ -1759,7 +1759,7 @@ internal fun HomeScreen(
                                                 entry.timeMillis,
                                             ),
                                     color = appPrimaryColorEntry(),
-                                    modifier = SharedPaddingStart8Top4,
+                                    modifier = SharedPaddingStart8Top4
                                 )
                             }
                         }
@@ -1789,7 +1789,7 @@ internal fun HomeScreen(
                                         AppTextEntry(
                                             "今日推荐",
                                             style = appLabelLargeStyleEntry(),
-                                            color = appOnPrimaryContainerColorEntry(),
+                                            color = appOnPrimaryContainerColorEntry()
                                         )
                                         AppHeadlineSmallBoldTextEntry(featured.name, color = appOnPrimaryContainerColorEntry(), maxLines = 2, overflow =
                                                 SharedOverflowEllipsis)
@@ -1802,7 +1802,7 @@ internal fun HomeScreen(
                                                 maxLines = 3,
                                                 overflow =
                                                     TextOverflow
-                                                        .Ellipsis,
+                                                        .Ellipsis
                                             )
                                         }
                                         if (featured.stars != null) {
@@ -1810,7 +1810,7 @@ internal fun HomeScreen(
                                                 "★ " + formatStarsEntry(
                                                     featured.stars,
                                                 ),
-                                                color = appOnPrimaryContainerColorEntry(),
+                                                color = appOnPrimaryContainerColorEntry()
                                             )
                                         }
                                     }
@@ -1851,7 +1851,7 @@ internal fun HomeScreen(
                                 onDownload = { state.downloadEntry(app) },
                                 onInstall = { state.installEntry(app) },
                                 onOpen = { state.openEntry(app) },
-                                onCancel = { state.cancelDownloadEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) }
                             )
                         }
                     }
@@ -1876,7 +1876,7 @@ internal fun HomeScreen(
                                 onDownload = { state.downloadEntry(app) },
                                 onInstall = { state.installEntry(app) },
                                 onOpen = { state.openEntry(app) },
-                                onCancel = { state.cancelDownloadEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) }
                             )
                         }
                     }
@@ -1901,7 +1901,7 @@ internal fun HomeScreen(
                                 onDownload = { state.downloadEntry(app) },
                                 onInstall = { state.installEntry(app) },
                                 onOpen = { state.openEntry(app) },
-                                onCancel = { state.cancelDownloadEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) }
                             )
                         }
                     }
@@ -1916,7 +1916,7 @@ internal fun HomeScreen(
                         ) {
                             AppPlainTextEntry(
                                 "随便逛逛：从 ${apps.sizeEntry()}" +
-                                    " 个里随机看一个，不连着重复",
+                                    " 个里随机看一个，不连着重复"
                             )
                         }
                     }
@@ -1941,7 +1941,7 @@ internal fun HomeScreen(
                                 onDownload = { state.downloadEntry(app) },
                                 onInstall = { state.installEntry(app) },
                                 onOpen = { state.openEntry(app) },
-                                onCancel = { state.cancelDownloadEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) }
                             )
                         }
                     }
@@ -1974,7 +1974,7 @@ internal fun HomeScreen(
                                     onDownload = { state.downloadEntry(app) },
                                     onInstall = { state.installEntry(app) },
                                     onOpen = { state.openEntry(app) },
-                                    onCancel = { state.cancelDownloadEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) }
                                 )
                             }
                         }
@@ -2007,7 +2007,7 @@ internal fun HomeScreen(
                                     onDownload = { state.downloadEntry(app) },
                                     onInstall = { state.installEntry(app) },
                                     onOpen = { state.openEntry(app) },
-                                    onCancel = { state.cancelDownloadEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) }
                                 )
                             }
                         }
@@ -2040,7 +2040,7 @@ internal fun HomeScreen(
                                     onDownload = { state.downloadEntry(app) },
                                     onInstall = { state.installEntry(app) },
                                     onOpen = { state.openEntry(app) },
-                                    onCancel = { state.cancelDownloadEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) }
                                 )
                             }
                         }
@@ -2072,7 +2072,7 @@ internal fun HomeScreen(
                                     onDownload = { state.downloadEntry(app) },
                                     onInstall = { state.installEntry(app) },
                                     onOpen = { state.openEntry(app) },
-                                    onCancel = { state.cancelDownloadEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) }
                                 )
                             }
                         }
@@ -2105,7 +2105,7 @@ internal fun HomeScreen(
                                     onDownload = { state.downloadEntry(app) },
                                     onInstall = { state.installEntry(app) },
                                     onOpen = { state.openEntry(app) },
-                                    onCancel = { state.cancelDownloadEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) }
                                 )
                             }
                         }
@@ -2137,7 +2137,7 @@ internal fun HomeScreen(
                                     onDownload = { state.downloadEntry(app) },
                                     onInstall = { state.installEntry(app) },
                                     onOpen = { state.openEntry(app) },
-                                    onCancel = { state.cancelDownloadEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) }
                                 )
                             }
                         }
@@ -2169,7 +2169,7 @@ internal fun HomeScreen(
                                     onDownload = { state.downloadEntry(app) },
                                     onInstall = { state.installEntry(app) },
                                     onOpen = { state.openEntry(app) },
-                                    onCancel = { state.cancelDownloadEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) }
                                 )
                             }
                         }
@@ -2201,7 +2201,7 @@ internal fun HomeScreen(
                                     onDownload = { state.downloadEntry(app) },
                                     onInstall = { state.installEntry(app) },
                                     onOpen = { state.openEntry(app) },
-                                    onCancel = { state.cancelDownloadEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) }
                                 )
                             }
                         }
@@ -2233,7 +2233,7 @@ internal fun HomeScreen(
                                     onDownload = { state.downloadEntry(app) },
                                     onInstall = { state.installEntry(app) },
                                     onOpen = { state.openEntry(app) },
-                                    onCancel = { state.cancelDownloadEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) }
                                 )
                             }
                         }
@@ -2256,7 +2256,7 @@ internal fun HomeScreen(
                                 onDownload = { state.downloadEntry(app) },
                                 onInstall = { state.installEntry(app) },
                                 onOpen = { state.openEntry(app) },
-                                onCancel = { state.cancelDownloadEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) }
                             )
                         }
                     }
@@ -2282,7 +2282,7 @@ internal fun HomeScreen(
                                 onDownload = { state.downloadEntry(app) },
                                 onInstall = { state.installEntry(app) },
                                 onOpen = { state.openEntry(app) },
-                                onCancel = { state.cancelDownloadEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) }
                             )
                         }
                     }
@@ -2309,7 +2309,7 @@ internal fun HomeScreen(
                                 onDownload = { state.downloadEntry(app) },
                                 onInstall = { state.installEntry(app) },
                                 onOpen = { state.openEntry(app) },
-                                onCancel = { state.cancelDownloadEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) }
                             )
                         }
                         if (group.sizeEntry() > 5) {
@@ -2337,13 +2337,13 @@ internal fun HomeScreen(
                                         } else {
                                             "展开全部 " +
                                                 group.sizeEntry() + " 个"
-                                        },
+                                        }
                                     )
                                 }
                             }
                         }
                     }
-                            },
+                            }
                         )
                     // Slim (v6.23.0): reuse the visible list
                     // computed above instead of filtering
@@ -2359,7 +2359,7 @@ internal fun HomeScreen(
                                 subtitle = "目录状态还在上面。" +
                                     "打开任意一个区块，首页就回来了。",
                                 actionLabel = "去排首页区块",
-                                onAction = onCustomizeHome,
+                                onAction = onCustomizeHome
                             )
                         }
                     }
@@ -2369,7 +2369,7 @@ internal fun HomeScreen(
                         SmartRecommendSection(
                             state,
                             onApp,
-                            onOpenAll = onOpenRecommend,
+                            onOpenAll = onOpenRecommend
                         )
                     }
                 }
@@ -2389,7 +2389,7 @@ internal fun CategoryScreen(
     var selected by rememberSaveableEntry {
         mutableStateEntry(
             initialCategory?.takeIfEntry { it.isNotBlankEntry() }
-                ?: CATEGORIES.firstEntry(),
+                ?: CATEGORIES.firstEntry()
         )
     }
     // Home shortcut grid jump: honor a changed target even if this
@@ -2425,7 +2425,7 @@ internal fun CategoryScreen(
         )) {
             pairs.addEntry(
                 category to
-                    (categoryCounts[category] ?: 0),
+                    (categoryCounts[category] ?: 0)
             )
         }
         pairs.sortByIntDescendingEntry { it.secondEntry() }
@@ -2438,7 +2438,7 @@ internal fun CategoryScreen(
     AppColumnFillMaxSize {
         AppTopAppBarEntry(
             title = { AppBoldTextEntry("分类") },
-            windowInsets = appTopAppBarWindowInsetsEntry(),
+            windowInsets = appTopAppBarWindowInsetsEntry()
         )
         // FlowRow (v2.3.0): all categories visible, wrapping
         // instead of hiding off the right edge.
@@ -2454,9 +2454,9 @@ internal fun CategoryScreen(
                     label = {
                         AppPlainTextEntry(
                             "$category " +
-                                (categoryCounts[category] ?: 0),
+                                (categoryCounts[category] ?: 0)
                         )
-                    }, border = appFilterChipBorderEntry(true, selected == category),
+                    }, border = appFilterChipBorderEntry(true, selected == category)
                 )
             }
         }
@@ -2495,14 +2495,14 @@ internal fun CategoryScreen(
                     subtitle = "目录刷新后如果有新 App，" +
                         "会出现在这里。",
                     actionLabel = "刷新目录",
-                    onAction = { state.refreshEntry() },
+                    onAction = { state.refreshEntry() }
                 )
             } else {
                 AppPageList(state = catListState) {
                     itemEntry(key = "category-header-${category}", contentType = "category-header-${category}") {
                         CategoryHeaderStats(
                             state, category, group, onOpenDepth,
-                            onApp,
+                            onApp
                         )
                     }
                     if (featured.isNotEmptyEntry()) {
@@ -2510,7 +2510,7 @@ internal fun CategoryScreen(
                             CategoryFeaturedRow(
                                 state,
                                 apps = featured,
-                                onApp = onApp,
+                                onApp = onApp
                             )
                         }
                     }
@@ -2528,7 +2528,7 @@ internal fun CategoryScreen(
                             onDownload = { state.downloadEntry(app) },
                             onInstall = { state.installEntry(app) },
                             onOpen = { state.openEntry(app) },
-                            onCancel = { state.cancelDownloadEntry(app) },
+                            onCancel = { state.cancelDownloadEntry(app) }
                         )
                     }
                     if (group.sizeEntry() > 20) {
@@ -2545,7 +2545,7 @@ internal fun CategoryScreen(
                                     } else {
                                         "展开全部 " +
                                             group.sizeEntry() + " 个"
-                                    },
+                                    }
                                 )
                             }
                         }
@@ -2590,7 +2590,7 @@ private fun CategoryStat(value: String, label: String) {
         AppTextEntry(
             label,
             style = appLabelMediumStyleEntry(),
-            color = appOnPrimaryContainerColorEntry(),
+            color = appOnPrimaryContainerColorEntry()
         )
     }
 }
@@ -2661,7 +2661,7 @@ private fun CategoryHeaderStats(
                     AppIconEntry(
                         categoryIconEntry(category),
                         tint = appOnPrimaryContainerColorEntry(),
-                        modifier = SharedSize28,
+                        modifier = SharedSize28
                     )
                 }
                 SpacerW14Entry()
@@ -2670,19 +2670,19 @@ private fun CategoryHeaderStats(
                     color = appOnPrimaryContainerColorEntry(),
                     maxLines = 2,
                     overflow = SharedOverflowEllipsis,
-                    modifier = sharedWeightEntry(1f),
+                    modifier = sharedWeightEntry(1f)
                 )
             }
             SpacerH14Entry()
             AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
                 CategoryStatEntry(
-                    "${inStoreCount}", "店内直装",
+                    "${inStoreCount}", "店内直装"
                 )
                 CategoryStatEntry(
-                    "${installedCount}", "你已装",
+                    "${installedCount}", "你已装"
                 )
                 CategoryStatEntry(
-                    "${updateCount}", "有新版",
+                    "${updateCount}", "有新版"
                 )
             }
             AppFlowRowSpaced8V4 {
@@ -2707,7 +2707,7 @@ private fun CategoryHeaderStats(
                 ) {
                     AppIconEntry(
                         IconShuffle,
-                        modifier = SharedSize18,
+                        modifier = SharedSize18
                     )
                     SpacerW6Entry()
                     AppPlainTextEntry(
@@ -2715,7 +2715,7 @@ private fun CategoryHeaderStats(
                             "随机看一个"
                         } else {
                             "在本分类随机看一个"
-                        },
+                        }
                     )
                 }
             }
@@ -2752,13 +2752,13 @@ private fun CategoryFeaturedRow(
                                 AppTitleSemiBoldTextEntry(
                                     app.name,
                                     maxLines = 2,
-                                    overflow = SharedOverflowEllipsis,
+                                    overflow = SharedOverflowEllipsis
                                 )
                                 AppSmallTextEntry(
                                     app.author,
                                     color = appOnSurfaceVariantColorEntry(),
                                     maxLines = 2,
-                                    overflow = SharedOverflowEllipsis,
+                                    overflow = SharedOverflowEllipsis
                                 )
                             }
                         }
@@ -2767,7 +2767,7 @@ private fun CategoryFeaturedRow(
                             app.intro,
                             color = appOnSurfaceVariantColorEntry(),
                             maxLines = 2,
-                            overflow = SharedOverflowEllipsis,
+                            overflow = SharedOverflowEllipsis
                         )
                         SpacerH8Entry()
                         AppTextEntry(
@@ -2777,7 +2777,7 @@ private fun CategoryFeaturedRow(
                                     " · ★ ${formatStarsEntry(it)}"
                                 } ?: ""),
                             style = appLabelMediumStyleEntry(),
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         SpacerH12Entry()
                         InstallButtonEntry(
@@ -2789,7 +2789,7 @@ private fun CategoryFeaturedRow(
                             onInstall = { state.installEntry(app) },
                             onOpen = { state.openEntry(app) },
                             onCancel = { state.cancelDownloadEntry(app) },
-                            modifier = SharedFillMaxWidth,
+                            modifier = SharedFillMaxWidth
                         )
                     }
                 }
@@ -2805,13 +2805,13 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     val context = appContextEntry()
     var history by rememberEntry {
         mutableStateEntry(
-            SearchHistoryStore.load(context),
+            SearchHistoryStore.load(context)
         )
     }
     AppColumnFillMaxSize {
         AppTopAppBarEntry(
             title = { AppBoldTextEntry("搜索") },
-            windowInsets = appTopAppBarWindowInsetsEntry(),
+            windowInsets = appTopAppBarWindowInsetsEntry()
         )
         AppOutlinedTextFieldEntry(
             value = query,
@@ -2839,12 +2839,12 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 null
             },
             singleLine = true,
-            shape = appExtraLargeShapeEntry(),
+            shape = appExtraLargeShapeEntry()
         )
         if (query.isEmptyEntry() && history.isNotEmptyEntry()) {
             AppFlowRowFillH16V4Spaced8 {
                 AppTitleSemiBoldTextEntry(
-                    "最近搜过",
+                    "最近搜过"
                 )
                 for (h in history) {
                     InputChip(
@@ -2863,11 +2863,11 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 AppDescribedIconEntry(
                                     IconClose,
                                     contentDescription = "删掉搜索记录 ${h}",
-                                    modifier = SharedSize16,
+                                    modifier = SharedSize16
                                 )
                             }
                         }, elevation = appInputChipElevation(), border = appInputChipBorder(true, false),
-                        shapes = appInputChipShapes(),
+                        shapes = appInputChipShapes()
                     )
                 }
                 AppFilterChipEntry(
@@ -2876,20 +2876,20 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         SearchHistoryStore.clear(context)
                         history = emptyListEntry()
                     },
-                    label = { AppPlainTextEntry("清空") }, border = appFilterChipBorderEntry(true, false),
+                    label = { AppPlainTextEntry("清空") }, border = appFilterChipBorderEntry(true, false)
                 )
             }
         }
         if (query.isEmptyEntry()) {
             AppFlowRowFillH16V4Spaced8 {
                 AppTitleSemiBoldTextEntry(
-                    "热门",
+                    "热门"
                 )
                 for (kw in HOT_KEYWORDS) {
                     AppFilterChipEntry(
                         selected = false,
                         onClick = { query = kw },
-                        label = { AppPlainTextEntry(kw) }, border = appFilterChipBorderEntry(true, false),
+                        label = { AppPlainTextEntry(kw) }, border = appFilterChipBorderEntry(true, false)
                     )
                 }
             }
@@ -2932,7 +2932,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     conditionMeaningful)) {
         AppFlowRowFillH16V2Spaced8 {
             AppTitleSemiBoldTextEntry(
-                    "保存的搜索",
+                    "保存的搜索"
                 )
             for (saved in state.savedSearches) {
                 AppFilterChipEntry(
@@ -2944,12 +2944,12 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             AppDescribedIconEntry(
                                 IconPushPin,
                                 contentDescription = "已置顶",
-                                modifier = SharedSize16,
+                                modifier = SharedSize16
                             )
                         }
                     } else {
                         null
-                    }, border = appFilterChipBorderEntry(true, false),
+                    }, border = appFilterChipBorderEntry(true, false)
                 )
             }
             AppFilterChipEntry(
@@ -2965,15 +2965,15 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 leadingIcon = {
                     AppIconEntry(
                         IconBookmark,
-                        modifier = SharedSize16,
+                        modifier = SharedSize16
                     )
-                }, border = appFilterChipBorderEntry(conditionMeaningful, false),
+                }, border = appFilterChipBorderEntry(conditionMeaningful, false)
             )
             if (state.savedSearches.isNotEmptyEntry()) {
                 AppFilterChipEntry(
                     selected = false,
                     onClick = { showSavedManager = true },
-                    label = { AppPlainTextEntry("管理") }, border = appFilterChipBorderEntry(true, false),
+                    label = { AppPlainTextEntry("管理") }, border = appFilterChipBorderEntry(true, false)
                 )
             }
         }
@@ -2982,7 +2982,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             AppBodySemiBoldTextEntry(
                 savedFeedback ?: "",
                 color = appPrimaryColorEntry(),
-                modifier = SharedPaddingH16V2,
+                modifier = SharedPaddingH16V2
             )
         }
         if (showSaveSearch) {
@@ -2995,7 +2995,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     ) {
                         AppBodyTextEntry(
                             "会保存关键词和分类，下次点一下" +
-                                "就套用。",
+                                "就套用。"
                         )
                         SpacerH10Entry()
                         AppOutlinedTextFieldEntry(
@@ -3013,7 +3013,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             },
                             singleLine = true,
                             shape = appLargeShapeEntry(),
-                            modifier = SharedFillMaxWidth,
+                            modifier = SharedFillMaxWidth
                         )
                         AppCenterRowEntry(
                             modifier = SharedPaddingTop8,
@@ -3022,16 +3022,16 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 checked = saveSearchPinned,
                                 onCheckedChange = {
                                     saveSearchPinned = it
-                                },
+                                }
                             )
                             AppBodyTextEntry(
-                                "置顶（常用筛选排在最前面）",
+                                "置顶（常用筛选排在最前面）"
                             )
                         }
                         AppFadeVisibilityEntry(saveSearchError != null) {
                             AppBodyTextEntry(
                                 saveSearchError ?: "",
-                                color = appErrorColorEntry(),
+                                color = appErrorColorEntry()
                             )
                         }
                     }
@@ -3047,7 +3047,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                     favoritesOnly = false,
                                     category = categoryFilter,
                                     sort = "DEFAULT",
-                                    pinned = saveSearchPinned,
+                                    pinned = saveSearchPinned
                                 )
                                 savedFeedback =
                                     "已保存搜索「${saved.name}」" +
@@ -3067,7 +3067,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     AppTextButtonEntry( onClick = { showSaveSearch = false }) {
                         AppPlainTextEntry("取消")
                     }
-                },
+                }
             )
         }
         if (showSavedManager) {
@@ -3079,7 +3079,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         if (state.savedSearches.isEmptyEntry()) {
                             AppBodyTextEntry(
                                 "还没有保存的搜索。选好筛选后点" +
-                                    "「保存当前条件」就能存下来。",
+                                    "「保存当前条件」就能存下来。"
                             )
                         }
                         for (saved in state.savedSearches) {
@@ -3092,7 +3092,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                             contentDescription = "已置顶",
                                             tint = appPrimaryColorEntry(),
                                             modifier = Modifier
-                                                .thenEntry(SharedSize16),
+                                                .thenEntry(SharedSize16)
                                         )
                                         SpacerW6Entry()
                                     }
@@ -3105,7 +3105,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         } else {
                                             ""
                                         },
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                                 AppFlowRowSpaced8 {
                                     AppTextButtonEntry( onClick = {
@@ -3114,7 +3114,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                     }) { AppPlainTextEntry("套用") }
                                     AppTextButtonEntry( onClick = {
                                         state.toggleSavedSearchPinEntry(
-                                            saved.id,
+                                            saved.id
                                         )
                                     }) {
                                         AppPlainTextEntry(
@@ -3122,12 +3122,12 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                                 "取消置顶"
                                             } else {
                                                 "置顶"
-                                            },
+                                            }
                                         )
                                     }
                                     AppTextButtonEntry( onClick = {
                                         state.deleteSavedSearchEntry(
-                                            saved.id,
+                                            saved.id
                                         )
                                         savedFeedback =
                                             "已删除保存的搜索" +
@@ -3142,7 +3142,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     AppTextButtonEntry( onClick = { showSavedManager = false }) {
                         AppPlainTextEntry("完成")
                     }
-                },
+                }
             )
         }
         // v6.19.0: every toggle/bucket/license/source filter
@@ -3176,9 +3176,9 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     label = {
                         AppPlainTextEntry(
                             cat + " " +
-                                (searchCatCounts[cat] ?: 0),
+                                (searchCatCounts[cat] ?: 0)
                         )
-                    }, border = appFilterChipBorderEntry(true, categoryFilter == cat),
+                    }, border = appFilterChipBorderEntry(true, categoryFilter == cat)
                 )
             }
         }
@@ -3209,7 +3209,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             // central cache now, not a fresh scan
             // per keystroke. Same results, order.
             searchResultsCached(
-                state, query, categoryFilter,
+                state, query, categoryFilter
             )
         }
         // Slim (v5.3.0): results default to the first 30 with
@@ -3257,12 +3257,12 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 (categoryFilter?.letEntry { "（分类：$it）" } ?: ""),
             style = appLabelLargeStyleEntry(),
             color = appOnSurfaceVariantColorEntry(),
-            modifier = SharedPaddingH16V2,
+            modifier = SharedPaddingH16V2
         )
         if (suggestions.isNotEmptyEntry()) {
             AppFlowRowFillH16V4Spaced8 {
                 AppTitleSemiBoldTextEntry(
-                    "你是不是想搜",
+                    "你是不是想搜"
                 )
                 for (suggestion in suggestions) {
                     AppFilterChipEntry(
@@ -3271,7 +3271,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             query = suggestion.name
                             hapticsTickEntry()
                         },
-                        label = { AppPlainTextEntry(suggestion.name) }, border = appFilterChipBorderEntry(true, false),
+                        label = { AppPlainTextEntry(suggestion.name) }, border = appFilterChipBorderEntry(true, false)
                     )
                 }
             }
@@ -3310,10 +3310,10 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         }
                     } else {
                         null
-                    },
+                    }
                 )
                 AppTitleBoldTextEntry(
-                    "热门搜索",
+                    "热门搜索"
                 )
                 AppFlowRowSpaced8 {
                     for (kw in HOT_KEYWORDS) {
@@ -3323,12 +3323,12 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 query = kw
                                 hapticsTickEntry()
                             },
-                            label = { AppPlainTextEntry(kw) }, border = appFilterChipBorderEntry(true, false),
+                            label = { AppPlainTextEntry(kw) }, border = appFilterChipBorderEntry(true, false)
                         )
                     }
                 }
                 AppTitleBoldTextEntry(
-                    "大家都在用",
+                    "大家都在用"
                 )
                 // Perf (v10.12.0): central top-five
                 // cache; the search page rescanned the
@@ -3348,7 +3348,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         onDownload = { state.downloadEntry(app) },
                         onInstall = { state.installEntry(app) },
                         onOpen = { state.openEntry(app) },
-                        onCancel = { state.cancelDownloadEntry(app) },
+                        onCancel = { state.cancelDownloadEntry(app) }
                     )
                 }
                 SpacerH24Entry()
@@ -3372,7 +3372,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         onDownload = { state.downloadEntry(app) },
                         onInstall = { state.installEntry(app) },
                         onOpen = { state.openEntry(app) },
-                        onCancel = { state.cancelDownloadEntry(app) },
+                        onCancel = { state.cancelDownloadEntry(app) }
                     )
                 }
                 if (results.sizeEntry() > 30) {
@@ -3389,7 +3389,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 } else {
                                     "展开全部 " +
                                         results.sizeEntry() + " 个"
-                                },
+                                }
                             )
                         }
                     }
@@ -3422,7 +3422,7 @@ private fun BatchProgressCard(state: StoreState) {
     // list, so progress ticks do not rescan.
     val downloading =
         arrayListEntry<Pair<String, DownloadState.Downloading>>(
-            state.downloads.sizeEntry(),
+            state.downloads.sizeEntry()
         )
     val queuedIds = arrayListEntry<String>(state.downloads.sizeEntry())
     var verifying = 0
@@ -3436,7 +3436,7 @@ private fun BatchProgressCard(state: StoreState) {
                 downloading.addEntry(id to download)
                 doneBytes += download.doneBytes
                 downloadingTotalBytes += maxEntry(
-                    download.totalBytes, download.doneBytes,
+                    download.totalBytes, download.doneBytes
                 )
                 speed += download.bytesPerSecond
             }
@@ -3528,7 +3528,7 @@ private fun BatchProgressCard(state: StoreState) {
                             }
                     else -> "已下好 $ready 个，等你安装"
                 },
-                color = appOnPrimaryContainerColorEntry(),
+                color = appOnPrimaryContainerColorEntry()
             )
             AppBodyTextEntry(
                 text = "已下 ${formatSizeEntry(doneBytes)}" +
@@ -3539,12 +3539,12 @@ private fun BatchProgressCard(state: StoreState) {
                         ""
                     } +
                     " · ${etaText}",
-                color = appOnPrimaryContainerColorEntry(),
+                color = appOnPrimaryContainerColorEntry()
             )
             if (retryNote != null) {
                 AppBodySemiBoldTextEntry(
                     text = retryNote,
-                    color = appOnPrimaryContainerColorEntry(),
+                    color = appOnPrimaryContainerColorEntry()
                 )
             }
             if (downloading.isNotEmptyEntry() ||
@@ -3572,14 +3572,14 @@ private fun BatchProgressCard(state: StoreState) {
                                 } else {
                                     IconPause
                                 },
-                                modifier = SharedSize18,
+                                modifier = SharedSize18
                             )
                             AppPlainTextEntry(
                                 if (state.pausedAll) {
                                     "继续全部"
                                 } else {
                                     "全部暂停"
-                                },
+                                }
                             )
                         }
                     }
@@ -3610,7 +3610,7 @@ private fun BatchProgressCard(state: StoreState) {
                                     }
                                 }
                                 targets.sortWithEntry(
-                                    catalogIndexComparator(index),
+                                    catalogIndexComparator(index)
                                 )
                                 for (app in targets) {
                                     state.cancelDownloadEntry(app)
@@ -3627,13 +3627,13 @@ private fun BatchProgressCard(state: StoreState) {
             AppLinearProgressEntry(
                 progress = { fraction },
                 modifier = SharedFillMaxWidth.heightEntry(10.dpEntry())
-                    .thenEntry(sharedClipModifierEntry(appExtraSmallShapeEntry())),
+                    .thenEntry(sharedClipModifierEntry(appExtraSmallShapeEntry()))
             )
             AppTextEntry(
                 text = "总进度 ${(fraction * 100).toIntEntry()}%",
                 style = appLabelMediumStyleEntry(),
                 color = appOnPrimaryContainerColorEntry(),
-                modifier = SharedPaddingTop6,
+                modifier = SharedPaddingTop6
             )
         }
     }
@@ -3657,7 +3657,7 @@ internal fun UpdatesScreen(
                     AppDescribedIconEntry(IconRefresh, contentDescription = "重新检测")
                 }
             },
-            windowInsets = appTopAppBarWindowInsetsEntry(),
+            windowInsets = appTopAppBarWindowInsetsEntry()
         )
         // Reading installedTick makes this recompose after installs.
         @Suppress("UNUSED_EXPRESSION")
@@ -3698,7 +3698,7 @@ internal fun UpdatesScreen(
                     },
                     label = {
                         AppPlainTextEntry("只看可更新 ${updates.sizeEntry()}")
-                    }, border = appFilterChipBorderEntry(true, onlyUpdatable),
+                    }, border = appFilterChipBorderEntry(true, onlyUpdatable)
                 )
                 AppFilterChipEntry(
                     selected = !onlyUpdatable,
@@ -3708,7 +3708,7 @@ internal fun UpdatesScreen(
                     },
                     label = {
                         AppPlainTextEntry("全部 ${installedApps.sizeEntry()}")
-                    }, border = appFilterChipBorderEntry(true, !onlyUpdatable),
+                    }, border = appFilterChipBorderEntry(true, !onlyUpdatable)
                 )
             }
         }
@@ -3840,7 +3840,7 @@ internal fun UpdatesScreen(
                     onAction = {
                         state.refreshInstalledEntry()
                         state.refreshEntry()
-                    },
+                    }
                 )
             }
             else -> {
@@ -3877,7 +3877,7 @@ internal fun UpdatesScreen(
                                                     com.tuxunopen
                                                         .android.data
                                                         .formatSize(
-                                                            inStoreUpdateBytes,
+                                                            inStoreUpdateBytes
                                                         )
                                             } else {
                                                 ""
@@ -3892,7 +3892,7 @@ internal fun UpdatesScreen(
                                             } else {
                                                 ""
                                             }
-                                    },
+                                    }
                                 )
                                 val batchUpdates =
                                     inStoreUpdates
@@ -3900,7 +3900,7 @@ internal fun UpdatesScreen(
                                         .isNotEmptyEntry()
                                 ) {
                                     AppSpacer(
-                                        SharedHeight12,
+                                        SharedHeight12
                                     )
                                     AppButtonFullEntry(
                                         onClick = {
@@ -3915,7 +3915,7 @@ internal fun UpdatesScreen(
                                         AppPlainTextEntry(
                                             "全部更新（店内 " +
                                                 batchUpdates.sizeEntry() +
-                                                " 个）",
+                                                " 个）"
                                         )
                                     }
                                 }
@@ -3936,11 +3936,11 @@ internal fun UpdatesScreen(
                                                             for (app in
                                                                 updates) {
                                                                 ids.addEntry(
-                                                                    app.id,
+                                                                    app.id
                                                                 )
                                                             }
                                                             ids
-                                                        },
+                                                        }
                                                 )
                                             },
                                             shapes =
@@ -3972,7 +3972,7 @@ internal fun UpdatesScreen(
                                 "这个筛选下没有更新，换上面" +
                                     "的筛选看看。",
                                 color = appOnSurfaceVariantColorEntry(),
-                                modifier = SharedPaddingH4V8,
+                                modifier = SharedPaddingH4V8
                             )
                         }
                     }
@@ -3990,13 +3990,13 @@ internal fun UpdatesScreen(
                                 onDownload = { state.downloadEntry(app) },
                                 onInstall = { state.installEntry(app) },
                                 onOpen = { state.openEntry(app) },
-                                onCancel = { state.cancelDownloadEntry(app) },
+                                onCancel = { state.cancelDownloadEntry(app) }
                             )
                             if (info != null) {
                                 AppSmallTextEntry(
                                     text = "已装 ${info.versionName ?: "未知版本"} → 新版 ${app.versionName}",
                                     color = appOnSurfaceVariantColorEntry(),
-                                    modifier = SharedPaddingStart8Top4,
+                                    modifier = SharedPaddingStart8Top4
                                 )
                             }
                             TextButton(
@@ -4024,7 +4024,7 @@ internal fun UpdatesScreen(
                                     } else {
                                         "展开全部 " +
                                             shownUpdates.sizeEntry() + " 个"
-                                    },
+                                    }
                                 )
                             }
                         }
@@ -4055,7 +4055,7 @@ internal fun UpdatesScreen(
                                     onDownload = { state.downloadEntry(app) },
                                     onInstall = { state.installEntry(app) },
                                     onOpen = { state.openEntry(app) },
-                                    onCancel = { state.cancelDownloadEntry(app) },
+                                    onCancel = { state.cancelDownloadEntry(app) }
                                 )
                                 TextButton(
                                     onClick = { state.toggleIgnoredEntry(app) },
@@ -4084,7 +4084,7 @@ internal fun UpdatesScreen(
                                             "展开全部 " +
                                                 ignored.sizeEntry() +
                                                 " 个已忽略"
-                                        },
+                                        }
                                     )
                                 }
                             }
@@ -4118,7 +4118,7 @@ internal fun UpdatesScreen(
                                     onOpen = { state.openEntry(app) },
                                     onCancel = {
                                         state.cancelDownloadEntry(app)
-                                    },
+                                    }
                                 )
                                 AppSmallTextEntry(
                                     text = "已装 " +
@@ -4126,7 +4126,7 @@ internal fun UpdatesScreen(
                                             ?: "最新版") +
                                         "，暂时没有新版",
                                     color = appOnSurfaceVariantColorEntry(),
-                                    modifier = SharedPaddingStart8Top4,
+                                    modifier = SharedPaddingStart8Top4
                                 )
                             }
                         }
@@ -4149,7 +4149,7 @@ internal fun UpdatesScreen(
                                             "展开全部 " +
                                                 upToDate.sizeEntry() +
                                                 " 个已是最新版"
-                                        },
+                                        }
                                     )
                                 }
                             }
@@ -4174,7 +4174,7 @@ private fun HomeSkeleton() {
         initialValue = 0.35f,
         targetValue = 0.8f,
         animationSpec = SharedSkeletonPulse,
-        label = "skeleton-alpha",
+        label = "skeleton-alpha"
     )
     val block = appSurfaceContainerHighColorEntry()
         .copy(alpha = alpha)
@@ -4183,22 +4183,22 @@ private fun HomeSkeleton() {
             .thenEntry(SharedPaddingH16V12)) {
         AppTitleSemiBoldTextEntry(
             "正在加载目录…",
-            color = appOnSurfaceVariantColorEntry(),
+            color = appOnSurfaceVariantColorEntry()
         )
         AppBoxEntry(
             modifier = SharedFillMaxWidth.heightEntry(72.dpEntry())
-                .thenEntry(sharedClipModifierEntry(appLargeShapeEntry())).thenEntry(sharedBackgroundModifierEntry(block)),
+                .thenEntry(sharedClipModifierEntry(appLargeShapeEntry())).thenEntry(sharedBackgroundModifierEntry(block))
         )
         AppRowSpaced10 {
             AppBoxEntry(
                 modifier = sharedWeightEntry(1f).thenEntry(SharedHeight96)
                     .thenEntry(sharedClipModifierEntry(appExtraLargeShapeEntry()))
-                    .thenEntry(sharedBackgroundModifierEntry(block)),
+                    .thenEntry(sharedBackgroundModifierEntry(block))
             )
             AppBoxEntry(
                 modifier = sharedWeightEntry(1f).thenEntry(SharedHeight96)
                     .thenEntry(sharedClipModifierEntry(appExtraLargeShapeEntry()))
-                    .thenEntry(sharedBackgroundModifierEntry(block)),
+                    .thenEntry(sharedBackgroundModifierEntry(block))
             )
         }
         repeatEntry(6) {
@@ -4212,29 +4212,29 @@ private fun HomeSkeleton() {
                 ) {
                     AppBoxEntry(
                         modifier = sharedThenClipEntry(SharedSize52, appLargeShapeEntry())
-                            .thenEntry(sharedBackgroundModifierEntry(block)),
+                            .thenEntry(sharedBackgroundModifierEntry(block))
                     )
                     SpacerW14Entry()
                     AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                         AppBoxEntry(
                             modifier = sharedThenClipEntry(SharedFillMaxWidth55Height18, appSmallShapeEntry())
-                                .thenEntry(sharedBackgroundModifierEntry(block)),
+                                .thenEntry(sharedBackgroundModifierEntry(block))
                         )
                         SpacerH8Entry()
                         AppBoxEntry(
                             modifier = sharedThenClipEntry(SharedFillMaxWidth85Height14, appSmallShapeEntry())
-                                .thenEntry(sharedBackgroundModifierEntry(block)),
+                                .thenEntry(sharedBackgroundModifierEntry(block))
                         )
                         SpacerH8Entry()
                         AppBoxEntry(
                             modifier = sharedThenClipEntry(SharedFillMaxWidth40Height12, appSmallShapeEntry())
-                                .thenEntry(sharedBackgroundModifierEntry(block)),
+                                .thenEntry(sharedBackgroundModifierEntry(block))
                         )
                     }
                     SpacerW10Entry()
                     AppBoxEntry(
                         modifier = sharedThenClipEntry(SharedWidthIn64To96Height40, appExtraLargeShapeEntry())
-                            .thenEntry(sharedBackgroundModifierEntry(block)),
+                            .thenEntry(sharedBackgroundModifierEntry(block))
                     )
                 }
             }
@@ -4277,7 +4277,7 @@ private val ONBOARDING_PAGES = listOfEntry(
             "「我的」里有帮助中心和全功能清单：常见问题能搜，" +
                 "每个功能在哪、干什么的一页看清，点条目直达。" +
                 "目录收了多少、资料齐不齐，看目录覆盖报告。",
-        ),
+        )
 )
 @Composable
 internal fun OnboardingScreen(onFinish: () -> Unit) {
@@ -4313,7 +4313,7 @@ internal fun OnboardingScreen(onFinish: () -> Unit) {
                     AppIconEntry(
                         icon,
                         tint = appOnPrimaryContainerColorEntry(),
-                        modifier = SharedSize60,
+                        modifier = SharedSize60
                     )
                 }
                 SpacerH28Entry()
@@ -4321,7 +4321,7 @@ internal fun OnboardingScreen(onFinish: () -> Unit) {
                 SpacerH12Entry()
                 AppLargeTextEntry(
                     body,
-                    color = appOnSurfaceVariantColorEntry(),
+                    color = appOnSurfaceVariantColorEntry()
                 )
             }
         }
@@ -4340,7 +4340,7 @@ internal fun OnboardingScreen(onFinish: () -> Unit) {
                                 appPrimaryColorEntry()
                             } else {
                                 appSurfaceContainerHighColorEntry()
-                            })),
+                            }))
                 )
             }
         }
@@ -4358,7 +4358,7 @@ internal fun OnboardingScreen(onFinish: () -> Unit) {
             modifier = SharedFillMaxWidthHeightInMin56,
         ) {
             AppTitleTextEntry(
-                if (page >= pages.lastIndexEntry()) "开始逛商店" else "下一页",
+                if (page >= pages.lastIndexEntry()) "开始逛商店" else "下一页"
             )
         }
     }

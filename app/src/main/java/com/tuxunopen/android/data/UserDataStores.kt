@@ -35,7 +35,7 @@ data class FavoriteGroup(
 data class FavoriteGroupImportResult(
     val groupsAdded: Int,
     val groupsMerged: Int,
-    val membersAdded: Int,
+    val membersAdded: Int
 )
 
 /**
@@ -107,7 +107,7 @@ internal object FavoriteGroups {
             updatedAtMillis = obj.optLongEntry("updatedAt")
                 .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             sortOrder = obj.optIntEntry("sortOrder")
-                .coerceInEntry(-100_000, 100_000),
+                .coerceInEntry(-100_000, 100_000)
         )
     }
 
@@ -124,7 +124,7 @@ internal object FavoriteGroups {
     private class GroupsCache(
         val raw: String,
         val day: Long,
-        val entries: List<FavoriteGroup>,
+        val entries: List<FavoriteGroup>
     )
 
     @Volatile
@@ -178,7 +178,7 @@ internal object FavoriteGroups {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = arrayListEntry(groups)
         list.sortWithEntry(
-            favoriteGroupComparator,
+            favoriteGroupComparator
         )
         return list
     }
@@ -190,7 +190,7 @@ internal object FavoriteGroups {
         }
         if (clean.lengthEntry() > MAX_NAME) {
             throw illegalArgumentEntry(
-                "分组名字太长了，最多 $MAX_NAME 个字。",
+                "分组名字太长了，最多 $MAX_NAME 个字。"
             )
         }
         return clean
@@ -222,7 +222,7 @@ internal object FavoriteGroups {
         if (clean.lengthEntry() !in 1..128 || !isValidIdEntry(clean)) {
             throw illegalArgumentEntry(
                 "这个 App 的 id 不合法：" +
-                    appId.takeEntry(40),
+                    appId.takeEntry(40)
             )
         }
         return clean
@@ -251,7 +251,7 @@ internal object FavoriteGroups {
         val groups = loadRaw(context)
         if (groups.sizeEntry() >= MAX_GROUPS) {
             throw illegalArgumentEntry(
-                "分组太多了，最多 $MAX_GROUPS 个，先删掉不用的吧。",
+                "分组太多了，最多 $MAX_GROUPS 个，先删掉不用的吧。"
             )
         }
         checkNameFree(groups, clean, exceptId = null)
@@ -260,7 +260,7 @@ internal object FavoriteGroups {
             name = clean,
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
-            sortOrder = (groups.maxOfDirectOrNull { it.sortOrder } ?: -1) + 1,
+            sortOrder = (groups.maxOfDirectOrNull { it.sortOrder } ?: -1) + 1
         )
         persist(context, groups + group)
         return group
@@ -367,12 +367,12 @@ internal object FavoriteGroups {
                 }
                 group.copy(
                     appIds = merged,
-                    updatedAtMillis = nowMillis,
+                    updatedAtMillis = nowMillis
                 )
             } else if (without.sizeEntry() != group.appIds.sizeEntry()) {
                 group.copy(
                     appIds = without,
-                    updatedAtMillis = nowMillis,
+                    updatedAtMillis = nowMillis
                 )
             } else {
                 group
@@ -478,7 +478,7 @@ internal object FavoriteGroups {
             // whole catalog (later duplicate id
             // still wins). Same apps, same order.
             val byId = hashMapEntry<String, CatalogApp>(
-                ids.sizeEntry() * 2,
+                ids.sizeEntry() * 2
             )
             for (app in catalog) {
                 if (app.id in ids) byId[app.id] = app
@@ -561,7 +561,7 @@ internal object FavoriteGroups {
                     group
                 } else {
                     group.copy(appIds = kept)
-                },
+                }
             )
         }
         if (dropped > 0) persist(context, next)
@@ -589,7 +589,7 @@ internal object FavoriteGroups {
                     group
                 } else {
                     group.copy(appIds = kept)
-                },
+                }
             )
         }
         if (dropped > 0) persist(context, next)
@@ -677,7 +677,7 @@ internal object FavoriteGroups {
                 }
                 groups[byName] = current.copy(
                     appIds = union,
-                    updatedAtMillis = nowMillis,
+                    updatedAtMillis = nowMillis
                 )
                 merged++
             } else if (groups.sizeEntry() < MAX_GROUPS) {
@@ -693,7 +693,7 @@ internal object FavoriteGroups {
                 val fresh = if (idTaken) {
                     group.copy(
                         id = "g${randomUuidEntry().toStringEntry()}"
-                            .replaceEntry("-", ""),
+                            .replaceEntry("-", "")
                     )
                 } else {
                     group
@@ -713,7 +713,7 @@ internal object FavoriteGroups {
                             it.sortOrder
                         } ?: -1) + 1,
                         updatedAtMillis = nowMillis,
-                    ),
+                    )
                 )
                 membersAdded += fresh.appIds.sizeEntry()
                 added++
@@ -764,7 +764,7 @@ internal object FavoriteGroups {
                     },
                     name = name,
                     appIds = members,
-                ),
+                )
             )
             if (result.sizeEntry() >= MAX_GROUPS) break
         }
@@ -878,7 +878,7 @@ data class SavedSearch(
                     "fdroid" -> "F-Droid"
                     "tor" -> "Tor 官方"
                     else -> source
-                },
+                }
             )
         }
         for (license in filter.licenses.sortedEntry()) parts.addEntry(license)
@@ -940,7 +940,7 @@ internal object SavedSearches {
                 maxEntry(lo, hi)
             } else {
                 hi
-            },
+            }
         )
     }
 
@@ -1012,7 +1012,7 @@ internal object SavedSearches {
                 } else {
                     null
                 },
-            ),
+            )
         )
         val search = savedSearchEntry(
             id,
@@ -1032,12 +1032,12 @@ internal object SavedSearches {
             lastUsedAtMillis = obj.optLongEntry("lastUsedAt")
                 .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             useCount = obj.optIntEntry("useCount")
-                .coerceInEntry(0, 1_000_000),
+                .coerceInEntry(0, 1_000_000)
         )
         return if (search.isMeaningful) {
             search.copy(
                 name = search.name.ifBlankDirect { search.summary() }
-                    .takeEntry(MAX_NAME),
+                    .takeEntry(MAX_NAME)
             )
         } else {
             null
@@ -1053,7 +1053,7 @@ internal object SavedSearches {
     private class SearchesCache(
         val raw: String,
         val day: Long,
-        val entries: List<SavedSearch>,
+        val entries: List<SavedSearch>
     )
 
     @Volatile
@@ -1104,7 +1104,7 @@ internal object SavedSearches {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = arrayListEntry(loadRawSavedSearchesEntry(context))
         list.sortWithEntry(
-            savedSearchComparator,
+            savedSearchComparator
         )
         return list
     }
@@ -1149,12 +1149,12 @@ internal object SavedSearches {
             favoritesOnly = favoritesOnly,
             category = category?.trimEntry()?.takeIfEntry { it.isNotEmptyEntry() },
             sort = sort?.trimEntry()?.takeIfEntry { it.isNotEmptyEntry() },
-            pinned = pinned,
+            pinned = pinned
         )
         if (!draft.isMeaningful) {
             throw illegalArgumentEntry(
                 "现在没有任何搜索条件，没什么可保存的。" +
-                    "先输入关键词或选几个筛选再保存。",
+                    "先输入关键词或选几个筛选再保存。"
             )
         }
         val searches = loadRawSavedSearchesEntry(context)
@@ -1163,14 +1163,14 @@ internal object SavedSearches {
             val updated = existing.copy(
                 name = draft.name.ifBlankDirect { existing.name },
                 pinned = existing.pinned || pinned,
-                updatedAtMillis = nowMillis,
+                updatedAtMillis = nowMillis
             )
             // Perf (v6.64.0): map copied the searches;
             // build directly with the update swapped in.
             val next = arrayListEntry<SavedSearch>(searches.sizeEntry())
             for (search in searches) {
                 next.addEntry(
-                    if (search.id == existing.id) updated else search,
+                    if (search.id == existing.id) updated else search
                 )
             }
             persistSavedSearchesEntry(context, next)
@@ -1178,14 +1178,14 @@ internal object SavedSearches {
         }
         if (searches.sizeEntry() >= MAX_SAVED) {
             throw illegalArgumentEntry(
-                "保存的搜索太多了，最多 $MAX_SAVED 个，先删掉不用的吧。",
+                "保存的搜索太多了，最多 $MAX_SAVED 个，先删掉不用的吧。"
             )
         }
         val created = draft.copy(
             id = "s${randomUuidEntry().toStringEntry().replaceEntry("-", "")}",
             name = draft.name.ifBlankDirect { draft.summary() }.takeEntry(MAX_NAME),
             createdAtMillis = nowMillis,
-            updatedAtMillis = nowMillis,
+            updatedAtMillis = nowMillis
         )
         persistSavedSearchesEntry(context, searches + created)
         return created
@@ -1226,11 +1226,11 @@ internal object SavedSearches {
                 else -> current.sort
             },
             pinned = pinned ?: current.pinned,
-            updatedAtMillis = nowMillis,
+            updatedAtMillis = nowMillis
         )
         if (!updated.isMeaningful) {
             throw illegalArgumentEntry(
-                "改完就没有任何搜索条件了，这样没法保存。",
+                "改完就没有任何搜索条件了，这样没法保存。"
             )
         }
         // Perf (v6.64.0): map copied the searches;
@@ -1276,7 +1276,7 @@ internal object SavedSearches {
         val current = searches.firstEntry { it.id == id } ?: return null
         val updated = current.copy(
             useCount = current.useCount + 1,
-            lastUsedAtMillis = nowMillis,
+            lastUsedAtMillis = nowMillis
         )
         // Perf (v6.64.0): map copied the searches;
         // build directly with the update swapped in.
@@ -1340,7 +1340,7 @@ internal object SavedSearches {
                     lastUsedAtMillis = maxEntry(
                         current.lastUsedAtMillis,
                         search.lastUsedAtMillis,
-                    ),
+                    )
                 )
             } else if (searches.sizeEntry() < MAX_SAVED) {
                 // Perf (v6.66.0): any{} lambda pass;
@@ -1356,11 +1356,11 @@ internal object SavedSearches {
                     if (idTaken) {
                         search.copy(
                             id = "s${randomUuidEntry().toStringEntry()}"
-                                .replaceEntry("-", ""),
+                                .replaceEntry("-", "")
                         )
                     } else {
                         search
-                    },
+                    }
                 )
                 added++
             }
@@ -1384,7 +1384,7 @@ internal object SavedSearches {
                 category = search.category?.trimEntry()
                     ?.takeIfEntry { it.isNotEmptyEntry() },
                 sort = search.sort?.trimEntry()?.takeIfEntry { it.isNotEmptyEntry() },
-                useCount = search.useCount.coerceAtLeastEntry(0),
+                useCount = search.useCount.coerceAtLeastEntry(0)
             )
             if (!clean.isMeaningful) continue
             // Perf (v6.66.0): any{} lambda pass;
@@ -1401,7 +1401,7 @@ internal object SavedSearches {
                 clean.copy(
                     name = clean.name.ifBlankDirect { clean.summary() }
                         .takeEntry(MAX_NAME),
-                ),
+                )
             )
             if (result.sizeEntry() >= MAX_SAVED) break
         }
@@ -1499,7 +1499,7 @@ data class PersonalAppNote(
 @Immutable
 data class PersonalNoteImportResult(
     val added: Int,
-    val updated: Int,
+    val updated: Int
 )
 
 /** Plain words for a personal rating; 0 reads as unrated, not bad. */
@@ -1575,7 +1575,7 @@ internal object PersonalNotesStore {
             createdAtMillis = obj.optLongEntry("createdAtMillis")
                 .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             updatedAtMillis = obj.optLongEntry("updatedAtMillis")
-                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L)
         )
         return if (entry.isEmpty) null else entry
     }
@@ -1586,7 +1586,7 @@ internal object PersonalNotesStore {
     private class NotesCache(
         val raw: String,
         val day: Long,
-        val entries: List<PersonalAppNote>,
+        val entries: List<PersonalAppNote>
     )
 
     @Volatile
@@ -1642,7 +1642,7 @@ internal object PersonalNotesStore {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = arrayListEntry(entries)
         list.sortWithEntry(
-            personalNoteComparator,
+            personalNoteComparator
         )
         return list
     }
@@ -1688,7 +1688,7 @@ internal object PersonalNotesStore {
             note = cleanNotePersonalNotesStoreEntry(note),
             createdAtMillis = current?.createdAtMillis
                 ?.takeIfEntry { it > 0 } ?: nowMillis,
-            updatedAtMillis = nowMillis,
+            updatedAtMillis = nowMillis
         )
         if (next.isEmpty) {
             if (index >= 0) {
@@ -1752,7 +1752,7 @@ internal object PersonalNotesStore {
             val clean = entry.copy(
                 appId = entry.appId.trimEntry(),
                 rating = entry.rating.coerceInEntry(0, 5),
-                note = cleanNotePersonalNotesStoreEntry(entry.note),
+                note = cleanNotePersonalNotesStoreEntry(entry.note)
             )
             if (!clean.isEmpty &&
                 clean.appId.lengthEntry() in 1..128 &&
@@ -1784,7 +1784,7 @@ internal object PersonalNotesStore {
             val incoming = raw.copy(
                 appId = raw.appId.trimEntry(),
                 rating = raw.rating.coerceInEntry(0, 5),
-                note = cleanNotePersonalNotesStoreEntry(raw.note),
+                note = cleanNotePersonalNotesStoreEntry(raw.note)
             )
             if (incoming.isEmpty ||
                 incoming.appId.lengthEntry() !in 1..128 ||
@@ -1809,7 +1809,7 @@ internal object PersonalNotesStore {
                             .takeIfEntry { it > 0 } ?: incoming.createdAtMillis,
                         incoming.createdAtMillis
                             .takeIfEntry { it > 0 } ?: entries[index].createdAtMillis,
-                    ),
+                    )
                 )
                 updated++
             }
@@ -2003,7 +2003,7 @@ enum class HomeSection(
          */
         val defaultVisible: Set<HomeSection> = setOfEntry(
             FEATURED_CARDS, RECENTLY_UPDATED, POPULAR,
-            CATEGORY_GRID,
+            CATEGORY_GRID
         )
     
 fun fromIdHomeSectionEntry(id: String?): HomeSection? =
@@ -2016,7 +2016,7 @@ fromId(id)
 data class HomeSectionSetting(
     val section: HomeSection,
     val visible: Boolean = true,
-    val sortOrder: Int = 0,
+    val sortOrder: Int = 0
 )
 
 /**
@@ -2042,7 +2042,7 @@ private inline fun normalizeHomeSections(
                     section,
                     visible = section in
                         HomeSection.defaultVisible,
-                ),
+                )
             )
         }
     }
@@ -2080,7 +2080,7 @@ internal object HomeSectionsStore {
     // stamping sort orders.
     private class SectionsCache(
         val raw: String,
-        val entries: List<HomeSectionSetting>,
+        val entries: List<HomeSectionSetting>
     )
 
     @Volatile
@@ -2160,7 +2160,7 @@ internal object HomeSectionsStore {
                         visible = section in
                             HomeSection.defaultVisible,
                         sortOrder = migrated.sizeEntry(),
-                    ),
+                    )
                 )
             }
             persistHomeSectionsStoreEntry(context, migrated)
@@ -2199,7 +2199,7 @@ internal object HomeSectionsStore {
                     setting.copy(visible = visible)
                 } else {
                     setting
-                },
+                }
             )
         }
         persistHomeSectionsStoreEntry(context, next)
@@ -2363,7 +2363,7 @@ data class InboxEntry(
     val appId: String? = null,
     val timeMillis: Long = 0L,
     val read: Boolean = false,
-    val dedupeKey: String = "",
+    val dedupeKey: String = ""
 )
 
 /** Inbox badge/header numbers; [byKind] counts every kind. */
@@ -2432,7 +2432,7 @@ internal object NotificationInboxStore {
             appId = appId,
             timeMillis = obj.optLongEntry("timeMillis").coerceAtLeastEntry(0L),
             read = obj.optBooleanEntry("read"),
-            dedupeKey = obj.optStringEntry("dedupeKey").trimEntry().takeEntry(200),
+            dedupeKey = obj.optStringEntry("dedupeKey").trimEntry().takeEntry(200)
         )
     }
 
@@ -2442,7 +2442,7 @@ internal object NotificationInboxStore {
     private class InboxCache(
         val raw: String,
         val day: Long,
-        val entries: List<InboxEntry>,
+        val entries: List<InboxEntry>
     )
 
     @Volatile
@@ -2548,7 +2548,7 @@ internal object NotificationInboxStore {
             total = entries.sizeEntry(),
             unread = unread,
             unreadByKind = byKind,
-            latest = entries.firstDirectOrNull(),
+            latest = entries.firstDirectOrNull()
         )
     }
 
@@ -2593,7 +2593,7 @@ internal object NotificationInboxStore {
                 body = cleanBody,
                 appId = cleanAppId ?: existing.appId,
                 timeMillis = nowMillis,
-                read = false,
+                read = false
             )
             entries.removeEntry(existing)
             entries.addEntry(0, updated)
@@ -2608,7 +2608,7 @@ internal object NotificationInboxStore {
             appId = cleanAppId,
             timeMillis = nowMillis,
             read = false,
-            dedupeKey = key,
+            dedupeKey = key
         )
         entries.addEntry(0, entry)
         persistNotificationInboxStoreEntry(context, entries)
@@ -2632,7 +2632,7 @@ internal object NotificationInboxStore {
         },
         appId = app.id,
         dedupeKey = "update:${app.id}:${app.version}",
-        nowMillis = nowMillis,
+        nowMillis = nowMillis
     )
 
     /** Download finished (or failed) for one app. */
@@ -2661,7 +2661,7 @@ internal object NotificationInboxStore {
         },
         appId = appId,
         dedupeKey = "download:$appId:$version:${if (ok) 1 else 0}",
-        nowMillis = nowMillis,
+        nowMillis = nowMillis
     )
 
     /** One catalog refresh's change, from its stored history entry. */
@@ -2682,7 +2682,7 @@ internal object NotificationInboxStore {
                 ":${entry.addedIds.joinEntry(",")}" +
                 ":${entry.updatedIds.joinEntry(",")}" +
                 ":${entry.removedIds.joinEntry(",")}",
-            nowMillis = nowMillis,
+            nowMillis = nowMillis
         )
     }
 
@@ -2709,7 +2709,7 @@ internal object NotificationInboxStore {
             dedupeKey = "catalog:" +
                 (generatedAt ?: nowMillis.toStringEntry()) +
                 ":$added:$updated:$removed",
-            nowMillis = nowMillis,
+            nowMillis = nowMillis
         )
     }
 
@@ -2863,7 +2863,7 @@ internal object NotificationInboxStore {
                     read = local.read || incoming.read,
                     timeMillis = maxEntry(
                         local.timeMillis, incoming.timeMillis,
-                    ),
+                    )
                 )
             }
         }
@@ -2902,7 +2902,7 @@ data class InstalledListEntry(
     val apkBytes: Long = 0L,
     val sourceType: String = "",
     val license: String = "",
-    val category: String = "",
+    val category: String = ""
 )
 
 /** Totals over an [InstalledListEntry] list, for headers. */
@@ -2962,7 +2962,7 @@ internal object InstalledListExport {
         apkBytes = installed.apkBytes,
         sourceType = app.sourceType,
         license = app.license,
-        category = app.category,
+        category = app.category
     )
 
     internal fun summarize(entries: List<InstalledListEntry>): InstalledListSummary {
@@ -2977,7 +2977,7 @@ internal object InstalledListExport {
         return InstalledListSummary(
             total = entries.sizeEntry(),
             updatable = updatable,
-            totalApkBytes = totalApkBytes,
+            totalApkBytes = totalApkBytes
         )
     }
 
@@ -2998,7 +2998,7 @@ internal object InstalledListExport {
             }
             out.appendLineEntry()
             out.appendLineEntry(
-                "  ${entry.packageName} · ${formatSizeEntry(entry.apkBytes)}",
+                "  ${entry.packageName} · ${formatSizeEntry(entry.apkBytes)}"
             )
         }
         return out.toStringEntry().trimEndEntry()
@@ -3016,7 +3016,7 @@ internal object InstalledListExport {
                     .putEntry("packageName", entry.packageName)
                     .putEntry(
                         "installedVersion",
-                        entry.installedVersion ?: SharedJsonNull,
+                        entry.installedVersion ?: SharedJsonNull
                     )
                     .putEntry("installedVersionCode", entry.installedVersionCode)
                     .putEntry("catalogVersion", entry.catalogVersion)
@@ -3260,7 +3260,7 @@ internal object BatchSelectionStore {
     // only read or copy before mutating.
     private class LoadCache(
         val raw: String,
-        val ids: Set<String>,
+        val ids: Set<String>
     )
 
     @Volatile
@@ -3411,7 +3411,7 @@ internal object BatchOperationStore {
                 .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             updatedAtMillis = obj.optLongEntry("updatedAt")
                 .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
-            note = obj.optStringEntry("note").trimEntry().takeEntry(200),
+            note = obj.optStringEntry("note").trimEntry().takeEntry(200)
         )
     }
 
@@ -3423,7 +3423,7 @@ internal object BatchOperationStore {
     private class LoadCache(
         val raw: String,
         val day: Long,
-        val state: BatchOperationState?,
+        val state: BatchOperationState?
     )
 
     @Volatile
@@ -3478,7 +3478,7 @@ internal object BatchOperationStore {
             appIds = ids,
             startedAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
-            note = note.trimEntry().takeEntry(200),
+            note = note.trimEntry().takeEntry(200)
         )
         saveBatchOperationStoreEntry(context, state)
         return state
@@ -3498,7 +3498,7 @@ internal object BatchOperationStore {
         if (appId !in current.appIds) return null
         val next = current.copy(
             statuses = current.statuses + (appId to status),
-            updatedAtMillis = nowMillis,
+            updatedAtMillis = nowMillis
         )
         saveBatchOperationStoreEntry(context, next)
         return next
@@ -3514,7 +3514,7 @@ internal object BatchOperationStore {
             statuses = current.statuses.filterValuesEntry {
                 it == SharedBatchItemStatusDone
             },
-            updatedAtMillis = nowMillis,
+            updatedAtMillis = nowMillis
         )
         saveBatchOperationStoreEntry(context, next)
         return next

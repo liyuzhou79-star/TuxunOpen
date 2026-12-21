@@ -116,7 +116,7 @@ internal object Haptics {
             vibrateHapticsEntry(
                 VibrationEffect.createWaveform(
                     pattern, amps, repeat,
-                ),
+                )
             )
         } catch (_: Exception) {
         }
@@ -136,7 +136,7 @@ internal object Haptics {
             if (i % 2 == 0) amp else 0
         }
         val effect = VibrationEffect.createWaveform(
-            pattern, amps, -1,
+            pattern, amps, -1
         )
         errorCacheAmp = amp
         errorCache = effect

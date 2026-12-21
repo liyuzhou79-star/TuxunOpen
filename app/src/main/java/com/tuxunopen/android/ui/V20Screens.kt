@@ -1,7 +1,7 @@
 @file:OptIn(
     ExperimentalLayoutApi::class,
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android.ui
@@ -165,7 +165,7 @@ private inline fun sharePlainText(context: Context, title: String, text: String)
                 putExtra(SharedIntentExtraText, text)
             },
             title,
-        ),
+        )
         )
     } catch (_: Exception) {
         // No app can take the share: nothing sensible to do.
@@ -192,19 +192,19 @@ private fun V20Hero(
                 AppIconEntry(
                     icon,
                     tint = appOnPrimaryContainerColorEntry(),
-                    modifier = SharedSize40,
+                    modifier = SharedSize40
                 )
             }
             SpacerW14Entry()
             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppHeadlineBoldTextEntry(
                     title,
-                    color = appOnPrimaryContainerColorEntry(),
+                    color = appOnPrimaryContainerColorEntry()
                 )
                 SpacerH4Entry()
                 AppBodyTextEntry(
                     body,
-                    color = appOnPrimaryContainerColorEntry(),
+                    color = appOnPrimaryContainerColorEntry()
                 )
             }
         }
@@ -227,7 +227,7 @@ private fun V20SearchField(
             AppIconEntry(IconSearch)
         },
         singleLine = true,
-        modifier = SharedFillMaxWidth,
+        modifier = SharedFillMaxWidth
     )
 }
 
@@ -244,7 +244,7 @@ private fun V20ChipRow(
                 hapticsTickEntry()
                 onSelect(null)
             },
-            label = { AppPlainTextEntry("全部") }, border = appFilterChipBorderEntry(true, selected == null),
+            label = { AppPlainTextEntry("全部") }, border = appFilterChipBorderEntry(true, selected == null)
         )
         for (label in labels) {
             AppFilterChipEntry(
@@ -253,7 +253,7 @@ private fun V20ChipRow(
                     hapticsTickEntry()
                     onSelect(if (selected == label) null else label)
                 },
-                label = { AppPlainTextEntry(label) }, border = appFilterChipBorderEntry(true, selected == label),
+                label = { AppPlainTextEntry(label) }, border = appFilterChipBorderEntry(true, selected == label)
             )
         }
     }
@@ -285,24 +285,24 @@ private fun V20Bar(
         AppCenterRowEntry() {
             AppLargeTextEntry(
                 label,
-                modifier = sharedWeightEntry(1f),
+                modifier = sharedWeightEntry(1f)
             )
             SpacerW10Entry()
             AppBodySemiBoldTextEntry(
                 valueLabel ?: "$count / $total · ${(fraction * 100).toIntEntry()}%",
-                color = appPrimaryColorEntry(),
+                color = appPrimaryColorEntry()
             )
         }
         SpacerH5Entry()
         AppLinearProgressEntry(
             progress = { fraction },
-            modifier = SharedFillMaxWidthHeight6,
+            modifier = SharedFillMaxWidthHeight6
         )
         if (!note.isNullOrBlankEntry()) {
             SpacerH3Entry()
             AppSmallTextEntry(
                 note,
-                color = appOnSurfaceVariantColorEntry(),
+                color = appOnSurfaceVariantColorEntry()
             )
         }
     }
@@ -314,12 +314,12 @@ private fun V20FactRow(label: String, value: String) {
         AppBodyTextEntry(
             label,
             color = appOnSurfaceVariantColorEntry(),
-            modifier = sharedWeightEntry(1f),
+            modifier = sharedWeightEntry(1f)
         )
         SpacerW12Entry()
         AppBodySemiBoldTextEntry(
             value,
-            modifier = sharedWeightEntry(1.4f),
+            modifier = sharedWeightEntry(1.4f)
         )
     }
 }
@@ -2801,6 +2801,12 @@ null, null, ),
     "包内带着一份离线目录，断网也能看全；说明文字里重复出现的词用短标记代替，打开时再还原成原文，包就小一些。出错时没用上的异常参数改成下划线，处理方式逐条不变，目录向 6500 个推进，名单和样子逐条不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "性能",
+    "行尾多余的逗号为什么去掉？",
+    "包内带着一份离线目录，断网也能看全；说明文字里重复出现的词用短标记代替，打开时再还原成原文，包就小一些。参数表行尾多余的逗号也去掉了，传的值逐个不变，目录向 6500 个推进，名单和样子逐条不变。",
+    "打开我的", V20Action.TAB_MY
+)
 )
 
 @Composable
@@ -2874,7 +2880,7 @@ internal fun HelpCenterScreen(
                     "${groups.sizeEntry()} 组。当前版本 " +
                     "v$SharedAppVersionName，目录里共 " +
                     "${state.apps.sizeEntry()} 个 App。" +
-                    "每条答案下面能直达对应的页面。",
+                    "每条答案下面能直达对应的页面。"
                 )
             }
             itemEntry(key = "help-actions", contentType = "help-actions") {
@@ -2886,13 +2892,13 @@ internal fun HelpCenterScreen(
                             runV20ActionEntry(
                             V20Action.REOPEN_ONBOARDING, state,
                             onPage, onOpenTab, onCompare,
-                            onCategoryDepth,
+                            onCategoryDepth
                         )
                         },
                         modifier = SharedFillMaxWidth,
                     ) {
                         AppIconEntry(
-                            IconMirroredMenuBook,
+                            IconMirroredMenuBook
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("再看新手引导")
@@ -2902,7 +2908,7 @@ internal fun HelpCenterScreen(
                             runV20ActionEntry(
                             V20Action.REFRESH_CATALOG, state,
                             onPage, onOpenTab, onCompare,
-                            onCategoryDepth,
+                            onCategoryDepth
                         )
                         },
                         enabled = !state.refreshing,
@@ -2914,7 +2920,7 @@ internal fun HelpCenterScreen(
                             AppPlainTextEntry("刷新中…")
                         } else {
                             AppIconEntry(
-                                IconRefresh,
+                                IconRefresh
                             )
                             SpacerW8Entry()
                             AppPlainTextEntry("刷新目录")
@@ -2926,7 +2932,7 @@ internal fun HelpCenterScreen(
                     AppBodyTextEntry(
                         "离线模式开着：目录不会刷新、新下载会被拦下。" +
                         "去设置里关掉就能恢复。",
-                        color = appErrorColorEntry(),
+                        color = appErrorColorEntry()
                     )
                 }
                 val note = state.refreshNote
@@ -2934,7 +2940,7 @@ internal fun HelpCenterScreen(
                     SpacerH6Entry()
                     AppBodyTextEntry(
                         note,
-                        color = appPrimaryColorEntry(),
+                        color = appPrimaryColorEntry()
                     )
                 }
             }
@@ -2947,7 +2953,7 @@ internal fun HelpCenterScreen(
                     // could overflow saved state.
                     onValueChange = { query = it.takeEntry(100) },
                     label = "搜问题",
-                    placeholder = "比如：签名、离线、收藏、更新",
+                    placeholder = "比如：签名、离线、收藏、更新"
                 )
             }
             itemEntry(key = "help-groups", contentType = "help-groups") {
@@ -2964,7 +2970,7 @@ internal fun HelpCenterScreen(
                     ) {
                         runV20ActionEntry(
                             V20Action.FEATURES, state, onPage,
-                            onOpenTab, onCompare, onCategoryDepth,
+                            onOpenTab, onCompare, onCategoryDepth
                         )
                     }
                     MenuRowEntry(
@@ -2973,7 +2979,7 @@ internal fun HelpCenterScreen(
                     ) {
                         runV20ActionEntry(
                             V20Action.COVERAGE, state, onPage,
-                            onOpenTab, onCompare, onCategoryDepth,
+                            onOpenTab, onCompare, onCategoryDepth
                         )
                     }
                     MenuRowEntry(
@@ -2982,7 +2988,7 @@ internal fun HelpCenterScreen(
                     ) {
                         runV20ActionEntry(
                             V20Action.SETTINGS, state, onPage,
-                            onOpenTab, onCompare, onCategoryDepth,
+                            onOpenTab, onCompare, onCategoryDepth
                         )
                     }
                     MenuRowEntry(
@@ -2991,7 +2997,7 @@ internal fun HelpCenterScreen(
                     ) {
                         runV20ActionEntry(
                             V20Action.LICENSES, state, onPage,
-                            onOpenTab, onCompare, onCategoryDepth,
+                            onOpenTab, onCompare, onCategoryDepth
                         )
                     }
                     MenuRowEntry(
@@ -3000,7 +3006,7 @@ internal fun HelpCenterScreen(
                     ) {
                         runV20ActionEntry(
                             V20Action.ABOUT, state, onPage,
-                            onOpenTab, onCompare, onCategoryDepth,
+                            onOpenTab, onCompare, onCategoryDepth
                         )
                     }
                 }
@@ -3017,9 +3023,9 @@ internal fun HelpCenterScreen(
                         onAction = {
                             runV20ActionEntry(
                             V20Action.FEATURES, state, onPage,
-                            onOpenTab, onCompare, onCategoryDepth,
+                            onOpenTab, onCompare, onCategoryDepth
                         )
-                        },
+                        }
                     )
                 }
             }
@@ -3063,12 +3069,12 @@ internal fun HelpCenterScreen(
                             ) {
                                 AppIconEntry(
                                     IconMirroredHelpOutline,
-                                    tint = appPrimaryColorEntry(),
+                                    tint = appPrimaryColorEntry()
                                 )
                                 SpacerW12Entry()
                                 AppTitleSemiBoldTextEntry(
                                     faq.question,
-                                    modifier = sharedWeightEntry(1f),
+                                    modifier = sharedWeightEntry(1f)
                                 )
                                 AppIconEntry(
                                     if (open) {
@@ -3076,7 +3082,7 @@ internal fun HelpCenterScreen(
                                     } else {
                                         IconExpandMore
                                     },
-                                    tint = appOnSurfaceVariantColorEntry(),
+                                    tint = appOnSurfaceVariantColorEntry()
                                 )
                             }
                             AppFadeVisibilityEntry(open) {
@@ -3084,7 +3090,7 @@ internal fun HelpCenterScreen(
                                     SpacerH10Entry()
                                     AppLargeTextEntry(
                                         faq.answer,
-                                        color = appOnSurfaceVariantColorEntry(),
+                                        color = appOnSurfaceVariantColorEntry()
                                     )
                                     val action = faq.action
                                     val actionLabel = faq.actionLabel
@@ -3097,14 +3103,14 @@ internal fun HelpCenterScreen(
                                                 runV20ActionEntry(
                                                 action, state, onPage,
                                                 onOpenTab, onCompare,
-                                                onCategoryDepth,
+                                                onCategoryDepth
                                             )
                                             },
                                         ) {
                                             AppPlainTextEntry(actionLabel)
                                             SpacerW6Entry()
                                             AppIconEntry(
-                                                IconMirroredKeyboardArrowRight,
+                                                IconMirroredKeyboardArrowRight
                                             )
                                         }
                                     }
@@ -3128,7 +3134,7 @@ internal fun HelpCenterScreen(
                                 IconExpandLess
                             } else {
                                 IconExpandMore
-                            },
+                            }
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry(
@@ -3136,7 +3142,7 @@ internal fun HelpCenterScreen(
                                 "收起，只看每组前三条"
                             } else {
                                 "展开全部 ${HELP_FAQS.sizeEntry()} 个问题"
-                            },
+                            }
                         )
                     }
                 }
@@ -3202,7 +3208,7 @@ private inline fun coverageExtras(
             null
         } else {
             (healthSum / healthCount) to healthCount
-        },
+        }
     )
 }
 
@@ -3280,7 +3286,7 @@ internal fun CatalogCoverageScreen(
     // download-progress ticks elsewhere must not recount the catalog.
     val report = rememberEntry(apps, cs?.catalog?.generatedAt) {
         coverageReportCached(
-            apps, cs?.catalog?.generatedAt ?: "",
+            apps, cs?.catalog?.generatedAt ?: ""
         )
     }
     // Perf (v10.17.0): cached extras; re-entering
@@ -3297,7 +3303,7 @@ internal fun CatalogCoverageScreen(
         // report identity + source + fetch time;
         // same text.
         coverageShareCached(
-            report, cs?.sourceLabel, cs?.fetchedAtMillis,
+            report, cs?.sourceLabel, cs?.fetchedAtMillis
         )
     }
     AppColumnFillMaxSize {
@@ -3318,7 +3324,7 @@ internal fun CatalogCoverageScreen(
                         } else {
                             "刷新目录"
                         },
-                        onAction = { state.refreshEntry() },
+                        onAction = { state.refreshEntry() }
                     )
                 }
             }
@@ -3333,7 +3339,7 @@ internal fun CatalogCoverageScreen(
                         title = "目录里共 $total 个 App",
                         body = report.summaryLine() +
                             "数字按本机当前目录实时计算，" +
-                            "刷新目录后这里会跟着变。",
+                            "刷新目录后这里会跟着变。"
                     )
                 }
                 itemEntry(key = "coverage-meta", contentType = "coverage-meta") {
@@ -3345,11 +3351,11 @@ internal fun CatalogCoverageScreen(
                                     "未知"
                                 } else {
                                     formatDateEntry(cs.catalog.generatedAt)
-                                },
+                                }
                             )
                             V20FactRowEntry(
                                 "目录来源",
-                                cs?.sourceLabel ?: "未知",
+                                cs?.sourceLabel ?: "未知"
                             )
                             V20FactRowEntry(
                                 "本机拉取时间",
@@ -3357,13 +3363,13 @@ internal fun CatalogCoverageScreen(
                                     "未知"
                                 } else {
                                     formatDateTimeEntry(cs.fetchedAtMillis)
-                                },
+                                }
                             )
                             if (cs?.sourceFellBack == true) {
                                 V20FactRowEntry(
                                     "镜像回退",
                                     "你选的镜像拉取失败，" +
-                                        "这份目录来自官方源",
+                                        "这份目录来自官方源"
                                 )
                             }
                             val refreshError = cs?.refreshError
@@ -3372,7 +3378,7 @@ internal fun CatalogCoverageScreen(
                             }
                             V20FactRowEntry(
                                 "商店版本",
-                                "v$SharedAppVersionName",
+                                "v$SharedAppVersionName"
                             )
                             SpacerH10Entry()
                             AppRowSpaced10 {
@@ -3387,7 +3393,7 @@ internal fun CatalogCoverageScreen(
                                         AppPlainTextEntry("刷新中…")
                                     } else {
                                         AppIconEntry(
-                                            IconRefresh,
+                                            IconRefresh
                                         )
                                         SpacerW8Entry()
                                         AppPlainTextEntry("刷新目录")
@@ -3397,13 +3403,13 @@ internal fun CatalogCoverageScreen(
                                     onClick = {
                                         sharePlainTextEntry(
                                             context, "分享目录覆盖报告",
-                                            shareText,
+                                            shareText
                                         )
                                     },
                                     modifier = sharedWeightEntry(1f),
                                 ) {
                                     AppIconEntry(
-                                        IconShare,
+                                        IconShare
                                     )
                                     SpacerW8Entry()
                                     AppPlainTextEntry("分享报告")
@@ -3417,7 +3423,7 @@ internal fun CatalogCoverageScreen(
                                 AppTextButtonEntry(
                                     onClick = {
                                         feedback = if (tryCopyTextEntry(
-                                                clipboard, shareText,
+                                                clipboard, shareText
                                             )
                                         ) {
                                             "报告文本已复制，" +
@@ -3429,7 +3435,7 @@ internal fun CatalogCoverageScreen(
                                     },
                                 ) {
                                     AppIconEntry(
-                                        IconContentCopy,
+                                        IconContentCopy
                                     )
                                     SpacerW8Entry()
                                     AppPlainTextEntry("复制文本")
@@ -3438,7 +3444,7 @@ internal fun CatalogCoverageScreen(
                                     onClick = {
                                         feedback = if (tryCopyTextEntry(
                                                 clipboard,
-                                                report.toMarkdown(),
+                                                report.toMarkdown()
                                             )
                                         ) {
                                             "Markdown 报告已复制。"
@@ -3449,7 +3455,7 @@ internal fun CatalogCoverageScreen(
                                     },
                                 ) {
                                     AppIconEntry(
-                                        IconContentCopy,
+                                        IconContentCopy
                                     )
                                     SpacerW8Entry()
                                     AppPlainTextEntry("复制 Markdown")
@@ -3459,7 +3465,7 @@ internal fun CatalogCoverageScreen(
                             if (!fb.isNullOrBlankEntry()) {
                                 AppBodySemiBoldTextEntry(
                                     fb,
-                                    color = appPrimaryColorEntry(),
+                                    color = appPrimaryColorEntry()
                                 )
                             }
                         }
@@ -3474,35 +3480,35 @@ internal fun CatalogCoverageScreen(
                             V20FactRowEntry("App 总数", "$total 个")
                             V20FactRowEntry(
                                 "分类",
-                                "${report.categoryCount} 个",
+                                "${report.categoryCount} 个"
                             )
                             V20FactRowEntry("作者", "${report.authorCount} 位")
                             V20FactRowEntry(
                                 "许可证种类",
-                                "${report.licenseCount} 种",
+                                "${report.licenseCount} 种"
                             )
                             V20FactRowEntry(
                                 "人工精选 / 自动发现",
                                 "${report.curatedCount} 个 / " +
-                                    "${report.autoCount} 个",
+                                    "${report.autoCount} 个"
                             )
                             V20FactRowEntry(
                                 "店内直下 / 官方外链",
                                 "${report.inStoreCount} 个 / " +
-                                    "${report.externalCount} 个",
+                                    "${report.externalCount} 个"
                             )
                             V20FactRowEntry(
                                 "精选推荐",
-                                "${report.featuredCount} 个",
+                                "${report.featuredCount} 个"
                             )
                             V20FactRowEntry(
                                 "标注久未更新",
-                                "${report.staleCount} 个",
+                                "${report.staleCount} 个"
                             )
                             V20FactRowEntry(
                                 "官方截图 / 版本历史",
                                 "${report.screenshotTotal} 张 / " +
-                                    "${report.historyEntryTotal} 条",
+                                    "${report.historyEntryTotal} 条"
                             )
                             V20FactRowEntry(
                                 "核心资料齐全度",
@@ -3511,7 +3517,7 @@ internal fun CatalogCoverageScreen(
                                         "（满分 100，只算核心资料）"
                                 } else {
                                     "还算不出来"
-                                },
+                                }
                             )
                             V20FactRowEntry(
                                 "安装包总体积",
@@ -3521,7 +3527,7 @@ internal fun CatalogCoverageScreen(
                                     formatSizeEntry(distribution.totalKnownBytes) +
                                         "（${distribution.knownSizeCount} 个" +
                                         "有体积数据）"
-                                },
+                                }
                             )
                             V20FactRowEntry(
                                 "单个包中位体积",
@@ -3529,7 +3535,7 @@ internal fun CatalogCoverageScreen(
                                     "未知"
                                 } else {
                                     formatSizeEntry(distribution.medianSizeBytes)
-                                },
+                                }
                             )
                             V20FactRowEntry(
                                 "平均质量分",
@@ -3538,7 +3544,7 @@ internal fun CatalogCoverageScreen(
                                 } else {
                                     "${qualityMean.firstEntry()} 分" +
                                         "（${qualityMean.secondEntry()} 个已打分）"
-                                },
+                                }
                             )
                             V20FactRowEntry(
                                 "平均健康分",
@@ -3547,7 +3553,7 @@ internal fun CatalogCoverageScreen(
                                 } else {
                                     "${healthMean.firstEntry()} 分" +
                                         "（${healthMean.secondEntry()} 个已打分）"
-                                },
+                                }
                             )
                         }
                     }
@@ -3562,13 +3568,13 @@ internal fun CatalogCoverageScreen(
                                 AppBodyTextEntry(
                                     "下面这些条目共用了同一个包名或 id，" +
                                         "是目录数据的问题，不是你的手机的问题。",
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                                 for (group in report.duplicateGroups) {
                                     SpacerH10Entry()
                                     AppTitleSemiBoldTextEntry(
                                         group.label,
-                                        color = appErrorColorEntry(),
+                                        color = appErrorColorEntry()
                                     )
                                     AppBodyTextEntry(
                                         // Perf (v6.66.0):
@@ -3578,13 +3584,13 @@ internal fun CatalogCoverageScreen(
                                             var first = true
                                             for (app in group.apps) {
                                                 if (!first) {
-                                                    appendEntry("、")
+                                                    appendEntry('、')
                                                 }
                                                 first = false
                                                 appendEntry(app.name)
                                             }
                                         },
-                                        color = appOnSurfaceVariantColorEntry(),
+                                        color = appOnSurfaceVariantColorEntry()
                                     )
                                 }
                             }
@@ -3603,7 +3609,7 @@ internal fun CatalogCoverageScreen(
                                     "安装包大小只算店内下载。" +
                                     "「没覆盖」只说明目录里没记录到，" +
                                     "不等于 App 本身没有。",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                             SpacerH8Entry()
                             for (metric in report.metrics) {
@@ -3613,7 +3619,7 @@ internal fun CatalogCoverageScreen(
                                     count = metric.coveredCount,
                                     total = metric.applicableCount,
                                     note = metric.note,
-                                    valueLabel = metric.countLabel,
+                                    valueLabel = metric.countLabel
                                 )
                             }
                         }
@@ -3628,7 +3634,7 @@ internal fun CatalogCoverageScreen(
                             for (slice in distribution.byCategory) {
                                 V20BarEntry(
                                     slice.label, slice.count, total,
-                                    valueLabel = slice.countLabel,
+                                    valueLabel = slice.countLabel
                                 )
                             }
                         }
@@ -3641,17 +3647,17 @@ internal fun CatalogCoverageScreen(
                     GroupCard {
                         AppColumnPadding18 {
                             AppTitleSemiBoldTextEntry(
-                                "来源",
+                                "来源"
                             )
                             for (slice in distribution.bySource) {
                                 V20BarEntry(
                                     slice.label, slice.count, total,
-                                    valueLabel = slice.countLabel,
+                                    valueLabel = slice.countLabel
                                 )
                             }
                             SpacerH10Entry()
                             AppTitleSemiBoldTextEntry(
-                                "许可证",
+                                "许可证"
                             )
                             for (slice in distribution.byLicense
                                 .foldOtherSlices(8)) {
@@ -3659,7 +3665,7 @@ internal fun CatalogCoverageScreen(
                                     slice.label.ifBlankDirect { "未标注" },
                                     slice.count, total,
                                     note = slice.subLabel.ifBlankOrNullDirect(),
-                                    valueLabel = slice.countLabel,
+                                    valueLabel = slice.countLabel
                                 )
                             }
                         }
@@ -3677,7 +3683,7 @@ internal fun CatalogCoverageScreen(
                             V20BarEntry(
                                 "超过一年没更新", freshness[3], total,
                                 "不代表不能用，只是作者最近没发新版；" +
-                                    "详情页会标注久未更新。",
+                                    "详情页会标注久未更新。"
                             )
                             V20BarEntry("发布时间未知", freshness[4], total)
                         }
@@ -3691,7 +3697,7 @@ internal fun CatalogCoverageScreen(
                         AppBodyTextEntry(
                             "选一项资料，下面列出适用的 App 里还没" +
                                 "记录到这一项的，点任意一行进详情核对。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         SpacerH10Entry()
                         V20ChipRowEntry(
@@ -3715,7 +3721,7 @@ internal fun CatalogCoverageScreen(
                             icon = IconInsights,
                             title = "还没选要看的缺口",
                             subtitle = "点上面任意一项，比如「官方截图」，" +
-                                "这里就会列出还没截图的 App。",
+                                "这里就会列出还没截图的 App。"
                         )
                     }
                 } else if (gapMetric.applicableCount == 0) {
@@ -3724,7 +3730,7 @@ internal fun CatalogCoverageScreen(
                             icon = IconInsights,
                             title = "这一项暂时不适用",
                             subtitle = "当前目录里没有适用的 App，" +
-                                "所以不算缺口。${gapMetric.note}" + "。",
+                                "所以不算缺口。${gapMetric.note}" + "。"
                         )
                     }
                 } else if (gapMetric.isComplete) {
@@ -3734,7 +3740,7 @@ internal fun CatalogCoverageScreen(
                             title = "这一项全覆盖了",
                             subtitle = "适用的 ${gapMetric.applicableCount} 个" +
                                 " App 都有「${gapMetric.label}」记录，" +
-                                "没有缺口。",
+                                "没有缺口。"
                         )
                     }
                 } else {
@@ -3742,7 +3748,7 @@ internal fun CatalogCoverageScreen(
                         AppTitleSemiBoldTextEntry(
                             "「${gapMetric.label}」还缺 " +
                                 "${gapMetric.missingApps.sizeEntry()} 个" +
-                                "（适用 ${gapMetric.applicableCount} 个）：",
+                                "（适用 ${gapMetric.applicableCount} 个）："
                         )
                     }
                     val visibleGaps = if (showAllGaps) {
@@ -3770,20 +3776,20 @@ internal fun CatalogCoverageScreen(
                                     AppTitleSemiBoldTextEntry(
                                         app.name,
                                         maxLines = 1,
-                                        overflow = SharedOverflowEllipsis,
+                                        overflow = SharedOverflowEllipsis
                                     )
                                     AppBodyTextEntry(
                                         app.category + " · ${app.author}" +
                                             " · ${app.sourceLabel}",
                                         color = appOnSurfaceVariantColorEntry(),
                                         maxLines = 1,
-                                        overflow = SharedOverflowEllipsis,
+                                        overflow = SharedOverflowEllipsis
                                     )
                                 }
                                 AppDescribedIconEntry(
                                     IconMirroredKeyboardArrowRight,
                                     contentDescription = "查看详情",
-                                    tint = appOnSurfaceVariantColorEntry(),
+                                    tint = appOnSurfaceVariantColorEntry()
                                 )
                             }
                         }
@@ -3803,14 +3809,14 @@ internal fun CatalogCoverageScreen(
                                         "展开全部 " +
                                             "${gapMetric.missingApps.sizeEntry()} " +
                                             "个缺口 App"
-                                    },
+                                    }
                                 )
                                 AppIconEntry(
                                     if (showAllGaps) {
                                         IconExpandLess
                                     } else {
                                         IconExpandMore
-                                    },
+                                    }
                                 )
                             }
                         }
@@ -3967,7 +3973,7 @@ internal fun FeatureListScreen(
         // Perf (v6.65.0): map copied the labels;
         // collect directly. Same labels, same order.
         val out = arrayListEntry<String>(
-            FeatureGroup.entries.sizeEntry(),
+            FeatureGroup.entries.sizeEntry()
         )
         for (group in FeatureGroup.entries) {
             out.addEntry(group.label)
@@ -4026,7 +4032,7 @@ internal fun FeatureListScreen(
                         "每项都写了入口在哪、哪个版本起有。" +
                         "其中 ${FeatureChecklist.navigableCount} 项" +
                         "带箭头，点进去就是那个页面；" +
-                        "没箭头的写明了入口位置。",
+                        "没箭头的写明了入口位置。"
                 )
             }
             // The 离线目录兜底 row refreshes the catalog in place;
@@ -4041,7 +4047,7 @@ internal fun FeatureListScreen(
                         SpacerW10Entry()
                         AppBodySemiBoldTextEntry(
                             "正在刷新目录…",
-                            color = appPrimaryColorEntry(),
+                            color = appPrimaryColorEntry()
                         )
                     }
                 }
@@ -4052,13 +4058,13 @@ internal fun FeatureListScreen(
                         onClick = {
                             sharePlainTextEntry(
                                 context, "分享全功能清单",
-                                FeatureChecklist.toShareTextFeatureChecklistEntry(),
+                                FeatureChecklist.toShareTextFeatureChecklistEntry()
                             )
                         },
                         modifier = SharedFillMaxWidth,
                     ) {
                         AppIconEntry(
-                            IconShare,
+                            IconShare
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("分享清单")
@@ -4067,7 +4073,7 @@ internal fun FeatureListScreen(
                         onClick = {
                             feedback = if (tryCopyTextEntry(
                                     clipboard,
-                                    FeatureChecklist.toShareTextFeatureChecklistEntry(),
+                                    FeatureChecklist.toShareTextFeatureChecklistEntry()
                                 )
                             ) {
                                 "清单文本已复制，" +
@@ -4080,7 +4086,7 @@ internal fun FeatureListScreen(
                         modifier = SharedFillMaxWidth,
                     ) {
                         AppIconEntry(
-                            IconContentCopy,
+                            IconContentCopy
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("复制清单")
@@ -4090,7 +4096,7 @@ internal fun FeatureListScreen(
                     onClick = {
                         feedback = if (tryCopyTextEntry(
                                 clipboard,
-                                FeatureChecklist.toMarkdownFeatureChecklistEntry(),
+                                FeatureChecklist.toMarkdownFeatureChecklistEntry()
                             )
                         ) {
                             "Markdown 清单已复制。"
@@ -4101,7 +4107,7 @@ internal fun FeatureListScreen(
                     },
                 ) {
                     AppIconEntry(
-                        IconContentCopy,
+                        IconContentCopy
                     )
                     SpacerW8Entry()
                     AppPlainTextEntry("复制 Markdown")
@@ -4111,7 +4117,7 @@ internal fun FeatureListScreen(
                     SpacerH6Entry()
                     AppBodySemiBoldTextEntry(
                         fb,
-                        color = appPrimaryColorEntry(),
+                        color = appPrimaryColorEntry()
                     )
                 }
             }
@@ -4123,7 +4129,7 @@ internal fun FeatureListScreen(
                     // as the help search above.
                     onValueChange = { query = it.takeEntry(100) },
                     label = "搜功能",
-                    placeholder = "比如：收藏、限速、小部件、备份",
+                    placeholder = "比如：收藏、限速、小部件、备份"
                 )
             }
             itemEntry(key = "features-groups", contentType = "features-groups") {
@@ -4140,9 +4146,9 @@ internal fun FeatureListScreen(
                         onAction = {
                             runV20ActionEntry(
                                 V20Action.HELP, state, onPage,
-                                onOpenTab, onCompare, onCategoryDepth,
+                                onOpenTab, onCompare, onCategoryDepth
                             )
-                        },
+                        }
                     )
                 }
             }
@@ -4157,12 +4163,12 @@ internal fun FeatureListScreen(
                 itemEntry(key = "features-group-${featureGroup.id}", contentType = "features-group-${featureGroup.id}") {
                     AppColumnBareEntry {
                         SectionTitleEntry(
-                            "${featureGroup.label}（${inGroupAll.sizeEntry()}）",
+                            "${featureGroup.label}（${inGroupAll.sizeEntry()}）"
                         )
                         AppBodyTextEntry(
                             featureGroup.description,
                             color = appOnSurfaceVariantColorEntry(),
-                            modifier = SharedPaddingStart4,
+                            modifier = SharedPaddingStart4
                         )
                     }
                 }
@@ -4177,7 +4183,7 @@ internal fun FeatureListScreen(
                             if (action != null) {
                                 runV20ActionEntry(
                                     action, state, onPage, onOpenTab,
-                                    onCompare, onCategoryDepth,
+                                    onCompare, onCategoryDepth
                                 )
                             }
                         },
@@ -4195,24 +4201,24 @@ internal fun FeatureListScreen(
                                 AppIconEntry(
                                     featureIcon(item.iconId),
                                     tint = appPrimaryColorEntry(),
-                                    modifier = SharedSize28,
+                                    modifier = SharedSize28
                                 )
                             }
                             SpacerW12Entry()
                             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleSemiBoldTextEntry(
-                                    item.title,
+                                    item.title
                                 )
                                 SpacerH2Entry()
                                 AppBodyTextEntry(
                                     item.description,
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                                 if (item.note.isNotBlankEntry()) {
                                     SpacerH2Entry()
                                     AppSmallTextEntry(
                                         item.note,
-                                        color = appOnSurfaceVariantColorEntry(),
+                                        color = appOnSurfaceVariantColorEntry()
                                     )
                                 }
                                 SpacerH4Entry()
@@ -4220,14 +4226,14 @@ internal fun FeatureListScreen(
                                     "入口：${item.entry}" +
                                         " · ${item.sinceLabel}",
                                     style = sharedTextStyleEntry(8, SharedFontWeightSemiBold),
-                                    color = appPrimaryColorEntry(),
+                                    color = appPrimaryColorEntry()
                                 )
                             }
                             if (action != null) {
                                 AppDescribedIconEntry(
                                     IconMirroredKeyboardArrowRight,
                                     contentDescription = "打开${item.title}",
-                                    tint = appOnSurfaceVariantColorEntry(),
+                                    tint = appOnSurfaceVariantColorEntry()
                                 )
                             }
                         }
@@ -4248,7 +4254,7 @@ internal fun FeatureListScreen(
                                 IconExpandLess
                             } else {
                                 IconExpandMore
-                            },
+                            }
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry(
@@ -4257,7 +4263,7 @@ internal fun FeatureListScreen(
                             } else {
                                 "展开全部 " +
                                     "${FeatureChecklist.totalCount} 项功能"
-                            },
+                            }
                         )
                     }
                 }
@@ -4266,20 +4272,20 @@ internal fun FeatureListScreen(
                 SpacerH6Entry()
                 AppBodyTextEntry(
                     "目录里现在共 ${state.apps.sizeEntry()} 个 App。",
-                    color = appOnSurfaceVariantColorEntry(),
+                    color = appOnSurfaceVariantColorEntry()
                 )
                 SpacerH10Entry()
                 AppOutlinedButtonEntry(
                     onClick = {
                         runV20ActionEntry(
                             V20Action.COVERAGE, state, onPage,
-                            onOpenTab, onCompare, onCategoryDepth,
+                            onOpenTab, onCompare, onCategoryDepth
                         )
                     },
                     modifier = SharedFillMaxWidth,
                 ) {
                     AppIconEntry(
-                        IconDataset,
+                        IconDataset
                     )
                     SpacerW8Entry()
                     AppPlainTextEntry("看目录覆盖报告")
@@ -4321,7 +4327,7 @@ private inline fun coverageShareCached(
             appendLineEntry(
                 "目录来源 $sourceLabel，" +
                     "本机拉取于 " +
-                    formatDateTimeEntry(fetchedAtMillis),
+                    formatDateTimeEntry(fetchedAtMillis)
             )
         }
         appendEntry(report.toShareText())
@@ -4466,7 +4472,7 @@ private inline fun faqItemEntry(
     question,
     answer,
     actionLabel,
-    action,
+    action
 )
 
 // v10.105.0 shared entries: constructors,

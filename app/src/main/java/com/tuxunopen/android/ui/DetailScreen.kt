@@ -1,7 +1,7 @@
 @file:OptIn(
     ExperimentalLayoutApi::class,
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android.ui
@@ -198,7 +198,7 @@ internal fun DetailScreen(
                     AppDescribedIconEntry(IconMirroredArrowBack, contentDescription = "返回")
                 }
             },
-            windowInsets = appTopAppBarWindowInsetsEntry(),
+            windowInsets = appTopAppBarWindowInsetsEntry()
         )
         // Landscape / wide two-pane (v1.1.0): summary + install
         // pinned left, details scroll right. Portrait keeps the
@@ -222,14 +222,14 @@ internal fun DetailScreen(
                                 AppHeadlineMediumBoldTextEntry(app.name, color = appOnSurfaceColorEntry())
                                 AppLargeTextEntry(
                                     "作者：${app.author}",
-                                    color = appOnSurfaceColorEntry(),
+                                    color = appOnSurfaceColorEntry()
                                 )
                                 SourceBadge(app)
                                 AppLargeTextEntry(
                                     app.intro.ifBlankDirect {
                                         app.description
                                     },
-                                    color = appOnSurfaceColorEntry(),
+                                    color = appOnSurfaceColorEntry()
                                 )
                                 SpacerH18Entry()
                                 InstallButtonEntry(
@@ -244,7 +244,7 @@ internal fun DetailScreen(
                                     onCancel = {
                                         state.cancelDownloadEntry(app)
                                     },
-                                    modifier = SharedFillMaxWidth,
+                                    modifier = SharedFillMaxWidth
                                 )
                                 if (state.pausedAll &&
                                     (download is
@@ -257,7 +257,7 @@ internal fun DetailScreen(
                                         "已全部暂停，进度保留着，" +
                                             "去下载队列点「继续全部」" +
                                             "接着下。",
-                                        color = appOnSurfaceColorEntry(),
+                                        color = appOnSurfaceColorEntry()
                                     )
                                 }
                                 SpacerH8Entry()
@@ -284,7 +284,7 @@ internal fun DetailScreen(
                                                 } else {
                                                     "收藏"
                                                 },
-                                            tint = appPrimaryColorEntry(),
+                                            tint = appPrimaryColorEntry()
                                         )
                                     }
                                     AppBodyTextEntry(
@@ -293,7 +293,7 @@ internal fun DetailScreen(
                                         } else {
                                             "收藏这个 App"
                                         },
-                                        color = appOnSurfaceColorEntry(),
+                                        color = appOnSurfaceColorEntry()
                                     )
                                 }
                             }
@@ -321,7 +321,7 @@ internal fun DetailScreen(
                             SpacerH2Entry()
                             AppLargeTextEntry(
                                 "作者：${app.author}",
-                                color = appOnSurfaceColorEntry(),
+                                color = appOnSurfaceColorEntry()
                             )
                             SourceBadge(app)
                         }
@@ -329,7 +329,7 @@ internal fun DetailScreen(
                     SpacerH14Entry()
                     AppLargeTextEntry(
                         app.intro.ifBlankDirect { app.description },
-                        color = appOnSurfaceColorEntry(),
+                        color = appOnSurfaceColorEntry()
                     )
                     SpacerH18Entry()
                     AppCenterRowEntry() {
@@ -341,7 +341,7 @@ internal fun DetailScreen(
                             onInstall = { state.installEntry(app) },
                             onOpen = { state.openEntry(app) },
                             onCancel = { state.cancelDownloadEntry(app) },
-                            modifier = sharedWeightEntry(1f),
+                            modifier = sharedWeightEntry(1f)
                         )
                         SpacerW4Entry()
                         val shareContext =
@@ -356,21 +356,21 @@ internal fun DetailScreen(
                                         type = "text/plain"
                                         putExtra(
                                             SharedIntentExtraSubject,
-                                            app.name + " · 开源 App",
+                                            app.name + " · 开源 App"
                                         )
                                         putExtra(
                                             SharedIntentExtraText,
-                                            shareText(app),
+                                            shareText(app)
                                         )
                                     },
                                     "分享 ${app.name}",
-                                ),
+                                )
                             )
                         }) {
                             AppDescribedIconEntry(
                                 IconShare,
                                 contentDescription = "分享 ${app.name}",
-                                tint = appPrimaryColorEntry(),
+                                tint = appPrimaryColorEntry()
                             )
                         }
                         AppIconButtonEntry( onClick = { state.toggleFavoriteEntry(app) }) {
@@ -390,7 +390,7 @@ internal fun DetailScreen(
                                     } else {
                                         "收藏"
                                     },
-                                    tint = appPrimaryColorEntry(),
+                                    tint = appPrimaryColorEntry()
                                 )
                             }
                         }
@@ -400,12 +400,12 @@ internal fun DetailScreen(
                         AppCenterRowEntry() {
                             AppIconEntry(
                                 IconErrorOutline,
-                                tint = appErrorColorEntry(),
+                                tint = appErrorColorEntry()
                             )
                             SpacerW6Entry()
                             AppBodyTextEntry(
                                 download.reason,
-                                color = appErrorColorEntry(),
+                                color = appErrorColorEntry()
                             )
                         }
                     }
@@ -417,7 +417,7 @@ internal fun DetailScreen(
                             } else {
                                 "许可证不允许店内下载，去官方页面获取"
                             },
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                 }
@@ -448,7 +448,7 @@ internal fun DetailScreen(
                 }
                 InfoChipEntry(
                     dateChip,
-                    IconCalendarMonth,
+                    IconCalendarMonth
                 )
                 InfoChipEntry(app.category, IconFolder)
             }
@@ -471,7 +471,7 @@ internal fun DetailScreen(
             if (restDescription.isNotBlankEntry()) {
                 SectionTitleEntry("介绍")
                 AppLargeTextEntry(
-                    restDescription,
+                    restDescription
                 )
             }
             // Compact actions (v3.4.0 redesign): compare and
@@ -498,9 +498,9 @@ internal fun DetailScreen(
                                 app.id in state.compareIds ->
                                     "已加入对比"
                                 else -> "加入对比"
-                            },
+                            }
                         )
-                    }, border = appFilterChipBorderEntry(true, app.id in state.compareIds),
+                    }, border = appFilterChipBorderEntry(true, app.id in state.compareIds)
                 )
                 AppFilterChipEntry(
                     selected = app.id in state.subscriptions,
@@ -508,7 +508,7 @@ internal fun DetailScreen(
                         state.toggleSubscriptionEntry(app)
                         hapticsTickEntry()
                     },
-                    label = { AppPlainTextEntry("更新提醒") }, border = appFilterChipBorderEntry(true, app.id in state.subscriptions),
+                    label = { AppPlainTextEntry("更新提醒") }, border = appFilterChipBorderEntry(true, app.id in state.subscriptions)
                 )
                 AppFilterChipEntry(
                     selected = state.isCatalogSubscribedEntry(
@@ -516,13 +516,13 @@ internal fun DetailScreen(
                     ),
                     onClick = {
                         state.toggleCatalogSubscriptionEntry(
-                            CatalogSubscriptionKind.AUTHOR, app.author,
+                            CatalogSubscriptionKind.AUTHOR, app.author
                         )
                         hapticsTickEntry()
                     },
                     label = { AppPlainTextEntry("关注作者") }, border = appFilterChipBorderEntry(true, state.isCatalogSubscribedEntry(
                         CatalogSubscriptionKind.AUTHOR, app.author,
-                    )),
+                    ))
                 )
                 AppFilterChipEntry(
                     selected = false,
@@ -530,7 +530,7 @@ internal fun DetailScreen(
                         showShareCard = true
                         hapticsTickEntry()
                     },
-                    label = { AppPlainTextEntry("分享卡片") }, border = appFilterChipBorderEntry(true, false),
+                    label = { AppPlainTextEntry("分享卡片") }, border = appFilterChipBorderEntry(true, false)
                 )
             }
             if (showShareCard) {
@@ -573,7 +573,7 @@ internal fun DetailScreen(
                                     .heightInEntry(min = 180.dpEntry(), max = 300.dpEntry()),
                                 contentScale = SharedContentScaleFit,
                                 contentDescription = app.name +
-                                    " 截图 ${index + 1}，点按全屏看",
+                                    " 截图 ${index + 1}，点按全屏看"
                             )
                         }
                     }
@@ -583,7 +583,7 @@ internal fun DetailScreen(
                         screenshots = app.screenshots,
                         startIndex = startIndex,
                         appName = app.name,
-                        onDismiss = { viewerIndex = null },
+                        onDismiss = { viewerIndex = null }
                     )
                 }
             }
@@ -601,11 +601,11 @@ internal fun DetailScreen(
                     AppCenterRowEntry() {
                         AppIconEntry(
                             IconVerifiedUser,
-                            tint = appPrimaryColorEntry(),
+                            tint = appPrimaryColorEntry()
                         )
                         SpacerW8Entry()
                         AppHeadlineBoldTextEntry(
-                            "信息",
+                            "信息"
                         )
                     }
                     SpacerH4Entry()
@@ -614,7 +614,7 @@ internal fun DetailScreen(
                         value = app.licenseName +
                             if (app.license.isNotBlankEntry()) "（${app.license}）" else "",
                         helpTitle = app.licenseName,
-                        helpBody = licenseExplanationEntry(app.license),
+                        helpBody = licenseExplanationEntry(app.license)
                     )
                     if (app.stars != null) {
                         HelpRowEntry(
@@ -624,7 +624,7 @@ internal fun DetailScreen(
                             helpTitle = "星标是什么？",
                             helpBody = "星标就是 GitHub 上的点赞收藏：多少人给这个项目点过星。" +
                                 "星越多，通常说明用的人越多、越受认可；" +
-                                "但星多不等于绝对安全，所以商店还会核对来源、许可证和安装包。",
+                                "但星多不等于绝对安全，所以商店还会核对来源、许可证和安装包。"
                         )
                     }
                     HelpRowEntry(
@@ -634,7 +634,7 @@ internal fun DetailScreen(
                         helpBody = "GitHub 是全球最大的开源代码托管平台，作者在那里发布源代码和安装包；" +
                             "F-Droid 是专门收录开源安卓 App 的官方仓库。" +
                             "本店只从作者自己的官方渠道拿包，不从第三方网站转存，" +
-                            "这样能保证包没被别人动过手脚。",
+                            "这样能保证包没被别人动过手脚。"
                     )
                     SpacerH6Entry()
                     val linkContext =
@@ -649,7 +649,7 @@ internal fun DetailScreen(
                                 onClick = {
                                     linkContext.safeOpenUrlEntry(repoUrl)
                                 },
-                                label = { AppPlainTextEntry("官方仓库") },
+                                label = { AppPlainTextEntry("官方仓库") }
                             )
                         }
                         if (app.sourceUrl != null) {
@@ -657,7 +657,7 @@ internal fun DetailScreen(
                                 onClick = {
                                     linkContext.safeOpenUrlEntry(app.sourceUrl)
                                 },
-                                label = { AppPlainTextEntry("发布页面") },
+                                label = { AppPlainTextEntry("发布页面") }
                             )
                         }
                         if (!app.isExternal && app.downloadUrl.isNotBlankEntry()) {
@@ -666,10 +666,10 @@ internal fun DetailScreen(
                                     linkContext.safeCopyText(
                                         linkClipboard,
                                         app.downloadUrl,
-                                        "官方下载链接已复制",
+                                        "官方下载链接已复制"
                                     )
                                 },
-                                label = { AppPlainTextEntry("复制官方下载链接") },
+                                label = { AppPlainTextEntry("复制官方下载链接") }
                             )
                         }
                     }
@@ -677,7 +677,7 @@ internal fun DetailScreen(
                         AppPlainTextEntry(if (techExpanded) "收起技术细节" else "看技术细节")
                         AppIconEntry(
                             if (techExpanded) IconExpandLess
-                            else IconExpandMore,
+                            else IconExpandMore
                         )
                     }
                     AppFadeVisibilityEntry(techExpanded) {
@@ -690,7 +690,7 @@ internal fun DetailScreen(
                                     linkContext.safeCopyText(
                                         clipboard,
                                         app.packageName,
-                                        "包名已复制",
+                                        "包名已复制"
                                     )
                                 },
                                 shapes = appButtonShapesEntry(),
@@ -707,7 +707,7 @@ internal fun DetailScreen(
                                 InfoRowEntry(
                                     "校验值",
                                     app.digest
-                                        ?: "官方没提供，安装前核对包名与签名",
+                                        ?: "官方没提供，安装前核对包名与签名"
                                 )
                             }
                             if (installed?.certSha256 != null) {
@@ -732,7 +732,7 @@ internal fun DetailScreen(
                             // Perf (v10.25.0): re-entry
                             // cache; same groups.
                             permissionGroupsCachedEntry(
-                                installed.permissions,
+                                installed.permissions
                             )
                         }
                         for (group in installedGroups) {
@@ -740,7 +740,7 @@ internal fun DetailScreen(
                         }
                     } else if (installed != null) {
                         AppBodyTextEntry(
-                            "已装版本没有声明任何权限。",
+                            "已装版本没有声明任何权限。"
                         )
                     } else {
                         val catalogGroups = rememberEntry(
@@ -749,7 +749,7 @@ internal fun DetailScreen(
                             // Perf (v10.25.0): re-entry
                             // cache; same groups.
                             permissionGroupsCachedEntry(
-                                app.permissions,
+                                app.permissions
                             )
                         }
                         for (group in catalogGroups) {
@@ -783,7 +783,7 @@ internal fun DetailScreen(
                                 notes
                             } else {
                                 notes.takeEntry(600).trimEndEntry() + "…"
-                            },
+                            }
                         )
                         if (notes.lengthEntry() > 600) {
                             AppTextButtonEntry(
@@ -797,14 +797,14 @@ internal fun DetailScreen(
                                         "收起更新说明"
                                     } else {
                                         "展开全文"
-                                    },
+                                    }
                                 )
                                 AppIconEntry(
                                     if (notesExpanded) {
                                         IconExpandLess
                                     } else {
                                         IconExpandMore
-                                    },
+                                    }
                                 )
                             }
                         }
@@ -844,7 +844,7 @@ internal fun DetailScreen(
                     notes.addEntry(
                         if (entry.notes.isBlankEntry() ||
                             app.releaseNotes.containsEntry(
-                                entry.notes.takeEntry(80),
+                                entry.notes.takeEntry(80)
                             )
                         ) {
                             ""
@@ -856,7 +856,7 @@ internal fun DetailScreen(
                             } else {
                                 full
                             }
-                        },
+                        }
                     )
                 }
                 val built = older to notes
@@ -883,7 +883,7 @@ internal fun DetailScreen(
                             // cache keyed by the history
                             // list identity; same rows.
                             detailShownHistoryCached(
-                                olderHistory,
+                                olderHistory
                             )
                         }
                         for (index in
@@ -901,12 +901,12 @@ internal fun DetailScreen(
                                     } else {
                                         ""
                                     },
-                                style = sharedTextStyleEntry(1, SharedFontWeightMedium),
+                                style = sharedTextStyleEntry(1, SharedFontWeightMedium)
                             )
                             if (historyNotes[index].isNotBlankEntry()) {
                                 AppSmallTextEntry(
                                     historyNotes[index],
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                             }
                         }
@@ -923,7 +923,7 @@ internal fun DetailScreen(
                                     } else {
                                         IconExpandMore
                                     },
-                                    modifier = SharedSize18,
+                                    modifier = SharedSize18
                                 )
                                 SpacerW6Entry()
                                 AppPlainTextEntry(
@@ -932,7 +932,7 @@ internal fun DetailScreen(
                                     } else {
                                         "展开全部 " +
                                             olderHistory.sizeEntry() + " 条"
-                                    },
+                                    }
                                 )
                             }
                         }
@@ -949,7 +949,7 @@ internal fun DetailScreen(
                             ) {
                                 AppIconEntry(
                                     IconOpenInNew,
-                                    modifier = SharedSize18,
+                                    modifier = SharedSize18
                                 )
                                 SpacerW6Entry()
                                 AppPlainTextEntry(
@@ -957,7 +957,7 @@ internal fun DetailScreen(
                                         "查看官方发布页"
                                     } else {
                                         "查看官方页面"
-                                    },
+                                    }
                                 )
                             }
                         }
@@ -1006,7 +1006,7 @@ internal fun DetailScreen(
                     }
                     if (rel.license.isNotBlankEntry() &&
                         rel.license.equalsIgnoreCaseEntry(
-                            app.license, ignoreCase = true,
+                            app.license, ignoreCase = true
                         )
                     ) {
                         score += 2
@@ -1051,7 +1051,7 @@ internal fun DetailScreen(
                             scored.addEntry(pos, rel to score)
                             if (scored.sizeEntry() > 4) {
                                 scored.removeAtEntry(
-                                    scored.lastIndexEntry(),
+                                    scored.lastIndexEntry()
                                 )
                             }
                         }
@@ -1059,7 +1059,7 @@ internal fun DetailScreen(
                 }
                 (sameAuthor to scored).alsoEntry { built ->
                     DetailRelatedCache.put(
-                        state.apps, app.id, built,
+                        state.apps, app.id, built
                     )
                 }
                 }
@@ -1082,7 +1082,7 @@ internal fun DetailScreen(
                                 onDownload = { state.downloadEntry(rel) },
                                 onInstall = { state.installEntry(rel) },
                                 onOpen = { state.openEntry(rel) },
-                                onCancel = { state.cancelDownloadEntry(rel) },
+                                onCancel = { state.cancelDownloadEntry(rel) }
                             )
                         }
                     }
@@ -1110,7 +1110,7 @@ internal fun DetailScreen(
                                 onDownload = { state.downloadEntry(rel) },
                                 onInstall = { state.installEntry(rel) },
                                 onOpen = { state.openEntry(rel) },
-                                onCancel = { state.cancelDownloadEntry(rel) },
+                                onCancel = { state.cancelDownloadEntry(rel) }
                             )
                         }
                     }
@@ -1133,7 +1133,7 @@ internal fun DetailScreen(
  * Fit (not Crop) so nothing of the screenshot is cut off.
  */
 @OptIn(
-    ExperimentalFoundationApi::class,
+    ExperimentalFoundationApi::class
 )
 @Composable
 private fun ScreenshotGallery(
@@ -1147,7 +1147,7 @@ private fun ScreenshotGallery(
             initialPage = startIndex.coerceInEntry(
                 0, (screenshots.sizeEntry() - 1).coerceAtLeastEntry(0),
             ),
-            pageCount = { screenshots.sizeEntry() },
+            pageCount = { screenshots.sizeEntry() }
         )
     // Zoom (v8.2.0): pinch or double-tap to read small
     // text in a screenshot; pan while zoomed, pager locks
@@ -1165,7 +1165,7 @@ private fun ScreenshotGallery(
                 (zoomOffset.x + panChange.x)
                     .coerceInEntry(-1200f, 1200f),
                 (zoomOffset.y + panChange.y)
-                    .coerceInEntry(-1200f, 1200f),
+                    .coerceInEntry(-1200f, 1200f)
             )
         }
     }
@@ -1223,12 +1223,12 @@ private fun ScreenshotGallery(
                                     } else {
                                         zoomScale = 2.5f
                                     }
-                                },
+                                }
                             )
                         },
                     contentScale = SharedContentScaleFit,
                     contentDescription = appName +
-                        " 截图 ${page + 1}，共 ${screenshots.sizeEntry()} 张",
+                        " 截图 ${page + 1}，共 ${screenshots.sizeEntry()} 张"
                 )
             }
             AppCenterRowEntry(
@@ -1242,12 +1242,12 @@ private fun ScreenshotGallery(
                     color = appOnSurfaceColorEntry(),
                     maxLines = 2,
                     overflow = SharedOverflowEllipsis,
-                    modifier = sharedWeightEntry(1f),
+                    modifier = sharedWeightEntry(1f)
                 )
                 AppIconButtonEntry( onClick = onDismiss) {
                     AppDescribedIconEntry(
                         IconClose,
-                        contentDescription = "关闭截图",
+                        contentDescription = "关闭截图"
                     )
                 }
             }
@@ -1287,7 +1287,7 @@ private fun ScreenshotGallery(
                                         appOnSurfaceVariantColorEntry()
                                     },
                                     shape = appExtraSmallShapeEntry(),
-                                ),
+                                )
                             )
                         }
                     }
@@ -1303,7 +1303,7 @@ private fun ScreenshotGallery(
                                 galleryScope.launchEntry {
                                     pagerState.animateScrollToPage(
                                         (pagerState.currentPage - 1)
-                                            .coerceAtLeastEntry(0),
+                                            .coerceAtLeastEntry(0)
                                     )
                                 }
                             },
@@ -1311,12 +1311,12 @@ private fun ScreenshotGallery(
                         ) {
                             AppDescribedIconEntry(
                                 IconMirroredKeyboardArrowLeft,
-                                contentDescription = "上一张截图",
+                                contentDescription = "上一张截图"
                             )
                         }
                         AppSmallTextEntry(
                             "左右滑换图 · 双指或双击放大",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         AppIconButtonEntry(
                             onClick = {
@@ -1325,7 +1325,7 @@ private fun ScreenshotGallery(
                                         (pagerState.currentPage + 1)
                                             .coerceAtMostEntry(
                                                 screenshots.sizeEntry() - 1,
-                                            ),
+                                            )
                                     )
                                 }
                             },
@@ -1334,7 +1334,7 @@ private fun ScreenshotGallery(
                         ) {
                             AppDescribedIconEntry(
                                 IconMirroredKeyboardArrowRight,
-                                contentDescription = "下一张截图",
+                                contentDescription = "下一张截图"
                             )
                         }
                     }
@@ -1344,7 +1344,7 @@ private fun ScreenshotGallery(
                     text = "${pagerState.currentPage + 1} / " +
                         "${screenshots.sizeEntry()}",
                     style = sharedTextStyleEntry(7, SharedFontWeightSemiBold),
-                    color = appOnSurfaceVariantColorEntry(),
+                    color = appOnSurfaceVariantColorEntry()
                 )
             }
         }
@@ -1371,7 +1371,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             AppTitleSmallSemiBoldTextEntry(text = group.title + "（${group.items.sizeEntry()}" + " 项）")
             AppBodyTextEntry(
                 text = itemsText,
-                color = appOnSurfaceVariantColorEntry(),
+                color = appOnSurfaceVariantColorEntry()
             )
             if (group.items.sizeEntry() > 6) {
                 AppTextButtonEntry(
@@ -1385,7 +1385,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                             "收起"
                         } else {
                             "展开全部 ${group.items.sizeEntry()} 项"
-                        },
+                        }
                     )
                 }
             }
@@ -1394,7 +1394,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             AppDescribedIconEntry(
                 IconHelpOutline,
                 contentDescription = group.title + "权限是什么？",
-                tint = appPrimaryColorEntry(),
+                tint = appPrimaryColorEntry()
             )
         }
     }
@@ -1407,7 +1407,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                     modifier = Modifier.verticalScrollWithScrollbarEntry(),
                 ) {
                     AppBodyTextEntry(
-                        group.explanation,
+                        group.explanation
                     )
                 }
             },
@@ -1415,7 +1415,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 AppTextButtonEntry( onClick = { show = false }) {
                     AppPlainTextEntry("知道了")
                 }
-            },
+            }
         )
     }
 }
@@ -1428,11 +1428,11 @@ private fun InfoRow(label: String, value: String) {
         AppTextEntry(
             label,
             style = appLabelLargeStyleEntry(),
-            color = appOnSurfaceVariantColorEntry(),
+            color = appOnSurfaceVariantColorEntry()
         )
         AppBodyTextEntry(
             value,
-            modifier = SharedFillMaxWidth,
+            modifier = SharedFillMaxWidth
         )
     }
 }
@@ -1452,20 +1452,20 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 label,
                 style = appLabelLargeStyleEntry(),
                 color = appOnSurfaceVariantColorEntry(),
-                modifier = sharedWeightEntry(1f),
+                modifier = sharedWeightEntry(1f)
             )
             AppIconButtonEntry( onClick = { show = true }) {
                 AppDescribedIconEntry(
                     IconHelpOutline,
                     contentDescription = label + "是什么？",
                     tint = appPrimaryColorEntry(),
-                    modifier = SharedSize20,
+                    modifier = SharedSize20
                 )
             }
         }
         AppBodySemiBoldTextEntry(
             value,
-            modifier = SharedFillMaxWidth,
+            modifier = SharedFillMaxWidth
         )
     }
     if (show) {
@@ -1479,7 +1479,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
             },
             confirmButton = {
                 AppTextButtonEntry( onClick = { show = false }) { AppPlainTextEntry("知道了") }
-            },
+            }
         )
     }
 }
@@ -1511,11 +1511,11 @@ internal inline fun shareText(app: CatalogApp): String {
                     " · 安装包 ${formatSizeEntry(app.apkSize)}"
                 } else {
                     ""
-                },
+                }
         )
         appendLineEntry(
             "更新：${formatAgeEntry(app.publishedAt)}" +
-                "（${formatDateEntry(app.publishedAt)}" + "）",
+                "（${formatDateEntry(app.publishedAt)}" + "）"
         )
         appendLineEntry(
             "许可证：${app.licenseName}" +
@@ -1525,7 +1525,7 @@ internal inline fun shareText(app: CatalogApp): String {
                     "（${app.license}" + "）"
                 } else {
                     ""
-                },
+                }
         )
         appendLineEntry("官方来源：${app.sourceLabel}")
         app.stars?.letEntry {
@@ -1538,12 +1538,12 @@ internal inline fun shareText(app: CatalogApp): String {
         if (app.isExternal) {
             appendLineEntry(
                 "这个项目许可证不允许商店内下载，" +
-                    "去作者官方页面获取：",
+                    "去作者官方页面获取："
             )
         } else {
             appendLineEntry(
                 "在 TuxunOpen 图寻开源商店里可以直接下载，" +
-                    "安装包直连作者官方渠道，装之前会核对包名与校验值。",
+                    "安装包直连作者官方渠道，装之前会核对包名与校验值。"
             )
             appendLineEntry("官方页面：")
         }

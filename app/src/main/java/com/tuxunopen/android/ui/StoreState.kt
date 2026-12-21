@@ -231,7 +231,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     var favorites by mutableStateEntry(FavoritesStore.loadFavoritesStoreEntry(context))
         private set
     var recentlyViewed by mutableStateEntry(
-        RecentlyViewedStore.list(context),
+        RecentlyViewedStore.list(context)
     )
         private set
     // Slim (v6.22.0): read in the background backfill
@@ -241,7 +241,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
 
     /** First-launch onboarding gate (v1.0.0), UI-local pref. */
     var onboardingDone by mutableStateEntry(
-        UiPrefsStore.onboardingDoneUiPrefsStoreEntry(context),
+        UiPrefsStore.onboardingDoneUiPrefsStoreEntry(context)
     )
         private set
 
@@ -275,7 +275,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     /** Five-step font scale level (0 标准 … 4 巨无霸, v1.4.0),
      *  UI-local pref; migrates the old large-font switch. */
     var fontScaleLevel by mutableIntStateOf(
-        FontScaleStore.loadFontScaleStoreEntry(context, settings.largeFont),
+        FontScaleStore.loadFontScaleStoreEntry(context, settings.largeFont)
     )
         private set
 
@@ -367,7 +367,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             settings.copy(
                 downloadSpeedLimitKbps =
                     kbps.coerceInEntry(0, 1_000_000),
-            ),
+            )
         )
     }
 
@@ -439,7 +439,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         value: String,
     ): Boolean {
         val nowOn = CatalogSubscriptionStore.toggleCatalogSubscriptionStoreEntry(
-            context, kind, value,
+            context, kind, value
         )
         refreshCatalogSubscriptions()
         hapticsTickEntry()
@@ -451,7 +451,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         value: Boolean,
     ) {
         CatalogSubscriptionStore.setNotifyUpdatesCatalogSubscriptionStoreEntry(
-            context, sub.kind, sub.value, value,
+            context, sub.kind, sub.value, value
         )
         refreshCatalogSubscriptions()
         hapticsTickEntry()
@@ -501,7 +501,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         // Perf (v10.34.0): presized to the
         // subscription list; same eligible list.
         val eligible = arrayListEntry<CatalogSubscription>(
-            subs.sizeEntry(),
+            subs.sizeEntry()
         )
         for (sub in subs) {
             if (entry.timeMillis > sub.createdAtMillis &&
@@ -512,7 +512,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         }
         if (eligible.isEmptyEntry()) return
         val alerts = CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
-            eligible, apps, entry,
+            eligible, apps, entry
         )
         if (alerts.isEmptyEntry()) return
         CatalogSubscriptionStore.recordAlertsCatalogSubscriptionStoreEntry(context, alerts)
@@ -559,7 +559,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
 
     internal fun updateOfflineRetentionDays(days: Int) {
         updateSettings(
-            settings.copy(offlineRetentionDays = days.coerceAtLeastEntry(0)),
+            settings.copy(offlineRetentionDays = days.coerceAtLeastEntry(0))
         )
     }
 
@@ -644,7 +644,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             favoritesOnly = favoritesOnly,
             category = category,
             sort = sort,
-            pinned = pinned,
+            pinned = pinned
         )
         refreshSavedSearches()
         hapticsDoubleClickEntry()
@@ -703,12 +703,12 @@ internal class StoreState(private val context: Context, private val scope: Corou
         val merged = LinkedHashMap<
             String, List<String>>(
             (favoriteTags.sizeEntry() * 2)
-                .coerceAtMostEntry(512),
+                .coerceAtMostEntry(512)
         )
         merged.putAll(favoriteTags)
         for ((id, tags) in incoming) {
             val union = FavoriteTagsStore.cleanFavoriteTagsStoreEntry(
-                (merged[id] ?: emptyListEntry()) + tags,
+                (merged[id] ?: emptyListEntry()) + tags
             )
             if (union.isEmptyEntry()) merged.removeEntry(id) else merged[id] = union
         }
@@ -720,7 +720,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
      *  plus a free-text note per app, only on this phone. */
     var ratingNotes by mutableStateEntry<
         List<PersonalAppNote>>(
-        emptyListEntry(),
+        emptyListEntry()
     )
         private set
 
@@ -755,7 +755,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         note: String,
     ): String? = try {
         PersonalNotesStore.save(
-            context, app.id, stars, note,
+            context, app.id, stars, note
         )
         refreshRatingNotes()
         hapticsDoubleClickEntry()
@@ -787,7 +787,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             thresholdMb =
                 plan.thresholdMb.coerceInEntry(0, 10_000),
             startHour = plan.startHour.coerceInEntry(0, 23),
-            endHour = plan.endHour.coerceInEntry(0, 23),
+            endHour = plan.endHour.coerceInEntry(0, 23)
         )
         downloadPlan = clamped
         DownloadPlanStore.saveDownloadPlanStoreEntry(context, clamped)
@@ -815,7 +815,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             settings.copy(
                 autoUpdateWindowStartHour = startHour.coerceInEntry(0, 23),
                 autoUpdateWindowEndHour = endHour.coerceInEntry(0, 23),
-            ),
+            )
         )
     }
 
@@ -838,7 +838,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         val apps: List<CatalogApp>,
         val tick: Int,
         val ignored: Set<String>,
-        val list: List<CatalogApp>,
+        val list: List<CatalogApp>
     )
 
     @Volatile
@@ -876,7 +876,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             }
         }
         pendingCache = PendingCache(
-            current, tick, ignored, out,
+            current, tick, ignored, out
         )
         return out
     }
@@ -947,14 +947,14 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 downloadRetryCount = count.coerceInEntry(0, 5),
                 downloadRetryBackoffSeconds =
                     backoffSeconds.coerceInEntry(1, 30),
-            ),
+            )
         )
     }
 
     /** Home section layout (v1.4.0, data store): complete
      *  ordered layout, hidden sections included. */
     var homeLayout by mutableStateEntry(
-        HomeSectionsStore.loadHomeSectionsStoreEntry(context),
+        HomeSectionsStore.loadHomeSectionsStoreEntry(context)
     )
         private set
 
@@ -1017,14 +1017,14 @@ internal class StoreState(private val context: Context, private val scope: Corou
      *  every successful fetch, newest first. */
     var changeHistory by mutableStateEntry<
         List<CatalogChangeEntry>>(
-        emptyListEntry(),
+        emptyListEntry()
     )
         private set
 
     /** Catalog-size trend points from the data store. */
     var catalogCountSnapshots by mutableStateEntry<
         List<CatalogCountSnapshot>>(
-        emptyListEntry(),
+        emptyListEntry()
     )
         private set
 
@@ -1112,7 +1112,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         private set
 
     var batchOperation by mutableStateEntry<BatchOperationState?>(
-        null,
+        null
     )
         private set
 
@@ -1149,7 +1149,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         appIds: List<String>,
     ): BatchOperationState {
         val started = BatchOperationStore.startBatchOperationStoreEntry(
-            context, operation, appIds,
+            context, operation, appIds
         )
         batchOperation = started
         return started
@@ -1189,7 +1189,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
 
     internal fun updateImagePreloadPolicy(policy: ImagePreloadPolicy) {
         updateSettings(
-            settings.copy(imagePreloadPolicy = policy.id),
+            settings.copy(imagePreloadPolicy = policy.id)
         )
         if (policy != SharedImagePreloadPolicyOff) autoPreload()
     }
@@ -1198,7 +1198,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         updateSettings(
             settings.copy(
                 imagePreloadCount = count.coerceInEntry(0, 1000),
-            ),
+            )
         )
     }
 
@@ -1238,14 +1238,14 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 context, current,
                 includeScreenshots = settings.preloadScreenshots,
                 limit = settings.imagePreloadCount
-                    .takeIfEntry { it > 0 } ?: 300,
+                    .takeIfEntry { it > 0 } ?: 300
             )
             val fetched = if (urls.isEmptyEntry()) {
                 0
             } else {
                 IconPreloader.preloadIconPreloaderEntry(
                     context, urls,
-                    maxCount = urls.sizeEntry(), force = true,
+                    maxCount = urls.sizeEntry(), force = true
                 )
             }
             withMainEntry {
@@ -1293,7 +1293,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                     .record(context, catalog)
             } catch (e: Exception) {
                 AppLog.logAppLogEntry(
-                    context, "目录变更记录失败：${e.messageEntry()}",
+                    context, "目录变更记录失败：${e.messageEntry()}"
                 )
             }
         }
@@ -1584,7 +1584,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             return cached
         }
         val byId = linkedHashMapEntry<String, CatalogApp>(
-            current.sizeEntry() * 2,
+            current.sizeEntry() * 2
         )
         for (app in current) byId[app.id] = app
         appsByIdSource = current
@@ -1614,7 +1614,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             return cached
         }
         val index = hashMapEntry<String, Int>(
-            current.sizeEntry() * 2,
+            current.sizeEntry() * 2
         )
         for (i in current.indicesEntry()) {
             index[current[i].id] = i
@@ -1654,7 +1654,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         // Later duplicate name still wins, exactly
         // like the per-screen build.
         val byName = linkedHashMapEntry<String, CatalogApp>(
-            current.sizeEntry() * 2,
+            current.sizeEntry() * 2
         )
         for (app in current) byName[app.name] = app
         appsByNameSource = current
@@ -1686,7 +1686,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         }
         val byPackage =
             linkedHashMapEntry<String, CatalogApp>(
-                current.sizeEntry() * 2,
+                current.sizeEntry() * 2
             )
         for (app in current) {
             byPackage[app.packageName] = app
@@ -1815,13 +1815,13 @@ internal class StoreState(private val context: Context, private val scope: Corou
         for (app in current) {
             val info = installed(app) ?: continue
             keyed.addEntry(
-                app.name.lowercaseEntry() to (app to info),
+                app.name.lowercaseEntry() to (app to info)
             )
         }
         keyed.sortByEntry { it.firstEntry() }
         val pairs =
             arrayListEntry<Pair<CatalogApp, InstalledInfo>>(
-                keyed.sizeEntry(),
+                keyed.sizeEntry()
             )
         for (entry in keyed) pairs.addEntry(entry.secondEntry())
         installedPairsApps = current
@@ -1858,7 +1858,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             }
         }
         list.sortWithEntry(
-            updatesComparator(ignored),
+            updatesComparator(ignored)
         )
         updatesApps = current
         updatesTick = tick
@@ -1915,7 +1915,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             }
         }
         val built = listOfEntry(
-            installedApps, updates, ignored, upToDate,
+            installedApps, updates, ignored, upToDate
         )
         partitionApps = current
         partitionTick = tick
@@ -2036,7 +2036,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                     picks.addEntry(pos, app)
                     if (picks.sizeEntry() > 5) {
                         picks.removeAtEntry(
-                            picks.lastIndexEntry(),
+                            picks.lastIndexEntry()
                         )
                     }
                 }
@@ -2058,7 +2058,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 startInner()
             } catch (e: Exception) {
                 AppLog.log(
-                    context, "启动加载失败：${e.messageEntry()}",
+                    context, "启动加载失败：${e.messageEntry()}"
                 )
             }
         }
@@ -2099,7 +2099,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 if (local != null) {
                     recordCatalog(local.catalog)
                     checkCatalogSubscriptionAlerts(
-                        local.catalog.apps,
+                        local.catalog.apps
                     )
                 }
             }
@@ -2113,7 +2113,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 scope.launchIoEntry {
                     delayEntry(2_000)
                     IconPreloader.preloadCatalogImagesIconPreloaderEntry(
-                        context, local.catalog.apps,
+                        context, local.catalog.apps
                     )
                 }
             }
@@ -2224,7 +2224,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                         val oldApps = oldCatalog?.apps
                         val out =
                             linkedHashMapEntry<String, String>(
-                                (oldApps?.sizeEntry() ?: 0) * 2,
+                                (oldApps?.sizeEntry() ?: 0) * 2
                             )
                         if (oldApps != null) {
                             for (app in oldApps) {
@@ -2234,7 +2234,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                         out
                     }
                     val freshIds = hashSetEntry<String>(
-                        fresh.catalog.apps.sizeEntry() * 2,
+                        fresh.catalog.apps.sizeEntry() * 2
                     )
                     for (app in fresh.catalog.apps) {
                         freshIds.addEntry(app.id)
@@ -2264,7 +2264,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                             context, added, updated, removed,
                             fresh.catalog.apps.sizeEntry(),
                             generatedAt =
-                                fresh.catalog.generatedAt,
+                                fresh.catalog.generatedAt
                         )
                         inboxWrote = true
                     }
@@ -2291,7 +2291,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                         // banner ("显示旧目录" over a fresh
                         // 2168 catalog). Clear it on success.
                         catalogState = catalogState?.copy(
-                            refreshError = null,
+                            refreshError = null
                         )
                     }
                     if (freshInbox != null) inbox = freshInbox
@@ -2332,17 +2332,17 @@ internal class StoreState(private val context: Context, private val scope: Corou
                     // after publish; none of it gates screen.
                     recordCatalog(
                         fresh.catalog,
-                        recordDataSnapshot = true,
+                        recordDataSnapshot = true
                     )
                     checkCatalogSubscriptionAlerts(
-                        fresh.catalog.apps,
+                        fresh.catalog.apps
                     )
                     StoreWidgetProvider
                         .rebuildAndRefresh(context)
                     notifyNewUpdates(fresh.catalog.apps)
                     if (!unchanged) {
                         IconPreloader.preloadCatalogImagesIconPreloaderEntry(
-                            context, fresh.catalog.apps,
+                            context, fresh.catalog.apps
                         )
                     }
                 }
@@ -2358,7 +2358,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                                 "目录刷新失败：" +
                                     plainRefreshReason(e) +
                                     "，显示的是旧目录。"
-                            },
+                            }
                         )
                     }
                 }
@@ -2424,7 +2424,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         val already = UiPrefsStore.notifiedUpdatesUiPrefsStoreEntry(context)
         val keys = linkedHashSetEntry<String>(updates.sizeEntry() * 2)
         val fresh = arrayListEntry<Pair<CatalogApp, InstalledInfo>>(
-            updates.sizeEntry(),
+            updates.sizeEntry()
         )
         for (update in updates) {
             val key = update.firstEntry().id + "@${update.firstEntry().version}"
@@ -2439,14 +2439,14 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 arrayListEntry<CatalogApp>(fresh.sizeEntry())
             for (pair in fresh) freshApps.addEntry(pair.firstEntry())
             UpdateNotifier.notifyUpdatesUpdateNotifierEntry(
-                context, freshApps,
+                context, freshApps
             )
             // Same events into the inbox (v1.5.0), deduped
             // per app+version by the store.
             for ((app, info) in fresh) {
                 NotificationInboxStore.addUpdateNotificationInboxStoreEntry(
                     context, app,
-                    installedVersion = info.versionName,
+                    installedVersion = info.versionName
                 )
             }
             val freshInbox =
@@ -2548,7 +2548,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             return installedCache[app.packageName]
         }
         return InstalledApps.versionInfoInstalledAppsEntry(
-            context, app.packageName,
+            context, app.packageName
         )
     }
 
@@ -2579,7 +2579,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             return installedCache[app.packageName]
         }
         val info = InstalledApps.infoInstalledAppsEntry(
-            context, app.packageName,
+            context, app.packageName
         )
         installedCache[app.packageName] = info
         return info
@@ -2686,7 +2686,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         if (offlineMode) {
             downloads[app.id] = downloadFailedEntry(
                 "离线模式开着，没有开始下载。" +
-                    "去「我的 → 设置」关掉离线模式再下。",
+                    "去「我的 → 设置」关掉离线模式再下。"
             )
             hapticsTickEntry()
             return
@@ -2699,7 +2699,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             isWifi = NetworkCheck.isWifiNetworkCheckEntry(context),
             hourOfDay = sharedCalendarEntry().applyEntry {
                 timeInMillis = nowMillisEntry()
-            }.get(SharedCalendarHourOfDay),
+            }.get(SharedCalendarHourOfDay)
         )
         if (planReason != null && !app.isExternal) {
             downloads[app.id] = downloadFailedEntry(planReason)
@@ -2786,12 +2786,12 @@ internal class StoreState(private val context: Context, private val scope: Corou
                                         .ReadyToInstall ->
                                         markBatchStatus(
                                             app.id,
-                                            BatchItemStatus.DONE,
+                                            BatchItemStatus.DONE
                                         )
                                     is DownloadState.Failed ->
                                         markBatchStatus(
                                             app.id,
-                                            BatchItemStatus.FAILED,
+                                            BatchItemStatus.FAILED
                                         )
                                     DownloadState.Queued,
                                     is DownloadState.Downloading,
@@ -2802,7 +2802,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                                             markBatchStatus(
                                                 app.id,
                                                 BatchItemStatus
-                                                    .RUNNING,
+                                                    .RUNNING
                                             )
                                         }
                                     DownloadState.Idle -> Unit
@@ -2831,7 +2831,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                                         .addDownloadDone(
                                             context, app.id,
                                             app.name, app.version,
-                                            ok = ok, note = failNote,
+                                            ok = ok, note = failNote
                                         )
                                     val freshInbox =
                                         NotificationInboxStore
@@ -2879,7 +2879,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                     intentEntry(
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         uriParseEntry("package:${context.packageName}"),
-                    ).addFlagsEntry(SharedIntentFlagNewTask),
+                    ).addFlagsEntry(SharedIntentFlagNewTask)
                 )
                 opened = true
             } catch (e: Exception) {
@@ -2890,7 +2890,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                     "还没允许 TuxunOpen 安装应用。已打开系统设置，允许后回来点「待安装」。"
                 } else {
                     "还没允许 TuxunOpen 安装应用，系统设置也没打开。请到系统设置里允许 TuxunOpen 安装应用，再回来点「待安装」。"
-                },
+                }
             )
             return
         }
@@ -2905,7 +2905,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             AppLog.logAppLogEntry(context, "调起安装失败：${e.messageEntry()}")
             downloads[app.id] = downloadFailedEntry(
                 "调起安装失败：系统安装器没打开。" +
-                    "可以再点一次「待安装」，还不行就重启手机再试。",
+                    "可以再点一次「待安装」，还不行就重启手机再试。"
             )
         }
     }

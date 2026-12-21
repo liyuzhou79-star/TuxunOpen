@@ -163,7 +163,7 @@ data class SnapshotPoint(
     val total: Int,
     val curated: Int,
     val auto: Int,
-    val external: Int,
+    val external: Int
 )
 
 /** One newly-added catalog entry, newest first in the log. */
@@ -171,7 +171,7 @@ data class SnapshotPoint(
 data class NewlyAddedEntry(
     val timeMillis: Long,
     val appId: String,
-    val appName: String,
+    val appName: String
 )
 
 /**
@@ -200,7 +200,7 @@ internal object CatalogSnapshotStore {
     // read or copy before mutating.
     private class KnownCache(
         val raw: String,
-        val ids: Set<String>,
+        val ids: Set<String>
     )
 
     @Volatile
@@ -208,7 +208,7 @@ internal object CatalogSnapshotStore {
 
     private class LogCache(
         val raw: String,
-        val entries: List<NewlyAddedEntry>,
+        val entries: List<NewlyAddedEntry>
     )
 
     @Volatile
@@ -216,7 +216,7 @@ internal object CatalogSnapshotStore {
 
     private class PointsCache(
         val raw: String,
-        val points: List<SnapshotPoint>,
+        val points: List<SnapshotPoint>
     )
 
     @Volatile
@@ -248,7 +248,7 @@ internal object CatalogSnapshotStore {
             // scan cap below still guards hostile
             // text) so the set never rehashes.
             val out = linkedHashSetEntry<String>(
-                minEntry(apps.sizeEntry() * 2, 8192),
+                minEntry(apps.sizeEntry() * 2, 8192)
             )
             // Fail-safe (v10.0.0): scan line by line
             // instead of materializing every line, cap
@@ -319,7 +319,7 @@ internal object CatalogSnapshotStore {
                 flatId !in known
             ) {
                 rows.addEntry(
-                    "$now$SEP$flatId$SEP${flat(app.name)}",
+                    "$now$SEP$flatId$SEP${flat(app.name)}"
                 )
             }
         }
@@ -328,7 +328,7 @@ internal object CatalogSnapshotStore {
                 for (entry in log(context)) {
                     rows.addEntry(
                         "${entry.timeMillis}$SEP" +
-                            "${entry.appId}$SEP${entry.appName}",
+                            "${entry.appId}$SEP${entry.appName}"
                     )
                     if (rows.sizeEntry() >= 80) break
                 }
@@ -341,7 +341,7 @@ internal object CatalogSnapshotStore {
             total = apps.sizeEntry(),
             curated = curatedCount,
             auto = autoCount,
-            external = externalCount,
+            external = externalCount
         )
         val existing = points(context)
         val last = existing.lastDirectOrNull()
@@ -358,7 +358,7 @@ internal object CatalogSnapshotStore {
             updated.joinEntry(ROW) {
                 "${it.timeMillis},${it.total},${it.curated}," +
                     "${it.auto},${it.external}"
-            },
+            }
         )
         editor.applyEntry()
         return log(context) to updated
@@ -396,7 +396,7 @@ internal object CatalogSnapshotStore {
                             time,
                             parts[1].takeEntry(200),
                             parts[2].takeEntry(200),
-                        ),
+                        )
                     )
                 }
             }
@@ -457,7 +457,7 @@ internal object CatalogSnapshotStore {
                 snapshotPointEntry(
                     n[0], countAt(1), countAt(2),
                     countAt(3), countAt(4),
-                ),
+                )
             )
             if (out.sizeEntry() > 60) out.removeAt(0)
             if (segHit < 0) break
@@ -476,7 +476,7 @@ data class OfflinePackage(
     val versionLabel: String,
     val sizeBytes: Long,
     val modifiedMillis: Long,
-    val partial: Boolean,
+    val partial: Boolean
 )
 
 /**
@@ -583,7 +583,7 @@ internal object OfflinePackages {
                     sizeBytes = file.lengthEntry(),
                     modifiedMillis = file.lastModifiedEntry(),
                     partial = partial,
-                ),
+                )
             )
         }
         out.sortByLongDescendingEntry { it.modifiedMillis }
@@ -627,7 +627,7 @@ internal object OfflinePackages {
 data class PermissionGroup(
     val title: String,
     val explanation: String,
-    val items: List<String>,
+    val items: List<String>
 )
 
 // Perf (v6.42.0): these tables used to be rebuilt on
@@ -676,7 +676,7 @@ private val PERMISSION_PLAIN = mapOfEntry(
     "SYSTEM_ALERT_WINDOW" to "悬浮窗",
     "FLASHLIGHT" to "手电筒",
     "BODY_SENSORS" to "身体传感器",
-    "ACTIVITY_RECOGNITION" to "识别运动状态",
+    "ACTIVITY_RECOGNITION" to "识别运动状态"
 )
 private inline fun permissionBucket(name: String): String = when (name) {
     "INTERNET", "ACCESS_NETWORK_STATE", "ACCESS_WIFI_STATE",
@@ -705,7 +705,7 @@ private val PERMISSION_EXPLANATIONS = mapOfEntry(
         "只是收不到提醒。",
     "其他" to "上面几组之外的权限。震动、保持唤醒这类很常见；" +
         "读通讯录、读短信、安装应用这类比较敏感，" +
-        "想想这个 App 的功能到底需不需要。",
+        "想想这个 App 的功能到底需不需要。"
 )
 private val PERMISSION_GROUP_ORDER = listOfEntry("网络", "存储", "相机麦克风", "位置", "通知", "其他")
 
@@ -721,7 +721,7 @@ private inline fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     // Perf (v10.34.0): presized to the raw list
     // (capped) and the six buckets; same groups.
     val seen = hashSetEntry<String>(
-        minEntry(raw.sizeEntry() * 2, 512),
+        minEntry(raw.sizeEntry() * 2, 512)
     )
     val grouped =
         hashMapEntry<String, ArrayList<String>>(16)
@@ -749,7 +749,7 @@ private inline fun groupPermissions(raw: List<String>): List<PermissionGroup> {
                 explanation =
                     PERMISSION_EXPLANATIONS.getValueEntry(title),
                 items = items,
-            ),
+            )
         )
     }
     return groups
@@ -834,7 +834,7 @@ internal object UiPrefsStore {
     // order; callers only read or add into a copy.
     private class NotifiedCache(
         val raw: String,
-        val keys: Set<String>,
+        val keys: Set<String>
     )
 
     @Volatile
@@ -971,7 +971,7 @@ internal object UpdateNotifier {
                         CHANNEL_ID,
                         "更新提醒",
                         SharedNotificationImportanceDefault,
-                    ),
+                    )
                 )
             }
             val launch = context.packageManager
@@ -987,7 +987,7 @@ internal object UpdateNotifier {
                             Intent.FLAG_ACTIVITY_CLEAR_TOP,
                     ),
                     SharedPendingFlagUpdateCurrent or
-                        SharedPendingFlagImmutable,
+                        SharedPendingFlagImmutable
                 )
             }
             // Perf (v6.66.0): joinToString lambda
@@ -1001,9 +1001,9 @@ internal object UpdateNotifier {
                 var shown = 0
                 for (app in apps) {
                     if (shown >= 20) break
-                    if (shown > 0) appendEntry("、")
+                    if (shown > 0) appendEntry('、')
                     appendEntry(app.name)
-                    appendEntry(" ")
+                    appendEntry(' ')
                     appendEntry(app.versionName)
                     shown++
                     // Early stop (v10.30.0): the
@@ -1026,7 +1026,7 @@ internal object UpdateNotifier {
                 .setContentText(names)
                 .setStyle(
                     NotificationCompat.BigTextStyle()
-                        .bigText(names + "\n打开 TuxunOpen 的「更新」页就能装。"),
+                        .bigText(names + "\n打开 TuxunOpen 的「更新」页就能装。")
                 )
                 .setAutoCancel(true)
             if (pending != null) builder.setContentIntent(pending)
@@ -1073,7 +1073,7 @@ internal object SubscriptionNotifier {
                         "订阅提醒",
                         NotificationManager
                             .IMPORTANCE_DEFAULT,
-                    ),
+                    )
                 )
             }
             val launch = context.packageManager
@@ -1089,7 +1089,7 @@ internal object SubscriptionNotifier {
                             Intent.FLAG_ACTIVITY_CLEAR_TOP,
                     ),
                     SharedPendingFlagUpdateCurrent or
-                        SharedPendingFlagImmutable,
+                        SharedPendingFlagImmutable
                 )
             }
             val headline = com.tuxunopen.android.data
@@ -1105,7 +1105,7 @@ internal object SubscriptionNotifier {
                     if (shown >= 20) break
                     if (shown > 0) appendEntry("\n")
                     appendEntry(alert.summary())
-                    appendEntry("：")
+                    appendEntry('：')
                     appendEntry(alert.appNamesLine())
                     shown++
                     // Early stop (v10.30.0): same
@@ -1120,7 +1120,7 @@ internal object SubscriptionNotifier {
             val builder = NotificationCompat
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(
-                    R.mipmap.ic_launcher,
+                    R.mipmap.ic_launcher
                 )
                 .setContentTitle(headline)
                 .setContentText(lines.firstLineEntry() ?: "")
@@ -1129,7 +1129,7 @@ internal object SubscriptionNotifier {
                         .bigText(
                             lines +
                                 "\n打开 TuxunOpen 的通知中心就能看详情。",
-                        ),
+                        )
                 )
                 .setAutoCancel(true)
             if (pending != null) builder.setContentIntent(pending)
@@ -1172,7 +1172,7 @@ internal object FavoriteTagsStore {
     // Same tags; callers copy before mutating.
     private class TagsCache(
         val raw: String,
-        val entries: Map<String, List<String>>,
+        val entries: Map<String, List<String>>
     )
 
     @Volatile
@@ -1256,7 +1256,7 @@ internal object V12Prefs {
     // as above. Same ids, same order.
     private class CompareCache(
         val raw: String,
-        val ids: List<String>,
+        val ids: List<String>
     )
 
     @Volatile
@@ -1409,7 +1409,7 @@ internal object DownloadPlanStore {
                 .coerceInEntry(0, 10_000),
             windowEnabled = p.getBooleanEntry(KEY_WINDOW, false),
             startHour = p.getIntEntry(KEY_START, 0).coerceInEntry(0, 23),
-            endHour = p.getIntEntry(KEY_END, 7).coerceInEntry(0, 23),
+            endHour = p.getIntEntry(KEY_END, 7).coerceInEntry(0, 23)
         )
         cachedPlan = plan
         return plan
@@ -1420,7 +1420,7 @@ internal object DownloadPlanStore {
             thresholdMb = plan.thresholdMb
                 .coerceInEntry(0, 10_000),
             startHour = plan.startHour.coerceInEntry(0, 23),
-            endHour = plan.endHour.coerceInEntry(0, 23),
+            endHour = plan.endHour.coerceInEntry(0, 23)
         )
         cachedPlan = clamped
         context.cachedPrefsEntry(PREFS).editEntry()

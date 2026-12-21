@@ -144,13 +144,13 @@ val leftMark = if (row.better == 1) " ✓" else ""
 val rightMark = if (row.better == -1) " ✓" else ""
 sb.appendLineEntry(
 "${row.label}：${row.left}$leftMark" +
-" | ${row.right}$rightMark",
+" | ${row.right}$rightMark"
 )
 }
 if (includeInstalled) {
 sb.appendLineEntry(
 "你手机里：${installedText(left, installedLeft)}" +
-" | ${installedText(right, installedRight)}",
+" | ${installedText(right, installedRight)}"
 )
 }
 if (comparison.commonPermissions.isNotEmptyEntry() ||
@@ -162,17 +162,17 @@ sb.appendLineEntry("权限差在哪（目录里登记的原始权限名）：")
 sb.appendLineEntry(
 "· 两边都要：" +
 comparison.commonPermissions
-.joinEntry("、").ifBlankDirect { "无"},
+.joinEntry("、").ifBlankDirect { "无"}
 )
 sb.appendLineEntry(
 "· 只有 ${left.name} 要：" +
 comparison.onlyLeftPermissions
-.joinEntry("、").ifBlankDirect { "无"},
+.joinEntry("、").ifBlankDirect { "无"}
 )
 sb.appendLineEntry(
 "· 只有 ${right.name} 要：" +
 comparison.onlyRightPermissions
-.joinEntry("、").ifBlankDirect { "无"},
+.joinEntry("、").ifBlankDirect { "无"}
 )
 } else if (left.permissions.isEmptyEntry() ||
 right.permissions.isEmptyEntry()
@@ -180,7 +180,7 @@ right.permissions.isEmptyEntry()
 sb.appendLineEntry()
 sb.appendLineEntry(
 "权限：有一边目录里还没登记，比不了" +
-"（没登记不等于不要权限）。",
+"（没登记不等于不要权限）。"
 )
 }
 sb.appendLineEntry()
@@ -208,7 +208,7 @@ sb.appendLineEntry("# 应用对比：${left.name} vs ${right.name}")
 sb.appendLineEntry()
 sb.appendLineEntry(
 "导出时间：${formatDateTimeEntry(exportedAtMillis)}" +
-"（TuxunOpen）",
+"（TuxunOpen）"
 )
 sb.appendLineEntry()
 sb.appendLineEntry("**小结**：${verdict(comparison)}$CAVEAT")
@@ -217,7 +217,7 @@ sb.appendLineEntry("- **${left.name}**：${left.intro}")
 sb.appendLineEntry("- **${right.name}**：${right.intro}")
 sb.appendLineEntry()
 sb.appendLineEntry(
-"| 项目 | ${cell(left.name)} | ${cell(right.name)} |",
+"| 项目 | ${cell(left.name)} | ${cell(right.name)} |"
 )
 sb.appendLineEntry("| --- | --- | --- |")
 for (row in comparison.rows) {
@@ -227,14 +227,14 @@ if (row.better == 1) " ✓" else ""
 val rightCell = cell(row.right) +
 if (row.better == -1) " ✓" else ""
 sb.appendLineEntry(
-"| ${cell(row.label)} | $leftCell | $rightCell |",
+"| ${cell(row.label)} | $leftCell | $rightCell |"
 )
 }
 if (includeInstalled) {
 sb.appendLineEntry(
 "| 你手机里 | " +
 "${cell(installedText(left, installedLeft))} | " +
-"${cell(installedText(right, installedRight))} |",
+"${cell(installedText(right, installedRight))} |"
 )
 }
 if (comparison.commonPermissions.isNotEmptyEntry() ||
@@ -246,17 +246,17 @@ sb.appendLineEntry("## 权限差在哪")
 sb.appendLineEntry()
 sb.appendLineEntry(
 "- 两边都要：" + comparison.commonPermissions
-.joinEntry("、").ifBlankDirect { "无"},
+.joinEntry("、").ifBlankDirect { "无"}
 )
 sb.appendLineEntry(
 "- 只有 ${left.name} 要：" +
 comparison.onlyLeftPermissions
-.joinEntry("、").ifBlankDirect { "无"},
+.joinEntry("、").ifBlankDirect { "无"}
 )
 sb.appendLineEntry(
 "- 只有 ${right.name} 要：" +
 comparison.onlyRightPermissions
-.joinEntry("、").ifBlankDirect { "无"},
+.joinEntry("、").ifBlankDirect { "无"}
 )
 }
 sb.appendLineEntry()
@@ -332,16 +332,16 @@ val root = jsonObjectEntry()
 jsonObjectEntry()
 .putEntry(
 "common",
-jsonArrayEntry(comparison.commonPermissions),
+jsonArrayEntry(comparison.commonPermissions)
 )
 .putEntry(
 "onlyLeft",
-jsonArrayEntry(comparison.onlyLeftPermissions),
+jsonArrayEntry(comparison.onlyLeftPermissions)
 )
 .putEntry(
 "onlyRight",
 jsonArrayEntry(comparison.onlyRightPermissions),
-),
+)
 )
 if (includeInstalled) {
 root.putEntry(
@@ -349,12 +349,12 @@ root.putEntry(
 jsonObjectEntry()
 .putEntry(
 "left",
-installedTextAppCompareExportEntry(left, installedLeft),
+installedTextAppCompareExportEntry(left, installedLeft)
 )
 .putEntry(
 "right",
 installedTextAppCompareExportEntry(right, installedRight),
-),
+)
 )
 }
 return root.toString(2)
@@ -454,7 +454,7 @@ data class MonthlyStorageSnapshot(
             iconCacheCount = usage.iconCacheCount,
             offlinePackageCount = usage.offlinePackageCount,
             partialCount = usage.partialCount,
-            downloadRecordCount = usage.downloadRecordCount,
+            downloadRecordCount = usage.downloadRecordCount
         )
     }
 }
@@ -481,7 +481,7 @@ internal object MonthlyStorageSnapshotStore {
     private class SnapshotsCache(
         val raw: String,
         val day: Long,
-        val entries: List<MonthlyStorageSnapshot>,
+        val entries: List<MonthlyStorageSnapshot>
     )
 
     @Volatile
@@ -528,7 +528,7 @@ internal object MonthlyStorageSnapshotStore {
         // and the page now read the same numbers.
         val snapshot = MonthlyStorageSnapshot.fromUsage(
             liveUsage ?: StorageManager.usageStorageManagerEntry(context),
-            nowMillis,
+            nowMillis
         )
         // Perf (v6.61.0): concat + filter + sort +
         // take built several lists; collect once,
@@ -568,7 +568,7 @@ internal object MonthlyStorageSnapshotStore {
         .putEntry("iconCacheCount", snapshot.iconCacheCount)
         .putEntry(
             "offlinePackageCount",
-            snapshot.offlinePackageCount,
+            snapshot.offlinePackageCount
         )
         .putEntry("partialCount", snapshot.partialCount)
         .putEntry("downloadRecordCount", snapshot.downloadRecordCount)
@@ -631,7 +631,7 @@ internal object MonthlyStorageSnapshotStore {
                     .coerceInEntry(0, 1_000_000),
                 downloadRecordCount =
                     obj.optIntEntry("downloadRecordCount")
-                        .coerceInEntry(0, 1_000_000),
+                        .coerceInEntry(0, 1_000_000)
             )
             val existing = byMonth[monthKey]
             if (existing == null ||
@@ -736,7 +736,7 @@ private fun storageSlices(usage: StorageUsage): List<StorageSlice> {
             bytes.coerceAtLeastEntry(0L) * 100.0 / total
         } else {
             0.0
-        },
+        }
     )
     // Perf (v6.61.0): sort the slice list in place
     // instead of sortedByDescending copying it.
@@ -765,7 +765,7 @@ private fun storageSlices(usage: StorageUsage): List<StorageSlice> {
         slice(
             "records", "记录（设置/收藏/历史等）",
             usage.recordsBytes, usage.downloadRecordCount,
-        ),
+        )
     )
     slices.sortByLongDescendingEntry { it.bytes }
     return slices
@@ -866,21 +866,21 @@ data class MonthlyUsageReport(
             } else {
                 sb.appendEntry(
                     "一共下载了 $trafficCount 次、" +
-                        formatTrafficSizeEntry(trafficBytes),
+                        formatTrafficSizeEntry(trafficBytes)
                 )
                 sb.appendEntry(deltaText(trafficDeltaBytes))
                 sb.appendEntry(
                     "（Wi-Fi ${formatTrafficSizeEntry(wifiBytes)}，" +
                         "移动数据 " +
-                        "${formatTrafficSizeEntry(mobileBytes)}）",
+                        "${formatTrafficSizeEntry(mobileBytes)}）"
                 )
             }
-            sb.appendEntry("。")
+            sb.appendEntry('。')
             val storage = storageBytes
             if (storage != null) {
                 sb.appendEntry(
                     "商店占了 ${formatTrafficSizeEntry(storage)}" +
-                        deltaText(storageDeltaBytes) + "。",
+                        deltaText(storageDeltaBytes) + "。"
                 )
             } else {
                 sb.appendEntry("这个月没留存储快照，占多少没法回看。")
@@ -935,7 +935,7 @@ internal object MonthlyUsageReports {
     ): MonthlyUsageReport {
         val start = monthStartMillis(monthKey)
             ?: throw illegalArgumentEntry(
-                "月份不对：${monthKey.takeEntry(40)}",
+                "月份不对：${monthKey.takeEntry(40)}"
             )
         val cal = sharedCalendarEntry()
         cal.timeInMillis = start
@@ -999,7 +999,7 @@ internal object MonthlyUsageReports {
             appBuckets[appName] = trafficBucketEntry(
                 appName,
                 (appBucket?.bytes ?: 0L) + entry.bytes,
-                (appBucket?.count ?: 0) + 1,
+                (appBucket?.count ?: 0) + 1
             )
             if (largestDownload == null ||
                 entry.bytes > largestDownload.bytes
@@ -1010,7 +1010,7 @@ internal object MonthlyUsageReports {
             val bucket = byDayMap[label] ?: continue
             byDayMap[label] = bucket.copy(
                 bytes = bucket.bytes + entry.bytes,
-                count = bucket.count + 1,
+                count = bucket.count + 1
             )
         }
         var recordCount = 0
@@ -1030,7 +1030,7 @@ internal object MonthlyUsageReports {
         // walked the day buckets twice; build the list
         // and count active days in one pass.
         val byDayList = arrayListEntry<TrafficBucket>(
-            byDayMap.sizeEntry(),
+            byDayMap.sizeEntry()
         )
         var activeDayCount = 0
         for (bucket in byDayMap.valuesEntry()) {
@@ -1072,7 +1072,7 @@ internal object MonthlyUsageReports {
                                     kind.ordinalEntry()
                                 ],
                                 count = count,
-                            ),
+                            )
                         )
                     }
                 }
@@ -1084,7 +1084,7 @@ internal object MonthlyUsageReports {
             byApp = runEntry {
                 val buckets = arrayListEntry(appBuckets.valuesEntry())
                 buckets.sortWithEntry(
-                    trafficBucketComparator,
+                    trafficBucketComparator
                 )
                 val cap = topApps.coerceAtLeastEntry(0)
                 if (buckets.sizeEntry() > cap) {
@@ -1107,7 +1107,7 @@ internal object MonthlyUsageReports {
             } else {
                 prevBytes
             },
-            previousStorageBytes = prevSnapshot?.totalBytes,
+            previousStorageBytes = prevSnapshot?.totalBytes
         )
     }
 
@@ -1123,7 +1123,7 @@ internal object MonthlyUsageReports {
     ): MonthlyUsageReport {
         val live = StorageManager.usageStorageManagerEntry(context)
         MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
-            context, nowMillis, live,
+            context, nowMillis, live
         )
         return report(
             monthKey = monthKeyMonthsAgoMonthlyUsageReportsEntry(monthsAgo, nowMillis),
@@ -1131,7 +1131,7 @@ internal object MonthlyUsageReports {
             downloadRecords = DownloadRecords.listDownloadRecordsEntry(context),
             snapshots = MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context),
             liveStorage = live,
-            nowMillis = nowMillis,
+            nowMillis = nowMillis
         )
     }
 
@@ -1148,7 +1148,7 @@ internal object MonthlyUsageReports {
         val count = months.coerceInEntry(1, 24)
         val live = StorageManager.usageStorageManagerEntry(context)
         MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
-            context, nowMillis, live,
+            context, nowMillis, live
         )
         val traffic = DownloadTrafficStore.listDownloadTrafficStoreEntry(context)
         val records = DownloadRecords.listDownloadRecordsEntry(context)
@@ -1167,7 +1167,7 @@ internal object MonthlyUsageReports {
                     snapshots = snapshots,
                     liveStorage = live,
                     nowMillis = nowMillis,
-                ),
+                )
             )
         }
         return out
@@ -1188,23 +1188,23 @@ internal object MonthlyUsageReports {
                     "（${report.trafficCount} 次，成功 " +
                     "${report.trafficSuccessCount} 次，" +
                     "平均每次 " +
-                    "${formatTrafficSizeEntry(report.averageTrafficBytes)}）",
+                    "${formatTrafficSizeEntry(report.averageTrafficBytes)}）"
             )
             for (bucket in report.byNetwork) {
                 sb.appendLineEntry(
                     "  ${bucket.label}：" +
                         "${formatTrafficSizeEntry(bucket.bytes)}" +
-                        "（${bucket.count} 次）",
+                        "（${bucket.count} 次）"
                 )
             }
             sb.appendLineEntry(
-                "  有下载的日子：${report.activeDays} 天",
+                "  有下载的日子：${report.activeDays} 天"
             )
             report.largestDownload?.letEntry { largest ->
                 sb.appendLineEntry(
                     "  最大的一次：${largest.appName} " +
                         "${largest.version}，" +
-                        formatTrafficSizeEntry(largest.bytes),
+                        formatTrafficSizeEntry(largest.bytes)
                 )
             }
             if (report.byApp.isNotEmptyEntry()) {
@@ -1213,7 +1213,7 @@ internal object MonthlyUsageReports {
                     sb.appendLineEntry(
                         "    ${bucket.label}：" +
                             "${formatTrafficSizeEntry(bucket.bytes)}" +
-                            "（${bucket.count} 次）",
+                            "（${bucket.count} 次）"
                     )
                 }
             }
@@ -1228,14 +1228,14 @@ internal object MonthlyUsageReports {
                     "  现在合计：" +
                         formatTrafficSizeEntry(live.totalBytes) +
                         "，一键能清 " +
-                        formatTrafficSizeEntry(live.cleanableBytes),
+                        formatTrafficSizeEntry(live.cleanableBytes)
                 )
                 for (slice in storageSlicesEntry(live)) {
                     if (slice.bytes <= 0) continue
                     sb.appendLineEntry(
                         "  ${slice.label}：" +
                             "${formatTrafficSizeEntry(slice.bytes)}" +
-                            "（${slice.percentLabel}）",
+                            "（${slice.percentLabel}）"
                     )
                 }
             }
@@ -1244,7 +1244,7 @@ internal object MonthlyUsageReports {
                     "  月内快照合计：" +
                         formatTrafficSizeEntry(snapshot.totalBytes) +
                         "（${formatDateTimeEntry(snapshot.recordedAtMillis)}" +
-                        " 采样）",
+                        " 采样）"
                 )
                 sb.appendLineEntry(
                     "  缓存 ${formatTrafficSizeEntry(snapshot.cacheBytes)}" +
@@ -1255,11 +1255,11 @@ internal object MonthlyUsageReports {
                             snapshot.catalogCacheBytes,
                         ) +
                         "，记录 " +
-                        formatTrafficSizeEntry(snapshot.recordsBytes),
+                        formatTrafficSizeEntry(snapshot.recordsBytes)
                 )
             }
             else -> sb.appendLineEntry(
-                "  这个月没留存储快照，占多少没法回看。",
+                "  这个月没留存储快照，占多少没法回看。"
             )
         }
         return sb.toStringEntry().trimEndEntry()
@@ -1297,18 +1297,18 @@ internal object MonthlyUsageReports {
                     .putEntry("monthKey", snapshot.monthKey)
                     .putEntry(
                         "recordedAtMillis",
-                        snapshot.recordedAtMillis,
+                        snapshot.recordedAtMillis
                     )
                     .putEntry("totalBytes", snapshot.totalBytes)
                     .putEntry("cacheBytes", snapshot.cacheBytes)
                     .putEntry("offlineBytes", snapshot.offlineBytes)
                     .putEntry(
                         "catalogCacheBytes",
-                        snapshot.catalogCacheBytes,
+                        snapshot.catalogCacheBytes
                     )
                     .putEntry("logBytes", snapshot.logBytes)
                     .putEntry("recordsBytes", snapshot.recordsBytes)
-                    .putEntry("cleanableBytes", snapshot.cleanableBytes),
+                    .putEntry("cleanableBytes", snapshot.cleanableBytes)
             )
         }
         return jsonObjectEntry()
@@ -1321,7 +1321,7 @@ internal object MonthlyUsageReports {
             .putEntry("summary", report.summary)
             .putEntry(
                 "estimateNotice",
-                DownloadTrafficStore.ESTIMATE_NOTICE,
+                DownloadTrafficStore.ESTIMATE_NOTICE
             )
             .putEntry(
                 "traffic",
@@ -1337,17 +1337,17 @@ internal object MonthlyUsageReports {
                     .putEntry("vpnBytes", report.vpnBytes)
                     .putEntry(
                         "unknownNetworkBytes",
-                        report.unknownNetworkBytes,
+                        report.unknownNetworkBytes
                     )
                     .putEntry("activeDays", report.activeDays)
                     .putEntry(
                         "previousTrafficBytes",
                         report.previousTrafficBytes
-                            ?: SharedJsonNull,
+                            ?: SharedJsonNull
                     )
                     .putEntry("byNetwork", buckets(report.byNetwork))
                     .putEntry("byApp", buckets(report.byApp))
-                    .putEntry("byDay", buckets(report.byDay)),
+                    .putEntry("byDay", buckets(report.byDay))
             )
             .putEntry(
                 "downloadRecords",
@@ -1356,7 +1356,7 @@ internal object MonthlyUsageReports {
                     .putEntry(
                         "successCount",
                         report.downloadRecordSuccessCount,
-                    ),
+                    )
             )
             .putEntry("storage", storage)
             .toString(2)
@@ -1498,7 +1498,7 @@ data class WidgetSnapshot(
             nowMillis: Long = nowMillisEntry(),
         ): WidgetSnapshot = widgetSnapshotEntry(
             generatedAtMillis = nowMillis,
-            catalogCount = 0,
+            catalogCount = 0
         )
     
 fun emptyWidgetSnapshotEntry(
@@ -1529,7 +1529,7 @@ internal object WidgetSnapshotStore {
     // re-parses. Same snapshot; callers only read.
     private class LoadCache(
         val raw: String,
-        val snapshot: WidgetSnapshot?,
+        val snapshot: WidgetSnapshot?
     )
 
     @Volatile
@@ -1592,7 +1592,7 @@ internal object WidgetSnapshotStore {
             .putEntry("catalogCount", snapshot.catalogCount)
             .putEntry(
                 "catalogFetchedAtMillis",
-                snapshot.catalogFetchedAtMillis,
+                snapshot.catalogFetchedAtMillis
             )
             .putEntry("catalogOriginLabel", snapshot.catalogOriginLabel)
             .putEntry("installedCount", snapshot.installedCount)
@@ -1600,7 +1600,7 @@ internal object WidgetSnapshotStore {
             .putEntry("ignoredUpdateCount", snapshot.ignoredUpdateCount)
             .putEntry(
                 "externalUpdateCount",
-                snapshot.externalUpdateCount,
+                snapshot.externalUpdateCount
             )
             .putEntry("updateTotalBytes", snapshot.updateTotalBytes)
             .putEntry("updates", updates)
@@ -1643,7 +1643,7 @@ internal object WidgetSnapshotStore {
                             .takeEntry(2048)
                             .takeIfEntry { it.isNotBlankEntry() },
                         subscribed = obj.optBooleanEntry("subscribed"),
-                    ),
+                    )
                 )
             }
         }
@@ -1671,7 +1671,7 @@ internal object WidgetSnapshotStore {
                         reason = obj.optStringEntry("reason").takeEntry(300),
                         score = obj.optIntEntry("score")
                             .coerceInEntry(-1_000_000, 1_000_000),
-                    ),
+                    )
                 )
             }
         }
@@ -1700,7 +1700,7 @@ internal object WidgetSnapshotStore {
             updateTotalBytes = root.optLongEntry("updateTotalBytes")
                 .coerceInEntry(0L, 429_496_729_600L),
             updates = updates,
-            recommendations = recommendations,
+            recommendations = recommendations
         )
     }
 
@@ -1759,7 +1759,7 @@ object WidgetDataProvider {
                 it.firstEntry().publishedAt ?: ""
             }.thenBy(SharedCaseInsensitiveOrder) {
                 it.firstEntry().name
-            }.thenBy { it.firstEntry().id },
+            }.thenBy { it.firstEntry().id }
         )
         return widgetSnapshotEntry(
             generatedAtMillis = nowMillis,
@@ -1800,7 +1800,7 @@ object WidgetDataProvider {
                         apkSize = app.apkSize,
                         iconUrl = app.iconUrl,
                         subscribed = app.id in subscribedIds,
-                        ),
+                        )
                     )
                 }
                 rows
@@ -1821,11 +1821,11 @@ object WidgetDataProvider {
                         iconUrl = item.app.iconUrl,
                         reason = item.primaryReason,
                         score = item.score,
-                        ),
+                        )
                     )
                 }
                 rows
-            },
+            }
         )
     }
 
@@ -1861,7 +1861,7 @@ object WidgetDataProvider {
                 out
             },
             installedIds = installed.keysEntry(),
-            recentlyViewedIds = RecentlyViewedStore.listRecentlyViewedStoreEntry(context),
+            recentlyViewedIds = RecentlyViewedStore.listRecentlyViewedStoreEntry(context)
         )
         val recommendations = LocalRecommendationEngine.recommendLocalRecommendationEngineEntry(
             apps = apps,
@@ -1879,7 +1879,7 @@ object WidgetDataProvider {
             catalogOriginLabel = catalogOriginLabel,
             updateLimit = updateLimit,
             recommendationLimit = recommendationLimit,
-            nowMillis = nowMillis,
+            nowMillis = nowMillis
         )
     }
 
@@ -1904,7 +1904,7 @@ object WidgetDataProvider {
             catalogOriginLabel = local.sourceLabel,
             updateLimit = updateLimit,
             recommendationLimit = recommendationLimit,
-            nowMillis = nowMillis,
+            nowMillis = nowMillis
         )
     }
 
@@ -1934,7 +1934,7 @@ object WidgetDataProvider {
             context,
             updateLimit,
             recommendationLimit,
-            nowMillis,
+            nowMillis
         )
         WidgetSnapshotStore.saveWidgetSnapshotStoreEntry(context, snapshot)
         snapshot

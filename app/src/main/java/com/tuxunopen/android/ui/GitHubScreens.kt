@@ -1,6 +1,6 @@
 @file:OptIn(
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android.ui
@@ -72,7 +72,7 @@ import kotlinx.coroutines.Job
 // loads never see a mismatched pair.
 private class RepoIndexCache(
     val apps: List<CatalogApp>,
-    val byRepo: Map<String, CatalogApp>,
+    val byRepo: Map<String, CatalogApp>
 )
 
 @Volatile
@@ -223,7 +223,7 @@ internal fun GitHubScreen(
             } catch (e: Exception) {
                 busy = false
                 message = GitHubAuth.plainFailureGitHubAuthEntry(
-                    "没拿到验证码", e,
+                    "没拿到验证码", e
                 )
                 return@launchEntry
             }
@@ -253,7 +253,7 @@ internal fun GitHubScreen(
                         // sign-in; say so plainly.
                         val stored = try {
                             GitHubAuth.saveTokenGitHubAuthEntry(
-                                context, result.token,
+                                context, result.token
                             )
                             GitHubAuth.tokenGitHubAuthEntry(context) != null
                         } catch (_: Exception) {
@@ -330,7 +330,7 @@ internal fun GitHubScreen(
                     ) {
                         AppColumnCenteredEntry(modifier = SharedPadding22) {
                             AppTitleSemiBoldTextEntry(
-                                "在 GitHub 页面输入这个验证码",
+                                "在 GitHub 页面输入这个验证码"
                             )
                             SpacerH16Entry()
                             AppTextEntry(
@@ -339,14 +339,14 @@ internal fun GitHubScreen(
                                 fontSize = 40.spEntry(),
                                 fontWeight = SharedFontWeightBold,
                                 letterSpacing = 4.spEntry(),
-                                color = appOnSurfaceColorEntry(),
+                                color = appOnSurfaceColorEntry()
                             )
                             SpacerH16Entry()
                             AppButtonEntry(
                                 onClick = {
                                     hapticsTickEntry()
                                     context.safeOpenUrlEntry(
-                                        currentDevice.verificationUri,
+                                        currentDevice.verificationUri
                                     )
                                 },
                                 modifier = SharedFillMaxWidth,
@@ -359,7 +359,7 @@ internal fun GitHubScreen(
                                     context.safeCopyText(
                                         clipboard,
                                         currentDevice.userCode,
-                                        "验证码已复制",
+                                        "验证码已复制"
                                     )
                                 },
                                 modifier = SharedFillMaxWidth,
@@ -373,7 +373,7 @@ internal fun GitHubScreen(
                                 SpacerW10Entry()
                                 AppBodyTextEntry(
                                     "等你在 GitHub 上确认…",
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                             }
                             SpacerH8Entry()
@@ -400,11 +400,11 @@ internal fun GitHubScreen(
                             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppHeadlineBoldTextEntry(
                                     user?.login?.letEntry { "@$it" }
-                                        ?: "已登录 GitHub",
+                                        ?: "已登录 GitHub"
                                 )
                                 AppBodyTextEntry(
                                     "能给店里的 App 点星标了",
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                             }
                         }
@@ -426,7 +426,7 @@ internal fun GitHubScreen(
                         shelf.isEmptyEntry() && unmatchedCount == 0 -> AppLargeTextEntry(
                             "还没星标过店里的 App。去任意 App 的" +
                                 "详情页点「给它点星标」。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         else -> {
                             GroupCard {
@@ -445,20 +445,20 @@ internal fun GitHubScreen(
                                                 sharedWeightEntry(1f),
                                         ) {
                                             AppTitleSemiBoldTextEntry(
-                                                app.name,
+                                                app.name
                                             )
                                             AppBodyTextEntry(
                                                 app.intro.ifBlank {
                                                     app.description
                                                 },
                                                 color = appOnSurfaceVariantColorEntry(),
-                                                maxLines = 2,
+                                                maxLines = 2
                                             )
                                         }
                                         AppDescribedIconEntry(
                                             IconStar,
                                             contentDescription = "已星标",
-                                            tint = appPrimaryColorEntry(),
+                                            tint = appPrimaryColorEntry()
                                         )
                                     }
                                 }
@@ -468,7 +468,7 @@ internal fun GitHubScreen(
                                     "还有 $unmatchedCount 个星标的" +
                                         "项目不在本店目录里，这里" +
                                         "就不列了。",
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                             }
                         }
@@ -504,7 +504,7 @@ internal fun GitHubScreen(
                             AppLargeTextEntry(
                                 "登录 GitHub 后，能直接在店里给" +
                                     "喜欢的 App 点星标，还能看到" +
-                                    "自己星标过的 App。",
+                                    "自己星标过的 App。"
                             )
                             SpacerH10Entry()
                             AppBodyTextEntry(
@@ -514,7 +514,7 @@ internal fun GitHubScreen(
                                     "给公开项目点星标。登录令牌" +
                                     "加密存在这台手机上，退出" +
                                     "登录就删掉。",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                             SpacerH18Entry()
                             AppButtonEntry(
@@ -535,7 +535,7 @@ internal fun GitHubScreen(
             if (shownMessage != null) {
                 AppBodyTextEntry(
                     shownMessage,
-                    color = appOnSurfaceVariantColorEntry(),
+                    color = appOnSurfaceVariantColorEntry()
                 )
             }
         }
@@ -550,7 +550,7 @@ private fun GitHubAvatar(url: String?) {
     // while the effect re-checks the same cache.
     var bitmap by rememberEntry(url) {
         mutableStateEntry<ImageBitmap?>(
-            if (url == null) null else peekImageCacheEntry(url, 256),
+            if (url == null) null else peekImageCacheEntry(url, 256)
         )
     }
     launchedEffectEntry(url) {
@@ -564,7 +564,7 @@ private fun GitHubAvatar(url: String?) {
             bitmap = bmp,
             contentDescription = "GitHub 头像",
             modifier = SharedSize56CircleClip,
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.Crop
         )
     } else {
         AppCenterBoxEntry(
@@ -573,7 +573,7 @@ private fun GitHubAvatar(url: String?) {
             AppIconEntry(
                 IconStar,
                 tint = appOnPrimaryContainerColorEntry(),
-                modifier = SharedSize28,
+                modifier = SharedSize28
             )
         }
     }
@@ -633,7 +633,7 @@ internal fun GitHubStarButton(app: CatalogApp) {
                     try {
                         withIoEntry {
                             GitHubAuth.setStarredGitHubAuthEntry(
-                                token, owner, name, target,
+                                token, owner, name, target
                             )
                         }
                         starred = target
@@ -652,7 +652,7 @@ internal fun GitHubStarButton(app: CatalogApp) {
                         }
                     } catch (e: Exception) {
                         note = GitHubAuth.plainFailureGitHubAuthEntry(
-                            "没成功", e,
+                            "没成功", e
                         )
                     } finally {
                         busy = false
@@ -668,7 +668,7 @@ internal fun GitHubStarButton(app: CatalogApp) {
                 } else {
                     IconStarBorder
                 },
-                tint = appPrimaryColorEntry(),
+                tint = appPrimaryColorEntry()
             )
             SpacerW8Entry()
             AppPlainTextEntry(
@@ -676,7 +676,7 @@ internal fun GitHubStarButton(app: CatalogApp) {
                     busy -> "正在处理…"
                     starred == true -> "已星标，点按取消"
                     else -> "给它点星标（GitHub）"
-                },
+                }
             )
         }
         val shownNote = note
@@ -684,7 +684,7 @@ internal fun GitHubStarButton(app: CatalogApp) {
             SpacerH6Entry()
             AppBodyTextEntry(
                 shownNote,
-                color = appOnSurfaceVariantColorEntry(),
+                color = appOnSurfaceVariantColorEntry()
             )
         }
     }
@@ -696,7 +696,7 @@ internal fun GitHubStarButton(app: CatalogApp) {
             text = {
                 AppPlainTextEntry(
                     "点星标要用你的 GitHub 账号。去「我的 → " +
-                        "GitHub 账号」登录，回来就能点了。",
+                        "GitHub 账号」登录，回来就能点了。"
                 )
             },
             confirmButton = {
@@ -707,7 +707,7 @@ internal fun GitHubStarButton(app: CatalogApp) {
                 ) {
                     AppPlainTextEntry("知道了")
                 }
-            },
+            }
         )
     }
 }
@@ -741,7 +741,7 @@ private inline fun starRepoPartsCached(
                 fullName
             } else {
                 fullName.substringEntry(slash + 1)
-            },
+            }
         )
     }
     starApp = app

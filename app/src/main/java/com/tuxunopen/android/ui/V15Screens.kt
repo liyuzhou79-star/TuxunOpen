@@ -1,6 +1,6 @@
 @file:OptIn(
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android.ui
@@ -103,7 +103,7 @@ import com.tuxunopen.android.data.runEntry
 // Perf (v10.2.0): constant filter names hoisted
 // out of composition; contents and order unchanged.
 private val BATCH_FILTERS = listOfEntry(
-    "全部", "有更新", "已最新",
+    "全部", "有更新", "已最新"
 )
 
 @Composable
@@ -154,7 +154,7 @@ internal fun BatchManageScreen(
         // Perf (v6.65.0): map copied the apps;
         // collect directly. Same apps, same order.
         val out = arrayListEntry<CatalogApp>(
-            installedPairs.sizeEntry(),
+            installedPairs.sizeEntry()
         )
         for (pair in installedPairs) out.addEntry(pair.firstEntry())
         batchInstalledAppsStore(installedPairs, out)
@@ -224,7 +224,7 @@ internal fun BatchManageScreen(
             tripleEntry(visible, selected, selectedUpdatable)
         batchListsStore(
             installedApps, updatableIds, filter,
-            state.batchSelection, builtLists,
+            state.batchSelection, builtLists
         )
         builtLists
         }
@@ -245,7 +245,7 @@ internal fun BatchManageScreen(
             installedIds.addEntry(app.id)
         }
         val pruned = BatchSelectionStore.pruneBatchSelectionStoreEntry(
-            context, installedIds,
+            context, installedIds
         )
         if (pruned > 0) state.refreshBatchEntry()
     }
@@ -275,13 +275,13 @@ internal fun BatchManageScreen(
                     SharedBatchItemStatusSkipped
                 } else {
                     SharedBatchItemStatusDone
-                },
+                }
             )
         }
         val next = rest.firstDirectOrNull()
         if (next != null) {
             state.markBatchStatusEntry(
-                next.id, SharedBatchItemStatusRunning,
+                next.id, SharedBatchItemStatusRunning
             )
             try {
                 val intent = uninstallIntentOrNullEntry(next.packageName)
@@ -289,7 +289,7 @@ internal fun BatchManageScreen(
                 uninstallLauncher?.launch(intent)
             } catch (_: Exception) {
                 state.markBatchStatusEntry(
-                    next.id, SharedBatchItemStatusFailed,
+                    next.id, SharedBatchItemStatusFailed
                 )
                 uninstallQueue = emptyListEntry()
                 feedback = "调不起系统卸载界面，批量卸载停下了。" +
@@ -308,7 +308,7 @@ internal fun BatchManageScreen(
                 icon = IconApps,
                 title = "还没装目录里的 App",
                 subtitle = "装了之后能在这里批量更新、" +
-                    "批量卸载，或者导出一份已装清单。",
+                    "批量卸载，或者导出一份已装清单。"
             )
             return@AppColumnFillMaxSize
         }
@@ -324,7 +324,7 @@ internal fun BatchManageScreen(
                                     "，里面 ${selectedUpdatable.sizeEntry()} 个能更新。"
                                 } else {
                                     "。"
-                                },
+                                }
                         )
                         SpacerH10Entry()
                         AppFlowRowFillSpaced8 {
@@ -335,7 +335,7 @@ internal fun BatchManageScreen(
                                         filter = name
                                         hapticsTickEntry()
                                     },
-                                    label = { AppPlainTextEntry(name) }, border = appFilterChipBorderEntry(true, filter == name),
+                                    label = { AppPlainTextEntry(name) }, border = appFilterChipBorderEntry(true, filter == name)
                                 )
                             }
                             AppFilterChipEntry(
@@ -348,18 +348,18 @@ internal fun BatchManageScreen(
                                         runEntry {
                                             val out =
                                                 arrayListEntry<String>(
-                                                    visible.sizeEntry(),
+                                                    visible.sizeEntry()
                                                 )
                                             for (app in visible) {
                                                 out.addEntry(app.id)
                                             }
                                             out
-                                        },
+                                        }
                                     )
                                     feedback = "已全选当前" +
                                         "列表的 ${visible.sizeEntry()} 个。"
                                 },
-                                label = { AppPlainTextEntry("全选当前列表") }, border = appFilterChipBorderEntry(true, false),
+                                label = { AppPlainTextEntry("全选当前列表") }, border = appFilterChipBorderEntry(true, false)
                             )
                             AppFilterChipEntry(
                                 selected = false,
@@ -368,17 +368,17 @@ internal fun BatchManageScreen(
                                         runEntry {
                                             val out =
                                                 arrayListEntry<String>(
-                                                    visible.sizeEntry(),
+                                                    visible.sizeEntry()
                                                 )
                                             for (app in visible) {
                                                 out.addEntry(app.id)
                                             }
                                             out
-                                        },
+                                        }
                                     )
                                     feedback = "已反选当前列表。"
                                 },
-                                label = { AppPlainTextEntry("反选") }, border = appFilterChipBorderEntry(true, false),
+                                label = { AppPlainTextEntry("反选") }, border = appFilterChipBorderEntry(true, false)
                             )
                             if (selected.isNotEmptyEntry()) {
                                 AppFilterChipEntry(
@@ -387,7 +387,7 @@ internal fun BatchManageScreen(
                                         state.clearBatchSelectionEntry()
                                         feedback = "勾选已清空。"
                                     },
-                                    label = { AppPlainTextEntry("清空勾选") }, border = appFilterChipBorderEntry(true, false),
+                                    label = { AppPlainTextEntry("清空勾选") }, border = appFilterChipBorderEntry(true, false)
                                 )
                             }
                         }
@@ -401,12 +401,12 @@ internal fun BatchManageScreen(
                                     selectedUpdatable.isNotEmptyEntry(),
                             ) {
                                 AppIconEntry(
-                                    IconSystemUpdate,
+                                    IconSystemUpdate
                                 )
                                 SpacerW6Entry()
                                 AppPlainTextEntry(
                                     "批量更新（" +
-                                        selectedUpdatable.sizeEntry() + "）",
+                                        selectedUpdatable.sizeEntry() + "）"
                                 )
                             }
                             AppOutlinedButtonEntry(
@@ -416,19 +416,19 @@ internal fun BatchManageScreen(
                                 enabled = selected.isNotEmptyEntry(), borderEnabled = selected.isNotEmptyEntry(),
                             ) {
                                 AppIconEntry(
-                                    IconDelete,
+                                    IconDelete
                                 )
                                 SpacerW6Entry()
                                 AppPlainTextEntry(
                                     "批量卸载（" +
-                                        selected.sizeEntry() + "）",
+                                        selected.sizeEntry() + "）"
                                 )
                             }
                             AppOutlinedButtonEntry(
                                 onClick = { showExport = true },
                             ) {
                                 AppIconEntry(
-                                    IconShare,
+                                    IconShare
                                 )
                                 SpacerW6Entry()
                                 AppPlainTextEntry("导出清单")
@@ -439,7 +439,7 @@ internal fun BatchManageScreen(
                                 feedback ?: "",
                                 color = appPrimaryColorEntry(),
                                 modifier = Modifier
-                                    .thenEntry(SharedPaddingTop10),
+                                    .thenEntry(SharedPaddingTop10)
                             )
                         }
                     }
@@ -453,24 +453,24 @@ internal fun BatchManageScreen(
                             ) {
                                 AppIconEntry(
                                     IconHistory,
-                                    tint = appPrimaryColorEntry(),
+                                    tint = appPrimaryColorEntry()
                                 )
                                 SpacerW8Entry()
                                 AppTitleSemiBoldTextEntry(
                                     "最近一次批量操作",
-                                    modifier = sharedWeightEntry(1f),
+                                    modifier = sharedWeightEntry(1f)
                                 )
                                 AppSmallTextEntry(
                                     formatDateTimeEntry(
                                         operation.startedAtMillis,
                                     ),
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                             }
                             SpacerH6Entry()
                             AppTextEntry(
                                 operation.summaryText(),
-                                style = sharedTextStyleEntry(1, SharedFontWeightMedium),
+                                style = sharedTextStyleEntry(1, SharedFontWeightMedium)
                             )
                             SpacerH8Entry()
                             val progress by animateFloatEntry(
@@ -478,13 +478,13 @@ internal fun BatchManageScreen(
                                     operation.progressPercent /
                                         100f,
                                 animationSpec = SharedFloatSpring,
-                                label = "batch-progress",
+                                label = "batch-progress"
                             )
                             AppLinearProgressEntry(
                                 progress = { progress },
                                 modifier = SharedFillMaxWidthHeight8
                                     .thenEntry(sharedClipModifierEntry(
-                                        appExtraSmallShapeEntry())),
+                                        appExtraSmallShapeEntry()))
                             )
                             for (id in operation.appIds) {
                                 val app = appsById[id]
@@ -493,7 +493,7 @@ internal fun BatchManageScreen(
                                 ) {
                                     AppBodyTextEntry(
                                         app?.name ?: id,
-                                        modifier = sharedWeightEntry(1f),
+                                        modifier = sharedWeightEntry(1f)
                                     )
                                     AppBadgeEntry(
                                         containerColor = when (
@@ -521,7 +521,7 @@ internal fun BatchManageScreen(
                                     ) {
                                         AppPlainTextEntry(
                                             operation.statusOf(id)
-                                                .label,
+                                                .label
                                         )
                                     }
                                 }
@@ -577,7 +577,7 @@ internal fun BatchManageScreen(
                                         },
                                     ) {
                                         AppIconEntry(
-                                            IconRefresh,
+                                            IconRefresh
                                         )
                                         SpacerW6Entry()
                                         AppPlainTextEntry("重试未完成的")
@@ -605,7 +605,7 @@ internal fun BatchManageScreen(
                             "这个筛选下没有 App"
                         },
                         subtitle = "换个筛选看看，或者等目录" +
-                            "刷新出新版再回来批量更新。",
+                            "刷新出新版再回来批量更新。"
                     )
                 }
             }
@@ -631,13 +631,13 @@ internal fun BatchManageScreen(
                             checked,
                             onCheckedChange = {
                                 state.toggleBatchSelectionEntry(app)
-                            },
+                            }
                         )
                         AppIconEntry(app, size = 44)
                         SpacerW12Entry()
                         AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                             AppTitleSemiBoldTextEntry(
-                                app.name,
+                                app.name
                             )
                             AppBodyTextEntry(
                                 "已装 " +
@@ -653,7 +653,7 @@ internal fun BatchManageScreen(
                                     } else {
                                         ""
                                     },
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                             val download =
                                 state.downloads[app.id]
@@ -679,7 +679,7 @@ internal fun BatchManageScreen(
                                                 download.reason
                                         DownloadState.Idle -> ""
                                     },
-                                    color = appPrimaryColorEntry(),
+                                    color = appPrimaryColorEntry()
                                 )
                             }
                         }
@@ -693,7 +693,7 @@ internal fun BatchManageScreen(
                             AppDescribedIconEntry(
                                 IconInfo,
                                 contentDescription =
-                                    "查看 ${app.name}" + " 详情",
+                                    "查看 ${app.name}" + " 详情"
                             )
                         }
                     }
@@ -713,7 +713,7 @@ internal fun BatchManageScreen(
                             } else {
                                 "展开全部 " +
                                     visible.sizeEntry() + " 个"
-                            },
+                            }
                         )
                     }
                 }
@@ -731,7 +731,7 @@ internal fun BatchManageScreen(
             selectedUpdatable, state.ignoredUpdates,
         ) {
             batchConfirmCached(
-                selectedUpdatable, state.ignoredUpdates,
+                selectedUpdatable, state.ignoredUpdates
             )
         }
         val totalBytes = batchConfirm.firstEntry()
@@ -740,7 +740,7 @@ internal fun BatchManageScreen(
             onDismissRequest = { showUpdateConfirm = false },
             title = {
                 AppPlainTextEntry(
-                    "批量更新 ${selectedUpdatable.sizeEntry()} 个？",
+                    "批量更新 ${selectedUpdatable.sizeEntry()} 个？"
                 )
             },
             text = {
@@ -761,7 +761,7 @@ internal fun BatchManageScreen(
                                     "就照样更新。"
                             } else {
                                 ""
-                            },
+                            }
                     )
                 }
             },
@@ -775,13 +775,13 @@ internal fun BatchManageScreen(
                             // collect ids directly.
                             runEntry {
                                 val out = arrayListEntry<String>(
-                                    selectedUpdatable.sizeEntry(),
+                                    selectedUpdatable.sizeEntry()
                                 )
                                 for (app in selectedUpdatable) {
                                     out.addEntry(app.id)
                                 }
                                 out
-                            },
+                            }
                         )
                         for (app in selectedUpdatable) {
                             state.downloadEntry(app)
@@ -798,7 +798,7 @@ internal fun BatchManageScreen(
                 AppTextButtonEntry(
                     onClick = { showUpdateConfirm = false },
                 ) { AppPlainTextEntry("取消") }
-            },
+            }
         )
     }
 
@@ -816,7 +816,7 @@ internal fun BatchManageScreen(
                         buildStringEntry {
                             var first = true
                             for (app in selected) {
-                                if (!first) appendEntry("、")
+                                if (!first) appendEntry('、')
                                 first = false
                                 appendEntry(app.name)
                             }
@@ -825,7 +825,7 @@ internal fun BatchManageScreen(
                             "都要你点一次；中途取消某个，" +
                             "后面的还会继续问，取消的会记成" +
                             "「已跳过」。数据会一起删掉，" +
-                            "想装回来随时能在商店里重新下载。",
+                            "想装回来随时能在商店里重新下载。"
                     )
                 }
             },
@@ -837,32 +837,32 @@ internal fun BatchManageScreen(
                             BatchOperation.UNINSTALL,
                             runEntry {
                                 val out = arrayListEntry<String>(
-                                    selected.sizeEntry(),
+                                    selected.sizeEntry()
                                 )
                                 for (app in selected) {
                                     out.addEntry(app.id)
                                 }
                                 out
-                            },
+                            }
                         )
                         uninstallQueue = selected
                         val first = selected.firstDirectOrNull()
                         if (first != null) {
                             state.markBatchStatusEntry(
                                 first.id,
-                                BatchItemStatus.RUNNING,
+                                BatchItemStatus.RUNNING
                             )
                             try {
                                 val intent = uninstallIntentOrNullEntry(
                                     first.packageName,
                                 ) ?: throw illegalStateEntry(
-                                    "bad package",
+                                    "bad package"
                                 )
                                 uninstallLauncher?.launch(intent)
                             } catch (_: Exception) {
                                 state.markBatchStatusEntry(
                                     first.id,
-                                    BatchItemStatus.FAILED,
+                                    BatchItemStatus.FAILED
                                 )
                                 uninstallQueue = emptyListEntry()
                                 feedback =
@@ -877,7 +877,7 @@ internal fun BatchManageScreen(
                 AppTextButtonEntry(
                     onClick = { showUninstallConfirm = false },
                 ) { AppPlainTextEntry("取消") }
-            },
+            }
         )
     }
 
@@ -898,7 +898,7 @@ internal fun BatchManageScreen(
         }
         val entries = InstalledListExport.build(
             exportApps,
-            installedById,
+            installedById
         )
         val summary = InstalledListExport.summarizeInstalledListExportEntry(entries)
         AppAlertDialogEntry(
@@ -914,7 +914,7 @@ internal fun BatchManageScreen(
                                 "${entries.sizeEntry()} 个。"
                         }) + summary.summaryText() +
                             "。文本版适合发给人看，JSON 版" +
-                            "适合存档或换手机对照。",
+                            "适合存档或换手机对照。"
                     )
                     AppButtonEntry(
                         onClick = {
@@ -927,18 +927,18 @@ internal fun BatchManageScreen(
                                 runEntry {
                                     val out =
                                         arrayListEntry<String>(
-                                            entries.sizeEntry(),
+                                            entries.sizeEntry()
                                         )
                                     for (entry in entries) {
                                         out.addEntry(entry.appId)
                                     }
                                     out
-                                },
+                                }
                             )
                             for (entry in entries) {
                                 state.markBatchStatusEntry(
                                     entry.appId,
-                                    BatchItemStatus.DONE,
+                                    BatchItemStatus.DONE
                                 )
                             }
                             try {
@@ -950,11 +950,11 @@ internal fun BatchManageScreen(
                                             type = "text/plain"
                                             putExtra(
                                                 SharedIntentExtraText,
-                                                text,
+                                                text
                                             )
                                         },
                                         "分享已装清单",
-                                    ),
+                                    )
                                 )
                                 feedback =
                                     "清单已打开分享，选个地方发出去。"
@@ -971,7 +971,7 @@ internal fun BatchManageScreen(
                             feedback = if (tryCopyTextEntry(
                                     clipboard,
                                     InstalledListExport
-                                        .exportText(entries),
+                                        .exportText(entries)
                                 )
                             ) {
                                 "文本清单已复制，粘贴到哪都行。"
@@ -988,7 +988,7 @@ internal fun BatchManageScreen(
                             feedback = if (tryCopyTextEntry(
                                     clipboard,
                                     InstalledListExport
-                                        .exportJson(entries),
+                                        .exportJson(entries)
                                 )
                             ) {
                                 "JSON 清单已复制，存成文件" +
@@ -1007,7 +1007,7 @@ internal fun BatchManageScreen(
                 AppTextButtonEntry( onClick = { showExport = false }) {
                     AppPlainTextEntry("关闭")
                 }
-            },
+            }
         )
     }
 }
@@ -1064,7 +1064,7 @@ internal fun NotificationCenterScreen(
                                 "有 $unread 条未读，共 ${all.sizeEntry()} 条"
                             } else {
                                 "全部读完了，共 ${all.sizeEntry()} 条"
-                            },
+                            }
                         )
                         SpacerH10Entry()
                         AppFlowRowFillSpaced8 {
@@ -1074,7 +1074,7 @@ internal fun NotificationCenterScreen(
                                     unreadOnly = !unreadOnly
                                     hapticsTickEntry()
                                 },
-                                label = { AppPlainTextEntry("只看未读") }, border = appFilterChipBorderEntry(true, unreadOnly),
+                                label = { AppPlainTextEntry("只看未读") }, border = appFilterChipBorderEntry(true, unreadOnly)
                             )
                         }
                         if (all.isNotEmptyEntry()) {
@@ -1090,11 +1090,11 @@ internal fun NotificationCenterScreen(
                                         },
                                     ) {
                                         AppIconEntry(
-                                            IconCheckCircle,
+                                            IconCheckCircle
                                         )
                                         SpacerW6Entry()
                                         AppPlainTextEntry(
-                                            "全部标已读",
+                                            "全部标已读"
                                         )
                                     }
                                 }
@@ -1119,7 +1119,7 @@ internal fun NotificationCenterScreen(
                                         },
                                     ) {
                                         AppIconEntry(
-                                            IconDeleteSweep,
+                                            IconDeleteSweep
                                         )
                                         SpacerW6Entry()
                                         AppPlainTextEntry("清掉已读")
@@ -1131,7 +1131,7 @@ internal fun NotificationCenterScreen(
                                     },
                                 ) {
                                     AppIconEntry(
-                                        IconDelete,
+                                        IconDelete
                                     )
                                     SpacerW6Entry()
                                     AppPlainTextEntry("清空全部")
@@ -1143,7 +1143,7 @@ internal fun NotificationCenterScreen(
                                 feedback ?: "",
                                 color = appPrimaryColorEntry(),
                                 modifier = Modifier
-                                    .thenEntry(SharedPaddingTop10),
+                                    .thenEntry(SharedPaddingTop10)
                             )
                         }
                     }
@@ -1159,7 +1159,7 @@ internal fun NotificationCenterScreen(
                             else -> "这类通知还没有"
                         },
                         subtitle = "已装 App 出新版、下载完成、" +
-                            "目录新增或下架时，会记到这里。",
+                            "目录新增或下架时，会记到这里。"
                     )
                 }
             }
@@ -1204,7 +1204,7 @@ internal fun NotificationCenterScreen(
                                     IconNewReleases
                             },
                             tint = appPrimaryColorEntry(),
-                            modifier = SharedSize24,
+                            modifier = SharedSize24
                         )
                         SpacerW12Entry()
                         AppColumnEntry(modifier = sharedWeightEntry(1f)) {
@@ -1217,7 +1217,7 @@ internal fun NotificationCenterScreen(
                                     } else {
                                         SharedFontWeightBold
                                     },
-                                    modifier = sharedWeightEntry(1f),
+                                    modifier = sharedWeightEntry(1f)
                                 )
                                 if (!entry.read) {
                                     AppBadgeEntry(
@@ -1231,7 +1231,7 @@ internal fun NotificationCenterScreen(
                             if (entry.body.isNotBlankEntry()) {
                                 AppBodyTextEntry(
                                     entry.body,
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                             }
                             AppSmallTextEntry(
@@ -1244,7 +1244,7 @@ internal fun NotificationCenterScreen(
                                     } else {
                                         ""
                                     },
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                         }
                         AppIconButtonEntry(
@@ -1256,7 +1256,7 @@ internal fun NotificationCenterScreen(
                             AppDescribedIconEntry(
                                 IconClose,
                                 contentDescription =
-                                    "删掉通知：${entry.title}",
+                                    "删掉通知：${entry.title}"
                             )
                         }
                     }
@@ -1276,7 +1276,7 @@ internal fun NotificationCenterScreen(
                             } else {
                                 "展开全部 " +
                                     visible.sizeEntry() + " 个"
-                            },
+                            }
                         )
                     }
                 }
@@ -1292,7 +1292,7 @@ internal fun NotificationCenterScreen(
                 AppPlainTextEntry(
                     "共 ${all.sizeEntry()} 条都会删掉，包括未读的。" +
                         "删了找不回来，但新的更新、下载和" +
-                        "目录变化还会继续记进来。",
+                        "目录变化还会继续记进来。"
                 )
             },
             confirmButton = {
@@ -1308,7 +1308,7 @@ internal fun NotificationCenterScreen(
                 AppTextButtonEntry(
                     onClick = { showClearConfirm = false },
                 ) { AppPlainTextEntry("取消") }
-            },
+            }
         )
     }
 }
@@ -1336,7 +1336,7 @@ internal fun PreloadSettingsCard(state: StoreState) {
         // instead of a stat per catalog app; the
         // cached/total numbers are unchanged.
         val cached = IconPreloader.countCachedIconsIconPreloaderEntry(
-            context, state.apps, countBlankUrls = true,
+            context, state.apps, countBlankUrls = true
         )
         cached to total
     }
@@ -1351,12 +1351,12 @@ internal fun PreloadSettingsCard(state: StoreState) {
         AppCenterRowEntry() {
             AppIconEntry(
                 IconSpeed,
-                tint = appPrimaryColorEntry(),
+                tint = appPrimaryColorEntry()
             )
             SpacerW16Entry()
             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleTextEntry(
-                    "图片预加载",
+                    "图片预加载"
                 )
                 AppBodyTextEntry(
                     IconPreloader.policySummaryIconPreloaderEntry(
@@ -1366,7 +1366,7 @@ internal fun PreloadSettingsCard(state: StoreState) {
                     ) +
                         "提前拉好图标，滑列表时不用等图片" +
                         "一张张出来；关掉最省流量。",
-                    color = appOnSurfaceVariantColorEntry(),
+                    color = appOnSurfaceVariantColorEntry()
                 )
             }
         }
@@ -1378,7 +1378,7 @@ internal fun PreloadSettingsCard(state: StoreState) {
                     onClick = {
                         state.updateImagePreloadPolicyEntry(option)
                     },
-                    label = { AppPlainTextEntry(option.label) }, border = appFilterChipBorderEntry(true, policy == option),
+                    label = { AppPlainTextEntry(option.label) }, border = appFilterChipBorderEntry(true, policy == option)
                 )
             }
         }
@@ -1386,7 +1386,7 @@ internal fun PreloadSettingsCard(state: StoreState) {
             policy.description + "。离线模式开着时，" +
                 "不管这里选什么都不预加载。",
             color = appOnSurfaceVariantColorEntry(),
-            modifier = SharedPaddingTop4,
+            modifier = SharedPaddingTop4
         )
         SpacerH10Entry()
         AppTitleSmallSemiBoldTextEntry("每轮最多预加载几张")
@@ -1404,9 +1404,9 @@ internal fun PreloadSettingsCard(state: StoreState) {
                                 "不拉"
                             } else {
                                 "$count 张"
-                            },
+                            }
                         )
-                    }, border = appFilterChipBorderEntry(true, settings.imagePreloadCount == count),
+                    }, border = appFilterChipBorderEntry(true, settings.imagePreloadCount == count)
                 )
             }
         }
@@ -1424,26 +1424,26 @@ internal fun PreloadSettingsCard(state: StoreState) {
                 }
                 .clickableEntry(role = SharedRoleSwitch) {
                     state.updatePreloadScreenshotsEntry(
-                        !settings.preloadScreenshots,
+                        !settings.preloadScreenshots
                     )
                 }
                 .thenEntry(SharedPaddingVertical6),
         ) {
             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppLargeTextEntry(
-                    "连截图一起预加载",
+                    "连截图一起预加载"
                 )
                 AppBodyTextEntry(
                     "详情页的截图也提前拉好。截图比图标大，" +
                         "流量贵时别开。",
-                    color = appOnSurfaceVariantColorEntry(),
+                    color = appOnSurfaceVariantColorEntry()
                 )
             }
             AppSwitchEntry(
                 checked = settings.preloadScreenshots,
                 onCheckedChange = {
                     state.updatePreloadScreenshotsEntry(it)
-                },
+                }
             )
         }
         SpacerH8Entry()
@@ -1453,18 +1453,18 @@ internal fun PreloadSettingsCard(state: StoreState) {
                 formatSizeEntry(iconCacheBytes) +
                 "。启动时先用上次缓存的目录立刻显示，" +
                 "再在后台拉最新目录，所以打开商店不用干等。",
-            color = appOnSurfaceVariantColorEntry(),
+            color = appOnSurfaceVariantColorEntry()
         )
         if (totalIcons > 0) {
             SpacerH6Entry()
             val share by animateFloatEntry(
                 targetValue = cachedIcons.toFloatEntry() / totalIcons,
                 animationSpec = SharedFloatSpring,
-                                label = "preload-cache-share",
+                                label = "preload-cache-share"
             )
             AppLinearProgressEntry(
                 progress = { share },
-                modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry()),
+                modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry())
             )
         }
         SpacerH10Entry()
@@ -1477,7 +1477,7 @@ internal fun PreloadSettingsCard(state: StoreState) {
                     AppLoading20Entry()
                 } else {
                     AppIconEntry(
-                        IconWifi,
+                        IconWifi
                     )
                 }
                 SpacerW6Entry()
@@ -1486,7 +1486,7 @@ internal fun PreloadSettingsCard(state: StoreState) {
                         "预加载中…"
                     } else {
                         "立即预加载"
-                    },
+                    }
                 )
             }
             AppOutlinedButtonEntry(
@@ -1498,12 +1498,12 @@ internal fun PreloadSettingsCard(state: StoreState) {
                     state.updatePreloadNoteEntry(
                         "图标缓存已清掉，释放 " +
                             formatSizeEntry(result.freedBytes) +
-                            "。之后滑到哪会重新拉到哪。",
+                            "。之后滑到哪会重新拉到哪。"
                     )
                 },
             ) {
                 AppIconEntry(
-                    IconDeleteSweep,
+                    IconDeleteSweep
                 )
                 SpacerW6Entry()
                 AppPlainTextEntry("清图标缓存")
@@ -1513,7 +1513,7 @@ internal fun PreloadSettingsCard(state: StoreState) {
             AppBodySemiBoldTextEntry(
                 state.preloadNote ?: "",
                 color = appPrimaryColorEntry(),
-                modifier = SharedPaddingTop8,
+                modifier = SharedPaddingTop8
             )
         }
     }
@@ -1729,10 +1729,10 @@ private inline fun batchConfirmCached(
     val names = buildStringEntry {
         var first = true
         for (app in selectedUpdatable) {
-            if (!first) appendEntry("、")
+            if (!first) appendEntry('、')
             first = false
             appendEntry(app.name)
-            appendEntry(" ")
+            appendEntry(' ')
             appendEntry(app.versionName)
         }
     }

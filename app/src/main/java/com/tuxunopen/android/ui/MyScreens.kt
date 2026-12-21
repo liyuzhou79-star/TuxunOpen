@@ -1,6 +1,6 @@
 @file:OptIn(
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android.ui
@@ -213,6 +213,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.160.0 · 3928" to "精简性能：离线目录第五十一轮瘦身、行尾多余逗号清理；样子不变。",
     "v10.159.0 · 3928" to "精简性能：离线目录第五十轮瘦身、未用异常参数清理；样子不变。",
     "v10.158.0 · 3928" to "目录转化：新发现应用全部入目录、离线目录第四十九轮瘦身；样子不变。",
     "v10.157.0 · 3457" to "精简性能：离线目录第四十八轮瘦身、同名参数省名字；样子不变。",
@@ -1098,22 +1099,22 @@ private val ABOUT_HISTORY = listOfEntry(
     "v0.5.0" to "超大版打包：下载取消、刷新增量提示、" +
         "搜索筛选与历史、更新忽略、详情信息补齐。",
     "v0.1.0" to "首版：GitHub 与 F-Droid 开源精选，" +
-        "店内直连官方渠道下载，安装前核对。",
+        "店内直连官方渠道下载，安装前核对。"
 )
 
 // Perf (v10.2.0): constant chip lists hoisted out
 // of composition; contents and order unchanged.
 private val THEME_MODES = listOfEntry(
-    0 to "跟随系统", 1 to "浅色", 2 to "深色",
+    0 to "跟随系统", 1 to "浅色", 2 to "深色"
 )
 private val TAG_PRESETS = listOfEntry(
-    "常用", "待试", "工具", "影音", "游戏",
+    "常用", "待试", "工具", "影音", "游戏"
 )
 private val KNOWN_SPDX = listOfEntry(
     "MIT", "Apache-2.0", "GPL-2.0", "GPL-3.0", "LGPL-2.1",
     "LGPL-3.0", "AGPL-3.0", "MPL-2.0", "BSD-2-Clause",
     "BSD-3-Clause", "EPL-1.0", "EPL-2.0", "EUPL-1.2",
-    "ISC", "Zlib", "Unlicense", "CC0-1.0",
+    "ISC", "Zlib", "Unlicense", "CC0-1.0"
 )
 
 @Immutable
@@ -1121,7 +1122,7 @@ private data class GroupSummary(
     val label: String,
     val count: Int,
     val stars: Long,
-    val representatives: String,
+    val representatives: String
 )
 
 internal enum class MyPage {
@@ -1189,7 +1190,7 @@ internal fun MyScreen(
             onBack = { onPage(SharedMyPageRoot) },
             onOpenStorage = { onPage(SharedMyPageStorage) },
             onOpenInbox = { onPage(SharedMyPageInbox) },
-            onOpenUpdatePolicy = { onPage(SharedMyPageUpdatePolicy) },
+            onOpenUpdatePolicy = { onPage(SharedMyPageUpdatePolicy) }
         )
         MyPage.BATCH -> BatchManageScreen(state, onApp) {
             onPage(SharedMyPageRoot)
@@ -1287,13 +1288,13 @@ private fun MyRoot(
                     // 记录) and in the freshness card;
                     // hero no longer repeats them.
                     AppBodyTextEntry(
-                        "收藏、下载、记录和设置都在这里。",
+                        "收藏、下载、记录和设置都在这里。"
                     )
                 }
             }
             AppTitleBoldTextEntry(
                 "常用",
-                modifier = SharedPaddingStart4Top4,
+                modifier = SharedPaddingStart4Top4
             )
             GroupCard {
                 // Slim (v6.7.0): this built a filtered list
@@ -1496,7 +1497,7 @@ private fun MyRoot(
                     } else {
                         "缓存了 ${offlineTotals.firstEntry()} 个安装包，共 " +
                             com.tuxunopen.android.data.formatSize(
-                                offlineTotals.secondEntry(),
+                                offlineTotals.secondEntry()
                             )
                     },
                 ) {
@@ -1600,14 +1601,14 @@ private fun MyRoot(
                         if (app != null) favs += app
                     }
                     favs.sortWithEntry(
-                        catalogIndexComparator(shareIndex),
+                        catalogIndexComparator(shareIndex)
                     )
                     val installed = mutableListOfEntry<CatalogApp>()
                     for (pair in state.installedPairsEntry()) {
                         installed += pair.firstEntry()
                     }
                     installed.sortWithEntry(
-                        catalogIndexComparator(shareIndex),
+                        catalogIndexComparator(shareIndex)
                     )
                     val text = buildStringEntry(
                         (favs.sizeEntry() + installed.sizeEntry()) * 48 + 96,
@@ -1626,7 +1627,7 @@ private fun MyRoot(
                             }
                         }
                         appendLineEntry(
-                            "商店不托管安装包，全部直连作者官方渠道。",
+                            "商店不托管安装包，全部直连作者官方渠道。"
                         )
                     }
                     cleanContext.safeStartActivityEntry(
@@ -1636,11 +1637,11 @@ private fun MyRoot(
                             ).applyEntry {
                                 type = "text/plain"
                                 putExtra(
-                                    SharedIntentExtraText, text,
+                                    SharedIntentExtraText, text
                                 )
                             },
                             "分享我的清单",
-                        ),
+                        )
                     )
                 }
                 MenuRowEntry(IconBarChart, "商店统计", "收录了多少、都从哪来") {
@@ -1770,7 +1771,7 @@ internal fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick
         ) {
             AppIconEntry(
                 icon,
-                tint = appOnSecondaryContainerColorEntry(),
+                tint = appOnSecondaryContainerColorEntry()
             )
         }
         SpacerW16Entry()
@@ -1778,18 +1779,18 @@ internal fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick
             AppTitleTextEntry(
                 title,
                 maxLines = 1,
-                overflow = SharedOverflowEllipsis,
+                overflow = SharedOverflowEllipsis
             )
             AppBodyTextEntry(
                 subtitle,
                 color = appOnSurfaceVariantColorEntry(),
                 maxLines = 2,
-                overflow = SharedOverflowEllipsis,
+                overflow = SharedOverflowEllipsis
             )
         }
         AppIconEntry(
             IconMirroredKeyboardArrowRight,
-            tint = appOnSurfaceVariantColorEntry(),
+            tint = appOnSurfaceVariantColorEntry()
         )
     }
 }
@@ -1804,7 +1805,7 @@ internal fun SubTopBar(title: String, onBack: () -> Unit) {
                 AppDescribedIconEntry(IconMirroredArrowBack, contentDescription = "返回")
             }
         },
-        windowInsets = appTopAppBarWindowInsetsEntry(),
+        windowInsets = appTopAppBarWindowInsetsEntry()
     )
 }
 
@@ -1862,7 +1863,7 @@ private fun OfflineScreen(
                 icon = IconDownload,
                 title = "缓存里还没有安装包",
                 subtitle = "在商店里下载过的 App 安装包会留在这里，" +
-                    "没网时也能直接装。去首页逛逛吧。",
+                    "没网时也能直接装。去首页逛逛吧。"
             )
         } else {
             AppPageList {
@@ -1886,13 +1887,13 @@ private fun OfflineScreen(
                                             // remembered below
                                             // via packagesBytes.
                                             packagesBytes,
-                                        ),
+                                        )
                             )
                             if (note != null) {
                                 SpacerH6Entry()
                                 AppBodySemiBoldTextEntry(
                                     note ?: "",
-                                    color = appPrimaryColorEntry(),
+                                    color = appPrimaryColorEntry()
                                 )
                             }
                             SpacerH10Entry()
@@ -1900,7 +1901,7 @@ private fun OfflineScreen(
                                 onClick = { confirmClean = true },
                             ) {
                                 AppIconEntry(
-                                    IconDelete,
+                                    IconDelete
                                 )
                                 SpacerW8Entry()
                                 AppPlainTextEntry("全部清理")
@@ -1924,7 +1925,7 @@ private fun OfflineScreen(
                                     AppIconEntry(
                                         IconApps,
                                         tint = appPrimaryColorEntry(),
-                                        modifier = SharedSize48,
+                                        modifier = SharedSize48
                                     )
                                 }
                                 SpacerW14Entry()
@@ -1933,7 +1934,7 @@ private fun OfflineScreen(
                                         text = pkg.app?.name
                                             ?: pkg.file.name,
                                         maxLines = 1,
-                                        overflow = SharedOverflowEllipsis,
+                                        overflow = SharedOverflowEllipsis
                                     )
                                     AppBodyTextEntry(
                                         text = listOfEntry(
@@ -1960,7 +1961,7 @@ private fun OfflineScreen(
                                             },
                                         color = appOnSurfaceVariantColorEntry(),
                                         maxLines = 2,
-                                        overflow = SharedOverflowEllipsis,
+                                        overflow = SharedOverflowEllipsis
                                     )
                                 }
                             }
@@ -1995,7 +1996,7 @@ private fun OfflineScreen(
                                                         ).addFlagsEntry(
                                                             Intent
                                                                 .FLAG_ACTIVITY_NEW_TASK,
-                                                        ),
+                                                        )
                                                     )
                                                 } catch (_: Exception) {
                                                     // v3.1.0 external
@@ -2022,7 +2023,7 @@ private fun OfflineScreen(
                                                             .installIntent(
                                                                 context,
                                                                 pkg.file,
-                                                            ),
+                                                            )
                                                     )
                                                 } catch (e: Exception) {
                                                     note = "调起安装失败：" +
@@ -2049,7 +2050,7 @@ private fun OfflineScreen(
                                     enabled = !isActive, borderEnabled = !isActive,
                                 ) {
                                     AppIconEntry(
-                                        IconDelete,
+                                        IconDelete
                                     )
                                     SpacerW6Entry()
                                     AppPlainTextEntry("删除")
@@ -2072,7 +2073,7 @@ private fun OfflineScreen(
                                 } else {
                                     IconExpandMore
                                 },
-                                modifier = SharedSize18,
+                                modifier = SharedSize18
                             )
                             SpacerW6Entry()
                             AppPlainTextEntry(
@@ -2080,7 +2081,7 @@ private fun OfflineScreen(
                                     "收起，只看前十五个"
                                 } else {
                                     "展开全部 ${packages.sizeEntry()} 个"
-                                },
+                                }
                             )
                         }
                     }
@@ -2096,7 +2097,7 @@ private fun OfflineScreen(
                 AppPlainTextEntry(
                     "会删掉缓存里的 ${packages.sizeEntry()} 个安装包" +
                         "（正在下载的不会动）。已经装好的 App 不受影响，" +
-                        "以后想装要重新下载。",
+                        "以后想装要重新下载。"
                 )
             },
             confirmButton = {
@@ -2127,7 +2128,7 @@ private fun OfflineScreen(
                 AppTextButtonEntry( onClick = { confirmClean = false }) {
                     AppPlainTextEntry("先不")
                 }
-            },
+            }
         )
     }
 }
@@ -2158,7 +2159,7 @@ private fun NewlyScreen(
                 icon = IconNewReleases,
                 title = "还没有新收录记录",
                 subtitle = "目录下次新增 App 时会记在这里。" +
-                    "第一次打开只记下现有目录，不把老 App 算成新收录。",
+                    "第一次打开只记下现有目录，不把老 App 算成新收录。"
             )
         } else {
             AppPageList {
@@ -2190,14 +2191,14 @@ private fun NewlyScreen(
                                 onOpen = { state.openEntry(app) },
                                 onCancel = {
                                     state.cancelDownloadEntry(app)
-                                },
+                                }
                             )
                             AppSmallTextEntry(
                                 text = "新收录于 " + formatDateTimeEntry(
                                     entry.timeMillis,
                                 ),
                                 color = appPrimaryColorEntry(),
-                                modifier = SharedPaddingStart8Top4,
+                                modifier = SharedPaddingStart8Top4
                             )
                         }
                     } else {
@@ -2206,13 +2207,13 @@ private fun NewlyScreen(
                                 AppTitleSemiBoldTextEntry(
                                     entry.appName,
                                     maxLines = 1,
-                                    overflow = SharedOverflowEllipsis,
+                                    overflow = SharedOverflowEllipsis
                                 )
                                 AppBodyTextEntry(
                                     "新收录于 " + formatDateTimeEntry(
                                         entry.timeMillis,
                                     ) + "，现在目录里已经没有它了。",
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                             }
                         }
@@ -2232,7 +2233,7 @@ private fun NewlyScreen(
                                 } else {
                                     IconExpandMore
                                 },
-                                modifier = SharedSize18,
+                                modifier = SharedSize18
                             )
                             SpacerW6Entry()
                             AppPlainTextEntry(
@@ -2242,7 +2243,7 @@ private fun NewlyScreen(
                                     "展开全部 " +
                                         state.newlyAddedLog.sizeEntry() +
                                         " 条"
-                                },
+                                }
                             )
                         }
                     }
@@ -2271,13 +2272,13 @@ private inline fun queueStatusText(download: DownloadState): String =
                     " · " + com.tuxunopen.android.data
                         .formatSize(download.doneBytes) + " / " +
                         com.tuxunopen.android.data
-                            .formatSize(download.totalBytes),
+                            .formatSize(download.totalBytes)
                 )
             }
             if (download.bytesPerSecond > 0) {
                 appendEntry(
                     " · " + com.tuxunopen.android.data
-                        .formatSize(download.bytesPerSecond) + "/s",
+                        .formatSize(download.bytesPerSecond) + "/s"
                 )
             }
             val note = download.note ?: if (download.attempt > 1) {
@@ -2335,7 +2336,7 @@ private fun DownloadQueueScreen(
             rows.addEntry(app to download)
         }
         rows.sortWithEntry(
-            queueEntryComparator(index),
+            queueEntryComparator(index)
         )
         queueEntriesStore(state, rows)
         rows
@@ -2388,7 +2389,7 @@ private fun DownloadQueueScreen(
                 icon = IconQueue,
                 title = "队列是空的",
                 subtitle = "开始下载后，排队、进度和待安装的 App " +
-                    "都会统一列在这里。",
+                    "都会统一列在这里。"
             )
         } else {
             AppPageList16(state = queueListState) {
@@ -2401,7 +2402,7 @@ private fun DownloadQueueScreen(
                                         "，正在处理 ${active.sizeEntry()} 个"
                                     } else {
                                         ""
-                                    },
+                                    }
                             )
                             AppBodyTextEntry(
                                 "下载中 ${downloadingCount}" +
@@ -2409,7 +2410,7 @@ private fun DownloadQueueScreen(
                                     " · 校验中 ${verifyingCount}" +
                                     " · 待安装 ${readyCount}" +
                                     " · 没下成 ${failedCount}",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                             if (pausedAll && pausable > 0) {
                                 AppBodySemiBoldTextEntry(
@@ -2417,7 +2418,7 @@ private fun DownloadQueueScreen(
                                         "进度都保留着，" +
                                         "点「继续全部」接着下，" +
                                         "不用从头来。",
-                                    color = appPrimaryColorEntry(),
+                                    color = appPrimaryColorEntry()
                                 )
                             }
                             if (active.isNotEmptyEntry() ||
@@ -2432,7 +2433,7 @@ private fun DownloadQueueScreen(
                                             },
                                         ) {
                                             AppIconEntry(
-                                                IconPause,
+                                                IconPause
                                             )
                                             SpacerW6Entry()
                                             AppPlainTextEntry("全部暂停")
@@ -2446,13 +2447,13 @@ private fun DownloadQueueScreen(
                                             },
                                         ) {
                                             AppIconEntry(
-                                                IconPlayArrow,
+                                                IconPlayArrow
                                             )
                                             SpacerW6Entry()
                                             AppPlainTextEntry(
                                                 "继续全部（" +
                                                     pausable +
-                                                    "）",
+                                                    "）"
                                             )
                                         }
                                     }
@@ -2461,13 +2462,13 @@ private fun DownloadQueueScreen(
                                             onClick = {
                                                 active.forEachEntry {
                                                     state.cancelDownloadEntry(
-                                                        it.firstEntry(),
+                                                        it.firstEntry()
                                                     )
                                                 }
                                             },
                                         ) {
                                             AppIconEntry(
-                                                IconClose,
+                                                IconClose
                                             )
                                             SpacerW6Entry()
                                             AppPlainTextEntry("全部取消")
@@ -2478,13 +2479,13 @@ private fun DownloadQueueScreen(
                                             onClick = {
                                                 finished.forEachEntry {
                                                     state.dismissDownloadEntry(
-                                                        it.firstEntry(),
+                                                        it.firstEntry()
                                                     )
                                                 }
                                             },
                                         ) {
                                             AppIconEntry(
-                                                IconDeleteSweep,
+                                                IconDeleteSweep
                                             )
                                             SpacerW6Entry()
                                             AppPlainTextEntry("清除已结束")
@@ -2517,13 +2518,13 @@ private fun DownloadQueueScreen(
                                         app.name,
                                         maxLines = 1,
                                         overflow =
-                                            SharedOverflowEllipsis,
+                                            SharedOverflowEllipsis
                                     )
                                     AppBodyTextEntry(
                                         app.versionName + " · " +
                                             com.tuxunopen.android.data
                                                 .formatSize(app.apkSize),
-                                        color = appOnSurfaceVariantColorEntry(),
+                                        color = appOnSurfaceVariantColorEntry()
                                     )
                                 }
                                 if (download is
@@ -2553,7 +2554,7 @@ private fun DownloadQueueScreen(
                                     appErrorColorEntry()
                                 } else {
                                     appOnSurfaceVariantColorEntry()
-                                },
+                                }
                             )
                             when (download) {
                                 is DownloadState.Downloading -> {
@@ -2564,7 +2565,7 @@ private fun DownloadQueueScreen(
                                         },
                                         modifier = SharedFillMaxWidthHeight8
                                             .thenEntry(sharedClipModifierEntry(
-                                                appExtraSmallShapeEntry())),
+                                                appExtraSmallShapeEntry()))
                                     )
                                 }
                                 SharedDownloadQueued,
@@ -2573,7 +2574,7 @@ private fun DownloadQueueScreen(
                                     AppLinearProgressEntry(
                                         modifier = SharedFillMaxWidthHeight8
                                             .thenEntry(sharedClipModifierEntry(
-                                                appExtraSmallShapeEntry())),
+                                                appExtraSmallShapeEntry()))
                                     )
                                 }
                                 else -> Unit
@@ -2626,7 +2627,7 @@ private fun DownloadQueueScreen(
                                             },
                                         ) {
                                             AppIconEntry(
-                                                IconRefresh,
+                                                IconRefresh
                                             )
                                             SpacerW6Entry()
                                             AppPlainTextEntry("重试")
@@ -2659,7 +2660,7 @@ private fun DownloadQueueScreen(
                                 } else {
                                     "展开全部 " +
                                         entries.sizeEntry() + " 个"
-                                },
+                                }
                             )
                         }
                     }
@@ -2712,7 +2713,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     "$okCount 次，没下成 " +
                     "${records.sizeEntry() - okCount} 次",
                 color = appOnSurfaceVariantColorEntry(),
-                modifier = SharedPaddingH16V2,
+                modifier = SharedPaddingH16V2
             )
         }
         AnimatedContentEntry(
@@ -2724,7 +2725,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
             EmptyStateEntry(
                 icon = IconDownload,
                 title = "还没下载过",
-                subtitle = "在商店里下的 App 会记在这里。",
+                subtitle = "在商店里下的 App 会记在这里。"
             )
         } else {
             AppPageList16 {
@@ -2744,7 +2745,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                             AppCenterRowEntry() {
                                 AppTitleSemiBoldTextEntry(
                                     "${record.appName} ${record.version}",
-                                    modifier = sharedWeightEntry(1f),
+                                    modifier = sharedWeightEntry(1f)
                                 )
                                 AppIconButtonEntry( onClick = {
                                     if (DownloadRecords.deleteDownloadRecordsEntry(context, record)) {
@@ -2755,14 +2756,14 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                     AppDescribedIconEntry(
                                         IconDelete,
                                         contentDescription = "删除 ${record.appName}" + " 的下载记录",
-                                        tint = appOnSurfaceVariantColorEntry(),
+                                        tint = appOnSurfaceVariantColorEntry()
                                     )
                                 }
                             }
                             AppBodyTextEntry(
                                 formatDateTimeEntry(record.timeMillis) +
                                     if (record.ok) " · 已校验" else " · 没下成",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                             AppBodyTextEntry(
                                 record.note,
@@ -2770,7 +2771,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                     appOnSurfaceVariantColorEntry()
                                 } else {
                                     appErrorColorEntry()
-                                },
+                                }
                             )
                         }
                     }
@@ -2788,14 +2789,14 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                     "收起，只看最近 15 条"
                                 } else {
                                     "展开全部 ${records.sizeEntry()} 条记录"
-                                },
+                                }
                             )
                             AppIconEntry(
                                 if (recordsExpanded) {
                                     IconExpandLess
                                 } else {
                                     IconExpandMore
-                                },
+                                }
                             )
                         }
                     }
@@ -2886,7 +2887,7 @@ private fun InstalledScreen(
         val rows = arrayListEntry(state.installedPairsEntry())
         val catalogIndex = state.appsIndexEntry()
         rows.sortWithEntry(
-            installedSizeComparator(catalogIndex),
+            installedSizeComparator(catalogIndex)
         )
         val installedApps = arrayListEntry<CatalogApp>(rows.sizeEntry())
         var totalBytes = 0L
@@ -2912,7 +2913,7 @@ private fun InstalledScreen(
             EmptyStateEntry(
                 icon = IconApps,
                 title = "还没装目录里的 App",
-                subtitle = "装了之后会列在这里，更新页也会盯着新版。",
+                subtitle = "装了之后会列在这里，更新页也会盯着新版。"
             )
         } else {
             AppPageList16 {
@@ -2922,7 +2923,7 @@ private fun InstalledScreen(
                             AppTitleBoldTextEntry(
                                 "共 ${installed.sizeEntry()} 个，安装包共占 " +
                                     com.tuxunopen.android.data
-                                        .formatSize(total),
+                                        .formatSize(total)
                             )
                             AppBodyTextEntry(
                                 if (updateCount > 0) {
@@ -2930,7 +2931,7 @@ private fun InstalledScreen(
                                     } else {
                                         "暂时都没有新版。"
                                     },
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                             SpacerH10Entry()
                             AppFlowRowFillSpaced8 {
@@ -2943,7 +2944,7 @@ private fun InstalledScreen(
                                         },
                                     ) {
                                         AppIconEntry(
-                                            IconDelete,
+                                            IconDelete
                                         )
                                         SpacerW6Entry()
                                         AppPlainTextEntry("批量卸载")
@@ -2962,7 +2963,7 @@ private fun InstalledScreen(
                                     ) {
                                         AppPlainTextEntry(
                                             "卸载所选（" +
-                                                selectedIds.sizeEntry() + "）",
+                                                selectedIds.sizeEntry() + "）"
                                         )
                                     }
                                     AppOutlinedButtonFullEntry(
@@ -2983,7 +2984,7 @@ private fun InstalledScreen(
                                                             linkedHashSetEntry<String>(installed.sizeEntry() * 2)
                                                         for (app in installed) {
                                                             out.addEntry(
-                                                                app.id,
+                                                                app.id
                                                             )
                                                         }
                                                         out
@@ -2999,7 +3000,7 @@ private fun InstalledScreen(
                                                 "取消全选"
                                             } else {
                                                 "全选"
-                                            },
+                                            }
                                         )
                                     }
                                     AppOutlinedButtonFullEntry(
@@ -3017,7 +3018,7 @@ private fun InstalledScreen(
                                     "点卡片勾选要卸载的 App。" +
                                         "系统会逐个弹确认，" +
                                         "不是一次全删。",
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                             }
                         }
@@ -3045,7 +3046,7 @@ private fun InstalledScreen(
                         animationSpec = SharedFloatSpring,
                         label = rememberEntry(app.id) {
                             "installed-share-${app.id}"
-                        },
+                        }
                     )
                     AppCardEntry(
                         onClick = {
@@ -3079,25 +3080,25 @@ private fun InstalledScreen(
                                                 selectedIds - app.id
                                             }
                                             hapticsTickEntry()
-                                        },
+                                        }
                                     )
                                 }
                                 AppTitleBoldTextEntry(
                                     (index + 1).toStringEntry(),
                                     color = appPrimaryColorEntry(),
-                                    modifier = SharedWidth28,
+                                    modifier = SharedWidth28
                                 )
                                 AppIconEntry(app, size = 48)
                                 SpacerW12Entry()
                                 AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                     AppTitleSemiBoldTextEntry(
-                                        app.name,
+                                        app.name
                                     )
                                     AppBodyTextEntry(
                                         "已装 " +
                                             (info?.versionName ?: "未知版本") +
                                             " · 目录 ${app.versionName}",
-                                        color = appOnSurfaceVariantColorEntry(),
+                                        color = appOnSurfaceVariantColorEntry()
                                     )
                                 }
                                 AppColumnAllEntry(
@@ -3109,14 +3110,14 @@ private fun InstalledScreen(
                                     AppSmallTextEntry(
                                         "占 " +
                                             (share * 100).toIntEntry() + "%",
-                                        color = appOnSurfaceVariantColorEntry(),
+                                        color = appOnSurfaceVariantColorEntry()
                                     )
                                 }
                             }
                             SpacerH10Entry()
                             AppLinearProgressEntry(
                                 progress = { animatedShare },
-                                modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry()),
+                                modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry())
                             )
                             if (!selecting) {
                             SpacerH12Entry()
@@ -3132,7 +3133,7 @@ private fun InstalledScreen(
                                     onCancel = {
                                         state.cancelDownloadEntry(app)
                                     },
-                                    modifier = SharedFillMaxWidth,
+                                    modifier = SharedFillMaxWidth
                                 )
                                 AppOutlinedButtonEntry(
                                     modifier = SharedFillMaxWidth,
@@ -3142,7 +3143,7 @@ private fun InstalledScreen(
                                     },
                                 ) {
                                     AppIconEntry(
-                                        IconDelete,
+                                        IconDelete
                                     )
                                     SpacerW6Entry()
                                     AppPlainTextEntry("卸载")
@@ -3166,7 +3167,7 @@ private fun InstalledScreen(
                                 } else {
                                     "展开全部 " +
                                         installed.sizeEntry() + " 个"
-                                },
+                                }
                             )
                         }
                     }
@@ -3205,7 +3206,7 @@ private fun InstalledScreen(
                                                 var first = true
                                                 for (app in targets) {
                                                     if (!first) {
-                                                        appendEntry("、")
+                                                        appendEntry('、')
                                                     }
                                                     first = false
                                                     appendEntry(app.name)
@@ -3214,7 +3215,7 @@ private fun InstalledScreen(
                         "。\n系统会逐个弹卸载确认，" +
                         "每个都要你点一次；中途取消某个，" +
                         "后面的还会继续问。数据会一起删掉，" +
-                            "想装回来随时能在商店里重新下载。",
+                            "想装回来随时能在商店里重新下载。"
                     )
                 }
             },
@@ -3228,7 +3229,7 @@ private fun InstalledScreen(
                         val first = targets.firstDirectOrNull()
                         if (first != null) {
                             val intent = uninstallIntentOrNullEntry(
-                                first.packageName,
+                                first.packageName
                             )
                             if (intent == null) {
                                 uninstallQueue = emptyListEntry()
@@ -3247,7 +3248,7 @@ private fun InstalledScreen(
                 AppTextButtonEntry(
                     onClick = { showBatchConfirm = false },
                 ) { AppPlainTextEntry("取消") }
-            },
+            }
         )
     }
     uninstallTarget?.letEntry { app ->
@@ -3258,7 +3259,7 @@ private fun InstalledScreen(
                 AppPlainTextEntry(
                     "会打开系统卸载界面，确认后这个 App " +
                         "和它的数据都会被删掉。" +
-                        "想装回来随时能在商店里重新下载。",
+                        "想装回来随时能在商店里重新下载。"
                 )
             },
             confirmButton = {
@@ -3266,7 +3267,7 @@ private fun InstalledScreen(
                     onClick = {
                         uninstallTarget = null
                         val intent = uninstallIntentOrNullEntry(
-                            app.packageName,
+                            app.packageName
                         )
                         if (intent == null) {
                             toastMakeTextEntry(
@@ -3280,7 +3281,7 @@ private fun InstalledScreen(
                             context.safeStartActivityEntry(
                                 intent,
                                 "调不起系统卸载界面，" +
-                                    "可以去系统设置里手动卸。",
+                                    "可以去系统设置里手动卸。"
                             )
                         }
                     },
@@ -3290,7 +3291,7 @@ private fun InstalledScreen(
                 AppTextButtonEntry( onClick = { uninstallTarget = null }) {
                     AppPlainTextEntry("取消")
                 }
-            },
+            }
         )
     }
 }
@@ -3320,7 +3321,7 @@ internal fun SwitchRow(
         ) {
             AppIconEntry(
                 icon,
-                tint = appOnSecondaryContainerColorEntry(),
+                tint = appOnSecondaryContainerColorEntry()
             )
         }
         SpacerW16Entry()
@@ -3328,11 +3329,11 @@ internal fun SwitchRow(
             AppTitleTextEntry(
                 title,
                 maxLines = 1,
-                overflow = SharedOverflowEllipsis,
+                overflow = SharedOverflowEllipsis
             )
             AppBodyTextEntry(
                 subtitle,
-                color = appOnSurfaceVariantColorEntry(),
+                color = appOnSurfaceVariantColorEntry()
             )
         }
         AppSwitchEntry(
@@ -3340,7 +3341,7 @@ internal fun SwitchRow(
             onCheckedChange = null,
             modifier = Modifier.semanticsEntry {
                 contentDescription = title
-            },
+            }
         )
     }
 }
@@ -3391,17 +3392,17 @@ private fun SettingsScreen(
                     AppCenterRowEntry() {
                         AppIconEntry(
                             IconDownload,
-                            tint = appPrimaryColorEntry(),
+                            tint = appPrimaryColorEntry()
                         )
                         SpacerW16Entry()
                         AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                             AppTitleTextEntry(
-                                "同时下载几个",
+                                "同时下载几个"
                             )
                             AppBodyTextEntry(
                                 "一次最多同时下几个 App，其余排队。" +
                                     "网速慢或流量贵时选 1。",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                         }
                     }
@@ -3412,10 +3413,10 @@ private fun SettingsScreen(
                                 selected = s.downloadConcurrency == n,
                                 onClick = {
                                     state.updateSettingsEntry(
-                                        s.copy(downloadConcurrency = n),
+                                        s.copy(downloadConcurrency = n)
                                     )
                                 },
-                                label = { AppPlainTextEntry("$n 个") }, border = appFilterChipBorderEntry(true, s.downloadConcurrency == n),
+                                label = { AppPlainTextEntry("$n 个") }, border = appFilterChipBorderEntry(true, s.downloadConcurrency == n)
                             )
                         }
                     }
@@ -3431,12 +3432,12 @@ private fun SettingsScreen(
                     AppCenterRowEntry() {
                         AppIconEntry(
                             IconSpeed,
-                            tint = appPrimaryColorEntry(),
+                            tint = appPrimaryColorEntry()
                         )
                         SpacerW16Entry()
                         AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                             AppTitleTextEntry(
-                                "下载限速",
+                                "下载限速"
                             )
                             AppBodyTextEntry(
                                 "现在选的是「" +
@@ -3447,7 +3448,7 @@ private fun SettingsScreen(
                                     "」。所有下载加起来不超过" +
                                     "这个速度，立即生效，" +
                                     "正在下的也会被压住。",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                         }
                     }
@@ -3464,9 +3465,9 @@ private fun SettingsScreen(
                                 label = {
                                     AppPlainTextEntry(
                                         com.tuxunopen.android.data
-                                            .formatSpeedLimit(kbps),
+                                            .formatSpeedLimit(kbps)
                                     )
-                                }, border = appFilterChipBorderEntry(true, state.speedLimitKbps == kbps),
+                                }, border = appFilterChipBorderEntry(true, state.speedLimitKbps == kbps)
                             )
                         }
                     }
@@ -3490,7 +3491,7 @@ private fun SettingsScreen(
                     s.notifyCatalogChanges,
                 ) {
                     state.updateSettingsEntry(
-                        s.copy(notifyCatalogChanges = it),
+                        s.copy(notifyCatalogChanges = it)
                     )
                 }
                 MenuRowEntry(
@@ -3509,12 +3510,12 @@ private fun SettingsScreen(
                 ) {
                     AppIconEntry(
                         IconNotificationsActive,
-                        tint = appPrimaryColorEntry(),
+                        tint = appPrimaryColorEntry()
                     )
                     SpacerW16Entry()
                     AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                         AppTitleTextEntry(
-                            "单应用更新订阅",
+                            "单应用更新订阅"
                         )
                         // Slim (v6.11.0): filter+map reran on
                         // every recomposition; remembered on
@@ -3542,7 +3543,7 @@ private fun SettingsScreen(
                                 }
                             }
                             hits.sortWithEntry(
-                                catalogIndexComparator(index),
+                                catalogIndexComparator(index)
                             )
                             val names = arrayListEntry<String>(5)
                             for (app in hits) {
@@ -3573,7 +3574,7 @@ private fun SettingsScreen(
                                     "上面的总开关关着也提醒；" +
                                     "忽略了更新的不提醒。"
                             },
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                 }
@@ -3591,12 +3592,12 @@ private fun SettingsScreen(
                 ) {
                     AppIconEntry(
                         IconNotifications,
-                        tint = appPrimaryColorEntry(),
+                        tint = appPrimaryColorEntry()
                     )
                     SpacerW16Entry()
                     AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                         AppTitleTextEntry(
-                            "系统通知权限",
+                            "系统通知权限"
                         )
                         AppBodyTextEntry(
                             if (notifGranted) {
@@ -3605,7 +3606,7 @@ private fun SettingsScreen(
                                 "没开启，提醒发不出来。" +
                                     "点右边去系统设置打开。"
                             },
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                     if (!notifGranted) {
@@ -3620,7 +3621,7 @@ private fun SettingsScreen(
                                         ).putExtra(
                                             Settings.EXTRA_APP_PACKAGE,
                                             notifContext.packageName,
-                                        ),
+                                        )
                                     )
                                 } catch (_: Exception) {
                                     // Never silent (v3.0.0
@@ -3670,7 +3671,7 @@ private fun SettingsScreen(
                             AppLargeTextEntry("深色模式")
                             AppBodyTextEntry(
                                 "跟随系统、一直浅色或一直深色",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                         }
                     }
@@ -3681,10 +3682,10 @@ private fun SettingsScreen(
                                 selected = state.settings.themeMode == mode,
                                 onClick = {
                                     state.updateSettingsEntry(
-                                        state.settings.copy(themeMode = mode),
+                                        state.settings.copy(themeMode = mode)
                                     )
                                 },
-                                label = { AppPlainTextEntry(label) }, border = appFilterChipBorderEntry(true, state.settings.themeMode == mode),
+                                label = { AppPlainTextEntry(label) }, border = appFilterChipBorderEntry(true, state.settings.themeMode == mode)
                             )
                         }
                     }
@@ -3842,7 +3843,7 @@ private fun DataManagementCard(state: StoreState) {
             AppBodySemiBoldTextEntry(
                 feedback,
                 color = appPrimaryColorEntry(),
-                modifier = SharedPaddingH18V10,
+                modifier = SharedPaddingH18V10
             )
         }
     }
@@ -3852,24 +3853,24 @@ private fun DataManagementCard(state: StoreState) {
             "records" -> tripleEntry(
                 "清空下载记录？",
                 "记录删掉就找不回来了，已装的 App 不受影响。",
-                "清空",
+                "清空"
             )
             "history" -> tripleEntry(
                 "清空搜索与浏览记录？",
                 "搜索记录和最近看过都会删掉。",
-                "清空",
+                "清空"
             )
             "favorites" -> tripleEntry(
                 "清空收藏、标签与分组？",
                 "收藏、标签和分组都会删掉，删之前可以先在" +
                     "「我的收藏」里导出备份。",
-                "清空",
+                "清空"
             )
             else -> tripleEntry(
                 "恢复默认设置？",
                 "所有开关回到出厂样子。收藏、记录和" +
                     "已装的 App 都不动。",
-                "恢复默认",
+                "恢复默认"
             )
         }
         AppAlertDialogEntry(
@@ -3897,7 +3898,7 @@ private fun DataManagementCard(state: StoreState) {
                             else -> {
                                 state.updateSettingsEntry(
                                     com.tuxunopen.android.data
-                                        .StoreSettings(),
+                                        .StoreSettings()
                                 )
                                 state.updateFontScaleLevelEntry(0)
                                 state.updateAutoInstallEntry(false)
@@ -3916,7 +3917,7 @@ private fun DataManagementCard(state: StoreState) {
                 AppTextButtonEntry( onClick = { confirm = null }) {
                     AppPlainTextEntry("取消")
                 }
-            },
+            }
         )
     }
 }
@@ -3952,19 +3953,19 @@ private fun AboutScreen(
                     Image(
                         painter = painterResource(R.drawable.app_icon),
                         contentDescription = "TuxunOpen 图标",
-                        modifier = sharedThenClipEntry(SharedSize80, appExtraLargeShapeEntry()),
+                        modifier = sharedThenClipEntry(SharedSize80, appExtraLargeShapeEntry())
                     )
                     SpacerW16Entry()
                     Column {
                         AppHeadlineSmallBoldTextEntry("TuxunOpen", color = appOnSurfaceColorEntry())
                         AppBodyTextEntry(
                             "图寻开源商店 · 版本 $SharedAppVersionName",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         AppBodyTextEntry(
                             "GitHub 与 F-Droid 开源 App 精选。本店不托管安装包，" +
                                 "全部直接从作者官方渠道下载。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                 }
@@ -3972,7 +3973,7 @@ private fun AboutScreen(
             }
             AppTitleSemiBoldTextEntry(
                 "关于",
-                modifier = SharedPaddingStart4Top8,
+                modifier = SharedPaddingStart4Top8
             )
             GroupCard {
                 MenuRowEntry(IconCode, "查看原始码", "商店和爬虫的全部源码") {
@@ -3981,7 +3982,7 @@ private fun AboutScreen(
                 MenuRowEntry(IconDescription, "开源许可证", "GPL-3.0") {
                     openUrlEntry(
                         context,
-                        "https://github.com/liyuzhou79-star/TuxunOpen/blob/main/LICENSE",
+                        "https://github.com/liyuzhou79-star/TuxunOpen/blob/main/LICENSE"
                     )
                 }
                 var updateText by rememberEntry {
@@ -4007,13 +4008,13 @@ private fun AboutScreen(
                                 // requests already had.
                                 instanceFollowRedirects = false
                                 setRequestProperty(
-                                    "User-Agent", USER_AGENT,
+                                    "User-Agent", USER_AGENT
                                 )
                                 // v6.85.0: signed-in requests
                                 // carry the token (api.github.com
                                 // only) for a higher rate limit.
                                 GitHubAuth.applyAuthHeaderGitHubAuthEntry(
-                                    context, this,
+                                    context, this
                                 )
                             }
                             // Hardening (v6.82.0): bounded read
@@ -4027,14 +4028,14 @@ private fun AboutScreen(
                                 conn.inputStreamEntry().use { input ->
                                     val out =
                                         ByteArrayOutputStream(
-                                            32 * 1024,
+                                            32 * 1024
                                         )
                                     val buf =
                                         com.tuxunopen.android
                                             .data.ioBuffer()
                                     while (true) {
                                         val n = input.read(
-                                            buf, 0, 16 * 1024,
+                                            buf, 0, 16 * 1024
                                         )
                                         if (n < 0) break
                                         // Early stop
@@ -4045,13 +4046,13 @@ private fun AboutScreen(
                                             512 * 1024
                                         ) {
                                             throw IOException(
-                                                "response too large",
+                                                "response too large"
                                             )
                                         }
                                         out.writeEntry(buf, 0, n)
                                     }
                                     out.toString(
-                                        SharedUtf8.name(),
+                                        SharedUtf8.name()
                                     )
                                 }
                             } finally {
@@ -4068,7 +4069,7 @@ private fun AboutScreen(
                             // comparator; tag is capped.
                             if (httpCode !in 200..299) {
                                 throw IOException(
-                                    "http ${httpCode}",
+                                    "http ${httpCode}"
                                 )
                             }
                             val tag = jsonObjectEntry(body)
@@ -4096,13 +4097,13 @@ private fun AboutScreen(
                     }
                     openUrlEntry(
                         context,
-                        "https://github.com/liyuzhou79-star/TuxunOpen/releases",
+                        "https://github.com/liyuzhou79-star/TuxunOpen/releases"
                     )
                 }
             }
             AppTitleSemiBoldTextEntry(
                 "版本历程",
-                modifier = SharedPaddingStart4Top8,
+                modifier = SharedPaddingStart4Top8
             )
             GroupCard {
                 AppColumnPadding18 {
@@ -4126,7 +4127,7 @@ private fun AboutScreen(
                             AppTitleSmallBoldTextEntry(version, color = appPrimaryColorEntry())
                             AppBodyTextEntry(
                                 notes,
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                         }
                     }
@@ -4143,21 +4144,21 @@ private fun AboutScreen(
                                 } else {
                                     "展开全部历程（共 " +
                                         "${history.sizeEntry()} 条）"
-                                },
+                                }
                             )
                             AppIconEntry(
                                 if (historyExpanded) {
                                     IconExpandLess
                                 } else {
                                     IconExpandMore
-                                },
+                                }
                             )
                         }
                     }
                     SpacerH6Entry()
                     AppSmallTextEntry(
                         "完整更新说明在发布页。",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                 }
             }
@@ -4181,7 +4182,7 @@ private fun AboutScreen(
             }
             AppTitleSemiBoldTextEntry(
                 "侦错",
-                modifier = SharedPaddingStart4Top8,
+                modifier = SharedPaddingStart4Top8
             )
             GroupCard {
                 SwitchRowEntry(
@@ -4197,17 +4198,17 @@ private fun AboutScreen(
                         val uri = FileProvider.getUriForFile(
                             context,
                             "${context.packageName}.fileprovider",
-                            file,
+                            file
                         )
                         val intent = sendIntentEntry().applyEntry {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_STREAM, uri)
                             addFlags(
-                                SharedIntentFlagGrantRead,
+                                SharedIntentFlagGrantRead
                             )
                         }
                         context.safeStartActivityEntry(
-                            createChooserEntry(intent, "导出日志"),
+                            createChooserEntry(intent, "导出日志")
                         )
                     } catch (_: Exception) {
                         try {
@@ -4252,7 +4253,7 @@ private fun AboutScreen(
                                     .verticalScrollWithScrollbarEntry(),
                             ) {
                                 AppSmallTextEntry(
-                                    crashText.takeEntry(4000),
+                                    crashText.takeEntry(4000)
                                 )
                             }
                         },
@@ -4286,7 +4287,7 @@ private fun AboutScreen(
                                                     .newPlainText(
                                                         "崩溃记录",
                                                         crashText,
-                                                    ),
+                                                    )
                                             )
                                             cm != null
                                         }
@@ -4322,7 +4323,7 @@ private fun AboutScreen(
                                 colors = appTextButtonColorsEntry(),
                                 shapes = appButtonShapesEntry(),
                             ) { AppPlainTextEntry("清除") }
-                        },
+                        }
                     )
                 }
             }
@@ -4549,7 +4550,7 @@ private fun FavoritesScreen(
                                 putExtra(SharedIntentExtraText, text)
                             },
                             "导出我的收藏",
-                        ),
+                        )
                     )
                 },
                 enabled = state.favorites.isNotEmptyEntry(),
@@ -4562,7 +4563,7 @@ private fun FavoritesScreen(
                 onClick = {
                     favFeedback = if (tryCopyTextEntry(
                             favClipboard,
-                            favoritesExportTextEntry(state, favContext),
+                            favoritesExportTextEntry(state, favContext)
                         )
                     ) {
                         "导出文本已复制，粘贴到别处保存或发给自己。"
@@ -4588,7 +4589,7 @@ private fun FavoritesScreen(
             AppBodySemiBoldTextEntry(
                 text = favFeedback ?: "",
                 color = appPrimaryColorEntry(),
-                modifier = SharedPaddingH16V2,
+                modifier = SharedPaddingH16V2
             )
         }
         if (showImport) {
@@ -4601,7 +4602,7 @@ private fun FavoritesScreen(
                     ) {
                         AppBodyTextEntry(
                             "把之前导出的那段文本粘贴进来。导入是合并，" +
-                                "不会删掉你现在的收藏；目录里没有的会跳过并告诉你。",
+                                "不会删掉你现在的收藏；目录里没有的会跳过并告诉你。"
                         )
                         SpacerH10Entry()
                         AppOutlinedTextFieldEntry(
@@ -4620,7 +4621,7 @@ private fun FavoritesScreen(
                             minLines = 4,
                             maxLines = 8,
                             shape = appLargeShapeEntry(),
-                            modifier = SharedFillMaxWidth,
+                            modifier = SharedFillMaxWidth
                         )
                         AppTextButtonEntry( onClick = {
                             val clip = favClipboard.getText()?.text
@@ -4636,7 +4637,7 @@ private fun FavoritesScreen(
                         AppFadeVisibilityEntry(importError != null) {
                             AppBodyTextEntry(
                                 text = importError ?: "",
-                                color = appErrorColorEntry(),
+                                color = appErrorColorEntry()
                             )
                         }
                     }
@@ -4647,7 +4648,7 @@ private fun FavoritesScreen(
                             val result = parseFavoritesImport(
                                 importText,
                                 state.appsByIdEntry(),
-                                state.appsByPackageEntry(),
+                                state.appsByPackageEntry()
                             )
                             if (result.entries == 0) {
                                 importError =
@@ -4684,7 +4685,7 @@ private fun FavoritesScreen(
                                                 // import only
                                                 // membership-
                                                 // tests them.
-                                                state.appsByIdEntry().keysEntry(),
+                                                state.appsByIdEntry().keysEntry()
                                             )
                                         state.refreshFavoriteGroupsEntry()
                                         n
@@ -4726,7 +4727,7 @@ private fun FavoritesScreen(
                     AppTextButtonEntry( onClick = { showImport = false }) {
                         AppPlainTextEntry("取消")
                     }
-                },
+                }
             )
         }
         // Slim (v6.6.0): this filter with an installed()
@@ -4760,7 +4761,7 @@ private fun FavoritesScreen(
                             "未分组里 ${notInstalled.sizeEntry()} 个还没装"
                         else -> "${notInstalled.sizeEntry()} 个收藏还没装"
                     },
-                    modifier = sharedWeightEntry(1f),
+                    modifier = sharedWeightEntry(1f)
                 )
                 AppButtonEntry(
                     onClick = { notInstalled.forEachEntry { state.downloadEntry(it) } },
@@ -4770,7 +4771,7 @@ private fun FavoritesScreen(
                             "下载本组"
                         } else {
                             "全部下载"
-                        },
+                        }
                     )
                 }
             }
@@ -4782,14 +4783,14 @@ private fun FavoritesScreen(
             AppFilterChipEntry(
                 selected = groupFilter == null,
                 onClick = { groupFilter = null; hapticsTickEntry() },
-                label = { AppPlainTextEntry("全部 ${favoritesRaw.sizeEntry()}") }, border = appFilterChipBorderEntry(true, groupFilter == null),
+                label = { AppPlainTextEntry("全部 ${favoritesRaw.sizeEntry()}") }, border = appFilterChipBorderEntry(true, groupFilter == null)
             )
             AppFilterChipEntry(
                 selected = groupFilter == "",
                 onClick = { groupFilter = ""; hapticsTickEntry() },
                 label = {
                     AppPlainTextEntry("未分组 ${ungroupedCount}")
-                }, border = appFilterChipBorderEntry(true, groupFilter == ""),
+                }, border = appFilterChipBorderEntry(true, groupFilter == "")
             )
             for (group in state.favoriteGroups) {
                 AppFilterChipEntry(
@@ -4805,15 +4806,15 @@ private fun FavoritesScreen(
                     label = {
                         AppPlainTextEntry(
                             group.name + " " +
-                                (groupCounts[group.id] ?: 0),
+                                (groupCounts[group.id] ?: 0)
                         )
                     },
                     leadingIcon = {
                         AppIconEntry(
                             IconFolder,
-                            modifier = SharedSize16,
+                            modifier = SharedSize16
                         )
-                    }, border = appFilterChipBorderEntry(true, groupFilter == group.id),
+                    }, border = appFilterChipBorderEntry(true, groupFilter == group.id)
                 )
             }
             AppFilterChipEntry(
@@ -4827,16 +4828,16 @@ private fun FavoritesScreen(
                 leadingIcon = {
                     AppIconEntry(
                         IconCreateNewFolder,
-                        modifier = SharedSize16,
+                        modifier = SharedSize16
                     )
-                }, border = appFilterChipBorderEntry(true, false),
+                }, border = appFilterChipBorderEntry(true, false)
             )
         }
         if (selectedGroup != null) {
             AppFlowRowFillH16V2Spaced8 {
                 AppBodyTextEntry(
                     "「${selectedGroup.name}」组共 " +
-                        "${groupCounts[selectedGroup.id] ?: 0} 个",
+                        "${groupCounts[selectedGroup.id] ?: 0} 个"
                 )
                 AppTextButtonEntry( onClick = {
                     groupNameText = selectedGroup.name
@@ -4861,7 +4862,7 @@ private fun FavoritesScreen(
                             "重命名分组"
                         } else {
                             "新建收藏分组"
-                        },
+                        }
                     )
                 },
                 text = {
@@ -4875,7 +4876,7 @@ private fun FavoritesScreen(
                                 "比如：常用、待试、影音。建好后在每个" +
                                     "收藏下面点「移动分组」把 App 放进来，" +
                                     "一个 App 只能在一个组里。"
-                            },
+                            }
                         )
                         SpacerH10Entry()
                         AppOutlinedTextFieldEntry(
@@ -4892,13 +4893,13 @@ private fun FavoritesScreen(
                             placeholder = { AppPlainTextEntry("分组名字") },
                             singleLine = true,
                             shape = appLargeShapeEntry(),
-                            modifier = SharedFillMaxWidth,
+                            modifier = SharedFillMaxWidth
                         )
                         AppFadeVisibilityEntry(groupError != null) {
                             AppBodyTextEntry(
                                 groupError ?: "",
                                 color = appErrorColorEntry(),
-                                modifier = SharedPaddingTop8,
+                                modifier = SharedPaddingTop8
                             )
                         }
                     }
@@ -4909,14 +4910,14 @@ private fun FavoritesScreen(
                             try {
                                 if (renaming != null) {
                                     state.renameFavoriteGroupEntry(
-                                        renaming.id, groupNameText,
+                                        renaming.id, groupNameText
                                     )
                                     favFeedback =
                                         "分组已改名为「${groupNameText.trimEntry()}」。"
                                 } else {
                                     val created =
                                         state.createFavoriteGroupEntry(
-                                            groupNameText,
+                                            groupNameText
                                         )
                                     groupFilter = created.id
                                     favFeedback =
@@ -4937,7 +4938,7 @@ private fun FavoritesScreen(
                         showCreateGroup = false
                         renameGroupTarget = null
                     }) { AppPlainTextEntry("取消") }
-                },
+                }
             )
         }
         deleteGroupTarget?.letEntry { target ->
@@ -4948,7 +4949,7 @@ private fun FavoritesScreen(
                     AppPlainTextEntry(
                         "只删分组本身，组里 " +
                             "${groupCounts[target.id] ?: 0} 个 App " +
-                            "还是你的收藏，只是变成未分组。",
+                            "还是你的收藏，只是变成未分组。"
                     )
                 },
                 confirmButton = {
@@ -4969,7 +4970,7 @@ private fun FavoritesScreen(
                     AppTextButtonEntry( onClick = { deleteGroupTarget = null }) {
                         AppPlainTextEntry("取消")
                     }
-                },
+                }
             )
         }
         moveGroupApp?.letEntry { moveApp ->
@@ -4989,14 +4990,14 @@ private fun FavoritesScreen(
                                     "未分组"
                                 } +
                                 "。一个 App 只能在一个组里，" +
-                                "移动不会取消收藏。",
+                                "移动不会取消收藏。"
                         )
                         SpacerH8Entry()
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidth
                                 .clickableEntry(role = SharedRoleRadioButton) {
                                     state.moveFavoriteToGroupEntry(
-                                        moveApp, null,
+                                        moveApp, null
                                     )
                                     favFeedback =
                                         "「${moveApp.name}」已移到未分组。"
@@ -5008,10 +5009,10 @@ private fun FavoritesScreen(
                                 selected = currentGroup == null,
                                 onClick = {
                                     state.moveFavoriteToGroupEntry(
-                                        moveApp, null,
+                                        moveApp, null
                                     )
                                     moveGroupApp = null
-                                },
+                                }
                             )
                             SpacerW8Entry()
                             AppPlainTextEntry("未分组")
@@ -5021,7 +5022,7 @@ private fun FavoritesScreen(
                                 modifier = SharedFillMaxWidth
                                     .clickableEntry(role = SharedRoleRadioButton) {
                                         state.moveFavoriteToGroupEntry(
-                                            moveApp, group.id,
+                                            moveApp, group.id
                                         )
                                         favFeedback =
                                             "「${moveApp.name}」已移到" +
@@ -5035,29 +5036,29 @@ private fun FavoritesScreen(
                                         currentGroup?.id == group.id,
                                     onClick = {
                                         state.moveFavoriteToGroupEntry(
-                                            moveApp, group.id,
+                                            moveApp, group.id
                                         )
                                         moveGroupApp = null
-                                    },
+                                    }
                                 )
                                 SpacerW8Entry()
                                 AppIconEntry(
                                     IconFolder,
                                     tint = appPrimaryColorEntry(),
-                                    modifier = SharedSize18,
+                                    modifier = SharedSize18
                                 )
                                 SpacerW6Entry()
                                 AppPlainTextEntry(
                                     group.name + "（" +
                                         (groupCounts[group.id] ?: 0) +
-                                        " 个）",
+                                        " 个）"
                                 )
                             }
                         }
                         if (state.favoriteGroups.isEmptyEntry()) {
                             AppBodyTextEntry(
                                 "还没有分组。先点上面的「新建分组」建一个。",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                         }
                     }
@@ -5074,7 +5075,7 @@ private fun FavoritesScreen(
                     AppTextButtonEntry( onClick = { moveGroupApp = null }) {
                         AppPlainTextEntry("取消")
                     }
-                },
+                }
             )
         }
         if (favoritesRaw.isNotEmptyEntry()) {
@@ -5083,14 +5084,14 @@ private fun FavoritesScreen(
                 AppFilterChipEntry(
                     selected = tagFilter == null,
                     onClick = { tagFilter = null; hapticsTickEntry() },
-                    label = { AppPlainTextEntry("全部 ${favoritesRaw.sizeEntry()}") }, border = appFilterChipBorderEntry(true, tagFilter == null),
+                    label = { AppPlainTextEntry("全部 ${favoritesRaw.sizeEntry()}") }, border = appFilterChipBorderEntry(true, tagFilter == null)
                 )
                 AppFilterChipEntry(
                     selected = tagFilter == "",
                     onClick = { tagFilter = ""; hapticsTickEntry() },
                     label = {
                         AppPlainTextEntry("未打标签 ${untaggedCount}")
-                    }, border = appFilterChipBorderEntry(true, tagFilter == ""),
+                    }, border = appFilterChipBorderEntry(true, tagFilter == "")
                 )
                 for (tag in shownTags) {
                     AppFilterChipEntry(
@@ -5102,9 +5103,9 @@ private fun FavoritesScreen(
                         },
                         label = {
                             AppPlainTextEntry(
-                                "$tag " + (tagCounts[tag] ?: 0),
+                                "$tag " + (tagCounts[tag] ?: 0)
                             )
-                        }, border = appFilterChipBorderEntry(true, tagFilter == tag),
+                        }, border = appFilterChipBorderEntry(true, tagFilter == tag)
                     )
                 }
                 if (allTags.sizeEntry() > 12) {
@@ -5121,9 +5122,9 @@ private fun FavoritesScreen(
                                 } else {
                                     "展开全部 " +
                                         allTags.sizeEntry() + " 个标签"
-                                },
+                                }
                             )
-                        }, border = appFilterChipBorderEntry(true, false),
+                        }, border = appFilterChipBorderEntry(true, false)
                     )
                 }
             }
@@ -5138,7 +5139,7 @@ private fun FavoritesScreen(
                     ) {
                         AppBodyTextEntry(
                             "用逗号或空格分开，最多 6 个。" +
-                                "比如：常用、待试、影音。清空就是去掉全部标签。",
+                                "比如：常用、待试、影音。清空就是去掉全部标签。"
                         )
                         SpacerH10Entry()
                         AppOutlinedTextFieldEntry(
@@ -5154,7 +5155,7 @@ private fun FavoritesScreen(
                             placeholder = { AppPlainTextEntry("常用，待试") },
                             singleLine = true,
                             shape = appLargeShapeEntry(),
-                            modifier = SharedFillMaxWidth,
+                            modifier = SharedFillMaxWidth
                         )
                         SpacerH8Entry()
                         AppFlowRowSpaced8 {
@@ -5198,21 +5199,21 @@ private fun FavoritesScreen(
                                                         continue
                                                     }
                                                     if (!first) {
-                                                        appendEntry("，")
+                                                        appendEntry('，')
                                                     }
                                                     first = false
                                                     appendEntry(part)
                                                 }
                                                 if (!hasPreset) {
                                                     if (!first) {
-                                                        appendEntry("，")
+                                                        appendEntry('，')
                                                     }
                                                     appendEntry(preset)
                                                 }
                                             }
                                         hapticsTickEntry()
                                     },
-                                    label = { AppPlainTextEntry(preset) }, border = appFilterChipBorderEntry(true, preset in tagParts),
+                                    label = { AppPlainTextEntry(preset) }, border = appFilterChipBorderEntry(true, preset in tagParts)
                                 )
                             }
                         }
@@ -5223,7 +5224,7 @@ private fun FavoritesScreen(
                         onClick = {
                             state.setFavoriteTagsEntry(
                                 editApp,
-                                tagEditText.splitTagEntry(),
+                                tagEditText.splitTagEntry()
                             )
                             tagEditApp = null
                         },
@@ -5233,7 +5234,7 @@ private fun FavoritesScreen(
                     AppTextButtonEntry( onClick = { tagEditApp = null }) {
                         AppPlainTextEntry("取消")
                     }
-                },
+                }
             )
         }
         AnimatedContentEntry(
@@ -5260,7 +5261,7 @@ private fun FavoritesScreen(
                             "也可以点上面「全部」看所有收藏。"
                     else ->
                         "点上面的「全部」看所有收藏，或换个分组/标签。"
-                },
+                }
             )
         } else {
             AppPageList16 {
@@ -5278,7 +5279,7 @@ private fun FavoritesScreen(
                             onDownload = { state.downloadEntry(app) },
                             onInstall = { state.installEntry(app) },
                             onOpen = { state.openEntry(app) },
-                            onCancel = { state.cancelDownloadEntry(app) },
+                            onCancel = { state.cancelDownloadEntry(app) }
                         )
                         AppFlowRowEntry(
                             modifier = SharedFillMaxWidthPaddingStart8Top4,
@@ -5297,7 +5298,7 @@ private fun FavoritesScreen(
                                                 tag
                                             }
                                     },
-                                    label = { AppPlainTextEntry(tag) }, border = appFilterChipBorderEntry(true, tagFilter == tag),
+                                    label = { AppPlainTextEntry(tag) }, border = appFilterChipBorderEntry(true, tagFilter == tag)
                                 )
                             }
                             AppTextButtonEntry( onClick = {
@@ -5310,7 +5311,7 @@ private fun FavoritesScreen(
                                         "打标签"
                                     } else {
                                         "改标签"
-                                    },
+                                    }
                                 )
                             }
                             val appGroup = state.groupOfEntry(app)
@@ -5333,9 +5334,9 @@ private fun FavoritesScreen(
                                         AppIconEntry(
                                             IconFolder,
                                             modifier = Modifier
-                                                .thenEntry(SharedSize16),
+                                                .thenEntry(SharedSize16)
                                         )
-                                    }, border = appFilterChipBorderEntry(true, groupFilter == appGroup.id),
+                                    }, border = appFilterChipBorderEntry(true, groupFilter == appGroup.id)
                                 )
                             }
                             AppTextButtonEntry( onClick = {
@@ -5358,7 +5359,7 @@ private fun FavoritesScreen(
                                 } else {
                                     IconExpandMore
                                 },
-                                modifier = SharedSize18,
+                                modifier = SharedSize18
                             )
                             SpacerW6Entry()
                             AppPlainTextEntry(
@@ -5366,7 +5367,7 @@ private fun FavoritesScreen(
                                     "收起，只看前二十个"
                                 } else {
                                     "展开全部 ${favorites.sizeEntry()} 个"
-                                },
+                                }
                             )
                         }
                     }
@@ -5390,7 +5391,7 @@ private inline fun favoritesExportText(
 ): String {
     val root = jsonObjectEntry(
         FavoritesStore
-            .exportJson(context, state.apps),
+            .exportJson(context, state.apps)
     )
     val favorites = root.optJSONArrayEntry("favorites")
     if (favorites != null) {
@@ -5414,7 +5415,7 @@ private inline fun favoritesExportText(
 private data class FavoritesImportResult(
     val ids: Set<String>,
     val unknown: Int,
-    val entries: Int,
+    val entries: Int
 )
 
 /**
@@ -5518,7 +5519,7 @@ private data class CatalogStatsCounts(
     val stale: Int,
     val sizeBuckets: List<Pair<String, Int>>,
     val unknownSize: Int,
-    val sizedStats: Pair<Long, Long>?,
+    val sizedStats: Pair<Long, Long>?
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -5612,7 +5613,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                 null
             } else {
                 sizedSizes[sizedSizes.sizeEntry() / 2] to sizedSum
-            },
+            }
         )
         }
     }
@@ -5642,26 +5643,26 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         "人工精选 $curatedCount 个 · " +
                             "自动发现 $autoCount 个 · " +
                             "官方外链 $externalCount 个",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                     if (totalStars > 0) {
                         AppBodyTextEntry(
                             "这些项目在 GitHub 上一共被点了 " +
                                 com.tuxunopen.android.data
                                     .formatStars(totalStars) + " 颗星",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                     AppBodyTextEntry(
                         "有官方截图的 $screenshotCount 个，" +
                             "有官方图标的 $iconCount 个",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                     if (avgSize > 0) {
                         AppBodyTextEntry(
                             "平均安装包 " + com.tuxunopen.android.data
                                 .formatSize(avgSize),
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                 }
@@ -5682,7 +5683,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "还没下载记录。在商店里下过 App 之后，" +
                                 "这里会分析成功率、常下哪些、" +
                                 "最近哪天下的多。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     } else {
                         // Slim (v6.3.0): header counts were
@@ -5710,7 +5711,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 ok,
                                 distinctApps = seenApps.sizeEntry(),
                                 last7 = recent7,
-                                last30 = recent30,
+                                last30 = recent30
                             )
                         }
                         val okCount = recordCounts.ok
@@ -5722,7 +5723,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         AppBodySemiBoldTextEntry(
                             "最近 ${records.sizeEntry()} 条下载记录里，" +
                                 "成功 $okCount 次、失败 $failCount 次，" +
-                                "涉及 $distinctApps 个 App。",
+                                "涉及 $distinctApps 个 App。"
                         )
                         SpacerH6Entry()
                         StatRowEntry("下载成功", okCount, records.sizeEntry())
@@ -5732,7 +5733,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 "最近 30 天下了 $last30 次。" +
                                 "记录只保留最近 50 条，更早的" +
                                 "不在分析里。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         val estimatedBytes =
                             rememberEntry(records, apps) {
@@ -5759,7 +5760,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     }
                                 }
                                 estimatedBytesStore(
-                                    records, apps, bytes,
+                                    records, apps, bytes
                                 )
                                 bytes
                                 }
@@ -5773,7 +5774,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                         .formatSize(estimatedBytes) +
                                     "（当时下的版本大小可能不同，" +
                                     "这是估算）。",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                         }
                         // Slim (v5.9.0): cached on the
@@ -5818,7 +5819,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             for ((note, count) in failNotes) {
                                 AppBodyTextEntry(
                                     "· $note（$count 次）",
-                                    color = appErrorColorEntry(),
+                                    color = appErrorColorEntry()
                                 )
                             }
                         }
@@ -5856,7 +5857,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     val start =
                                         todayStart - back * dayMs
                                     out.addEntry(
-                                        start to counts[13 - back],
+                                        start to counts[13 - back]
                                     )
                                 }
                                 out
@@ -5877,18 +5878,18 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     animationSpec = SharedFloatSpring,
                                     label = rememberEntry(dayStart) {
                                         "dl-day-$dayStart"
-                                    },
+                                    }
                                 )
                                 AppColumnCentered {
                                     AppTextEntry(
                                         count.toStringEntry(),
-                                        style = sharedTextStyleEntry(6, SharedFontWeightSemiBold),
+                                        style = sharedTextStyleEntry(6, SharedFontWeightSemiBold)
                                     )
                                     SpacerH4Entry()
                                     AppBoxEntry(
                                         modifier = SharedWidth24
                                             .heightEntry(
-                                                (8 + 72 * animated).dpEntry(),
+                                                (8 + 72 * animated).dpEntry()
                                             )
                                             .thenEntry(sharedClipModifierEntry(
                                                 appSmallShapeEntry()))
@@ -5897,13 +5898,13 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                                     appPrimaryColorEntry()
                                                 } else {
                                                     appSurfaceContainerHighColorEntry()
-                                                })),
+                                                }))
                                     )
                                     SpacerH4Entry()
                                     AppTextEntry(
                                         formatMonthDay(dayStart),
                                         style = appLabelSmallStyle(),
-                                        color = appOnSurfaceVariantColorEntry(),
+                                        color = appOnSurfaceVariantColorEntry()
                                     )
                                 }
                             }
@@ -5964,24 +5965,24 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             external,
                             biggest = biggestApp,
                             smallest = smallestApp,
-                            newest = newestApp,
+                            newest = newestApp
                         )
                         }
                     }
                     StatRowEntry(
                         "人工精选",
                         makeup.curated,
-                        apps.sizeEntry(),
+                        apps.sizeEntry()
                     )
                     StatRowEntry(
                         "自动发现",
                         makeup.auto,
-                        apps.sizeEntry(),
+                        apps.sizeEntry()
                     )
                     StatRowEntry(
                         "官方外链",
                         makeup.external,
-                        apps.sizeEntry(),
+                        apps.sizeEntry()
                     )
                     val biggest = makeup.biggest
                     val smallest = makeup.smallest
@@ -5991,7 +5992,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "最大的 App：${biggest.name}" + "（" +
                                 com.tuxunopen.android.data
                                     .formatSize(biggest.apkSize) + "）",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                     if (smallest != null) {
@@ -5999,7 +6000,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "最小的 App：${smallest.name}" + "（" +
                                 com.tuxunopen.android.data
                                     .formatSize(smallest.apkSize) + "）",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                     if (newest != null) {
@@ -6007,7 +6008,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "最近更新的 App：${newest.name}" + "（" +
                                 com.tuxunopen.android.data
                                     .formatAge(newest.publishedAt) + "）",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                 }
@@ -6021,7 +6022,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "趋势从现在开始记：每次目录有变化就记一个点，" +
                                 "攒够两个点就能看收录涨跌。现在共收录 " +
                                 "${apps.sizeEntry()} 个 App。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     } else {
                         val first = points.firstEntry()
@@ -6034,7 +6035,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     delta < 0 -> "，少了 ${-delta} 个"
                                     else -> "，总数没变"
                                 } +
-                                "（本机记录 ${points.sizeEntry()} 个点）",
+                                "（本机记录 ${points.sizeEntry()} 个点）"
                         )
                         SpacerH12Entry()
                         // Slim (v6.12.0): remembered.
@@ -6054,23 +6055,23 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                         point.timeMillis,
                                     ) {
                                         "trend-${point.timeMillis}"
-                                    },
+                                    }
                                 )
                                 AppColumnCentered {
                                     AppTextEntry(
                                         point.total.toStringEntry(),
-                                        style = sharedTextStyleEntry(6, SharedFontWeightSemiBold),
+                                        style = sharedTextStyleEntry(6, SharedFontWeightSemiBold)
                                     )
                                     SpacerH4Entry()
                                     AppBoxEntry(
                                         modifier = SharedWidth30
                                             .heightEntry(
-                                                (24 + 96 * animated).dpEntry(),
+                                                (24 + 96 * animated).dpEntry()
                                             )
                                             .thenEntry(sharedClipModifierEntry(
                                                 appSmallShapeEntry()))
                                             .thenEntry(sharedBackgroundModifierEntry(
-                                                appPrimaryColorEntry())),
+                                                appPrimaryColorEntry()))
                                     )
                                     SpacerH4Entry()
                                     AppTextEntry(
@@ -6078,7 +6079,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                             point.timeMillis,
                                         ),
                                         style = appLabelSmallStyle(),
-                                        color = appOnSurfaceVariantColorEntry(),
+                                        color = appOnSurfaceVariantColorEntry()
                                     )
                                 }
                             }
@@ -6146,7 +6147,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "保留声明就行）· 传染性 $copyleft 个" +
                             "（改了再分发也要开源）· " +
                             "弱传染性 $weakCopyleft 个。",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                     SpacerH8Entry()
                     // Perf (v6.41.0): one accumulating pass
@@ -6176,7 +6177,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // ranking; build once, sort in
                         // place (stable). Same ranking.
                         val groups = arrayListEntry<GroupSummary>(
-                            order.sizeEntry(),
+                            order.sizeEntry()
                         )
                         for (key in order) {
                             groups.addEntry(
@@ -6187,7 +6188,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     representatives =
                                         reps.getValueEntry(key)
                                             .joinEntry("、"),
-                                ),
+                                )
                             )
                         }
                         groups.sortByIntDescendingEntry { it.count }
@@ -6204,12 +6205,12 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                     for (summary in shownLicenses) {
                         StatRowEntry(
-                            summary.label, summary.count, apps.sizeEntry(),
+                            summary.label, summary.count, apps.sizeEntry()
                         )
                         AppSmallTextEntry(
                             "代表：${summary.representatives}",
                             color = appOnSurfaceVariantColorEntry(),
-                            modifier = SharedPaddingBottom6,
+                            modifier = SharedPaddingBottom6
                         )
                     }
                     // Slim (v6.10.0): tail sum recomputed on
@@ -6246,14 +6247,14 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     "收起，只看前五种"
                                 } else {
                                     "展开全部 ${licenseGroups.sizeEntry()} 种许可证"
-                                },
+                                }
                             )
                             AppIconEntry(
                                 if (licensesExpanded) {
                                     IconExpandLess
                                 } else {
                                     IconExpandMore
-                                },
+                                }
                             )
                         }
                     }
@@ -6292,7 +6293,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // copied the ranking; build once,
                         // sort in place (stable).
                         val groups = arrayListEntry<GroupSummary>(
-                            order.sizeEntry(),
+                            order.sizeEntry()
                         )
                         for (key in order) {
                             groups.addEntry(
@@ -6303,11 +6304,11 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     representatives =
                                         reps.getValueEntry(key)
                                             .joinEntry("、"),
-                                ),
+                                )
                             )
                         }
                         groups.sortWithEntry(
-                            groupSummaryComparator,
+                            groupSummaryComparator
                         )
                         groups
                         }
@@ -6322,7 +6323,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             } else {
                                 ""
                             },
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                     SpacerH8Entry()
                     val shownAuthors = rememberEntry(
@@ -6336,7 +6337,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // per-row re-sum or take(3) copy.
                     for (summary in shownAuthors) {
                         StatRowEntry(
-                            summary.label, summary.count, apps.sizeEntry(),
+                            summary.label, summary.count, apps.sizeEntry()
                         )
                         val authorStars = summary.stars
                         AppSmallTextEntry(
@@ -6348,7 +6349,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     ""
                                 },
                             color = appOnSurfaceVariantColorEntry(),
-                            modifier = SharedPaddingBottom6,
+                            modifier = SharedPaddingBottom6
                         )
                     }
                     val otherAuthors = rememberEntry(
@@ -6380,14 +6381,14 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     "收起，只看前五位"
                                 } else {
                                     "展开全部 ${authorGroups.sizeEntry()} 位作者"
-                                },
+                                }
                             )
                             AppIconEntry(
                                 if (authorsExpanded) {
                                     IconExpandLess
                                 } else {
                                     IconExpandMore
-                                },
+                                }
                             )
                         }
                     }
@@ -6417,7 +6418,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         AppBodyTextEntry(
                             "目录还没给 App 打质量分，" +
                                 "下次目录更新后这里会有分布。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     } else {
                         AppBodyTextEntry(
@@ -6427,7 +6428,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 "看的是资料齐不齐：" +
                                 "图标、截图、权限、版本历史、" +
                                 "校验值和介绍。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         SpacerH6Entry()
                         for ((label, count) in qualityBuckets) {
@@ -6435,14 +6436,14 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         if (unscoredCount > 0) {
                             StatRowEntry(
-                                "还没评分", unscoredCount, apps.sizeEntry(),
+                                "还没评分", unscoredCount, apps.sizeEntry()
                             )
                         }
                         SpacerH6Entry()
                         AppBodyTextEntry(
                             "其中 $staleCount 个超过一年没发新版，" +
                                 "卡片和详情里会标「久未更新」。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                 }
@@ -6455,7 +6456,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                     if (unknownSizeCount > 0) {
                         StatRowEntry(
-                            "大小未知", unknownSizeCount, apps.sizeEntry(),
+                            "大小未知", unknownSizeCount, apps.sizeEntry()
                         )
                     }
                     if (sizedStats != null) {
@@ -6468,7 +6469,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 com.tuxunopen.android.data.formatSize(
                                     sizedStats.secondEntry(),
                                 ) + "。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                 }
@@ -6500,7 +6501,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
     val animatedFraction by animateFloatEntry(
         targetValue = fraction,
         animationSpec = SharedFloatSpring,
-        label = rememberEntry(label) { "stat-bar-$label" },
+        label = rememberEntry(label) { "stat-bar-$label" }
     )
     AppColumnEntry(modifier = Modifier.paddingEntry(vertical = 5.dpEntry())) {
         AppCenterRowEntry(
@@ -6508,17 +6509,17 @@ private fun StatRow(label: String, count: Int, total: Int) {
         ) {
             AppBodyTextEntry(
                 label,
-                modifier = sharedWeightEntry(1f),
+                modifier = sharedWeightEntry(1f)
             )
             SpacerW10Entry()
             AppBodySemiBoldTextEntry(
-                "$count 个 · ${(fraction * 100).toIntEntry()}%",
+                "$count 个 · ${(fraction * 100).toIntEntry()}%"
             )
         }
         SpacerH4Entry()
         LinearProgressIndicator(
             progress = { animatedFraction },
-            modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry()),
+            modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry())
         )
     }
 }
@@ -6543,7 +6544,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     val present = rememberEntry(counts) {
         val keys = arrayListEntry(counts.keysEntry())
         keys.sortWithEntry(
-            licenseCountComparator(counts),
+            licenseCountComparator(counts)
         )
         keys
     }
@@ -6559,7 +6560,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     val shown = rememberEntry(present, others, showOthers) {
         if (showOthers) {
             val all = arrayListEntry<String>(
-                present.sizeEntry() + others.sizeEntry(),
+                present.sizeEntry() + others.sizeEntry()
             )
             all.addAllEntry(present)
             all.addAllEntry(others)
@@ -6577,22 +6578,22 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                 "TuxunOpen 只在店内提供 OSI 认可的开源许可证 App；" +
                     "许可证不允许的只给官方外链。下面每种都用大白话讲清：" +
                     "能干啥、必须干啥、不能干啥。",
-                color = appOnSurfaceVariantColorEntry(),
+                color = appOnSurfaceVariantColorEntry()
             )
             for (spdx in shown) {
                 val count = counts[spdx] ?: 0
                 GroupCard {
                     AppColumnPadding18 {
                         AppTitleBoldTextEntry(
-                            com.tuxunopen.android.data.licenseFullName(spdx),
+                            com.tuxunopen.android.data.licenseFullName(spdx)
                         )
                         AppSmallTextEntry(
                             spdx + if (count > 0) " · 目录里 $count 个 App" else "",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         SpacerH6Entry()
                         AppBodyTextEntry(
-                            licenseExplanationEntry(spdx),
+                            licenseExplanationEntry(spdx)
                         )
                     }
                 }
@@ -6609,7 +6610,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                             "收起其他许可证"
                         } else {
                             "展开其他 ${others.sizeEntry()} 种常见许可证"
-                        },
+                        }
                     )
                 }
             }
@@ -6623,7 +6624,7 @@ private data class DownloadRecordCounts(
     val ok: Int,
     val distinctApps: Int,
     val last7: Int,
-    val last30: Int,
+    val last30: Int
 )
 
 @Immutable
@@ -6633,7 +6634,7 @@ private data class CatalogMakeupCounts(
     val external: Int,
     val biggest: CatalogApp?,
     val smallest: CatalogApp?,
-    val newest: CatalogApp?,
+    val newest: CatalogApp?
 )
 
 @Immutable
@@ -6648,7 +6649,7 @@ private data class CatalogHealthCounts(
     val inStoreCount: Int,
     val iconGap: List<CatalogApp>,
     val shotsGap: List<CatalogApp>,
-    val permsGap: List<CatalogApp>,
+    val permsGap: List<CatalogApp>
 )
 
 /**
@@ -6711,7 +6712,7 @@ private fun CatalogHealthScreen(
         CatalogHealthCounts(
             icon, shots, perms, size, digest, stars, history,
             inStoreTotal,
-            iconGapList, shotsGapList, permsGapList,
+            iconGapList, shotsGapList, permsGapList
         )
         }
     }
@@ -6745,7 +6746,7 @@ private fun CatalogHealthScreen(
                             "三项覆盖率的平均，满分 100。" +
                             "缺口多半是作者官方没提供，" +
                             "或爬虫还没抓到，不影响下载安装。",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                     SpacerH10Entry()
                     StatRowEntry("有官方图标", withIcon, total)
@@ -6761,20 +6762,20 @@ private fun CatalogHealthScreen(
                 title = "缺图标",
                 gap = iconGap,
                 note = "这些 App 在列表里只能显示字母图块。",
-                onApp = onApp,
+                onApp = onApp
             )
             HealthGapSectionEntry(
                 title = "缺截图",
                 gap = shotsGap,
                 note = "详情页看不到长什么样，装之前只能看介绍。",
-                onApp = onApp,
+                onApp = onApp
             )
             HealthGapSectionEntry(
                 title = "缺权限清单",
                 gap = permsGap,
                 note = "目录里没记录它要哪些权限（可能真不要，" +
                     "也可能还没抓到）。装好后详情页会列出真实权限。",
-                onApp = onApp,
+                onApp = onApp
             )
             SpacerH24Entry()
         }
@@ -6797,11 +6798,11 @@ private fun HealthGapSection(
             ) {
                 AppIconEntry(
                     IconVerifiedUser,
-                    tint = appPrimaryColorEntry(),
+                    tint = appPrimaryColorEntry()
                 )
                 SpacerW12Entry()
                 AppBodyTextEntry(
-                    "这一项全齐了，没有缺口。",
+                    "这一项全齐了，没有缺口。"
                 )
             }
         }
@@ -6810,7 +6811,7 @@ private fun HealthGapSection(
     AppBodyTextEntry(
         note,
         color = appOnSurfaceVariantColorEntry(),
-        modifier = SharedPaddingHorizontal4,
+        modifier = SharedPaddingHorizontal4
     )
     val shown = if (expanded) gap else gap.takeCachedEntry(8)
     GroupCard {
@@ -6833,12 +6834,12 @@ private fun HealthGapSection(
                         AppTitleSmallSemiBoldTextEntry(app.name)
                         AppSmallTextEntry(
                             "${app.author} · ${app.category}",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                     AppIconEntry(
                         IconMirroredKeyboardArrowRight,
-                        tint = appOnSurfaceVariantColorEntry(),
+                        tint = appOnSurfaceVariantColorEntry()
                     )
                 }
             }
@@ -6857,7 +6858,7 @@ private fun HealthGapSection(
                     "收起，只看前 8 个"
                 } else {
                     "展开全部 ${gap.sizeEntry()} 个"
-                },
+                }
             )
         }
     }
@@ -6881,13 +6882,13 @@ private fun SettingsBackupCard(state: StoreState) {
     GroupCard {
         AppColumnPadding18 {
             AppTitleBoldTextEntry(
-                "设置备份",
+                "设置备份"
             )
             SpacerH4Entry()
             AppBodyTextEntry(
                 "把全部设置、收藏、标签、分组、保存的搜索和忽略的更新打包成" +
                     "一段文本。换手机或重装后粘贴回来就能恢复。",
-                color = appOnSurfaceVariantColorEntry(),
+                color = appOnSurfaceVariantColorEntry()
             )
             SpacerH12Entry()
             AppFlowRowFillSpaced8 {
@@ -6904,7 +6905,7 @@ private fun SettingsBackupCard(state: StoreState) {
                                     putExtra(SharedIntentExtraText, text)
                                 },
                                 "导出设置备份",
-                            ),
+                            )
                         )
                     },
                 ) {
@@ -6916,7 +6917,7 @@ private fun SettingsBackupCard(state: StoreState) {
                     onClick = {
                         feedback = if (tryCopyTextEntry(
                                 clipboard,
-                                settingsBackupTextEntry(state, context),
+                                settingsBackupTextEntry(state, context)
                             )
                         ) {
                             "备份文本已复制，粘贴到别处保存。"
@@ -6937,7 +6938,7 @@ private fun SettingsBackupCard(state: StoreState) {
                 AppBodySemiBoldTextEntry(
                     text = feedback ?: "",
                     color = appPrimaryColorEntry(),
-                    modifier = SharedPaddingTop10,
+                    modifier = SharedPaddingTop10
                 )
             }
         }
@@ -6952,7 +6953,7 @@ private fun SettingsBackupCard(state: StoreState) {
                 ) {
                     AppBodyTextEntry(
                         "把之前导出的备份文本粘贴进来。设置按备份" +
-                            "恢复；收藏和标签是合并，不会删掉现有的。",
+                            "恢复；收藏和标签是合并，不会删掉现有的。"
                     )
                     SpacerH10Entry()
                     AppOutlinedTextFieldEntry(
@@ -6967,7 +6968,7 @@ private fun SettingsBackupCard(state: StoreState) {
                         minLines = 4,
                         maxLines = 8,
                         shape = appLargeShapeEntry(),
-                        modifier = SharedFillMaxWidth,
+                        modifier = SharedFillMaxWidth
                     )
                     AppTextButtonEntry( onClick = {
                         val clip = clipboard.getText()?.text
@@ -6985,7 +6986,7 @@ private fun SettingsBackupCard(state: StoreState) {
                     AppFadeVisibilityEntry(importError != null) {
                         AppBodyTextEntry(
                             text = importError ?: "",
-                            color = appErrorColorEntry(),
+                            color = appErrorColorEntry()
                         )
                     }
                 }
@@ -7012,7 +7013,7 @@ private fun SettingsBackupCard(state: StoreState) {
                 AppTextButtonEntry( onClick = { showImport = false }) {
                     AppPlainTextEntry("取消")
                 }
-            },
+            }
         )
     }
 }
@@ -7043,7 +7044,7 @@ private fun settingsBackupText(
         .putEntry("downloadRetryCount", s.downloadRetryCount)
         .putEntry(
             "downloadRetryBackoffSeconds",
-            s.downloadRetryBackoffSeconds,
+            s.downloadRetryBackoffSeconds
         )
         .putEntry("imagePreloadPolicy", s.imagePreloadPolicy)
         .putEntry("imagePreloadCount", s.imagePreloadCount)
@@ -7055,17 +7056,17 @@ private fun settingsBackupText(
     // default-capacity array. Same order,
     // same export text.
     val favorites = jsonArrayEntry(
-        arrayListEntry(state.favorites).applyEntry { sort() },
+        arrayListEntry(state.favorites).applyEntry { sort() }
     )
     val tags = jsonObjectEntry()
     for ((id, list) in state.favoriteTags) {
         tags.putEntry(id, jsonArrayEntry(list))
     }
     val ignored = jsonArrayEntry(
-        arrayListEntry(state.ignoredUpdates).applyEntry { sort() },
+        arrayListEntry(state.ignoredUpdates).applyEntry { sort() }
     )
     val subscriptions = jsonArrayEntry(
-        arrayListEntry(state.subscriptions).applyEntry { sort() },
+        arrayListEntry(state.subscriptions).applyEntry { sort() }
     )
     return jsonObjectEntry()
         .putEntry("app", "TuxunOpen")
@@ -7079,49 +7080,49 @@ private fun settingsBackupText(
         .putEntry(
             "catalogSubscriptions",
             CatalogSubscriptionStore
-                .exportJsonArray(context),
+                .exportJsonArray(context)
         )
         .putEntry(
             "favoriteGroups",
             FavoriteGroups
-                .exportJsonArray(context),
+                .exportJsonArray(context)
         )
         .putEntry(
             "savedSearches",
             SavedSearches
-                .exportJsonArray(context),
+                .exportJsonArray(context)
         )
         .putEntry(
             "personalNotes",
             PersonalNotesStore
-                .exportJsonArray(context),
+                .exportJsonArray(context)
         )
         .putEntry(
             "homeSections",
             HomeSectionsStore
-                .exportJsonArray(context),
+                .exportJsonArray(context)
         )
         .putEntry(
             "catalogChangeHistory",
             CatalogSnapshotStore
-                .exportHistoryJsonArray(context),
+                .exportHistoryJsonArray(context)
         )
         .putEntry(
             "notificationInbox",
             NotificationInboxStore
-                .exportJsonArray(context),
+                .exportJsonArray(context)
         )
         .putEntry(
             "batchSelection",
             jsonArrayEntry(
                 arrayListEntry(state.batchSelection)
                     .applyEntry { sort() },
-            ),
+            )
         )
         .putEntry(
             "batchOperation",
             BatchOperationStore
-                .exportJsonObject(context) ?: SharedJsonNull,
+                .exportJsonObject(context) ?: SharedJsonNull
         )
         .toStringEntry()
 }
@@ -7247,26 +7248,26 @@ private fun applySettingsBackup(
                     "notifyCatalogChanges",
                     cur.notifyCatalogChanges,
                 ),
-            ),
+            )
         )
         if (settings.hasEntry("fontScaleLevel")) {
             state.updateFontScaleLevelEntry(
-                settings.optIntEntry("fontScaleLevel").coerceInEntry(0, 4),
+                settings.optIntEntry("fontScaleLevel").coerceInEntry(0, 4)
             )
         }
         if (settings.hasEntry("autoInstall")) {
             state.updateAutoInstallEntry(
-                settings.optBooleanEntry("autoInstall"),
+                settings.optBooleanEntry("autoInstall")
             )
         }
         if (settings.hasEntry("amoledDark")) {
             state.updateAmoledDarkEntry(
-                settings.optBooleanEntry("amoledDark"),
+                settings.optBooleanEntry("amoledDark")
             )
         }
         if (settings.hasEntry("updateNotify")) {
             state.updateUpdateNotifyEntry(
-                settings.optBooleanEntry("updateNotify", true),
+                settings.optBooleanEntry("updateNotify", true)
             )
         }
         applied++
@@ -7370,7 +7371,7 @@ private fun applySettingsBackup(
     if (groups.isNotEmptyEntry()) {
         val result = FavoriteGroups
             .mergeImported(
-                context, groups, knownIds,
+                context, groups, knownIds
             )
         addedGroups = result.groupsAdded + result.groupsMerged
         state.refreshFavoriteGroupsEntry()
@@ -7405,7 +7406,7 @@ private fun applySettingsBackup(
                 context, personalNotes,
                 // Catalog not loaded yet: keep everything
                 // rather than dropping notes as "unknown".
-                knownIds.takeIfEntry { it.isNotEmptyEntry() },
+                knownIds.takeIfEntry { it.isNotEmptyEntry() }
             )
         addedNotes = result.added + result.updated
         state.refreshRatingNotesEntry()
@@ -7423,7 +7424,7 @@ private fun applySettingsBackup(
     val changeHistory = com.tuxunopen.android.data
         .CatalogSnapshotStore
         .parseHistoryJsonArray(
-            root.optJSONArrayEntry("catalogChangeHistory"),
+            root.optJSONArrayEntry("catalogChangeHistory")
         )
     if (changeHistory.isNotEmptyEntry()) {
         CatalogSnapshotStore
@@ -7433,7 +7434,7 @@ private fun applySettingsBackup(
     }
     val inboxEntries = com.tuxunopen.android.data
         .NotificationInboxStore.parseJsonArray(
-            root.optJSONArrayEntry("notificationInbox"),
+            root.optJSONArrayEntry("notificationInbox")
         )
     var addedInbox = 0
     if (inboxEntries.isNotEmptyEntry()) {
@@ -7466,7 +7467,7 @@ private fun applySettingsBackup(
     }
     val batchOperation = com.tuxunopen.android.data
         .BatchOperationStore.parseJsonObject(
-            root.optJSONObjectEntry("batchOperation"),
+            root.optJSONObjectEntry("batchOperation")
         )
     var batchOperationApplied = false
     if (batchOperation != null) {

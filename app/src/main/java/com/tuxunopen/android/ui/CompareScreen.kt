@@ -1,6 +1,6 @@
 @file:OptIn(
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android.ui
@@ -99,11 +99,11 @@ internal fun CompareScreen(
                 AppIconButtonEntry( onClick = onBack) {
                     AppDescribedIconEntry(
                         IconMirroredArrowBack,
-                        contentDescription = "返回",
+                        contentDescription = "返回"
                     )
                 }
             },
-            windowInsets = appTopAppBarWindowInsetsEntry(),
+            windowInsets = appTopAppBarWindowInsetsEntry()
         )
         if (picked.sizeEntry() < 2) {
             ComparePicker(state, picked)
@@ -157,7 +157,7 @@ private inline fun compareCandidatesCached(
             // count every match, store the shown
             // head; expanding stores them all.
             val out = arrayListEntry<CatalogApp>(
-                if (expanded) 256 else 20,
+                if (expanded) 256 else 20
             )
             var total = 0
             for (app in apps) {
@@ -203,7 +203,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         state.apps, q, pickerExpanded,
     ) {
         compareCandidatesCached(
-            state.apps, q, pickerExpanded,
+            state.apps, q, pickerExpanded
         )
     }
     val candidates = candidatePair.firstEntry()
@@ -216,7 +216,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         "选两个 App 并排比一比"
                     } else {
                         "已选「${picked[0].name}」，再选一个"
-                    },
+                    }
                 )
                 if (picked.isNotEmptyEntry()) {
                     SpacerH8Entry()
@@ -228,7 +228,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                     AppTextEntry(
                                         app.name,
                                         maxLines = 1,
-                                        overflow = SharedOverflowEllipsis,
+                                        overflow = SharedOverflowEllipsis
                                     )
                                 },
                                 trailingIcon = {
@@ -236,9 +236,9 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                         IconClose,
                                         contentDescription =
                                             "移出 ${app.name}",
-                                        modifier = SharedSize16,
+                                        modifier = SharedSize16
                                     )
-                                },
+                                }
                             )
                         }
                     }
@@ -254,7 +254,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     label = { AppPlainTextEntry("搜 App 名、作者或分类") },
                     leadingIcon = {
                         AppIconEntry(IconSearch)
-                    },
+                    }
                 )
             }
         }
@@ -265,7 +265,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     title = "没搜到",
                     subtitle = "换个词试试，或者清空搜索看全部。",
                     actionLabel = "清空搜索",
-                    onAction = { query = "" },
+                    onAction = { query = "" }
                 )
             }
         }
@@ -290,14 +290,14 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         AppTitleSemiBoldTextEntry(
                             app.name,
                             maxLines = 2,
-                            overflow = SharedOverflowEllipsis,
+                            overflow = SharedOverflowEllipsis
                         )
                         if (app.intro.isNotBlankEntry()) {
                             AppBodyTextEntry(
                                 app.intro,
                                 color = appOnSurfaceVariantColorEntry(),
                                 maxLines = 2,
-                                overflow = SharedOverflowEllipsis,
+                                overflow = SharedOverflowEllipsis
                             )
                         }
                         AppTextEntry(
@@ -308,12 +308,12 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             style = appLabelMediumStyleEntry(),
                             color = appOnSurfaceVariantColorEntry(),
                             maxLines = 1,
-                            overflow = SharedOverflowEllipsis,
+                            overflow = SharedOverflowEllipsis
                         )
                     }
                     AppCheckboxEntry(
                         checked = selected,
-                        onCheckedChange = { state.toggleCompareEntry(app) },
+                        onCheckedChange = { state.toggleCompareEntry(app) }
                     )
                 }
             }
@@ -331,14 +331,14 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             "收起，只看前二十个"
                         } else {
                             "展开全部 $candidateCount 个"
-                        },
+                        }
                     )
                     AppIconEntry(
                         if (pickerExpanded) {
                             IconExpandLess
                         } else {
                             IconExpandMore
-                        },
+                        }
                     )
                 }
             }
@@ -352,7 +352,7 @@ private data class CompareRow(
     val label: String,
     val left: String,
     val right: String,
-    val winner: Int = 0,
+    val winner: Int = 0
 )
 
 /**
@@ -387,11 +387,11 @@ private fun compareRows(
                 left = row.left,
                 right = row.right,
                 winner = -row.better,
-            ),
+            )
         )
     }
     rows.addEntry(
-        compareRowEntry("你手机里", installedText(a), installedText(b)),
+        compareRowEntry("你手机里", installedText(a), installedText(b))
     )
     return rows
 }
@@ -426,11 +426,11 @@ private fun CompareTable(
             AppFillRowSpaced10 {
                 CompareHeadCard(
                     state, a, onApp,
-                    modifier = sharedWeightEntry(1f),
+                    modifier = sharedWeightEntry(1f)
                 )
                 CompareHeadCard(
                     state, b, onApp,
-                    modifier = sharedWeightEntry(1f),
+                    modifier = sharedWeightEntry(1f)
                 )
             }
         }
@@ -442,7 +442,7 @@ private fun CompareTable(
             ) {
                 AppColumnPadding18 {
                     AppTitleBoldTextEntry(
-                        "小结",
+                        "小结"
                     )
                     SpacerH4Entry()
                     AppBodyTextEntry(
@@ -458,7 +458,7 @@ private fun CompareTable(
                                     "${a.name} 占优 $leftWins 项。"
                             else ->
                                 "能比的项目里两边各占优 $leftWins 项，打平。"
-                        },
+                        }
                     )
                 }
             }
@@ -488,7 +488,7 @@ private fun CompareTable(
                 GroupCard {
                     AppColumnPadding18 {
                         AppTitleBoldTextEntry(
-                            "权限差在哪",
+                            "权限差在哪"
                         )
                         SpacerH6Entry()
                         fun plainNames(raw: List<String>): String =
@@ -501,21 +501,21 @@ private fun CompareTable(
                                 plainNames(
                                     comparison.commonPermissions,
                                 ),
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         SpacerH4Entry()
                         AppBodyTextEntry(
                             "只有 ${a.name} 要的：" +
                                 plainNames(
                                     comparison.onlyLeftPermissions,
-                                ),
+                                )
                         )
                         SpacerH4Entry()
                         AppBodyTextEntry(
                             "只有 ${b.name} 要的：" +
                                 plainNames(
                                     comparison.onlyRightPermissions,
-                                ),
+                                )
                         )
                     }
                 }
@@ -592,7 +592,7 @@ private fun CompareExportCard(
             a, b,
             installedLeft = state.installedEntry(a),
             installedRight = state.installedEntry(b),
-            includeInstalled = includeInstalled,
+            includeInstalled = includeInstalled
         )
     fun fileName(ext: String): String {
         val safe = { name: String ->
@@ -612,13 +612,13 @@ private fun CompareExportCard(
     GroupCard {
         AppColumnPadding18 {
             AppTitleBoldTextEntry(
-                "导出对比",
+                "导出对比"
             )
             SpacerH4Entry()
             AppBodyTextEntry(
                 "把这张对比表发给朋友、复制成文本，" +
                     "或存成 Markdown / JSON 文件慢慢看。",
-                color = appOnSurfaceVariantColorEntry(),
+                color = appOnSurfaceVariantColorEntry()
             )
             SpacerH8Entry()
             AppCenterRowEntry(
@@ -631,17 +631,17 @@ private fun CompareExportCard(
             ) {
                 AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                     AppLargeTextEntry(
-                        "带上我手机里的版本",
+                        "带上我手机里的版本"
                     )
                     AppBodyTextEntry(
                         "默认不带，免得把你装了什么发给别人。",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                 }
                 SpacerW12Entry()
                 AppSwitchEntry(
                     checked = includeInstalled,
-                    onCheckedChange = null,
+                    onCheckedChange = null
                 )
             }
             SpacerH8Entry()
@@ -654,22 +654,22 @@ private fun CompareExportCard(
                                     type = "text/plain"
                                     putExtra(
                                         SharedIntentExtraSubject,
-                                        "应用对比：${a.name} vs ${b.name}",
+                                        "应用对比：${a.name} vs ${b.name}"
                                     )
                                     putExtra(
                                         SharedIntentExtraText,
-                                        shareText(),
+                                        shareText()
                                     )
                                 },
                                 "分享对比表",
-                            ),
+                            )
                         )
                     },
                     modifier = sharedWeightEntry(1f),
                 ) {
                     AppIconEntry(
                         IconShare,
-                        modifier = SharedSize18,
+                        modifier = SharedSize18
                     )
                     SpacerW6Entry()
                     AppPlainTextEntry("分享")
@@ -677,7 +677,7 @@ private fun CompareExportCard(
                 AppOutlinedButtonEntry(
                     onClick = {
                         note = if (tryCopyTextEntry(
-                                clipboard, shareText(),
+                                clipboard, shareText()
                             )
                         ) {
                             "对比表已复制，粘贴到聊天或笔记里就行。"
@@ -689,7 +689,7 @@ private fun CompareExportCard(
                 ) {
                     AppIconEntry(
                         IconContentCopy,
-                        modifier = SharedSize18,
+                        modifier = SharedSize18
                     )
                     SpacerW6Entry()
                     AppPlainTextEntry("复制")
@@ -708,7 +708,7 @@ private fun CompareExportCard(
                                     installedRight =
                                         state.installedEntry(b),
                                     includeInstalled =
-                                        includeInstalled,
+                                        includeInstalled
                                 )
                         saveLauncher.launch(fileName(".md"))
                     },
@@ -716,7 +716,7 @@ private fun CompareExportCard(
                 ) {
                     AppIconEntry(
                         IconSave,
-                        modifier = SharedSize18,
+                        modifier = SharedSize18
                     )
                     SpacerW6Entry()
                     AppPlainTextEntry("存 Markdown")
@@ -732,7 +732,7 @@ private fun CompareExportCard(
                                     installedRight =
                                         state.installedEntry(b),
                                     includeInstalled =
-                                        includeInstalled,
+                                        includeInstalled
                                 )
                         saveLauncher.launch(fileName(".json"))
                     },
@@ -740,7 +740,7 @@ private fun CompareExportCard(
                 ) {
                     AppIconEntry(
                         IconSave,
-                        modifier = SharedSize18,
+                        modifier = SharedSize18
                     )
                     SpacerW6Entry()
                     AppPlainTextEntry("存 JSON")
@@ -750,7 +750,7 @@ private fun CompareExportCard(
                 SpacerH8Entry()
                 AppBodyTextEntry(
                     note.orEmptyEntry(),
-                    color = appPrimaryColorEntry(),
+                    color = appPrimaryColorEntry()
                 )
             }
         }
@@ -778,14 +778,14 @@ private fun CompareHeadCard(
                 color = appOnPrimaryContainerColorEntry(),
                 modifier = Modifier.clickableEntry(role = SharedRoleButton) {
                     onApp(app)
-                },
+                }
             )
             AppSmallTextEntry(
                 app.author,
                 textAlign = SharedTextAlignCenter,
                 color = appOnPrimaryContainerColorEntry(),
                 maxLines = 2,
-                overflow = SharedOverflowEllipsis,
+                overflow = SharedOverflowEllipsis
             )
             SpacerH12Entry()
             InstallButtonEntry(
@@ -797,7 +797,7 @@ private fun CompareHeadCard(
                 onInstall = { state.installEntry(app) },
                 onOpen = { state.openEntry(app) },
                 onCancel = { state.cancelDownloadEntry(app) },
-                modifier = SharedFillMaxWidth,
+                modifier = SharedFillMaxWidth
             )
             AppTextButtonEntry( onClick = { state.toggleCompareEntry(app) }) {
                 AppPlainTextEntry("换掉这个")
@@ -814,19 +814,19 @@ private fun CompareRowView(row: CompareRow) {
         CompareCell(
             text = row.left,
             winner = row.winner == -1,
-            modifier = sharedWeightEntry(1f),
+            modifier = sharedWeightEntry(1f)
         )
         AppTextEntry(
             row.label,
             style = sharedTextStyleEntry(6, SharedFontWeightBold),
             textAlign = SharedTextAlignCenter,
             color = appOnSurfaceVariantColorEntry(),
-            modifier = SharedWidthIn64To96PaddingHorizontal4,
+            modifier = SharedWidthIn64To96PaddingHorizontal4
         )
         CompareCell(
             text = row.right,
             winner = row.winner == 1,
-            modifier = sharedWeightEntry(1f),
+            modifier = sharedWeightEntry(1f)
         )
     }
 }
@@ -846,7 +846,7 @@ private fun CompareCell(
                 IconCheckCircle,
                 contentDescription = "这一项占优",
                 tint = appPrimaryColorEntry(),
-                modifier = SharedSize16,
+                modifier = SharedSize16
             )
             SpacerW4Entry()
         }
@@ -862,7 +862,7 @@ private fun CompareCell(
             } else {
                 appOnSurfaceColorEntry()
             },
-            textAlign = SharedTextAlignCenter,
+            textAlign = SharedTextAlignCenter
         )
     }
 }
@@ -893,7 +893,7 @@ internal fun CompareTray(state: StoreState, onOpen: () -> Unit) {
             modifier = SharedFillMaxWidthPaddingH16V10,
         ) {
             AppIconEntry(
-                IconCompareArrows,
+                IconCompareArrows
             )
             SpacerW10Entry()
             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
@@ -912,7 +912,7 @@ internal fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                         "再选一个就能并排比"
                     } else {
                         "选好了，点右边看对比表"
-                    },
+                    }
                 )
             }
             AppTextButtonEntry( onClick = { state.clearCompareEntry() }) {
@@ -1026,7 +1026,7 @@ private inline fun comparePlainNamesCached(
     for (group in groupPermissionsEntry(raw)) {
         for (name in group.items) {
             if (sb.isNotEmptyEntry()) {
-                sb.appendEntry("、")
+                sb.appendEntry('、')
             }
             sb.appendEntry(name)
         }

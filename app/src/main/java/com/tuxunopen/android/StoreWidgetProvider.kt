@@ -130,7 +130,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         return PendingIntent.getActivity(
             context, requestCode, intent,
             SharedPendingFlagUpdateCurrent or
-                SharedPendingFlagImmutable,
+                SharedPendingFlagImmutable
         )
     }
 
@@ -139,11 +139,11 @@ class StoreWidgetProvider : AppWidgetProvider() {
         snapshot: WidgetSnapshot,
     ): RemoteViews {
         val views = RemoteViews(
-            context.packageName, R.layout.widget_store,
+            context.packageName, R.layout.widget_store
         )
         views.setTextViewText(R.id.widget_headline, snapshot.headline)
         views.setTextViewText(
-            R.id.widget_subheadline, snapshot.subHeadline,
+            R.id.widget_subheadline, snapshot.subHeadline
         )
         // Perf (v10.32.0): the three lines are
         // cached by snapshot identity in the
@@ -151,7 +151,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         // every broadcast); same lines, same text.
         views.setTextViewText(
             R.id.widget_lines,
-            widgetLinesCached(snapshot),
+            widgetLinesCached(snapshot)
         )
         val stamp = if (snapshot.generatedAtMillis > 0) {
             "更新于 ${formatDateTimeEntry(snapshot.generatedAtMillis)}" +
@@ -161,10 +161,10 @@ class StoreWidgetProvider : AppWidgetProvider() {
         }
         views.setTextViewText(R.id.widget_stamp, stamp)
         views.setOnClickPendingIntent(
-            R.id.widget_root, openIntent(context, "updates", 1),
+            R.id.widget_root, openIntent(context, "updates", 1)
         )
         views.setOnClickPendingIntent(
-            R.id.widget_lines, openIntent(context, "recommend", 2),
+            R.id.widget_lines, openIntent(context, "recommend", 2)
         )
         val refresh = intentEntry(context, StoreWidgetProvider::class.java)
             .applyEntry { action = ACTION_REFRESH }
@@ -174,7 +174,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 context, 3, refresh,
                 SharedPendingFlagUpdateCurrent or
                     SharedPendingFlagImmutable,
-            ),
+            )
         )
         return views
     }
@@ -226,7 +226,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             try {
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(
-                    ComponentName(context, StoreWidgetProvider::class.java),
+                    ComponentName(context, StoreWidgetProvider::class.java)
                 )
                 if (ids.isEmptyEntry()) return
                 val snapshot = WidgetDataProvider.currentWidgetDataProviderEntry(context)

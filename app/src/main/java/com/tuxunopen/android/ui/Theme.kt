@@ -1,6 +1,6 @@
 @file:OptIn(
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android.ui
@@ -43,7 +43,7 @@ private data class Palette(
     val tertiary: Color,
     val darkPrimary: Color,
     val darkPrimaryContainer: Color,
-    val darkOnPrimaryContainer: Color,
+    val darkOnPrimaryContainer: Color
 )
 
 private val CatPalette = Palette(
@@ -54,7 +54,7 @@ private val CatPalette = Palette(
     tertiary = colorEntry(0xFF5D4037),
     darkPrimary = colorEntry(0xFFA5D6A7),
     darkPrimaryContainer = colorEntry(0xFF1B5E20),
-    darkOnPrimaryContainer = colorEntry(0xFFC8E6C9),
+    darkOnPrimaryContainer = colorEntry(0xFFC8E6C9)
 )
 
 private inline fun lightScheme(p: Palette): ColorScheme = lightColorScheme(
@@ -77,7 +77,7 @@ private inline fun lightScheme(p: Palette): ColorScheme = lightColorScheme(
     surfaceContainerHigh = colorEntry(0xFFE2E9E2),
     onSurface = colorEntry(0xFF191C19),
     onSurfaceVariant = colorEntry(0xFF424940),
-    outline = colorEntry(0xFF72796F),
+    outline = colorEntry(0xFF72796F)
 )
 
 private inline fun darkScheme(p: Palette): ColorScheme = darkColorScheme(
@@ -100,7 +100,7 @@ private inline fun darkScheme(p: Palette): ColorScheme = darkColorScheme(
     surfaceContainerHigh = colorEntry(0xFF252B25),
     onSurface = colorEntry(0xFFE1E4DE),
     onSurfaceVariant = colorEntry(0xFFC2C8BF),
-    outline = colorEntry(0xFF8C938A),
+    outline = colorEntry(0xFF8C938A)
 )
 
 /** Expressive 形状档：只用 shapes token，UI 代码里不手写圆角（Beta 样板）。 */
@@ -112,7 +112,7 @@ private val AppShapes = Shapes(
     largeIncreased = roundedCornerShapeEntry(24.dpEntry()),
     extraLarge = roundedCornerShapeEntry(28.dpEntry()),
     extraLargeIncreased = roundedCornerShapeEntry(36.dpEntry()),
-    extraExtraLarge = roundedCornerShapeEntry(44.dpEntry()),
+    extraExtraLarge = roundedCornerShapeEntry(44.dpEntry())
 )
 
 @Composable
@@ -173,7 +173,7 @@ internal fun TuxunOpenTheme(
                 surfaceContainerHigh =
                     colorEntry(0xFF1A1A1A),
                 surfaceContainerHighest =
-                    colorEntry(0xFF222222),
+                    colorEntry(0xFF222222)
             )
         } else {
             baseScheme
@@ -191,7 +191,7 @@ internal fun TuxunOpenTheme(
     val scaled = rememberEntry(density, factor) {
         Density(
             density = density.density,
-            fontScale = density.fontScale * factor,
+            fontScale = density.fontScale * factor
         )
     }
     CompositionLocalProvider(
@@ -201,7 +201,7 @@ internal fun TuxunOpenTheme(
             colorScheme = colorScheme,
             motionScheme = motionScheme,
             shapes = AppShapes,
-            content = content,
+            content = content
         )
     }
 }

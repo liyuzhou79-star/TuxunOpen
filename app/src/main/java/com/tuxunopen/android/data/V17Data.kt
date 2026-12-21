@@ -167,7 +167,7 @@ data class AutoUpdateWindowPreset(
     val label: String,
     val startHour: Int,
     val endHour: Int,
-    val description: String,
+    val description: String
 )
 
 /**
@@ -194,7 +194,7 @@ internal val autoUpdateWindowPresets: List<AutoUpdateWindowPreset> = listOfEntry
     ),
     autoUpdateWindowPresetEntry(
         "late", "深夜 23–2 点", 23, 2, "跨过半夜的一段",
-    ),
+    )
 )
 
 /**
@@ -275,7 +275,7 @@ internal object AutoUpdatePolicy {
     internal fun windowLabel(settings: StoreSettings): String =
         windowLabel(
             settings.autoUpdateWindowStart,
-            settings.autoUpdateWindowEnd,
+            settings.autoUpdateWindowEnd
         )
 
     /** The preset matching the settings window, if any. */
@@ -317,7 +317,7 @@ internal object AutoUpdatePolicy {
         val wait = minutesUntilWindowStart(
             settings.autoUpdateWindowStart,
             settings.autoUpdateWindowEnd,
-            minuteOfDay,
+            minuteOfDay
         )
         if (wait == 0) return null
         cal.set(SharedCalendarSecond, 0)
@@ -354,7 +354,7 @@ internal object AutoUpdatePolicy {
         if (!isWithinWindow(
                 settings.autoUpdateWindowStart,
                 settings.autoUpdateWindowEnd,
-                conditions.minuteOfDay,
+                conditions.minuteOfDay
             )
         ) {
             reasons.addEntry(AutoUpdateBlockReason.OUTSIDE_WINDOW)
@@ -365,7 +365,7 @@ internal object AutoUpdatePolicy {
             conditions = conditions,
             windowLabel = windowLabel(settings),
             nextWindowStartMillis =
-                nextWindowStartMillis(settings, nowMillis),
+                nextWindowStartMillis(settings, nowMillis)
         )
     }
 
@@ -429,7 +429,7 @@ internal object AutoUpdatePolicy {
             pluggedLabel = pluggedLabel,
             isWifi = wifiNow,
             isOnline = onlineNow,
-            offlineMode = SettingsStore.offlineModeEnabledSettingsStoreEntry(context),
+            offlineMode = SettingsStore.offlineModeEnabledSettingsStoreEntry(context)
         )
     }
 
@@ -441,7 +441,7 @@ internal object AutoUpdatePolicy {
     ): AutoUpdateDecision = evaluate(
         settings,
         conditions = conditionsNow(context, nowMillis),
-        nowMillis = nowMillis,
+        nowMillis = nowMillis
     )
 }
 
@@ -608,7 +608,7 @@ if (replace) {
 "已用这份收藏替换，新增 $addedCount 个"
 } else {
 "已导入，新增 $addedCount 个收藏"
-},
+}
 )
 if (alreadyCount > 0) {
 parts.addEntry("$alreadyCount 个本来就有")
@@ -713,7 +713,7 @@ cleanIds.addEntry(id)
 // instead of the whole catalog (later
 // duplicate wins). Same export text.
 val byId = linkedHashMapEntry<String, CatalogApp>(
-idSet.sizeEntry() * 2,
+idSet.sizeEntry() * 2
 )
 for (app in catalog) {
 if (app.id in idSet) byId[app.id] = app
@@ -765,7 +765,7 @@ groups = FavoriteGroups.listFavoriteGroupsEntry(context),
 catalog = catalog,
 title = title,
 note = note,
-exportedAtMillis = exportedAtMillis,
+exportedAtMillis = exportedAtMillis
 )
 
 /**
@@ -799,7 +799,7 @@ cleanIds.addEntry(id)
 // instead of the whole catalog (later
 // duplicate wins). Same share text.
 val byId = linkedHashMapEntry<String, CatalogApp>(
-idSet.sizeEntry() * 2,
+idSet.sizeEntry() * 2
 )
 for (app in catalog) {
 if (app.id in idSet) byId[app.id] = app
@@ -860,7 +860,7 @@ catalog = catalog,
 title = title,
 note = note,
 exportedAtMillis = exportedAtMillis,
-),
+)
 )
 return sb.toStringEntry()
 }
@@ -876,7 +876,7 @@ ids = FavoritesStore.loadFavoritesStoreEntry(context).sortedEntry(),
 groups = FavoriteGroups.listFavoriteGroupsEntry(context),
 catalog = catalog,
 title = title,
-note = note,
+note = note
 )
 
 /** Share text for one group (null = ungrouped). */
@@ -892,7 +892,7 @@ return shareTextFavoritesShareEntry(
 ids = FavoriteGroups.ungroupedIdsFavoriteGroupsEntry(context).sortedEntry(),
 catalog = catalog,
 title = title.ifBlankDirect { "未分组收藏"},
-note = note,
+note = note
 )
 }
 val group = FavoriteGroups.getFavoriteGroupsEntry(context, groupId)
@@ -907,7 +907,7 @@ ids = memberList,
 groups = listOfEntry(group),
 catalog = catalog,
 title = title.ifBlankDirect { group.name},
-note = note,
+note = note
 )
 }
 
@@ -919,7 +919,7 @@ val note: String,
 val exportedAtMillis: Long?,
 val sourceType: String,
 val entries: List<Pair<String, String?>>,
-val groups: List<FavoriteGroup>,
+val groups: List<FavoriteGroup>
 )
 
 private fun extractJsonText(text: String): String {
@@ -942,7 +942,7 @@ if (start >= 0 && end > start) {
 return raw.substringEntry(start, end + 1)
 }
 throw illegalArgumentEntry(
-"没读到收藏数据，请粘贴分享的完整文本。",
+"没读到收藏数据，请粘贴分享的完整文本。"
 )
 }
 
@@ -981,7 +981,7 @@ val out = arrayListEntry<Pair<String, String?>>(ids.sizeEntry())
 for (id in ids) out.addEntry(id to null)
 out
 },
-groups = emptyListEntry(),
+groups = emptyListEntry()
 )
 }
 val raw = extractJsonText(text)
@@ -993,7 +993,7 @@ val array = try {
 jsonArrayEntry(raw)
 } catch (_: Exception) {
 throw illegalArgumentEntry(
-"导入内容读不懂，请粘贴分享的完整文本。",
+"导入内容读不懂，请粘贴分享的完整文本。"
 )
 }
 return ParsedShare(
@@ -1002,14 +1002,14 @@ note = "",
 exportedAtMillis = null,
 sourceType = "favorites",
 entries = parseEntriesFavoritesShareEntry(array),
-groups = emptyListEntry(),
+groups = emptyListEntry()
 )
 }
 val root = try {
 jsonObjectEntry(raw)
 } catch (_: Exception) {
 throw illegalArgumentEntry(
-"导入内容读不懂，请粘贴分享的完整文本。",
+"导入内容读不懂，请粘贴分享的完整文本。"
 )
 }
 val type = root.optStringEntry("type").trimEntry()
@@ -1018,24 +1018,24 @@ type!= "favorite-collection" &&
 type!= "settings-backup"
 ) {
 throw illegalArgumentEntry(
-"这不是 TuxunOpen 的收藏分享内容。",
+"这不是 TuxunOpen 的收藏分享内容。"
 )
 }
 val maxVersion = if (type == "settings-backup") 2 else 1
 val shareVersion = root.optIntEntry("version", 1)
 if (shareVersion < 1 || shareVersion > maxVersion) {
 throw illegalArgumentEntry(
-"这份收藏是更新版本导出的，当前版本读不了。",
+"这份收藏是更新版本导出的，当前版本读不了。"
 )
 }
 val array = root.optJSONArrayEntry("favorites")
 ?: root.optJSONArrayEntry("ids")
 ?: throw illegalArgumentEntry(
-"导入内容里找不到收藏列表。",
+"导入内容里找不到收藏列表。"
 )
 val groups = FavoriteGroups.parseJsonArrayFavoriteGroupsEntry(
 root.optJSONArrayEntry("groups")
-?: root.optJSONArrayEntry("favoriteGroups"),
+?: root.optJSONArrayEntry("favoriteGroups")
 )
 val collection = root.optJSONObjectEntry("collection")
 val title = collection?.optStringEntry("title")?.trimEntry()
@@ -1059,7 +1059,7 @@ note = note.takeEntry(300),
 exportedAtMillis = exportedAt,
 sourceType = type.ifBlankDirect { "favorites"},
 entries = parseEntriesFavoritesShareEntry(array),
-groups = groups,
+groups = groups
 )
 }
 
@@ -1068,7 +1068,7 @@ array: JSONArray,
 ): List<Pair<String, String?>> {
 if (array.lengthEntry() > MAX_IMPORT) {
 throw illegalArgumentEntry(
-"导入的收藏太多了，最多 $MAX_IMPORT 个。",
+"导入的收藏太多了，最多 $MAX_IMPORT 个。"
 )
 }
 val seen = linkedHashMapEntry<String, String?>()
@@ -1088,14 +1088,14 @@ name = entry.optStringEntry("name").trimEntry()
 .takeIfEntry { it.isNotEmptyEntry()}
 }
 else -> throw illegalArgumentEntry(
-"第 ${i + 1} 条收藏格式不对。",
+"第 ${i + 1} 条收藏格式不对。"
 )
 }
 if (id.isBlankEntry()) continue
 if (id.lengthEntry() > 128 ||!isValidIdEntry(id)) {
 throw illegalArgumentEntry(
 "第 ${i + 1} 条收藏的 id 不合法：" +
-                        id.takeEntry(40),
+                        id.takeEntry(40)
 )
 }
 if (id!in seen) seen[id] = name
@@ -1134,7 +1134,7 @@ for (group in parsed.groups) {
 for (id in group.appIds) wanted.addEntry(id)
 }
 val byId = hashMapEntry<String, CatalogApp>(
-wanted.sizeEntry() * 2,
+wanted.sizeEntry() * 2
 )
 for (app in catalog) {
 if (app.id in wanted) byId[app.id] = app
@@ -1156,7 +1156,7 @@ if (id!in entries) entries[id] = null
 }
 if (entries.sizeEntry() > MAX_IMPORT) {
 throw illegalArgumentEntry(
-"导入的收藏太多了，最多 $MAX_IMPORT 个。",
+"导入的收藏太多了，最多 $MAX_IMPORT 个。"
 )
 }
 // Perf (v6.64.0): map copied the preview items
@@ -1184,7 +1184,7 @@ exportedName = exportedName,
 catalogName = byId[id]?.name,
 inCatalog = inCatalog,
 status = status,
-groupName = groupOf[id],
+groupName = groupOf[id]
 )
 items.addEntry(item)
 itemById[id] = item
@@ -1220,7 +1220,7 @@ alreadyCount = alreadyMembers,
 unknownCount = unknownMembers,
 existsLocally =
 group.name.lowercaseEntry() in localNames,
-),
+)
 )
 }
 return FavoriteImportPreview(
@@ -1229,7 +1229,7 @@ note = parsed.note,
 exportedAtMillis = parsed.exportedAtMillis,
 sourceType = parsed.sourceType,
 items = items,
-groups = groupPreviews,
+groups = groupPreviews
 )
 }
 
@@ -1250,7 +1250,7 @@ for (group in FavoriteGroups.listFavoriteGroupsEntry(context)) {
 out.addEntry(group.name)
 }
 out
-},
+}
 )
 
 /**
@@ -1275,7 +1275,7 @@ val parsed = parseRawFavoritesShareEntry(text)
 val preview = preview(context, text, catalog)
 if (preview.isEmpty) {
 throw illegalArgumentEntry(
-"这份收藏是空的，没有可导入的。",
+"这份收藏是空的，没有可导入的。"
 )
 }
 // Perf (v6.64.0): filter + filter + map + toSet
@@ -1294,12 +1294,12 @@ importableIds.addEntry(item.appId)
 }
 if (selectedCount == 0) {
 throw illegalArgumentEntry(
-"一个都没选，先勾上要导入的再点导入。",
+"一个都没选，先勾上要导入的再点导入。"
 )
 }
 if (importableIds.isEmptyEntry()) {
 throw illegalArgumentEntry(
-"这些 App 在当前目录里一个都对不上，没法导入。",
+"这些 App 在当前目录里一个都对不上，没法导入。"
 )
 }
 val validIds = if (catalog.isEmptyEntry()) {
@@ -1346,13 +1346,13 @@ groupMembersAdded = keptMembers
 if (members.isNotEmptyEntry()) {
 FavoritesStore.saveFavoritesStoreEntry(
 context,
-FavoritesStore.loadFavoritesStoreEntry(context) + members,
+FavoritesStore.loadFavoritesStoreEntry(context) + members
 )
 }
 } else {
 FavoritesStore.saveFavoritesStoreEntry(context, before + importableIds)
 val result = FavoriteGroups.mergeImportedFavoriteGroupsEntry(
-context, groups, validIds,
+context, groups, validIds
 )
 groupsAdded = result.groupsAdded
 groupsMerged = result.groupsMerged
@@ -1376,7 +1376,7 @@ groupsAdded = groupsAdded,
 groupsMerged = groupsMerged,
 groupMembersAdded = groupMembersAdded,
 totalFavoritesAfter = after.sizeEntry(),
-replace = replace,
+replace = replace
 )
 }
 
@@ -1494,7 +1494,7 @@ data class SizeBucketDefinition(
     val key: String,
     val label: String,
     val minBytes: Long,
-    val maxBytesExclusive: Long?,
+    val maxBytesExclusive: Long?
 )
 
 private const val MIB = 1024L * 1024L
@@ -1512,7 +1512,7 @@ internal val catalogSizeBuckets: List<SizeBucketDefinition> = listOfEntry(
     sizeBucketDefinitionEntry("15to30", "15–30 MB", 15 * MIB, 30 * MIB),
     sizeBucketDefinitionEntry("30to60", "30–60 MB", 30 * MIB, 60 * MIB),
     sizeBucketDefinitionEntry("60to120", "60–120 MB", 60 * MIB, 120 * MIB),
-    sizeBucketDefinitionEntry("gte120", "120 MB 以上", 120 * MIB, null),
+    sizeBucketDefinitionEntry("gte120", "120 MB 以上", 120 * MIB, null)
 )
 
 /**
@@ -1569,26 +1569,26 @@ data class CatalogDistributionStats(
                 sb.appendEntry("，来源以 ${it.label} 为主")
                 sb.appendEntry("（${it.count} 个）")
             }
-            sb.appendEntry("。")
+            sb.appendEntry('。')
             if (knownSizeCount > 0) {
                 sb.appendEntry(
                     "已知体积的 $knownSizeCount 个合计 " +
                         "${formatSizeEntry(totalKnownBytes)}，" +
                         "中位数 ${formatSizeEntry(medianSizeBytes)}，" +
-                        "平均 ${formatSizeEntry(averageSizeBytes)}",
+                        "平均 ${formatSizeEntry(averageSizeBytes)}"
                 )
                 largestApp?.letEntry {
                     sb.appendEntry(
                         "，最大的是 ${it.name}" +
-                            "（${formatSizeEntry(it.apkSize)}）",
+                            "（${formatSizeEntry(it.apkSize)}）"
                     )
                 }
-                sb.appendEntry("。")
+                sb.appendEntry('。')
             }
             if (unknownSizeCount > 0) {
                 sb.appendEntry(
                     "另有 $unknownSizeCount 个没标注体积" +
-                        "（多为官方外链），不计入体积统计。",
+                        "（多为官方外链），不计入体积统计。"
                 )
             }
             return sb.toStringEntry()
@@ -1678,11 +1678,11 @@ private fun distributionSlices(
                 percent = count * 100.0 / apps.sizeEntry(),
                 totalBytes = bytes,
                 averageBytes = bytes / count,
-            ),
+            )
         )
     }
     slices.sortWithEntry(
-        distributionSliceComparator,
+        distributionSliceComparator
     )
     return slices
 }
@@ -1738,12 +1738,12 @@ internal fun catalogDistributionStats(
             } else {
                 key to licenseFullNameEntry(key)
             }
-        },
+        }
     )
     val byLicenseFamily = distributionSlices(
         apps,
         keyOf = { licenseFamily(it).firstEntry() },
-        labelOf = { _, first -> licenseFamily(first).secondEntry() to "" },
+        labelOf = { _, first -> licenseFamily(first).secondEntry() to "" }
     )
     val bySource = distributionSlices(
         apps,
@@ -1759,7 +1759,7 @@ internal fun catalogDistributionStats(
                 else -> ""
             }
             label to sub
-        },
+        }
     )
     val byOrigin = distributionSlices(
         apps,
@@ -1770,7 +1770,7 @@ internal fun catalogDistributionStats(
                 "auto" -> "自动发现" to "爬虫按开源门槛自动收录"
                 else -> key to ""
             }
-        },
+        }
     )
     val byDownloadPolicy = distributionSlices(
         apps,
@@ -1784,12 +1784,12 @@ internal fun catalogDistributionStats(
                 "external" -> "官方外链" to "跳到官方页自己下载"
                 else -> key to ""
             }
-        },
+        }
     )
     val byCategory = distributionSlices(
         apps,
         keyOf = { it.category.trimEntry().ifBlankDirect { "未分类" } },
-        labelOf = { key, _ -> key to "" },
+        labelOf = { key, _ -> key to "" }
     )
     // Perf (v6.64.0): every bucket filtered the
     // whole catalog and summed its group again;
@@ -1860,7 +1860,7 @@ internal fun catalogDistributionStats(
         byOrigin = byOrigin,
         byDownloadPolicy = byDownloadPolicy,
         byCategory = byCategory,
-        bySizeBucket = bySizeBucket,
+        bySizeBucket = bySizeBucket
     )
 }
 

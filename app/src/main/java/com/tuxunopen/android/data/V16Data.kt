@@ -101,7 +101,7 @@ data class AppHealthIssue(
     val severity: AppHealthSeverity,
     val title: String,
     val detail: String,
-    val actionLabel: String,
+    val actionLabel: String
 )
 
 /**
@@ -232,13 +232,13 @@ data class AppHealthReport(
         sb.appendLineEntry(verdict)
         sb.appendLineEntry(
             "平均健康分 $averageScore，已装安装包合计 " +
-                formatSizeEntry(totalInstalledBytes) + "。",
+                formatSizeEntry(totalInstalledBytes) + "。"
         )
         for (entry in entries) {
             sb.appendLineEntry()
             sb.appendLineEntry(
                 "${entry.app.name} ${entry.installed.versionName ?: ""}" +
-                    "（${entry.score} 分，${entry.gradeLabel}）",
+                    "（${entry.score} 分，${entry.gradeLabel}）"
             )
             if (entry.isHealthy) {
                 sb.appendLineEntry("  没发现问题。")
@@ -246,7 +246,7 @@ data class AppHealthReport(
                 for (issue in entry.issues) {
                     sb.appendLineEntry(
                         "  [${issue.severity.label}] ${issue.title}：" +
-                            issue.detail,
+                            issue.detail
                     )
                 }
             }
@@ -281,7 +281,7 @@ private val healthHighRiskPermissions: Set<String> = setOfEntry(
     "PROCESS_OUTGOING_CALLS",
     "BIND_ACCESSIBILITY_SERVICE",
     "BIND_DEVICE_ADMIN",
-    "QUERY_ALL_PACKAGES",
+    "QUERY_ALL_PACKAGES"
 )
 
 /**
@@ -511,11 +511,11 @@ internal object AppHealthCheck {
                     medianBytes = categoryMedian[app.category]
                         ?.takeIfEntry { it > 0 } ?: overallMedian,
                     nowMillis = nowMillis,
-                ),
+                )
             )
         }
         entries.sortWithEntry(
-            healthEntryComparator,
+            healthEntryComparator
         )
         return AppHealthReport(entries, nowMillis)
     }
@@ -559,7 +559,7 @@ internal object AppHealthCheck {
                             "你装的还是 ${info.versionName ?: "旧版"}。" +
                             "拖太久可能错过安全修复。",
                         actionLabel = "去更新",
-                    ),
+                    )
                 )
             } else {
                 score -= 12
@@ -571,7 +571,7 @@ internal object AppHealthCheck {
                         detail = "目录里是 ${app.version}，" +
                             "你装的是 ${info.versionName ?: "旧版"}。",
                         actionLabel = "去更新",
-                    ),
+                    )
                 )
             }
         }
@@ -587,7 +587,7 @@ internal object AppHealthCheck {
                     detail = "目录标记这个应用长期没有维护。" +
                         "还能用，但别指望它修问题或适配新系统。",
                     actionLabel = "看看替代品",
-                ),
+                )
             )
         } else if (ageDays != null &&
             ageDays >= HEALTH_LONG_UNUPDATED_DAYS
@@ -602,7 +602,7 @@ internal object AppHealthCheck {
                         "（${formatAgeEntry(app.publishedAt)}）。" +
                         "不一定是停更，也可能只是很稳定。",
                     actionLabel = "看看详情",
-                ),
+                )
             )
         }
 
@@ -635,7 +635,7 @@ internal object AppHealthCheck {
                         "想想这个应用的功能到底需不需要这些权限，" +
                         "不需要的可以在系统设置里关掉。",
                     actionLabel = "看权限解读",
-                ),
+                )
             )
         }
         if (info.permissions.sizeEntry() >= HEALTH_MANY_PERMISSIONS) {
@@ -648,7 +648,7 @@ internal object AppHealthCheck {
                     detail = "声明的权限比一般应用多，" +
                         "可以在详情页逐项看都是干什么的。",
                     actionLabel = "看权限解读",
-                ),
+                )
             )
         }
 
@@ -668,7 +668,7 @@ internal object AppHealthCheck {
                             "约 ${formatFixedEntry(ratio, 1)} 倍。" +
                             "空间紧张时可以考虑同类小体积替代。",
                         actionLabel = "看看替代品",
-                    ),
+                    )
                 )
             } else if (ratio >= 3.0 &&
                 installedBytes >= 50L * 1024 * 1024
@@ -683,7 +683,7 @@ internal object AppHealthCheck {
                             "是「${app.category}」分类中位体积的" +
                             "约 ${formatFixedEntry(ratio, 1)} 倍。",
                         actionLabel = "看看详情",
-                    ),
+                    )
                 )
             }
         }
@@ -700,7 +700,7 @@ internal object AppHealthCheck {
                             "目录里最新版是 ${formatSizeEntry(app.apkSize)}。" +
                             "可能是版本不同或分包不同，更新后一般就对上了。",
                         actionLabel = "去更新",
-                    ),
+                    )
                 )
             }
         }
@@ -716,14 +716,14 @@ internal object AppHealthCheck {
                     detail = "介绍、截图、维护状态等方面有缺口，" +
                         "用之前多留意一点。",
                     actionLabel = "看看详情",
-                ),
+                )
             )
         }
 
         // Perf (v6.61.0): sort the issue list in
         // place instead of copying it.
         issues.sortWithEntry(
-            healthIssueComparator,
+            healthIssueComparator
         )
         val sortedIssues = issues
         return AppHealthEntry(
@@ -732,7 +732,7 @@ internal object AppHealthCheck {
             score = score.coerceInEntry(0, 100),
             issues = sortedIssues,
             highRiskPermissions = highRisk,
-            catalogAgeDays = ageDays,
+            catalogAgeDays = ageDays
         )
     }
 }
@@ -789,7 +789,7 @@ enum class RecommendationReasonKind(val id: String) {
 data class RecommendationReason(
     val kind: RecommendationReasonKind,
     val text: String,
-    val weight: Int,
+    val weight: Int
 )
 
 /** One recommended app with its score and human-readable reasons. */
@@ -830,7 +830,7 @@ data class TasteProfile(
 @Immutable
 data class RecommendationResult(
     val items: List<AppRecommendation>,
-    val profile: TasteProfile,
+    val profile: TasteProfile
 )
 
 object LocalRecommendationEngine {
@@ -861,14 +861,14 @@ object LocalRecommendationEngine {
             (signals.favoriteIds.sizeEntry() +
                 signals.ratings.sizeEntry() +
                 signals.installedIds.sizeEntry() +
-                signals.recentlyViewedIds.sizeEntry()) * 2,
+                signals.recentlyViewedIds.sizeEntry()) * 2
         )
         wanted.addAllEntry(signals.favoriteIds)
         wanted.addAllEntry(signals.ratings.keysEntry())
         wanted.addAllEntry(signals.installedIds)
         wanted.addAllEntry(signals.recentlyViewedIds)
         val byId = linkedHashMapEntry<String, CatalogApp>(
-            wanted.sizeEntry() * 2,
+            wanted.sizeEntry() * 2
         )
         for (app in apps) {
             if (app.id in wanted) byId[app.id] = app
@@ -977,7 +977,7 @@ object LocalRecommendationEngine {
                         text = "你${parts.joinEntry("、")}" +
                             "「${app.category}」应用",
                         weight = catWeight,
-                    ),
+                    )
                 )
             } else if (catWeight < 0) {
                 score += catWeight
@@ -992,7 +992,7 @@ object LocalRecommendationEngine {
                         text = "和你喜欢的应用是同一个作者" +
                             "（${app.author}）",
                         weight = authWeight,
-                    ),
+                    )
                 )
             } else if (authWeight < 0) {
                 score += authWeight
@@ -1006,7 +1006,7 @@ object LocalRecommendationEngine {
                         kind = RecommendationReasonKind.SAME_LICENSE,
                         text = "和你收藏的应用同为 ${app.license} 许可证",
                         weight = licWeight,
-                    ),
+                    )
                 )
             }
 
@@ -1018,7 +1018,7 @@ object LocalRecommendationEngine {
                             .RECENTLY_VIEWED_CATEGORY,
                         text = "你最近在看「${app.category}」应用",
                         weight = 5,
-                    ),
+                    )
                 )
             }
 
@@ -1031,7 +1031,7 @@ object LocalRecommendationEngine {
                         RecommendationReasonKind.FEATURED,
                         "商店精选推荐",
                         12,
-                    ),
+                    )
                 )
             }
             if (app.quality >= 80) {
@@ -1041,7 +1041,7 @@ object LocalRecommendationEngine {
                         RecommendationReasonKind.HIGH_QUALITY,
                         "目录质量分 ${app.quality}，资料和维护都靠谱",
                         10,
-                    ),
+                    )
                 )
             } else if (app.quality in 60..79) {
                 score += 5
@@ -1056,7 +1056,7 @@ object LocalRecommendationEngine {
                         RecommendationReasonKind.ACTIVE,
                         "更新活跃，最近还在发新版",
                         activity / 5,
-                    ),
+                    )
                 )
             }
             val stars = app.stars ?: 0L
@@ -1067,7 +1067,7 @@ object LocalRecommendationEngine {
                         RecommendationReasonKind.POPULAR,
                         "在 GitHub 有 ${formatStarsEntry(stars)} 星，很多人用",
                         6,
-                    ),
+                    )
                 )
             } else if (stars >= 1_000) {
                 score += 3
@@ -1085,7 +1085,7 @@ object LocalRecommendationEngine {
                             "目录里质量和活跃度都不错"
                         },
                         0,
-                    ),
+                    )
                 )
             }
             reasons.sortByIntDescendingEntry { it.weight }
@@ -1095,7 +1095,7 @@ object LocalRecommendationEngine {
         // Perf (v6.61.0): scored is already our own
         // list; sort it in place. Same ranking.
         scored.sortWithEntry(
-            recommendationComparator,
+            recommendationComparator
         )
         val ranked = scored
 
@@ -1172,7 +1172,7 @@ object LocalRecommendationEngine {
             scores: HashMap<String, Int>,
         ): List<Pair<String, Int>> {
             val pairs = arrayListEntry<Pair<String, Int>>(
-                scores.sizeEntry(),
+                scores.sizeEntry()
             )
             for ((key, value) in scores) pairs.addEntry(key to value)
             pairs.sortWithEntry(tail)
@@ -1185,7 +1185,7 @@ object LocalRecommendationEngine {
             ratedCount = ratedCount,
             highRatedCount = highRatedCount,
             installedCount = installedCount,
-            isColdStart = signals.isColdStart,
+            isColdStart = signals.isColdStart
         )
     }
 
@@ -1235,7 +1235,7 @@ data class DownloadTrafficEntry(
     val timeMillis: Long,
     val bytes: Long,
     val networkKind: TrafficNetworkKind,
-    val ok: Boolean,
+    val ok: Boolean
 )
 
 /** One labelled slice of a traffic breakdown (app / day / network). */
@@ -1243,7 +1243,7 @@ data class DownloadTrafficEntry(
 data class TrafficBucket(
     val label: String,
     val bytes: Long,
-    val count: Int,
+    val count: Int
 )
 
 @Immutable
@@ -1329,7 +1329,7 @@ private fun downloadTrafficStats(
         appBuckets[appName] = trafficBucketEntry(
             appName,
             (appBucket?.bytes ?: 0L) + entry.bytes,
-            (appBucket?.count ?: 0) + 1,
+            (appBucket?.count ?: 0) + 1
         )
         totalBytes += entry.bytes
         if (entry.ok) {
@@ -1360,13 +1360,13 @@ private fun downloadTrafficStats(
         val bucket = byDayMap[label] ?: continue
         byDayMap[label] = bucket.copy(
             bytes = bucket.bytes + entry.bytes,
-            count = bucket.count + 1,
+            count = bucket.count + 1
         )
     }
     // Perf (v6.61.0): collect, sort in place, trim.
     val byApp = arrayListEntry(appBuckets.valuesEntry())
     byApp.sortWithEntry(
-        trafficBucketComparator,
+        trafficBucketComparator
     )
     val byAppLimit = topApps.coerceAtLeastEntry(0)
     if (byApp.sizeEntry() > byAppLimit) {
@@ -1384,7 +1384,7 @@ private fun downloadTrafficStats(
                     label = kind.label,
                     bytes = networkBytes[kind.ordinalEntry()],
                     count = count,
-                ),
+                )
             )
         }
     }
@@ -1421,7 +1421,7 @@ private fun downloadTrafficStats(
         largest = largest,
         byNetwork = byNetwork,
         byApp = byApp,
-        byDay = arrayListEntry(byDayMap.valuesEntry()),
+        byDay = arrayListEntry(byDayMap.valuesEntry())
     )
 }
 
@@ -1460,7 +1460,7 @@ internal object DownloadTrafficStore {
     private class TrafficCache(
         val raw: String,
         val day: Long,
-        val entries: List<DownloadTrafficEntry>,
+        val entries: List<DownloadTrafficEntry>
     )
 
     @Volatile
@@ -1520,7 +1520,7 @@ internal object DownloadTrafficStore {
                 bytes = bytes,
                 networkKind = currentNetworkKind(context),
                 ok = ok,
-            ),
+            )
         )
     }
 
@@ -1607,7 +1607,7 @@ internal object DownloadTrafficStore {
                     networkKind = TrafficNetworkKind
                         .fromId(obj.optStringEntry("network")),
                     ok = obj.optBooleanEntry("ok"),
-                ),
+                )
             )
         }
         // Perf (v6.61.0): result is our own list;
@@ -1642,7 +1642,7 @@ internal object DownloadTrafficStore {
         // Perf (v6.60.0): one collect + in-place stable
         // sort + trim, same merged traffic log.
         val merged = arrayListEntry<DownloadTrafficEntry>(
-            fresh.sizeEntry() + current.sizeEntry(),
+            fresh.sizeEntry() + current.sizeEntry()
         )
         merged.addAllEntry(fresh)
         merged.addAllEntry(current)
@@ -1702,7 +1702,7 @@ internal object DownloadHistoryExport {
                     .putEntry("totalCount", stats.totalCount)
                     .putEntry("wifiBytes", stats.wifiBytes)
                     .putEntry("mobileBytes", stats.mobileBytes)
-                    .putEntry("last30DaysBytes", stats.last30DaysBytes),
+                    .putEntry("last30DaysBytes", stats.last30DaysBytes)
             )
             .toString(2)
     }
@@ -1713,7 +1713,7 @@ internal object DownloadHistoryExport {
             "\"${value.replaceEntry("\"", "\"\"")}" + "\""
         val sb = stringBuilderEntry()
         sb.appendLineEntry(
-            "time,appId,appName,version,bytes,size,network,ok",
+            "time,appId,appName,version,bytes,size,network,ok"
         )
         for (e in DownloadTrafficStore.listDownloadTrafficStoreEntry(context)) {
             sb.appendLineEntry(
@@ -1726,7 +1726,7 @@ internal object DownloadHistoryExport {
                     cell(formatTrafficSizeEntry(e.bytes)),
                     cell(e.networkKind.label),
                     if (e.ok) "1" else "0",
-                ).joinEntry(","),
+                ).joinEntry(",")
             )
         }
         return sb.toStringEntry().trimEndEntry()
@@ -1751,7 +1751,7 @@ internal object DownloadHistoryExport {
         for (bucket in stats.byNetwork) {
             sb.appendLineEntry(
                 "  ${bucket.label}：${formatTrafficSizeEntry(bucket.bytes)}" +
-                    "（${bucket.count} 次）",
+                    "（${bucket.count} 次）"
             )
         }
         if (stats.byApp.isNotEmptyEntry()) {
@@ -1760,7 +1760,7 @@ internal object DownloadHistoryExport {
             for (bucket in stats.byApp) {
                 sb.appendLineEntry(
                     "  ${bucket.label}：${formatTrafficSizeEntry(bucket.bytes)}" +
-                        "（${bucket.count} 次）",
+                        "（${bucket.count} 次）"
                 )
             }
         }
@@ -1773,7 +1773,7 @@ internal object DownloadHistoryExport {
             sb.appendLineEntry(
                 "  ${formatDateTimeEntry(r.timeMillis)} ${r.appName} " +
                     "${r.version} ${if (r.ok) "成功" else "失败"}：" +
-                    r.note,
+                    r.note
             )
         }
         return sb.toStringEntry().trimEndEntry()
@@ -1790,7 +1790,7 @@ data class CategoryRankingEntry(
     val rank: Int,
     val app: CatalogApp,
     val score: Int,
-    val metricLabel: String,
+    val metricLabel: String
 )
 
 /**
@@ -1874,7 +1874,7 @@ private fun rankingEntries(
                 app = app,
                 score = scoreOf(app),
                 metricLabel = labelOf(app),
-            ),
+            )
         )
     }
     return rows
@@ -1955,15 +1955,15 @@ private inline fun categoryTrend(
         // directly instead of map-copying.
         releasesPerMonth = runEntry {
             val months = arrayListEntry<TrafficBucket>(
-                buckets.sizeEntry(),
+                buckets.sizeEntry()
             )
             for ((month, count) in buckets) {
                 months.addEntry(
-                    trafficBucketEntry(month, count.toLongEntry(), count),
+                    trafficBucketEntry(month, count.toLongEntry(), count)
                 )
             }
             months
-        },
+        }
     )
 }
 
@@ -2060,7 +2060,7 @@ internal fun categoryBoard(
                         catalogActivityScoreEntry(it, nowMillis)
                     }.thenByDescending { it.quality }
                         .thenByDescending { it.stars ?: -1L }
-                        .thenEntry(tail),
+                        .thenEntry(tail)
                 )
                 if (board.sizeEntry() > limit) {
                     board.clearRangeEntry(limit, board.sizeEntry())
@@ -2092,7 +2092,7 @@ internal fun categoryBoard(
                     if ((app.stars ?: 0L) > 0) board.addEntry(app)
                 }
                 board.sortWithEntry(
-                    starsBoardComparator,
+                    starsBoardComparator
                 )
                 if (board.sizeEntry() > limit) {
                     board.clearRangeEntry(limit, board.sizeEntry())
@@ -2109,7 +2109,7 @@ internal fun categoryBoard(
                     if (app.apkSize > 0) board.addEntry(app)
                 }
                 board.sortWithEntry(
-                    smallestBoardComparator,
+                    smallestBoardComparator
                 )
                 if (board.sizeEntry() > limit) {
                     board.clearRangeEntry(limit, board.sizeEntry())
@@ -2121,7 +2121,7 @@ internal fun categoryBoard(
                     .toIntEntry()
             },
             labelOf = { formatSizeEntry(it.apkSize) },
-        ),
+        )
     )
 }
 

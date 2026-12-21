@@ -207,12 +207,12 @@ internal object CatalogSubscriptionAlerts {
         }
         val wanted = hashSetEntry<String>(
             (diff.newlyAddedIds.sizeEntry() +
-                diff.updatedIds.sizeEntry()) * 2,
+                diff.updatedIds.sizeEntry()) * 2
         )
         wanted.addAllEntry(diff.newlyAddedIds)
         wanted.addAllEntry(diff.updatedIds)
         val byId = hashMapEntry<String, CatalogApp>(
-            wanted.sizeEntry() * 2,
+            wanted.sizeEntry() * 2
         )
         for (app in apps) {
             if (app.id in wanted) byId[app.id] = app
@@ -260,7 +260,7 @@ internal object CatalogSubscriptionAlerts {
             val alert = CatalogSubscriptionAlert(
                 subscription = sub,
                 newApps = newApps,
-                updatedApps = updatedApps,
+                updatedApps = updatedApps
             )
             if (!alert.isEmpty) alerts.addEntry(alert)
         }
@@ -275,7 +275,7 @@ internal object CatalogSubscriptionAlerts {
     ): List<CatalogSubscriptionAlert> = detect(
         subscriptions,
         apps,
-        entryDiffCatalogSubscriptionAlertsEntry(entry),
+        entryDiffCatalogSubscriptionAlertsEntry(entry)
     )
 
     /** Entry detection with a ready id index (v10.11.0). */
@@ -286,7 +286,7 @@ internal object CatalogSubscriptionAlerts {
     ): List<CatalogSubscriptionAlert> = detect(
         subscriptions,
         byId,
-        entryDiffCatalogSubscriptionAlertsEntry(entry),
+        entryDiffCatalogSubscriptionAlertsEntry(entry)
     )
 
     private inline fun entryDiff(
@@ -298,7 +298,7 @@ internal object CatalogSubscriptionAlerts {
         currentCount = entry.currentCount,
         isFirstSnapshot = false,
         updatedIds = entry.updatedIds,
-        historyEntry = entry,
+        historyEntry = entry
     )
 
     /** Every alerted app once, catalog order of first appearance. */
@@ -392,7 +392,7 @@ internal object CatalogSubscriptionStore {
                 .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
             notifyUpdates = obj.optBooleanEntry("notifyUpdates"),
             lastAlertAtMillis = obj.optLongEntry("lastAlertAtMillis")
-                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),
+                .coerceInEntry(0L, nowMillisEntry() + 172_800_000L)
         )
     }
 
@@ -402,7 +402,7 @@ internal object CatalogSubscriptionStore {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = arrayListEntry(subs)
         list.sortWithEntry(
-            catalogSubscriptionComparator,
+            catalogSubscriptionComparator
         )
         return list
     }
@@ -439,7 +439,7 @@ internal object CatalogSubscriptionStore {
                     lastAlertAtMillis = maxEntry(
                         existing.lastAlertAtMillis,
                         sub.lastAlertAtMillis,
-                    ),
+                    )
                 )
             }
         }
@@ -457,7 +457,7 @@ internal object CatalogSubscriptionStore {
     private class SubsCache(
         val raw: String,
         val day: Long,
-        val entries: List<CatalogSubscription>,
+        val entries: List<CatalogSubscription>
     )
 
     @Volatile
@@ -557,7 +557,7 @@ internal object CatalogSubscriptionStore {
             kind,
             value = clean,
             createdAtMillis = nowMillis,
-            notifyUpdates = notifyUpdates,
+            notifyUpdates = notifyUpdates
         )
         // Perf (v6.64.0): filter + concat copied the
         // store twice; collect directly, stored last.
@@ -622,7 +622,7 @@ internal object CatalogSubscriptionStore {
                 }
                 kept.addEntry(updated)
                 kept
-            },
+            }
         )
         return getCatalogSubscriptionStoreEntry(context, kind, value)
     }
@@ -659,7 +659,7 @@ internal object CatalogSubscriptionStore {
         var written = 0
         for (alert in real) {
             val ids = arrayListEntry<String>(
-                alert.newApps.sizeEntry() + alert.updatedApps.sizeEntry(),
+                alert.newApps.sizeEntry() + alert.updatedApps.sizeEntry()
             )
             for (app in alert.newApps) ids.addEntry(app.id)
             for (app in alert.updatedApps) ids.addEntry(app.id)
@@ -675,7 +675,7 @@ internal object CatalogSubscriptionStore {
                 dedupeKey = "subscription:" +
                     alert.subscription.key + ":" +
                     ids.joinEntry(","),
-                nowMillis = nowMillis,
+                nowMillis = nowMillis
             )
             if (entry != null) written++
         }
@@ -688,7 +688,7 @@ internal object CatalogSubscriptionStore {
                     sub.copy(lastAlertAtMillis = nowMillis)
                 } else {
                     sub
-                },
+                }
             )
         }
         persistCatalogSubscriptionStoreEntry(context, stamped)
@@ -985,7 +985,7 @@ if (totalFailures > 0) {
 "，$totalFailures 条失败记录"
 } else {
 ""
-} + "。参考线只是同机对比的尺子，不是承诺。",
+} + "。参考线只是同机对比的尺子，不是承诺。"
 )
 for (summary in summaries) {
 sb.appendLineEntry()
@@ -997,7 +997,7 @@ sb.appendLineEntry(
 "最近 ${formatPerfMillisEntry(summary.lastMillis?: -1)} · " +
 "平均 ${formatPerfMillisEntry(summary.averageMillis?: -1)} · " +
 "最快 ${formatPerfMillisEntry(summary.minMillis?: -1)} · " +
-"最慢 ${formatPerfMillisEntry(summary.maxMillis?: -1)}",
+"最慢 ${formatPerfMillisEntry(summary.maxMillis?: -1)}"
 )
 }
 }
@@ -1007,7 +1007,7 @@ sb.appendLineEntry("最近记录：")
 for (sample in recentSamples) {
 sb.appendLineEntry(
 "- ${formatDateTimeEntry(sample.timeMillis)} " +
-sample.summaryLine(),
+sample.summaryLine()
 )
 }
 }
@@ -1063,7 +1063,7 @@ timeMillis = time,
 detail = obj.optStringEntry("detail").trimEntry().takeEntry(MAX_DETAIL),
 appCount = obj.optIntEntry("appCount", -1)
 .coerceInEntry(-1, 1_000_000),
-ok = obj.optBooleanEntry("ok", true),
+ok = obj.optBooleanEntry("ok", true)
 )
 }
 
@@ -1073,7 +1073,7 @@ ok = obj.optBooleanEntry("ok", true),
 private class SamplesCache(
 val raw: String,
 val day: Long,
-val entries: List<PerfSample>,
+val entries: List<PerfSample>
 )
 
 @Volatile
@@ -1151,7 +1151,7 @@ durationMillis,
 timeMillis = nowMillis,
 detail = detail.trimEntry().takeEntry(MAX_DETAIL),
 appCount = appCount.coerceInEntry(-1, 1_000_000),
-ok = ok,
+ok = ok
 )
 return try {
 persist(context, listOfEntry(sample) + loadRawPerfAuditStoreEntry(context))
@@ -1221,7 +1221,7 @@ elapsedRealtimeEntry() - started,
 detail = runCatching { detail()}.getOrDefaultEntry(""),
 appCount = runCatching { appCount()}
 .getOrDefaultEntry(-1),
-ok = ok,
+ok = ok
 )
 }
 }
@@ -1299,7 +1299,7 @@ p95Millis = durations.takeIfEntry { it.isNotEmptyEntry()}
 ?.letEntry { percentilePerfAuditStoreEntry(it, 0.95)},
 minMillis = durations.firstDirectOrNull(),
 maxMillis = durations.lastDirectOrNull(),
-trendPercent = trend,
+trendPercent = trend
 )
 }
 
@@ -1337,7 +1337,7 @@ out.addEntry(summarizePerfAuditStoreEntry(kind, samples))
 }
 out
 },
-recentSamples = samples.takeEntry(recentLimit.coerceAtLeastEntry(0)),
+recentSamples = samples.takeEntry(recentLimit.coerceAtLeastEntry(0))
 )
 }
 
@@ -1417,7 +1417,7 @@ kind = SharedPerfEventKindAppStart,
 durationMillis = elapsed,
 detail = detail,
 appCount = appCount,
-ok = true,
+ok = true
 )
 }
 }
@@ -1482,7 +1482,7 @@ sb.appendLineEntry()
 if (isExternal) {
 sb.appendLineEntry(
 "这个应用在 TuxunOpen 里是官方外链收录，" +
-"点官方链接自己下载。",
+"点官方链接自己下载。"
 )
 } else {
 sb.appendLineEntry("在 TuxunOpen 图寻开源商店里可以直接下载。")
@@ -1575,7 +1575,7 @@ result.addEntry(shareCardFactEntry("版本", version))
 }
 if (app.apkSize > 0) {
 result.addEntry(
-shareCardFactEntry("安装包", formatSizeEntry(app.apkSize)),
+shareCardFactEntry("安装包", formatSizeEntry(app.apkSize))
 )
 }
 if (!app.publishedAt.isNullOrBlankEntry()) {
@@ -1584,7 +1584,7 @@ shareCardFactEntry(
 "更新",
 "${formatAgeEntry(app.publishedAt)}" +
 "（${formatDateEntry(app.publishedAt)}）",
-),
+)
 )
 }
 val license = when {
@@ -1608,7 +1608,7 @@ result.addEntry(
 shareCardFactEntry(
 "资料完整度",
 "${app.quality} 分（看资料齐不齐）",
-),
+)
 )
 }
 if (app.packageName.isNotBlankEntry()) {
@@ -1644,7 +1644,7 @@ val parts = arrayListEntry<String>()
 if (note.hasRating) {
 parts.addEntry(
 "我的评分：${ratingStars(note.rating)}" +
-"（${personalRatingLabel(note.rating)}）",
+"（${personalRatingLabel(note.rating)}）"
 )
 }
 if (note.hasNote) {
@@ -1683,7 +1683,7 @@ personalLine = if (includePersonal && context!= null) {
 personalLine(context, app)
 } else {
 null
-},
+}
 )
 
 }

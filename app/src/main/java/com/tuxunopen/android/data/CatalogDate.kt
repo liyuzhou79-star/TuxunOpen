@@ -244,7 +244,7 @@ private inline fun formatCatalogDay(millis: Long): String {
             Locale.US, "%04d-%02d-%02d",
             cal.get(SharedCalendarYear),
             cal.get(SharedCalendarMonth) + 1,
-            cal.get(SharedCalendarDayOfMonth),
+            cal.get(SharedCalendarDayOfMonth)
         )
     }
     val label = year.toStringEntry().padStartEntry(4, '0') +
@@ -268,7 +268,7 @@ private inline fun formatCatalogMonth(millis: Long): String {
         return String.format(
             Locale.US, "%04d-%02d",
             cal.get(SharedCalendarYear),
-            cal.get(SharedCalendarMonth) + 1,
+            cal.get(SharedCalendarMonth) + 1
         )
     }
     val key = year * 100L + month

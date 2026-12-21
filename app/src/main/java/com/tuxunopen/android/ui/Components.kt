@@ -1,7 +1,7 @@
 @file:OptIn(
     ExperimentalLayoutApi::class,
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android.ui
@@ -628,7 +628,7 @@ internal suspend fun loadImageCached(
             // Whoever held the lock before us may have filled it.
             imageMemoryCache.get(cacheKey)?.letEntry { return@withLock it }
             val loaded = loadImageFromDiskOrNetwork(
-                context, url, maxDimensionPx,
+                context, url, maxDimensionPx
             )
             if (loaded != null) imageMemoryCache.put(cacheKey, loaded)
             loaded
@@ -778,7 +778,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                 // cached; a bad image is just a
                 // remembered failure, as before.
                 val decoded = decodeSampled(
-                    bytes, null, maxDimensionPx,
+                    bytes, null, maxDimensionPx
                 )
                 if (decoded == null) {
                     markImageFailedEntry(url)
@@ -798,7 +798,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                 val tmpFile = fileEntry(
                     dir,
                     file.name + "." +
-                        nanoTimeEntry() + ".tmp",
+                        nanoTimeEntry() + ".tmp"
                 )
                 // Cleanup (v10.38.0): a failed write
                 // or copy used to strand the unique
@@ -844,7 +844,7 @@ private fun AppIcon(app: CatalogApp, size: Int = 52) {
         mutableStateEntry(
             app.iconUrl?.letEntry {
                 peekImageCacheEntry(it, maxDimensionPx)
-            },
+            }
         )
     }
     val iconContext = appContextEntry()
@@ -872,7 +872,7 @@ private fun AppIcon(app: CatalogApp, size: Int = 52) {
             bitmap = bmp,
             contentDescription = null,
             modifier = iconModifier,
-            contentScale = SharedContentScaleFit,
+            contentScale = SharedContentScaleFit
         )
     } else {
         // Perf (v6.37.0): pick the placeholder colors
@@ -906,7 +906,7 @@ private fun AppIcon(app: CatalogApp, size: Int = 52) {
             AppIconEntry(
                 IconApps,
                 tint = fg,
-                modifier = glyphModifier,
+                modifier = glyphModifier
             )
         }
     }
@@ -963,14 +963,14 @@ private const val SCROLLBAR_ACTIVE_ALPHA = 0.55f
 // every value is a fixed constant. One shared
 // instance each; same dp values everywhere.
 internal val PageContentPadding = paddingValuesEntry(
-    horizontal = 16.dpEntry(), vertical = 12.dpEntry(),
+    horizontal = 16.dpEntry(), vertical = 12.dpEntry()
 )
 private val PageContentPadding16 = paddingValuesEntry(16.dpEntry())
 internal val PageContentPaddingTop16 = paddingValuesEntry(
-    start = 16.dpEntry(), end = 16.dpEntry(), top = 16.dpEntry(), bottom = 12.dpEntry(),
+    start = 16.dpEntry(), end = 16.dpEntry(), top = 16.dpEntry(), bottom = 12.dpEntry()
 )
 internal val RowContentPadding2 = paddingValuesEntry(
-    horizontal = 2.dpEntry(),
+    horizontal = 2.dpEntry()
 )
 private val ZeroContentPadding = paddingValuesEntry(0.dpEntry())
 internal val PageSpacedBy10 = spacedByEntry(10.dpEntry())
@@ -1433,7 +1433,7 @@ private fun AppButton(
         shapes = appButtonShapesEntry(),
         elevation = appButtonElevation(),
         contentPadding = SharedButtonContentPadding,
-        content = content,
+        content = content
     )
 }
 
@@ -1451,7 +1451,7 @@ private fun AppTextButton(
         enabled = enabled,
         shapes = appButtonShapesEntry(),
         contentPadding = SharedButtonContentPadding,
-        content = content,
+        content = content
     )
 }
 
@@ -1471,7 +1471,7 @@ private fun AppOutlinedButton(
         shapes = appButtonShapesEntry(),
         border = appOutlinedButtonBorderEntry(borderEnabled),
         contentPadding = SharedButtonContentPadding,
-        content = content,
+        content = content
     )
 }
 
@@ -1495,7 +1495,7 @@ private fun AppFilterChip(
         colors = appFilterChipColors(),
         shapes = appFilterChipShapes(),
         border = border,
-        elevation = appFilterChipElevation(),
+        elevation = appFilterChipElevation()
     )
 }
 
@@ -1511,7 +1511,7 @@ private fun AppCard(
         shape = shape,
         colors = appCardColorsEntry(containerColor),
         elevation = appCardElevationEntry(),
-        content = content,
+        content = content
     )
 }
 
@@ -1531,7 +1531,7 @@ private fun AppCard(
         shape = shape,
         colors = appCardColorsEntry(containerColor),
         elevation = appCardElevationEntry(),
-        content = content,
+        content = content
     )
 }
 
@@ -1548,7 +1548,7 @@ private fun AppIconButton(
         modifier = modifier,
         enabled = enabled,
         shapes = appIconButtonShapes(),
-        content = content,
+        content = content
     )
 }
 
@@ -1576,7 +1576,7 @@ private fun AppAlertDialog(
         titleContentColor = appAlertDialogTitleColor(),
         textContentColor = appAlertDialogTextColor(),
         tonalElevation = AlertDialogDefaults.TonalElevation,
-        properties = SharedDialogProperties,
+        properties = SharedDialogProperties
     )
 }
 
@@ -1595,7 +1595,7 @@ private fun AppLinearProgress(
             strokeCap = ProgressIndicatorDefaults
                 .LinearStrokeCap,
             gapSize = ProgressIndicatorDefaults
-                .LinearIndicatorTrackGapSize,
+                .LinearIndicatorTrackGapSize
         )
     } else {
         LinearProgressIndicator(
@@ -1605,7 +1605,7 @@ private fun AppLinearProgress(
             strokeCap = ProgressIndicatorDefaults
                 .LinearStrokeCap,
             gapSize = ProgressIndicatorDefaults
-                .LinearIndicatorTrackGapSize,
+                .LinearIndicatorTrackGapSize
         )
     }
 }
@@ -1643,7 +1643,7 @@ private fun AppBodyText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appBodyMediumStyle(),
+        style = appBodyMediumStyle()
     )
 }
 
@@ -1665,7 +1665,7 @@ private fun AppBodyText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appBodyMediumStyle(),
+        style = appBodyMediumStyle()
     )
 }
 
@@ -1687,7 +1687,7 @@ private fun AppSmallText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appBodySmallStyle(),
+        style = appBodySmallStyle()
     )
 }
 
@@ -1709,7 +1709,7 @@ private fun AppSmallText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appBodySmallStyle(),
+        style = appBodySmallStyle()
     )
 }
 
@@ -1731,7 +1731,7 @@ private fun AppLargeText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appBodyLargeStyle(),
+        style = appBodyLargeStyle()
     )
 }
 
@@ -1753,7 +1753,7 @@ private fun AppLargeText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appBodyLargeStyle(),
+        style = appBodyLargeStyle()
     )
 }
 
@@ -1775,7 +1775,7 @@ private fun AppTitleText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appTitleMediumStyle(),
+        style = appTitleMediumStyle()
     )
 }
 
@@ -1797,7 +1797,7 @@ private fun AppTitleText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appTitleMediumStyle(),
+        style = appTitleMediumStyle()
     )
 }
 
@@ -1819,7 +1819,7 @@ private fun AppTitleBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(0, SharedFontWeightBold),
+        style = sharedTextStyleEntry(0, SharedFontWeightBold)
     )
 }
 
@@ -1841,7 +1841,7 @@ private fun AppTitleBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(0, SharedFontWeightBold),
+        style = sharedTextStyleEntry(0, SharedFontWeightBold)
     )
 }
 
@@ -1863,7 +1863,7 @@ private fun AppTitleSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(0, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(0, SharedFontWeightSemiBold)
     )
 }
 
@@ -1885,7 +1885,7 @@ private fun AppTitleSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(0, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(0, SharedFontWeightSemiBold)
     )
 }
 
@@ -1907,7 +1907,7 @@ private fun AppBodySemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(1, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(1, SharedFontWeightSemiBold)
     )
 }
 
@@ -1929,7 +1929,7 @@ private fun AppBodySemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(1, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(1, SharedFontWeightSemiBold)
     )
 }
 
@@ -1951,7 +1951,7 @@ private fun AppHeadlineBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(2, SharedFontWeightBold),
+        style = sharedTextStyleEntry(2, SharedFontWeightBold)
     )
 }
 
@@ -1973,7 +1973,7 @@ private fun AppHeadlineBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(2, SharedFontWeightBold),
+        style = sharedTextStyleEntry(2, SharedFontWeightBold)
     )
 }
 
@@ -1991,7 +1991,7 @@ private fun AppIcon(
             LocalContentColor.current
         } else {
             tint
-        },
+        }
     )
 }
 
@@ -2006,7 +2006,7 @@ private fun AppCenterRow(
         modifier = modifier,
         horizontalArrangement = horizontalArrangement,
         verticalAlignment = Alignment.CenterVertically,
-        content = content,
+        content = content
     )
 }
 
@@ -2024,7 +2024,7 @@ private fun AppSwitch(
         modifier = modifier,
         enabled = enabled,
         thumbContent = thumbContent,
-        colors = appSwitchColors(),
+        colors = appSwitchColors()
     )
 }
 
@@ -2040,7 +2040,7 @@ private fun AppCheckbox(
         onCheckedChange = onCheckedChange,
         modifier = modifier,
         enabled = enabled,
-        colors = appCheckboxColors(),
+        colors = appCheckboxColors()
     )
 }
 
@@ -2056,7 +2056,7 @@ internal fun AppRadioButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        colors = appRadioButtonColors(),
+        colors = appRadioButtonColors()
     )
 }
 
@@ -2079,7 +2079,7 @@ private fun AppTopAppBar(
         actions = actions,
         windowInsets = windowInsets,
         colors = appTopAppBarColors(),
-        scrollBehavior = scrollBehavior,
+        scrollBehavior = scrollBehavior
     )
 }
 
@@ -2102,7 +2102,7 @@ private fun AppAssistChip(
         shape = appAssistChipShape(),
         colors = appAssistChipColors(),
         elevation = appAssistChipElevation(),
-        border = appAssistChipBorder(true),
+        border = appAssistChipBorder(true)
     )
 }
 
@@ -2402,7 +2402,7 @@ private fun appCardColors(
     if (cached != null) return cached
     val fresh = CardDefaults.cardColors(
         containerColor = containerColor,
-        contentColor = contentColor,
+        contentColor = contentColor
     )
     if (cachedCardColors2.sizeEntry() >= 32) {
         cachedCardColors2.clearEntry()
@@ -2454,7 +2454,7 @@ private fun appCardColors(
         containerColor = containerColor,
         disabledContainerColor =
             disabledContainerColor,
-        disabledContentColor = disabledContentColor,
+        disabledContentColor = disabledContentColor
     )
     if (cachedCardColors3.sizeEntry() >= 32) {
         cachedCardColors3.clearEntry()
@@ -2669,7 +2669,7 @@ internal fun catalogIndexComparator(
             val fresh = Comparator<CatalogApp> { a, b ->
                 (index[a.id] ?: SharedIntMaxValue)
                     .compareToEntry(
-                        index[b.id] ?: SharedIntMaxValue,
+                        index[b.id] ?: SharedIntMaxValue
                     )
             }
             cachedIndexFor = index
@@ -2698,7 +2698,7 @@ internal fun queueEntryComparator(
                             ?: SharedIntMaxValue)
                             .compareToEntry(
                                 index[b.firstEntry().id]
-                                    ?: SharedIntMaxValue,
+                                    ?: SharedIntMaxValue
                             )
                     }
                 }
@@ -2736,7 +2736,7 @@ internal fun installedSizeComparator(
                             ?: SharedIntMaxValue)
                             .compareToEntry(
                                 index[b.firstEntry().id]
-                                    ?: SharedIntMaxValue,
+                                    ?: SharedIntMaxValue
                             )
                     }
                 }
@@ -2812,7 +2812,7 @@ private val SharedItemPlacementSpec:
     FiniteAnimationSpec<IntOffset> = spring(
         stiffness = Spring.StiffnessMediumLow,
         visibilityThreshold =
-            IntOffset.VisibilityThreshold,
+            IntOffset.VisibilityThreshold
     )
 
 // Perf (v10.54.0): shared remember-state factory
@@ -3138,7 +3138,7 @@ internal fun AppFlowRowSpaced8(
         modifier,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3149,7 +3149,7 @@ internal fun AppFlowRowFillSpaced8(
         modifier = SharedFillMaxWidth,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3160,7 +3160,7 @@ internal fun AppFlowRowFillH16V4Spaced8(
         modifier = SharedFillMaxWidthPaddingH16V4,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3171,7 +3171,7 @@ internal fun AppFlowRowFillH16V2Spaced8(
         modifier = SharedFillMaxWidthPaddingH16V2,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3184,7 +3184,7 @@ internal fun AppPageList(
         state = state,
         contentPadding = PageContentPadding,
         verticalArrangement = PageSpacedBy10,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3197,7 +3197,7 @@ internal fun AppPageList16(
         state = state,
         contentPadding = PageContentPadding16,
         verticalArrangement = PageSpacedBy10,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3207,7 +3207,7 @@ internal fun AppFillRowSpaced10(
     AppRowEntry(
         modifier = SharedFillMaxWidth,
         horizontalArrangement = PageSpacedBy10,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3219,7 +3219,7 @@ private fun AppFadeVisibility(
         visible = visible,
         enter = SharedFadeEnter,
         exit = SharedFadeExit,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3231,7 +3231,7 @@ private fun AppExpandVisibility(
         visible = visible,
         enter = SharedExpandFadeEnter,
         exit = SharedShrinkFadeExit,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3263,7 +3263,7 @@ internal fun AppColumnSpaced8(
     AppColumnAllEntry(
         modifier,
         verticalArrangement = SpacedBy8,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3274,7 +3274,7 @@ private fun AppColumnSpaced12(
     AppColumnAllEntry(
         modifier,
         verticalArrangement = SpacedBy12,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3285,7 +3285,7 @@ internal fun AppColumnSpaced6(
     AppColumnAllEntry(
         modifier,
         verticalArrangement = SpacedBy6,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3296,7 +3296,7 @@ internal fun AppColumnSpaced14(
     AppColumnAllEntry(
         modifier,
         verticalArrangement = SpacedBy14,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3307,7 +3307,7 @@ internal fun AppColumnCentered(
     AppColumnAllEntry(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3319,7 +3319,7 @@ internal fun AppColumnCenterBoth(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3330,7 +3330,7 @@ internal fun AppRowTop(
     AppRowEntry(
         modifier = modifier,
         verticalAlignment = Alignment.Top,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3341,7 +3341,7 @@ internal fun AppRowEnd(
     AppRowEntry(
         modifier = modifier,
         horizontalArrangement = Arrangement.End,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3352,7 +3352,7 @@ internal fun AppRowSpaceBetween(
     AppRowEntry(
         modifier = modifier,
         horizontalArrangement = Arrangement.SpaceBetween,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3364,7 +3364,7 @@ internal fun AppRowSpaced10Bottom(
         modifier = modifier,
         horizontalArrangement = PageSpacedBy10,
         verticalAlignment = Alignment.Bottom,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3376,7 +3376,7 @@ internal fun AppRowSpaced8Bottom(
         modifier = modifier,
         horizontalArrangement = SpacedBy8,
         verticalAlignment = Alignment.Bottom,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3388,7 +3388,7 @@ internal fun AppFlowRowSpaced8V4(
         modifier,
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy4,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3400,7 +3400,7 @@ internal fun AppFlowRowSpaced10V8(
         modifier,
         horizontalArrangement = PageSpacedBy10,
         verticalArrangement = SpacedBy8,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3412,7 +3412,7 @@ private fun AppFlowRowSpaced6(
         modifier,
         horizontalArrangement = SpacedBy6,
         verticalArrangement = SpacedBy6,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3424,7 +3424,7 @@ private fun AppFlowRowSpaced6V4(
         modifier,
         horizontalArrangement = SpacedBy6,
         verticalArrangement = SpacedBy4,
-        content = content,
+        content = content
     )
 }
 @Composable
@@ -3442,7 +3442,7 @@ private fun AppDescribedIcon(
             LocalContentColor.current
         } else {
             tint
-        },
+        }
     )
 }
 @Composable
@@ -3461,7 +3461,7 @@ private fun AppTitleSmallSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(4, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(4, SharedFontWeightSemiBold)
     )
 }
 @Composable
@@ -3480,7 +3480,7 @@ private fun AppTitleSmallSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(4, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(4, SharedFontWeightSemiBold)
     )
 }
 @Composable
@@ -3499,7 +3499,7 @@ private fun AppTitleSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(4, SharedFontWeightBold),
+        style = sharedTextStyleEntry(4, SharedFontWeightBold)
     )
 }
 @Composable
@@ -3518,7 +3518,7 @@ private fun AppTitleSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(4, SharedFontWeightBold),
+        style = sharedTextStyleEntry(4, SharedFontWeightBold)
     )
 }
 @Composable
@@ -3537,7 +3537,7 @@ private fun AppHeadlineSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(3, SharedFontWeightBold),
+        style = sharedTextStyleEntry(3, SharedFontWeightBold)
     )
 }
 @Composable
@@ -3556,7 +3556,7 @@ private fun AppHeadlineSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(3, SharedFontWeightBold),
+        style = sharedTextStyleEntry(3, SharedFontWeightBold)
     )
 }
 @Composable
@@ -3575,7 +3575,7 @@ private fun AppHeadlineMediumBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(5, SharedFontWeightBold),
+        style = sharedTextStyleEntry(5, SharedFontWeightBold)
     )
 }
 @Composable
@@ -3594,7 +3594,7 @@ private fun AppHeadlineMediumBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyleEntry(5, SharedFontWeightBold),
+        style = sharedTextStyleEntry(5, SharedFontWeightBold)
     )
 }
 @Composable
@@ -3613,7 +3613,7 @@ private fun AppTitleSmallText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appTitleSmallStyleEntry(),
+        style = appTitleSmallStyleEntry()
     )
 }
 @Composable
@@ -3632,7 +3632,7 @@ private fun AppTitleSmallText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appTitleSmallStyleEntry(),
+        style = appTitleSmallStyleEntry()
     )
 }
 @Composable
@@ -3651,7 +3651,7 @@ private fun AppBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        fontWeight = SharedFontWeightBold,
+        fontWeight = SharedFontWeightBold
     )
 }
 @Composable
@@ -3670,7 +3670,7 @@ private fun AppBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        fontWeight = SharedFontWeightBold,
+        fontWeight = SharedFontWeightBold
     )
 }
 
@@ -3773,7 +3773,7 @@ private val SharedPaddingStart4Top24Bottom12: Modifier =
 internal val SharedFillMaxHeight = Modifier.fillMaxHeightEntry()
 internal val SharedPaddingStart16End4Top12Bottom12 =
     Modifier.paddingEntry(
-        start = 16.dpEntry(), end = 4.dpEntry(), top = 12.dpEntry(), bottom = 12.dpEntry(),
+        start = 16.dpEntry(), end = 4.dpEntry(), top = 12.dpEntry(), bottom = 12.dpEntry()
     )
 private val SharedWidth18: Modifier = Modifier.widthEntry(18.dpEntry())
 private val SharedPaddingH8V64: Modifier =
@@ -4056,7 +4056,7 @@ private fun AppOutlinedTextField(
         maxLines = maxLines,
         minLines = minLines,
         colors = appOutlinedTextFieldColors(),
-        shape = shape,
+        shape = shape
     )
 }
 
@@ -4188,7 +4188,7 @@ private fun appCardColors(containerColor: Color): CardColors {
     val cached = cachedCardColors[key]
     if (cached != null) return cached
     val fresh = CardDefaults.cardColors(
-        containerColor = containerColor,
+        containerColor = containerColor
     )
     if (cachedCardColors.sizeEntry() >= 32) cachedCardColors.clearEntry()
     cachedCardColors[key] = fresh
@@ -4227,7 +4227,7 @@ internal val SharedFloatSpring: AnimationSpec<Float> =
 internal val SharedSkeletonPulse:
     InfiniteRepeatableSpec<Float> = infiniteRepeatable(
         animation = tween(900),
-        repeatMode = RepeatMode.Reverse,
+        repeatMode = RepeatMode.Reverse
     )
 
 @Composable
@@ -4239,12 +4239,12 @@ private fun ScrollbarAlphaEffect(
         snapshotFlow(isScrolling).collectLatest { scrolling ->
             if (scrolling) {
                 alpha.animateTo(
-                    SCROLLBAR_ACTIVE_ALPHA, ScrollbarActiveTween,
+                    SCROLLBAR_ACTIVE_ALPHA, ScrollbarActiveTween
                 )
             } else {
                 delayEntry(700)
                 alpha.animateTo(
-                    SCROLLBAR_IDLE_ALPHA, ScrollbarIdleTween,
+                    SCROLLBAR_IDLE_ALPHA, ScrollbarIdleTween
                 )
             }
         }
@@ -4269,7 +4269,7 @@ private fun Modifier.verticalScrollbar(
             withEntry(density) { 28.dpEntry().toPx() },
             withEntry(density) { 4.dpEntry().toPx() },
             withEntry(density) { 3.dpEntry().toPx() },
-            withEntry(density) { 1.5.dpEntry().toPx() },
+            withEntry(density) { 1.5.dpEntry().toPx() }
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4299,7 +4299,7 @@ private fun Modifier.verticalScrollbar(
             color = color.copy(alpha = alpha.value),
             topLeft = offsetEntry(size.width - inset, thumbY),
             size = Size(thickness, thumbHeight),
-            cornerRadius = CornerRadius(corner),
+            cornerRadius = CornerRadius(corner)
         )
     }
 }
@@ -4322,7 +4322,7 @@ private fun Modifier.horizontalScrollbar(
             withEntry(density) { 28.dpEntry().toPx() },
             withEntry(density) { 4.dpEntry().toPx() },
             withEntry(density) { 3.dpEntry().toPx() },
-            withEntry(density) { 1.5.dpEntry().toPx() },
+            withEntry(density) { 1.5.dpEntry().toPx() }
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4350,7 +4350,7 @@ private fun Modifier.horizontalScrollbar(
             color = color.copy(alpha = alpha.value),
             topLeft = offsetEntry(thumbX, size.height - inset),
             size = Size(thumbWidth, thickness),
-            cornerRadius = CornerRadius(corner),
+            cornerRadius = CornerRadius(corner)
         )
     }
 }
@@ -4378,7 +4378,7 @@ private fun Modifier.lazyScrollbar(
             withEntry(density) { 28.dpEntry().toPx() },
             withEntry(density) { 4.dpEntry().toPx() },
             withEntry(density) { 3.dpEntry().toPx() },
-            withEntry(density) { 1.5.dpEntry().toPx() },
+            withEntry(density) { 1.5.dpEntry().toPx() }
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
@@ -4422,7 +4422,7 @@ private fun Modifier.lazyScrollbar(
                     size.width - inset, thumbOffset,
                 ),
                 size = Size(thickness, thumbLength),
-                cornerRadius = CornerRadius(corner),
+                cornerRadius = CornerRadius(corner)
             )
         } else {
             drawRoundRect(
@@ -4431,7 +4431,7 @@ private fun Modifier.lazyScrollbar(
                     thumbOffset, size.height - inset,
                 ),
                 size = Size(thumbLength, thickness),
-                cornerRadius = CornerRadius(corner),
+                cornerRadius = CornerRadius(corner)
             )
         }
     }
@@ -4463,7 +4463,7 @@ private fun ScrollbarLazyColumn(
         horizontalAlignment = horizontalAlignment,
         flingBehavior = flingBehavior,
         userScrollEnabled = userScrollEnabled,
-        content = content,
+        content = content
     )
 }
 
@@ -4492,7 +4492,7 @@ private fun ScrollbarLazyRow(
         verticalAlignment = verticalAlignment,
         flingBehavior = flingBehavior,
         userScrollEnabled = userScrollEnabled,
-        content = content,
+        content = content
     )
 }
 
@@ -4519,7 +4519,7 @@ private fun Modifier.verticalScrollWithScrollbar(
             state = state,
             enabled = enabled,
             reverseScrolling = reverseScrolling,
-            flingBehavior = flingBehavior,
+            flingBehavior = flingBehavior
         )
 }
 
@@ -4539,7 +4539,7 @@ internal fun Modifier.horizontalScrollWithScrollbar(
             state = state,
             enabled = enabled,
             reverseScrolling = reverseScrolling,
-            flingBehavior = flingBehavior,
+            flingBehavior = flingBehavior
         )
 }
 
@@ -4566,13 +4566,13 @@ private fun InfoChip(label: String, icon: ImageVector? = null) {
                 AppIconEntry(
                     icon,
                     modifier = SharedSize18,
-                    tint = appPrimaryColorEntry(),
+                    tint = appPrimaryColorEntry()
                 )
             }
             AppTextEntry(
                 label,
                 style = appLabelLargeStyleEntry(),
-                softWrap = true,
+                softWrap = true
             )
         }
     }
@@ -4884,7 +4884,7 @@ private fun Context.safeOpenUrl(rawUrl: String?) {
                                 ".internal",
                             ) ||
                             hostLower.endsWithEntry(
-                                ".home.arpa",
+                                ".home.arpa"
                             )
                         ) {
                             dirty = true
@@ -4925,10 +4925,10 @@ private fun Context.safeOpenUrl(rawUrl: String?) {
             ).applyEntry {
                 if (this@safeOpenUrl !is Activity) {
                     addFlags(
-                        SharedIntentFlagNewTask,
+                        SharedIntentFlagNewTask
                     )
                 }
-            },
+            }
         )
     } catch (_: Exception) {
         try {
@@ -4963,7 +4963,7 @@ private fun Context.safeStartActivity(
             Intent.EXTRA_INTENT,
         ) as? Intent ?: intent
         val shareText = target.getStringExtraEntry(
-            SharedIntentExtraText,
+            SharedIntentExtraText
         )
         // Subject cap (v10.30.0): the subject
         // rides the same cross-process channel
@@ -4972,7 +4972,7 @@ private fun Context.safeStartActivity(
         // generic copy. Same ceiling, same
         // plain words, never truncated.
         val shareSubject = target.getStringExtraEntry(
-            SharedIntentExtraSubject,
+            SharedIntentExtraSubject
         )
         if ((shareText != null &&
                 shareText.lengthEntry() > 400_000) ||
@@ -4993,7 +4993,7 @@ private fun Context.safeStartActivity(
     try {
         if (this !is Activity) {
             intent.addFlagsEntry(
-                SharedIntentFlagNewTask,
+                SharedIntentFlagNewTask
             )
         }
         startActivity(intent)
@@ -5021,7 +5021,7 @@ private inline fun uninstallIntentOrNull(
     if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
         intentEntry(
             Intent.ACTION_DELETE,
-            uriParseEntry("package:${packageName}"),
+            uriParseEntry("package:${packageName}")
         )
     } else {
         null
@@ -5055,7 +5055,7 @@ internal inline fun Context.safeCopyText(
     }
     try {
         clipboard.setText(
-            AnnotatedString(text),
+            AnnotatedString(text)
         )
         toastMakeTextEntry(
             this, doneMessage,
@@ -5090,7 +5090,7 @@ private inline fun tryCopyText(
     if (text.lengthEntry() > 400_000) return false
     return try {
         clipboard.setText(
-            AnnotatedString(text),
+            AnnotatedString(text)
         )
         true
     } catch (_: Exception) {
@@ -5134,7 +5134,7 @@ private fun InstallButton(
             onClick = {
                 context.safeOpenUrlEntry(
                     app.sourceUrl
-                        ?: app.sourceRepo?.letEntry { "https://github.com/$it" },
+                        ?: app.sourceRepo?.letEntry { "https://github.com/$it" }
                 )
             },
             modifier = modifier,
@@ -5173,13 +5173,13 @@ private fun InstallButton(
                                     " · ${formatSizeEntry(state.bytesPerSecond)}" + "/s"
                                 } else {
                                     ""
-                                },
+                                }
                         )
                     }
                     SpacerH6Entry()
                     AppLinearProgressEntry(
                         progress = { state.percent / 100f },
-                        modifier = sharedThenClipEntry(SharedFillMaxWidthHeight6, appExtraSmallShapeEntry()),
+                        modifier = sharedThenClipEntry(SharedFillMaxWidthHeight6, appExtraSmallShapeEntry())
                     )
                     // Retry wiring: the downloader's plain-language
                     // note (or the attempt count) is shown, never
@@ -5194,7 +5194,7 @@ private fun InstallButton(
                         AppTextEntry(
                             text = retryNote,
                             style = sharedTextStyleEntry(8, SharedFontWeightSemiBold),
-                            color = appPrimaryColorEntry(),
+                            color = appPrimaryColorEntry()
                         )
                     }
                 }
@@ -5343,7 +5343,7 @@ internal fun AppRow(
                 AppTitleBoldTextEntry(
                     text = app.name,
                     maxLines = 2,
-                    overflow = SharedOverflowEllipsis,
+                    overflow = SharedOverflowEllipsis
                 )
                 if (pinned || stale || favorite) {
                     SpacerH4Entry()
@@ -5371,7 +5371,7 @@ internal fun AppRow(
                                 IconFavorite,
                                 contentDescription = "已收藏",
                                 tint = appErrorColorEntry(),
-                                modifier = SharedSize16,
+                                modifier = SharedSize16
                             )
                         }
                     }
@@ -5381,7 +5381,7 @@ internal fun AppRow(
                         text = app.intro,
                         color = appOnSurfaceVariantColorEntry(),
                         maxLines = 2,
-                        overflow = SharedOverflowEllipsis,
+                        overflow = SharedOverflowEllipsis
                     )
                     SpacerH4Entry()
                 }
@@ -5390,7 +5390,7 @@ internal fun AppRow(
                     style = appLabelMediumStyleEntry(),
                     color = appOnSurfaceVariantColorEntry(),
                     maxLines = 1,
-                    overflow = SharedOverflowEllipsis,
+                    overflow = SharedOverflowEllipsis
                 )
                 if (download is DownloadState.Failed) {
                     SpacerH4Entry()
@@ -5398,13 +5398,13 @@ internal fun AppRow(
                         AppIconEntry(
                             IconErrorOutline,
                             tint = appErrorColorEntry(),
-                            modifier = SharedSize16,
+                            modifier = SharedSize16
                         )
                         SpacerW4Entry()
                         AppSmallTextEntry(
                             text = download.reason,
                             color = appErrorColorEntry(),
-                            modifier = sharedWeightEntry(1f),
+                            modifier = sharedWeightEntry(1f)
                         )
                     }
                 }
@@ -5430,9 +5430,9 @@ internal fun AppRow(
                                 } else {
                                     appSurfaceContainerHighColorEntry()
                                 },
-                                appSmallShapeEntry(),
+                                appSmallShapeEntry()
                             )
-                            .thenEntry(SharedPadding2),
+                            .thenEntry(SharedPadding2)
                     )
                 }
             }
@@ -5446,7 +5446,7 @@ internal fun AppRow(
                 onInstall = onInstall,
                 onOpen = onOpen,
                 onCancel = onCancel,
-                modifier = SharedFillMaxWidth,
+                modifier = SharedFillMaxWidth
             )
         }
     }
@@ -5470,18 +5470,18 @@ private fun EmptyState(
             AppIconEntry(
                 icon,
                 modifier = SharedSize40,
-                tint = appOnSurfaceVariantColorEntry(),
+                tint = appOnSurfaceVariantColorEntry()
             )
         }
         SpacerH16Entry()
         AppTextEntry(
             text = title,
-            style = sharedTextStyleEntry(2, SharedFontWeightSemiBold),
+            style = sharedTextStyleEntry(2, SharedFontWeightSemiBold)
         )
         SpacerH6Entry()
         AppBodyTextEntry(
             text = subtitle,
-            color = appOnSurfaceVariantColorEntry(),
+            color = appOnSurfaceVariantColorEntry()
         )
         if (actionLabel != null && onAction != null) {
             SpacerH18Entry()
@@ -5499,7 +5499,7 @@ private fun SectionTitle(text: String) {
         // 大换新 (v6.97.0, Play section headers):
         style = sharedTextStyleEntry(3, SharedFontWeightBold),
         modifier = SharedPaddingStart4Top24Bottom12
-            .semanticsEntry { heading() },
+            .semanticsEntry { heading() }
     )
 }
 
@@ -5532,7 +5532,7 @@ internal fun RemoteImage(
             bitmap = bmp,
             contentDescription = contentDescription,
             modifier = modifier,
-            contentScale = contentScale,
+            contentScale = contentScale
         )
     } else {
         AppBoxEntry(modifier = modifier.thenEntry(sharedBackgroundModifierEntry(appSurfaceContainerHighColorEntry())))
@@ -5626,7 +5626,7 @@ internal fun LazyItemScope
     Modifier.animateItem(
         SharedItemFadeSpec,
         SharedItemPlacementSpec,
-        SharedItemFadeSpec,
+        SharedItemFadeSpec
     )
 
 internal fun LazyItemScope
@@ -5634,7 +5634,7 @@ internal fun LazyItemScope
     SharedFillMaxWidth.animateItem(
         SharedItemFadeSpec,
         SharedItemPlacementSpec,
-        SharedItemFadeSpec,
+        SharedItemFadeSpec
     )
 
 // v10.92.0 shared entries: theme accessors, exact
@@ -5716,7 +5716,7 @@ private fun animateFloatDirect(
     androidx.compose.animation.core.animateFloatAsState(
         targetValue = targetValue,
         animationSpec = animationSpec,
-        label = label,
+        label = label
     )
 
 @Composable
@@ -5760,7 +5760,7 @@ private fun AppCenterBox(
     AppBoxAllEntry(
         modifier,
         contentAlignment = SharedAlignmentCenter,
-        content = content,
+        content = content
     )
 }
 
@@ -5779,7 +5779,7 @@ private fun AppButtonFull(
         shapes = ButtonDefaults.shapes(),
         elevation = appButtonElevation(),
         contentPadding = SharedButtonContentPadding,
-        content = content,
+        content = content
     )
 }
 
@@ -5798,7 +5798,7 @@ private fun AppOutlinedButtonFull(
         shapes = ButtonDefaults.shapes(),
         border = appOutlinedButtonBorderEntry(true),
         contentPadding = SharedButtonContentPadding,
-        content = content,
+        content = content
     )
 }
 
@@ -5814,7 +5814,7 @@ private fun RowScope.AppNavigationBarItem(
         onClick = onClick,
         icon = icon,
         label = label,
-        colors = appNavigationBarItemColors(),
+        colors = appNavigationBarItemColors()
     )
 }
 
@@ -5827,7 +5827,7 @@ private fun AppBadge(
     BadgeEntry(
         containerColor = containerColor,
         contentColor = contentColor,
-        content = content,
+        content = content
     )
 }
 
@@ -6049,7 +6049,7 @@ private fun Modifier.clickableDirect(
     enabled = enabled,
     onClickLabel = onClickLabel,
     role = role,
-    onClick = onClick,
+    onClick = onClick
 )
 
 // v10.100.0 shared entries: Modifier.size/semantics/
@@ -6206,7 +6206,7 @@ private fun AppRowDirect(
         onDownload = onDownload,
         onInstall = onInstall,
         onOpen = onOpen,
-        onCancel = onCancel,
+        onCancel = onCancel
     )
 }
 
@@ -6229,7 +6229,7 @@ private fun <S> AnimatedContentDirect(
         contentAlignment = contentAlignment,
         contentKey = contentKey,
         label = label,
-        content = content,
+        content = content
     )
 }
 
@@ -6243,7 +6243,7 @@ private fun <T : Any> rememberSaveableDirect(
     *inputs,
     saver = saver,
     key = key,
-    init = init,
+    init = init
 )
 
 @Composable
@@ -6256,7 +6256,7 @@ private fun <T> rememberSaveableDirect(
     *inputs,
     stateSaver = stateSaver,
     key = key,
-    init = init,
+    init = init
 )
 
 @Composable
@@ -6274,7 +6274,7 @@ private fun CardDirect(
         colors = colors,
         elevation = elevation,
         border = border,
-        content = content,
+        content = content
     )
 }
 
@@ -6299,7 +6299,7 @@ private fun CardDirect(
         elevation = elevation,
         border = border,
         interactionSource = interactionSource,
-        content = content,
+        content = content
     )
 }
 
@@ -6314,14 +6314,14 @@ private fun BadgeDirect(
         Badge(
             modifier = modifier,
             containerColor = containerColor,
-            content = content,
+            content = content
         )
     } else {
         Badge(
             modifier = modifier,
             containerColor = containerColor,
             contentColor = contentColor,
-            content = content,
+            content = content
         )
     }
 }
@@ -6349,7 +6349,7 @@ private fun TextButtonDirect(
         border = border,
         contentPadding = contentPadding,
         interactionSource = interactionSource,
-        content = content,
+        content = content
     )
 }
 
@@ -6364,7 +6364,7 @@ private fun IconDirect(
         imageVector = imageVector,
         contentDescription = contentDescription,
         modifier = modifier,
-        tint = tint,
+        tint = tint
     )
 }
 
@@ -6410,7 +6410,7 @@ private fun <T> LazyListScope.itemsIndexedDirect(
     ) -> Unit,
 ) {
     itemsIndexed(
-        list, key, contentType ?: { _, _ -> null }, itemContent,
+        list, key, contentType ?: { _, _ -> null }, itemContent
     )
 }
 
@@ -6449,7 +6449,7 @@ private fun AppTextDirect(
         lineHeight = lineHeight, overflow = overflow,
         softWrap = softWrap, maxLines = maxLines,
         minLines = minLines, onTextLayout = onTextLayout,
-        style = style,
+        style = style
     )
 }
 
@@ -6488,7 +6488,7 @@ private fun AppTextDirect(
         lineHeight = lineHeight, overflow = overflow,
         softWrap = softWrap, maxLines = maxLines,
         minLines = minLines, onTextLayout = onTextLayout,
-        style = style,
+        style = style
     )
 }
 
@@ -6536,7 +6536,7 @@ private fun Modifier.toggleableDirect(
     onValueChange: (Boolean) -> Unit,
 ): Modifier = toggleable(
     value = value, enabled = enabled, role = role,
-    onValueChange = onValueChange,
+    onValueChange = onValueChange
 )
 
 private inline fun Modifier.verticalScrollDirect(
@@ -6547,7 +6547,7 @@ private inline fun Modifier.verticalScrollDirect(
 ): Modifier = verticalScroll(
     state = state, enabled = enabled,
     flingBehavior = flingBehavior,
-    reverseScrolling = reverseScrolling,
+    reverseScrolling = reverseScrolling
 )
 
 private inline fun Modifier.horizontalScrollDirect(
@@ -6558,7 +6558,7 @@ private inline fun Modifier.horizontalScrollDirect(
 ): Modifier = horizontalScroll(
     state = state, enabled = enabled,
     flingBehavior = flingBehavior,
-    reverseScrolling = reverseScrolling,
+    reverseScrolling = reverseScrolling
 )
 
 internal inline fun Modifier.nestedScrollDirect(
@@ -6583,7 +6583,7 @@ private fun AppFlowRowDirect(
         horizontalArrangement = horizontalArrangement,
         verticalArrangement = verticalArrangement,
         maxItemsInEachRow = maxItemsInEachRow,
-        content = content,
+        content = content
     )
 }
 
@@ -6601,7 +6601,7 @@ internal inline fun roundedCornerShapeDirect(
     bottomEnd: Dp,
     bottomStart: Dp,
 ): RoundedCornerShape = RoundedCornerShape(
-    topStart, topEnd, bottomEnd, bottomStart,
+    topStart, topEnd, bottomEnd, bottomStart
 )
 
 private inline fun paddingValuesDirect(all: Dp): PaddingValues =
@@ -6641,7 +6641,7 @@ internal inline fun rectFDirect(
     right: Float,
     bottom: Float,
 ): RectF = RectF(
-    left, top, right, bottom,
+    left, top, right, bottom
 )
 
 internal inline fun rectFDirect(): RectF =
@@ -6673,7 +6673,7 @@ private fun AppButtonDirect(
         contentPadding = contentPadding
             ?: ButtonDefaults.ContentPadding,
         interactionSource = interactionSource,
-        content = content,
+        content = content
     )
 }
 
@@ -6703,7 +6703,7 @@ private fun AppTextButtonDirect(
         contentPadding = contentPadding
             ?: ButtonDefaults.TextButtonContentPadding,
         interactionSource = interactionSource,
-        content = content,
+        content = content
     )
 }
 
@@ -6734,7 +6734,7 @@ private fun AppOutlinedButtonDirect(
         contentPadding = contentPadding
             ?: ButtonDefaults.ContentPadding,
         interactionSource = interactionSource,
-        content = content,
+        content = content
     )
 }
 
@@ -8434,7 +8434,7 @@ internal fun AppColumnAllEntry(
         modifier,
         verticalArrangement,
         horizontalAlignment,
-        content,
+        content
     )
 }
 
@@ -8449,7 +8449,7 @@ private fun AppBoxAllEntry(
         modifier,
         contentAlignment,
         propagateMinConstraints,
-        content,
+        content
     )
 }
 
@@ -8478,7 +8478,7 @@ private fun AppButtonAllEntry(
         border = border,
         contentPadding = contentPadding,
         interactionSource = interactionSource,
-        content = content,
+        content = content
     )
 }
 
@@ -8507,7 +8507,7 @@ internal fun AppOutlinedButtonAllEntry(
         border = border,
         contentPadding = contentPadding,
         interactionSource = interactionSource,
-        content = content,
+        content = content
     )
 }
 
@@ -8536,7 +8536,7 @@ private fun AppTextButtonAllEntry(
         border = border,
         contentPadding = contentPadding,
         interactionSource = interactionSource,
-        content = content,
+        content = content
     )
 }
 

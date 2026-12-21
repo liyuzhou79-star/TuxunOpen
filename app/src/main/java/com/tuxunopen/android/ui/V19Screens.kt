@@ -1,7 +1,7 @@
 @file:OptIn(
     ExperimentalLayoutApi::class,
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3ExpressiveApi::class
 )
 
 package com.tuxunopen.android.ui
@@ -163,7 +163,7 @@ private fun V19Card(
 private fun V19SectionTitle(text: String) {
     AppHeadlineBoldTextEntry(
         text,
-        modifier = SharedPaddingStart4Top14,
+        modifier = SharedPaddingStart4Top14
     )
 }
 
@@ -231,7 +231,7 @@ private fun subIndexCached(
     val seenCategories = linkedHashSetEntry<String>(16)
     val byAuthor =
         linkedHashMapEntry<String, ArrayList<CatalogApp>>(
-            apps.sizeEntry(),
+            apps.sizeEntry()
         )
     for (app in apps) {
         counts[app.category] =
@@ -262,7 +262,7 @@ private fun subIndexCached(
     }
     val authorList =
         arrayListEntry<Triple<String, List<CatalogApp>, String>>(
-            byAuthor.sizeEntry(),
+            byAuthor.sizeEntry()
         )
     for ((author, authorApps) in byAuthor) {
         if (author.isBlankEntry()) continue
@@ -270,11 +270,11 @@ private fun subIndexCached(
             tripleEntry(
                 author, authorApps,
                 author.lowercaseEntry(),
-            ),
+            )
         )
     }
     authorList.sortWithEntry(
-        authorTripleComparator,
+        authorTripleComparator
     )
     val built = tripleEntry(counts, categoryList, authorList)
     subIndexApps = apps
@@ -406,7 +406,7 @@ internal fun SubscriptionManageScreen(
                 Triple<String, List<CatalogApp>, String>>()
             for (author in authors) {
                 if (author.firstEntry().containsEntry(
-                        needle, ignoreCase = true,
+                        needle, ignoreCase = true
                     )
                 ) {
                     out.addEntry(author)
@@ -415,7 +415,7 @@ internal fun SubscriptionManageScreen(
             out
         }
         matchedAuthorsStore(
-            authors, authorQuery, builtMatched,
+            authors, authorQuery, builtMatched
         )
         builtMatched
         }
@@ -436,7 +436,7 @@ internal fun SubscriptionManageScreen(
         shownAuthorsCached(
             matchedAuthors,
             authorQuery.isNotBlankEntry() ||
-                authorsExpanded,
+                authorsExpanded
         )
     }
     // Recent hits: replay stored change-history entries through
@@ -457,7 +457,7 @@ internal fun SubscriptionManageScreen(
                     AppCenterRowEntry() {
                         AppIconEntry(
                             IconNotificationsActive,
-                            tint = appOnPrimaryContainerColorEntry(),
+                            tint = appOnPrimaryContainerColorEntry()
                         )
                         SpacerW10Entry()
                         AppHeadlineBoldTextEntry(
@@ -465,14 +465,14 @@ internal fun SubscriptionManageScreen(
                                 "${authorSubs.sizeEntry()} 位作者、" +
                                 "${state.subscriptions.sizeEntry()} 个单应用更新",
                             color = appOnPrimaryContainerColorEntry(),
-                            modifier = sharedWeightEntry(1f),
+                            modifier = sharedWeightEntry(1f)
                         )
                     }
                     if (recentHits.isNotEmptyEntry()) {
                         SpacerH6Entry()
                         AppBodySemiBoldTextEntry(
                             "最近命中 ${recentHits.sizeEntry()} 个，往下翻就能看。",
-                            color = appOnPrimaryContainerColorEntry(),
+                            color = appOnPrimaryContainerColorEntry()
                         )
                     }
                 }
@@ -492,7 +492,7 @@ internal fun SubscriptionManageScreen(
                         state.updateSettingsEntry(
                             state.settings.copy(
                                 notifyCatalogChanges = value,
-                            ),
+                            )
                         )
                         note = if (value) {
                             "目录变更提醒已打开，订阅命中会提醒你。"
@@ -507,7 +507,7 @@ internal fun SubscriptionManageScreen(
                     AppBodySemiBoldTextEntry(
                         note ?: "",
                         color = appPrimaryColorEntry(),
-                        modifier = SharedPaddingHorizontal4,
+                        modifier = SharedPaddingHorizontal4
                     )
                 }
             }
@@ -535,7 +535,7 @@ internal fun SubscriptionManageScreen(
                             hapticsTickEntry()
                         },
                         onApp = onApp,
-                        onNote = { note = it },
+                        onNote = { note = it }
                     )
                 }
                 if (subs.sizeEntry() > 15) {
@@ -552,7 +552,7 @@ internal fun SubscriptionManageScreen(
                                 } else {
                                     "展开全部 " +
                                         subs.sizeEntry() + " 个"
-                                },
+                                }
                             )
                         }
                     }
@@ -563,7 +563,7 @@ internal fun SubscriptionManageScreen(
                         modifier = SharedFillMaxWidth,
                     ) {
                         AppIconEntry(
-                            IconDelete,
+                            IconDelete
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("清空分类与作者订阅")
@@ -595,24 +595,24 @@ internal fun SubscriptionManageScreen(
                             SpacerW14Entry()
                             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleSemiBoldTextEntry(
-                                    app.name,
+                                    app.name
                                 )
                                 AppBodyTextEntry(
                                     "${app.author} · ${app.category} · " +
                                         formatDateTimeEntry(hit.secondEntry()) +
                                         " 发现",
-                                    color = appOnSurfaceVariantColorEntry(),
+                                    color = appOnSurfaceVariantColorEntry()
                                 )
                                 AppBodyTextEntry(
                                     app.intro,
                                     color = appOnSurfaceVariantColorEntry(),
-                                    maxLines = 3,
+                                    maxLines = 3
                                 )
                             }
                             AppDescribedIconEntry(
                                 IconNewReleases,
                                 contentDescription = "订阅命中",
-                                tint = appPrimaryColorEntry(),
+                                tint = appPrimaryColorEntry()
                             )
                         }
                     }
@@ -633,7 +633,7 @@ internal fun SubscriptionManageScreen(
                                 } else {
                                     "展开全部 " +
                                         recentHits.sizeEntry() + " 个"
-                                },
+                                }
                             )
                         }
                     }
@@ -648,7 +648,7 @@ internal fun SubscriptionManageScreen(
                             "目录还没加载好，分类先列出来，" +
                                 "订阅开关照样能开。",
                             color = appOnSurfaceVariantColorEntry(),
-                            modifier = SharedPaddingH18V12,
+                            modifier = SharedPaddingH18V12
                         )
                     }
                     for (category in categories) {
@@ -674,7 +674,7 @@ internal fun SubscriptionManageScreen(
                             val nowOn =
                                 state.toggleCatalogSubscriptionEntry(
                                     CatalogSubscriptionKind.CATEGORY,
-                                    category,
+                                    category
                                 )
                             note = if (nowOn) {
                                 "已订阅分类「$category」，有新收录就提醒你。"
@@ -702,12 +702,12 @@ internal fun SubscriptionManageScreen(
                         placeholder = { AppPlainTextEntry("比如作者的 GitHub 名") },
                         leadingIcon = {
                             AppIconEntry(
-                                IconSearch,
+                                IconSearch
                             )
                         },
                         singleLine = true,
                         shape = appLargeShapeEntry(),
-                        modifier = SharedFillMaxWidth,
+                        modifier = SharedFillMaxWidth
                     )
                     SpacerH6Entry()
                     AppBodyTextEntry(
@@ -718,7 +718,7 @@ internal fun SubscriptionManageScreen(
                                 "按收录数量排。订阅后这位作者有" +
                                 "新 App 收录就提醒你。"
                         },
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                 }
             }
@@ -729,7 +729,7 @@ internal fun SubscriptionManageScreen(
                         title = "没找到这位作者",
                         subtitle = "换个写法再搜，或清空搜索看全部作者。",
                         actionLabel = "清空搜索",
-                        onAction = { authorQuery = "" },
+                        onAction = { authorQuery = "" }
                     )
                 }
             }
@@ -758,7 +758,7 @@ internal fun SubscriptionManageScreen(
                                 var shown = 0
                                 for (app in apps) {
                                     if (shown >= 3) break
-                                    if (shown > 0) appendEntry("、")
+                                    if (shown > 0) appendEntry('、')
                                     appendEntry(app.name)
                                     shown++
                                 }
@@ -776,7 +776,7 @@ internal fun SubscriptionManageScreen(
                         checked,
                     ) {
                         val nowOn = state.toggleCatalogSubscriptionEntry(
-                            CatalogSubscriptionKind.AUTHOR, author,
+                            CatalogSubscriptionKind.AUTHOR, author
                         )
                         note = if (nowOn) {
                             "已订阅作者「$author」，有新收录就提醒你。"
@@ -801,7 +801,7 @@ internal fun SubscriptionManageScreen(
                             } else {
                                 IconExpandMore
                             },
-                            modifier = SharedSize18,
+                            modifier = SharedSize18
                         )
                         SpacerW6Entry()
                         AppPlainTextEntry(
@@ -809,7 +809,7 @@ internal fun SubscriptionManageScreen(
                                 "收起，只看前十二位"
                             } else {
                                 "展开全部 ${authors.sizeEntry()} 位"
-                            },
+                            }
                         )
                     }
                 }
@@ -826,7 +826,7 @@ internal fun SubscriptionManageScreen(
                                 "「更新提醒订阅」，装着的它有新版就" +
                                 "发通知。",
                             color = appOnSurfaceVariantColorEntry(),
-                            modifier = SharedPaddingH18V14,
+                            modifier = SharedPaddingH18V14
                         )
                     }
                     for (app in singleApps) {
@@ -843,14 +843,14 @@ internal fun SubscriptionManageScreen(
                                 AppTitleTextEntry(
                                     app.name,
                                     maxLines = 1,
-                                    overflow = SharedOverflowEllipsis,
+                                    overflow = SharedOverflowEllipsis
                                 )
                                 AppBodyTextEntry(
                                     "目录版本 ${app.versionName} · " +
                                         "有新版就提醒，点开看详情",
                                     color = appOnSurfaceVariantColorEntry(),
                                     maxLines = 2,
-                                    overflow = SharedOverflowEllipsis,
+                                    overflow = SharedOverflowEllipsis
                                 )
                             }
                             AppSwitchEntry(
@@ -858,7 +858,7 @@ internal fun SubscriptionManageScreen(
                                 onCheckedChange = {
                                     state.toggleSubscriptionEntry(app)
                                     note = "已取消「${app.name}」的更新订阅。"
-                                },
+                                }
                             )
                         }
                     }
@@ -869,11 +869,11 @@ internal fun SubscriptionManageScreen(
                     AppCenterRowEntry() {
                         AppIconEntry(
                             IconInfo,
-                            tint = appPrimaryColorEntry(),
+                            tint = appPrimaryColorEntry()
                         )
                         SpacerW10Entry()
                         AppTitleBoldTextEntry(
-                            "提醒是怎么工作的",
+                            "提醒是怎么工作的"
                         )
                     }
                     SpacerH6Entry()
@@ -884,7 +884,7 @@ internal fun SubscriptionManageScreen(
                             "订阅时目录里已经有的 App 不会补提醒；" +
                             "每个订阅还能单独打开「更新也提醒」。" +
                             "订阅会跟着设置备份一起导出恢复。",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                 }
             }
@@ -900,7 +900,7 @@ internal fun SubscriptionManageScreen(
                 AppPlainTextEntry(
                     "共 ${subs.sizeEntry()} 个订阅会被取消，之后有新收录" +
                         "不再提醒。单应用更新订阅不受影响。" +
-                        "想恢复只能重新一个个订阅。",
+                        "想恢复只能重新一个个订阅。"
                 )
             },
             confirmButton = {
@@ -917,7 +917,7 @@ internal fun SubscriptionManageScreen(
                 AppTextButtonEntry( onClick = { confirmClear = false }) {
                     AppPlainTextEntry("取消")
                 }
-            },
+            }
         )
     }
 }
@@ -950,12 +950,12 @@ private fun SubscriptionRow(
                     } else {
                         IconPerson
                     },
-                    tint = appPrimaryColorEntry(),
+                    tint = appPrimaryColorEntry()
                 )
                 SpacerW16Entry()
                 AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                     AppTitleTextEntry(
-                        sub.displayLabel,
+                        sub.displayLabel
                     )
                     AppBodyTextEntry(
                         "现在收录 ${matching.sizeEntry()} 个" +
@@ -968,12 +968,12 @@ private fun SubscriptionRow(
                             } +
                             if (sub.lastAlertAtMillis > 0) {
                                 " · 上次提醒 " + formatDateTimeEntry(
-                                    sub.lastAlertAtMillis,
+                                    sub.lastAlertAtMillis
                                 )
                             } else {
                                 " · 还没提醒过"
                             },
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                 }
                 AppDescribedIconEntry(
@@ -987,7 +987,7 @@ private fun SubscriptionRow(
                     } else {
                         "展开看收录的 App"
                     },
-                    tint = appOnSurfaceVariantColorEntry(),
+                    tint = appOnSurfaceVariantColorEntry()
                 )
             }
             AppFadeVisibilityEntry(expanded) {
@@ -1000,7 +1000,7 @@ private fun SubscriptionRow(
                             AppBodyTextEntry(
                                 "这个订阅下的 App 出新版时也提醒，" +
                                     "不只是新收录",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                         }
                         SpacerW12Entry()
@@ -1008,7 +1008,7 @@ private fun SubscriptionRow(
                             checked = sub.notifyUpdates,
                             onCheckedChange = { value ->
                                 state.setCatalogSubscriptionNotifyUpdatesEntry(
-                                    sub, value,
+                                    sub, value
                                 )
                                 onNote(
                                     if (value) {
@@ -1017,9 +1017,9 @@ private fun SubscriptionRow(
                                     } else {
                                         sub.displayLabel +
                                             "已关更新提醒，只提醒新收录。"
-                                    },
+                                    }
                                 )
-                            },
+                            }
                         )
                     }
                     if (matching.isEmptyEntry()) {
@@ -1027,7 +1027,7 @@ private fun SubscriptionRow(
                             "目录里现在还没有这个订阅下的 App，" +
                                 "有新收录会第一时间提醒你。",
                             color = appOnSurfaceVariantColorEntry(),
-                            modifier = SharedPaddingV8,
+                            modifier = SharedPaddingV8
                         )
                     }
                     val shownMatching = if (showAllMatching) {
@@ -1057,14 +1057,14 @@ private fun SubscriptionRow(
                                     app.name,
                                     style = sharedTextStyleEntry(9, SharedFontWeightSemiBold),
                                     maxLines = 1,
-                                    overflow = SharedOverflowEllipsis,
+                                    overflow = SharedOverflowEllipsis
                                 )
                                 AppBodyTextEntry(
                                     "${app.versionName} · ${app.category}" +
                                         " · ${app.author}",
                                     color = appOnSurfaceVariantColorEntry(),
                                     maxLines = 1,
-                                    overflow = SharedOverflowEllipsis,
+                                    overflow = SharedOverflowEllipsis
                                 )
                             }
                         }
@@ -1081,28 +1081,28 @@ private fun SubscriptionRow(
                                     "收起，只看前十二个"
                                 } else {
                                     "展开全部 ${matching.sizeEntry()} 个"
-                                },
+                                }
                             )
                             AppIconEntry(
                                 if (showAllMatching) {
                                     IconExpandLess
                                 } else {
                                     IconExpandMore
-                                },
+                                }
                             )
                         }
                     }
                     AppOutlinedButtonEntry(
                         onClick = {
                             state.toggleCatalogSubscriptionEntry(
-                                sub.kind, sub.value,
+                                sub.kind, sub.value
                             )
                             onNote("已取消订阅${sub.displayLabel}。")
                         },
                         modifier = SharedFillMaxWidthPaddingV10,
                     ) {
                         AppIconEntry(
-                            IconDelete,
+                            IconDelete
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("取消这个订阅")
@@ -1124,7 +1124,7 @@ private data class MemorySnapshot(
     val deviceAvailBytes: Long,
     val deviceTotalBytes: Long,
     val lowMemory: Boolean,
-    val processPssKb: Long,
+    val processPssKb: Long
 )
 
 private inline fun readMemorySnapshot(context: Context): MemorySnapshot {
@@ -1143,7 +1143,7 @@ private inline fun readMemorySnapshot(context: Context): MemorySnapshot {
         deviceAvailBytes = info.availMem,
         deviceTotalBytes = info.totalMem,
         lowMemory = info.lowMemory,
-        processPssKb = debugInfo.totalPss.toLongEntry(),
+        processPssKb = debugInfo.totalPss.toLongEntry()
     )
 }
 
@@ -1160,7 +1160,7 @@ private fun PerfBar(
         ) {
             AppBodyTextEntry(
                 label,
-                modifier = sharedWeightEntry(1f),
+                modifier = sharedWeightEntry(1f)
             )
             SpacerW12Entry()
             AppBodySemiBoldTextEntry(
@@ -1169,14 +1169,14 @@ private fun PerfBar(
                     appErrorColorEntry()
                 } else {
                     appOnSurfaceColorEntry()
-                },
+                }
             )
         }
         SpacerH4Entry()
         AppLinearProgressEntry(
             progress = { fraction.coerceInEntry(0f, 1f) },
             modifier = sharedThenClipEntry(SharedFillMaxWidthHeight6, appExtraSmallShapeEntry()),
-            color = if (over) { appErrorColorEntry() } else { appPrimaryColorEntry() },
+            color = if (over) { appErrorColorEntry() } else { appPrimaryColorEntry() }
         )
     }
 }
@@ -1200,16 +1200,16 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                     summary.withinReference == true ->
                         appPrimaryColorEntry()
                     else -> appErrorColorEntry()
-                },
+                }
             )
             SpacerW10Entry()
             AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleBoldTextEntry(
-                    kind.label,
+                    kind.label
                 )
                 AppBodyTextEntry(
                     kind.description,
-                    color = appOnSurfaceVariantColorEntry(),
+                    color = appOnSurfaceVariantColorEntry()
                 )
             }
         }
@@ -1218,7 +1218,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
             AppBodyTextEntry(
                 "还没记录过。用几次商店、刷新几次目录后，" +
                     "这里会自己有数。",
-                color = appOnSurfaceVariantColorEntry(),
+                color = appOnSurfaceVariantColorEntry()
             )
         } else {
             val median = summary.medianMillis
@@ -1229,12 +1229,12 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                     valueText = formatPerfMillisEntry(median),
                     fraction = median.toFloatEntry() /
                         (kind.referenceMillis * 2f),
-                    over = median > kind.referenceMillis,
+                    over = median > kind.referenceMillis
                 )
                 SpacerH8Entry()
             }
             AppBodySemiBoldTextEntry(
-                summary.verdict(),
+                summary.verdict()
             )
             if (summary.sampleCount > 0) {
                 SpacerH4Entry()
@@ -1255,7 +1255,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                         } else {
                             ""
                         },
-                    color = appOnSurfaceVariantColorEntry(),
+                    color = appOnSurfaceVariantColorEntry()
                 )
             }
         }
@@ -1295,7 +1295,7 @@ internal fun PerformanceScreen(
                 }
             }
             val cached = IconPreloader.countCachedIconsIconPreloaderEntry(
-                context, apps, countBlankUrls = false,
+                context, apps, countBlankUrls = false
             )
             cached to total
         }
@@ -1310,7 +1310,7 @@ internal fun PerformanceScreen(
                     AppCenterRowEntry() {
                         AppIconEntry(
                             IconSpeed,
-                            tint = appOnPrimaryContainerColorEntry(),
+                            tint = appOnPrimaryContainerColorEntry()
                         )
                         SpacerW10Entry()
                         AppHeadlineBoldTextEntry(
@@ -1325,7 +1325,7 @@ internal fun PerformanceScreen(
                                     }
                             },
                             color = appOnPrimaryContainerColorEntry(),
-                            modifier = sharedWeightEntry(1f),
+                            modifier = sharedWeightEntry(1f)
                         )
                         AppIconButtonEntry( onClick = {
                             tick++
@@ -1335,7 +1335,7 @@ internal fun PerformanceScreen(
                             AppDescribedIconEntry(
                                 IconRefresh,
                                 contentDescription = "重新读取",
-                                tint = appOnPrimaryContainerColorEntry(),
+                                tint = appOnPrimaryContainerColorEntry()
                             )
                         }
                     }
@@ -1344,7 +1344,7 @@ internal fun PerformanceScreen(
                         AppBodySemiBoldTextEntry(
                             "系统现在报内存紧张，滑列表和打开详情" +
                                 "可能变慢；关掉几个后台 App 会好些。",
-                            color = appErrorColorEntry(),
+                            color = appErrorColorEntry()
                         )
                     }
                 }
@@ -1354,7 +1354,7 @@ internal fun PerformanceScreen(
                     AppBodySemiBoldTextEntry(
                         note ?: "",
                         color = appPrimaryColorEntry(),
-                        modifier = SharedPaddingHorizontal4,
+                        modifier = SharedPaddingHorizontal4
                     )
                 }
             }
@@ -1373,7 +1373,7 @@ internal fun PerformanceScreen(
                 itemEntry(key = "perf-recent", contentType = "perf-recent") {
                     V19Card {
                         AppTitleBoldTextEntry(
-                            "最近记录",
+                            "最近记录"
                         )
                         SpacerH6Entry()
                         for (sample in report.recentSamples) {
@@ -1385,7 +1385,7 @@ internal fun PerformanceScreen(
                                 } else {
                                     appErrorColorEntry()
                                 },
-                                modifier = SharedPaddingV3,
+                                modifier = SharedPaddingV3
                             )
                         }
                     }
@@ -1397,7 +1397,7 @@ internal fun PerformanceScreen(
                         onClick = {
                             note = if (tryCopyTextEntry(
                                     clipboard,
-                                    report.toShareText(),
+                                    report.toShareText()
                                 )
                             ) {
                                 "性能审计报告已复制，" +
@@ -1409,7 +1409,7 @@ internal fun PerformanceScreen(
                         },
                     ) {
                         AppIconEntry(
-                            IconContentCopy,
+                            IconContentCopy
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("复制审计报告")
@@ -1424,11 +1424,11 @@ internal fun PerformanceScreen(
                                                 type = "text/plain"
                                                 putExtra(
                                                     SharedIntentExtraText,
-                                                    report.toShareText(),
+                                                    report.toShareText()
                                                 )
                                             },
                                         "分享性能审计报告",
-                                    ),
+                                    )
                                 )
                             } catch (e: Exception) {
                                 note = "调起分享失败：${e.messageEntry()}"
@@ -1436,7 +1436,7 @@ internal fun PerformanceScreen(
                         },
                     ) {
                         AppIconEntry(
-                            IconShare,
+                            IconShare
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("分享报告")
@@ -1446,7 +1446,7 @@ internal fun PerformanceScreen(
                             onClick = { confirmClearPerf = true },
                         ) {
                             AppIconEntry(
-                                IconDelete,
+                                IconDelete
                             )
                             SpacerW8Entry()
                             AppPlainTextEntry("清空耗时记录")
@@ -1473,7 +1473,7 @@ internal fun PerformanceScreen(
                         },
                         over = memory.heapMaxBytes > 0 &&
                             memory.heapUsedBytes >
-                            memory.heapMaxBytes * 3 / 4,
+                            memory.heapMaxBytes * 3 / 4
                     )
                     SpacerH12Entry()
                     PerfBarEntry(
@@ -1488,7 +1488,7 @@ internal fun PerformanceScreen(
                         } else {
                             0f
                         },
-                        over = memory.lowMemory,
+                        over = memory.lowMemory
                     )
                     SpacerH10Entry()
                     AppBodyTextEntry(
@@ -1500,7 +1500,7 @@ internal fun PerformanceScreen(
                             "目录缓存 " +
                             formatSizeEntry(usage.catalogCacheBytes) +
                             "，目录里现在 ${state.apps.sizeEntry()} 个 App。",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                     val coverage = iconCoverage
                     if (coverage != null && coverage.secondEntry() > 0) {
@@ -1510,7 +1510,7 @@ internal fun PerformanceScreen(
                             valueText = "${coverage.firstEntry()} / " +
                                 "${coverage.secondEntry()} 个",
                             fraction = coverage.firstEntry().toFloatEntry() /
-                                coverage.secondEntry().toFloatEntry(),
+                                coverage.secondEntry().toFloatEntry()
                         )
                         SpacerH6Entry()
                         AppBodyTextEntry(
@@ -1520,7 +1520,7 @@ internal fun PerformanceScreen(
                                 "还没缓存的图标滑到时才加载；" +
                                     "打开下面的预加载能提前拉好。"
                             },
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                     SpacerH12Entry()
@@ -1529,12 +1529,12 @@ internal fun PerformanceScreen(
                         modifier = SharedFillMaxWidth,
                     ) {
                         AppIconEntry(
-                            IconCleaningServices,
+                            IconCleaningServices
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry(
                             "清理图标缓存（" +
-                                formatSizeEntry(usage.iconCacheBytes) + "）",
+                                formatSizeEntry(usage.iconCacheBytes) + "）"
                         )
                     }
                 }
@@ -1546,7 +1546,7 @@ internal fun PerformanceScreen(
             itemEntry(key = "perf-presets", contentType = "perf-presets") {
                 V19Card {
                     AppTitleBoldTextEntry(
-                        "一键档位",
+                        "一键档位"
                     )
                     SpacerH4Entry()
                     AppBodyTextEntry(
@@ -1554,14 +1554,14 @@ internal fun PerformanceScreen(
                             "直接显示。省流量：不预加载，滑到哪" +
                             "加载到哪。两个档位改的都是下面这组" +
                             "真实设置，随时能再改。",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                     SpacerH12Entry()
                     AppFlowRowSpaced8 {
                         AppButtonEntry(
                             onClick = {
                                 state.updateImagePreloadPolicyEntry(
-                                    ImagePreloadPolicy.ALWAYS,
+                                    ImagePreloadPolicy.ALWAYS
                                 )
                                 state.updateImagePreloadCountEntry(120)
                                 note = "已切到流畅优先：总是预加载，" +
@@ -1570,7 +1570,7 @@ internal fun PerformanceScreen(
                             },
                         ) {
                             AppIconEntry(
-                                IconSpeed,
+                                IconSpeed
                             )
                             SpacerW8Entry()
                             AppPlainTextEntry("流畅优先")
@@ -1578,7 +1578,7 @@ internal fun PerformanceScreen(
                         AppOutlinedButtonEntry(
                             onClick = {
                                 state.updateImagePreloadPolicyEntry(
-                                    ImagePreloadPolicy.OFF,
+                                    ImagePreloadPolicy.OFF
                                 )
                                 state.updatePreloadScreenshotsEntry(false)
                                 note = "已切到省流量：不预加载图片，" +
@@ -1587,7 +1587,7 @@ internal fun PerformanceScreen(
                             },
                         ) {
                             AppIconEntry(
-                                IconTune,
+                                IconTune
                             )
                             SpacerW8Entry()
                             AppPlainTextEntry("省流量")
@@ -1599,7 +1599,7 @@ internal fun PerformanceScreen(
                 GroupCard {
                     AppColumnPaddingH18V12 {
                         AppTitleBoldTextEntry(
-                            "图片预加载",
+                            "图片预加载"
                         )
                         SpacerH4Entry()
                         AppBodyTextEntry(
@@ -1615,7 +1615,7 @@ internal fun PerformanceScreen(
                                 } else {
                                     "。"
                                 },
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         SpacerH10Entry()
                         AppFlowRowSpaced8 {
@@ -1626,13 +1626,13 @@ internal fun PerformanceScreen(
                                         policy,
                                     onClick = {
                                         state.updateImagePreloadPolicyEntry(
-                                            policy,
+                                            policy
                                         )
                                         note = "图片预加载已改成「" +
                                             policy.label + "」。"
                                     },
                                     label = { AppPlainTextEntry(policy.label) }, border = appFilterChipBorderEntry(true, settings.imagePreloadPolicyOption ==
-                                        policy),
+                                        policy)
                                 )
                             }
                         }
@@ -1647,7 +1647,7 @@ internal fun PerformanceScreen(
                                         count,
                                     onClick = {
                                         state.updateImagePreloadCountEntry(
-                                            count,
+                                            count
                                         )
                                         note = if (count == 0) {
                                             "每次预加载 0 张，" +
@@ -1662,10 +1662,10 @@ internal fun PerformanceScreen(
                                                 "0 张"
                                             } else {
                                                 "$count 张"
-                                            },
+                                            }
                                         )
                                     }, border = appFilterChipBorderEntry(true, settings.imagePreloadCount ==
-                                        count),
+                                        count)
                                 )
                             }
                         }
@@ -1695,7 +1695,7 @@ internal fun PerformanceScreen(
                                 AppPlainTextEntry("正在预加载…")
                             } else {
                                 AppIconEntry(
-                                    IconDownload,
+                                    IconDownload
                                 )
                                 SpacerW8Entry()
                                 AppPlainTextEntry("立即预加载图片")
@@ -1706,7 +1706,7 @@ internal fun PerformanceScreen(
                             SpacerH8Entry()
                             AppBodyTextEntry(
                                 preloadNote,
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                         }
                     }
@@ -1716,7 +1716,7 @@ internal fun PerformanceScreen(
                 GroupCard {
                     AppColumnPaddingH18V12 {
                         AppTitleBoldTextEntry(
-                            "同时下载个数",
+                            "同时下载个数"
                         )
                         SpacerH4Entry()
                         AppBodyTextEntry(
@@ -1724,7 +1724,7 @@ internal fun PerformanceScreen(
                                 "个。个数多总速度可能更快，但每个" +
                                 "都慢、也更吃内存；网络差时 1 个" +
                                 "更稳。",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                         SpacerH10Entry()
                         AppFlowRowSpaced8 {
@@ -1738,13 +1738,13 @@ internal fun PerformanceScreen(
                                             settings.copy(
                                                 downloadConcurrency =
                                                 count,
-                                            ),
+                                            )
                                         )
                                         note = "同时下载已改成 $count 个，" +
                                             "排队中的会按新个数走。"
                                     },
                                     label = { AppPlainTextEntry("$count 个") }, border = appFilterChipBorderEntry(true, settings.downloadConcurrency ==
-                                        count),
+                                        count)
                                 )
                             }
                         }
@@ -1756,7 +1756,7 @@ internal fun PerformanceScreen(
                         settings.autoRefresh,
                     ) { value ->
                         state.updateSettingsEntry(
-                            settings.copy(autoRefresh = value),
+                            settings.copy(autoRefresh = value)
                         )
                         note = if (value) {
                             "已打开自动刷新目录。"
@@ -1771,11 +1771,11 @@ internal fun PerformanceScreen(
                     AppCenterRowEntry() {
                         AppIconEntry(
                             IconStorage,
-                            tint = appPrimaryColorEntry(),
+                            tint = appPrimaryColorEntry()
                         )
                         SpacerW10Entry()
                         AppTitleBoldTextEntry(
-                            "这些数字哪来的",
+                            "这些数字哪来的"
                         )
                     }
                     SpacerH6Entry()
@@ -1785,7 +1785,7 @@ internal fun PerformanceScreen(
                             "这页时现读的系统数字。列表滑起来卡" +
                             "不卡没有单独测——图标缓存覆盖率和" +
                             "预加载设置就是最直接的影响，上面都能改。",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                 }
             }
@@ -1801,7 +1801,7 @@ internal fun PerformanceScreen(
                 AppPlainTextEntry(
                     "共 ${report.totalSamples + report.totalFailures} " +
                         "条记录会被删掉，之后重新积累。" +
-                        "设置和缓存不受影响。",
+                        "设置和缓存不受影响。"
                 )
             },
             confirmButton = {
@@ -1819,7 +1819,7 @@ internal fun PerformanceScreen(
                 AppTextButtonEntry( onClick = { confirmClearPerf = false }) {
                     AppPlainTextEntry("取消")
                 }
-            },
+            }
         )
     }
     if (confirmCleanIcons) {
@@ -1830,7 +1830,7 @@ internal fun PerformanceScreen(
                 AppPlainTextEntry(
                     "会删掉 ${formatSizeEntry(usage.iconCacheBytes)}" +
                         " 的图标和截图缓存。之后滑到时重新加载，" +
-                        "没网时图标会先显示占位图。",
+                        "没网时图标会先显示占位图。"
                 )
             },
             confirmButton = {
@@ -1849,7 +1849,7 @@ internal fun PerformanceScreen(
                 AppTextButtonEntry( onClick = { confirmCleanIcons = false }) {
                     AppPlainTextEntry("取消")
                 }
-            },
+            }
         )
     }
 }
@@ -1869,7 +1869,7 @@ private data class ShareCardColors(
     val onBadge: Int,
     val primary: Int,
     val personalBox: Int,
-    val onPersonalBox: Int,
+    val onPersonalBox: Int
 )
 
 private inline fun textPaint(
@@ -1931,7 +1931,7 @@ private inline fun drawRoundedBitmap(
     // Center-crop the source into dest.
     val scale = maxEntry(
         dest.width() / bitmap.width.toFloatEntry(),
-        dest.height() / bitmap.height.toFloatEntry(),
+        dest.height() / bitmap.height.toFloatEntry()
     )
     val srcW = (dest.width() / scale).toIntEntry().coerceInEntry(1, bitmap.width)
     val srcH = (dest.height() / scale).toIntEntry().coerceInEntry(1, bitmap.height)
@@ -1941,7 +1941,7 @@ private inline fun drawRoundedBitmap(
         bitmap,
         Rect(srcX, srcY, srcX + srcW, srcY + srcH),
         dest,
-        paintEntry(SharedPaintAntiAliasFlag or Paint.FILTER_BITMAP_FLAG),
+        paintEntry(SharedPaintAntiAliasFlag or Paint.FILTER_BITMAP_FLAG)
     )
     canvas.restore()
 }
@@ -1975,12 +1975,12 @@ private fun renderShareCardBitmap(
     val iconSize = 200f
     val titleWidth = (contentWidth - iconSize - 36).toIntEntry()
     val titleLayout = wrappedLayoutEntry(
-        card.title, titlePaint, titleWidth, 2,
+        card.title, titlePaint, titleWidth, 2
     )
     val titleHeight = titleLayout.height
     val authorText = "作者：${card.author} · ${card.category}"
     val authorLayout = wrappedLayoutEntry(
-        authorText, authorPaint, titleWidth, 2,
+        authorText, authorPaint, titleWidth, 2
     )
     val authorHeight = authorLayout.height
     val headerHeight = margin + maxEntry(
@@ -1999,7 +1999,7 @@ private fun renderShareCardBitmap(
         } else {
             wrappedLayoutEntry(
                 card.personalLine, personalPaint,
-                contentWidth - 64, 3,
+                contentWidth - 64, 3
             )
         }
     val personalHeight = personalLayout?.letEntry {
@@ -2016,7 +2016,7 @@ private fun renderShareCardBitmap(
     val factLayouts = arrayListEntry<StaticLayout>(shownFacts.sizeEntry())
     for (fact in shownFacts) {
         val layout = wrappedLayoutEntry(
-            fact.value, factValuePaint, 600, 2,
+            fact.value, factValuePaint, 600, 2
         )
         factLayouts.addEntry(layout)
         factsHeight += maxEntry(58f, layout.height + 14f)
@@ -2026,14 +2026,14 @@ private fun renderShareCardBitmap(
             null
         } else {
             wrappedLayoutEntry(
-                card.officialUrl, linkPaint, contentWidth, 2,
+                card.officialUrl, linkPaint, contentWidth, 2
             )
         }
     val linkHeight = linkLayout?.letEntry {
         it.height + 10
     } ?: 0
     val footerLayout = wrappedLayoutEntry(
-        card.footer, footerPaint, contentWidth, 2,
+        card.footer, footerPaint, contentWidth, 2
     )
     val footerHeight = footerLayout.height
     val totalHeight = (
@@ -2045,7 +2045,7 @@ private fun renderShareCardBitmap(
         ).toIntEntry().coerceInEntry(900, 4200)
 
     val bitmap = Bitmap.createBitmap(
-        width, totalHeight, Bitmap.Config.ARGB_8888,
+        width, totalHeight, Bitmap.Config.ARGB_8888
     )
     val canvas = Canvas(bitmap)
     canvas.drawColor(colors.surface)
@@ -2055,11 +2055,11 @@ private fun renderShareCardBitmap(
     }
     canvas.drawRoundRect(
         rectFEntry(0f, -80f, width.toFloatEntry(), headerHeight),
-        64f, 64f, headerPaint,
+        64f, 64f, headerPaint
     )
     // Icon, or an honest letter tile when there is none.
     val iconRect = rectFEntry(
-        margin, margin, margin + iconSize, margin + iconSize,
+        margin, margin, margin + iconSize, margin + iconSize
     )
     if (icon != null) {
         drawRoundedBitmapEntry(canvas, icon, iconRect, 44f)
@@ -2078,16 +2078,16 @@ private fun renderShareCardBitmap(
             iconRect.centerX(),
             iconRect.centerY() -
                 (metrics.ascent + metrics.descent) / 2f,
-            letterPaint,
+            letterPaint
         )
     }
     var y = drawLayoutEntry(
         canvas, titleLayout,
-        margin + iconSize + 36f, margin,
+        margin + iconSize + 36f, margin
     )
     drawLayoutEntry(
         canvas, authorLayout,
-        margin + iconSize + 36f, y + 14f,
+        margin + iconSize + 36f, y + 14f
     )
 
     y = headerHeight + 44f
@@ -2113,14 +2113,14 @@ private fun renderShareCardBitmap(
         }
         canvas.drawRoundRect(
             rectFEntry(badgeX, y, badgeX + pillWidth, y + 60f),
-            30f, 30f, pillPaint,
+            30f, 30f, pillPaint
         )
         val metrics = badgePaint.fontMetrics
         canvas.drawText(
             badgeText,
             badgeX + 22f,
             y + 30f - (metrics.ascent + metrics.descent) / 2f,
-            badgePaint,
+            badgePaint
         )
         badgeX += pillWidth + 18f
     }
@@ -2137,7 +2137,7 @@ private fun renderShareCardBitmap(
             rectFEntry(
                 margin, y, width - margin, y + screenshotHeight,
             ),
-            36f,
+            36f
         )
         y += screenshotHeight + 36f
     }
@@ -2148,12 +2148,12 @@ private fun renderShareCardBitmap(
         }
         canvas.drawRoundRect(
             rectFEntry(margin, y, width - margin, y + boxHeight),
-            32f, 32f, boxPaint,
+            32f, 32f, boxPaint
         )
         if (personalLayout != null) {
             drawLayoutEntry(
                 canvas, personalLayout,
-                margin + 32f, y + 24f,
+                margin + 32f, y + 24f
             )
         }
         y += boxHeight + 36f
@@ -2163,10 +2163,10 @@ private fun renderShareCardBitmap(
         val layout = factLayouts[index]
         canvas.drawText(
             fact.label, margin,
-            y + 42f, factLabelPaint,
+            y + 42f, factLabelPaint
         )
         drawLayoutEntry(
-            canvas, layout, margin + 300f, y,
+            canvas, layout, margin + 300f, y
         )
         y += maxEntry(58f, layout.height + 14f)
     }
@@ -2177,7 +2177,7 @@ private fun renderShareCardBitmap(
         ) + 10f
     }
     drawLayoutEntry(
-        canvas, footerLayout, margin, y,
+        canvas, footerLayout, margin, y
     )
     return bitmap
 }
@@ -2202,7 +2202,7 @@ private inline fun saveShareCardToGallery(
             SharedSdkInt >= SharedVersionCodeQ
         ) {
             MediaStore.Images.Media.getContentUri(
-                MediaStore.VOLUME_EXTERNAL_PRIMARY,
+                MediaStore.VOLUME_EXTERNAL_PRIMARY
             )
         } else {
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI
@@ -2213,7 +2213,7 @@ private inline fun saveShareCardToGallery(
             if (SharedSdkInt >= SharedVersionCodeQ) {
                 put(
                     MediaStore.Images.Media.RELATIVE_PATH,
-                    "Pictures/TuxunOpen",
+                    "Pictures/TuxunOpen"
                 )
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }
@@ -2263,7 +2263,7 @@ internal fun ShareCardDialog(
             app = app,
             context = context,
             installed = state.installedEntry(app),
-            includePersonal = includePersonal && hasPersonal,
+            includePersonal = includePersonal && hasPersonal
         )
     }
     val scheme = appColorSchemeEntry()
@@ -2282,7 +2282,7 @@ internal fun ShareCardDialog(
         onBadge = scheme.onSecondaryContainer.toArgbEntry(),
         primary = scheme.primary.toArgbEntry(),
         personalBox = scheme.tertiaryContainer.toArgbEntry(),
-        onPersonalBox = scheme.onTertiaryContainer.toArgbEntry(),
+        onPersonalBox = scheme.onTertiaryContainer.toArgbEntry()
         )
     }
     launchedEffectEntry(card) {
@@ -2328,24 +2328,24 @@ internal fun ShareCardDialog(
                     .verticalScrollWithScrollbarEntry()
                     .thenEntry(SharedPadding20)) {
                 AppHeadlineBoldTextEntry(
-                    "分享卡片",
+                    "分享卡片"
                 )
                 AppBodyTextEntry(
                     "生成一张图发给朋友，图里是这个 App 的" +
                         "介绍和官方链接。预览就是发出去的样子。",
-                    color = appOnSurfaceVariantColorEntry(),
+                    color = appOnSurfaceVariantColorEntry()
                 )
                 val bmp = bitmap
                 if (busy) {
                     AppColumnCenterBoth(modifier = SharedFillMaxWidth
                             .aspectRatioEntry(0.8f)) {
                         LoadingIndicator(
-                            modifier = SharedSize48,
+                            modifier = SharedSize48
                         )
                         SpacerH12Entry()
                         AppBodyTextEntry(
                             "正在生成分享卡…",
-                            color = appOnSurfaceVariantColorEntry(),
+                            color = appOnSurfaceVariantColorEntry()
                         )
                     }
                 } else if (bmp != null) {
@@ -2353,14 +2353,14 @@ internal fun ShareCardDialog(
                         bitmap = bmp.asImageBitmap(),
                         contentDescription = app.name + " 分享卡预览",
                         modifier = sharedThenClipEntry(SharedFillMaxWidth, appLargeShapeEntry()),
-                        contentScale = ContentScale.FillWidth,
+                        contentScale = ContentScale.FillWidth
                     )
                 } else {
                     EmptyStateEntry(
                         icon = IconErrorOutline,
                         title = "分享卡没生成出来",
                         subtitle = note
-                            ?: "可以先用下面的文字分享。",
+                            ?: "可以先用下面的文字分享。"
                     )
                 }
                 if (hasPersonal) {
@@ -2373,7 +2373,7 @@ internal fun ShareCardDialog(
                                 "默认不带。打开后卡片和配文里会" +
                                     "出现你的评分与笔记，发之前" +
                                     "看一眼预览。",
-                                color = appOnSurfaceVariantColorEntry(),
+                                color = appOnSurfaceVariantColorEntry()
                             )
                         }
                         SpacerW12Entry()
@@ -2382,20 +2382,20 @@ internal fun ShareCardDialog(
                             onCheckedChange = {
                                 includePersonal = it
                                 hapticsTickEntry()
-                            },
+                            }
                         )
                     }
                 } else {
                     AppBodyTextEntry(
                         "你还没给这个 App 评分或写笔记，" +
                             "卡片只带目录资料。",
-                        color = appOnSurfaceVariantColorEntry(),
+                        color = appOnSurfaceVariantColorEntry()
                     )
                 }
                 if (note != null && bmp != null) {
                     AppBodySemiBoldTextEntry(
                         note ?: "",
-                        color = appPrimaryColorEntry(),
+                        color = appPrimaryColorEntry()
                     )
                 }
                 AppButtonEntry(
@@ -2413,7 +2413,7 @@ internal fun ShareCardDialog(
                                         outputStream().use { out ->
                                             ready.compress(
                                                 Bitmap.CompressFormat.PNG,
-                                                100, out,
+                                                100, out
                                             )
                                         }
                                     }
@@ -2422,31 +2422,31 @@ internal fun ShareCardDialog(
                                     context,
                                     context.packageName +
                                         ".fileprovider",
-                                    file,
+                                    file
                                 )
                                 val intent = sendIntentEntry()
                                     .applyEntry {
                                         type = "image/png"
                                         putExtra(
-                                            Intent.EXTRA_STREAM, uri,
+                                            Intent.EXTRA_STREAM, uri
                                         )
                                         putExtra(
                                             SharedIntentExtraSubject,
-                                            card.title + " · 开源 App",
+                                            card.title + " · 开源 App"
                                         )
                                         putExtra(
                                             SharedIntentExtraText,
-                                            shareCardCaptionEntry(card),
+                                            shareCardCaptionEntry(card)
                                         )
                                         addFlags(
-                                            SharedIntentFlagGrantRead,
+                                            SharedIntentFlagGrantRead
                                         )
                                     }
                                 context.safeStartActivityEntry(
                                     createChooserEntry(
                                         intent,
                                         "分享 ${card.title}" + " 卡片",
-                                    ),
+                                    )
                                 )
                                 hapticsTickEntry()
                             } catch (e: Exception) {
@@ -2471,7 +2471,7 @@ internal fun ShareCardDialog(
                             scope.launchEntry {
                                 val ok = withIoEntry {
                                     saveShareCardToGallery(
-                                        context, card, ready,
+                                        context, card, ready
                                     )
                                 }
                                 note = if (ok) {
@@ -2485,7 +2485,7 @@ internal fun ShareCardDialog(
                         enabled = !busy && bitmap != null, borderEnabled = !busy && bitmap != null,
                     ) {
                         AppIconEntry(
-                            IconSave,
+                            IconSave
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("保存到相册")
@@ -2494,7 +2494,7 @@ internal fun ShareCardDialog(
                         onClick = {
                             note = if (tryCopyTextEntry(
                                     clipboard,
-                                    shareCardCaptionEntry(card),
+                                    shareCardCaptionEntry(card)
                                 )
                             ) {
                                 "分享文字已复制。"
@@ -2505,7 +2505,7 @@ internal fun ShareCardDialog(
                         },
                     ) {
                         AppIconEntry(
-                            IconContentCopy,
+                            IconContentCopy
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("复制文字")
@@ -2520,15 +2520,15 @@ internal fun ShareCardDialog(
                                             putExtra(
                                                 SharedIntentExtraSubject,
                                                 card.title +
-                                                    " · 开源 App",
+                                                    " · 开源 App"
                                             )
                                             putExtra(
                                                 SharedIntentExtraText,
-                                                shareCardCaptionEntry(card),
+                                                shareCardCaptionEntry(card)
                                             )
                                         },
                                         "分享 ${card.title}",
-                                    ),
+                                    )
                                 )
                                 hapticsTickEntry()
                             } catch (e: Exception) {
@@ -2538,7 +2538,7 @@ internal fun ShareCardDialog(
                         },
                     ) {
                         AppIconEntry(
-                            IconShare,
+                            IconShare
                         )
                         SpacerW8Entry()
                         AppPlainTextEntry("分享文字")
@@ -2706,7 +2706,7 @@ private inline fun recentHitsCached(
             }
             if (eligible.isEmptyEntry()) continue
             val alerts = CatalogSubscriptionAlerts.detectCatalogSubscriptionAlertsEntry(
-                eligible, byId, entry,
+                eligible, byId, entry
             )
             for (app in CatalogSubscriptionAlerts
                 .allAlertedApps(alerts)) {

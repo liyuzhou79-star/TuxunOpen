@@ -52,7 +52,7 @@ internal object GitHubAuth {
         val deviceCode: String,
         val verificationUri: String,
         val expiresInSeconds: Int,
-        val intervalSeconds: Int,
+        val intervalSeconds: Int
     )
 
     sealed interface PollResult {
@@ -119,11 +119,11 @@ internal object GitHubAuth {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(
                 Cipher.DECRYPT_MODE, secretKey(),
-                GCMParameterSpec(128, raw.copyOfRange(0, 12)),
+                GCMParameterSpec(128, raw.copyOfRange(0, 12))
             )
             val plain = String(
                 cipher.doFinal(raw.copyOfRange(12, raw.sizeEntry())),
-                SharedUtf8,
+                SharedUtf8
             )
             // Fail-safe (v10.1.0): match the save-side
             // cap; a blank/oversized decrypted value
@@ -154,12 +154,12 @@ internal object GitHubAuth {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, secretKey())
         val sealed = cipher.iv + cipher.doFinal(
-            clean.toByteArrayEntry(SharedUtf8),
+            clean.toByteArrayEntry(SharedUtf8)
         )
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(
                 KEY_TOKEN,
-                Base64.encodeToString(sealed, Base64.NO_WRAP),
+                Base64.encodeToString(sealed, Base64.NO_WRAP)
             )
             .applyEntry()
     }
@@ -201,7 +201,7 @@ internal object GitHubAuth {
     private class CachedUserCache(
         val loginRaw: String?,
         val avatarRaw: String?,
-        val user: User?,
+        val user: User?
     )
 
     @Volatile
@@ -225,7 +225,7 @@ internal object GitHubAuth {
         } else {
             User(
                 login.takeEntry(100),
-                httpsOrNull(avatarRaw),
+                httpsOrNull(avatarRaw)
             )
         }
         cachedUserCache =
@@ -264,19 +264,19 @@ internal object GitHubAuth {
             return it.secretKey
         }
         val generator = KeyGenerator.getInstance(
-            KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore",
+            KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore"
         )
         generator.init(
             KeyGenParameterSpec.Builder(
                 KEY_ALIAS,
                 KeyProperties.PURPOSE_ENCRYPT or
-                    KeyProperties.PURPOSE_DECRYPT,
+                    KeyProperties.PURPOSE_DECRYPT
             )
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(
-                    KeyProperties.ENCRYPTION_PADDING_NONE,
+                    KeyProperties.ENCRYPTION_PADDING_NONE
                 )
-                .build(),
+                .build()
         )
         val generated = generator.generateKey()
         cachedSecretKey = generated
@@ -292,7 +292,7 @@ internal object GitHubAuth {
                 "client_id" to CLIENT_ID,
                 "scope" to SCOPES,
             ),
-            token = null,
+            token = null
         )
         val json = jsonObjectEntry(body)
         if (code != 200 || json.hasEntry("error")) {
@@ -326,7 +326,7 @@ internal object GitHubAuth {
             verificationUri = if (
                 uri.lengthEntry() <= 512 &&
                 uri.startsWithEntry(
-                    "https://github.com/",
+                    "https://github.com/"
                 )
             ) {
                 uri
@@ -336,7 +336,7 @@ internal object GitHubAuth {
             expiresInSeconds = json.optIntEntry("expires_in", 900)
                 .coerceInEntry(60, 3600),
             intervalSeconds = json.optIntEntry("interval", 5)
-                .coerceInEntry(1, 60),
+                .coerceInEntry(1, 60)
         )
     }
 
@@ -353,7 +353,7 @@ internal object GitHubAuth {
                     "grant_type" to
                         "urn:ietf:params:oauth:grant-type:device_code",
                 ),
-                token = null,
+                token = null
             )
         } catch (e: Exception) {
             // v10.90.0: one hiccup is not a failed
@@ -361,13 +361,13 @@ internal object GitHubAuth {
             // caller keeps polling and says so.
             return PollResult.Transient(
                 "网络抖了一下（${plainNetworkMessage(e)}），" +
-                    "正在重试，验证码还有效",
+                    "正在重试，验证码还有效"
             )
         }
         if (code == 429 || code >= 500) {
             return PollResult.Transient(
                 "GitHub 暂时忙（$code），正在重试，" +
-                    "验证码还有效",
+                    "验证码还有效"
             )
         }
         val json = try {
@@ -375,7 +375,7 @@ internal object GitHubAuth {
         } catch (_: Exception) {
             return PollResult.Transient(
                 "GitHub 回了看不懂的东西（$code），" +
-                    "正在重试，验证码还有效",
+                    "正在重试，验证码还有效"
             )
         }
         val token = json.optStringEntry("access_token")
@@ -404,7 +404,7 @@ internal object GitHubAuth {
                         "重新获取验证码"
                 } else {
                     "登录没成功（$error），重新获取验证码"
-                },
+                }
             )
         }
     }
@@ -413,7 +413,7 @@ internal object GitHubAuth {
 
     internal fun fetchUser(token: String): User {
         val (code, body) = request(
-            "GET", "https://api.github.com/user", null, token,
+            "GET", "https://api.github.com/user", null, token
         )
         if (code != 200) throw HttpError(code)
         val json = jsonObjectEntry(body)
@@ -426,7 +426,7 @@ internal object GitHubAuth {
             login = login.takeEntry(100),
             avatarUrl = httpsOrNullGitHubAuthEntry(
                 json.optStringEntry("avatar_url"),
-            ),
+            )
         )
     }
 
@@ -479,7 +479,7 @@ internal object GitHubAuth {
         return isValidOwnerGitHubAuthEntry(
             name.substringEntry(0, slash),
         ) && isValidRepoNameGitHubAuthEntry(
-            name.substringEntry(slash + 1),
+            name.substringEntry(slash + 1)
         )
     }
 
@@ -493,7 +493,7 @@ internal object GitHubAuth {
         val (code, _) = request(
             "GET",
             "https://api.github.com/user/starred/$owner/$repo",
-            null, token,
+            null, token
         )
         return when (code) {
             204 -> true
@@ -513,7 +513,7 @@ internal object GitHubAuth {
         val (code, _) = request(
             if (starred) "PUT" else "DELETE",
             "https://api.github.com/user/starred/$owner/$repo",
-            null, token,
+            null, token
         )
         if (code != 204) throw HttpError(code)
     }
@@ -532,7 +532,7 @@ internal object GitHubAuth {
                 "GET",
                 "https://api.github.com/user/starred" +
                     "?per_page=100&page=$page",
-                null, token,
+                null, token
             )
             if (code != 200) throw HttpError(code)
             val array = jsonArrayEntry(body)
@@ -620,14 +620,14 @@ internal object GitHubAuth {
             conn.setRequestPropertyEntry("User-Agent", USER_AGENT)
             conn.setRequestPropertyEntry("Accept", "application/json")
             conn.setRequestPropertyEntry(
-                "X-GitHub-Api-Version", "2022-11-28",
+                "X-GitHub-Api-Version", "2022-11-28"
             )
             if (token != null &&
                 conn.url.protocol == "https" &&
                 conn.url.host == "api.github.com"
             ) {
                 conn.setRequestPropertyEntry(
-                    "Authorization", "Bearer $token",
+                    "Authorization", "Bearer $token"
                 )
             }
             if (form != null) {
@@ -640,7 +640,7 @@ internal object GitHubAuth {
                 conn.doOutput = true
                 conn.setRequestPropertyEntry(
                     "Content-Type",
-                    "application/x-www-form-urlencoded",
+                    "application/x-www-form-urlencoded"
                 )
                 conn.outputStreamEntry().use {
                     it.writeEntry(encoded.toByteArrayEntry(SharedUtf8))
