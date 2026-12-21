@@ -4273,7 +4273,7 @@ private fun Modifier.verticalScrollbar(
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
-    return this.drawWithContent {
+    return drawWithContent {
         drawContent()
         val max = state.maxValue
         // maxValue is Int.MAX_VALUE before first layout and
@@ -4326,7 +4326,7 @@ private fun Modifier.horizontalScrollbar(
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
-    return this.drawWithContent {
+    return drawWithContent {
         drawContent()
         val max = state.maxValue
         if (max <= 0 || max == SharedIntMaxValue) {
@@ -4382,7 +4382,7 @@ private fun Modifier.lazyScrollbar(
         )
     }
     ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
-    return this.drawWithContent {
+    return drawWithContent {
         drawContent()
         val info = state.layoutInfo
         val total = info.totalItemsCount
@@ -8106,7 +8106,7 @@ internal inline fun Modifier.backgroundEntry(
     shape: Shape =
         RectangleShape,
 ): Modifier =
-    this.backgroundDirect(color = color, shape = shape)
+    backgroundDirect(color = color, shape = shape)
 
 internal inline fun Modifier.backgroundEntry(
     brush: Brush,
@@ -8114,7 +8114,7 @@ internal inline fun Modifier.backgroundEntry(
         RectangleShape,
     alpha: Float = 1f,
 ): Modifier =
-    this.backgroundDirect(brush = brush, shape = shape, alpha = alpha)
+    backgroundDirect(brush = brush, shape = shape, alpha = alpha)
 
 internal fun Modifier.clickableEntry(
     enabled: Boolean = true,
@@ -8122,10 +8122,10 @@ internal fun Modifier.clickableEntry(
     role: Role? = null,
     onClick: () -> Unit,
 ): Modifier =
-    this.clickableDirect(enabled, onClickLabel, role, onClick)
+    clickableDirect(enabled, onClickLabel, role, onClick)
 
 private inline fun Modifier.clipEntry(shape: Shape): Modifier =
-    this.clipDirect(shape)
+    clipDirect(shape)
 
 internal inline fun colorEntry(value: Long): Color =
     colorDirect(value)
@@ -8133,12 +8133,12 @@ internal inline fun colorEntry(value: Long): Color =
 internal inline fun Modifier.fillMaxSizeEntry(
     fraction: Float = 1f,
 ): Modifier =
-    this.fillMaxSizeDirect(fraction)
+    fillMaxSizeDirect(fraction)
 
 private inline fun Modifier.fillMaxWidthEntry(
     fraction: Float = 1f,
 ): Modifier =
-    this.fillMaxWidthDirect(fraction)
+    fillMaxWidthDirect(fraction)
 
 internal inline fun hapticsDoubleClickEntry() =
     hapticsDoubleClickDirect()
@@ -8149,20 +8149,20 @@ internal inline fun hapticsTickEntry() =
 internal inline fun Modifier.heightEntry(
     height: Dp,
 ): Modifier =
-    this.heightDirect(height)
+    heightDirect(height)
 
 internal inline fun Modifier.heightInEntry(
     min: Dp = Dp.Unspecified,
     max: Dp = Dp.Unspecified,
 ): Modifier =
-    this.heightInDirect(min, max)
+    heightInDirect(min, max)
 
 internal fun LazyListScope.itemEntry(
     key: Any? = null,
     contentType: Any? = null,
     content: @Composable LazyItemScope.() -> Unit,
 ) =
-    this.itemDirect(key, contentType, content)
+    itemDirect(key, contentType, content)
 
 internal fun <T> LazyListScope.itemsEntry(
     list: List<T>,
@@ -8170,7 +8170,7 @@ internal fun <T> LazyListScope.itemsEntry(
     contentType: ((item: T) -> Any?)? = null,
     itemContent: @Composable LazyItemScope.(item: T) -> Unit,
 ) =
-    this.itemsDirect(list = list, key = key, contentType = contentType, itemContent = itemContent)
+    itemsDirect(list = list, key = key, contentType = contentType, itemContent = itemContent)
 
 internal fun LazyListScope.itemsEntry(
     count: Int,
@@ -8178,7 +8178,7 @@ internal fun LazyListScope.itemsEntry(
     contentType: ((index: Int) -> Any?)? = null,
     itemContent: @Composable LazyItemScope.(index: Int) -> Unit,
 ) =
-    this.itemsDirect(count = count, key = key, contentType = contentType, itemContent = itemContent)
+    itemsDirect(count = count, key = key, contentType = contentType, itemContent = itemContent)
 
 internal fun <T> LazyListScope.itemsIndexedEntry(
     list: List<T>,
@@ -8189,7 +8189,7 @@ internal fun <T> LazyListScope.itemsIndexedEntry(
         item: T,
     ) -> Unit,
 ) =
-    this.itemsIndexedDirect(list = list, key = key, contentType = contentType, itemContent = itemContent)
+    itemsIndexedDirect(list = list, key = key, contentType = contentType, itemContent = itemContent)
 
 @Composable
 internal fun launchedEffectEntry(
@@ -8204,13 +8204,13 @@ internal inline fun offsetEntry(x: Float, y: Float): Offset =
 internal inline fun Modifier.paddingEntry(
     all: Dp,
 ): Modifier =
-    this.paddingDirect(all = all)
+    paddingDirect(all = all)
 
 internal inline fun Modifier.paddingEntry(
     horizontal: Dp = 0.dp,
     vertical: Dp = 0.dp,
 ): Modifier =
-    this.paddingDirect(horizontal = horizontal, vertical = vertical)
+    paddingDirect(horizontal = horizontal, vertical = vertical)
 
 internal inline fun Modifier.paddingEntry(
     start: Dp = 0.dp,
@@ -8218,12 +8218,12 @@ internal inline fun Modifier.paddingEntry(
     end: Dp = 0.dp,
     bottom: Dp = 0.dp,
 ): Modifier =
-    this.paddingDirect(start = start, top = top, end = end, bottom = bottom)
+    paddingDirect(start = start, top = top, end = end, bottom = bottom)
 
 internal inline fun Modifier.paddingEntry(
     paddingValues: PaddingValues,
 ): Modifier =
-    this.paddingDirect(paddingValues = paddingValues)
+    paddingDirect(paddingValues = paddingValues)
 
 private inline fun paddingValuesEntry(all: Dp): PaddingValues =
     paddingValuesDirect(all = all)
@@ -8310,7 +8310,7 @@ internal fun Modifier.semanticsEntry(
     mergeDescendants: Boolean = false,
     properties: SemanticsPropertyReceiver.() -> Unit,
 ): Modifier =
-    this.semanticsDirect(mergeDescendants, properties)
+    semanticsDirect(mergeDescendants, properties)
 
 internal inline fun sendIntentEntry(): Intent =
     sendIntentDirect()
@@ -8321,7 +8321,7 @@ private inline fun spacedByEntry(
     spacedByDirect(space)
 
 internal inline fun Color.toArgbEntry(): Int =
-    this.toArgbDirect()
+    toArgbDirect()
 
 internal inline fun toastMakeTextEntry(
     context: Context,
@@ -8336,7 +8336,7 @@ internal fun Modifier.toggleableEntry(
     role: Role? = null,
     onValueChange: (Boolean) -> Unit,
 ): Modifier =
-    this.toggleableDirect(value, enabled, role, onValueChange)
+    toggleableDirect(value, enabled, role, onValueChange)
 
 internal inline fun uriParseEntry(uriString: String): Uri =
     uriParseDirect(uriString)
@@ -8344,13 +8344,13 @@ internal inline fun uriParseEntry(uriString: String): Uri =
 private inline fun Modifier.widthEntry(
     width: Dp,
 ): Modifier =
-    this.widthDirect(width)
+    widthDirect(width)
 
 internal inline fun Modifier.widthInEntry(
     min: Dp = Dp.Unspecified,
     max: Dp = Dp.Unspecified,
 ): Modifier =
-    this.widthInDirect(min, max)
+    widthInDirect(min, max)
 
 // v10.111.0 shared entries: Modifier size/then
 // spellings written once. Each forwards to the
@@ -8383,12 +8383,12 @@ internal inline fun Modifier.aspectRatioEntry(
     ratio: Float,
     matchHeightConstraintsFirst: Boolean = false,
 ): Modifier =
-    this.aspectRatioDirect(ratio, matchHeightConstraintsFirst)
+    aspectRatioDirect(ratio, matchHeightConstraintsFirst)
 
 private inline fun Modifier.fillMaxHeightEntry(
     fraction: Float = 1f,
 ): Modifier =
-    this.fillMaxHeightDirect(fraction)
+    fillMaxHeightDirect(fraction)
 
 private inline fun Modifier.horizontalScrollEntry(
     state: ScrollState,
@@ -8396,7 +8396,7 @@ private inline fun Modifier.horizontalScrollEntry(
     flingBehavior: FlingBehavior? = null,
     reverseScrolling: Boolean = false,
 ): Modifier =
-    this.horizontalScrollDirect(state, enabled, flingBehavior, reverseScrolling)
+    horizontalScrollDirect(state, enabled, flingBehavior, reverseScrolling)
 
 internal inline fun Modifier.nestedScrollEntry(
     connection:
@@ -8406,7 +8406,7 @@ internal inline fun Modifier.nestedScrollEntry(
         androidx.compose.ui.input.nestedscroll
             .NestedScrollDispatcher(),
 ): Modifier =
-    this.nestedScrollDirect(connection, dispatcher)
+    nestedScrollDirect(connection, dispatcher)
 
 private inline fun Modifier.verticalScrollEntry(
     state: ScrollState,
@@ -8414,7 +8414,7 @@ private inline fun Modifier.verticalScrollEntry(
     flingBehavior: FlingBehavior? = null,
     reverseScrolling: Boolean = false,
 ): Modifier =
-    this.verticalScrollDirect(state, enabled, flingBehavior, reverseScrolling)
+    verticalScrollDirect(state, enabled, flingBehavior, reverseScrolling)
 
 // v10.114.0 shared entries: full-parameter
 // AppColumn/AppBox/AppButton family spellings

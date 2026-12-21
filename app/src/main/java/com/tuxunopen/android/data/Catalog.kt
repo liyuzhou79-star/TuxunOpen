@@ -1335,9 +1335,9 @@ internal inline fun String.padStartDirect(
     length: Int,
     padChar: Char = ' ',
 ): String {
-    if (length <= this.lengthEntry()) return this
+    if (length <= lengthEntry()) return this
     val out = stringBuilderEntry(length)
-    for (i in 0 until length - this.lengthEntry()) out.appendEntry(padChar)
+    for (i in 0 until length - lengthEntry()) out.appendEntry(padChar)
     out.appendEntry(this)
     return out.toStringEntry()
 }
@@ -3016,6 +3016,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim44 = root.optInt("slim44", 0) == 1
+        // Slim (v10.154.0): forty-fifth slim, bundled
+        // fallback only (top-level slim45
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim45 = root.optInt("slim45", 0) == 1
+        fun expandSlim45Text(value: String): String =
+            value
+                .replace("πM", "radio")
+                .replace("πL", "Major")
+                .replace("πK", "shown")
+                .replace("πJ", "Start")
+                .replace("πI", "group")
+                .replace("πH", "padloc")
+                .replace("πG", "Secure")
+                .replace("πF", "Debian")
+                .replace("πE", "config")
+                .replace("πD", "typing")
+                .replace("πC", "Proton")
+                .replace("πB", "Multi-")
+                .replace("πA", "Moonfin")
+                .replace("πz", "torrent")
+                .replace("πy", "nightly")
+                .replace("πx", "catalog")
+                .replace("πw", "Summary")
+                .replace("πv", "waiting")
+                .replace("πu", "removal")
+                .replace("πt", "comment")
+                .replace("πs", "ChatGPT")
+                .replace("πr", "similar")
+                .replace("πq", "mapping")
+                .replace("πp", "spacing")
+                .replace("πo", "Lossless")
+                .replace("πn", "element-")
+                .replace("πm", "accurate")
+                .replace("πl", "portrait")
+                .replace("πk", "incoming")
+                .replace("πj", "timeline")
+                .replace("πi", "Activity")
+                .replace("πh", "pipeline")
+                .replace("πg", "WPB-8645")
+                .replace("πf", "inspired")
+                .replace("πe", "priority")
+                .replace("πd", "glitches")
+                .replace("πc", "upcoming")
+                .replace("πb", "Nirajn2311")
+                .replace("πa", "parameters")
+                .replace("π9", "completion")
+                .replace("π8", "Monochrome")
+                .replace("π7", "diagnostic")
+                .replace("π6", "flyinghead")
+                .replace("π5", "themselves")
+                .replace("π4", "HaonRekcef")
+                .replace("π3", "Announcements")
+                .replace("π2", "pinch-to-zoom")
+                .replace("π1", "Comprehensive")
         fun expandSlim44Text(value: String): String =
             value
                 .replace("ΩM", "smart")
@@ -4653,6 +4712,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim45 && out.indexOf('π') >= 0) out = expandSlim45Text(out)
             if (slim44 && out.indexOf('Ω') >= 0) out = expandSlim44Text(out)
             if (slim43 && out.indexOf('λ') >= 0) out = expandSlim43Text(out)
             if (slim42 && out.indexOf('ʒ') >= 0) out = expandSlim42Text(out)
@@ -4698,7 +4758,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -13348,46 +13408,46 @@ formatPad2(value)
 // and behaviour everywhere.
 
 internal inline fun File.absolutePathEntry(): String =
-    this.absolutePathDirect()
+    absolutePathDirect()
 
 internal inline fun <T> MutableCollection<T>.addAllEntry(
     elements: Collection<T>,
 ): Boolean =
-    this.addAllDirect(elements)
+    addAllDirect(elements)
 
 internal inline fun <T> MutableCollection<T>.addEntry(
     element: T,
 ): Boolean =
-    this.addDirect(element = element)
+    addDirect(element = element)
 
 internal inline fun <T> MutableList<T>.addEntry(
     index: Int,
     element: T,
 ) =
-    this.addDirect(index = index, element = element)
+    addDirect(index = index, element = element)
 
 internal inline fun Calendar.addEntry(
     field: Int,
     amount: Int,
 ) =
-    this.addDirect(field = field, amount = amount)
+    addDirect(field = field, amount = amount)
 
 internal inline fun Intent.addFlagsEntry(
     flags: Int,
 ): Intent =
-    this.addFlagsDirect(flags)
+    addFlagsDirect(flags)
 
 internal inline fun StringBuilder.appendEntry(
     value: Any?,
 ): StringBuilder =
-    this.appendDirect(value = value)
+    appendDirect(value = value)
 
 internal inline fun StringBuilder.appendEntry(
     value: CharSequence?,
     start: Int,
     end: Int,
 ): StringBuilder =
-    this.appendDirect(value = value, start = start, end = end)
+    appendDirect(value = value, start = start, end = end)
 
 internal inline fun <T> arrayListEntry(): ArrayList<T> =
     arrayListDirect()
@@ -13405,12 +13465,12 @@ internal inline fun <T> arrayListEntry(
 internal inline fun InputStream.bufferedEntry(
     bufferSize: Int,
 ): BufferedInputStream =
-    this.bufferedDirect(bufferSize = bufferSize)
+    bufferedDirect(bufferSize = bufferSize)
 
 internal inline fun OutputStream.bufferedEntry(
     bufferSize: Int,
 ): BufferedOutputStream =
-    this.bufferedDirect(bufferSize = bufferSize)
+    bufferedDirect(bufferSize = bufferSize)
 
 private inline fun byteArrayEntry(size: Int): ByteArray =
     byteArrayDirect(size = size)
@@ -13422,10 +13482,10 @@ private fun byteArrayEntry(
     byteArrayDirect(size = size, init = init)
 
 internal inline fun Job.cancelEntry() =
-    this.cancelDirect()
+    cancelDirect()
 
 internal inline fun File.canonicalPathEntry(): String =
-    this.canonicalPathDirect()
+    canonicalPathDirect()
 
 internal inline fun catalogActivityScoreEntry(
     app: CatalogApp,
@@ -13497,23 +13557,23 @@ private fun catalogStateEntry(
     catalogStateDirect(catalog, origin, fetchedAtMillis, refreshError, source, sourceFellBack)
 
 internal inline fun <T> MutableCollection<T>.clearEntry() =
-    this.clearDirect()
+    clearDirect()
 
 internal inline fun <K, V> MutableMap<K, V>.clearEntry() =
-    this.clearDirect()
+    clearDirect()
 
 internal inline fun SharedPreferences.Editor.clearEntry(
 ): SharedPreferences.Editor =
-    this.clearDirect()
+    clearDirect()
 
 internal inline fun <T> MutableList<T>.clearRangeEntry(
     fromIndex: Int,
     toIndex: Int,
 ) =
-    this.clearRangeDirect(fromIndex, toIndex)
+    clearRangeDirect(fromIndex, toIndex)
 
 private inline fun String.collapseWhitespaceEntry(): String =
-    this.collapseWhitespaceDirect()
+    collapseWhitespaceDirect()
 
 internal inline fun compareAppsEntry(left: CatalogApp, right: CatalogApp): AppComparison =
     compareAppsDirect(left, right)
@@ -13521,7 +13581,7 @@ internal inline fun compareAppsEntry(left: CatalogApp, right: CatalogApp): AppCo
 internal inline fun <T : Comparable<T>> T.compareToEntry(
     other: T,
 ): Int =
-    this.compareToDirect(other = other)
+    compareToDirect(other = other)
 
 internal inline fun compareVersionsEntry(a: String, b: String): Int =
     compareVersionsDirect(a, b)
@@ -13530,13 +13590,13 @@ internal inline fun String.containsEntry(
     other: String,
     ignoreCase: Boolean = false,
 ): Boolean =
-    this.containsDirect(other, ignoreCase)
+    containsDirect(other, ignoreCase)
 
 internal inline fun File.copyToEntry(
     target: File,
     overwrite: Boolean = false,
 ): File =
-    this.copyToDirect(target, overwrite)
+    copyToDirect(target, overwrite)
 
 internal inline fun createChooserEntry(
     target: Intent,
@@ -13557,19 +13617,19 @@ internal suspend fun delayEntry(timeMillis: Long) =
     delayDirect(timeMillis)
 
 internal inline fun File.deleteEntry(): Boolean =
-    this.deleteDirect()
+    deleteDirect()
 
 internal inline fun MessageDigest.digestEntry(
     input: ByteArray,
 ): ByteArray =
-    this.digestDirect(input)
+    digestDirect(input)
 
 internal inline fun MessageDigest.digestEntry(
 ): ByteArray =
-    this.digestDirect()
+    digestDirect()
 
 internal inline fun HttpURLConnection.disconnectEntry() =
-    this.disconnectDirect()
+    disconnectDirect()
 
 internal inline fun downloadDownloadingEntry(
     percent: Int,
@@ -13587,20 +13647,20 @@ internal inline fun downloadFailedEntry(
     downloadFailedDirect(reason)
 
 internal inline fun Int.dpEntry(): Dp =
-    this.dpDirect()
+    dpDirect()
 
 internal inline fun Float.dpEntry(): Dp =
-    this.dpDirect()
+    dpDirect()
 
 internal inline fun Double.dpEntry(): Dp =
-    this.dpDirect()
+    dpDirect()
 
 internal inline fun <T> List<T>.dropEntry(n: Int): List<T> =
-    this.dropDirect(n)
+    dropDirect(n)
 
 internal inline fun SharedPreferences.editEntry(
 ): SharedPreferences.Editor =
-    this.editDirect()
+    editDirect()
 
 inline fun elapsedRealtimeEntry(): Long =
     elapsedRealtimeDirect()
@@ -13618,16 +13678,16 @@ internal inline fun String.endsWithEntry(
     suffix: String,
     ignoreCase: Boolean = false,
 ): Boolean =
-    this.endsWithDirect(suffix, ignoreCase)
+    endsWithDirect(suffix, ignoreCase)
 
 internal inline fun <K, V> Map<K, V>.entriesEntry(): Set<Map.Entry<K, V>> =
-    this.entriesDirect()
+    entriesDirect()
 
 internal inline fun String.equalsIgnoreCaseEntry(
     other: String,
     ignoreCase: Boolean = true,
 ): Boolean =
-    this.equalsIgnoreCaseDirect(other, ignoreCase)
+    equalsIgnoreCaseDirect(other, ignoreCase)
 
 internal inline fun fileEntry(
     parent: File?,
@@ -13653,65 +13713,65 @@ internal inline fun SharedPreferences.getBooleanEntry(
     key: String?,
     defValue: Boolean,
 ): Boolean =
-    this.getBooleanDirect(key, defValue)
+    getBooleanDirect(key, defValue)
 
 internal inline fun URLConnection.getHeaderFieldEntry(
     name: String,
 ): String? =
-    this.getHeaderFieldDirect(name)
+    getHeaderFieldDirect(name)
 
 internal inline fun SharedPreferences.getIntEntry(
     key: String?,
     defValue: Int,
 ): Int =
-    this.getIntDirect(key, defValue)
+    getIntDirect(key, defValue)
 
 internal inline fun Intent.getIntExtraEntry(
     name: String,
     defaultValue: Int,
 ): Int =
-    this.getIntExtraDirect(name, defaultValue)
+    getIntExtraDirect(name, defaultValue)
 
 inline fun <T> Result<T>.getOrDefaultEntry(
     defaultValue: T,
 ): T =
-    this.getOrDefaultDirect(defaultValue)
+    getOrDefaultDirect(defaultValue)
 
 internal inline fun <T> List<T>.getOrNullEntry(index: Int): T? =
-    this.getOrNullDirect(index)
+    getOrNullDirect(index)
 
 internal inline fun SharedPreferences.getStringEntry(
     key: String?,
     defValue: String?,
 ): String? =
-    this.getStringDirect(key, defValue)
+    getStringDirect(key, defValue)
 
 internal inline fun Intent.getStringExtraEntry(
     name: String,
 ): String? =
-    this.getStringExtraDirect(name)
+    getStringExtraDirect(name)
 
 private inline fun SharedPreferences.getStringSetEntry(
     key: String?,
     defValues: Set<String>?,
 ): MutableSet<String>? =
-    this.getStringSetDirect(key, defValues)
+    getStringSetDirect(key, defValues)
 
 internal inline fun Context.getSystemServiceEntry(
     name: String,
 ): Any? =
-    this.getSystemServiceDirect(name)
+    getSystemServiceDirect(name)
 
 internal inline fun <K, V> Map<K, V>.getValueEntry(key: K): V =
-    this.getValueDirect(key = key)
+    getValueDirect(key = key)
 
 internal inline fun JSONObject.hasEntry(
     name: String,
 ): Boolean =
-    this.hasDirect(name)
+    hasDirect(name)
 
 internal inline fun <T> Iterator<T>.hasNextEntry(): Boolean =
-    this.hasNextDirect()
+    hasNextDirect()
 
 private inline fun hasNonAsciiEntry(text: CharSequence): Boolean =
     hasNonAsciiDirect(text)
@@ -13719,7 +13779,7 @@ private inline fun hasNonAsciiEntry(text: CharSequence): Boolean =
 internal inline fun NetworkCapabilities.hasTransportEntry(
     transportType: Int,
 ): Boolean =
-    this.hasTransportDirect(transportType)
+    hasTransportDirect(transportType)
 
 internal inline fun hasUpdateEntry(app: CatalogApp, installed: InstalledInfo): Boolean =
     hasUpdateDirect(app, installed)
@@ -13747,50 +13807,50 @@ internal inline fun illegalStateEntry(
     illegalStateDirect(message = message, cause = cause)
 
 internal inline fun <T> List<T>.indexOfEntry(element: T): Int =
-    this.indexOfDirect(element = element)
+    indexOfDirect(element = element)
 
 internal inline fun String.indexOfEntry(
     ch: Char,
     startIndex: Int = 0,
 ): Int =
-    this.indexOfDirect(ch = ch, startIndex = startIndex)
+    indexOfDirect(ch = ch, startIndex = startIndex)
 
 internal inline fun String.indexOfEntry(
     other: String,
     startIndex: Int = 0,
 ): Int =
-    this.indexOfDirect(other = other, startIndex = startIndex)
+    indexOfDirect(other = other, startIndex = startIndex)
 
 internal inline fun CharSequence.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun ByteArray.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun IntArray.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun LongArray.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun CharArray.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun FloatArray.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun DoubleArray.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun BooleanArray.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun ShortArray.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun URLConnection.inputStreamEntry(
 ): InputStream =
-    this.inputStreamDirect()
+    inputStreamDirect()
 
 private inline fun installedInfoEntry(
     versionName: String?,
@@ -13845,69 +13905,69 @@ internal inline fun ioExceptionEntry(
     ioExceptionDirect(message = message, cause = cause)
 
 internal inline fun CharSequence.isBlankEntry(): Boolean =
-    this.isBlankDirect()
+    isBlankDirect()
 
 internal inline fun Char.isDigitEntry(): Boolean =
-    this.isDigitDirect()
+    isDigitDirect()
 
 internal inline fun File.isDirectoryEntry(): Boolean =
-    this.isDirectoryDirect()
+    isDirectoryDirect()
 
 internal inline fun CharSequence.isEmptyEntry(): Boolean =
-    this.isEmptyDirect()
+    isEmptyDirect()
 
 internal inline fun LongArray.isEmptyEntry(): Boolean =
-    this.isEmptyDirect()
+    isEmptyDirect()
 
 internal inline fun IntArray.isEmptyEntry(): Boolean =
-    this.isEmptyDirect()
+    isEmptyDirect()
 
 internal inline fun ByteArray.isEmptyEntry(): Boolean =
-    this.isEmptyDirect()
+    isEmptyDirect()
 
 internal inline fun File.isFileEntry(): Boolean =
-    this.isFileDirect()
+    isFileDirect()
 
 internal inline fun Char.isHighSurrogateEntry(): Boolean =
-    this.isHighSurrogateDirect()
+    isHighSurrogateDirect()
 
 internal inline fun Char.isISOControlEntry(): Boolean =
-    this.isISOControlDirect()
+    isISOControlDirect()
 
 internal inline fun Char.isLetterOrDigitEntry(): Boolean =
-    this.isLetterOrDigitDirect()
+    isLetterOrDigitDirect()
 
 internal inline fun CharSequence.isNotBlankEntry(): Boolean =
-    this.isNotBlankDirect()
+    isNotBlankDirect()
 
 internal inline fun CharSequence.isNotEmptyEntry(): Boolean =
-    this.isNotEmptyDirect()
+    isNotEmptyDirect()
 
 internal inline fun LongArray.isNotEmptyEntry(): Boolean =
-    this.isNotEmptyDirect()
+    isNotEmptyDirect()
 
 internal inline fun IntArray.isNotEmptyEntry(): Boolean =
-    this.isNotEmptyDirect()
+    isNotEmptyDirect()
 
 internal inline fun ByteArray.isNotEmptyEntry(): Boolean =
-    this.isNotEmptyDirect()
+    isNotEmptyDirect()
 
 internal inline fun JSONObject.isNullEntry(
     name: String,
 ): Boolean =
-    this.isNullDirect(name = name)
+    isNullDirect(name = name)
 
 internal inline fun JSONArray.isNullEntry(
     index: Int,
 ): Boolean =
-    this.isNullDirect(index = index)
+    isNullDirect(index = index)
 
 @OptIn(ExperimentalContracts::class)
 internal fun CharSequence?.isNullOrBlankEntry(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrBlankEntry != null)
     }
-    return this.isNullOrBlankDirect()
+    return isNullOrBlankDirect()
 }
 
 @OptIn(ExperimentalContracts::class)
@@ -13915,14 +13975,14 @@ internal fun CharSequence?.isNullOrEmptyEntry(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyEntry != null)
     }
-    return this.isNullOrEmptyDirect()
+    return isNullOrEmptyDirect()
 }
 
 internal inline fun isValidIdEntry(id: String): Boolean =
     isValidIdDirect(id)
 
 internal inline fun Char.isWhitespaceEntry(): Boolean =
-    this.isWhitespaceDirect()
+    isWhitespaceDirect()
 
 internal inline fun jsonArrayEntry(): JSONArray =
     jsonArrayDirect()
@@ -13947,82 +14007,82 @@ internal inline fun jsonObjectEntry(
 
 internal inline fun org.json.JSONObject.keysEntry(
 ): Iterator<String> =
-    this.keysDirect()
+    keysDirect()
 
 internal inline fun <K, V> Map<K, V>.keysEntry(): Set<K> =
-    this.keysDirect()
+    keysDirect()
 
 internal inline fun <T> List<T>.lastEntry(): T =
-    this.lastDirect()
+    lastDirect()
 
 internal inline fun CharSequence.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 internal inline fun ByteArray.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 internal inline fun IntArray.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 internal inline fun LongArray.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 internal inline fun CharArray.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 internal inline fun FloatArray.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 internal inline fun DoubleArray.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 internal inline fun BooleanArray.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 internal inline fun ShortArray.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 internal inline fun String.lastIndexOfEntry(ch: Char): Int =
-    this.lastIndexOfDirect(ch)
+    lastIndexOfDirect(ch)
 
 internal inline fun File.lastModifiedEntry(): Long =
-    this.lastModifiedDirect()
+    lastModifiedDirect()
 
 internal inline fun JSONObject.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun JSONArray.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun File.lengthEntry(): Long =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun CharSequence.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun ByteArray.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun IntArray.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun LongArray.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun CharArray.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun FloatArray.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun DoubleArray.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun BooleanArray.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun ShortArray.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun licenseFullNameEntry(spdx: String): String =
     licenseFullNameDirect(spdx)
@@ -14046,7 +14106,7 @@ internal inline fun <T> linkedHashSetEntry(
 
 internal inline fun File.listFilesEntry(
 ): Array<File>? =
-    this.listFilesDirect()
+    listFilesDirect()
 
 internal inline fun <T> listOfEntry(vararg elements: T): List<T> =
     listOfDirect(*elements)
@@ -14061,13 +14121,13 @@ internal fun longArrayEntry(
     longArrayDirect(size = size, init = init)
 
 private inline fun Char.lowercaseCharEntry(): Char =
-    this.lowercaseCharDirect()
+    lowercaseCharDirect()
 
 internal inline fun String.lowercaseEntry(): String =
-    this.lowercaseDirect()
+    lowercaseDirect()
 
 internal inline fun String.lowercaseRootEntry(): String =
-    this.lowercaseRootDirect()
+    lowercaseRootDirect()
 
 internal inline fun <K, V> mapOfEntry(
     vararg pairs: Pair<K, V>,
@@ -14080,7 +14140,7 @@ internal inline fun messageDigestEntry(
     messageDigestDirect(algorithm)
 
 internal inline fun Throwable.messageEntry(): String? =
-    this.messageDirect()
+    messageDirect()
 
 internal inline fun <T> mutableStateEntry(
     value: T,
@@ -14096,7 +14156,7 @@ internal inline fun nanoTimeEntry(): Long =
     nanoTimeDirect()
 
 internal inline fun <T> Iterator<T>.nextEntry(): T =
-    this.nextDirect()
+    nextDirect()
 
 internal inline fun noSuchElementEntry(): NoSuchElementException =
     noSuchElementDirect()
@@ -14111,250 +14171,250 @@ internal inline fun nowMillisEntry(): Long =
 
 internal inline fun URL.openConnectionEntry(
 ): URLConnection =
-    this.openConnectionDirect()
+    openConnectionDirect()
 
 internal inline fun JSONObject.optBooleanEntry(
     name: String,
 ): Boolean =
-    this.optBooleanDirect(name = name)
+    optBooleanDirect(name = name)
 
 internal inline fun JSONObject.optBooleanEntry(
     name: String,
     fallback: Boolean,
 ): Boolean =
-    this.optBooleanDirect(name = name, fallback = fallback)
+    optBooleanDirect(name = name, fallback = fallback)
 
 internal inline fun JSONArray.optBooleanEntry(
     index: Int,
 ): Boolean =
-    this.optBooleanDirect(index = index)
+    optBooleanDirect(index = index)
 
 internal inline fun JSONArray.optBooleanEntry(
     index: Int,
     fallback: Boolean,
 ): Boolean =
-    this.optBooleanDirect(index = index, fallback = fallback)
+    optBooleanDirect(index = index, fallback = fallback)
 
 internal inline fun JSONObject.optEntry(
     name: String,
 ): Any? =
-    this.optDirect(name = name)
+    optDirect(name = name)
 
 internal inline fun JSONArray.optEntry(
     index: Int,
 ): Any? =
-    this.optDirect(index = index)
+    optDirect(index = index)
 
 internal inline fun JSONObject.optIntEntry(
     name: String,
 ): Int =
-    this.optIntDirect(name = name)
+    optIntDirect(name = name)
 
 internal inline fun JSONObject.optIntEntry(
     name: String,
     fallback: Int,
 ): Int =
-    this.optIntDirect(name = name, fallback = fallback)
+    optIntDirect(name = name, fallback = fallback)
 
 internal inline fun JSONArray.optIntEntry(
     index: Int,
 ): Int =
-    this.optIntDirect(index = index)
+    optIntDirect(index = index)
 
 internal inline fun JSONArray.optIntEntry(
     index: Int,
     fallback: Int,
 ): Int =
-    this.optIntDirect(index = index, fallback = fallback)
+    optIntDirect(index = index, fallback = fallback)
 
 internal inline fun JSONObject.optJSONArrayEntry(
     name: String,
 ): JSONArray? =
-    this.optJSONArrayDirect(name = name)
+    optJSONArrayDirect(name = name)
 
 internal inline fun JSONArray.optJSONArrayEntry(
     index: Int,
 ): JSONArray? =
-    this.optJSONArrayDirect(index = index)
+    optJSONArrayDirect(index = index)
 
 internal inline fun JSONObject.optJSONObjectEntry(
     name: String,
 ): JSONObject? =
-    this.optJSONObjectDirect(name = name)
+    optJSONObjectDirect(name = name)
 
 internal inline fun JSONArray.optJSONObjectEntry(
     index: Int,
 ): JSONObject? =
-    this.optJSONObjectDirect(index = index)
+    optJSONObjectDirect(index = index)
 
 internal inline fun JSONObject.optLongEntry(
     name: String,
 ): Long =
-    this.optLongDirect(name = name)
+    optLongDirect(name = name)
 
 internal inline fun JSONObject.optLongEntry(
     name: String,
     fallback: Long,
 ): Long =
-    this.optLongDirect(name = name, fallback = fallback)
+    optLongDirect(name = name, fallback = fallback)
 
 internal inline fun JSONArray.optLongEntry(
     index: Int,
 ): Long =
-    this.optLongDirect(index = index)
+    optLongDirect(index = index)
 
 internal inline fun JSONArray.optLongEntry(
     index: Int,
     fallback: Long,
 ): Long =
-    this.optLongDirect(index = index, fallback = fallback)
+    optLongDirect(index = index, fallback = fallback)
 
 internal inline fun JSONObject.optStringEntry(
     name: String,
 ): String =
-    this.optStringDirect(name = name)
+    optStringDirect(name = name)
 
 internal inline fun JSONObject.optStringEntry(
     name: String,
     fallback: String?,
 ): String =
-    this.optStringDirect(name = name, fallback = fallback)
+    optStringDirect(name = name, fallback = fallback)
 
 internal inline fun JSONArray.optStringEntry(
     index: Int,
 ): String =
-    this.optStringDirect(index = index)
+    optStringDirect(index = index)
 
 internal inline fun JSONArray.optStringEntry(
     index: Int,
     fallback: String?,
 ): String =
-    this.optStringDirect(index = index, fallback = fallback)
+    optStringDirect(index = index, fallback = fallback)
 
 internal inline fun String?.orEmptyEntry(): String =
-    this.orEmptyDirect()
+    orEmptyDirect()
 
 internal inline fun <T> List<T>?.orEmptyEntry(): List<T> =
-    this.orEmptyDirect()
+    orEmptyDirect()
 
 internal inline fun String.padStartEntry(
     length: Int,
     padChar: Char = ' ',
 ): String =
-    this.padStartDirect(length, padChar)
+    padStartDirect(length, padChar)
 
 internal inline fun File.parentFileEntry(): File? =
-    this.parentFileDirect()
+    parentFileDirect()
 
 internal inline fun SharedPreferences.Editor.putBooleanEntry(
     key: String?,
     value: Boolean,
 ): SharedPreferences.Editor =
-    this.putBooleanDirect(key, value)
+    putBooleanDirect(key, value)
 
 internal inline fun <T> JSONObject.putEntry(
     name: String,
     value: T,
 ): JSONObject =
-    this.putDirect(name = name, value = value)
+    putDirect(name = name, value = value)
 
 internal inline fun <T> JSONArray.putEntry(
     value: T,
 ): JSONArray =
-    this.putDirect(value = value)
+    putDirect(value = value)
 
 internal inline fun SharedPreferences.Editor.putIntEntry(
     key: String?,
     value: Int,
 ): SharedPreferences.Editor =
-    this.putIntDirect(key, value)
+    putIntDirect(key, value)
 
 internal inline fun SharedPreferences.Editor.putStringEntry(
     key: String?,
     value: String?,
 ): SharedPreferences.Editor =
-    this.putStringDirect(key, value)
+    putStringDirect(key, value)
 
 internal fun <T> List<T>.randomAvoidingEntry(
     lastKey: String?,
     key: (T) -> String,
 ): T? =
-    this.randomAvoidingDirect(lastKey, key)
+    randomAvoidingDirect(lastKey, key)
 
 private inline fun <T> List<T>.randomOrNullEntry(): T? =
-    this.randomOrNullDirect()
+    randomOrNullDirect()
 
 internal inline fun randomUuidEntry(): UUID =
     randomUuidDirect()
 
 private inline fun File.readTextEntry(): String =
-    this.readTextDirect()
+    readTextDirect()
 
 internal inline fun <T> MutableList<T>.removeAtEntry(index: Int): T =
-    this.removeAtDirect(index)
+    removeAtDirect(index)
 
 internal inline fun <T> MutableCollection<T>.removeEntry(
     element: T,
 ): Boolean =
-    this.removeDirect(element = element)
+    removeDirect(element = element)
 
 internal inline fun <K, V> MutableMap<K, V>.removeEntry(
     key: K,
 ): V? =
-    this.removeDirect(key = key)
+    removeDirect(key = key)
 
 internal inline fun <K, V> ConcurrentHashMap<K, V>.removeEntry(
     key: K,
     value: V,
 ): Boolean =
-    this.removeDirect(key = key, value = value)
+    removeDirect(key = key, value = value)
 
 internal inline fun SharedPreferences.Editor.removeEntry(
     key: String?,
 ): SharedPreferences.Editor =
-    this.removeDirect(key = key)
+    removeDirect(key = key)
 
 internal inline fun JSONObject.removeEntry(
     name: String,
 ): Any? =
-    this.removeDirect(name = name)
+    removeDirect(name = name)
 
 internal inline fun String.removePrefixEntry(prefix: String): String =
-    this.removePrefixDirect(prefix)
+    removePrefixDirect(prefix)
 
 internal inline fun String.removeSuffixEntry(suffix: String): String =
-    this.removeSuffixDirect(suffix)
+    removeSuffixDirect(suffix)
 
 internal inline fun File.renameToEntry(
     dest: File,
 ): Boolean =
-    this.renameToDirect(dest)
+    renameToDirect(dest)
 
 internal inline fun String.replaceEntry(
     old: String,
     new: String,
 ): String =
-    this.replaceDirect(old, new)
+    replaceDirect(old, new)
 
 internal inline fun String.replaceFileUnsafeEntry(repl: Char): String =
-    this.replaceFileUnsafeDirect(repl)
+    replaceFileUnsafeDirect(repl)
 
 internal inline fun HttpURLConnection.responseCodeEntry(
 ): Int =
-    this.responseCodeDirect()
+    responseCodeDirect()
 
 private fun String.scanSegmentsEntry(
     sep: Char,
     maxSegments: Int,
     block: (String) -> Boolean,
 ) =
-    this.scanSegmentsDirect(sep, maxSegments, block)
+    scanSegmentsDirect(sep, maxSegments, block)
 
 internal inline fun <A, B> Pair<A, B>.secondEntry(): B =
-    this.secondDirect()
+    secondDirect()
 
 internal inline fun <A, B, C> Triple<A, B, C>.secondEntry(): B =
-    this.secondDirect()
+    secondDirect()
 
 internal inline fun <T> setOfEntry(vararg elements: T): Set<T> =
     setOfDirect(*elements)
@@ -14363,10 +14423,10 @@ internal inline fun URLConnection.setRequestPropertyEntry(
     key: String,
     value: String?,
 ) =
-    this.setRequestPropertyDirect(key, value)
+    setRequestPropertyDirect(key, value)
 
 internal inline fun Toast.showEntry() =
-    this.showDirect()
+    showDirect()
 
 private inline fun simpleDateFormatEntry(
     pattern: String,
@@ -14375,44 +14435,44 @@ private inline fun simpleDateFormatEntry(
     simpleDateFormatDirect(pattern, locale)
 
 internal inline fun <T : Comparable<T>> MutableList<T>.sortEntry() =
-    this.sortDirect()
+    sortDirect()
 
 internal inline fun <T> MutableList<T>.sortWithEntry(
     comparator: Comparator<in T>,
 ) =
-    this.sortWithDirect(comparator)
+    sortWithDirect(comparator)
 
 internal inline fun <T : Comparable<T>> Iterable<T>.sortedEntry(): List<T> =
-    this.sortedDirect()
+    sortedDirect()
 
 internal inline fun Int.spEntry(): TextUnit =
-    this.spDirect()
+    spDirect()
 
 internal inline fun Float.spEntry(): TextUnit =
-    this.spDirect()
+    spDirect()
 
 internal inline fun Double.spEntry(): TextUnit =
-    this.spDirect()
+    spDirect()
 
 internal inline fun String.splitEntry(sep: String): List<String> =
-    this.splitDirect(sep = sep)
+    splitDirect(sep = sep)
 
 internal inline fun String.splitEntry(sep: Char): List<String> =
-    this.splitDirect(sep = sep)
+    splitDirect(sep = sep)
 
 internal inline fun String.splitTagEntry(): List<String> =
-    this.splitTagDirect()
+    splitTagDirect()
 
 internal inline fun Context.startActivityEntry(
     intent: Intent,
 ) =
-    this.startActivityDirect(intent)
+    startActivityDirect(intent)
 
 internal inline fun String.startsWithEntry(
     prefix: String,
     ignoreCase: Boolean = false,
 ): Boolean =
-    this.startsWithDirect(prefix, ignoreCase)
+    startsWithDirect(prefix, ignoreCase)
 
 internal inline fun stringBuilderEntry(): StringBuilder =
     stringBuilderDirect()
@@ -14431,37 +14491,37 @@ internal inline fun String.substringBeforeEntry(
     delimiter: Char,
     missingDelimiterValue: String = this,
 ): String =
-    this.substringBeforeDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
+    substringBeforeDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
 internal inline fun String.substringBeforeEntry(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String =
-    this.substringBeforeDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
+    substringBeforeDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
 internal inline fun String.substringEntry(startIndex: Int): String =
-    this.substringDirect(startIndex = startIndex)
+    substringDirect(startIndex = startIndex)
 
 internal inline fun String.substringEntry(
     startIndex: Int,
     endIndex: Int,
 ): String =
-    this.substringDirect(startIndex = startIndex, endIndex = endIndex)
+    substringDirect(startIndex = startIndex, endIndex = endIndex)
 
 internal inline fun <T> List<T>.takeCachedEntry(n: Int): List<T> =
-    this.takeCachedDirect(n)
+    takeCachedDirect(n)
 
 internal inline fun <T> List<T>.takeEntry(n: Int): List<T> =
-    this.takeDirect(n = n)
+    takeDirect(n = n)
 
 internal inline fun String.takeEntry(n: Int): String =
-    this.takeDirect(n = n)
+    takeDirect(n = n)
 
 internal inline fun <T> List<T>.takeLastEntry(n: Int): List<T> =
-    this.takeLastDirect(n = n)
+    takeLastDirect(n = n)
 
 internal inline fun String.takeLastEntry(n: Int): String =
-    this.takeLastDirect(n = n)
+    takeLastDirect(n = n)
 
 internal inline fun timeZoneDefaultEntry(): TimeZone =
     timeZoneDefaultDirect()
@@ -14469,92 +14529,92 @@ internal inline fun timeZoneDefaultEntry(): TimeZone =
 internal inline fun String.toByteArrayEntry(
     charset: Charset,
 ): ByteArray =
-    this.toByteArrayDirect(charset)
+    toByteArrayDirect(charset)
 
 internal inline fun ByteArrayOutputStream.toByteArrayEntry(
 ): ByteArray =
-    this.toByteArrayDirect()
+    toByteArrayDirect()
 
 internal inline fun Signature.toByteArrayEntry(
 ): ByteArray =
-    this.toByteArrayDirect()
+    toByteArrayDirect()
 
 internal inline fun Number.toByteEntry(): Byte =
-    this.toByteDirect()
+    toByteDirect()
 
 internal inline fun Number.toDoubleEntry(): Double =
-    this.toDoubleDirect()
+    toDoubleDirect()
 
 internal inline fun ULong.toDoubleEntry(): Double =
-    this.toDoubleDirect()
+    toDoubleDirect()
 
 internal inline fun UInt.toDoubleEntry(): Double =
-    this.toDoubleDirect()
+    toDoubleDirect()
 
 internal inline fun String.toDoubleEntry(): Double =
-    this.toDoubleDirect()
+    toDoubleDirect()
 
 internal inline fun Number.toFloatEntry(): Float =
-    this.toFloatDirect()
+    toFloatDirect()
 
 internal inline fun ULong.toFloatEntry(): Float =
-    this.toFloatDirect()
+    toFloatDirect()
 
 internal inline fun UInt.toFloatEntry(): Float =
-    this.toFloatDirect()
+    toFloatDirect()
 
 internal inline fun String.toFloatEntry(): Float =
-    this.toFloatDirect()
+    toFloatDirect()
 
 internal inline fun Number.toIntEntry(): Int =
-    this.toIntDirect()
+    toIntDirect()
 
 internal inline fun ULong.toIntEntry(): Int =
-    this.toIntDirect()
+    toIntDirect()
 
 internal inline fun UInt.toIntEntry(): Int =
-    this.toIntDirect()
+    toIntDirect()
 
 internal inline fun String.toIntEntry(): Int =
-    this.toIntDirect()
+    toIntDirect()
 
 internal inline fun Char.toIntEntry(): Int =
-    this.toIntDirect()
+    toIntDirect()
 
 internal inline fun String.toIntOrNullEntry(): Int? =
-    this.toIntOrNullDirect()
+    toIntOrNullDirect()
 
 internal inline fun Number.toLongEntry(): Long =
-    this.toLongDirect()
+    toLongDirect()
 
 internal inline fun ULong.toLongEntry(): Long =
-    this.toLongDirect()
+    toLongDirect()
 
 internal inline fun UInt.toLongEntry(): Long =
-    this.toLongDirect()
+    toLongDirect()
 
 internal inline fun String.toLongEntry(): Long =
-    this.toLongDirect()
+    toLongDirect()
 
 internal inline fun String.toLongOrNullEntry(): Long? =
-    this.toLongOrNullDirect()
+    toLongOrNullDirect()
 
 internal inline fun <T> Collection<T>.toSetEntry(): Set<T> =
-    this.toSetDirect()
+    toSetDirect()
 
 internal inline fun Any?.toStringEntry(): String =
-    this.toStringDirect()
+    toStringDirect()
 
 internal inline fun String.trimCharsEntry(
     vararg chars: Char,
 ): String =
-    this.trimCharsDirect(*chars)
+    trimCharsDirect(*chars)
 
 internal inline fun String.trimEntry(): String =
-    this.trimDirect()
+    trimDirect()
 
 internal inline fun String.trimEndEntry(): String =
-    this.trimEndDirect()
+    trimEndDirect()
 
 internal inline fun <A, B, C> tripleEntry(
     first: A,
@@ -14573,33 +14633,33 @@ internal inline fun urlEntry(
     urlDirect(context = context, spec = spec)
 
 internal inline fun <K, V> Map<K, V>.valuesEntry(): Collection<V> =
-    this.valuesDirect()
+    valuesDirect()
 
 internal inline fun OutputStream.writeEntry(
     bytes: ByteArray,
     offset: Int,
     length: Int,
 ) =
-    this.writeDirect(bytes = bytes, offset = offset, length = length)
+    writeDirect(bytes = bytes, offset = offset, length = length)
 
 internal inline fun OutputStream.writeEntry(bytes: ByteArray) =
-    this.writeDirect(bytes = bytes)
+    writeDirect(bytes = bytes)
 
 internal inline fun OutputStream.writeEntry(value: Int) =
-    this.writeDirect(value = value)
+    writeDirect(value = value)
 
 internal inline fun Writer.writeEntry(text: String) =
-    this.writeDirect(text = text)
+    writeDirect(text = text)
 
 internal inline fun Writer.writeEntry(
     text: String,
     offset: Int,
     length: Int,
 ) =
-    this.writeDirect(text = text, offset = offset, length = length)
+    writeDirect(text = text, offset = offset, length = length)
 
 internal inline fun File.writeTextEntry(text: String) =
-    this.writeTextDirect(text)
+    writeTextDirect(text)
 
 // v10.110.0 fix: entries for receivers
 // the first pass could not parse
@@ -14607,35 +14667,35 @@ internal inline fun File.writeTextEntry(text: String) =
 // signatures verbatim from the originals.
 
 internal inline fun <T> List<T>.firstEntry(): T =
-    this.firstDirect()
+    firstDirect()
 
 internal inline fun String.firstEntry(): Char =
-    this.firstDirect()
+    firstDirect()
 
 internal inline fun Collection<*>.isEmptyEntry(): Boolean =
-    this.isEmptyDirect()
+    isEmptyDirect()
 
 internal inline fun Collection<*>.isNotEmptyEntry(): Boolean =
-    this.isNotEmptyDirect()
+    isNotEmptyDirect()
 
 internal inline fun Map<*, *>.isEmptyEntry(): Boolean =
-    this.isEmptyDirect()
+    isEmptyDirect()
 
 internal inline fun Map<*, *>.isNotEmptyEntry(): Boolean =
-    this.isNotEmptyDirect()
+    isNotEmptyDirect()
 
 internal inline fun Array<*>.isEmptyEntry(): Boolean =
-    this.isEmptyDirect()
+    isEmptyDirect()
 
 internal inline fun Array<*>.isNotEmptyEntry(): Boolean =
-    this.isNotEmptyDirect()
+    isNotEmptyDirect()
 
 @OptIn(ExperimentalContracts::class)
 internal fun Collection<*>?.isNullOrEmptyEntry(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyEntry != null)
     }
-    return this.isNullOrEmptyDirect()
+    return isNullOrEmptyDirect()
 }
 
 @OptIn(ExperimentalContracts::class)
@@ -14643,7 +14703,7 @@ internal fun Map<*, *>?.isNullOrEmptyEntry(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyEntry != null)
     }
-    return this.isNullOrEmptyDirect()
+    return isNullOrEmptyDirect()
 }
 
 @OptIn(ExperimentalContracts::class)
@@ -14651,29 +14711,29 @@ internal fun Array<*>?.isNullOrEmptyEntry(): Boolean {
     kotlin.contracts.contract {
         returns(false) implies (this@isNullOrEmptyEntry != null)
     }
-    return this.isNullOrEmptyDirect()
+    return isNullOrEmptyDirect()
 }
 
 internal inline fun Array<*>.lengthEntry(): Int =
-    this.lengthDirect()
+    lengthDirect()
 
 internal inline fun List<*>.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun Array<*>.indicesEntry(): IntRange =
-    this.indicesDirect()
+    indicesDirect()
 
 internal inline fun <A, B> Pair<A, B>.firstEntry(): A =
-    this.firstDirect()
+    firstDirect()
 
 internal inline fun <A, B, C> Triple<A, B, C>.firstEntry(): A =
-    this.firstDirect()
+    firstDirect()
 
 internal inline fun List<*>.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 internal inline fun Array<*>.lastIndexEntry(): Int =
-    this.lastIndexDirect()
+    lastIndexDirect()
 
 // v10.111.0 shared entries: size/then/ordinal
 // spellings written once. Each forwards to the
@@ -14713,34 +14773,34 @@ internal inline fun <T> Comparator<T>.thenEntry(
 internal inline fun <T> T.alsoEntry(
     block: (T) -> Unit,
 ): T =
-    this.alsoDirect(block)
+    alsoDirect(block)
 
 internal inline fun StringBuilder.appendLineEntry(
 ): StringBuilder =
-    this.appendLineDirect()
+    appendLineDirect()
 
 internal inline fun StringBuilder.appendLineEntry(
     value: String,
 ): StringBuilder =
-    this.appendLineDirect(value = value)
+    appendLineDirect(value = value)
 
 internal inline fun StringBuilder.appendLineEntry(
     value: CharSequence,
 ): StringBuilder =
-    this.appendLineDirect(value = value)
+    appendLineDirect(value = value)
 
 internal inline fun StringBuilder.appendLineEntry(
     value: Any?,
 ): StringBuilder =
-    this.appendLineDirect(value = value)
+    appendLineDirect(value = value)
 
 internal inline fun <T> T.applyEntry(
     block: T.() -> Unit,
 ): T =
-    this.applyDirect(block)
+    applyDirect(block)
 
 internal inline fun SharedPreferences.Editor.applyEntry() =
-    this.applyDirect()
+    applyDirect()
 
 internal inline fun buildStringEntry(
     builderAction: StringBuilder.() -> Unit,
@@ -14754,88 +14814,88 @@ internal inline fun buildStringEntry(
     buildStringDirect(capacity = capacity, builderAction = builderAction)
 
 internal inline fun Int.coerceAtLeastEntry(min: Int): Int =
-    this.coerceAtLeastDirect(min = min)
+    coerceAtLeastDirect(min = min)
 
 internal inline fun Long.coerceAtLeastEntry(min: Long): Long =
-    this.coerceAtLeastDirect(min = min)
+    coerceAtLeastDirect(min = min)
 
 internal inline fun Float.coerceAtLeastEntry(min: Float): Float =
-    this.coerceAtLeastDirect(min = min)
+    coerceAtLeastDirect(min = min)
 
 internal inline fun Double.coerceAtLeastEntry(min: Double): Double =
-    this.coerceAtLeastDirect(min = min)
+    coerceAtLeastDirect(min = min)
 
 internal inline fun Int.coerceAtMostEntry(max: Int): Int =
-    this.coerceAtMostDirect(max = max)
+    coerceAtMostDirect(max = max)
 
 internal inline fun Long.coerceAtMostEntry(max: Long): Long =
-    this.coerceAtMostDirect(max = max)
+    coerceAtMostDirect(max = max)
 
 internal inline fun Float.coerceAtMostEntry(max: Float): Float =
-    this.coerceAtMostDirect(max = max)
+    coerceAtMostDirect(max = max)
 
 internal inline fun Double.coerceAtMostEntry(max: Double): Double =
-    this.coerceAtMostDirect(max = max)
+    coerceAtMostDirect(max = max)
 
 internal inline fun Int.coerceInEntry(
     min: Int, max: Int,
 ): Int =
-    this.coerceInDirect(min = min, max = max)
+    coerceInDirect(min = min, max = max)
 
 internal inline fun Long.coerceInEntry(
     min: Long, max: Long,
 ): Long =
-    this.coerceInDirect(min = min, max = max)
+    coerceInDirect(min = min, max = max)
 
 internal inline fun Float.coerceInEntry(
     min: Float, max: Float,
 ): Float =
-    this.coerceInDirect(min = min, max = max)
+    coerceInDirect(min = min, max = max)
 
 internal inline fun Double.coerceInEntry(
     min: Double, max: Double,
 ): Double =
-    this.coerceInDirect(min = min, max = max)
+    coerceInDirect(min = min, max = max)
 
 
 internal inline fun <T> Array<T>.firstOrNullEntry(): T? =
-    this.firstOrNullDirect()
+    firstOrNullDirect()
 
 internal inline fun <T> Iterable<T>.firstOrNullEntry(
     predicate: (T) -> Boolean,
 ): T? =
-    this.firstOrNullDirect(predicate)
+    firstOrNullDirect(predicate)
 
 internal inline fun <T> Iterable<T>.forEachEntry(
     action: (T) -> Unit,
 ) =
-    this.forEachDirect(action = action)
+    forEachDirect(action = action)
 
 internal inline fun <T> Array<T>.forEachEntry(
     action: (T) -> Unit,
 ) =
-    this.forEachDirect(action = action)
+    forEachDirect(action = action)
 
 internal inline fun IntArray.forEachEntry(
     action: (Int) -> Unit,
 ) =
-    this.forEachDirect(action = action)
+    forEachDirect(action = action)
 
 internal inline fun <K, V> Map<K, V>.forEachEntry(
     action: (Map.Entry<K, V>) -> Unit,
 ) =
-    this.forEachDirect(action = action)
+    forEachDirect(action = action)
 
 internal inline fun <T> Iterable<T>.forEachIndexedEntry(
     action: (Int, T) -> Unit,
 ) =
-    this.forEachIndexedDirect(action)
+    forEachIndexedDirect(action)
 
 internal inline fun <K, V> MutableMap<K, V>.getOrPutEntry(
     key: K,
     defaultValue: () -> V,
 ): V =
-    this.getOrPutDirect(key = key, defaultValue = defaultValue)
+    getOrPutDirect(key = key, defaultValue = defaultValue)
 
 internal inline fun <K, V> hashMapEntry(): HashMap<K, V> =
     hashMapDirect()
@@ -14868,18 +14928,18 @@ internal inline fun <T> hashSetEntry(
 internal inline fun <T> List<T>.indexOfFirstEntry(
     predicate: (T) -> Boolean,
 ): Int =
-    this.indexOfFirstDirect(predicate)
+    indexOfFirstDirect(predicate)
 
 internal inline fun Iterable<String>.joinEntry(
     separator: String,
 ): String =
-    this.joinDirect(separator = separator)
+    joinDirect(separator = separator)
 
 internal inline fun <T> Iterable<T>.joinEntry(
     separator: String,
     transform: (T) -> CharSequence,
 ): String =
-    this.joinDirect(separator = separator, transform = transform)
+    joinDirect(separator = separator, transform = transform)
 
 internal inline fun <T> jsonArrayOfEntry(
     items: List<T>,
@@ -14890,22 +14950,22 @@ internal inline fun <T> jsonArrayOfEntry(
 internal fun CoroutineScope.launchEntry(
     block: suspend CoroutineScope.() -> Unit,
 ): Job =
-    this.launchDirect(block)
+    launchDirect(block)
 
 internal fun CoroutineScope.launchIoEntry(
     block: suspend CoroutineScope.() -> Unit,
 ): Job =
-    this.launchIoDirect(block)
+    launchIoDirect(block)
 
 internal fun CoroutineScope.launchMainEntry(
     block: suspend CoroutineScope.() -> Unit,
 ): Job =
-    this.launchMainDirect(block)
+    launchMainDirect(block)
 
 internal inline fun <T, R> T.letEntry(
     block: (T) -> R,
 ): R =
-    this.letDirect(block)
+    letDirect(block)
 
 internal inline fun <K, V> linkedHashMapEntry(): LinkedHashMap<K, V> =
     linkedHashMapDirect()
@@ -14951,13 +15011,13 @@ internal inline fun maxEntry(a: Int, b: Int, c: Int): Int =
 internal inline fun <T, R : Comparable<R>> Iterable<T>.maxOfEntry(
     selector: (T) -> R,
 ): R =
-    this.maxOfDirect(selector = selector)
+    maxOfDirect(selector = selector)
 
 internal inline fun <T> MutableList<T>.mergeSortByIndexEntry(
     descending: Boolean,
     compareKeys: (Int, Int) -> Int,
 ) =
-    this.mergeSortByIndexDirect(descending, compareKeys)
+    mergeSortByIndexDirect(descending, compareKeys)
 
 internal inline fun minEntry(a: Int, b: Int): Int =
     minDirect(a = a, b = b)
@@ -14985,7 +15045,7 @@ internal inline fun <K, V> mutableMapOfEntry(
     mutableMapOfDirect(*pairs)
 
 internal inline fun String.repeatEntry(n: Int): String =
-    this.repeatDirect(n = n)
+    repeatDirect(n = n)
 
 internal inline fun repeatEntry(
     times: Int,
@@ -15008,28 +15068,28 @@ internal inline fun <R> runEntry(block: () -> R): R =
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDescendingEntry(
     selector: (T) -> R,
 ) =
-    this.sortByDescendingDirect(selector = selector)
+    sortByDescendingDirect(selector = selector)
 
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByEntry(
     selector: (T) -> R,
 ) =
-    this.sortByDirect(selector = selector)
+    sortByDirect(selector = selector)
 
 internal inline fun <T> MutableList<T>.sortByIntDescendingEntry(
     selector: (T) -> Int,
 ) =
-    this.sortByIntDescendingDirect(selector)
+    sortByIntDescendingDirect(selector)
 
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyEntry(
     descending: Boolean,
     selector: (T) -> R,
 ) =
-    this.sortByKeyDirect(descending = descending, selector = selector)
+    sortByKeyDirect(descending = descending, selector = selector)
 
 internal inline fun <T> MutableList<T>.sortByLongDescendingEntry(
     selector: (T) -> Long,
 ) =
-    this.sortByLongDescendingDirect(selector)
+    sortByLongDescendingDirect(selector)
 
 
 
@@ -15042,7 +15102,7 @@ internal inline fun <T> synchronizedEntry(
 internal inline fun <T> T.takeIfEntry(
     predicate: (T) -> Boolean,
 ): T? =
-    this.takeIfDirect(predicate)
+    takeIfDirect(predicate)
 
 internal fun <T> threadLocalEntry(
     supplier: () -> T,
@@ -15085,40 +15145,40 @@ internal inline fun downloadReadyEntry(
     downloadReadyDirect(file)
 
 internal inline fun <T> List<T>.dropLastEntry(n: Int): List<T> =
-    this.dropLastDirect(n)
+    dropLastDirect(n)
 
 internal inline fun File.existsEntry(): Boolean =
-    this.existsDirect()
+    existsDirect()
 
 internal inline fun <K, V> Map<K, V>.filterKeysEntry(
     predicate: (K) -> Boolean,
 ): Map<K, V> =
-    this.filterKeysDirect(predicate = predicate)
+    filterKeysDirect(predicate = predicate)
 
 internal inline fun <K, V> Map<K, V>.filterValuesEntry(
     predicate: (V) -> Boolean,
 ): Map<K, V> =
-    this.filterValuesDirect(predicate = predicate)
+    filterValuesDirect(predicate = predicate)
 
 internal inline fun <T> Iterable<T>.firstEntry(
     predicate: (T) -> Boolean,
 ): T? =
-    this.firstDirect(predicate)
+    firstDirect(predicate)
 
 internal inline fun String.firstLineEntry(): String =
-    this.firstLineDirect()
+    firstLineDirect()
 
 private inline fun SharedPreferences.getFloatEntry(
     key: String?,
     defValue: Float,
 ): Float =
-    this.getFloatDirect(key, defValue)
+    getFloatDirect(key, defValue)
 
 private inline fun SharedPreferences.getLongEntry(
     key: String?,
     defValue: Long,
 ): Long =
-    this.getLongDirect(key, defValue)
+    getLongDirect(key, defValue)
 
 internal inline fun hasSchemePrefixEntry(lower: String): Boolean =
     hasSchemePrefixDirect(lower)
@@ -15126,17 +15186,17 @@ internal inline fun hasSchemePrefixEntry(lower: String): Boolean =
 internal inline fun String.importIdsEntry(
     maxParts: Int = SharedIntMaxValue,
 ): List<String> =
-    this.importIdsDirect(maxParts)
+    importIdsDirect(maxParts)
 
 internal inline fun isMonthKeyEntry(key: String): Boolean =
     isMonthKeyDirect(key)
 
 internal inline fun String.linesEntry(): List<String> =
-    this.linesDirect()
+    linesDirect()
 
 
 internal inline fun File.mkdirsEntry(): Boolean =
-    this.mkdirsDirect()
+    mkdirsDirect()
 
 internal inline fun <T> mutableSetOfEntry(
     vararg elements: T,
@@ -15145,29 +15205,29 @@ internal inline fun <T> mutableSetOfEntry(
 
 internal inline fun URLConnection.outputStreamEntry(
 ): OutputStream =
-    this.outputStreamDirect()
+    outputStreamDirect()
 
 private inline fun SharedPreferences.Editor.putLongEntry(
     key: String?,
     value: Long,
 ): SharedPreferences.Editor =
-    this.putLongDirect(key, value)
+    putLongDirect(key, value)
 
 private inline fun SharedPreferences.Editor.putStringSetEntry(
     key: String?,
     values: Set<String>?,
 ): SharedPreferences.Editor =
-    this.putStringSetDirect(key, values)
+    putStringSetDirect(key, values)
 
 internal inline fun String.replaceCompareUnsafeEntry(): String =
-    this.replaceCompareUnsafeDirect()
+    replaceCompareUnsafeDirect()
 
 
 
 internal inline fun <T> MutableList<T>.sortByDoubleEntry(
     selector: (T) -> Double,
 ) =
-    this.sortByDoubleDirect(selector)
+    sortByDoubleDirect(selector)
 
 
 
@@ -15175,57 +15235,57 @@ internal inline fun <T> MutableList<T>.sortByDoubleEntry(
 internal inline fun Iterable<String>.sortedJoinEntry(
     separator: String,
 ): String =
-    this.sortedJoinDirect(separator)
+    sortedJoinDirect(separator)
 
 internal inline fun String.splitCharsEntry(
     vararg seps: Char,
     maxParts: Int = SharedIntMaxValue,
 ): List<String> =
-    this.splitCharsDirect(*seps, maxParts = maxParts)
+    splitCharsDirect(*seps, maxParts = maxParts)
 
 internal inline fun String.splitImportEntry(
     maxParts: Int = SharedIntMaxValue,
 ): List<String> =
-    this.splitImportDirect(maxParts)
+    splitImportDirect(maxParts)
 
 internal inline fun String.stripMdBulletEntry(): String =
-    this.stripMdBulletDirect()
+    stripMdBulletDirect()
 
 internal inline fun String.stripMdLinksEntry(): String =
-    this.stripMdLinksDirect()
+    stripMdLinksDirect()
 
 internal inline fun <T> List<T>.subListEntry(
     fromIndex: Int,
     toIndex: Int,
 ): List<T> =
-    this.subListDirect(fromIndex, toIndex)
+    subListDirect(fromIndex, toIndex)
 
 internal inline fun String.substringAfterEntry(
     delimiter: Char,
     missingDelimiterValue: String = this,
 ): String =
-    this.substringAfterDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
+    substringAfterDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
 internal inline fun String.substringAfterEntry(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String =
-    this.substringAfterDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
+    substringAfterDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
 internal inline fun String.substringAfterLastEntry(
     delimiter: Char,
     missingDelimiterValue: String = this,
 ): String =
-    this.substringAfterLastDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
+    substringAfterLastDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
 internal inline fun String.substringAfterLastEntry(
     delimiter: String,
     missingDelimiterValue: String = this,
 ): String =
-    this.substringAfterLastDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
+    substringAfterLastDirect(delimiter = delimiter, missingDelimiterValue = missingDelimiterValue)
 
 internal inline fun String.uppercaseEntry(): String =
-    this.uppercaseDirect()
+    uppercaseDirect()
 
 internal suspend fun <T> withDefaultEntry(
     block: suspend CoroutineScope.() -> T,
