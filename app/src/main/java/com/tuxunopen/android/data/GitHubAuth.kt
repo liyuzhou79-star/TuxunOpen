@@ -181,7 +181,7 @@ object GitHubAuth {
     // kept; a plain-http or javascript: value from a
     // broken response/cache never reaches the image
     // loader. Real GitHub avatars are https.
-    private fun httpsOrNull(url: String?): String? =
+    private inline fun httpsOrNull(url: String?): String? =
         url?.trimEntry()?.takeIfEntry {
             // Fail-safe (v10.1.0): same https host
             // guard as downloads/images; a private-

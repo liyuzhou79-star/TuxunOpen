@@ -422,7 +422,7 @@ private val imageLoadMutexes =
 private val imageFailureUntil =
     java.util.concurrent.ConcurrentHashMap<String, Long>(256)
 
-private fun markImageFailed(url: String) {
+private inline fun markImageFailed(url: String) {
     if (imageFailureUntil.sizeEntry() > 1024) {
         imageFailureUntil.clearEntry()
     }

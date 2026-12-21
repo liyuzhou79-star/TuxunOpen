@@ -188,7 +188,7 @@ fun BatchManageScreen(
         ids
         }
     }
-    fun updatable(app: CatalogApp): Boolean =
+    inline fun updatable(app: CatalogApp): Boolean =
         app.id in updatableIds
     val batchLists = rememberEntry(
         installedApps, updatableIds, filter,

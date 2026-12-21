@@ -151,7 +151,7 @@ private fun runV20Action(
     }
 }
 
-private fun sharePlainText(context: Context, title: String, text: String) {
+private inline fun sharePlainText(context: Context, title: String, text: String) {
     try {
         context.safeStartActivityEntry(
             createChooserEntry(
@@ -2644,6 +2644,11 @@ null, null, ),
     "性能",
     "目录为什么有一阵子没涨？",
     "查到了：搜索翻页翻过了官方接口能给的范围，那几轮等于白查。这一版修好了，硬门槛不变，名单样子逐条一样。",
+    "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么又瘦了一点？",
+    "包内离线目录做了第二十一轮瘦身、一批小函数改成直接展开少绕一层；名单内容、顺序、数字和样子与以前逐条一样，目录继续向 6500 个推进。",
     "打开我的", V20Action.TAB_MY,
 ),
 )

@@ -1014,14 +1014,14 @@ internal fun String.endsWithDirect(
     return true
 }
 
-internal fun String.removePrefixDirect(prefix: String): String =
+internal inline fun String.removePrefixDirect(prefix: String): String =
     if (startsWithEntry(prefix)) {
         substring(prefix.lengthEntry())
     } else {
         this
     }
 
-internal fun String.removeSuffixDirect(suffix: String): String =
+internal inline fun String.removeSuffixDirect(suffix: String): String =
     if (endsWithEntry(suffix)) {
         substring(0, length - suffix.lengthEntry())
     } else {
@@ -2479,7 +2479,7 @@ object CatalogParser {
         }
     }
 
-    private fun optLongOrNull(
+    private inline fun optLongOrNull(
         a: JSONObject,
         key: String,
         max: Long,
@@ -2517,7 +2517,7 @@ object CatalogParser {
      * text is byte-identical. Never splits a
      * surrogate pair at the cut.
      */
-    private fun capText(value: String, max: Int): String =
+    private inline fun capText(value: String, max: Int): String =
         if (value.isEmptyEntry()) {
             // Slim (v10.42.0): one shared empty
             // string instead of a fresh parsed ""
@@ -2760,6 +2760,65 @@ object CatalogParser {
         // No marker, no expansion: online and
         // older shapes read exactly as before.
         val slim20 = root.optInt("slim20", 0) == 1
+        // Slim (v10.130.0): twenty-first slim, bundled
+        // fallback only (top-level slim21
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim21 = root.optInt("slim21", 0) == 1
+        fun expandSlim21Text(value: String): String =
+            value
+                .replace("‰M", "hments")
+                .replace("‰L", "battery")
+                .replace("‰K", "enabled")
+                .replace("‰J", "Library")
+                .replace("‰I", "signing")
+                .replace("‰H", "already")
+                .replace("‰G", "channel")
+                .replace("‰F", "LSPosed")
+                .replace("‰E", "editing")
+                .replace("‰D", "ability")
+                .replace("‰C", "showing")
+                .replace("‰B", "category")
+                .replace("‰A", "contacts")
+                .replace("‰z", "Security")
+                .replace("‰y", "Cization")
+                .replace("‰x", "rustdesk")
+                .replace("‰w", "updating")
+                .replace("‰v", "adaptive")
+                .replace("‰u", "ReVanced")
+                .replace("‰t", "Universal")
+                .replace("‰s", "dedicated")
+                .replace("‰r", "Automatic")
+                .replace("‰q", "indicator")
+                .replace("‰p", "animation")
+                .replace("‰o", "g048f581c")
+                .replace("‰n", "Soundcore")
+                .replace("‰m", "dashboard")
+                .replace("‰l", "reporting")
+                .replace("‰k", "revanced-")
+                .replace("‰j", "RyanYuuki")
+                .replace("‰i", "nt4f04uNd")
+                .replace("‰h", "calculator")
+                .replace("‰g", "GreenStash")
+                .replace("‰f", "resolution")
+                .replace("‰e", "generation")
+                .replace("‰d", "dependency")
+                .replace("‰c", "Xed-Editor")
+                .replace("‰b", "spacecowboy")
+                .replace("‰a", "igorescodro")
+                .replace("‰9", "theovilardo")
+                .replace("‰8", "confirmation")
+                .replace("‰7", "Miscellaneous")
+                .replace("‰6", "tstore-adblock")
+                .replace("‰5", "TrackerControl")
+                .replace("‰4", "piwigo-flutter-app")
+                .replace("‰3", "www.virustotal.com")
+                .replace("‰2", "kreate.knighthat.me")
+                .replace("‰1", "appium-uiautomator2-")
         fun expandSlim20Text(value: String): String =
             value
                 .replace("‡M", "activity")
@@ -3171,7 +3230,7 @@ object CatalogParser {
                 .replace("¶3", "Added ")
                 .replace("¶2", " your ")
                 .replace("¶1", " support")
-        fun expandSlim10Text(value: String): String =
+        inline fun expandSlim10Text(value: String): String =
             value.replace("§k", "GitHub")
                 .replace("§j", " from ")
                 .replace("§i", "Change")
@@ -3192,7 +3251,7 @@ object CatalogParser {
                 .replace("§3", " Android ")
                 .replace("§2", " by @")
                 .replace("§1", " in ~/g/")
-        fun expandSlim9Text(value: String): String =
+        inline fun expandSlim9Text(value: String): String =
             value.replace("~m~", "/compare/")
                 .replace("~p~", "/pull/")
                 .replace("~c~", "**Full Changelog**: ")
@@ -3202,8 +3261,9 @@ object CatalogParser {
                 .replace("~/f/", "https://f-droid.org/repo/")
                 .replace("~/r/", "https://raw.githubusercontent.com/")
                 .replace("~/g/", "https://github.com/")
-        fun expandBundledText(value: String): String {
+        inline fun expandBundledText(value: String): String {
             var out = value
+            if (slim21) out = expandSlim21Text(out)
             if (slim20) out = expandSlim20Text(out)
             if (slim19) out = expandSlim19Text(out)
             if (slim18) out = expandSlim18Text(out)
@@ -3225,7 +3285,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -4491,7 +4551,7 @@ object CatalogRepository {
      * next load read as unknown. Tmp + rename,
      * same value, same file.
      */
-    private fun writeCacheMeta(context: Context, millis: Long) {
+    private inline fun writeCacheMeta(context: Context, millis: Long) {
         val target = cacheMetaFileCatalogRepositoryEntry(context)
         val tmp = fileEntry(
             context.filesDir,
@@ -4510,7 +4570,7 @@ object CatalogRepository {
     }
 
     /** The cache file actually on disk (gz preferred), or null. */
-    private fun activeCacheFile(context: Context): File? =
+    private inline fun activeCacheFile(context: Context): File? =
         // Perf (v6.79.0): length() one-stat (0 when absent);
         // an empty cache file no longer shadows the bundled
         // catalog only to fail parsing.
@@ -4644,12 +4704,12 @@ object CatalogRepository {
     // uses a unique tmp name, cleaned up in finally.
     private val cacheWriteLock = Any()
 
-    private fun writeCacheText(context: Context, text: String) =
+    private inline fun writeCacheText(context: Context, text: String) =
         synchronizedEntry(cacheWriteLock) {
             writeCacheTextLocked(context, text)
         }
 
-    private fun writeCacheTextLocked(
+    private inline fun writeCacheTextLocked(
         context: Context,
         text: String,
     ) {
@@ -4724,7 +4784,7 @@ object CatalogRepository {
         f.lengthEntry() to f.lastModifiedEntry()
 
     /** Remember [catalog] as the parse of the cache file as-is. */
-    private fun primeCacheMemo(context: Context, catalog: Catalog) {
+    private inline fun primeCacheMemo(context: Context, catalog: Catalog) {
         synchronizedEntry(memoLock) {
             cacheMemo = catalog
             cacheMemoStamp = activeCacheFileCatalogRepositoryEntry(context)?.letEntry { cacheStampCatalogRepositoryEntry(it) }
@@ -7355,7 +7415,7 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         better: Int = 0,
         differs: Boolean = l != r,
     ) = AppFieldDiff(key, label, l, r, differs, better)
-    fun higherWins(l: Long?, r: Long?): Int =
+    inline fun higherWins(l: Long?, r: Long?): Int =
         if (l == null || r == null || l == r) 0 else if (l > r) 1 else -1
     fun known(v: String) = v.ifBlankDirect { "未知" }
     val versionCmp = compareVersionsEntry(left.version, right.version)
@@ -8507,7 +8567,7 @@ object SettingsBackup {
         return out
     }
 
-    private fun stringList(arr: JSONArray?): List<String>? =
+    private inline fun stringList(arr: JSONArray?): List<String>? =
         arr?.letEntry {
             // Perf (v6.65.0): range + map copied; collect
             // directly. Same strings, same order.
@@ -9158,7 +9218,7 @@ object CatalogChangelogParser {
         )
     }
 
-    private fun entryId(entry: JSONObject): String? =
+    private inline fun entryId(entry: JSONObject): String? =
         entry.optStringEntry("id").trimEntry()
             .ifBlankDirect { entry.optStringEntry("appId").trimEntry() }
             .ifBlankOrNullDirect()

@@ -147,7 +147,7 @@ private fun InfoCard(title: String, body: String) {
     }
 }
 
-private fun shareText(
+private inline fun shareText(
     context: android.content.Context,
     title: String,
     text: String,

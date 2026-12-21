@@ -1181,7 +1181,7 @@ object Downloader {
     fun cancel(appId: String) { cancelledIds.addDirect(appId) }
     fun isCancelled(appId: String): Boolean = appId in cancelledIds
 
-    private fun downloadDir(context: Context): File =
+    private inline fun downloadDir(context: Context): File =
         fileEntry(context.cacheDir, "downloads")
             .applyEntry { if (!exists()) mkdirs() }
 
@@ -2356,7 +2356,7 @@ object IconPreloader {
         ): Boolean = size > 8192
     }
 
-    private fun cacheName(url: String): String =
+    private inline fun cacheName(url: String): String =
         synchronizedEntry(nameMemo) {
             nameMemo.getOrPutEntry(url) {
                 SHA256.get()

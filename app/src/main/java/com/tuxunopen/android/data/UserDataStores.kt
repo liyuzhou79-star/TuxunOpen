@@ -167,7 +167,7 @@ object FavoriteGroups {
         return parsed
     }
 
-    private fun persist(context: Context, groups: List<FavoriteGroup>) {
+    private inline fun persist(context: Context, groups: List<FavoriteGroup>) {
         val arr = jsonArrayOfEntry(groups) { FavoritesShare.groupToJsonEntry(it) }
         prefs(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
@@ -196,7 +196,7 @@ object FavoriteGroups {
         return clean
     }
 
-    private fun checkNameFree(
+    private inline fun checkNameFree(
         groups: List<FavoriteGroup>,
         name: String,
         exceptId: String?,
@@ -1091,7 +1091,7 @@ object SavedSearches {
         return parsed
     }
 
-    private fun persist(context: Context, searches: List<SavedSearch>) {
+    private inline fun persist(context: Context, searches: List<SavedSearch>) {
         val arr = jsonArrayOfEntry(searches) { searchToJsonSavedSearchesEntry(it) }
         prefsSavedSearchesEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
@@ -2125,7 +2125,7 @@ object HomeSectionsStore {
         return parsed
     }
 
-    private fun persist(
+    private inline fun persist(
         context: Context,
         settings: List<HomeSectionSetting>,
     ) {

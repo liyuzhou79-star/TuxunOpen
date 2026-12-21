@@ -113,7 +113,7 @@ private fun V17Card(content: @Composable () -> Unit) {
     }
 }
 
-private fun sharePlainText(
+private inline fun sharePlainText(
     context: android.content.Context,
     title: String,
     text: String,

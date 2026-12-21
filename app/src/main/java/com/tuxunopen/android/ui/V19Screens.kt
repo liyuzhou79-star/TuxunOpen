@@ -1909,7 +1909,7 @@ private inline fun drawLayout(
     return y + layout.height
 }
 
-private fun drawRoundedBitmap(
+private inline fun drawRoundedBitmap(
     canvas: Canvas,
     bitmap: Bitmap,
     dest: RectF,
