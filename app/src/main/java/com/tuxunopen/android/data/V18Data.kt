@@ -245,7 +245,7 @@ sb.appendLineEntry()
 sb.appendLineEntry("## 权限差在哪")
 sb.appendLineEntry()
 sb.appendLineEntry(
-"- 两边都要：${comparison.commonPermissions}"
+"- 两边都要：" + comparison.commonPermissions
 .joinEntry("、").ifBlankDirect { "无"},
 )
 sb.appendLineEntry(

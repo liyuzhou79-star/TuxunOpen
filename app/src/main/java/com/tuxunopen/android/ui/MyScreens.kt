@@ -2264,7 +2264,7 @@ private inline fun queueStatusText(download: DownloadState): String =
             appendEntry("下载中 ${download.percent}" + "%")
             if (download.totalBytes > 0) {
                 appendEntry(
-                    " · ${com.tuxunopen.android.data}"
+                    " · " + com.tuxunopen.android.data
                         .formatSize(download.doneBytes) + " / " +
                         com.tuxunopen.android.data
                             .formatSize(download.totalBytes),
@@ -2272,7 +2272,7 @@ private inline fun queueStatusText(download: DownloadState): String =
             }
             if (download.bytesPerSecond > 0) {
                 appendEntry(
-                    " · ${com.tuxunopen.android.data}"
+                    " · " + com.tuxunopen.android.data
                         .formatSize(download.bytesPerSecond) + "/s",
                 )
             }
@@ -3555,7 +3555,7 @@ private fun SettingsScreen(
                             } else {
                                 "已订阅 ${state.subscriptions.sizeEntry()} 个" +
                                     if (subscribed.firstEntry() > 0) {
-                                        "：${subscribed.secondEntry()}"
+                                        "：" + subscribed.secondEntry()
                                             .joinEntry("、") +
                                             if (subscribed.firstEntry() > 5) {
                                                 "等"
@@ -5655,7 +5655,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     )
                     if (avgSize > 0) {
                         AppBodyTextEntry(
-                            "平均安装包 ${com.tuxunopen.android.data}"
+                            "平均安装包 " + com.tuxunopen.android.data
                                 .formatSize(avgSize),
                             color = appOnSurfaceVariantColorEntry(),
                         )
@@ -6338,7 +6338,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         AppSmallTextEntry(
                             summary.representatives +
                                 if (authorStars > 0) {
-                                    " · 共 ★ ${com.tuxunopen.android}"
+                                    " · 共 ★ " + com.tuxunopen.android
                                         .data.formatStars(authorStars)
                                 } else {
                                     ""

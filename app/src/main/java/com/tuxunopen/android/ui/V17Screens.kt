@@ -1124,7 +1124,7 @@ internal fun UpdatePolicyScreen(
                         )
                         SpacerW10Entry()
                         AppBodySemiBoldTextEntry(
-                            "每天 ${AutoUpdatePolicy}"
+                            "每天 " + AutoUpdatePolicy
                                 .windowLabel(settings) +
                                 " 可以自动下载" +
                                 if (settings.autoUpdateAllDay) {
