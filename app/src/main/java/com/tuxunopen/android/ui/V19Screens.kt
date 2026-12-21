@@ -297,7 +297,7 @@ private inline fun subMatchingCached(
 }
 
 @Composable
-fun SubscriptionManageScreen(
+internal fun SubscriptionManageScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -1255,7 +1255,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
 }
 
 @Composable
-fun PerformanceScreen(
+internal fun PerformanceScreen(
     state: StoreState,
     onBack: () -> Unit,
 ) {
@@ -2236,7 +2236,7 @@ private inline fun saveShareCardToGallery(
  * layer rule); the default card is catalog facts only.
  */
 @Composable
-fun ShareCardDialog(
+internal fun ShareCardDialog(
     state: StoreState,
     app: CatalogApp,
     onDismiss: () -> Unit,

@@ -301,7 +301,7 @@ object FavoriteGroups {
      * Delete a group. Its apps stay favorites, just ungrouped.
      * False when the group was already gone.
      */
-    fun delete(context: Context, groupId: String): Boolean {
+    internal fun delete(context: Context, groupId: String): Boolean {
         val groups = loadRaw(context)
         // Perf (v6.62.0): filter copied the group list;
         // collect directly. Same stored groups.
@@ -391,14 +391,14 @@ object FavoriteGroups {
     }
 
     /** Add to a group; same move semantics as [moveApp]. */
-    inline fun addApp(
+    internal inline fun addApp(
         context: Context,
         groupId: String,
         appId: String,
     ): FavoriteGroup? = moveApp(context, appId, groupId)
 
     /** The group holding [appId], or null when ungrouped/unfavorited. */
-    fun groupOf(context: Context, appId: String): FavoriteGroup? {
+    internal fun groupOf(context: Context, appId: String): FavoriteGroup? {
         if (appId !in FavoritesStore.loadFavoritesStoreEntry(context)) return null
         // Perf (v6.66.0): firstOrNull lambda pass;
         // scan directly to the hit.
@@ -448,7 +448,7 @@ object FavoriteGroups {
     }
 
     /** Ungrouped favorite ids; same as appIdsInGroup(context, null). */
-    inline fun ungroupedIds(context: Context): Set<String> =
+    internal inline fun ungroupedIds(context: Context): Set<String> =
         appIdsInGroup(context, null)
 
     /**
@@ -456,7 +456,7 @@ object FavoriteGroups {
      * order for a group and catalog order for ungrouped. Ids the
      * catalog no longer knows are skipped, not faked.
      */
-    fun appsInGroup(
+    internal fun appsInGroup(
         context: Context,
         groupId: String?,
         catalog: List<CatalogApp>,
@@ -519,7 +519,7 @@ object FavoriteGroups {
     }
 
     /** Persist a new display order; unknown ids are ignored. */
-    fun reorder(context: Context, orderedGroupIds: List<String>) {
+    internal fun reorder(context: Context, orderedGroupIds: List<String>) {
         val groups = loadRaw(context)
         // Perf (v6.64.0): withIndex + associate + map
         // copied the order and the groups; build both
@@ -543,7 +543,7 @@ object FavoriteGroups {
      * Drop stored memberships for apps that are no longer
      * favorites. Returns how many memberships were dropped.
      */
-    fun syncWithFavorites(context: Context): Int {
+    internal fun syncWithFavorites(context: Context): Int {
         val favorites = FavoritesStore.loadFavoritesStoreEntry(context)
         var dropped = 0
         val groups = loadRaw(context)
@@ -572,7 +572,7 @@ object FavoriteGroups {
      * Drop memberships whose ids the catalog no longer knows.
      * Call only with a complete catalog; returns drops.
      */
-    fun prune(context: Context, validIds: Set<String>): Int {
+    internal fun prune(context: Context, validIds: Set<String>): Int {
         var dropped = 0
         val groups = loadRaw(context)
         // Perf (v6.64.0): map + filter copied the
@@ -597,7 +597,7 @@ object FavoriteGroups {
     }
 
     /** Replace all groups (backup restore with replace semantics). */
-    fun replaceAll(
+    internal fun replaceAll(
         context: Context,
         groups: List<FavoriteGroup>,
     ): List<FavoriteGroup> {
@@ -613,7 +613,7 @@ object FavoriteGroups {
      * with a different local group). Members are favorited too.
      * [validIds], when given, drops members the catalog lacks.
      */
-    fun mergeImported(
+    internal fun mergeImported(
         context: Context,
         imported: List<FavoriteGroup>,
         validIds: Set<String>? = null,
@@ -772,7 +772,7 @@ object FavoriteGroups {
     }
 
     /** Groups as a JSON array, for backup/favorites export. */
-    fun exportJsonArray(context: Context): JSONArray {
+    internal fun exportJsonArray(context: Context): JSONArray {
         val arr = jsonArrayOfEntry(list(context)) { FavoritesShare.groupToJsonEntry(it) }
         return arr
     }
@@ -781,7 +781,7 @@ object FavoriteGroups {
      * Parse a groups JSON array (backup import). Malformed
      * entries are skipped; a non-array yields an empty list.
      */
-    fun parseJsonArray(arr: JSONArray?): List<FavoriteGroup> {
+    internal fun parseJsonArray(arr: JSONArray?): List<FavoriteGroup> {
         if (arr == null) return emptyListEntry()
         // Perf (v6.64.0): range + mapNotNull copied
         // the groups; collect directly. Same groups.
@@ -1130,7 +1130,7 @@ object SavedSearches {
      * IllegalArgumentException when there is nothing to save or
      * the cap is hit.
      */
-    fun save(
+    internal fun save(
         context: Context,
         name: String = "",
         query: String = "",
@@ -1257,7 +1257,7 @@ object SavedSearches {
     ): SavedSearch? = updateSavedSearchesEntry(context, id, pinned = pinned)
 
     /** Flip pinned; returns the new pinned state, null when gone. */
-    inline fun togglePin(context: Context, id: String): Boolean? {
+    internal inline fun togglePin(context: Context, id: String): Boolean? {
         val current = get(context, id) ?: return null
         return setPinned(context, id, !current.pinned)?.pinned
     }
@@ -1267,7 +1267,7 @@ object SavedSearches {
      * useCount and lastUsedAt, which is what floats common
      * filters up under the pinned ones.
      */
-    fun markUsed(
+    internal fun markUsed(
         context: Context,
         id: String,
         nowMillis: Long = nowMillisEntry(),
@@ -1288,7 +1288,7 @@ object SavedSearches {
         return updated
     }
 
-    fun delete(context: Context, id: String): Boolean {
+    internal fun delete(context: Context, id: String): Boolean {
         val searches = loadRawSavedSearchesEntry(context)
         // Perf (v6.64.0): filter copied the searches;
         // collect directly. Same remainder.
@@ -1306,7 +1306,7 @@ object SavedSearches {
     }
 
     /** Replace all saved searches (backup restore). */
-    fun replaceAll(
+    internal fun replaceAll(
         context: Context,
         searches: List<SavedSearch>,
     ): List<SavedSearch> {
@@ -1320,7 +1320,7 @@ object SavedSearches {
      * wins, use counts add up), new ones are added up to the cap.
      * Returns how many were newly added.
      */
-    fun mergeImported(
+    internal fun mergeImported(
         context: Context,
         imported: List<SavedSearch>,
     ): Int {
@@ -1409,13 +1409,13 @@ object SavedSearches {
     }
 
     /** Saved searches as a JSON array, for backup export. */
-    fun exportJsonArray(context: Context): JSONArray {
+    internal fun exportJsonArray(context: Context): JSONArray {
         val arr = jsonArrayOfEntry(list(context)) { searchToJsonSavedSearchesEntry(it) }
         return arr
     }
 
     /** Parse a saved-searches JSON array (backup import). */
-    fun parseJsonArray(arr: JSONArray?): List<SavedSearch> {
+    internal fun parseJsonArray(arr: JSONArray?): List<SavedSearch> {
         if (arr == null) return emptyListEntry()
         // Perf (v6.64.0): range + mapNotNull copied
         // the searches; collect directly.
@@ -1503,7 +1503,7 @@ data class PersonalNoteImportResult(
 )
 
 /** Plain words for a personal rating; 0 reads as unrated, not bad. */
-inline fun personalRatingLabel(rating: Int): String = when (rating) {
+internal inline fun personalRatingLabel(rating: Int): String = when (rating) {
     1 -> "不喜欢"
     2 -> "一般"
     3 -> "还行"
@@ -1671,7 +1671,7 @@ object PersonalNotesStore {
      * Set both fields at once. Rating 0 plus a blank note deletes
      * the entry and returns null; otherwise returns what was stored.
      */
-    fun save(
+    internal fun save(
         context: Context,
         appId: String,
         rating: Int,
@@ -1729,7 +1729,7 @@ object PersonalNotesStore {
     }
 
     /** Drop entries for apps the catalog no longer knows. */
-    fun prune(context: Context, validIds: Set<String>): Int {
+    internal fun prune(context: Context, validIds: Set<String>): Int {
         val entries = loadRawPersonalNotesStoreEntry(context)
         // Perf (v6.64.0): filter copied the entries;
         // collect directly. Same remainder.
@@ -1743,7 +1743,7 @@ object PersonalNotesStore {
     }
 
     /** Replace everything (backup restore / tests). */
-    fun replaceAll(context: Context, entries: List<PersonalAppNote>) {
+    internal fun replaceAll(context: Context, entries: List<PersonalAppNote>) {
         val seen = hashSetEntry<String>(entries.sizeEntry() * 2)
         // Perf (v6.64.0): mapNotNull copied the kept
         // entries; collect directly. Same entries.
@@ -1771,7 +1771,7 @@ object PersonalNotesStore {
      * copy, so re-importing the same backup changes nothing).
      * [validIds], when given, drops entries the catalog lost.
      */
-    fun mergeImported(
+    internal fun mergeImported(
         context: Context,
         imported: List<PersonalAppNote>,
         validIds: Set<String>? = null,
@@ -1819,13 +1819,13 @@ object PersonalNotesStore {
     }
 
     /** Entries as a JSON array, for backup export. */
-    fun exportJsonArray(context: Context): JSONArray {
+    internal fun exportJsonArray(context: Context): JSONArray {
         val arr = jsonArrayOfEntry(list(context)) { noteToJsonPersonalNotesStoreEntry(it) }
         return arr
     }
 
     /** Parse a personal-notes JSON array (backup import). */
-    fun parseJsonArray(arr: JSONArray?): List<PersonalAppNote> {
+    internal fun parseJsonArray(arr: JSONArray?): List<PersonalAppNote> {
         if (arr == null) return emptyListEntry()
         val seen = hashSetEntry<String>()
         // Perf (v6.64.0): range + mapNotNull + filter
@@ -2170,7 +2170,7 @@ object HomeSectionsStore {
         return normalizeHomeSectionsEntry(loadStoredHomeSectionsStoreEntry(context))
     }
 
-    inline fun visibleCount(context: Context): Int {
+    internal inline fun visibleCount(context: Context): Int {
         // Perf (v6.64.0): count{} lambda pass; count
         // in place. Same number.
         var visible = 0
@@ -2180,12 +2180,12 @@ object HomeSectionsStore {
         return visible
     }
 
-    fun save(context: Context, settings: List<HomeSectionSetting>) {
+    internal fun save(context: Context, settings: List<HomeSectionSetting>) {
         persistHomeSectionsStoreEntry(context, settings)
     }
 
     /** Show/hide one section; order is untouched. */
-    fun setVisible(
+    internal fun setVisible(
         context: Context,
         section: HomeSection,
         visible: Boolean,
@@ -2232,7 +2232,7 @@ object HomeSectionsStore {
      * from [orderedIds] keep their visibility and follow in their
      * previous relative order; unknown ids are ignored.
      */
-    fun reorder(
+    internal fun reorder(
         context: Context,
         orderedIds: List<String>,
     ): List<HomeSectionSetting> {
@@ -2257,19 +2257,19 @@ object HomeSectionsStore {
     }
 
     /** Back to the factory slim home (four sections). */
-    fun reset(context: Context) {
+    internal fun reset(context: Context) {
         prefsHomeSectionsStoreEntry(context).editEntry().clearEntry()
             .putBooleanEntry(KEY_SLIM_V34, true).applyEntry()
     }
 
     /** Layout as a JSON array, for backup export. */
-    fun exportJsonArray(context: Context): JSONArray {
+    internal fun exportJsonArray(context: Context): JSONArray {
         val arr = jsonArrayOfEntry(loadHomeSectionsStoreEntry(context)) { settingToJsonHomeSectionsStoreEntry(it) }
         return arr
     }
 
     /** Parse a home-sections JSON array (backup import). */
-    fun parseJsonArray(arr: JSONArray?): List<HomeSectionSetting> {
+    internal fun parseJsonArray(arr: JSONArray?): List<HomeSectionSetting> {
         if (arr == null) return emptyListEntry()
         // Perf (v6.64.0): range + mapNotNull copied
         // the settings; collect directly.
@@ -2298,7 +2298,7 @@ object HomeSectionsStore {
      * import changes nothing and returns false, so a backup from
      * before this feature cannot wipe a customized home page.
      */
-    fun replaceAll(
+    internal fun replaceAll(
         context: Context,
         imported: List<HomeSectionSetting>,
     ): Boolean {
@@ -2334,7 +2334,7 @@ enum class InboxKind(val id: String, val label: String) {
 
     companion object {
         /** Unknown/blank ids (old backups, future kinds) = null. */
-        fun fromId(id: String?): InboxKind? {
+        internal fun fromId(id: String?): InboxKind? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
@@ -2616,7 +2616,7 @@ object NotificationInboxStore {
     }
 
     /** "X 有新版 v1.2" — deduped per app + catalog version. */
-    fun addUpdate(
+    internal fun addUpdate(
         context: Context,
         app: CatalogApp,
         installedVersion: String? = null,
@@ -2636,7 +2636,7 @@ object NotificationInboxStore {
     )
 
     /** Download finished (or failed) for one app. */
-    fun addDownloadDone(
+    internal fun addDownloadDone(
         context: Context,
         appId: String,
         appName: String,
@@ -2665,7 +2665,7 @@ object NotificationInboxStore {
     )
 
     /** One catalog refresh's change, from its stored history entry. */
-    fun addCatalogChange(
+    internal fun addCatalogChange(
         context: Context,
         entry: CatalogChangeEntry,
         nowMillis: Long = entry.timeMillis,
@@ -2687,7 +2687,7 @@ object NotificationInboxStore {
     }
 
     /** Catalog change from raw counts, when no history entry exists. */
-    fun addCatalogChange(
+    internal fun addCatalogChange(
         context: Context,
         added: Int,
         updated: Int,
@@ -2737,11 +2737,11 @@ object NotificationInboxStore {
         return true
     }
 
-    inline fun markRead(context: Context, id: String): Boolean =
+    internal inline fun markRead(context: Context, id: String): Boolean =
         setRead(context, id, read = true)
 
     /** Mark everything (or one kind) read; returns how many flipped. */
-    fun markAllRead(
+    internal fun markAllRead(
         context: Context,
         kind: InboxKind? = null,
     ): Int {
@@ -2765,7 +2765,7 @@ object NotificationInboxStore {
     }
 
     /** Delete one entry; false when it was already gone. */
-    fun delete(context: Context, id: String): Boolean {
+    internal fun delete(context: Context, id: String): Boolean {
         val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): filter copied the inbox;
         // collect directly. Same remainder.
@@ -2779,7 +2779,7 @@ object NotificationInboxStore {
     }
 
     /** Delete read entries (keep unread); returns how many went. */
-    fun clearRead(context: Context): Int {
+    internal fun clearRead(context: Context): Int {
         val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): filter copied the inbox;
         // collect directly. Same remainder.
@@ -2807,13 +2807,13 @@ object NotificationInboxStore {
     }
 
     /** Entries as a JSON array, for backup export. */
-    fun exportJsonArray(context: Context): JSONArray {
+    internal fun exportJsonArray(context: Context): JSONArray {
         val arr = jsonArrayOfEntry(loadRawNotificationInboxStoreEntry(context)) { entryToJsonNotificationInboxStoreEntry(it) }
         return arr
     }
 
     /** Parse an inbox JSON array (backup import). */
-    fun parseJsonArray(arr: JSONArray?): List<InboxEntry> {
+    internal fun parseJsonArray(arr: JSONArray?): List<InboxEntry> {
         if (arr == null) return emptyListEntry()
         // Perf (v6.64.0): range + mapNotNull copied
         // the entries; collect directly.
@@ -2835,7 +2835,7 @@ object NotificationInboxStore {
      * anything else is added. Returns how many were new, so
      * re-importing the same backup adds 0.
      */
-    fun mergeImported(
+    internal fun mergeImported(
         context: Context,
         imported: List<InboxEntry>,
     ): Int {
@@ -2965,7 +2965,7 @@ object InstalledListExport {
         category = app.category,
     )
 
-    fun summarize(entries: List<InstalledListEntry>): InstalledListSummary {
+    internal fun summarize(entries: List<InstalledListEntry>): InstalledListSummary {
         // Perf (v6.64.0): count{} + sumOf walked the
         // rows twice; one pass does both.
         var updatable = 0
@@ -2982,7 +2982,7 @@ object InstalledListExport {
     }
 
     /** Human-readable share text, one app per line. */
-    fun exportText(
+    internal fun exportText(
         entries: List<InstalledListEntry>,
         exportedAtMillis: Long = nowMillisEntry(),
     ): String {
@@ -3005,7 +3005,7 @@ object InstalledListExport {
     }
 
     /** Machine-readable export; [parseJson] reads it back. */
-    fun exportJson(
+    internal fun exportJson(
         entries: List<InstalledListEntry>,
         exportedAtMillis: Long = nowMillisEntry(),
     ): String {
@@ -3041,7 +3041,7 @@ object InstalledListExport {
      * returns empty rather than throwing, so the UI can say
      * "没读到清单" in its own words.
      */
-    fun parseJson(text: String): List<InstalledListEntry> {
+    internal fun parseJson(text: String): List<InstalledListEntry> {
         // Fail-safe (v10.1.0): same paste cap as the
         // other imports; a multi-MB paste must not
         // hang the page. No silent truncation.
@@ -3117,7 +3117,7 @@ enum class BatchOperation(val id: String, val label: String) {
     EXPORT("export", "导出清单");
 
     companion object {
-        fun fromId(id: String?): BatchOperation? {
+        internal fun fromId(id: String?): BatchOperation? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
@@ -3140,7 +3140,7 @@ enum class BatchItemStatus(val id: String, val label: String) {
         get() = this == DONE || this == FAILED || this == SKIPPED
 
     companion object {
-        fun fromId(id: String?): BatchItemStatus? {
+        internal fun fromId(id: String?): BatchItemStatus? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
@@ -3280,7 +3280,7 @@ object BatchSelectionStore {
         return out
     }
 
-    fun save(context: Context, ids: Set<String>) {
+    internal fun save(context: Context, ids: Set<String>) {
         val cleaned = cleanBatchSelectionStoreEntry(ids)
         if (cleaned.isEmptyEntry()) {
             prefsBatchSelectionStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
@@ -3292,7 +3292,7 @@ object BatchSelectionStore {
     }
 
     /** Toggle one id; returns the new selection. */
-    fun toggle(context: Context, appId: String): Set<String> {
+    internal fun toggle(context: Context, appId: String): Set<String> {
         val current = linkedHashSetEntry(load(context))
         val id = appId.trimEntry()
         if (id in current) current.removeEntry(id) else current.addEntry(id)
@@ -3302,7 +3302,7 @@ object BatchSelectionStore {
     }
 
     /** Add all [ids] (select-all over the visible list). */
-    fun selectAll(
+    internal fun selectAll(
         context: Context,
         ids: Collection<String>,
     ): Set<String> {
@@ -3312,7 +3312,7 @@ object BatchSelectionStore {
     }
 
     /** Flip every id in [ids] (invert over the visible list). */
-    fun invert(
+    internal fun invert(
         context: Context,
         ids: Collection<String>,
     ): Set<String> {
@@ -3330,7 +3330,7 @@ object BatchSelectionStore {
     }
 
     /** Drop selected ids the catalog no longer knows. */
-    fun prune(context: Context, validIds: Set<String>): Int {
+    internal fun prune(context: Context, validIds: Set<String>): Int {
         val current = load(context)
         val next = current intersect validIds
         save(context, next)
@@ -3448,7 +3448,7 @@ object BatchOperationStore {
         return parsed
     }
 
-    fun save(context: Context, state: BatchOperationState) {
+    internal fun save(context: Context, state: BatchOperationState) {
         prefsBatchOperationStoreEntry(context).editEntry()
             .putStringEntry(KEY, stateToJsonBatchOperationStoreEntry(state).toStringEntry())
             .applyEntry()
@@ -3488,7 +3488,7 @@ object BatchOperationStore {
      * Move one app to [status]; returns the new state, or null
      * when there is no operation or the id is not in it.
      */
-    fun setStatus(
+    internal fun setStatus(
         context: Context,
         appId: String,
         status: BatchItemStatus,
@@ -3505,7 +3505,7 @@ object BatchOperationStore {
     }
 
     /** Failed/skipped back to pending for a retry round. */
-    fun retryUnfinished(
+    internal fun retryUnfinished(
         context: Context,
         nowMillis: Long = nowMillisEntry(),
     ): BatchOperationState? {
@@ -3525,18 +3525,18 @@ object BatchOperationStore {
     }
 
     /** State as a JSON object for backup export; null = none. */
-    fun exportJsonObject(context: Context): JSONObject? =
+    internal fun exportJsonObject(context: Context): JSONObject? =
         load(context)?.letEntry { stateToJsonBatchOperationStoreEntry(it) }
 
     /** Parse a backup's batch-operation object. */
-    fun parseJsonObject(obj: JSONObject?): BatchOperationState? =
+    internal fun parseJsonObject(obj: JSONObject?): BatchOperationState? =
         obj?.letEntry { stateFromJson(it) }
 
     /**
      * Apply an imported state only when it is newer than the
      * local one (or there is none). Returns whether it applied.
      */
-    inline fun mergeImported(
+    internal inline fun mergeImported(
         context: Context,
         imported: BatchOperationState,
     ): Boolean {
@@ -3939,7 +3939,7 @@ internal inline fun BatchOperationStore.mergeImportedBatchOperationStoreEntry(
     ): Boolean =
     mergeImported(context = context, imported = imported)
 
-internal inline fun normalizeHomeSectionsEntry(
+private inline fun normalizeHomeSectionsEntry(
     stored: List<HomeSectionSetting>,
 ): List<HomeSectionSetting> =
 normalizeHomeSections(stored = stored)
@@ -3951,7 +3951,7 @@ normalizeHomeSections(stored = stored)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal inline fun favoriteGroupEntry(
+private inline fun favoriteGroupEntry(
     id: String,
     name: String,
     appIds: List<String> = emptyListEntry(),
@@ -3961,21 +3961,21 @@ internal inline fun favoriteGroupEntry(
 ): FavoriteGroup =
     favoriteGroupDirect(id = id, name = name, appIds = appIds, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, sortOrder = sortOrder)
 
-internal inline fun favoriteGroupImportResultEntry(
+private inline fun favoriteGroupImportResultEntry(
     groupsAdded: Int,
     groupsMerged: Int,
     membersAdded: Int,
 ): FavoriteGroupImportResult =
     favoriteGroupImportResultDirect(groupsAdded = groupsAdded, groupsMerged = groupsMerged, membersAdded = membersAdded)
 
-internal inline fun homeSectionSettingEntry(
+private inline fun homeSectionSettingEntry(
     section: HomeSection,
     visible: Boolean = true,
     sortOrder: Int = 0,
 ): HomeSectionSetting =
     homeSectionSettingDirect(section = section, visible = visible, sortOrder = sortOrder)
 
-internal inline fun inboxEntryEntry(
+private inline fun inboxEntryEntry(
     id: String,
     kind: InboxKind,
     title: String,
@@ -4002,7 +4002,7 @@ private fun installedListEntryEntry(
 ): InstalledListEntry =
     installedListEntryDirect(appId = appId, name = name, packageName = packageName, installedVersion = installedVersion, installedVersionCode = installedVersionCode, catalogVersion = catalogVersion, hasUpdate = hasUpdate, apkBytes = apkBytes, sourceType = sourceType, license = license, category = category)
 
-internal inline fun personalAppNoteEntry(
+private inline fun personalAppNoteEntry(
     appId: String,
     rating: Int = 0,
     note: String = "",

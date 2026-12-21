@@ -24,10 +24,10 @@ import com.tuxunopen.android.data.alsoEntry
  */
 object Haptics {
     private var vibrator: Vibrator? = null
-    var enabled = true
+    internal var enabled = true
     private var strength = "medium"
 
-    fun init(context: Context) {
+    internal fun init(context: Context) {
         vibrator = if (SharedSdkInt >= SharedVersionCodeS) {
             val manager =
                 context.getSystemServiceEntry(SharedVibratorManagerService) as? VibratorManager
@@ -89,13 +89,13 @@ object Haptics {
     }
 
     /** 点按：CLICK */
-    fun click() = predefinedHapticsEntry(VibrationEffect.EFFECT_CLICK, 20)
+    internal fun click() = predefinedHapticsEntry(VibrationEffect.EFFECT_CLICK, 20)
 
     /** 双击 / 成功：DOUBLE_CLICK */
-    fun doubleClick() = predefinedHapticsEntry(VibrationEffect.EFFECT_DOUBLE_CLICK, 40)
+    internal fun doubleClick() = predefinedHapticsEntry(VibrationEffect.EFFECT_DOUBLE_CLICK, 40)
 
     /** 轻滴答：TICK（滑块步进、开关切换） */
-    fun tick() = predefinedHapticsEntry(VibrationEffect.EFFECT_TICK, 12)
+    internal fun tick() = predefinedHapticsEntry(VibrationEffect.EFFECT_TICK, 12)
 
     /** 波形震动：pattern 为 [震, 停, 震, 停…] 毫秒序列，repeat = -1 不重复 */
     private inline fun waveform(pattern: LongArray, repeat: Int = -1) {

@@ -164,7 +164,7 @@ private inline fun monthEntriesCached(
 }
 
 @Composable
-fun MonthlyReportScreen(
+internal fun MonthlyReportScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -845,7 +845,7 @@ fun MonthlyReportScreen(
  * controller; this page only reads/drives the same snapshot.
  */
 @Composable
-fun WidgetScreen(
+internal fun WidgetScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,

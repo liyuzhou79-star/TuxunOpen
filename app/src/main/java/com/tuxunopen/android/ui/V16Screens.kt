@@ -168,7 +168,7 @@ private inline fun shareText(
 // ---------------------------------------------------------------------
 
 @Composable
-fun AppHealthScreen(
+internal fun AppHealthScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -659,7 +659,7 @@ private fun RecommendCard(
 
 /** Home smart-recommendation strip (v1.6.0). */
 @Composable
-fun SmartRecommendSection(
+internal fun SmartRecommendSection(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onOpenAll: () -> Unit,
@@ -708,7 +708,7 @@ fun SmartRecommendSection(
 }
 
 @Composable
-fun SmartRecommendScreen(
+internal fun SmartRecommendScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -784,7 +784,7 @@ fun SmartRecommendScreen(
 // ---------------------------------------------------------------------
 
 @Composable
-fun TrafficStatsScreen(
+internal fun TrafficStatsScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -1234,7 +1234,7 @@ private inline fun categoryBoardCached(
 }
 
 @Composable
-fun CategoryDepthScreen(
+internal fun CategoryDepthScreen(
     state: StoreState,
     initialCategory: String? = null,
     onApp: (CatalogApp) -> Unit,

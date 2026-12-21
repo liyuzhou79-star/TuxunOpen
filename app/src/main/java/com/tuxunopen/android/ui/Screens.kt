@@ -148,7 +148,7 @@ import com.tuxunopen.android.data.runEntry
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
-fun pinCuratedFirst(
+internal fun pinCuratedFirst(
     apps: List<CatalogApp>,
     category: String? = null,
 ): List<CatalogApp> {
@@ -310,7 +310,7 @@ private fun rememberTopBarVisible(listState: LazyListState): Boolean {
 
 // v6.19.0: 自动发现 is a badge/origin, not a category;
 // this entry is 全部 = the whole catalog.
-val CATEGORIES = listOfEntry("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "全部", "官方外链")
+internal val CATEGORIES = listOfEntry("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "全部", "官方外链")
 
 // Perf (v10.2.0): one shared hot-keyword list;
 // both search surfaces rebuilt it per recomposition.
@@ -408,7 +408,7 @@ private inline fun searchSuggestionsCached(
  * category-depth page each carried a copy of this
  * one-pass count; they share it now, numbers identical.
  */
-fun countCategories(
+internal fun countCategories(
     apps: List<com.tuxunopen.android.data.CatalogApp>,
 ): Map<String, Int> {
     val counts = hashMapEntry<String, Int>(32)
@@ -420,7 +420,7 @@ fun countCategories(
     return counts
 }
 
-fun orderedCategories(
+internal fun orderedCategories(
     counts: Map<String, Int>,
     includeEmptyKnown: Boolean,
 ): List<String> {
@@ -457,7 +457,7 @@ fun orderedCategories(
     return out
 }
 
-val CATEGORY_INTROS = mapOfEntry(
+internal val CATEGORY_INTROS = mapOfEntry(
     "工具系统" to "文件、安装、系统增强这类干活用的工具。",
     "浏览器隐私" to "浏览器、密码、网络隐私，守住你的数据。",
     "影音阅读" to "看视频、听音乐、读书看漫画。",
@@ -482,7 +482,7 @@ private inline fun categoryIcon(category: String) = when (category) {
 }
 
 @Composable
-fun CatalogFreshness(state: StoreState) {
+internal fun CatalogFreshness(state: StoreState) {
     val cs = state.catalogState ?: return
     // 大换新第二波 (v6.90.0): extraLarge status card
     // with a tonal icon container, M3E tokens only.
@@ -586,7 +586,7 @@ enum class QuickEntry {
 }
 
 @Composable
-fun HomeScreen(
+internal fun HomeScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onCategory: (String) -> Unit = {},
@@ -2375,7 +2375,7 @@ fun HomeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CategoryScreen(
+internal fun CategoryScreen(
     state: StoreState,
     initialCategory: String? = null,
     onOpenDepth: (String) -> Unit = {},
@@ -2552,7 +2552,7 @@ fun CategoryScreen(
 }
 
 /** Featured picks for one category: curated first, then stars. */
-fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
+internal fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
     // Perf (v6.32.0): bounded top-8 insertion instead of
     // sorting the whole category then taking 8. Same
     // comparator; strict-better insertion keeps ties in
@@ -2795,7 +2795,7 @@ private fun CategoryFeaturedRow(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
+internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     var query by rememberSaveableEmptyStringStateEntry()
     val context = appContextEntry()
     var history by rememberEntry {
@@ -3636,7 +3636,7 @@ private fun BatchProgressCard(state: StoreState) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UpdatesScreen(
+internal fun UpdatesScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onOpenChangelog: () -> Unit = {},
@@ -4275,7 +4275,7 @@ private val ONBOARDING_PAGES = listOfEntry(
         ),
 )
 @Composable
-fun OnboardingScreen(onFinish: () -> Unit) {
+internal fun OnboardingScreen(onFinish: () -> Unit) {
     val pages = ONBOARDING_PAGES
     val pagerState = rememberPagerState(pageCount = { pages.sizeEntry() })
     val scope = appCoroutineScopeEntry()

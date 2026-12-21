@@ -68,7 +68,7 @@ import com.tuxunopen.android.data.takeEntry
  * to use" than the other.
  */
 @Composable
-fun CompareScreen(
+internal fun CompareScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -324,7 +324,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         if (pickerExpanded) {
                             "收起，只看前二十个"
                         } else {
-                            "展开全部 ${candidateCount} 个"
+                            "展开全部 $candidateCount 个"
                         },
                     )
                     AppIconEntry(
@@ -867,7 +867,7 @@ private fun CompareCell(
  * and a one-tap way into the table. Rendered by MainActivity.
  */
 @Composable
-fun CompareTray(state: StoreState, onOpen: () -> Unit) {
+internal fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     // Perf (v10.13.0): same central-index lookup as
     // the compare page; the tray recomposes over
     // every tab, so it must not rescan the catalog

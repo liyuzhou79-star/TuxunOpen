@@ -43,7 +43,7 @@ enum class CatalogSubscriptionKind(val id: String, val label: String) {
 
     companion object {
         /** Unknown/blank ids (old backups, future kinds) = null. */
-        fun fromId(id: String?): CatalogSubscriptionKind? {
+        internal fun fromId(id: String?): CatalogSubscriptionKind? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
@@ -186,7 +186,7 @@ data class CatalogSubscriptionAlert(
  */
 object CatalogSubscriptionAlerts {
 
-    fun detect(
+    internal fun detect(
         subscriptions: List<CatalogSubscription>,
         apps: List<CatalogApp>,
         diff: CatalogDiff,
@@ -226,7 +226,7 @@ object CatalogSubscriptionAlerts {
      * win in both index builds, so alerts and order
      * are identical.
      */
-    fun detect(
+    internal fun detect(
         subscriptions: List<CatalogSubscription>,
         byId: Map<String, CatalogApp>,
         diff: CatalogDiff,
@@ -266,7 +266,7 @@ object CatalogSubscriptionAlerts {
     }
 
     /** Same detection from a stored history entry (post-refresh). */
-    fun detect(
+    internal fun detect(
         subscriptions: List<CatalogSubscription>,
         apps: List<CatalogApp>,
         entry: CatalogChangeEntry,
@@ -277,7 +277,7 @@ object CatalogSubscriptionAlerts {
     )
 
     /** Entry detection with a ready id index (v10.11.0). */
-    fun detect(
+    internal fun detect(
         subscriptions: List<CatalogSubscription>,
         byId: Map<String, CatalogApp>,
         entry: CatalogChangeEntry,
@@ -300,7 +300,7 @@ object CatalogSubscriptionAlerts {
     )
 
     /** Every alerted app once, catalog order of first appearance. */
-    fun allAlertedApps(
+    internal fun allAlertedApps(
         alerts: List<CatalogSubscriptionAlert>,
     ): List<CatalogApp> {
         val seen = hashSetEntry<String>(alerts.sizeEntry() * 2)
@@ -320,7 +320,7 @@ object CatalogSubscriptionAlerts {
     }
 
     /** One headline for a batch, e.g. "你订阅的分类有 3 个新应用". */
-    fun batchSummary(alerts: List<CatalogSubscriptionAlert>): String {
+    internal fun batchSummary(alerts: List<CatalogSubscriptionAlert>): String {
         if (alerts.isEmptyEntry()) return "订阅的分类和作者没有新应用"
         // Perf (v6.64.0): two sumOf passes; one pass
         // counts both. Same numbers.
@@ -588,7 +588,7 @@ object CatalogSubscriptionStore {
     }
 
     /** Flip one subscription; returns the new subscribed state. */
-    inline fun toggle(
+    internal inline fun toggle(
         context: Context,
         kind: CatalogSubscriptionKind,
         value: String,
@@ -601,7 +601,7 @@ object CatalogSubscriptionStore {
     }
 
     /** Set the update-alert switch on an existing subscription. */
-    fun setNotifyUpdates(
+    internal fun setNotifyUpdates(
         context: Context,
         kind: CatalogSubscriptionKind,
         value: String,
@@ -637,7 +637,7 @@ object CatalogSubscriptionStore {
      * The notifyCatalogChanges switch gates the caller, not this
      * store, same as NotificationInboxStore's own writers.
      */
-    fun recordAlerts(
+    internal fun recordAlerts(
         context: Context,
         alerts: List<CatalogSubscriptionAlert>,
         nowMillis: Long = nowMillisEntry(),
@@ -693,13 +693,13 @@ object CatalogSubscriptionStore {
         return written
     }
 
-    fun exportJsonArray(context: Context): JSONArray {
+    internal fun exportJsonArray(context: Context): JSONArray {
         val arr = jsonArrayOfEntry(list(context)) { subscriptionToJsonCatalogSubscriptionStoreEntry(it) }
         return arr
     }
 
     /** Tolerant parse: junk rows dropped, duplicates merged. */
-    fun parseJsonArray(
+    internal fun parseJsonArray(
         arr: JSONArray?,
     ): List<CatalogSubscription> {
         if (arr == null) return emptyListEntry()
@@ -716,7 +716,7 @@ object CatalogSubscriptionStore {
      * many were new. Existing ones keep their creation time and
      * only gain update alerts, never lose them.
      */
-    fun mergeImported(
+    internal fun mergeImported(
         context: Context,
         imported: List<CatalogSubscription>,
     ): Int {
@@ -791,7 +791,7 @@ val description: String,
 * network-fetch line, which is why [PerfSample.ok]/detail are
 * recorded alongside instead of the verdict hiding them.
 */
-val referenceMillis: Long,
+internal val referenceMillis: Long,
 ) {
 APP_START(
 "app-start", "启动到首帧",
@@ -840,8 +840,8 @@ fun fromId(id: String?): PerfEventKind? {
 @Immutable
 data class PerfSample(
 val kind: PerfEventKind,
-val durationMillis: Long,
-val timeMillis: Long = 0L,
+internal val durationMillis: Long,
+internal val timeMillis: Long = 0L,
 val detail: String = "",
 val appCount: Int = -1,
 val ok: Boolean = true,
@@ -896,15 +896,15 @@ else -> "${millis / 1000} 秒"
 @Immutable
 data class PerfKindSummary(
 val kind: PerfEventKind,
-val sampleCount: Int,
-val failureCount: Int,
-val lastMillis: Long?,
-val lastAtMillis: Long,
-val averageMillis: Long?,
-val medianMillis: Long?,
-val p95Millis: Long?,
-val minMillis: Long?,
-val maxMillis: Long?,
+internal val sampleCount: Int,
+internal val failureCount: Int,
+internal val lastMillis: Long?,
+internal val lastAtMillis: Long,
+internal val averageMillis: Long?,
+internal val medianMillis: Long?,
+internal val p95Millis: Long?,
+internal val minMillis: Long?,
+internal val maxMillis: Long?,
 /**
 * Recent-vs-earlier average change, percent: negative means
 * getting faster. Null until both windows have samples.
@@ -947,9 +947,9 @@ return base + trend + failures
 /** Whole-audit snapshot for the performance page / export text. */
 @Immutable
 data class PerfAuditReport(
-val generatedAtMillis: Long,
+internal val generatedAtMillis: Long,
 val summaries: List<PerfKindSummary>,
-val recentSamples: List<PerfSample>,
+internal val recentSamples: List<PerfSample>,
 ) {
 // Slim (v6.10.0): each total rescanned the summaries;
 // one lazy pass now serves both, numbers unchanged.
@@ -1440,19 +1440,19 @@ data class ShareCardFact(val label: String, val value: String)
 @Immutable
 data class AppShareCard(
 val appId: String,
-val title: String,
+internal val title: String,
 val intro: String,
 val author: String,
 val category: String,
 val iconUrl: String?,
-val screenshotUrl: String?,
+internal val screenshotUrl: String?,
 val badges: List<String>,
-val facts: List<ShareCardFact>,
-val officialUrl: String?,
-val sourceLabel: String,
+internal val facts: List<ShareCardFact>,
+internal val officialUrl: String?,
+internal val sourceLabel: String,
 val isExternal: Boolean,
-val personalLine: String? = null,
-val footer: String = AppShareCards.FOOTER,
+internal val personalLine: String? = null,
+internal val footer: String = AppShareCards.FOOTER,
 ) {
 /** Suggested PNG file name, filesystem-safe, e.g. share-foo.png. */
 val imageFileName: String
@@ -1817,10 +1817,10 @@ internal inline fun CatalogSubscriptionStore.mergeImportedCatalogSubscriptionSto
 internal inline fun formatPerfMillisEntry(millis: Long): String =
     formatPerfMillisDirect(millis = millis)
 
-internal inline fun normalizeSubscriptionValueEntry(value: String): String =
+private inline fun normalizeSubscriptionValueEntry(value: String): String =
     normalizeSubscriptionValueDirect(value = value)
 
-internal inline fun perfSampleEntry(
+private inline fun perfSampleEntry(
     kind: PerfEventKind,
     durationMillis: Long,
     timeMillis: Long = 0L,
@@ -1830,7 +1830,7 @@ internal inline fun perfSampleEntry(
 ): PerfSample =
     perfSampleDirect(kind = kind, durationMillis = durationMillis, timeMillis = timeMillis, detail = detail, appCount = appCount, ok = ok)
 
-internal inline fun shareCardFactEntry(
+private inline fun shareCardFactEntry(
     label: String,
     value: String,
 ): ShareCardFact =

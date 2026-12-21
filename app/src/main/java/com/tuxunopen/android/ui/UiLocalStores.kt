@@ -111,7 +111,7 @@ object FontScaleStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY = "fontScaleLevel"
 
-    val labels = listOfEntry("标准", "大", "特大", "超大", "巨无霸")
+    internal val labels = listOfEntry("标准", "大", "特大", "超大", "巨无霸")
 
     // Perf (v10.26.0): the stored level is read on
     // every StoreState build; remember it once
@@ -140,7 +140,7 @@ object FontScaleStore {
         return level
     }
 
-    fun save(context: Context, level: Int) {
+    internal fun save(context: Context, level: Int) {
         val clamped = level.coerceInEntry(0, 4)
         cachedLevel = clamped
         context.cachedPrefsEntry(PREFS).editEntry()
@@ -762,11 +762,11 @@ object UiPrefsStore {
     private const val KEY_NOTIFIED_UPDATES = "notifiedUpdates"
     private const val KEY_ONBOARDING_DONE = "onboardingDone"
 
-    fun autoInstall(context: Context): Boolean =
+    internal fun autoInstall(context: Context): Boolean =
         context.cachedPrefsEntry(PREFS)
             .getBooleanEntry(KEY_AUTO_INSTALL, false)
 
-    fun saveAutoInstall(context: Context, value: Boolean) {
+    internal fun saveAutoInstall(context: Context, value: Boolean) {
         context.cachedPrefsEntry(PREFS).editEntry()
             .putBooleanEntry(KEY_AUTO_INSTALL, value)
             .applyEntry()
@@ -789,7 +789,7 @@ object UiPrefsStore {
     @Volatile
     private var cachedOnboardingDone: Boolean? = null
 
-    fun amoledDark(context: Context): Boolean {
+    internal fun amoledDark(context: Context): Boolean {
         cachedAmoledDark?.letEntry { return it }
         val value = context.cachedPrefsEntry(PREFS)
             .getBooleanEntry(KEY_AMOLED, false)
@@ -797,7 +797,7 @@ object UiPrefsStore {
         return value
     }
 
-    fun saveAmoledDark(context: Context, value: Boolean) {
+    internal fun saveAmoledDark(context: Context, value: Boolean) {
         cachedAmoledDark = value
         context.cachedPrefsEntry(PREFS).editEntry()
             .putBooleanEntry(KEY_AMOLED, value)
@@ -807,7 +807,7 @@ object UiPrefsStore {
     /** Update-available notification (v0.9.0, UI-local pref).
      *  Default on, like the download-finished reminder; the
      *  last-notified set below keeps it from repeating. */
-    fun updateNotify(context: Context): Boolean {
+    internal fun updateNotify(context: Context): Boolean {
         cachedUpdateNotify?.letEntry { return it }
         val value = context.cachedPrefsEntry(PREFS)
             .getBooleanEntry(KEY_UPDATE_NOTIFY, true)
@@ -815,7 +815,7 @@ object UiPrefsStore {
         return value
     }
 
-    fun saveUpdateNotify(context: Context, value: Boolean) {
+    internal fun saveUpdateNotify(context: Context, value: Boolean) {
         cachedUpdateNotify = value
         context.cachedPrefsEntry(PREFS).editEntry()
             .putBooleanEntry(KEY_UPDATE_NOTIFY, value)
@@ -835,7 +835,7 @@ object UiPrefsStore {
 
     /** "appId@version" keys already notified about, so a refresh
      *  that finds the same updates again stays quiet. */
-    fun notifiedUpdates(context: Context): Set<String> {
+    internal fun notifiedUpdates(context: Context): Set<String> {
         // Perf (v6.55.0): one pass, as above.
         val raw = context
             .cachedPrefsEntry(PREFS)
@@ -868,7 +868,7 @@ object UiPrefsStore {
     /** First-launch onboarding (v1.0.0). Existing users who
      *  already dismissed the old welcome card count as done, so
      *  an upgrade never replays the intro at them. */
-    fun onboardingDone(context: Context): Boolean {
+    internal fun onboardingDone(context: Context): Boolean {
         cachedOnboardingDone?.letEntry { return it }
         val prefs = context.cachedPrefsEntry(PREFS)
         val value = prefs.getBooleanEntry(KEY_ONBOARDING_DONE, false) ||
@@ -877,7 +877,7 @@ object UiPrefsStore {
         return value
     }
 
-    fun saveOnboardingDone(context: Context, value: Boolean) {
+    internal fun saveOnboardingDone(context: Context, value: Boolean) {
         // Saving false does not by itself make the
         // verdict false (the legacy welcomeSeen key
         // may still say done), so only a true save
@@ -889,7 +889,7 @@ object UiPrefsStore {
             .editEntry().putBooleanEntry(KEY_ONBOARDING_DONE, value).applyEntry()
     }
 
-    fun saveNotifiedUpdates(context: Context, keys: Set<String>) {
+    internal fun saveNotifiedUpdates(context: Context, keys: Set<String>) {
         // Perf (v6.66.0): sorted() + joinToString
         // copied twice; sort the copy in place and
         // build the text directly. Same text.
@@ -1042,7 +1042,7 @@ object SubscriptionNotifier {
     private const val CHANNEL_ID = "subscriptions"
     private const val NOTIFICATION_ID = 9102
 
-    fun notifyAlerts(
+    internal fun notifyAlerts(
         context: Context,
         alerts: List<com.tuxunopen.android.data
             .CatalogSubscriptionAlert>,
@@ -1214,7 +1214,7 @@ object FavoriteTagsStore {
         return parsed
     }
 
-    fun save(context: Context, tagsById: Map<String, List<String>>) {
+    internal fun save(context: Context, tagsById: Map<String, List<String>>) {
         val root = jsonObjectEntry()
         var written = 0
         for ((id, tags) in tagsById) {
@@ -1255,7 +1255,7 @@ object V12Prefs {
     @Volatile
     private var compareCache: CompareCache? = null
 
-    fun compareIds(context: Context): List<String> {
+    internal fun compareIds(context: Context): List<String> {
         // Perf (v6.54.0): split + filter + distinct +
         // take was four passes; collect once, stop at
         // two. Same ids in the same order.
@@ -1288,7 +1288,7 @@ object V12Prefs {
         return out
     }
 
-    fun saveCompareIds(context: Context, ids: List<String>) {
+    internal fun saveCompareIds(context: Context, ids: List<String>) {
         // Perf (v6.54.0): distinct + take + join was
         // three passes; collect the first two distinct
         // ids once. Same stored value.
@@ -1382,7 +1382,7 @@ object DownloadPlanStore {
     private const val KEY_START = "downloadPlanStartHour"
     private const val KEY_END = "downloadPlanEndHour"
 
-    val thresholdPresetsMb = listOfEntry(0, 10, 50, 100, 200)
+    internal val thresholdPresetsMb = listOfEntry(0, 10, 50, 100, 200)
 
     // Perf (v10.26.0): the whole plan is re-read on
     // every StoreState build; remember it once
@@ -1408,7 +1408,7 @@ object DownloadPlanStore {
         return plan
     }
 
-    fun save(context: Context, plan: DownloadPlan) {
+    internal fun save(context: Context, plan: DownloadPlan) {
         val clamped = plan.copy(
             thresholdMb = plan.thresholdMb
                 .coerceInEntry(0, 10_000),
@@ -1529,7 +1529,7 @@ internal inline fun groupPermissionsEntry(raw: List<String>): List<PermissionGro
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal inline fun snapshotPointEntry(
+private inline fun snapshotPointEntry(
     timeMillis: Long,
     total: Int,
     curated: Int,

@@ -54,7 +54,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -160,7 +159,7 @@ private object DetailRelatedCache {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailScreen(
+internal fun DetailScreen(
     state: StoreState,
     app: CatalogApp,
     onApp: (CatalogApp) -> Unit,
@@ -1485,7 +1484,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
  * Only facts the catalog actually carries; blanks are omitted,
  * never invented.
  */
-fun shareText(app: CatalogApp): String {
+internal fun shareText(app: CatalogApp): String {
     val link = app.sourceUrl
         ?: app.sourceRepo?.letEntry { "https://github.com/$it" }
     return buildStringEntry(512) {

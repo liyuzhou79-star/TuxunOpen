@@ -176,7 +176,7 @@ data class AutoUpdateWindowPreset(
  * settings may match none of these — that is fine, the picker
  * then simply shows no preset selected.
  */
-val autoUpdateWindowPresets: List<AutoUpdateWindowPreset> = listOfEntry(
+internal val autoUpdateWindowPresets: List<AutoUpdateWindowPreset> = listOfEntry(
     autoUpdateWindowPresetEntry(
         "all-day", "全天", 0, 0, "任何时间都行，只看充电和 Wi-Fi 条件",
     ),
@@ -239,7 +239,7 @@ object AutoUpdatePolicy {
     }
 
     /** Minutes until the window next opens; 0 when inside/all day. */
-    inline fun minutesUntilWindowStart(
+    internal inline fun minutesUntilWindowStart(
         startHour: Int,
         endHour: Int,
         minuteOfDay: Int,
@@ -256,7 +256,7 @@ object AutoUpdatePolicy {
 
     /** "全天" / "每天 02:00–06:00" / "每天 23:00–次日 02:00". */
     // (hour table lives below, file scope)
-    fun windowLabel(startHour: Int, endHour: Int): String {
+    internal fun windowLabel(startHour: Int, endHour: Int): String {
         val start = normalizeHour(startHour)
         val end = normalizeHour(endHour)
         if (start == end) return "全天"
@@ -272,14 +272,14 @@ object AutoUpdatePolicy {
         }
     }
 
-    fun windowLabel(settings: StoreSettings): String =
+    internal fun windowLabel(settings: StoreSettings): String =
         windowLabel(
             settings.autoUpdateWindowStart,
             settings.autoUpdateWindowEnd,
         )
 
     /** The preset matching the settings window, if any. */
-    fun matchingPreset(
+    internal fun matchingPreset(
         settings: StoreSettings,
     ): AutoUpdateWindowPreset? = autoUpdateWindowPresets.firstEntry {
         it.startHour == settings.autoUpdateWindowStart &&
@@ -306,7 +306,7 @@ object AutoUpdatePolicy {
      * When the window next opens after [nowMillis], aligned to
      * the exact start hour; null when inside it or all day.
      */
-    fun nextWindowStartMillis(
+    internal fun nextWindowStartMillis(
         settings: StoreSettings,
         nowMillis: Long = nowMillisEntry(),
     ): Long? {
@@ -332,7 +332,7 @@ object AutoUpdatePolicy {
      * is off — the settings page can then preview "打开后还差
      * 什么" without a second code path.
      */
-    fun evaluate(
+    internal fun evaluate(
         settings: StoreSettings,
         conditions: AutoUpdateConditions,
         nowMillis: Long = nowMillisEntry(),
@@ -376,7 +376,7 @@ object AutoUpdatePolicy {
      * the network via [NetworkCheck] (ethernet counts as Wi-Fi,
      * same as the wifiOnly download switch).
      */
-    fun conditionsNow(
+    internal fun conditionsNow(
         context: Context,
         nowMillis: Long = nowMillisEntry(),
     ): AutoUpdateConditions {
@@ -434,7 +434,7 @@ object AutoUpdatePolicy {
     }
 
     /** Sample the device and judge in one call. */
-    fun evaluateNow(
+    internal fun evaluateNow(
         context: Context,
         settings: StoreSettings = SettingsStore.loadSettingsStoreEntry(context),
         nowMillis: Long = nowMillisEntry(),
@@ -481,11 +481,11 @@ fun fromId(id: String?): FavoriteImportItemStatus? {
 @Immutable
 data class FavoriteImportPreviewItem(
 val appId: String,
-val exportedName: String?,
+internal val exportedName: String?,
 private val catalogName: String?,
-val inCatalog: Boolean?,
+internal val inCatalog: Boolean?,
 val status: FavoriteImportItemStatus,
-val groupName: String?,
+internal val groupName: String?,
 ) {
 /** Best display name: catalog first, then the export's. */
 val displayName: String
@@ -498,7 +498,7 @@ get() = catalogName?.takeIfEntry { it.isNotBlankEntry()}
 @Immutable
 data class FavoriteImportGroupPreview(
 val name: String,
-val memberCount: Int,
+internal val memberCount: Int,
 val newCount: Int,
 private val alreadyCount: Int,
 val unknownCount: Int,
@@ -526,9 +526,9 @@ else -> "$base · 都已经收藏了"
 */
 @Immutable
 data class FavoriteImportPreview(
-val title: String,
+internal val title: String,
 val note: String,
-val exportedAtMillis: Long?,
+internal val exportedAtMillis: Long?,
 val sourceType: String,
 val items: List<FavoriteImportPreviewItem>,
 val groups: List<FavoriteImportGroupPreview>,
@@ -590,11 +590,11 @@ return parts.joinEntry("，") + "。"
 @Immutable
 data class FavoriteImportApplyResult(
 val addedCount: Int,
-val alreadyCount: Int,
+internal val alreadyCount: Int,
 private val skippedUnknownCount: Int,
 private val skippedUnselectedCount: Int,
-val groupsAdded: Int,
-val groupsMerged: Int,
+internal val groupsAdded: Int,
+internal val groupsMerged: Int,
 private val groupMembersAdded: Int,
 private val totalFavoritesAfter: Int,
 val replace: Boolean,
@@ -1447,7 +1447,7 @@ data class DistributionSlice(
  * the tail into one "其他" slice (counts/percents/bytes
  * summed). Lists already short enough pass through untouched.
  */
-fun List<DistributionSlice>.foldOtherSlices(
+internal fun List<DistributionSlice>.foldOtherSlices(
     limit: Int,
     otherLabel: String = "其他",
 ): List<DistributionSlice> {
@@ -1505,7 +1505,7 @@ private const val MIB: Long = 1024L * 1024L
  * mostly official-external entries) is its own bucket, first,
  * so the chart never pretends those apps are tiny.
  */
-val catalogSizeBuckets: List<SizeBucketDefinition> = listOfEntry(
+internal val catalogSizeBuckets: List<SizeBucketDefinition> = listOfEntry(
     sizeBucketDefinitionEntry("unknown", "大小未知", 0L, 0L),
     sizeBucketDefinitionEntry("lt5", "5 MB 以内", 1L, 5 * MIB),
     sizeBucketDefinitionEntry("5to15", "5–15 MB", 5 * MIB, 15 * MIB),
@@ -1700,7 +1700,7 @@ private fun percentileOf(sorted: List<Long>, percent: Int): Long {
  * current catalog apps whenever the stats page opens (51 apps
  * is nothing, no caching needed).
  */
-fun catalogDistributionStats(
+internal fun catalogDistributionStats(
     apps: List<CatalogApp>,
 ): CatalogDistributionStats {
     // Perf (v6.61.0): filter + map + sorted + sum
@@ -1939,7 +1939,7 @@ internal inline fun AutoUpdatePolicy.evaluateNowAutoUpdatePolicyEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal inline fun autoUpdateWindowPresetEntry(
+private inline fun autoUpdateWindowPresetEntry(
     id: String,
     label: String,
     startHour: Int,
@@ -1962,7 +1962,7 @@ internal inline fun distributionSliceEntry(
 private fun percentileOfEntry(sorted: List<Long>, percent: Int): Long =
     percentileOfDirect(sorted = sorted, percent = percent)
 
-internal inline fun sizeBucketDefinitionEntry(
+private inline fun sizeBucketDefinitionEntry(
     key: String,
     label: String,
     minBytes: Long,

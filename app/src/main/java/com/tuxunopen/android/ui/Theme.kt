@@ -110,7 +110,7 @@ private val AppShapes = Shapes(
 )
 
 @Composable
-fun TuxunOpenTheme(
+internal fun TuxunOpenTheme(
     dynamicColor: Boolean = true,
     largeFont: Boolean = false,
     // Three-step accessibility scale factor (1f / 1.18f / 1.35f).

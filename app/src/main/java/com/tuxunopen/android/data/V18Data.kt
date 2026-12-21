@@ -512,7 +512,7 @@ object MonthlyStorageSnapshotStore {
      * walk over cache files is the same one the storage page
      * already does.
      */
-    fun recordNow(
+    internal fun recordNow(
         context: Context,
         nowMillis: Long = nowMillisEntry(),
         liveUsage: StorageUsage? = null,
@@ -583,13 +583,13 @@ object MonthlyStorageSnapshotStore {
         prefsMonthlyStorageSnapshotStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
-    fun exportJsonArray(context: Context): JSONArray {
+    internal fun exportJsonArray(context: Context): JSONArray {
         val arr = jsonArrayOfEntry(list(context)) { snapshotToJsonMonthlyStorageSnapshotStoreEntry(it) }
         return arr
     }
 
     /** Tolerant parse: junk rows dropped, sizes sanity-capped. */
-    fun parseJsonArray(
+    internal fun parseJsonArray(
         arr: JSONArray?,
     ): List<MonthlyStorageSnapshot> {
         if (arr == null) return emptyListEntry()
@@ -653,7 +653,7 @@ object MonthlyStorageSnapshotStore {
      * keeping the newer sample of each month. Returns how
      * many months were new or replaced by a newer sample.
      */
-    fun mergeImported(
+    internal fun mergeImported(
         context: Context,
         imported: List<MonthlyStorageSnapshot>,
     ): Int {
@@ -906,7 +906,7 @@ object MonthlyUsageReports {
         parseCatalogDateMillisEntry(monthKey.trimEntry() + "-01")
 
     /** Month key [monthsAgo] months before [nowMillis]'s month. */
-    fun monthKeyMonthsAgo(
+    internal fun monthKeyMonthsAgo(
         monthsAgo: Int,
         nowMillis: Long = nowMillisEntry(),
     ): String {
@@ -1172,7 +1172,7 @@ object MonthlyUsageReports {
     }
 
     /** Plain-text monthly report for the share sheet. */
-    fun exportText(report: MonthlyUsageReport): String {
+    internal fun exportText(report: MonthlyUsageReport): String {
         val sb = stringBuilderEntry()
         sb.appendLineEntry("TuxunOpen 月报 · ${report.label}")
         sb.appendLineEntry(report.summary)
@@ -1264,7 +1264,7 @@ object MonthlyUsageReports {
     }
 
     /** Machine-readable monthly report; same facts as text. */
-    fun exportJson(report: MonthlyUsageReport): String {
+    internal fun exportJson(report: MonthlyUsageReport): String {
         fun buckets(list: List<TrafficBucket>): JSONArray {
             val arr = jsonArrayOfEntry(list) { bucket ->
                     jsonObjectEntry()
@@ -1550,7 +1550,7 @@ object WidgetSnapshotStore {
         return parsed
     }
 
-    fun save(context: Context, snapshot: WidgetSnapshot) {
+    internal fun save(context: Context, snapshot: WidgetSnapshot) {
         prefsWidgetSnapshotStoreEntry(context).editEntry()
             .putStringEntry(KEY, toJson(snapshot).toStringEntry())
             .applyEntry()
@@ -1560,7 +1560,7 @@ object WidgetSnapshotStore {
         prefsWidgetSnapshotStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
     }
 
-    fun toJson(snapshot: WidgetSnapshot): JSONObject {
+    internal fun toJson(snapshot: WidgetSnapshot): JSONObject {
         val updates = jsonArrayOfEntry(snapshot.updates) { item ->
                 jsonObjectEntry()
                     .putEntry("appId", item.appId)
@@ -1606,7 +1606,7 @@ object WidgetSnapshotStore {
     }
 
     /** Tolerant parse; null when the shape is not a snapshot. */
-    fun parseJson(root: JSONObject?): WidgetSnapshot? {
+    internal fun parseJson(root: JSONObject?): WidgetSnapshot? {
         if (root == null) return null
         val generatedAt = root.optLongEntry("generatedAtMillis")
         if (generatedAt <= 0) return null
@@ -1922,7 +1922,7 @@ object WidgetDataProvider {
     // reading the newest local catalog.
     private val refreshLock = Any()
 
-    fun refreshAndStore(
+    internal fun refreshAndStore(
         context: Context,
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
@@ -2039,10 +2039,10 @@ internal inline fun monthKeyOfDirect(millis: Long): String =
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal inline fun MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context: Context): List<MonthlyStorageSnapshot> =
+private inline fun MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context: Context): List<MonthlyStorageSnapshot> =
     list(context = context)
 
-internal inline fun MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
+private inline fun MonthlyStorageSnapshotStore.recordNowMonthlyStorageSnapshotStoreEntry(
         context: Context,
         nowMillis: Long = nowMillisEntry(),
         liveUsage: StorageUsage? = null,
@@ -2076,7 +2076,7 @@ internal inline fun MonthlyUsageReports.exportTextMonthlyUsageReportsEntry(repor
 internal inline fun WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context: Context): WidgetSnapshot? =
     load(context = context)
 
-internal inline fun WidgetSnapshotStore.saveWidgetSnapshotStoreEntry(context: Context, snapshot: WidgetSnapshot) =
+private inline fun WidgetSnapshotStore.saveWidgetSnapshotStoreEntry(context: Context, snapshot: WidgetSnapshot) =
     save(context = context, snapshot = snapshot)
 
 internal inline fun WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(
@@ -2124,7 +2124,7 @@ private fun monthlyStorageSnapshotEntry(
 ): MonthlyStorageSnapshot =
     monthlyStorageSnapshotDirect(monthKey = monthKey, recordedAtMillis = recordedAtMillis, totalBytes = totalBytes, cacheBytes = cacheBytes, offlineBytes = offlineBytes, catalogCacheBytes = catalogCacheBytes, logBytes = logBytes, recordsBytes = recordsBytes, cleanableBytes = cleanableBytes, iconCacheCount = iconCacheCount, offlinePackageCount = offlinePackageCount, partialCount = partialCount, downloadRecordCount = downloadRecordCount)
 
-internal inline fun widgetRecommendedItemEntry(
+private inline fun widgetRecommendedItemEntry(
     appId: String,
     name: String,
     intro: String,

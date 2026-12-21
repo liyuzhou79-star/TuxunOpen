@@ -150,7 +150,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.ColumnScope
@@ -561,7 +560,7 @@ private fun decodeSampled(
  * [maxDimensionPx] on the long side (icons never need the
  * original 1024px, screenshots never need 4K in a card).
  */
-suspend fun loadImageCached(
+internal suspend fun loadImageCached(
     context: android.content.Context,
     url: String,
     maxDimensionPx: Int = 1024,
@@ -878,13 +877,13 @@ private fun AppIcon(app: CatalogApp, size: Int = 52) {
  *  UI-side from publishedAt, through the one shared parser
  *  (CatalogDate.kt) so the badge agrees with every other
  *  freshness surface on what a valid date is. */
-fun staleDays(
+internal fun staleDays(
     app: CatalogApp,
     nowMillis: Long = nowMillisEntry(),
 ): Long? = publishedAgeDaysEntry(app.publishedAt, nowMillis)
 
 /** Over a year without a release: possibly unmaintained. */
-fun isStale(
+internal fun isStale(
     app: CatalogApp,
     nowMillis: Long = nowMillisEntry(),
 ): Boolean = (staleDays(app, nowMillis) ?: 0L) > 365L
@@ -4486,7 +4485,7 @@ private fun Modifier.verticalScrollWithScrollbar(
 
 /** horizontalScroll with the visible scrollbar thumb. */
 @Composable
-fun Modifier.horizontalScrollWithScrollbar(
+internal fun Modifier.horizontalScrollWithScrollbar(
     enabled: Boolean = true,
     reverseScrolling: Boolean = false,
     flingBehavior: FlingBehavior? = null,
@@ -4540,7 +4539,7 @@ private fun InfoChip(label: String, icon: ImageVector? = null) {
 }
 
 @Composable
-fun SourceBadge(app: CatalogApp) {
+internal fun SourceBadge(app: CatalogApp) {
     // Slim (v4.2.0): no source-name chip (the info card has an
     // official-source row), no external chip (the hero button
     // and license note already say it), no quality-score chip
@@ -4993,7 +4992,7 @@ private inline fun uninstallIntentOrNull(
  * used to assume success silently; now it says 已复制, or
  * plainly that the copy failed, and never crashes.
  */
-fun android.content.Context.safeCopyText(
+internal fun android.content.Context.safeCopyText(
     clipboard: androidx.compose.ui.platform.ClipboardManager,
     text: String,
     doneMessage: String = "已复制",
@@ -5235,7 +5234,7 @@ private fun InstallButton(
 
 /** One catalog row: icon, name, one-line intro, version + size, action. */
 @Composable
-fun AppRow(
+internal fun AppRow(
     app: CatalogApp,
     installed: InstalledInfo?,
     download: DownloadState,
@@ -5466,7 +5465,7 @@ private fun SectionTitle(text: String) {
 
 /** Remote image with disk-free simple loading; null while loading/failed. */
 @Composable
-fun RemoteImage(
+internal fun RemoteImage(
     url: String,
     modifier: Modifier = Modifier,
     // Fit by default (v8.4.0): Crop silently cut
@@ -5582,7 +5581,7 @@ private fun appCoroutineScope():
 internal fun appContext(): android.content.Context =
     androidx.compose.ui.platform.LocalContext.current
 
-fun androidx.compose.foundation.lazy.LazyItemScope
+internal fun androidx.compose.foundation.lazy.LazyItemScope
     .sharedAnimateItem(): Modifier =
     Modifier.animateItem(
         SharedItemFadeSpec,
@@ -5590,7 +5589,7 @@ fun androidx.compose.foundation.lazy.LazyItemScope
         SharedItemFadeSpec,
     )
 
-fun androidx.compose.foundation.lazy.LazyItemScope
+internal fun androidx.compose.foundation.lazy.LazyItemScope
     .sharedFillAnimateItem(): Modifier =
     SharedFillMaxWidth.animateItem(
         SharedItemFadeSpec,
@@ -8085,7 +8084,7 @@ internal fun Modifier.clickableEntry(
 ): Modifier =
     this.clickableDirect(enabled = enabled, onClickLabel = onClickLabel, role = role, onClick = onClick)
 
-internal inline fun Modifier.clipEntry(shape: Shape): Modifier =
+private inline fun Modifier.clipEntry(shape: Shape): Modifier =
     this.clipDirect(shape = shape)
 
 internal inline fun colorEntry(value: Long): Color =
@@ -8096,7 +8095,7 @@ internal inline fun Modifier.fillMaxSizeEntry(
 ): Modifier =
     this.fillMaxSizeDirect(fraction = fraction)
 
-internal inline fun Modifier.fillMaxWidthEntry(
+private inline fun Modifier.fillMaxWidthEntry(
     fraction: Float = 1f,
 ): Modifier =
     this.fillMaxWidthDirect(fraction = fraction)
@@ -8186,16 +8185,16 @@ internal inline fun Modifier.paddingEntry(
 ): Modifier =
     this.paddingDirect(paddingValues = paddingValues)
 
-internal inline fun paddingValuesEntry(all: Dp): PaddingValues =
+private inline fun paddingValuesEntry(all: Dp): PaddingValues =
     paddingValuesDirect(all = all)
 
-internal inline fun paddingValuesEntry(
+private inline fun paddingValuesEntry(
     horizontal: Dp = 0.dpEntry(),
     vertical: Dp = 0.dpEntry(),
 ): PaddingValues =
     paddingValuesDirect(horizontal = horizontal, vertical = vertical)
 
-internal inline fun paddingValuesEntry(
+private inline fun paddingValuesEntry(
     start: Dp = 0.dpEntry(),
     top: Dp = 0.dpEntry(),
     end: Dp = 0.dpEntry(),
@@ -8276,7 +8275,7 @@ internal fun Modifier.semanticsEntry(
 internal inline fun sendIntentEntry(): android.content.Intent =
     sendIntentDirect()
 
-internal inline fun spacedByEntry(
+private inline fun spacedByEntry(
     space: Dp,
 ): Arrangement.HorizontalOrVertical =
     spacedByDirect(space = space)
@@ -8302,7 +8301,7 @@ internal fun Modifier.toggleableEntry(
 internal inline fun uriParseEntry(uriString: String): android.net.Uri =
     uriParseDirect(uriString = uriString)
 
-internal inline fun Modifier.widthEntry(
+private inline fun Modifier.widthEntry(
     width: androidx.compose.ui.unit.Dp,
 ): Modifier =
     this.widthDirect(width = width)
@@ -8346,12 +8345,12 @@ internal inline fun Modifier.aspectRatioEntry(
 ): Modifier =
     this.aspectRatioDirect(ratio = ratio, matchHeightConstraintsFirst = matchHeightConstraintsFirst)
 
-internal inline fun Modifier.fillMaxHeightEntry(
+private inline fun Modifier.fillMaxHeightEntry(
     fraction: Float = 1f,
 ): Modifier =
     this.fillMaxHeightDirect(fraction = fraction)
 
-internal inline fun Modifier.horizontalScrollEntry(
+private inline fun Modifier.horizontalScrollEntry(
     state: ScrollState,
     enabled: Boolean = true,
     flingBehavior: FlingBehavior? = null,
@@ -8369,7 +8368,7 @@ internal inline fun Modifier.nestedScrollEntry(
 ): Modifier =
     this.nestedScrollDirect(connection = connection, dispatcher = dispatcher)
 
-internal inline fun Modifier.verticalScrollEntry(
+private inline fun Modifier.verticalScrollEntry(
     state: ScrollState,
     enabled: Boolean = true,
     flingBehavior: FlingBehavior? = null,
@@ -8513,9 +8512,3 @@ internal fun AppColumnBareEntry(
     Column(content = content)
 }
 
-@Composable
-private fun AppRowBareEntry(
-    content: @Composable RowScope.() -> Unit,
-) {
-    Row(content = content)
-}

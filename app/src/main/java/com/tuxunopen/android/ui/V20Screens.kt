@@ -2715,11 +2715,16 @@ null, null, ),
     "新 App 是怎么被发现的？",
     "自动发现会定期去 GitHub 和 F-Droid 找新的开源 App，查许可证、更新时间和官方下载地址，都过关才收进目录，向 6500 个推进；包内离线目录做了第三十四轮瘦身，名单和样子逐条不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "只在应用内用的东西为什么收起来了？",
+    "目录还在全力自动发现、向 6500 个推进；包内离线目录做了第三十五轮瘦身，只在应用内用的顶层和成员声明收成内部可见，打包时更容易去掉没用的部分；名单和样子逐条不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
 @Composable
-fun HelpCenterScreen(
+internal fun HelpCenterScreen(
     state: StoreState,
     onPage: (MyPage) -> Unit,
     onOpenTab: (String) -> Unit,
@@ -2787,7 +2792,7 @@ fun HelpCenterScreen(
                     title = "有问题，先在这里找",
                     body = "共 ${HELP_FAQS.sizeEntry()} 个常见问题，分 " +
                     "${groups.sizeEntry()} 组。当前版本 " +
-                    "v${SharedAppVersionName}，目录里共 " +
+                    "v$SharedAppVersionName，目录里共 " +
                     "${state.apps.sizeEntry()} 个 App。" +
                     "每条答案下面能直达对应的页面。",
                 )
@@ -3179,7 +3184,7 @@ private inline fun coverageExtrasCached(
 }
 
 @Composable
-fun CatalogCoverageScreen(
+internal fun CatalogCoverageScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -3287,7 +3292,7 @@ fun CatalogCoverageScreen(
                             }
                             V20FactRowEntry(
                                 "商店版本",
-                                "v${SharedAppVersionName}",
+                                "v$SharedAppVersionName",
                             )
                             SpacerH10Entry()
                             AppRowSpaced10 {
@@ -3862,7 +3867,7 @@ private inline fun featureAction(action: FeatureAction?): V20Action? =
     }
 
 @Composable
-fun FeatureListScreen(
+internal fun FeatureListScreen(
     state: StoreState,
     onPage: (MyPage) -> Unit,
     onOpenTab: (String) -> Unit,
@@ -4229,7 +4234,7 @@ private inline fun coverageShareCached(
         return cached
     }
     val built = buildStringEntry(1024) {
-        appendLineEntry("商店版本 v${SharedAppVersionName}")
+        appendLineEntry("商店版本 v$SharedAppVersionName")
         if (sourceLabel != null &&
             fetchedAtMillis != null
         ) {

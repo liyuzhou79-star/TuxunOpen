@@ -99,7 +99,7 @@ private inline fun starsText(stars: Int): String =
  * clearing asks first because the note text would be lost.
  */
 @Composable
-fun RatingNoteCard(state: StoreState, app: CatalogApp) {
+internal fun RatingNoteCard(state: StoreState, app: CatalogApp) {
     val saved = state.ratingNoteOfEntry(app)
     var stars by rememberEntry(app.id, saved?.updatedAtMillis) {
         mutableIntStateOf(saved?.rating ?: 0)
@@ -281,7 +281,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
 
 /** All personal ratings/notes, best first, tap through to detail. */
 @Composable
-fun RatingsScreen(
+internal fun RatingsScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -511,7 +511,7 @@ fun RatingsScreen(
  * edits the plan and reports the current network honestly.
  */
 @Composable
-fun DownloadPlanCard(state: StoreState) {
+internal fun DownloadPlanCard(state: StoreState) {
     val plan = state.downloadPlan
     val context = appContextEntry()
     var networkTick by rememberEntry { mutableIntStateOf(0) }
@@ -731,7 +731,7 @@ private fun ChangeAppRow(
  * one.
  */
 @Composable
-fun CatalogChangesScreen(
+internal fun CatalogChangesScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -1237,7 +1237,7 @@ fun CatalogChangesScreen(
  * banner and the footer are fixed on purpose.
  */
 @Composable
-fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
+internal fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val layout = state.homeLayout
     // Slim (v6.11.0): counted on every recomposition.
     val visibleCount = rememberEntry(layout) {
@@ -1384,7 +1384,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
  * multi-size preview. Replaces the old three-step picker.
  */
 @Composable
-fun AccessibilityFontCard(state: StoreState) {
+internal fun AccessibilityFontCard(state: StoreState) {
     val factor = FontScaleStore.factorFontScaleStoreEntry(state.fontScaleLevel)
     val systemScale = appDensity().fontScale / factor
     AppColumnPaddingH18V10 {
@@ -1463,7 +1463,7 @@ fun AccessibilityFontCard(state: StoreState) {
  * applies to the next retry decision, even mid-download.
  */
 @Composable
-fun DownloadRetryCard(state: StoreState) {
+internal fun DownloadRetryCard(state: StoreState) {
     val settings = state.settings
     AppColumnPaddingH18V10 {
         AppCenterRowEntry() {

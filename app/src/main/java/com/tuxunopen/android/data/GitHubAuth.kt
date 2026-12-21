@@ -87,7 +87,7 @@ object GitHubAuth {
         }
 
     /** One plain sentence for a failed GitHub call. */
-    fun plainFailure(prefix: String, e: Exception): String =
+    internal fun plainFailure(prefix: String, e: Exception): String =
         if (e is HttpError) {
             "$prefix（GitHub 回了 ${e.code}），再试一次"
         } else {
@@ -144,7 +144,7 @@ object GitHubAuth {
         }
     }
 
-    fun saveToken(context: Context, token: String) {
+    internal fun saveToken(context: Context, token: String) {
         // Fail-safe (v9.4.0): never seal a blank
         // or absurd token over a good one.
         val clean = token.trimEntry()
@@ -207,7 +207,7 @@ object GitHubAuth {
     @Volatile
     private var cachedUserCache: CachedUserCache? = null
 
-    fun cachedUser(context: Context): User? {
+    internal fun cachedUser(context: Context): User? {
         val prefs = context.cachedPrefsEntry(PREFS)
         val loginRaw = prefs.getStringEntry(KEY_LOGIN, null)
         val avatarRaw = prefs.getStringEntry(KEY_AVATAR, null)
@@ -233,7 +233,7 @@ object GitHubAuth {
         return user
     }
 
-    fun saveUser(context: Context, user: User) {
+    internal fun saveUser(context: Context, user: User) {
         val login = user.login.trimEntry()
         if (login.isBlankEntry()) return
         context.cachedPrefsEntry(PREFS).editEntry()
@@ -285,7 +285,7 @@ object GitHubAuth {
 
     // ---- device flow ----
 
-    fun requestDeviceCode(): DeviceCode {
+    internal fun requestDeviceCode(): DeviceCode {
         val (code, body) = request(
             "POST", "https://github.com/login/device/code",
             form = mapOf(
@@ -340,7 +340,7 @@ object GitHubAuth {
         )
     }
 
-    fun pollToken(deviceCode: String): PollResult {
+    internal fun pollToken(deviceCode: String): PollResult {
         if (deviceCode.isBlankEntry()) {
             return PollResult.Failed("登录没成功，再试一次")
         }
@@ -411,7 +411,7 @@ object GitHubAuth {
 
     // ---- api.github.com ----
 
-    fun fetchUser(token: String): User {
+    internal fun fetchUser(token: String): User {
         val (code, body) = request(
             "GET", "https://api.github.com/user", null, token,
         )
@@ -484,7 +484,7 @@ object GitHubAuth {
     }
 
     /** True starred, false not, throws HttpError otherwise. */
-    fun isStarred(token: String, owner: String, repo: String): Boolean {
+    internal fun isStarred(token: String, owner: String, repo: String): Boolean {
         if (!isValidOwnerGitHubAuthEntry(owner) ||
             !isValidRepoNameGitHubAuthEntry(repo)
         ) {
@@ -502,7 +502,7 @@ object GitHubAuth {
         }
     }
 
-    fun setStarred(
+    internal fun setStarred(
         token: String, owner: String, repo: String, starred: Boolean,
     ) {
         if (!isValidOwnerGitHubAuthEntry(owner) ||
@@ -523,7 +523,7 @@ object GitHubAuth {
      * user starred, newest first as GitHub returns them.
      * Capped at 1000 so a huge star list cannot hang the page.
      */
-    fun starredRepos(token: String): List<String> {
+    internal fun starredRepos(token: String): List<String> {
         val out = arrayListEntry<String>()
         val seen = hashSetEntry<String>()
         var page = 1
@@ -575,7 +575,7 @@ object GitHubAuth {
      * making, but only ever for api.github.com. Signed-out or
      * any other host: the connection is left exactly as it was.
      */
-    fun applyAuthHeader(context: Context, conn: HttpURLConnection) {
+    internal fun applyAuthHeader(context: Context, conn: HttpURLConnection) {
         // Fail-safe (v9.1.0): host alone is not enough;
         // an http://api.github.com URL would carry
         // the token in clear text. https only.
@@ -589,7 +589,7 @@ object GitHubAuth {
     }
 
     /** "owner/repo" for GitHub-sourced apps, else null. */
-    fun repoOf(app: CatalogApp): String? {
+    internal fun repoOf(app: CatalogApp): String? {
         if (app.sourceType != "github") return null
         val repo =
             app.sourceRepo?.trimEntry().orEmptyEntry()

@@ -101,7 +101,7 @@ enum class FeatureAction(val id: String) {
     ;
 
     companion object {
-        fun fromId(id: String?): FeatureAction? {
+        internal fun fromId(id: String?): FeatureAction? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseRootEntry()
@@ -1068,7 +1068,7 @@ object FeatureChecklist {
     val totalCount: Int get() = items.sizeEntry()
 
     /** Rows that navigate somewhere when tapped. */
-    val navigableCount: Int by lazy {
+    internal val navigableCount: Int by lazy {
         // Perf (v6.65.0): count{} lambda pass; count
         // directly. Same number.
         var count = 0
@@ -1109,7 +1109,7 @@ object FeatureChecklist {
         }
 
     /** Items of one group, in checklist order. */
-    fun byGroup(group: FeatureGroup): List<FeatureChecklistItem> =
+    internal fun byGroup(group: FeatureGroup): List<FeatureChecklistItem> =
         groupedCache[group] ?: emptyListEntry()
 
     /** Group -> items, every group present even if empty. */
@@ -1192,7 +1192,7 @@ object FeatureChecklist {
     }
 
     /** "共 71 项功能，分 7 组" headline. */
-    fun summaryLine(): String =
+    internal fun summaryLine(): String =
         "共 $totalCount 项功能，分 ${FeatureGroup.entries.sizeEntry()} 组，" +
     "每项都写了入口在哪、哪个版本起有。"
 
@@ -1202,7 +1202,7 @@ object FeatureChecklist {
      * spells it (e.g. "2.1.0"); blank omits it instead of
      * printing a stale hardcoded one.
      */
-    fun toShareText(versionLabel: String = ""): String {
+    internal fun toShareText(versionLabel: String = ""): String {
         val cached = shareCacheText
         if (cached != null &&
             shareCacheLabel == versionLabel
@@ -1245,7 +1245,7 @@ object FeatureChecklist {
     }
 
     /** Markdown export with the same content as [toShareText]. */
-    fun toMarkdown(versionLabel: String = ""): String {
+    internal fun toMarkdown(versionLabel: String = ""): String {
         val cached = markdownCacheText
         if (cached != null &&
             markdownCacheLabel == versionLabel
@@ -1294,7 +1294,7 @@ object FeatureChecklist {
     }
 
     /** JSON export: groups with their items, ids included. */
-    fun toJson(versionLabel: String = ""): JSONObject {
+    internal fun toJson(versionLabel: String = ""): JSONObject {
         val groupsArr = jsonArrayOfEntry(
             FeatureGroup.entries,
         ) { group ->
@@ -2265,7 +2265,7 @@ internal inline fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal inline fun catalogFreshnessBucketsEntry(
+private inline fun catalogFreshnessBucketsEntry(
     fresh30: Int,
     days31To90: Int,
     days91To365: Int,
@@ -2274,7 +2274,7 @@ internal inline fun catalogFreshnessBucketsEntry(
 ): CatalogFreshnessBuckets =
     catalogFreshnessBucketsDirect(fresh30 = fresh30, days31To90 = days31To90, days91To365 = days91To365, olderThan365 = olderThan365, unknownDate = unknownDate)
 
-internal inline fun featureChecklistItemEntry(
+private inline fun featureChecklistItemEntry(
     id: String,
     group: FeatureGroup,
     title: String,

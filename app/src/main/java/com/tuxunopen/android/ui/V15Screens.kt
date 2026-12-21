@@ -102,7 +102,7 @@ private val BATCH_FILTERS = listOfEntry(
 )
 
 @Composable
-fun BatchManageScreen(
+internal fun BatchManageScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -1012,7 +1012,7 @@ fun BatchManageScreen(
 // ---------------------------------------------------------------------
 
 @Composable
-fun NotificationCenterScreen(
+internal fun NotificationCenterScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -1313,7 +1313,7 @@ fun NotificationCenterScreen(
 // ---------------------------------------------------------------------
 
 @Composable
-fun PreloadSettingsCard(state: StoreState) {
+internal fun PreloadSettingsCard(state: StoreState) {
     val context = appContextEntry()
     val settings = state.settings
     val policy = settings.imagePreloadPolicyOption

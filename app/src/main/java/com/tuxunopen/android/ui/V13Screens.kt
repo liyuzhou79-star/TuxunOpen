@@ -68,7 +68,7 @@ import com.tuxunopen.android.data.runEntry
  * failed mirror falls back to the official source.
  */
 @Composable
-fun CatalogSourceCard(state: StoreState) {
+internal fun CatalogSourceCard(state: StoreState) {
     val selected = state.catalogSource
     val current = state.catalogState
     AppColumnPaddingH18V10 {
@@ -160,7 +160,7 @@ fun CatalogSourceCard(state: StoreState) {
  * page. Both are real data settings enforced by StorageManager.
  */
 @Composable
-fun StoragePolicyRows(state: StoreState) {
+internal fun StoragePolicyRows(state: StoreState) {
     SwitchRowEntry(
         IconCleaningServices, "下载完成自动清理",
         "下完一个 App 后，删掉它旧版本的缓存包和过期的离线包；" +
@@ -223,7 +223,7 @@ private data class StorageRowSpec(
  * consequence said out loud first.
  */
 @Composable
-fun StorageScreen(state: StoreState, onBack: () -> Unit) {
+internal fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     val context = appContextEntry()
     var tick by rememberZeroIntStateEntry()
     var feedback by rememberEmptyStringStateEntry()
@@ -581,7 +581,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
  * marked, so nothing is hidden.
  */
 @Composable
-fun ChangelogScreen(
+internal fun ChangelogScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,

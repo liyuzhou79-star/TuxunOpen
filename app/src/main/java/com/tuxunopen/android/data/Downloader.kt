@@ -135,7 +135,7 @@ object DownloadRecords {
     }
 
     /** Replace the whole history (backup import); newest first, capped. */
-    fun replaceAll(
+    internal fun replaceAll(
         context: Context,
         records: List<DownloadRecord>,
     ): List<DownloadRecord> {
@@ -160,7 +160,7 @@ object DownloadRecords {
      * Delete one record (the first exact match, so identical twins keep
      * the other copy). Returns false when it was already gone.
      */
-    fun delete(context: Context, record: DownloadRecord): Boolean {
+    internal fun delete(context: Context, record: DownloadRecord): Boolean {
         val rows = arrayListEntry(listIdleEntry(context))
         if (!rows.removeEntry(record)) return false
         persistIdleEntry(context, rows)
@@ -241,12 +241,12 @@ object NetworkCheck {
         return cm.getNetworkCapabilities(network)
     }
 
-    fun isOnline(context: Context): Boolean =
+    internal fun isOnline(context: Context): Boolean =
         capabilitiesNetworkCheckEntry(context)?.hasCapability(
             NetworkCapabilities.NET_CAPABILITY_INTERNET,
         ) == true
 
-    fun isWifi(context: Context): Boolean {
+    internal fun isWifi(context: Context): Boolean {
         val caps = capabilitiesNetworkCheckEntry(context) ?: return false
         return caps.hasTransportEntry(SharedTransportWifi) ||
             caps.hasTransportEntry(SharedTransportEthernet)
@@ -416,7 +416,7 @@ object StorageManager {
      * the icons dir alone; same bytes usage()
      * reports for the same moment.
      */
-    fun iconCacheBytes(context: Context): Long {
+    internal fun iconCacheBytes(context: Context): Long {
         var total = 0L
         walkFilesEntry(fileEntry(context.cacheDir, "icons")) {
             file -> total += file.lengthEntry()
@@ -425,7 +425,7 @@ object StorageManager {
     }
 
     /** Itemized usage right now; see [StorageUsage]. */
-    fun usage(context: Context): StorageUsage {
+    internal fun usage(context: Context): StorageUsage {
         val iconsDir = fileEntry(context.cacheDir, "icons")
         val downloadsDir = fileEntry(context.cacheDir, "downloads")
         // Perf (v6.43.0): usage() used to walk the whole
@@ -538,13 +538,13 @@ object StorageManager {
     }
 
     /** Delete the icon cache; icons re-download on demand. */
-    fun cleanIcons(context: Context): StorageCleanResult {
+    internal fun cleanIcons(context: Context): StorageCleanResult {
         val (freed, _) = deleteDirContents(fileEntry(context.cacheDir, "icons"))
         return storageCleanResultEntry(iconBytesFreed = freed)
     }
 
     /** Delete complete offline packages, optionally keeping [keep]. */
-    fun cleanOfflinePackages(
+    internal fun cleanOfflinePackages(
         context: Context,
         keep: File? = null,
     ): StorageCleanResult = cleanOfflinePackagesStorageManagerEntry(
@@ -589,7 +589,7 @@ object StorageManager {
      * Delete unfinished ".part" downloads. They can no longer be
      * resumed after this; the next download starts from zero.
      */
-    fun cleanPartials(context: Context): StorageCleanResult =
+    internal fun cleanPartials(context: Context): StorageCleanResult =
         cleanPartials(context, OfflinePackages.list(context))
 
     private inline fun cleanPartials(
@@ -617,13 +617,13 @@ object StorageManager {
      * bundled catalog until a refresh succeeds, so the UI should
      * reload its catalog state after calling this.
      */
-    fun cleanCatalogCache(context: Context): StorageCleanResult =
+    internal fun cleanCatalogCache(context: Context): StorageCleanResult =
         storageCleanResultEntry(
             catalogBytesFreed =
                 CatalogRepository.clearCatalogCacheFilesCatalogRepositoryEntry(context),
         )
 
-    fun cleanLog(context: Context): StorageCleanResult {
+    internal fun cleanLog(context: Context): StorageCleanResult {
         val file = fileEntry(context.filesDir, "tuxunopen.log")
         val size = fileBytesStorageManagerEntry(file)
         return storageCleanResultEntry(
@@ -632,7 +632,7 @@ object StorageManager {
     }
 
     /** Cache files that are neither icons nor download packages. */
-    fun cleanOtherCache(context: Context): StorageCleanResult {
+    internal fun cleanOtherCache(context: Context): StorageCleanResult {
         // Perf (v6.45.0): every cache file used to pay a
         // canonicalPath resolve plus a keep-dir scan, and
         // downloads/ was listed a second time for strays.
@@ -673,7 +673,7 @@ object StorageManager {
      * recently viewed. Favorites, groups, saved searches and
      * settings are not records and are never touched here.
      */
-    fun clearRecords(context: Context): StorageCleanResult {
+    internal fun clearRecords(context: Context): StorageCleanResult {
         val count = DownloadRecords.countDownloadRecordsEntry(context)
         DownloadRecords.clearDownloadRecordsEntry(context)
         SearchHistoryStore.clearSearchHistoryStoreEntry(context)
@@ -687,7 +687,7 @@ object StorageManager {
      * are only included when explicitly asked, because losing
      * them is visible (older bundled catalog, empty history).
      */
-    fun cleanAll(
+    internal fun cleanAll(
         context: Context,
         includeCatalogCache: Boolean = false,
         includeRecords: Boolean = false,
@@ -719,7 +719,7 @@ object StorageManager {
      * 0 days means keep forever and deletes nothing. [keep] is
      * never deleted, however old it looks.
      */
-    fun applyRetentionPolicy(
+    internal fun applyRetentionPolicy(
         context: Context,
         keep: File? = null,
         nowMillis: Long = nowMillisEntry(),
@@ -863,7 +863,7 @@ object StorageCleaner {
     // StorageManager (no walkTopDown sequence, symlinked
     // directories not entered).
 
-    fun cacheBytes(context: Context): Long {
+    internal fun cacheBytes(context: Context): Long {
         // Perf (v6.48.0): no listOf + filter + sumOf
         // chains; each dir is walked once, directly.
         var total = 0L
@@ -892,14 +892,14 @@ object StorageCleaner {
         return freed
     }
 
-    fun cleanIcons(context: Context): Long =
+    internal fun cleanIcons(context: Context): Long =
         StorageManager.cleanIconsStorageManagerEntry(context).iconBytesFreed
 
     /**
      * Drop downloaded APKs past the retention policy (7 days by
      * default, matching the old hardcoded week; 0 = keep forever).
      */
-    fun cleanOldDownloads(context: Context) {
+    internal fun cleanOldDownloads(context: Context) {
         StorageManager.applyRetentionPolicyStorageManagerEntry(context)
     }
 }
@@ -1119,17 +1119,17 @@ object Downloader {
     private val pausedAllState = MutableStateFlow(false)
 
     /** Observe for pause/resume button state; see [pauseAll]. */
-    val pausedAll: StateFlow<Boolean> = pausedAllState.asStateFlow()
+    internal val pausedAll: StateFlow<Boolean> = pausedAllState.asStateFlow()
 
-    val isPausedAll: Boolean get() = pausedAllState.value
+    internal val isPausedAll: Boolean get() = pausedAllState.value
 
     /** Pause every current and newly started download. */
-    fun pauseAll() {
+    internal fun pauseAll() {
         pausedAllState.value = true
     }
 
     /** Release the gate; paused transfers continue where they stopped. */
-    fun resumeAll() {
+    internal fun resumeAll() {
         pausedAllState.value = false
     }
 
@@ -1203,7 +1203,7 @@ object Downloader {
      * a sha256 digest the file hash must match it. Any mismatch blocks
      * the install with a plain-language reason.
      */
-    suspend fun downloadAndVerify(
+    internal suspend fun downloadAndVerify(
         context: Context,
         app: CatalogApp,
         onState: (DownloadState) -> Unit,
@@ -1981,7 +1981,7 @@ object Downloader {
         return digest.digestEntry().hexStringEntry()
     }
 
-    fun installIntent(context: Context, file: File): Intent {
+    internal fun installIntent(context: Context, file: File): Intent {
         val uri = FileProvider.getUriForFile(
             context, "${context.packageName}.fileprovider", file,
         )
@@ -1992,7 +1992,7 @@ object Downloader {
         }
     }
 
-    fun canInstall(context: Context): Boolean =
+    internal fun canInstall(context: Context): Boolean =
         if (SharedSdkInt >= SharedVersionCodeO) {
             context.packageManager.canRequestPackageInstalls()
         } else {
@@ -2241,7 +2241,7 @@ object OfflinePackages {
      * sorted every package to produce them. Same
      * file/partial rule as list(), same numbers.
      */
-    fun packageTotals(context: Context): LongArray {
+    internal fun packageTotals(context: Context): LongArray {
         val totals = longArrayEntry(5)
         val files = downloadDir(context).listFilesEntry()
             ?: return totals
@@ -2270,7 +2270,7 @@ object OfflinePackages {
      * Delete one cached package. Refuses anything outside the download
      * cache directory, so a stray path can never delete other files.
      */
-    fun delete(context: Context, file: File): Boolean {
+    internal fun delete(context: Context, file: File): Boolean {
         return try {
             val dir = downloadDir(context).canonicalFile
             val target = file.canonicalFile
@@ -2281,7 +2281,7 @@ object OfflinePackages {
         }
     }
 
-    fun delete(context: Context, cached: CachedApk): Boolean =
+    internal fun delete(context: Context, cached: CachedApk): Boolean =
         delete(context, cached.file)
 
 }
@@ -2331,7 +2331,7 @@ object IconPreloader {
         return dir
     }
 
-    fun cacheDir(context: Context): File =
+    internal fun cacheDir(context: Context): File =
         iconsDirIconPreloaderEntry(context).applyEntry {
             // mkdirs() stats every path segment; this is called
             // per icon lookup, so only pay it when missing.
@@ -2366,10 +2366,10 @@ object IconPreloader {
         }
 
     /** Cache file for [url]; the one shared naming rule, see above. */
-    fun cacheFile(context: Context, url: String): File =
+    internal fun cacheFile(context: Context, url: String): File =
         fileEntry(cacheDir(context), cacheNameIconPreloaderEntry(url))
 
-    fun isCached(context: Context, url: String): Boolean {
+    internal fun isCached(context: Context, url: String): Boolean {
         // Perf (v6.77.0): this runs per list row / preload
         // candidate; do not stat-or-create the icons dir
         // (cacheFile does) just to answer a read question,
@@ -2434,7 +2434,7 @@ object IconPreloader {
         return built
     }
 
-    fun countCachedIcons(
+    internal fun countCachedIcons(
         context: Context,
         apps: List<CatalogApp>,
         countBlankUrls: Boolean,
@@ -2468,7 +2468,7 @@ object IconPreloader {
      * OFF never, WIFI_ONLY on Wi-Fi/ethernet, ALWAYS whenever
      * online. A zero per-pass count also blocks.
      */
-    fun shouldPreload(context: Context): Boolean {
+    internal fun shouldPreload(context: Context): Boolean {
         if (SettingsStore.offlineModeEnabledSettingsStoreEntry(context)) return false
         if (SettingsStore.imagePreloadCountSettingsStoreEntry(context) <= 0) {
             return false
@@ -2481,7 +2481,7 @@ object IconPreloader {
     }
 
     /** One plain-language line for the settings page. */
-    fun policySummary(context: Context): String =
+    internal fun policySummary(context: Context): String =
         policySummary(
             SettingsStore.imagePreloadPolicySettingsStoreEntry(context),
             SettingsStore.imagePreloadCountSettingsStoreEntry(context),
@@ -2494,7 +2494,7 @@ object IconPreloader {
      * three prefs on every recomposition to rebuild
      * this one line. Wording unchanged.
      */
-    fun policySummary(
+    internal fun policySummary(
         policy: ImagePreloadPolicy,
         count: Int,
         shots: Boolean,
@@ -2541,7 +2541,7 @@ object IconPreloader {
      * icons before screenshots, duplicates and blanks dropped,
      * already-cached URLs skipped. Pure apart from cache checks.
      */
-    fun preloadUrls(
+    internal fun preloadUrls(
         context: Context,
         apps: List<CatalogApp>,
         includeScreenshots: Boolean =
@@ -2708,7 +2708,7 @@ object IconPreloader {
      * newly cached. Failures are silent; the UI loader retries on
      * demand and shows the placeholder meanwhile.
      */
-    suspend fun preload(
+    internal suspend fun preload(
         context: Context,
         urls: List<String>,
         maxCount: Int = 60,
@@ -2752,7 +2752,7 @@ object IconPreloader {
      * quality order. Returns how many images were newly cached;
      * 0 also means "policy said not now", which is not an error.
      */
-    suspend fun preloadCatalogImages(
+    internal suspend fun preloadCatalogImages(
         context: Context,
         apps: List<CatalogApp>,
     ): Int {
@@ -2993,7 +2993,7 @@ internal inline fun DownloadRecords.replaceAllDownloadRecordsEntry(
     ): List<DownloadRecord> =
     replaceAll(context = context, records = records)
 
-internal inline fun DownloadRecords.addDownloadRecordsEntry(context: Context, record: DownloadRecord) =
+private inline fun DownloadRecords.addDownloadRecordsEntry(context: Context, record: DownloadRecord) =
     add(context = context, record = record)
 
 internal inline fun DownloadRecords.deleteDownloadRecordsEntry(context: Context, record: DownloadRecord): Boolean =
@@ -3040,7 +3040,7 @@ internal fun StorageManager.applyRetentionPolicyStorageManagerEntry(
     ): StorageCleanResult =
     applyRetentionPolicy(context = context, keep = keep, nowMillis = nowMillis)
 
-internal inline fun StorageManager.autoCleanAfterDownloadStorageManagerEntry(
+private inline fun StorageManager.autoCleanAfterDownloadStorageManagerEntry(
         context: Context,
         appId: String?,
         keep: File?,
@@ -3134,7 +3134,7 @@ internal inline fun downloadRecordEntry(
 internal inline fun isSafeHttpsAuthorityEntry(url: String): Boolean =
     isSafeHttpsAuthorityDirect(url = url)
 
-internal inline fun storageCleanResultEntry(
+private inline fun storageCleanResultEntry(
     iconBytesFreed: Long = 0L,
     offlineBytesFreed: Long = 0L,
     offlinePackagesDeleted: Int = 0,

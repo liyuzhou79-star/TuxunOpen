@@ -222,7 +222,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             "com.tuxunopen.android.WIDGET_REFRESH"
 
         /** Re-render every placed widget from the stored snapshot. */
-        fun refreshAll(context: Context) {
+        internal fun refreshAll(context: Context) {
             try {
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(
@@ -246,7 +246,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         }
 
         /** Rebuild the snapshot (local catalog only) + re-render. */
-        fun rebuildAndRefresh(context: Context) {
+        internal fun rebuildAndRefresh(context: Context) {
             try {
                 WidgetDataProvider.refreshAndStoreWidgetDataProviderEntry(context)
             } catch (e: Exception) {

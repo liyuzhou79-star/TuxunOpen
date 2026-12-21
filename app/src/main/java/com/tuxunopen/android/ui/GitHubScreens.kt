@@ -102,7 +102,7 @@ private fun repoIndexFor(
  * said out loud with a way to retry.
  */
 @Composable
-fun GitHubScreen(
+internal fun GitHubScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -581,7 +581,7 @@ private fun GitHubAvatar(url: String?) {
  * pretending. State is checked against GitHub on entry.
  */
 @Composable
-fun GitHubStarButton(app: CatalogApp) {
+internal fun GitHubStarButton(app: CatalogApp) {
     // Perf (v10.32.0): repo validation + owner/name
     // split cached by app identity instead of
     // re-trimming/re-validating on every

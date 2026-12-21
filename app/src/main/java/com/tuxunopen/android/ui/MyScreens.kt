@@ -187,6 +187,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.144.0 · 3457" to "精简性能：离线目录第三十五轮瘦身、应用内声明收成内部可见；样子不变。",
     "v10.143.0 · 3457" to "精简性能：离线目录第三十四轮瘦身、小部件小函数直接展开；样子不变。",
     "v10.142.0 · 3457" to "精简性能：离线目录第三十三轮瘦身、嵌套成员收窄与冗余标注清理；样子不变。",
     "v10.141.0 · 3457" to "精简性能：离线目录第三十二轮瘦身、只在本文件用的声明再收窄；样子不变。",
@@ -1120,7 +1121,7 @@ private fun <T> countDesc(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MyScreen(
+internal fun MyScreen(
     state: StoreState,
     page: MyPage,
     onPage: (MyPage) -> Unit,
@@ -1701,7 +1702,7 @@ private fun MyRoot(
 }
 
 @Composable
-fun GroupCard(content: @Composable () -> Unit) {
+internal fun GroupCard(content: @Composable () -> Unit) {
     AppCardEntry(
         modifier = SharedFillMaxWidth,
         shape = appExtraLargeShapeEntry(),
@@ -1712,7 +1713,7 @@ fun GroupCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+internal fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     AppCenterRowEntry(
         modifier = SharedFillMaxWidth
             .semanticsEntry(mergeDescendants = true) {
@@ -1754,7 +1755,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SubTopBar(title: String, onBack: () -> Unit) {
+internal fun SubTopBar(title: String, onBack: () -> Unit) {
     AppTopAppBarEntry(
         title = { AppBoldTextEntry(title) },
         navigationIcon = {
@@ -3254,7 +3255,7 @@ private fun InstalledScreen(
 }
 
 @Composable
-fun SwitchRow(
+internal fun SwitchRow(
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -3916,7 +3917,7 @@ private fun AboutScreen(
                     Column {
                         AppHeadlineSmallBoldTextEntry("TuxunOpen", color = appOnSurfaceColorEntry())
                         AppBodyTextEntry(
-                            "图寻开源商店 · 版本 ${SharedAppVersionName}",
+                            "图寻开源商店 · 版本 $SharedAppVersionName",
                             color = appOnSurfaceVariantColorEntry(),
                         )
                         AppBodyTextEntry(
@@ -4043,7 +4044,7 @@ private fun AboutScreen(
                             } else if (
                                 tag.isNotBlankEntry()
                             ) {
-                                "已经是最新版 v${SharedAppVersionName}"
+                                "已经是最新版 v$SharedAppVersionName"
                             } else {
                                 "检查失败，点开手动看"
                             }
@@ -6381,7 +6382,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         AppBodyTextEntry(
                             "平均质量分 " +
                                 (scoredTotal / scoredCount) +
-                                " 分（已评分 ${scoredCount} 个）。" +
+                                " 分（已评分 $scoredCount 个）。" +
                                 "看的是资料齐不齐：" +
                                 "图标、截图、权限、版本历史、" +
                                 "校验值和介绍。",

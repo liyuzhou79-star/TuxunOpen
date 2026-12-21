@@ -230,20 +230,20 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     )
         private set
 
-    fun finishOnboarding() {
+    internal fun finishOnboarding() {
         onboardingDone = true
         UiPrefsStore.saveOnboardingDoneUiPrefsStoreEntry(context, true)
         hapticsDoubleClickEntry()
     }
 
     /** About page: replay the intro on demand. */
-    fun reopenOnboarding() {
+    internal fun reopenOnboarding() {
         onboardingDone = false
         UiPrefsStore.saveOnboardingDoneUiPrefsStoreEntry(context, false)
         hapticsTickEntry()
     }
 
-    fun markViewed(app: CatalogApp) {
+    internal fun markViewed(app: CatalogApp) {
         recentlyViewed =
             com.tuxunopen.android.data.RecentlyViewedStore.add(context, app.id)
     }
@@ -252,7 +252,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         private set
 
     /** Diff banner close button. */
-    fun dismissRefreshNote() {
+    internal fun dismissRefreshNote() {
         refreshNote = null
         hapticsTickEntry()
     }
@@ -264,7 +264,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     )
         private set
 
-    fun updateFontScaleLevel(level: Int) {
+    internal fun updateFontScaleLevel(level: Int) {
         val clamped = level.coerceInEntry(0, 4)
         fontScaleLevel = clamped
         FontScaleStore.saveFontScaleStoreEntry(context, clamped)
@@ -280,7 +280,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var autoInstall by mutableStateEntry(UiPrefsStore.autoInstallUiPrefsStoreEntry(context))
         private set
 
-    fun updateAutoInstall(value: Boolean) {
+    internal fun updateAutoInstall(value: Boolean) {
         autoInstall = value
         UiPrefsStore.saveAutoInstallUiPrefsStoreEntry(context, value)
         hapticsTickEntry()
@@ -290,7 +290,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var amoledDark by mutableStateEntry(UiPrefsStore.amoledDarkUiPrefsStoreEntry(context))
         private set
 
-    fun updateAmoledDark(value: Boolean) {
+    internal fun updateAmoledDark(value: Boolean) {
         amoledDark = value
         UiPrefsStore.saveAmoledDarkUiPrefsStoreEntry(context, value)
         hapticsTickEntry()
@@ -302,7 +302,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var updateNotify by mutableStateEntry(UiPrefsStore.updateNotifyUiPrefsStoreEntry(context))
         private set
 
-    fun updateUpdateNotify(value: Boolean) {
+    internal fun updateUpdateNotify(value: Boolean) {
         updateNotify = value
         UiPrefsStore.saveUpdateNotifyUiPrefsStoreEntry(context, value)
         // Keep the data-layer switch in sync: shouldNotifyUpdate
@@ -324,7 +324,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var compareIds by mutableStateEntry<List<String>>(emptyListEntry())
         private set
 
-    fun toggleCompare(app: CatalogApp) {
+    internal fun toggleCompare(app: CatalogApp) {
         compareIds = when {
             app.id in compareIds -> compareIds - app.id
             compareIds.sizeEntry() < 2 -> compareIds + app.id
@@ -334,7 +334,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsTickEntry()
     }
 
-    fun clearCompare() {
+    internal fun clearCompare() {
         if (compareIds.isEmptyEntry()) return
         compareIds = emptyListEntry()
         V12Prefs.saveCompareIdsV12PrefsEntry(context, compareIds)
@@ -347,7 +347,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     val speedLimitKbps: Int
         get() = settings.downloadSpeedLimitKbps
 
-    fun updateSpeedLimitKbps(kbps: Int) {
+    internal fun updateSpeedLimitKbps(kbps: Int) {
         updateSettings(
             settings.copy(
                 downloadSpeedLimitKbps =
@@ -364,7 +364,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     val offlineMode: Boolean
         get() = settings.offlineMode
 
-    fun updateOfflineMode(value: Boolean) {
+    internal fun updateOfflineMode(value: Boolean) {
         updateSettings(settings.copy(offlineMode = value))
         refreshNote = if (value) {
             "离线模式已开：目录不刷新、新下载会被拦下，" +
@@ -381,7 +381,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var subscriptions by mutableStateEntry<Set<String>>(emptySetEntry())
         private set
 
-    fun toggleSubscription(app: CatalogApp) {
+    internal fun toggleSubscription(app: CatalogApp) {
         val nowSubscribed =
             UpdateSubscriptionStore.toggleUpdateSubscriptionStoreEntry(context, app.id)
         if (nowSubscribed) {
@@ -397,7 +397,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Merge imported subscriptions (backup restore); never wipes. */
-    fun mergeSubscriptions(ids: Collection<String>): Int {
+    internal fun mergeSubscriptions(ids: Collection<String>): Int {
         val added = UpdateSubscriptionStore.mergeUpdateSubscriptionStoreEntry(context, ids)
         if (added > 0) {
             subscriptions = UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context)
@@ -414,12 +414,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         List<CatalogSubscription>>(emptyListEntry())
         private set
 
-    fun refreshCatalogSubscriptions() {
+    internal fun refreshCatalogSubscriptions() {
         catalogSubscriptions = CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context)
     }
 
     /** Flip one category/author subscription; returns new state. */
-    fun toggleCatalogSubscription(
+    internal fun toggleCatalogSubscription(
         kind: CatalogSubscriptionKind,
         value: String,
     ): Boolean {
@@ -431,7 +431,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return nowOn
     }
 
-    fun setCatalogSubscriptionNotifyUpdates(
+    internal fun setCatalogSubscriptionNotifyUpdates(
         sub: CatalogSubscription,
         value: Boolean,
     ) {
@@ -442,13 +442,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsTickEntry()
     }
 
-    fun clearCatalogSubscriptions() {
+    internal fun clearCatalogSubscriptions() {
         CatalogSubscriptionStore.clearCatalogSubscriptionStoreEntry(context)
         refreshCatalogSubscriptions()
         hapticsTickEntry()
     }
 
-    fun isCatalogSubscribed(
+    internal fun isCatalogSubscribed(
         kind: CatalogSubscriptionKind,
         value: String,
     ): Boolean {
@@ -520,7 +520,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     val catalogSource: CatalogSource
         get() = settings.catalogSourceOption
 
-    fun updateCatalogSource(source: CatalogSource) {
+    internal fun updateCatalogSource(source: CatalogSource) {
         if (source == catalogSource) {
             refresh()
             return
@@ -538,11 +538,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Download-finished auto-clean + offline retention (v1.3.0,
      *  data settings enforced by StorageManager). */
-    inline fun updateAutoCleanAfterDownload(value: Boolean) {
+    internal inline fun updateAutoCleanAfterDownload(value: Boolean) {
         updateSettings(settings.copy(autoCleanAfterDownload = value))
     }
 
-    fun updateOfflineRetentionDays(days: Int) {
+    internal fun updateOfflineRetentionDays(days: Int) {
         updateSettings(
             settings.copy(offlineRetentionDays = days.coerceAtLeastEntry(0)),
         )
@@ -553,13 +553,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var favoriteGroups by mutableStateEntry<List<FavoriteGroup>>(emptyListEntry())
         private set
 
-    fun refreshFavoriteGroups() {
+    internal fun refreshFavoriteGroups() {
         favoriteGroups = FavoriteGroups.listFavoriteGroupsEntry(context)
         favorites = FavoritesStore.loadFavoritesStoreEntry(context)
     }
 
     /** Group holding [app], counting only live favorites. */
-    fun groupOf(app: CatalogApp): FavoriteGroup? =
+    internal fun groupOf(app: CatalogApp): FavoriteGroup? =
         if (app.id !in favorites) {
             null
         } else {
@@ -578,27 +578,27 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
 
     /** Create a group; returns it, throws plain words on error. */
-    fun createFavoriteGroup(name: String): FavoriteGroup {
+    internal fun createFavoriteGroup(name: String): FavoriteGroup {
         val group = FavoriteGroups.createFavoriteGroupsEntry(context, name)
         refreshFavoriteGroups()
         hapticsDoubleClickEntry()
         return group
     }
 
-    fun renameFavoriteGroup(groupId: String, name: String) {
+    internal fun renameFavoriteGroup(groupId: String, name: String) {
         FavoriteGroups.renameFavoriteGroupsEntry(context, groupId, name)
         refreshFavoriteGroups()
         hapticsTickEntry()
     }
 
-    fun deleteFavoriteGroup(groupId: String) {
+    internal fun deleteFavoriteGroup(groupId: String) {
         FavoriteGroups.deleteFavoriteGroupsEntry(context, groupId)
         refreshFavoriteGroups()
         hapticsTickEntry()
     }
 
     /** Move a favorite into a group (null = ungrouped). */
-    fun moveFavoriteToGroup(app: CatalogApp, groupId: String?) {
+    internal fun moveFavoriteToGroup(app: CatalogApp, groupId: String?) {
         FavoriteGroups.moveAppFavoriteGroupsEntry(context, app.id, groupId)
         refreshFavoriteGroups()
         hapticsTickEntry()
@@ -608,11 +608,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var savedSearches by mutableStateEntry<List<SavedSearch>>(emptyListEntry())
         private set
 
-    fun refreshSavedSearches() {
+    internal fun refreshSavedSearches() {
         savedSearches = SavedSearches.listSavedSearchesEntry(context)
     }
 
-    fun saveSearchCondition(
+    internal fun saveSearchCondition(
         name: String,
         query: String,
         filter: CatalogSearchFilter,
@@ -636,19 +636,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return saved
     }
 
-    fun toggleSavedSearchPin(id: String) {
+    internal fun toggleSavedSearchPin(id: String) {
         SavedSearches.togglePinSavedSearchesEntry(context, id)
         refreshSavedSearches()
         hapticsTickEntry()
     }
 
-    fun deleteSavedSearch(id: String) {
+    internal fun deleteSavedSearch(id: String) {
         SavedSearches.deleteSavedSearchesEntry(context, id)
         refreshSavedSearches()
         hapticsTickEntry()
     }
 
-    fun markSavedSearchUsed(id: String) {
+    internal fun markSavedSearchUsed(id: String) {
         SavedSearches.markUsedSavedSearchesEntry(context, id)
         refreshSavedSearches()
     }
@@ -656,7 +656,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** After the catalog cache is cleaned on the storage page:
      *  reload whatever is left locally (bundled fallback) so the
      *  screen never claims a cache that is gone. */
-    fun reloadLocalCatalog() {
+    internal fun reloadLocalCatalog() {
         scope.launchIoEntry {
             val local = CatalogRepository.loadLocalCatalogRepositoryEntry(context)
             withMainEntry { catalogState = local }
@@ -668,10 +668,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Map<String, List<String>>>(emptyMapEntry())
         private set
 
-    fun tagsOf(app: CatalogApp): List<String> =
+    internal fun tagsOf(app: CatalogApp): List<String> =
         favoriteTags[app.id] ?: emptyListEntry()
 
-    fun setFavoriteTags(app: CatalogApp, tags: Collection<String>) {
+    internal fun setFavoriteTags(app: CatalogApp, tags: Collection<String>) {
         val cleaned = FavoriteTagsStore.cleanFavoriteTagsStoreEntry(tags)
         favoriteTags = if (cleaned.isEmptyEntry()) {
             favoriteTags - app.id
@@ -683,7 +683,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Merge imported tags (backup restore); never wipes existing. */
-    fun mergeFavoriteTags(incoming: Map<String, List<String>>) {
+    internal fun mergeFavoriteTags(incoming: Map<String, List<String>>) {
         if (incoming.isEmptyEntry()) return
         val merged = LinkedHashMap<
             String, List<String>>(
@@ -709,7 +709,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     )
         private set
 
-    fun ratingNoteOf(
+    internal fun ratingNoteOf(
         app: CatalogApp,
     ): com.tuxunopen.android.data.PersonalAppNote? =
         // Perf (v6.66.0): firstOrNull lambda pass;
@@ -727,14 +727,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             found
         }
 
-    fun refreshRatingNotes() {
+    internal fun refreshRatingNotes() {
         ratingNotes =
             com.tuxunopen.android.data.PersonalNotesStore.list(context)
     }
 
     /** Save stars+note together; both empty removes the entry.
      *  Returns a plain-language error, or null on success. */
-    fun saveRatingNote(
+    internal fun saveRatingNote(
         app: CatalogApp,
         stars: Int,
         note: String,
@@ -749,7 +749,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         e.messageEntry() ?: "评分没存上，再试一次。"
     }
 
-    fun clearRatingNote(appId: String) {
+    internal fun clearRatingNote(appId: String) {
         com.tuxunopen.android.data.PersonalNotesStore
             .remove(context, appId)
         refreshRatingNotes()
@@ -764,7 +764,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var downloadPlan by mutableStateEntry(DownloadPlanStore.loadDownloadPlanStoreEntry(context))
         private set
 
-    fun updateDownloadPlan(plan: DownloadPlan) {
+    internal fun updateDownloadPlan(plan: DownloadPlan) {
         // Clamp (v10.0.0): in-memory plan matches what
         // save/load keep, so display and enforcement
         // never disagree on an extreme value.
@@ -783,19 +783,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  combination in StoreSettings, judged by AutoUpdatePolicy.
      *  Manual update taps are never gated by it; only the
      *  auto pass after a catalog refresh consults it. */
-    inline fun setAutoUpdateEnabled(value: Boolean) {
+    internal inline fun setAutoUpdateEnabled(value: Boolean) {
         updateSettings(settings.copy(autoUpdateEnabled = value))
     }
 
-    inline fun setAutoUpdateWifiOnly(value: Boolean) {
+    internal inline fun setAutoUpdateWifiOnly(value: Boolean) {
         updateSettings(settings.copy(autoUpdateWifiOnly = value))
     }
 
-    inline fun setAutoUpdateChargingOnly(value: Boolean) {
+    internal inline fun setAutoUpdateChargingOnly(value: Boolean) {
         updateSettings(settings.copy(autoUpdateChargingOnly = value))
     }
 
-    fun setAutoUpdateWindow(startHour: Int, endHour: Int) {
+    internal fun setAutoUpdateWindow(startHour: Int, endHour: Int) {
         updateSettings(
             settings.copy(
                 autoUpdateWindowStartHour = startHour.coerceInEntry(0, 23),
@@ -829,7 +829,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     @Volatile
     private var pendingCache: PendingCache? = null
 
-    fun pendingUpdateApps(): List<CatalogApp> {
+    internal fun pendingUpdateApps(): List<CatalogApp> {
         val current = apps
         val tick = installedTick
         val ignored = ignoredUpdates
@@ -874,7 +874,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * tap, so the auto-update policy does not gate it.
      * Returns how many were queued.
      */
-    fun queuePendingUpdates(): Int {
+    internal fun queuePendingUpdates(): Int {
         val pending = pendingUpdateApps()
         pending.forEachEntry { download(it) }
         lastPolicyNote = if (pending.isEmptyEntry()) {
@@ -926,7 +926,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Download retry policy (v1.4.0, data settings enforced
      *  by Downloader; applies to the next retry decision). */
-    fun updateDownloadRetry(count: Int, backoffSeconds: Int) {
+    internal fun updateDownloadRetry(count: Int, backoffSeconds: Int) {
         updateSettings(
             settings.copy(
                 downloadRetryCount = count.coerceInEntry(0, 5),
@@ -960,12 +960,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             out
         }
 
-    fun refreshHomeLayout() {
+    internal fun refreshHomeLayout() {
         homeLayout =
             com.tuxunopen.android.data.HomeSectionsStore.loadHomeSectionsStoreEntry(context)
     }
 
-    fun moveHomeSection(
+    internal fun moveHomeSection(
         section: com.tuxunopen.android.data.HomeSection,
         delta: Int,
     ) {
@@ -974,7 +974,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsTickEntry()
     }
 
-    fun toggleHomeSection(
+    internal fun toggleHomeSection(
         section: com.tuxunopen.android.data.HomeSection,
     ) {
         // Perf (v6.66.0): firstOrNull lambda pass;
@@ -991,7 +991,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsTickEntry()
     }
 
-    fun resetHomeLayout() {
+    internal fun resetHomeLayout() {
         com.tuxunopen.android.data.HomeSectionsStore.reset(context)
         refreshHomeLayout()
         hapticsDoubleClickEntry()
@@ -1017,14 +1017,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var dataNewlyAddedIds by mutableStateEntry<List<String>>(emptyListEntry())
         private set
 
-    fun refreshChangeHistory() {
+    internal fun refreshChangeHistory() {
         val store = com.tuxunopen.android.data.CatalogSnapshotStore
         changeHistory = store.history(context)
         catalogCountSnapshots = store.countSnapshots(context)
         dataNewlyAddedIds = store.lastNewlyAddedIds(context)
     }
 
-    fun clearChangeHistory() {
+    internal fun clearChangeHistory() {
         com.tuxunopen.android.data.CatalogSnapshotStore
             .clearHistory(context)
         refreshChangeHistory()
@@ -1052,17 +1052,17 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         count
     }
 
-    fun refreshInbox() {
+    internal fun refreshInbox() {
         inbox = NotificationInboxStore.listNotificationInboxStoreEntry(context)
     }
 
-    fun markInboxRead(entry: InboxEntry) {
+    internal fun markInboxRead(entry: InboxEntry) {
         if (entry.read) return
         NotificationInboxStore.markReadNotificationInboxStoreEntry(context, entry.id)
         refreshInbox()
     }
 
-    fun markAllInboxRead(kind: InboxKind? = null): Int {
+    internal fun markAllInboxRead(kind: InboxKind? = null): Int {
         val flipped =
             NotificationInboxStore.markAllReadNotificationInboxStoreEntry(context, kind)
         if (flipped > 0) refreshInbox()
@@ -1070,20 +1070,20 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return flipped
     }
 
-    fun deleteInbox(entry: InboxEntry) {
+    internal fun deleteInbox(entry: InboxEntry) {
         NotificationInboxStore.deleteNotificationInboxStoreEntry(context, entry.id)
         refreshInbox()
         hapticsTickEntry()
     }
 
-    fun clearInbox(kind: InboxKind? = null): Int {
+    internal fun clearInbox(kind: InboxKind? = null): Int {
         val removed = NotificationInboxStore.clearNotificationInboxStoreEntry(context, kind)
         if (removed > 0) refreshInbox()
         hapticsTickEntry()
         return removed
     }
 
-    fun clearReadInbox(): Int {
+    internal fun clearReadInbox(): Int {
         val removed = NotificationInboxStore.clearReadNotificationInboxStoreEntry(context)
         if (removed > 0) refreshInbox()
         hapticsTickEntry()
@@ -1101,35 +1101,35 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     )
         private set
 
-    fun refreshBatch() {
+    internal fun refreshBatch() {
         batchSelection = BatchSelectionStore.loadBatchSelectionStoreEntry(context)
         batchOperation = BatchOperationStore.loadBatchOperationStoreEntry(context)
     }
 
-    fun toggleBatchSelection(app: CatalogApp) {
+    internal fun toggleBatchSelection(app: CatalogApp) {
         batchSelection =
             BatchSelectionStore.toggleBatchSelectionStoreEntry(context, app.id)
         hapticsTickEntry()
     }
 
-    fun selectBatchAll(ids: Collection<String>) {
+    internal fun selectBatchAll(ids: Collection<String>) {
         batchSelection =
             BatchSelectionStore.selectAllBatchSelectionStoreEntry(context, ids)
         hapticsTickEntry()
     }
 
-    fun invertBatchSelection(ids: Collection<String>) {
+    internal fun invertBatchSelection(ids: Collection<String>) {
         batchSelection = BatchSelectionStore.invertBatchSelectionStoreEntry(context, ids)
         hapticsTickEntry()
     }
 
-    fun clearBatchSelection() {
+    internal fun clearBatchSelection() {
         BatchSelectionStore.clearBatchSelectionStoreEntry(context)
         batchSelection = emptySetEntry()
         hapticsTickEntry()
     }
 
-    fun startBatch(
+    internal fun startBatch(
         operation: BatchOperation,
         appIds: List<String>,
     ): BatchOperationState {
@@ -1140,19 +1140,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return started
     }
 
-    fun markBatchStatus(appId: String, status: BatchItemStatus) {
+    internal fun markBatchStatus(appId: String, status: BatchItemStatus) {
         batchOperation = BatchOperationStore.setStatusBatchOperationStoreEntry(
             context, appId, status,
         ) ?: batchOperation
     }
 
-    fun retryBatchUnfinished() {
+    internal fun retryBatchUnfinished() {
         batchOperation =
             BatchOperationStore.retryUnfinishedBatchOperationStoreEntry(context)
         hapticsTickEntry()
     }
 
-    fun clearBatchOperation() {
+    internal fun clearBatchOperation() {
         BatchOperationStore.clearBatchOperationStoreEntry(context)
         batchOperation = null
         hapticsTickEntry()
@@ -1168,18 +1168,18 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var preloadNote by mutableStateEntry<String?>(null)
         private set
 
-    fun updatePreloadNote(note: String?) {
+    internal fun updatePreloadNote(note: String?) {
         preloadNote = note
     }
 
-    fun updateImagePreloadPolicy(policy: ImagePreloadPolicy) {
+    internal fun updateImagePreloadPolicy(policy: ImagePreloadPolicy) {
         updateSettings(
             settings.copy(imagePreloadPolicy = policy.id),
         )
         if (policy != SharedImagePreloadPolicyOff) autoPreload()
     }
 
-    fun updateImagePreloadCount(count: Int) {
+    internal fun updateImagePreloadCount(count: Int) {
         updateSettings(
             settings.copy(
                 imagePreloadCount = count.coerceInEntry(0, 1000),
@@ -1187,7 +1187,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         )
     }
 
-    inline fun updatePreloadScreenshots(value: Boolean) {
+    internal inline fun updatePreloadScreenshots(value: Boolean) {
         updateSettings(settings.copy(preloadScreenshots = value))
     }
 
@@ -1203,7 +1203,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Explicit "立即预加载" tap: one forced pass over the
      *  not-yet-cached icons (and screenshots when switched
      *  on), reporting honestly how many were fetched. */
-    fun runPreloadNow() {
+    internal fun runPreloadNow() {
         if (preloadRunning) return
         if (offlineMode) {
             preloadNote = "离线模式开着，没有预加载。" +
@@ -1289,12 +1289,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         refreshChangeHistory()
     }
 
-    fun clearRecentlyViewed() {
+    internal fun clearRecentlyViewed() {
         com.tuxunopen.android.data.RecentlyViewedStore.clear(context)
         recentlyViewed = emptyListEntry()
     }
 
-    fun setIgnored(ids: Set<String>) {
+    internal fun setIgnored(ids: Set<String>) {
         ignoredUpdates = ids
         com.tuxunopen.android.data.IgnoredUpdatesStore.save(context, ids)
     }
@@ -1429,7 +1429,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Pause every downloading/queued app in place.
      *  Verifying is left alone (it finishes its check).
      *  Returns how many were paused. */
-    fun pauseAllDownloads(): Int {
+    internal fun pauseAllDownloads(): Int {
         val count = pausableCount()
         if (count == 0) return 0
         Downloader.pauseAllDownloaderEntry()
@@ -1440,7 +1440,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Release the gate; paused transfers continue where they
      *  stopped. Returns how many were waiting. */
-    fun resumePausedDownloads(): Int {
+    internal fun resumePausedDownloads(): Int {
         val count = pausableCount()
         Downloader.resumeAllDownloaderEntry()
         pausedAll = false
@@ -1448,7 +1448,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return count
     }
 
-    fun cancelDownload(app: CatalogApp) {
+    internal fun cancelDownload(app: CatalogApp) {
         // Cancelling the last active download while paused must
         // not leave the gate shut for the next download.
         if (pausedAll) {
@@ -1478,12 +1478,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsTickEntry()
     }
 
-    fun toggleIgnored(app: CatalogApp) {
+    internal fun toggleIgnored(app: CatalogApp) {
         ignoredUpdates =
             com.tuxunopen.android.data.IgnoredUpdatesStore.toggle(context, app.id)
     }
 
-    fun toggleFavorite(app: CatalogApp) {
+    internal fun toggleFavorite(app: CatalogApp) {
         favorites = if (app.id in favorites) favorites - app.id
         else favorites + app.id
         FavoritesStore.saveFavoritesStoreEntry(context, favorites)
@@ -1491,7 +1491,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Data-management reset: favorites, tags and groups together. */
-    fun clearFavorites() {
+    internal fun clearFavorites() {
         favorites = emptySetEntry()
         FavoritesStore.saveFavoritesStoreEntry(context, favorites)
         favoriteTags = emptyMapEntry()
@@ -1503,7 +1503,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Queue page: drop a finished (failed / ready) entry back to
      *  idle. A ready package file stays in the offline cache. */
-    fun dismissDownload(app: CatalogApp) {
+    internal fun dismissDownload(app: CatalogApp) {
         val current = downloads[app.id]
         if (current is DownloadState.Failed ||
             current is DownloadState.ReadyToInstall
@@ -1518,7 +1518,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * so importing can't wipe existing favorites). Returns how many
      * were newly added; ids already favorited don't count.
      */
-    fun importFavorites(ids: Set<String>): Int {
+    internal fun importFavorites(ids: Set<String>): Int {
         val added = ids - favorites
         if (added.isNotEmptyEntry()) {
             favorites = favorites + added
@@ -1531,7 +1531,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Re-read favorites + groups after a data-layer import
      *  (replace mode writes the stores directly). */
-    fun refreshFavorites() {
+    internal fun refreshFavorites() {
         favorites = FavoritesStore.loadFavoritesStoreEntry(context)
         refreshFavoriteGroups()
         rebuildWidget()
@@ -1562,7 +1562,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var appsByIdCache: Map<String, CatalogApp>? =
         null
 
-    fun appsById(): Map<String, CatalogApp> {
+    internal fun appsById(): Map<String, CatalogApp> {
         val current = apps
         val cached = appsByIdCache
         if (cached != null && appsByIdSource === current) {
@@ -1590,7 +1590,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var appsIndexCache: Map<String, Int>? =
         null
 
-    fun appsIndex(): Map<String, Int> {
+    internal fun appsIndex(): Map<String, Int> {
         val current = apps
         val cached = appsIndexCache
         if (cached != null &&
@@ -1628,7 +1628,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var appsByNameCache: Map<String, CatalogApp>? =
         null
 
-    fun appsByName(): Map<String, CatalogApp> {
+    internal fun appsByName(): Map<String, CatalogApp> {
         val current = apps
         val cached = appsByNameCache
         if (cached != null &&
@@ -1661,7 +1661,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var appsByPackageCache:
         Map<String, CatalogApp>? = null
 
-    fun appsByPackage(): Map<String, CatalogApp> {
+    internal fun appsByPackage(): Map<String, CatalogApp> {
         val current = apps
         val cached = appsByPackageCache
         if (cached != null &&
@@ -1686,7 +1686,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var licenseCountsCache: Map<String, Int>? =
         null
 
-    fun licenseCounts(): Map<String, Int> {
+    internal fun licenseCounts(): Map<String, Int> {
         val current = apps
         val cached = licenseCountsCache
         if (cached != null &&
@@ -1710,7 +1710,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var popularSource: List<CatalogApp>? = null
     private var popularCache: List<CatalogApp>? = null
 
-    fun popularApps(): List<CatalogApp> {
+    internal fun popularApps(): List<CatalogApp> {
         val current = apps
         val cached = popularCache
         if (cached != null && popularSource === current) {
@@ -1747,7 +1747,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private val categoryFeaturedCache =
         hashMapEntry<String, List<CatalogApp>>()
 
-    fun categoryGroup(
+    internal fun categoryGroup(
         category: String,
     ): List<CatalogApp> {
         val current = apps
@@ -1763,7 +1763,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return group
     }
 
-    fun categoryFeaturedApps(
+    internal fun categoryFeaturedApps(
         category: String,
     ): List<CatalogApp> {
         val group = categoryGroup(category)
@@ -1780,7 +1780,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var installedPairsCache:
         List<Pair<CatalogApp, InstalledInfo>>? = null
 
-    fun installedPairs():
+    internal fun installedPairs():
         List<Pair<CatalogApp, InstalledInfo>> {
         val current = apps
         val tick = installedTick
@@ -1820,7 +1820,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var updatesIgnored: Set<String>? = null
     private var updatesCache: List<CatalogApp>? = null
 
-    fun updatesList(): List<CatalogApp> {
+    internal fun updatesList(): List<CatalogApp> {
         val current = apps
         val tick = installedTick
         val ignored = ignoredUpdates
@@ -1867,7 +1867,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var partitionCache:
         List<List<CatalogApp>>? = null
 
-    fun updatesPartition(): List<List<CatalogApp>> {
+    internal fun updatesPartition(): List<List<CatalogApp>> {
         val current = apps
         val tick = installedTick
         val ignoredSet = ignoredUpdates
@@ -1916,7 +1916,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var iconTotalApps: List<CatalogApp>? = null
     private var iconTotalCache = -1
 
-    fun iconUrlTotal(): Int {
+    internal fun iconUrlTotal(): Int {
         val current = apps
         if (iconTotalApps === current &&
             iconTotalCache >= 0
@@ -1947,7 +1947,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private val categorySliceCache =
         hashMapEntry<String, List<CatalogApp>>()
 
-    fun categorySlice(
+    internal fun categorySlice(
         category: String,
     ): List<CatalogApp> {
         val current = apps
@@ -1983,7 +1983,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         null
     private var healthyCache: List<CatalogApp>? = null
 
-    fun healthyPicks(
+    internal fun healthyPicks(
         visible: List<
             com.tuxunopen.android.data.HomeSection>,
     ): List<CatalogApp> {
@@ -2117,7 +2117,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** On resume: pull the newest catalog if auto-refresh is on and the
      *  last pull is over 30 minutes old, so newly crawled apps/versions
      *  appear without updating the store app itself. */
-    fun refreshIfStale() {
+    internal fun refreshIfStale() {
         if (!settings.autoRefresh || offlineMode) return
         if (lastRefreshElapsed >= 0 &&
             elapsedRealtimeEntry() -
@@ -2458,7 +2458,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var updateCountIgnored: Set<String>? = null
     private var updateCountValue = 0
 
-    fun updateCount(): Int {
+    internal fun updateCount(): Int {
         val current = apps
         val ignored = ignoredUpdates
         if (updateCountApps === current &&
@@ -2488,7 +2488,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var categoryCountsValue: Map<String, Int>? =
         null
 
-    fun categoryCounts(): Map<String, Int> {
+    internal fun categoryCounts(): Map<String, Int> {
         val current = apps
         val cached = categoryCountsValue
         if (cached != null &&
@@ -2502,7 +2502,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return counts
     }
 
-    inline fun originText(origin: CatalogOrigin): String = when (origin) {
+    internal inline fun originText(origin: CatalogOrigin): String = when (origin) {
         CatalogOrigin.NETWORK -> "最新"
         CatalogOrigin.CACHE -> "上次缓存的"
         CatalogOrigin.BUNDLED -> "包内自带的"
@@ -2571,7 +2571,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Re-read installed state (after returning from the system installer). */
-    fun refreshInstalled() {
+    internal fun refreshInstalled() {
         installedTick++
         rebuildWidget()
     }
@@ -2933,7 +2933,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         scope.launchEntry { wakeDownloadQueue() }
     }
 
-    fun exportLogFile(): File {
+    internal fun exportLogFile(): File {
         val dir = fileEntry(context.cacheDir, "downloads")
             .applyEntry { if (!exists()) mkdirs() }
         val file = fileEntry(dir, "tuxunopen-log.txt")

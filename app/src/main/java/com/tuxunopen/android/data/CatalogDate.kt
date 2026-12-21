@@ -98,7 +98,7 @@ private val localMidnightCache =
 @Volatile
 private var localMidnightZone: String? = null
 
-fun parseCatalogDateMillis(raw: String?): Long? {
+internal fun parseCatalogDateMillis(raw: String?): Long? {
     val epochDay = catalogEpochDayEntry(raw) ?: return null
     val zoneId = timeZoneDefaultEntry().id
     if (localMidnightZone != zoneId) {
@@ -137,7 +137,7 @@ private inline fun localMidnightOf(epochDay: Long): Long {
 }
 
 /** "2026-12" month key of a catalog date; null when invalid. */
-fun catalogMonthKey(raw: String?): String? {
+internal fun catalogMonthKey(raw: String?): String? {
     val millis = parseCatalogDateMillisEntry(raw) ?: return null
     return formatCatalogMonthEntry(millis)
 }

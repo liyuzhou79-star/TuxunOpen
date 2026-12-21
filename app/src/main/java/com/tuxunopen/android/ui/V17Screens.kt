@@ -209,7 +209,7 @@ private fun favoriteAppsCached(
 }
 
 @Composable
-fun FavoritesShareScreen(
+internal fun FavoritesShareScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -915,7 +915,7 @@ fun FavoritesShareScreen(
 // ---------------------------------------------------------------------
 
 @Composable
-fun UpdatePolicyScreen(
+internal fun UpdatePolicyScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
@@ -1630,7 +1630,7 @@ private inline fun vizAgeSlicesCached(
 }
 
 @Composable
-fun CatalogVizScreen(
+internal fun CatalogVizScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,

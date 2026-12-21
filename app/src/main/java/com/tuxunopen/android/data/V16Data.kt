@@ -287,7 +287,7 @@ private val healthHighRiskPermissions: Set<String> = setOfEntry(
  * recorded permissions, there are at most 12, and none is
  * high-risk. An empty list means "unknown", never light.
  */
-fun isPermissionLight(app: CatalogApp): Boolean {
+internal fun isPermissionLight(app: CatalogApp): Boolean {
     // Perf (v6.66.0): none{} lambda pass; scan
     // directly to a high-risk permission.
     if (app.permissions.isEmptyEntry() ||
@@ -310,7 +310,7 @@ fun isPermissionLight(app: CatalogApp): Boolean {
  * (GPL/AGPL/MPL...) simply is not in this bucket — that says
  * nothing bad about it, it only means changes stay open.
  */
-fun isPermissiveLicense(app: CatalogApp): Boolean {
+internal fun isPermissiveLicense(app: CatalogApp): Boolean {
     // Perf (v6.36.0): no uppercase copy per app;
     // case-insensitive prefix checks, same verdict.
     val id = app.license.trimEntry()
@@ -332,7 +332,7 @@ const val SMALL_APP_MAX_BYTES = 10_485_760L
  * entry never counts as small — the store cannot promise a size
  * it does not know.
  */
-inline fun isSmallApp(app: CatalogApp): Boolean =
+internal inline fun isSmallApp(app: CatalogApp): Boolean =
     !app.isExternal && app.apkSize in 1 until SMALL_APP_MAX_BYTES
 
 /** Popular-app floor (v3.1.0 人气高): at least 10k stars. */
@@ -344,7 +344,7 @@ const val POPULAR_MIN_STARS = 10_000
  * entries) never counts as popular, and popularity says nothing
  * about quality or safety — it only means many people starred it.
  */
-inline fun isPopularApp(app: CatalogApp): Boolean =
+internal inline fun isPopularApp(app: CatalogApp): Boolean =
     (app.stars ?: 0L) >= POPULAR_MIN_STARS
 
 /** Screenshot-rich floor (v3.2.0 截图齐全): at least 3 shots. */
@@ -356,7 +356,7 @@ private const val SCREENSHOT_RICH_MIN = 3
  * looks like before installing. Zero to two screenshots never
  * counts as rich — the store does not dress up a thin record.
  */
-fun isScreenshotRich(app: CatalogApp): Boolean =
+internal fun isScreenshotRich(app: CatalogApp): Boolean =
     app.screenshots.sizeEntry() >= SCREENSHOT_RICH_MIN
 
 /** Description-rich floor (v3.3.0 介绍清楚): at least 60 chars. */
@@ -369,7 +369,7 @@ private const val DESCRIPTION_RICH_MIN_CHARS = 60
  * intro never counts as rich — the store does not dress up a
  * thin record, and a short intro says nothing about quality.
  */
-fun isDescriptionRich(app: CatalogApp): Boolean {
+internal fun isDescriptionRich(app: CatalogApp): Boolean {
     // Perf (v6.36.0): trim() copied the whole long
     // description just to measure it, per app on the
     // home pass. Scan the ends instead; same length.
@@ -392,7 +392,7 @@ fun isDescriptionRich(app: CatalogApp): Boolean {
  * four never counts as complete — the store does not dress
  * up a thin record.
  */
-fun isProfileComplete(app: CatalogApp): Boolean =
+internal fun isProfileComplete(app: CatalogApp): Boolean =
     !app.iconUrl.isNullOrBlankEntry() &&
         app.screenshots.isNotEmptyEntry() &&
         !licenseUnknown(app) &&
@@ -519,7 +519,7 @@ object AppHealthCheck {
     }
 
     /** Installed state for [apps], keyed by catalog app id. */
-    fun installedById(
+    internal fun installedById(
         context: Context,
         apps: List<CatalogApp>,
     ): Map<String, InstalledInfo> {
@@ -874,7 +874,7 @@ object LocalRecommendationEngine {
         return byId
     }
 
-    fun recommend(
+    internal fun recommend(
         apps: List<CatalogApp>,
         signals: RecommendationSignals,
         limit: Int = 10,
@@ -1209,7 +1209,7 @@ enum class TrafficNetworkKind(val id: String, val label: String) {
     ;
 
     companion object {
-        fun fromId(id: String?): TrafficNetworkKind {
+        internal fun fromId(id: String?): TrafficNetworkKind {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trimEntry()?.lowercaseEntry()
@@ -1280,7 +1280,7 @@ data class DownloadTrafficStats(
 }
 
 /** Traffic sizes: 0 is a real measured zero, not "大小未知". */
-fun formatTrafficSize(bytes: Long): String =
+internal fun formatTrafficSize(bytes: Long): String =
     if (bytes <= 0) "0 B" else formatSizeEntry(bytes)
 
 /** Pure aggregation over traffic entries; [nowMillis] for windows. */
@@ -1436,7 +1436,7 @@ object DownloadTrafficStore {
     private const val MAX_IMPORT = 1000
 
     /** Honest caveat the UI must show next to per-network totals. */
-    const val ESTIMATE_NOTICE: String =
+    internal const val ESTIMATE_NOTICE: String =
         "按网络类型分的是估算：中途切换网络的下载记在结束时的网络上，" +
             "协议开销也不算在内，和运营商账单可能对不上。"
 
@@ -1532,7 +1532,7 @@ object DownloadTrafficStore {
     ): DownloadTrafficStats = downloadTrafficStats(list(context), nowMillis)
 
     /** Network kind right now; UNKNOWN when offline/unreadable. */
-    fun currentNetworkKind(context: Context): TrafficNetworkKind {
+    internal fun currentNetworkKind(context: Context): TrafficNetworkKind {
         val cm = NetworkCheck.managerNetworkCheckEntry(context)
             ?: return SharedTrafficNetworkKindUnknown
         val network = cm.activeNetwork ?: return SharedTrafficNetworkKindUnknown
@@ -1573,13 +1573,13 @@ object DownloadTrafficStore {
         prefsDownloadTrafficStoreEntry(context).editEntry().putStringEntry(KEY, arr.toStringEntry()).applyEntry()
     }
 
-    fun exportJsonArray(context: Context): JSONArray {
+    internal fun exportJsonArray(context: Context): JSONArray {
         val arr = jsonArrayOfEntry(list(context)) { entryToJsonDownloadTrafficStoreEntry(it) }
         return arr
     }
 
     /** Tolerant parse: junk rows dropped, sizes/times sanity-capped. */
-    fun parseJsonArray(arr: JSONArray?): List<DownloadTrafficEntry> {
+    internal fun parseJsonArray(arr: JSONArray?): List<DownloadTrafficEntry> {
         if (arr == null) return emptyListEntry()
         val result = arrayListEntry<DownloadTrafficEntry>()
         // Fail-safe (v10.1.0): a far-future time
@@ -1619,7 +1619,7 @@ object DownloadTrafficStore {
      * app+time+bytes+outcome so re-importing a backup is a no-op.
      * Returns how many entries were actually added.
      */
-    fun mergeImported(
+    internal fun mergeImported(
         context: Context,
         imported: List<DownloadTrafficEntry>,
     ): Int {
@@ -1671,7 +1671,7 @@ entryToJson(entry = entry)
  * text (share sheet). Local data only; exporting is user-initiated.
  */
 object DownloadHistoryExport {
-    fun exportJson(
+    internal fun exportJson(
         context: Context,
         exportedAtMillis: Long = nowMillisEntry(),
     ): String {
@@ -1706,7 +1706,7 @@ object DownloadHistoryExport {
     }
 
     /** CSV of traffic entries, newest first, RFC-4180 quoting. */
-    fun exportCsv(context: Context): String {
+    internal fun exportCsv(context: Context): String {
         fun cell(value: String): String =
             "\"" + value.replaceEntry("\"", "\"\"") + "\""
         val sb = stringBuilderEntry()
@@ -1731,7 +1731,7 @@ object DownloadHistoryExport {
     }
 
     /** Plain-text history + traffic summary for the share sheet. */
-    fun exportText(
+    internal fun exportText(
         context: Context,
         nowMillis: Long = nowMillisEntry(),
     ): String {
@@ -1971,7 +1971,7 @@ private inline fun categoryTrend(
  * quality board only ranks apps the crawler actually scored, so
  * an unscored catalog yields an honest empty board, not fake ranks.
  */
-fun categoryBoard(
+internal fun categoryBoard(
     apps: List<CatalogApp>,
     category: String,
     limitPerBoard: Int = 5,
@@ -2293,7 +2293,7 @@ medianPositive(values = values, count = count)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal inline fun appHealthIssueEntry(
+private inline fun appHealthIssueEntry(
     kind: AppHealthIssueKind,
     severity: AppHealthSeverity,
     title: String,
@@ -2302,7 +2302,7 @@ internal inline fun appHealthIssueEntry(
 ): AppHealthIssue =
     appHealthIssueDirect(kind = kind, severity = severity, title = title, detail = detail, actionLabel = actionLabel)
 
-internal inline fun downloadTrafficEntryEntry(
+private inline fun downloadTrafficEntryEntry(
     appId: String,
     appName: String,
     version: String,
@@ -2326,14 +2326,14 @@ private fun rankingEntriesEntry(
 ): List<CategoryRankingEntry> =
     rankingEntriesDirect(apps = apps, scoreOf = scoreOf, labelOf = labelOf)
 
-internal inline fun recommendationReasonEntry(
+private inline fun recommendationReasonEntry(
     kind: RecommendationReasonKind,
     text: String,
     weight: Int,
 ): RecommendationReason =
     recommendationReasonDirect(kind = kind, text = text, weight = weight)
 
-internal inline fun recommendationResultEntry(
+private inline fun recommendationResultEntry(
     items: List<AppRecommendation>,
     profile: TasteProfile,
 ): RecommendationResult =
