@@ -276,9 +276,9 @@ private fun V20Bar(
     AppColumnEntry(
         modifier = SharedFillMaxWidth
         .semanticsEntry(mergeDescendants = true) {
-            contentDescription = label + "，${count}" + " / ${total}" +
+            contentDescription = label + "，$count" + " / $total" +
             "，约 " + (fraction * 100).toIntEntry() + "%" +
-            if (note.isNullOrBlankEntry()) "" else "。${note}"
+            if (note.isNullOrBlankEntry()) "" else "。$note"
         }
         .thenEntry(SharedPaddingVertical6),
     ) {
@@ -2806,7 +2806,12 @@ null, null, ),
     "行尾多余的逗号为什么去掉？",
     "包内带着一份离线目录，断网也能看全；说明文字里重复出现的词用短标记代替，打开时再还原成原文，包就小一些。参数表行尾多余的逗号也去掉了，传的值逐个不变，目录向 6500 个推进，名单和样子逐条不变。",
     "打开我的", V20Action.TAB_MY
-)
+),    FaqItem(
+    "性能",
+    "文字模板的花括号为什么省了？",
+    "包内带着一份离线目录，断网也能看全；说明文字里重复出现的词用短标记代替，打开时再还原成原文，包就小一些。文字模板里多余的花括号也省掉了，显示的文字逐字不变，目录向 6500 个推进，名单和样子逐条不变。",
+    "打开我的", V20Action.TAB_MY
+),
 )
 
 @Composable
@@ -3040,7 +3045,7 @@ internal fun HelpCenterScreen(
                 itemEntry(key = "help-group-$groupName", contentType = "help-group-$groupName") {
                     SectionTitleEntry("$groupName（${inGroupAll.sizeEntry()}）")
                 }
-                itemsIndexedEntry(inGroup, key = { index, faq -> "faq-${groupName}" + "-${index}" + "-${faq.question}" }, contentType = { _, _ -> "app" }) { _, faq ->
+                itemsIndexedEntry(inGroup, key = { index, faq -> "faq-$groupName" + "-$index" + "-${faq.question}" }, contentType = { _, _ -> "app" }) { _, faq ->
                     val open = faq.question in expanded
                     AppCardEntry(
                         modifier = SharedFillMaxWidth,

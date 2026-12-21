@@ -4,7 +4,6 @@ import com.tuxunopen.android.data.currentWidgetDataProviderEntry
 import com.tuxunopen.android.data.loadWidgetSnapshotStoreEntry
 import com.tuxunopen.android.data.refreshAndStoreWidgetDataProviderEntry
 
-
 import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.intentEntry
 
@@ -254,7 +253,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             }
             refreshAllStoreWidgetProviderEntry(context)
         }
-    
+
 private fun refreshAllStoreWidgetProviderEntry(context: Context) =
 refreshAll(context)
 }

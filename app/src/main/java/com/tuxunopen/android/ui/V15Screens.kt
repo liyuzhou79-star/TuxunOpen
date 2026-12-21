@@ -1168,7 +1168,7 @@ internal fun NotificationCenterScreen(
             } else {
                 visible.takeCachedEntry(15)
             }
-            itemsIndexedEntry(shownInbox, key = { index, entry -> "inbox-${entry.id}" + "-${index}" }, contentType = { _, _ -> "app" }) { _, entry ->
+            itemsIndexedEntry(shownInbox, key = { index, entry -> "inbox-${entry.id}" + "-$index" }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = entry.appId?.letEntry { id ->
                     appsById[id]
                 }

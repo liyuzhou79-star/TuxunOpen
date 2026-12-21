@@ -64,7 +64,6 @@ import com.tuxunopen.android.data.applyEntry
 import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.takeEntry
 
-
 /**
  * Two-app compare (v1.2.0). Selection comes from the compare
  * button on any list row or the detail page, or from the picker
@@ -543,7 +542,6 @@ private fun CompareTable(
         }
     }
 }
-
 
 /**
  * Share / copy / save-as-file for the compare table (v1.8.0).

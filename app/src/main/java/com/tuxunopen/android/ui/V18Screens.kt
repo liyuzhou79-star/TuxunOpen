@@ -665,7 +665,7 @@ internal fun MonthlyReportScreen(
                     key = { index, entry ->
                         "entry-${entry.timeMillis}" + "-" +
                             entry.appId + "-${entry.bytes}" +
-                            "-${index}"
+                            "-$index"
                     },
                     contentType = { _, _ -> "entry" },
                 ) { _, entry ->
@@ -1114,7 +1114,7 @@ internal fun WidgetScreen(
                 itemsIndexedEntry(
                     snapshot.updates,
                     key = { index, item ->
-                        "wu-${item.appId}" + "-${index}"
+                        "wu-${item.appId}" + "-$index"
                     },
                     contentType = { _, _ -> "report" },
                 ) { _, item ->
@@ -1168,7 +1168,7 @@ internal fun WidgetScreen(
                 itemsIndexedEntry(
                     snapshot.recommendations,
                     key = { index, item ->
-                        "wr-${item.appId}" + "-${index}"
+                        "wr-${item.appId}" + "-$index"
                     },
                     contentType = { _, _ -> "report" },
                 ) { _, item ->

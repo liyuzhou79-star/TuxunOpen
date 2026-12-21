@@ -1,7 +1,5 @@
 package com.tuxunopen.android.data
 
-
-
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.content.Intent

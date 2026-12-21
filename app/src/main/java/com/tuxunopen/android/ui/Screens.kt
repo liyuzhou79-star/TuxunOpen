@@ -2401,7 +2401,7 @@ internal fun CategoryScreen(
     }
     // Fix (v6.94.0): saveable per-category scroll;
     // detail back / tab switch no longer jumps top.
-    val catListState = rememberSaveableLazyListStateEntry("cat-scroll-${selected}")
+    val catListState = rememberSaveableLazyListStateEntry("cat-scroll-$selected")
     val catTopVisible = rememberTopBarVisibleEntry(catListState)
     // Perf (v9.5.0): the chip counts used to be
     // remembered inside the auto-hiding
@@ -2499,14 +2499,14 @@ internal fun CategoryScreen(
                 )
             } else {
                 AppPageList(state = catListState) {
-                    itemEntry(key = "category-header-${category}", contentType = "category-header-${category}") {
+                    itemEntry(key = "category-header-$category", contentType = "category-header-$category") {
                         CategoryHeaderStats(
                             state, category, group, onOpenDepth,
                             onApp
                         )
                     }
                     if (featured.isNotEmptyEntry()) {
-                        itemEntry(key = "category-featured-${category}", contentType = "category-featured-${category}") {
+                        itemEntry(key = "category-featured-$category", contentType = "category-featured-$category") {
                             CategoryFeaturedRow(
                                 state,
                                 apps = featured,
@@ -2532,7 +2532,7 @@ internal fun CategoryScreen(
                         )
                     }
                     if (group.sizeEntry() > 20) {
-                        itemEntry(key = "category-expand-${category}", contentType = "category-expand-${category}") {
+                        itemEntry(key = "category-expand-$category", contentType = "category-expand-$category") {
                             AppTextButtonEntry(
                                 onClick = {
                                     showAllCat = !showAllCat
@@ -2676,13 +2676,13 @@ private fun CategoryHeaderStats(
             SpacerH14Entry()
             AppRowSpaceBetween(modifier = SharedFillMaxWidth) {
                 CategoryStatEntry(
-                    "${inStoreCount}", "店内直装"
+                    "$inStoreCount", "店内直装"
                 )
                 CategoryStatEntry(
-                    "${installedCount}", "你已装"
+                    "$installedCount", "你已装"
                 )
                 CategoryStatEntry(
-                    "${updateCount}", "有新版"
+                    "$updateCount", "有新版"
                 )
             }
             AppFlowRowSpaced8V4 {
@@ -2862,7 +2862,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             ) {
                                 AppDescribedIconEntry(
                                     IconClose,
-                                    contentDescription = "删掉搜索记录 ${h}",
+                                    contentDescription = "删掉搜索记录 $h",
                                     modifier = SharedSize16
                                 )
                             }
@@ -3538,7 +3538,7 @@ private fun BatchProgressCard(state: StoreState) {
                     } else {
                         ""
                     } +
-                    " · ${etaText}",
+                    " · $etaText",
                 color = appOnPrimaryContainerColorEntry()
             )
             if (retryNote != null) {

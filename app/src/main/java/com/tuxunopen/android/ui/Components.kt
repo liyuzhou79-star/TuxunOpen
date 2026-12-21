@@ -490,7 +490,7 @@ private fun peekImageCache(
     url: String,
     maxDimensionPx: Int,
 ): ImageBitmap? =
-    imageMemoryCache.get(url + "@${maxDimensionPx}")
+    imageMemoryCache.get(url + "@$maxDimensionPx")
 
 /**
  * URL -> on-disk cache file name (SHA-256 hex).
@@ -605,7 +605,7 @@ internal suspend fun loadImageCached(
     url: String,
     maxDimensionPx: Int = 1024,
 ): ImageBitmap? {
-    val cacheKey = url + "@${maxDimensionPx}"
+    val cacheKey = url + "@$maxDimensionPx"
     imageMemoryCache.get(cacheKey)?.letEntry { return it }
     // v10.27.0: refcounted gate (see above);
     // acquiring and releasing both happen under
@@ -1286,7 +1286,6 @@ internal fun appScaffoldContentWindowInsets():
     return fresh
 }
 
-
 // Perf (v10.61.0): dialog / progress / top-bar /
 // bottom-bar / scaffold / divider sites passed no
 // shape, colors or window insets, so the Material3
@@ -1398,7 +1397,6 @@ internal fun appDividerColor(): Color =
     sharedDefaultEntry("dividerColor") {
         DividerDefaults.color
     }
-
 
 // Perf (v10.59.0): expressive button sites that pass
 // shapes but no contentPadding evaluated
@@ -1609,7 +1607,6 @@ private fun AppLinearProgress(
         )
     }
 }
-
 
 // Perf (v10.83.0): the remaining shared-spec call
 // sites spelled the same argument out everywhere --
@@ -2143,7 +2140,6 @@ private fun appNavigationBarItemColors():
         NavigationBarItemDefaults.colors()
     }
 
-
 // Perf (v10.57.0): button/chip/switch/checkbox/
 // radio/text-field/top-bar sites passed no colors,
 // so each rebuilt its default colors object from
@@ -2344,7 +2340,6 @@ private fun appTopAppBarColors(): TopAppBarColors {
     cachedTopAppBarColors = fresh
     return fresh
 }
-
 
 // Perf (v10.56.0): chained repeated constant
 // padding/height/size/range modifiers were
@@ -2952,7 +2947,6 @@ internal val IconMirroredKeyboardArrowLeft: ImageVector = Icons.AutoMirrored.Fil
 internal val IconMirroredKeyboardArrowRight: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight
 internal val IconMirroredMenuBook: ImageVector = Icons.AutoMirrored.Filled.MenuBook
 
-
 // Perf (v10.85.0): ~500 spacer sites and ~120
 // exact-shared-modifier column sites spelled the
 // shared Modifier out at every call. Each entry
@@ -3119,7 +3113,6 @@ internal fun AppColumnSpaced10(
         verticalArrangement = PageSpacedBy10,
         content = content)
 }
-
 
 // Perf (v10.86.0): the remaining exact shared-spec
 // layout combos (flow rows, page lists, fade/expand
@@ -3834,7 +3827,6 @@ private val SharedPaddingV16: Modifier =
     Modifier.paddingEntry(vertical = 16.dpEntry())
 internal val SharedSize10: Modifier = Modifier.sizeEntry(10.dpEntry())
 internal val SharedSize8: Modifier = Modifier.sizeEntry(8.dpEntry())
-
 
 // Perf (v10.53.0): shared remember-state factories.
 // Each factory remembers in the caller's own slot
@@ -4606,7 +4598,6 @@ internal fun SourceBadge(app: CatalogApp) {
     }
 }
 
-
 /**
  * Open a web link without ever crashing the store (device report
  * 2026-12-19: tapping official-site links exited the app).
@@ -5021,7 +5012,7 @@ private inline fun uninstallIntentOrNull(
     if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
         intentEntry(
             Intent.ACTION_DELETE,
-            uriParseEntry("package:${packageName}")
+            uriParseEntry("package:$packageName")
         )
     } else {
         null
@@ -5591,7 +5582,6 @@ internal val SharedWidthIn64To96Height40 =
     SharedWidthIn64To96.thenEntry(SharedHeight40)
 internal val SharedWidthIn64To96PaddingHorizontal4 =
     SharedWidthIn64To96.thenEntry(SharedPaddingHorizontal4)
-
 
 // Perf (v10.88.0): shared entries for the remaining
 // repeated spellings. Each remembers / launches /
@@ -6737,7 +6727,6 @@ private fun AppOutlinedButtonDirect(
         content = content
     )
 }
-
 
 // v10.103.0 shared entries: own App* text/icon/
 // row/column/button/card/chip/dialog/field/

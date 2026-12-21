@@ -1,6 +1,5 @@
 package com.tuxunopen.android.data
 
-
 import androidx.compose.runtime.Immutable
 import org.json.JSONObject
 

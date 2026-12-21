@@ -2,7 +2,6 @@ package com.tuxunopen.android.data
 
 import java.util.Arrays
 
-
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray

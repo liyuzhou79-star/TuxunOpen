@@ -731,7 +731,7 @@ internal fun FavoritesShareScreen(
                     } else {
                         newItems.takeCachedEntry(15)
                     }
-                    itemsIndexedEntry(shownNewItems, key = { index, item -> "import-new-${item.appId}" + "-${index}" }, contentType = { _, _ -> "app" }) { _,
+                    itemsIndexedEntry(shownNewItems, key = { index, item -> "import-new-${item.appId}" + "-$index" }, contentType = { _, _ -> "app" }) { _,
                         item ->
                         val app = appById[item.appId]
                         V17Card {
@@ -1775,8 +1775,8 @@ internal fun CatalogVizScreen(
             itemsIndexedEntry(
                 slices,
                 key = { index, slice ->
-                    "viz-${dimension}" + "-${slice.key}" +
-                        "-${index}"
+                    "viz-$dimension" + "-${slice.key}" +
+                        "-$index"
                 },
                 contentType = { _, _ -> "viz" },
             ) { _, slice ->

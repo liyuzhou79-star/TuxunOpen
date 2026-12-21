@@ -112,7 +112,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
     AppColumnEntry(
         modifier = SharedFillMaxWidth
             .semanticsEntry(mergeDescendants = true) {
-                contentDescription = label + "，${valueText}"
+                contentDescription = label + "，$valueText"
             },
     ) {
         AppCenterRowEntry() {
@@ -1014,7 +1014,7 @@ internal fun TrafficStatsScreen(
                 // v6.27.0: label is an app name; two catalog
                 // apps sharing a name would collide on this key
                 // and crash. Index joins the key.
-                itemsIndexedEntry(shownByApp, key = { index, bucket -> "traffic-top-${bucket.label}" + "-${index}" }, contentType = { _, _ -> "app" }) { _, bucket ->
+                itemsIndexedEntry(shownByApp, key = { index, bucket -> "traffic-top-${bucket.label}" + "-$index" }, contentType = { _, _ -> "app" }) { _, bucket ->
                     val app = byName[bucket.label]
                     AppCardEntry(
                         onClick = { app?.letEntry(onApp) },

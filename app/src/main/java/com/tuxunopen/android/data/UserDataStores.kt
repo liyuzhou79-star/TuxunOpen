@@ -1,6 +1,5 @@
 package com.tuxunopen.android.data
 
-
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
@@ -2005,7 +2004,7 @@ enum class HomeSection(
             FEATURED_CARDS, RECENTLY_UPDATED, POPULAR,
             CATEGORY_GRID
         )
-    
+
 fun fromIdHomeSectionEntry(id: String?): HomeSection? =
 fromId(id)
 }
@@ -3079,7 +3078,7 @@ internal object InstalledListExport {
             val packageName =
                 obj.optStringEntry("packageName").trimEntry()
                     .takeEntry(200)
-            if (!seen.addEntry(appId + "|${packageName}")) {
+            if (!seen.addEntry(appId + "|$packageName")) {
                 continue
             }
             out.addEntry(installedListEntryEntry(

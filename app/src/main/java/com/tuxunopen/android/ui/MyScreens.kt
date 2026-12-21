@@ -200,7 +200,6 @@ import com.tuxunopen.android.data.buildStringEntry
 import com.tuxunopen.android.data.runEntry
 import com.tuxunopen.android.data.coerceAtMostEntry
 
-
 /**
  * One-pass group summary for the stats rankings
  * (v6.41.0): count, star total and the first three
@@ -213,6 +212,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.161.0 · 3928" to "精简性能：离线目录第五十二轮瘦身、文字模板花括号清理；样子不变。",
     "v10.160.0 · 3928" to "精简性能：离线目录第五十一轮瘦身、行尾多余逗号清理；样子不变。",
     "v10.159.0 · 3928" to "精简性能：离线目录第五十轮瘦身、未用异常参数清理；样子不变。",
     "v10.158.0 · 3928" to "目录转化：新发现应用全部入目录、离线目录第四十九轮瘦身；样子不变。",
@@ -1759,7 +1759,7 @@ internal fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick
     AppCenterRowEntry(
         modifier = SharedFillMaxWidth
             .semanticsEntry(mergeDescendants = true) {
-                contentDescription = title + "。${subtitle}"
+                contentDescription = title + "。$subtitle"
             }
             .clickableEntry(role = SharedRoleButton) { onClick() }
             .thenEntry(SharedPaddingH18V14),
@@ -2170,7 +2170,7 @@ private fun NewlyScreen(
                     shownNewly,
                     key = { index, entry ->
                         entry.timeMillis.toStringEntry() + "-" +
-                            entry.appId + "-${index}"
+                            entry.appId + "-$index"
                     },
                     contentType = { _, _ -> "app" },
                 ) { _, entry ->
@@ -2286,7 +2286,7 @@ private inline fun queueStatusText(download: DownloadState): String =
             } else {
                 null
             }
-            if (note != null) appendEntry("\n${note}")
+            if (note != null) appendEntry("\n$note")
         }
         DownloadState.Queued -> "排队中，等前面的下完"
         DownloadState.Verifying -> "校验中，核对包名和校验值"
@@ -2405,11 +2405,11 @@ private fun DownloadQueueScreen(
                                     }
                             )
                             AppBodyTextEntry(
-                                "下载中 ${downloadingCount}" +
-                                    " · 排队 ${queuedCount}" +
-                                    " · 校验中 ${verifyingCount}" +
-                                    " · 待安装 ${readyCount}" +
-                                    " · 没下成 ${failedCount}",
+                                "下载中 $downloadingCount" +
+                                    " · 排队 $queuedCount" +
+                                    " · 校验中 $verifyingCount" +
+                                    " · 待安装 $readyCount" +
+                                    " · 没下成 $failedCount",
                                 color = appOnSurfaceVariantColorEntry()
                             )
                             if (pausedAll && pausable > 0) {
@@ -4069,7 +4069,7 @@ private fun AboutScreen(
                             // comparator; tag is capped.
                             if (httpCode !in 200..299) {
                                 throw IOException(
-                                    "http ${httpCode}"
+                                    "http $httpCode"
                                 )
                             }
                             val tag = jsonObjectEntry(body)
@@ -4336,7 +4336,6 @@ private inline fun openUrl(context: Context, url: String) {
     // One guarded door for every web link (v2.8.0 audit).
     context.safeOpenUrlEntry(url)
 }
-
 
 // Perf (v10.14.0): the favorites list was rebuilt
 // on every page entry (scan the whole catalog for
@@ -4789,7 +4788,7 @@ private fun FavoritesScreen(
                 selected = groupFilter == "",
                 onClick = { groupFilter = ""; hapticsTickEntry() },
                 label = {
-                    AppPlainTextEntry("未分组 ${ungroupedCount}")
+                    AppPlainTextEntry("未分组 $ungroupedCount")
                 }, border = appFilterChipBorderEntry(true, groupFilter == "")
             )
             for (group in state.favoriteGroups) {
@@ -5090,7 +5089,7 @@ private fun FavoritesScreen(
                     selected = tagFilter == "",
                     onClick = { tagFilter = ""; hapticsTickEntry() },
                     label = {
-                        AppPlainTextEntry("未打标签 ${untaggedCount}")
+                        AppPlainTextEntry("未打标签 $untaggedCount")
                     }, border = appFilterChipBorderEntry(true, tagFilter == "")
                 )
                 for (tag in shownTags) {
@@ -5377,7 +5376,6 @@ private fun FavoritesScreen(
         }
     }
 }
-
 
 /** Export format: human-shareable JSON carrying id + name + package. */
 /**
@@ -6523,7 +6521,6 @@ private fun StatRow(label: String, count: Int, total: Int) {
         )
     }
 }
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

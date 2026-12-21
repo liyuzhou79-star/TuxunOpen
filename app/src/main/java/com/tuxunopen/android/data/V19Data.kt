@@ -2,13 +2,11 @@ package com.tuxunopen.android.data
 
 import java.util.concurrent.ConcurrentHashMap
 
-
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.ceil
-
 
 /**
  * v1.9.0 data layer: catalog subscriptions (category / author

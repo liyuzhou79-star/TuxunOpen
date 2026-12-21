@@ -755,7 +755,6 @@ private inline fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     return groups
 }
 
-
 /**
  * v0.8.0 UI-local switches the data layer does not carry yet:
  * download-finished auto-install and AMOLED pure-black dark.
@@ -1432,9 +1431,6 @@ internal object DownloadPlanStore {
             .applyEntry()
     }
 }
-
-
-
 
 // v10.105.0 shared entries: constructors,
 // screen components and data helpers written

@@ -378,7 +378,7 @@ internal fun RatingsScreen(
                     )
                 }
             }
-            itemsIndexedEntry(shownRatings, key = { index, entry -> "rating-${entry.appId}" + "-${index}" }, contentType = { _, _ -> "app" }) { _, entry ->
+            itemsIndexedEntry(shownRatings, key = { index, entry -> "rating-${entry.appId}" + "-$index" }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = appById[entry.appId]
                 AppCardEntry(
                     onClick = { app?.letEntry(onApp) },
@@ -998,7 +998,7 @@ internal fun CatalogChangesScreen(
                 shownHistory,
                 key = { index, record ->
                     "hist-${record.timeMillis}" + "-" +
-                        record.totalCount + "-${index}"
+                        record.totalCount + "-$index"
                 },
                 contentType = { _, _ -> "hist" },
             ) { _, record ->

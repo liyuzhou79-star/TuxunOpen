@@ -2,8 +2,6 @@ package com.tuxunopen.android.data
 
 import java.util.concurrent.ConcurrentHashMap
 
-
-
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
@@ -1500,7 +1498,7 @@ data class WidgetSnapshot(
             generatedAtMillis = nowMillis,
             catalogCount = 0
         )
-    
+
 fun emptyWidgetSnapshotEntry(
             nowMillis: Long = nowMillisEntry(),
         ): WidgetSnapshot =

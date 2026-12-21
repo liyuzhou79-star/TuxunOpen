@@ -741,7 +741,7 @@ internal fun SubscriptionManageScreen(
                 key = { index, entry ->
                     // Perf (v6.37.0): precomputed lowercase
                     // (entry.third), same key as before.
-                    "author-${entry.third}" + "-${index}"
+                    "author-${entry.third}" + "-$index"
                 },
                 contentType = { _, _ -> "author" },
             ) { _, (author, apps, authorKey) ->
@@ -2187,7 +2187,7 @@ private fun shareCardCaption(card: AppShareCard): String {
     return if (text.containsEntry(card.title)) {
         text
     } else {
-        "【${card.title}" + "】\n${text}"
+        "【${card.title}" + "】\n$text"
     }
 }
 

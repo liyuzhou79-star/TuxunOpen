@@ -551,7 +551,7 @@ internal fun DetailScreen(
                 ) {
                     itemsEntry(
                         app.screenshots.sizeEntry(),
-                        key = { "shot-${it}" },
+                        key = { "shot-$it" },
                         contentType = { "shot" },
                     ) { index ->
                         val shot = app.screenshots[index]
@@ -1437,7 +1437,6 @@ private fun InfoRow(label: String, value: String) {
     }
 }
 
-
 @Composable
 private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: String) {
     var show by rememberFalseStateEntry()
@@ -1600,7 +1599,6 @@ private inline fun licenseExplanation(spdx: String): String {
                 "具体能做什么、不能做什么，以作者官方页面写的条款为准。"
     }
 }
-
 
 /** Strip markdown noise so release notes read like plain text. */
 private inline fun cleanReleaseNotes(raw: String): String {
