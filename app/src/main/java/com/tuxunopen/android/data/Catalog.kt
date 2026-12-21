@@ -15077,13 +15077,13 @@ private fun StringBuilder.appendDirect(
 
 private fun StringBuilder.appendDirect(
     value: Any?,
-): StringBuilder = appendEntry(value)
+): StringBuilder = append(value)
 
 private fun StringBuilder.appendDirect(
     value: CharSequence?,
     start: Int,
     end: Int,
-): StringBuilder = appendEntry(value, start, end)
+): StringBuilder = append(value, start, end)
 
 internal inline fun SharedPreferences.editDirect(
 ): SharedPreferences.Editor = edit()
