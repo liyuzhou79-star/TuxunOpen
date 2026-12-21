@@ -7943,6 +7943,457 @@
         "repo": "trebleshot/android",
         "type": "github"
       }
+    },
+    {
+      "author": "tiann",
+      "category": "工具系统",
+      "description": "在安卓上打开应用进入 iOS 风格界面。",
+      "iconUrl": "",
+      "id": "idroid",
+      "license": "GPL-3.0",
+      "name": "iDroid",
+      "packageName": "dev.idroid.panel",
+      "source": {
+        "assetInclude": "^iDroid-v[\\d.]+\\.apk$",
+        "repo": "tiann/iDroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rddmwmddr",
+      "category": "工具系统",
+      "description": "免 root 关闭国产系统广告、热搜与营销推送，可还原。",
+      "iconUrl": "",
+      "id": "android-ad-cleaner",
+      "license": "MIT",
+      "name": "Android Ad Cleaner",
+      "packageName": "com.ahuamiao.adcleaner",
+      "source": {
+        "assetInclude": "^AndroidAdCleaner-[\\d.]+-android-arm64\\.apk$",
+        "repo": "rddmwmddr/android-ad-cleaner",
+        "type": "github"
+      }
+    },
+    {
+      "author": "off-grid-ai",
+      "category": "工具系统",
+      "description": "离线 AI 工具箱，本地大模型对话、识图与语音转文字（当前 stable 包为 beta 命名）。",
+      "iconUrl": "",
+      "id": "ogam",
+      "license": "MIT",
+      "name": "OGAM",
+      "packageName": "ai.offgridmobile",
+      "source": {
+        "assetInclude": "^OffgridMobile-[\\d.]+-beta\\.[\\d]+\\.apk$",
+        "repo": "off-grid-ai/OGAM",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "生活安全",
+      "description": "无广告日历，支持事件、任务与小部件。",
+      "iconUrl": "",
+      "id": "simple-calendar",
+      "license": "GPL-3.0",
+      "name": "Simple Calendar",
+      "packageName": "com.simplemobiletools.calendar.pro",
+      "source": {
+        "assetInclude": "^calendar-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Calendar",
+        "type": "github"
+      }
+    },
+    {
+      "author": "legendsayantan",
+      "category": "工具系统",
+      "description": "通过 Shizuku 控制安卓系统的工具集。",
+      "iconUrl": "",
+      "id": "shizutools",
+      "license": "GPL-3.0",
+      "name": "ShizuTools",
+      "packageName": "com.legendsayantan.adbtools",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "legendsayantan/ShizuTools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Sathvik-Rao",
+      "category": "工具系统",
+      "description": "跨设备自动同步剪贴板。",
+      "iconUrl": "",
+      "id": "clipcascade",
+      "license": "GPL-3.0",
+      "name": "ClipCascade",
+      "packageName": "com.clipcascade",
+      "source": {
+        "assetInclude": "^ClipCascade\\.apk$",
+        "repo": "Sathvik-Rao/ClipCascade",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jberkel",
+      "category": "工具系统",
+      "description": "把短信、彩信与通话记录备份到 Gmail/IMAP。",
+      "iconUrl": "",
+      "id": "sms-backup-plus",
+      "license": "Apache-2.0",
+      "name": "SMS Backup+",
+      "packageName": "sms.backup.plus",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "jberkel/sms-backup-plus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kaos599",
+      "category": "工具系统",
+      "description": "磁力下载、下载管理与视频下载三合一。",
+      "iconUrl": "",
+      "id": "maglev",
+      "license": "GPL-3.0",
+      "name": "Maglev",
+      "packageName": "com.maglev",
+      "source": {
+        "assetInclude": "^Maglev-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "Kaos599/Maglev",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xdtianyu",
+      "category": "工具系统",
+      "description": "来电号码归属地与骚扰诈骗信息查询。",
+      "iconUrl": "",
+      "id": "callerinfo",
+      "license": "GPL-3.0",
+      "name": "CallerInfo",
+      "packageName": "org.xdty.callerinfo",
+      "source": {
+        "assetInclude": "^CallerInfo-v[\\d.]+-release\\.apk$",
+        "repo": "xdtianyu/CallerInfo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wingedpanther",
+      "category": "工具系统",
+      "description": "安卓电视无广告桌面，配合去臃肿工具使用。",
+      "iconUrl": "",
+      "id": "cleanmytv-home",
+      "license": "MIT",
+      "name": "CleanMyTV Home",
+      "packageName": "io.github.wingedpanther.cleanmytv.home",
+      "source": {
+        "assetInclude": "^CleanMyTV-Home-[\\d.]+\\.apk$",
+        "repo": "wingedpanther/cleanmytv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Elaine-Lynn",
+      "category": "工具系统",
+      "description": "无广告安卓电视桌面，可用手机安装与清理预装应用。",
+      "iconUrl": "",
+      "id": "gentv",
+      "license": "MIT",
+      "name": "GenTV",
+      "packageName": "com.gentv.tv",
+      "source": {
+        "assetInclude": "^gentv-tv-v[\\d.]+-code\\d+\\.apk$",
+        "repo": "Elaine-Lynn/GenTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jahirfiquitiva",
+      "category": "官方外链",
+      "description": "图标包仪表盘模板应用（CC-BY-SA 许可证，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-blueprint",
+      "license": "CC-BY-SA-4.0",
+      "name": "Blueprint",
+      "packageName": "dev.jahir.blueprint.app",
+      "source": {
+        "assetInclude": "^Blueprint-[\\d.]+\\.apk$",
+        "repo": "jahirfiquitiva/Blueprint",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "影音阅读",
+      "description": "简单相机，支持闪光灯与自定义画幅。",
+      "iconUrl": "",
+      "id": "simple-camera",
+      "license": "GPL-3.0",
+      "name": "Simple Camera",
+      "packageName": "com.simplemobiletools.camera",
+      "source": {
+        "assetInclude": "^camera-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Camera",
+        "type": "github"
+      }
+    },
+    {
+      "author": "techgenius1",
+      "category": "工具系统",
+      "description": "tvOS 风格安卓电视桌面，带液态玻璃底栏。",
+      "iconUrl": "",
+      "id": "tvos-launcher",
+      "license": "Apache-2.0",
+      "name": "tvOS Launcher",
+      "packageName": "com.techgenius.tvoslauncher",
+      "source": {
+        "assetInclude": "^tvOS-Launcher-v[\\d.]+\\.apk$",
+        "repo": "techgenius1/tvOS-Launcher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AnsahMohammad",
+      "category": "工具系统",
+      "description": "AI 截图管理与搜索。",
+      "iconUrl": "",
+      "id": "shots-studio",
+      "license": "GPL-3.0",
+      "name": "Shots Studio",
+      "packageName": "com.ansah.shots_studio",
+      "source": {
+        "assetInclude": "^shots_studio-github-release-[\\d.]+\\.apk$",
+        "repo": "AnsahMohammad/shots-studio",
+        "type": "github"
+      }
+    },
+    {
+      "author": "metrodroid",
+      "category": "生活安全",
+      "description": "用 NFC 读取公共交通卡余额与行程。",
+      "iconUrl": "",
+      "id": "metrodroid",
+      "license": "GPL-3.0",
+      "name": "Metrodroid",
+      "packageName": "au.id.micolous.farebot",
+      "source": {
+        "assetInclude": "^metrodroid-release-[\\d.]+\\.apk$",
+        "repo": "metrodroid/metrodroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RfidResearchGroup",
+      "category": "工具系统",
+      "description": "Proxmark3 与 Chameleon 的安卓配套工具。",
+      "iconUrl": "",
+      "id": "rfidtools",
+      "license": "GPL-3.0",
+      "name": "RFIDtools",
+      "packageName": "com.rfidresearchgroup.rfidtools",
+      "source": {
+        "assetInclude": "^rfidtools\\.apk$",
+        "repo": "RfidResearchGroup/RFIDtools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Jeremiznoo",
+      "category": "工具系统",
+      "description": "手机端 NFC、蓝牙等无线安全工具箱。",
+      "iconUrl": "",
+      "id": "flipperdroid",
+      "license": "MIT",
+      "name": "FlipperDroid",
+      "packageName": "com.example.flipperdroid",
+      "source": {
+        "assetInclude": "^Flipperdroid-release-[\\d.]+\\.apk$",
+        "repo": "Jeremiznoo/FlipperDroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "abhi16180",
+      "category": "工具系统",
+      "description": "跨平台局域网文件传输。",
+      "iconUrl": "",
+      "id": "photon",
+      "license": "GPL-3.0",
+      "name": "Photon",
+      "packageName": "dev.abhi.photon",
+      "source": {
+        "assetInclude": "^photon-arm64-v8a-release-v[\\d.]+\\.apk$",
+        "repo": "abhi16180/photon",
+        "type": "github"
+      }
+    },
+    {
+      "author": "linroid",
+      "category": "工具系统",
+      "description": "跨平台下载管理器。",
+      "iconUrl": "",
+      "id": "ketch",
+      "license": "Apache-2.0",
+      "name": "Ketch",
+      "packageName": "com.linroid.ketch.app",
+      "source": {
+        "assetInclude": "^ketch-android-[\\d.]+\\.apk$",
+        "repo": "linroid/Ketch",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Giton22",
+      "category": "工具系统",
+      "description": "自托管 Hermes 智能体安卓客户端。",
+      "iconUrl": "",
+      "id": "kyllene",
+      "license": "MIT",
+      "name": "Kyllene",
+      "packageName": "dev.herald.android",
+      "source": {
+        "assetInclude": "^kyllene-[\\d.]+_arm64-v8a\\.apk$",
+        "repo": "Giton22/kyllene",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ammargitham",
+      "category": "影音阅读",
+      "description": "壁纸应用，支持自动更换壁纸。",
+      "iconUrl": "",
+      "id": "wallflow",
+      "license": "GPL-3.0",
+      "name": "WallFlow",
+      "packageName": "com.ammar.wallflow",
+      "source": {
+        "assetInclude": "^app-base-arm64-v8a-release-signed\\.apk$",
+        "repo": "ammargitham/WallFlow",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zedlabs",
+      "category": "影音阅读",
+      "description": "极简壁纸应用。",
+      "iconUrl": "",
+      "id": "wallportal",
+      "license": "MPL-2.0",
+      "name": "WallPortal",
+      "packageName": "tk.zedlabs.wallaperapp2019",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "zedlabs/WallPortal",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LGH1996",
+      "category": "工具系统",
+      "description": "无障碍跳过开屏广告、音量键切歌等辅助工具。",
+      "iconUrl": "",
+      "id": "accessibility-tool",
+      "license": "MIT",
+      "name": "AccessibilityTool",
+      "packageName": "com.lgh.accessibilitytool",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "LGH1996/AccessibilityTool",
+        "type": "github"
+      }
+    },
+    {
+      "author": "XFY9326",
+      "category": "工具系统",
+      "description": "小米 HyperOS NFC 工具。",
+      "iconUrl": "",
+      "id": "milink-nfc",
+      "license": "MIT",
+      "name": "MiLinkNFC",
+      "packageName": "tool.xfy9326.milink.nfc",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "XFY9326/MiLinkNFC",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dubrowgn",
+      "category": "工具系统",
+      "description": "状态栏显示电池功率。",
+      "iconUrl": "",
+      "id": "wattz",
+      "license": "MIT",
+      "name": "wattz",
+      "packageName": "dubrowgn.wattz",
+      "source": {
+        "assetInclude": "^wattz-[\\d.]+\\.apk$",
+        "repo": "dubrowgn/wattz",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Rve27",
+      "category": "工具系统",
+      "description": "Material 3 Expressive 风格内核管理器。",
+      "iconUrl": "",
+      "id": "rvkernel-manager",
+      "license": "GPL-3.0",
+      "name": "RvKernel Manager",
+      "packageName": "com.rve.rvkernelmanager",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Rve27/RvKernel-Manager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "decentpaste",
+      "category": "工具系统",
+      "description": "跨设备通用剪贴板。",
+      "iconUrl": "",
+      "id": "decentpaste",
+      "license": "Apache-2.0",
+      "name": "DecentPaste",
+      "packageName": "com.decentpaste.application",
+      "source": {
+        "assetInclude": "^DecentPaste_[\\d.]+\\.apk$",
+        "repo": "decentpaste/decentpaste",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MaheshSharan",
+      "category": "工具系统",
+      "description": "帧率与温度悬浮监控，支持 Shizuku/root 游戏优化。",
+      "iconUrl": "",
+      "id": "framex",
+      "license": "MIT",
+      "name": "FrameX",
+      "packageName": "com.framex.app",
+      "source": {
+        "assetInclude": "^FrameX_v[\\d.]+-release\\.apk$",
+        "repo": "MaheshSharan/FrameX-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "libxzr",
+      "category": "工具系统",
+      "description": "性能悬浮监控（已归档）。",
+      "iconUrl": "",
+      "id": "perfmon-plus",
+      "license": "BSD-3-Clause",
+      "name": "PerfMon+",
+      "packageName": "xzr.perfmon",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "libxzr/PerfMon-Plus",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
