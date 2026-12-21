@@ -4654,11 +4654,11 @@ private inline fun visibleUpdatesStore(
 // once; the compareBy/thenBy chain used to
 // be rebuilt on every call. Same keys, same
 // order.
-private val countPairComparator: Comparator<Pair<String, Int>> =
+private val countPairComparator =
     compareByDescending<Pair<String, Int>> { it.secondEntry() }
         .thenBy { it.firstEntry() }
 
-private val categoryFeaturedComparator: Comparator<CatalogApp> =
+private val categoryFeaturedComparator =
     compareByDescending<CatalogApp> { it.featured }
         .thenByDescending { it.origin == "curated" }
         .thenByDescending { it.stars ?: -1L }

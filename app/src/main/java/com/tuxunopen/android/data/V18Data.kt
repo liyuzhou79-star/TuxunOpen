@@ -49,7 +49,7 @@ import org.json.JSONObject
 internal object AppCompareExport {
 
 /** Honest caveat every export format carries. */
-private const val CAVEAT: String =
+private const val CAVEAT =
 "比的是目录资料（体积、星标、更新新旧这些），" +
 "质量分看的是资料齐不齐，不代表哪个更好用。"
 
@@ -713,7 +713,7 @@ data class StorageSlice(
     /** 0..100 of the total; slices honestly add up. */
     val percent: Double,
 ) {
-    val percentLabel: String
+    val percentLabel
         get() = formatPercentLabelEntry(percent)
 }
 
@@ -818,7 +818,7 @@ data class MonthlyUsageReport(
     val previousStorageBytes: Long?,
 ) {
     val label get() = monthLabel(monthKey)
-    val isEmpty: Boolean
+    val isEmpty
         get() = trafficCount == 0 && downloadRecordCount == 0
 
     /** Storage total to headline: live for now, snapshot else. */
@@ -826,7 +826,7 @@ data class MonthlyUsageReport(
         get() = liveStorage?.totalBytes
             ?: storageSnapshot?.totalBytes
 
-    val averageTrafficBytes: Long
+    val averageTrafficBytes
         get() = if (trafficCount > 0) {
             trafficBytes / trafficCount
         } else {
@@ -854,7 +854,7 @@ data class MonthlyUsageReport(
     }
 
     /** One plain summary paragraph for the report header. */
-    val summary: String
+    val summary
         get() {
             val sb = stringBuilderEntry()
             sb.appendEntry(label)
@@ -1385,7 +1385,7 @@ data class WidgetUpdateItem(
     val subscribed: Boolean = false,
 ) {
     /** "1.2.3 → 1.3.0 · 24.5 MB" row sub-line. */
-    val subLabel: String
+    val subLabel
         get() = "$installedVersion → $catalogVersion" +
             if (apkSize > 0) " · ${formatSizeEntry(apkSize)}" else ""
 }
@@ -1405,7 +1405,7 @@ data class WidgetRecommendedItem(
     val score: Int = 0,
 ) {
     /** "工具系统 · 12.0 MB" row sub-line. */
-    val subLabel: String
+    val subLabel
         get() = category +
             if (apkSize > 0) " · ${formatSizeEntry(apkSize)}" else ""
 }
@@ -1443,7 +1443,7 @@ data class WidgetSnapshot(
 ) {
 
     /** Big widget headline: "3 个应用有新版" / "都最新". */
-    val headline: String
+    val headline
         get() = when {
             updateCount > 0 -> "$updateCount 个应用有新版"
             installedCount > 0 -> "都最新"
@@ -1451,7 +1451,7 @@ data class WidgetSnapshot(
         }
 
     /** Widget sub-line under the headline. */
-    val subHeadline: String
+    val subHeadline
         get() = when {
             updateCount > 0 && updateTotalBytes > 0 ->
                 "更新一共约 ${formatSizeEntry(updateTotalBytes)}，" +
@@ -1964,7 +1964,7 @@ object WidgetDataProvider {
 // once; the compareBy/thenBy chain used to
 // be rebuilt on every call. Same keys, same
 // order.
-private val trafficBucketComparator: Comparator<TrafficBucket> =
+private val trafficBucketComparator =
     compareByDescending<TrafficBucket> { it.bytes }
         .thenBy { it.label }
 

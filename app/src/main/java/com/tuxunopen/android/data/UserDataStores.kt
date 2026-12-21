@@ -821,7 +821,7 @@ data class SavedSearch(
     val useCount: Int = 0,
 ) {
     /** True when this condition restricts anything at all. */
-    val isMeaningful: Boolean
+    val isMeaningful
         get() = query.isNotBlankEntry() || filter.isActive ||
             favoritesOnly || !category.isNullOrBlankEntry()
 
@@ -1534,7 +1534,7 @@ internal object PersonalNotesStore {
     private const val MAX_NOTE = 2000
 
     /** Show this wherever the stars/note box appear. It is true. */
-    const val LOCAL_ONLY_NOTICE: String =
+    const val LOCAL_ONLY_NOTICE =
         "评分和笔记只存在这台手机上，不会上传，也不会发给作者。"
 
     private inline fun prefs(context: Context) =
@@ -3136,7 +3136,7 @@ enum class BatchItemStatus(val id: String, val label: String) {
     FAILED("failed", "失败"),
     SKIPPED("skipped", "已跳过");
 
-    val isTerminal: Boolean
+    val isTerminal
         get() = this == DONE || this == FAILED || this == SKIPPED
 
     companion object {
@@ -3191,9 +3191,9 @@ data class BatchOperationState(
     val skippedCount get() = counts[2]
     val pendingCount get() = counts[3]
     val finishedCount get() = counts[4]
-    val isFinished: Boolean
+    val isFinished
         get() = total > 0 && finishedCount == total
-    val progressPercent: Int
+    val progressPercent
         get() = if (total == 0) {
             0
         } else {
@@ -3564,18 +3564,18 @@ save(context = context, state = state)
 // once; the compareBy/thenBy chain used to
 // be rebuilt on every call. Same keys, same
 // order.
-private val favoriteGroupComparator: Comparator<FavoriteGroup> =
+private val favoriteGroupComparator =
     compareBy<FavoriteGroup> { it.sortOrder }
         .thenBy { it.createdAtMillis }
         .thenBy(SharedCaseInsensitiveOrder) { it.name }
 
-private val savedSearchComparator: Comparator<SavedSearch> =
+private val savedSearchComparator =
     compareByDescending<SavedSearch> { it.pinned }
         .thenByDescending { it.lastUsedAtMillis }
         .thenByDescending { it.useCount }
         .thenByDescending { it.createdAtMillis }
 
-private val personalNoteComparator: Comparator<PersonalAppNote> =
+private val personalNoteComparator =
     compareByDescending<PersonalAppNote> { it.updatedAtMillis }
         .thenBy { it.appId }
 

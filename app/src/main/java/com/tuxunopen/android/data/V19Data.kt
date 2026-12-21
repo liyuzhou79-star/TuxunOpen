@@ -1455,7 +1455,7 @@ internal val personalLine: String? = null,
 internal val footer: String = AppShareCards.FOOTER,
 ) {
 /** Suggested PNG file name, filesystem-safe, e.g. share-foo.png. */
-val imageFileName: String
+val imageFileName
 get() = "tuxunopen-share-" +
 // Cap (v10.30.0): a pathological id must
 // not push the share-card file name past
@@ -1543,7 +1543,7 @@ return jsonObjectEntry()
 * sheet — never a default.
 */
 object AppShareCards {
-const val FOOTER: String =
+const val FOOTER =
 "—— 来自 TuxunOpen 图寻开源商店（GitHub 与 F-Droid 开源 App 精选）"
 
 /** Official link, same derivation as the v0.9.0 text share. */

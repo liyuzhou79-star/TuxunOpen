@@ -1661,7 +1661,7 @@ private inline fun layoutVisibleStore(layout: Any, built: Int) {
 // once; the compareBy/thenBy chain used to
 // be rebuilt on every call. Same keys, same
 // order.
-private val ratingNoteComparator: Comparator<PersonalAppNote> =
+private val ratingNoteComparator =
     compareByDescending<PersonalAppNote> { it.rating }
         .thenByDescending { it.updatedAtMillis }
 

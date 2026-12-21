@@ -344,7 +344,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     /** Download speed limit in KB/s, 0 = unlimited (v1.2.0).
      *  Lives in data settings; Downloader's pacing gate reads
      *  it live, so changing it also caps running downloads. */
-    val speedLimitKbps: Int
+    val speedLimitKbps
         get() = settings.downloadSpeedLimitKbps
 
     internal fun updateSpeedLimitKbps(kbps: Int) {
@@ -361,7 +361,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
      *  UI guards here give the plain-language note), uncached
      *  icons/screenshots are not fetched. Downloads already
      *  running are NOT cut off mid-transfer. */
-    val offlineMode: Boolean
+    val offlineMode
         get() = settings.offlineMode
 
     internal fun updateOfflineMode(value: Boolean) {
@@ -517,7 +517,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
      *  refreshes right away so the settings page can say which
      *  source actually served the catalog (mirror failure falls
      *  back to official in the data layer, never silently). */
-    val catalogSource: CatalogSource
+    val catalogSource
         get() = settings.catalogSourceOption
 
     internal fun updateCatalogSource(source: CatalogSource) {

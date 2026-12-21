@@ -1259,7 +1259,7 @@ internal fun appScaffoldContentWindowInsets():
 // DialogProperties; every value is identical, only
 // object identity is stable. A scheme or shape
 // change rebuilds the cached value.
-internal val SharedDialogProperties: DialogProperties =
+internal val SharedDialogProperties =
     DialogProperties()
 
 private var cachedAlertDialogShapeFor:
@@ -3642,8 +3642,8 @@ private fun AppBoldText(
 // every site; chained modifiers still stack on
 // top and every size value is unchanged.
 internal val SharedPaddingH18V10: Modifier = Modifier.paddingEntry(horizontal = 18.dpEntry(), vertical = 10.dpEntry())
-internal val SharedFillMaxWidth: Modifier = Modifier.fillMaxWidthEntry()
-internal val SharedFillMaxSize: Modifier = Modifier.fillMaxSizeEntry()
+internal val SharedFillMaxWidth = Modifier.fillMaxWidthEntry()
+internal val SharedFillMaxSize = Modifier.fillMaxSizeEntry()
 internal val SharedPadding18: Modifier = Modifier.paddingEntry(18.dpEntry())
 internal val SharedPadding16: Modifier = Modifier.paddingEntry(16.dpEntry())
 internal val SharedPadding20: Modifier = Modifier.paddingEntry(20.dpEntry())
@@ -3705,14 +3705,14 @@ internal val SharedWidthIn104To160: Modifier = Modifier.widthInEntry(min = 104.d
 internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.heightEntry(8.dpEntry())
 internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.paddingEntry(vertical = 5.dpEntry())
 internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.paddingEntry(14.dpEntry())
-internal val SharedSize56CircleClip: Modifier = SharedSize56.thenEntry(sharedClipModifierEntry(CircleShape))
-internal val SharedFillMaxWidthHeightInMin52: Modifier =
+internal val SharedSize56CircleClip = SharedSize56.thenEntry(sharedClipModifierEntry(CircleShape))
+internal val SharedFillMaxWidthHeightInMin52 =
     SharedFillMaxWidth.heightInEntry(min = 52.dpEntry())
-internal val SharedFillMaxWidthHeightInMin56: Modifier =
+internal val SharedFillMaxWidthHeightInMin56 =
     SharedFillMaxWidth.heightInEntry(min = 56.dpEntry())
-internal val SharedFillMaxWidthHeightIn110To220: Modifier =
+internal val SharedFillMaxWidthHeightIn110To220 =
     SharedFillMaxWidth.heightInEntry(min = 110.dpEntry(), max = 220.dpEntry())
-internal val SharedFillMaxWidthHeightInMax760: Modifier =
+internal val SharedFillMaxWidthHeightInMax760 =
     SharedFillMaxWidth.heightInEntry(max = 760.dpEntry())
 
 // Perf (v10.62.0): last literal Modifier constants
@@ -3730,8 +3730,8 @@ private val SharedPaddingH32V48: Modifier =
 private val SharedSize84: Modifier = Modifier.sizeEntry(84.dpEntry())
 private val SharedPaddingStart4Top24Bottom12: Modifier =
     Modifier.paddingEntry(start = 4.dpEntry(), top = 24.dpEntry(), bottom = 12.dpEntry())
-internal val SharedFillMaxHeight: Modifier = Modifier.fillMaxHeightEntry()
-internal val SharedPaddingStart16End4Top12Bottom12: Modifier =
+internal val SharedFillMaxHeight = Modifier.fillMaxHeightEntry()
+internal val SharedPaddingStart16End4Top12Bottom12 =
     Modifier.paddingEntry(
         start = 16.dpEntry(), end = 4.dpEntry(), top = 12.dpEntry(), bottom = 12.dpEntry(),
     )
@@ -3776,11 +3776,11 @@ internal val SharedPaddingTop6: Modifier =
 internal val SharedPaddingH4V8: Modifier =
     Modifier.paddingEntry(horizontal = 4.dpEntry(), vertical = 8.dpEntry())
 internal val SharedSize52: Modifier = Modifier.sizeEntry(52.dpEntry())
-internal val SharedFillMaxWidth55Height18: Modifier =
+internal val SharedFillMaxWidth55Height18 =
     Modifier.fillMaxWidthEntry(0.55f).heightEntry(18.dpEntry())
-internal val SharedFillMaxWidth85Height14: Modifier =
+internal val SharedFillMaxWidth85Height14 =
     Modifier.fillMaxWidthEntry(0.85f).heightEntry(14.dpEntry())
-internal val SharedFillMaxWidth40Height12: Modifier =
+internal val SharedFillMaxWidth40Height12 =
     Modifier.fillMaxWidthEntry(0.4f).heightEntry(12.dpEntry())
 private val SharedHeight40: Modifier = Modifier.heightEntry(40.dpEntry())
 internal val SharedPaddingH24V16: Modifier =
@@ -5503,53 +5503,53 @@ internal fun RemoteImage(
 // call sites chained with .then(...) on every
 // recomposition, prebuilt once. Order/values
 // identical to the old chains.
-internal val SharedFillMaxSizePaddingH8V64: Modifier =
+internal val SharedFillMaxSizePaddingH8V64 =
     SharedFillMaxSize.thenEntry(SharedPaddingH8V64)
-internal val SharedFillMaxWidthHeight6: Modifier =
+internal val SharedFillMaxWidthHeight6 =
     SharedFillMaxWidth.thenEntry(SharedHeight6)
-internal val SharedFillMaxWidthPadding16: Modifier =
+internal val SharedFillMaxWidthPadding16 =
     SharedFillMaxWidth.thenEntry(SharedPadding16)
-internal val SharedFillMaxWidthPaddingH14V10: Modifier =
+internal val SharedFillMaxWidthPaddingH14V10 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH14V10)
-internal val SharedFillMaxWidthPaddingH14V12: Modifier =
+internal val SharedFillMaxWidthPaddingH14V12 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH14V12)
-internal val SharedFillMaxWidthPaddingH16V10: Modifier =
+internal val SharedFillMaxWidthPaddingH16V10 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH16V10)
-internal val SharedFillMaxWidthPaddingH16V14: Modifier =
+internal val SharedFillMaxWidthPaddingH16V14 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH16V14)
-internal val SharedFillMaxWidthPaddingH16V2: Modifier =
+internal val SharedFillMaxWidthPaddingH16V2 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH16V2)
-internal val SharedFillMaxWidthPaddingH16V4: Modifier =
+internal val SharedFillMaxWidthPaddingH16V4 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH16V4)
-internal val SharedFillMaxWidthPaddingH16V6: Modifier =
+internal val SharedFillMaxWidthPaddingH16V6 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH16V6)
-internal val SharedFillMaxWidthPaddingH16V8: Modifier =
+internal val SharedFillMaxWidthPaddingH16V8 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH16V8)
-internal val SharedFillMaxWidthPaddingH18V12: Modifier =
+internal val SharedFillMaxWidthPaddingH18V12 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH18V12)
-internal val SharedFillMaxWidthPaddingH18V14: Modifier =
+internal val SharedFillMaxWidthPaddingH18V14 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH18V14)
-private val SharedFillMaxWidthPaddingH32V48: Modifier =
+private val SharedFillMaxWidthPaddingH32V48 =
     SharedFillMaxWidth.thenEntry(SharedPaddingH32V48)
-internal val SharedFillMaxWidthPaddingHorizontal4: Modifier =
+internal val SharedFillMaxWidthPaddingHorizontal4 =
     SharedFillMaxWidth.thenEntry(SharedPaddingHorizontal4)
-internal val SharedFillMaxWidthPaddingStart16End4Bottom8: Modifier =
+internal val SharedFillMaxWidthPaddingStart16End4Bottom8 =
     SharedFillMaxWidth.thenEntry(SharedPaddingStart16End4Bottom8)
-internal val SharedFillMaxWidthPaddingStart8Top4: Modifier =
+internal val SharedFillMaxWidthPaddingStart8Top4 =
     SharedFillMaxWidth.thenEntry(SharedPaddingStart8Top4)
-internal val SharedFillMaxWidthPaddingTop4: Modifier =
+internal val SharedFillMaxWidthPaddingTop4 =
     SharedFillMaxWidth.thenEntry(SharedPaddingTop4)
-internal val SharedFillMaxWidthPaddingV10: Modifier =
+internal val SharedFillMaxWidthPaddingV10 =
     SharedFillMaxWidth.thenEntry(SharedPaddingV10)
-internal val SharedFillMaxWidthPaddingV16: Modifier =
+internal val SharedFillMaxWidthPaddingV16 =
     SharedFillMaxWidth.thenEntry(SharedPaddingV16)
-internal val SharedFillMaxWidthPaddingV4: Modifier =
+internal val SharedFillMaxWidthPaddingV4 =
     SharedFillMaxWidth.thenEntry(SharedPaddingV4)
-internal val SharedFillMaxWidthPaddingVertical6: Modifier =
+internal val SharedFillMaxWidthPaddingVertical6 =
     SharedFillMaxWidth.thenEntry(SharedPaddingVertical6)
-internal val SharedWidthIn64To96Height40: Modifier =
+internal val SharedWidthIn64To96Height40 =
     SharedWidthIn64To96.thenEntry(SharedHeight40)
-internal val SharedWidthIn64To96PaddingHorizontal4: Modifier =
+internal val SharedWidthIn64To96PaddingHorizontal4 =
     SharedWidthIn64To96.thenEntry(SharedPaddingHorizontal4)
 
 
@@ -5650,7 +5650,7 @@ internal val SharedTextAlignCenter =
 internal val SharedContentScaleFit =
     androidx.compose.ui.layout.ContentScale.Fit
 
-internal val SharedToastLengthShort: Int =
+internal val SharedToastLengthShort =
     android.widget.Toast.LENGTH_SHORT
 
 internal inline fun toastMakeTextDirect(

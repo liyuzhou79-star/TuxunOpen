@@ -54,7 +54,7 @@ internal val SharedUtf8: java.nio.charset.Charset = Charsets.UTF_8
 internal val SharedCaseInsensitiveOrder:
     java.util.Comparator<String> = String.CASE_INSENSITIVE_ORDER
 
-internal val SharedAppVersionName: String =
+internal val SharedAppVersionName =
     com.tuxunopen.android.BuildConfig.VERSION_NAME
 
 internal const val SharedIntentExtraText: String =
@@ -222,7 +222,7 @@ private fun Context.cachedPrefs(name: String): SharedPreferences {
  * literals at every request site. Servers see the same
  * shape, just the true version.
  */
-internal val USER_AGENT: String =
+internal val USER_AGENT =
     "TuxunOpen/" + SharedAppVersionName + " (Android)"
 
 // Perf (v10.44.0): every blocking read loop
@@ -2193,7 +2193,7 @@ data class CatalogApp(
     // every row/badge re-ran the string compare /
     // when on each recomposition. Same values;
     // body properties, copy() recomputes them.
-    val isExternal: Boolean =
+    val isExternal =
         downloadPolicy == "external"
     val isFeatured get() = featured
     val isStale get() = stale
@@ -2576,11 +2576,11 @@ object CatalogParser {
                 }
                 out
             } ?: emptyListEntry()
-        val permDict: List<String> = dictList("permDict")
-        val catDict: List<String> = dictList("catDict")
-        val licenseDict: List<String> =
+        val permDict = dictList("permDict")
+        val catDict = dictList("catDict")
+        val licenseDict =
             dictList("licenseDict")
-        val licenseNameDict: List<String> =
+        val licenseNameDict =
             dictList("licenseNameDict")
         // Slim (v10.73.0): fourth slim. Common authors
         // join the dictionaries, and one top-level
@@ -2593,12 +2593,12 @@ object CatalogParser {
         // "", healthScore -1) always wins over the
         // default. Defaults are capped/clamped like
         // every other catalog input.
-        val authorDict: List<String> =
+        val authorDict =
             dictList("authorDict")
         // Slim (v10.81.0): repeated icon addresses
         // join the dictionaries; unique ones stay
         // plain strings in the entry.
-        val iconDict: List<String> =
+        val iconDict =
             dictList("iconDict")
         val defaults = root.optJSONObjectEntry("defaults")
         val healthDefault =
@@ -2940,6 +2940,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim40 = root.optInt("slim40", 0) == 1
+        // Slim (v10.150.0): forty-first slim, bundled
+        // fallback only (top-level slim41
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim41 = root.optInt("slim41", 0) == 1
+        fun expandSlim41Text(value: String): String =
+            value
+                .replace("ʃM", "style")
+                .replace("ʃL", "input")
+                .replace("ʃK", "usage")
+                .replace("ʃJ", "allow")
+                .replace("ʃI", "cover")
+                .replace("ʃH", "Media")
+                .replace("ʃG", "calls")
+                .replace("ʃF", "tempus")
+                .replace("ʃE", "Export")
+                .replace("ʃD", "Remote")
+                .replace("ʃC", "appear")
+                .replace("ʃB", "method")
+                .replace("ʃA", "drawer")
+                .replace("ʃz", "Import")
+                .replace("ʃy", "script")
+                .replace("ʃx", "efixes")
+                .replace("ʃw", "Automix")
+                .replace("ʃv", "grouped")
+                .replace("ʃu", "hotspot")
+                .replace("ʃt", "needed.")
+                .replace("ʃs", "publish")
+                .replace("ʃr", "Sharing")
+                .replace("ʃq", "records")
+                .replace("ʃp", "Disable")
+                .replace("ʃo", "Initial")
+                .replace("ʃn", "gamepad")
+                .replace("ʃm", "Psiphon")
+                .replace("ʃl", "Account")
+                .replace("ʃk", "pairing")
+                .replace("ʃj", "GrapheneOS")
+                .replace("ʃi", "properties")
+                .replace("ʃh", "highlights")
+                .replace("ʃg", "translator")
+                .replace("ʃf", "JavaScript")
+                .replace("ʃe", "Automattic")
+                .replace("ʃd", "integrated")
+                .replace("ʃc", "credential")
+                .replace("ʃb", "predictive")
+                .replace("ʃa", "Permission")
+                .replace("ʃ9", "distinguish")
+                .replace("ʃ8", "configuring")
+                .replace("ʃ7", "Trail-Sense")
+                .replace("ʃ6", "easy-to-use")
+                .replace("ʃ5", "consumption")
+                .replace("ʃ4", "lady_beetle")
+                .replace("ʃ3", "traditional")
+                .replace("ʃ2", "translators")
+                .replace("ʃ1", "apps.obtainium.imranr.dev")
         fun expandSlim40Text(value: String): String =
             value
                 .replace("ƒM", "Pixel")
@@ -4377,6 +4436,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim41 && out.indexOf('ʃ') >= 0) out = expandSlim41Text(out)
             if (slim40 && out.indexOf('ƒ') >= 0) out = expandSlim40Text(out)
             if (slim39 && out.indexOf('ɛ') >= 0) out = expandSlim39Text(out)
             if (slim38 && out.indexOf('Ɛ') >= 0) out = expandSlim38Text(out)
@@ -4418,7 +4478,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -6551,18 +6611,18 @@ data class StoreSettings(
     // the hours. Same values; body properties,
     // copy() recomputes them.
     /** [imagePreloadPolicy] resolved; unknown ids read as always. */
-    val imagePreloadPolicyOption: ImagePreloadPolicy =
+    val imagePreloadPolicyOption =
         ImagePreloadPolicy.fromIdImagePreloadPolicyEntry(imagePreloadPolicy)
     /** [catalogSource] resolved; unknown ids read as official. */
-    val catalogSourceOption: CatalogSource =
+    val catalogSourceOption =
         CatalogSource.fromIdCatalogSourceEntry(catalogSource)
     /** Auto-update window hours normalized to 0..23. */
-    val autoUpdateWindowStart: Int =
+    val autoUpdateWindowStart =
         ((autoUpdateWindowStartHour % 24) + 24) % 24
-    val autoUpdateWindowEnd: Int =
+    val autoUpdateWindowEnd =
         ((autoUpdateWindowEndHour % 24) + 24) % 24
     /** True when the auto-update window covers the whole day. */
-    val autoUpdateAllDay: Boolean =
+    val autoUpdateAllDay =
         autoUpdateWindowStart == autoUpdateWindowEnd
 }
 
@@ -8786,7 +8846,7 @@ data class CatalogDiff(
     // snapshot and when nothing actually changed.
     val historyEntry: CatalogChangeEntry? = null,
 ) {
-    val isEmpty: Boolean
+    val isEmpty
         get() = newlyAddedIds.isEmptyEntry() && removedIds.isEmptyEntry() &&
             updatedIds.isEmptyEntry()
 }
@@ -8810,10 +8870,10 @@ data class CatalogChangeEntry(
     val generatedAt: String? = null,
     val previousGeneratedAt: String? = null,
 ) {
-    val isEmpty: Boolean
+    val isEmpty
         get() = addedIds.isEmptyEntry() && removedIds.isEmptyEntry() &&
             updatedIds.isEmptyEntry()
-    val totalCount: Int
+    val totalCount
         get() = addedIds.sizeEntry() + removedIds.sizeEntry() + updatedIds.sizeEntry()
 
     /** One plain-language line, e.g. "新收录 2 个，更新 5 个". */
@@ -10129,7 +10189,7 @@ internal object SettingsBackup {
  * stars descending (unknown last), then name, then id — fully
  * deterministic so lists never reshuffle between recompositions.
  */
-internal val catalogQualityComparator: Comparator<CatalogApp> =
+internal val catalogQualityComparator =
     compareByDescending<CatalogApp> { it.quality }
         .thenByDescending { it.stars ?: -1L }
         .thenBy(SharedCaseInsensitiveOrder) { it.name }
@@ -10203,10 +10263,10 @@ data class CatalogChangelog(
     val generatedAt: String? = null,
     val previousGeneratedAt: String? = null,
 ) {
-    val isEmpty: Boolean
+    val isEmpty
         get() = addedIds.isEmptyEntry() && removedIds.isEmptyEntry() &&
             updatedIds.isEmptyEntry()
-    val totalCount: Int
+    val totalCount
         get() = addedIds.sizeEntry() + removedIds.sizeEntry() + updatedIds.sizeEntry()
 }
 
@@ -10498,7 +10558,7 @@ data class CatalogSearchFilter(
     val maxSizeBytes: Long? = null,
 ) {
     /** True when any facet actually restricts the results. */
-    val isActive: Boolean
+    val isActive
         get() {
             // Perf (v6.66.0): any{} lambda passes;
             // scan directly to the hit.
@@ -11194,7 +11254,7 @@ internal object SearchMatch {
             // Non-ASCII names keep the exact path.
             val cachedNonAscii =
                 nonAsciiNameCache[app.name]
-            val nameHasNonAscii: Boolean =
+            val nameHasNonAscii =
                 if (cachedNonAscii != null) {
                     cachedNonAscii
                 } else {

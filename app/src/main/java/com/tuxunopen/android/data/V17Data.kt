@@ -98,14 +98,14 @@ data class AutoUpdateConditions(
     val offlineMode: Boolean,
 ) {
     /** "02:30" local clock label for the sampled moment. */
-    val clockLabel: String
+    val clockLabel
         get() {
             val m = ((minuteOfDay % 1440) + 1440) % 1440
             return formatPad2Entry(m / 60) + ":" + formatPad2Entry(m % 60)
         }
 
     /** One plain line: 现在 02:30 · 充电中 80% · Wi-Fi. */
-    val summary: String
+    val summary
         get() {
             val power = when {
                 isCharging && batteryPercent in 0..100 ->
@@ -151,7 +151,7 @@ data class AutoUpdateDecision(
         get() = blockReasons.firstDirectOrNull()
 
     /** One plain-language line describing the verdict. */
-    val summary: String
+    val summary
         get() = if (allowed) {
             "现在符合自动更新条件（$windowLabel），有新版会自动下载。"
         } else {
@@ -488,7 +488,7 @@ val status: FavoriteImportItemStatus,
 internal val groupName: String?,
 ) {
 /** Best display name: catalog first, then the export's. */
-val displayName: String
+val displayName
 get() = catalogName?.takeIfEntry { it.isNotBlankEntry()}
 ?: exportedName?.takeIfEntry { it.isNotBlankEntry()}
 ?: appId
@@ -505,7 +505,7 @@ val unknownCount: Int,
 private val existsLocally: Boolean,
 ) {
 /** "工具箱 · 5 个 · 将新增 3 个" style line. */
-val summary: String
+val summary
 get() {
 val base = "$name · $memberCount 个"
 return when {
@@ -567,7 +567,7 @@ return out
 }
 
 /** One plain line for the preview header. */
-val summary: String
+val summary
 get() {
 if (isEmpty) return "这份收藏是空的。"
 val parts = arrayListEntry<String>()
@@ -600,7 +600,7 @@ private val totalFavoritesAfter: Int,
 val replace: Boolean,
 ) {
 /** One plain line for the done toast/dialog. */
-val summary: String
+val summary
 get() {
 val parts = arrayListEntry<String>()
 parts.addEntry(
@@ -645,7 +645,7 @@ private const val EXPORT_VERSION = 1
 private const val MAX_IMPORT = 1000
 
 /** Marker line between the human list and the import JSON. */
-private const val SHARE_DATA_MARKER: String =
+private const val SHARE_DATA_MARKER =
 "—— 导入数据（在 TuxunOpen 收藏页粘贴下面全部）——"
 
 /** Compact one-line code prefix (v1.8.0): ids only, short
@@ -1434,11 +1434,11 @@ data class DistributionSlice(
     val averageBytes: Long,
 ) {
     /** "43.1%" — one decimal, chart-ready. */
-    val percentLabel: String
+    val percentLabel
         get() = formatPercentLabelEntry(percent)
 
     /** "22 个 · 43.1%" line for a legend row. */
-    val countLabel: String
+    val countLabel
         get() = "$count 个 · $percentLabel"
 }
 
@@ -1556,7 +1556,7 @@ data class CatalogDistributionStats(
         get() = bySource.firstDirectOrNull()
 
     /** One plain summary paragraph for the stats header. */
-    val summary: String
+    val summary
         get() {
             if (isEmpty) return "目录是空的，还没有可统计的 App。"
             val sb = stringBuilderEntry()

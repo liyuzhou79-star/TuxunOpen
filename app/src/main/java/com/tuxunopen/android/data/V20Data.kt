@@ -1363,7 +1363,7 @@ data class CoverageMetric(
     val isCore: Boolean = false,
 ) {
     /** 0..100, or -1 when the field applies to no app at all. */
-    val percent: Double
+    val percent
         get() = if (applicableCount <= 0) {
             -1.0
         } else {
@@ -1371,7 +1371,7 @@ data class CoverageMetric(
         }
 
     /** "90.2%" / "不适用". */
-    val percentLabel: String
+    val percentLabel
         get() = if (percent < 0) {
             "不适用"
         } else {
@@ -1379,18 +1379,18 @@ data class CoverageMetric(
         }
 
     /** "46 / 51 个 · 90.2%" row line. */
-    val countLabel: String
+    val countLabel
         get() = if (applicableCount <= 0) {
             "没有适用的 App"
         } else {
             "$coveredCount / $applicableCount 个 · $percentLabel"
         }
 
-    val isComplete: Boolean
+    val isComplete
         get() = applicableCount > 0 && missingApps.isEmptyEntry()
 
     /** 0f..1f for a progress bar; 0 when not applicable. */
-    val fraction: Float
+    val fraction
         get() = if (applicableCount <= 0) {
             0f
         } else {
@@ -1415,7 +1415,7 @@ data class CatalogFreshnessBuckets(
     val olderThan365: Int,
     val unknownDate: Int,
 ) {
-    val total: Int
+    val total
         get() = fresh30 + days31To90 + days91To365 +
             olderThan365 + unknownDate
 
@@ -1437,7 +1437,7 @@ data class CatalogDuplicateGroup(
     val key: String,
     val apps: List<CatalogApp>,
 ) {
-    val label: String
+    val label
         get() = if (kind == "packageName") {
             "包名重复：$key（${apps.sizeEntry()} 个）"
         } else {
@@ -1488,20 +1488,20 @@ data class CatalogCoverageReport(
     val isEmpty get() = totalCount == 0
 
     /** Sum of known APK sizes (delegates to [distribution]). */
-    val apkTotalBytes: Long get() = distribution.totalKnownBytes
+    val apkTotalBytes get() = distribution.totalKnownBytes
 
     /** Apps with a known APK size. */
     val apkSizedCount get() = distribution.knownSizeCount
 
     /** Median known APK size, 0 when none known. */
-    val apkMedianBytes: Long get() = distribution.medianSizeBytes
+    val apkMedianBytes get() = distribution.medianSizeBytes
 
     /**
      * Mean coverage across ALL metrics (each over its own
      * applicable set), 0..100, -1 when nothing applies. This
      * is the page's "资料平均覆盖约 X%" headline figure.
      */
-    val averageCoveragePercent: Int
+    val averageCoveragePercent
         get() {
             // Perf (v6.50.0): filter + map + average
             // was three passes; sum in one, in the
@@ -1523,7 +1523,7 @@ data class CatalogCoverageReport(
      * for an empty catalog. Data completeness only; it says
      * nothing about app quality.
      */
-    val completenessScore: Int
+    val completenessScore
         get() {
             // Perf (v6.50.0): one pass, as above.
             var sum = 0.0

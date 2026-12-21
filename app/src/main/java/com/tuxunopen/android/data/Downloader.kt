@@ -304,13 +304,13 @@ data class StorageUsage(
     val otherCacheBytes: Long,
 ) {
     /** 缓存合计: icons + other cache (packages counted separately). */
-    val cacheBytes: Long get() = iconCacheBytes + otherCacheBytes
+    val cacheBytes get() = iconCacheBytes + otherCacheBytes
 
     /** 离线包合计: complete packages + unfinished partials. */
-    val offlineBytes: Long get() = offlinePackageBytes + partialBytes
+    val offlineBytes get() = offlinePackageBytes + partialBytes
 
     /** Everything itemized above. */
-    val totalBytes: Long
+    val totalBytes
         get() = cacheBytes + offlineBytes + catalogCacheBytes +
             logBytes + recordsBytes
 
@@ -319,7 +319,7 @@ data class StorageUsage(
      * packages, partials and the log. Records and the catalog
      * cache are kept unless explicitly included.
      */
-    val cleanableBytes: Long
+    val cleanableBytes
         get() = cacheBytes + offlineBytes + logBytes
 }
 
@@ -336,11 +336,11 @@ data class StorageCleanResult(
     val otherCacheBytesFreed: Long = 0L,
     val downloadRecordsCleared: Int = 0,
 ) {
-    val freedBytes: Long
+    val freedBytes
         get() = iconBytesFreed + offlineBytesFreed + partialBytesFreed +
             catalogBytesFreed + logBytesFreed + otherCacheBytesFreed
 
-    val isEmpty: Boolean
+    val isEmpty
         get() = freedBytes == 0L && downloadRecordsCleared == 0
 
     operator fun plus(other: StorageCleanResult): StorageCleanResult =
@@ -2821,16 +2821,16 @@ data class DownloadQueueSnapshot(
     val failedCount get() = failedIds.sizeEntry()
 
     /** Queued + downloading + verifying: work still in flight. */
-    val activeCount: Int
+    val activeCount
         get() = queuedCount + downloadingCount + verifyingCount
     val isEmpty get() = totalCount == 0
     val hasActive get() = activeCount > 0
 
-    val remainingBytes: Long
+    val remainingBytes
         get() = (totalBytes - doneBytes).coerceAtLeastEntry(0L)
 
     /** Whole-queue percent, 0..100; 0 when no sizes are known. */
-    val percent: Int
+    val percent
         get() = if (totalBytes > 0) {
             (doneBytes * 100 / totalBytes).toIntEntry().coerceInEntry(0, 100)
         } else {

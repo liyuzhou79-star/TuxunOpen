@@ -126,7 +126,7 @@ data class AppHealthEntry(
     val isHealthy get() = issues.isEmptyEntry()
     val worstSeverity: AppHealthSeverity?
         get() = issues.minByDirectOrNull { it.severity.ordinalEntry() }?.severity
-    val gradeLabel: String
+    val gradeLabel
         get() = when {
             score >= 90 -> "很健康"
             score >= 75 -> "基本健康"
@@ -199,16 +199,16 @@ data class AppHealthReport(
     val staleCount get() = totals.stale
     val permissionRiskCount get() = totals.permissionRisk
     val oversizedCount get() = totals.oversized
-    val averageScore: Int
+    val averageScore
         get() = if (entries.isEmptyEntry()) {
             100
         } else {
             totals.scoreSum / entries.sizeEntry()
         }
-    val totalInstalledBytes: Long get() = totals.installedBytes
+    val totalInstalledBytes get() = totals.installedBytes
 
     /** One plain-language verdict line for the report header. */
-    val verdict: String
+    val verdict
         get() = when {
             checkedCount == 0 ->
                 "还没有装目录里的应用，没什么可体检的。"
@@ -752,7 +752,7 @@ data class RecommendationSignals(
     val installedIds: Set<String> = emptySetEntry(),
     val recentlyViewedIds: List<String> = emptyListEntry(),
 ) {
-    val isColdStart: Boolean
+    val isColdStart
         get() {
             // Perf (v6.66.0): none{} lambda pass;
             // scan directly to a rating.
@@ -797,7 +797,7 @@ data class AppRecommendation(
     val score: Int,
     val reasons: List<RecommendationReason>,
 ) {
-    val primaryReason: String
+    val primaryReason
         get() = reasons.firstDirectOrNull()?.text ?: "目录里口碑不错的应用"
 }
 
@@ -812,7 +812,7 @@ data class TasteProfile(
     val installedCount: Int,
     val isColdStart: Boolean,
 ) {
-    val summary: String
+    val summary
         get() = if (isColdStart) {
             "还不了解你的口味，先按质量和活跃度推荐。" +
                 "收藏或给应用打分后，推荐会越来越对味。"
@@ -1268,7 +1268,7 @@ data class DownloadTrafficStats(
     val isEmpty get() = totalCount == 0
 
     /** One plain-language summary line, estimate caveat included. */
-    val summary: String
+    val summary
         get() = if (isEmpty) {
             "还没有下载流量记录，下载一次应用后这里就会有统计。"
         } else {
@@ -1436,7 +1436,7 @@ internal object DownloadTrafficStore {
     private const val MAX_IMPORT = 1000
 
     /** Honest caveat the UI must show next to per-network totals. */
-    internal const val ESTIMATE_NOTICE: String =
+    internal const val ESTIMATE_NOTICE =
         "按网络类型分的是估算：中途切换网络的下载记在结束时的网络上，" +
             "协议开销也不算在内，和运营商账单可能对不上。"
 
@@ -1808,7 +1808,7 @@ data class CategoryTrend(
     /** Releases per calendar month, oldest first, "yyyy-MM" labels. */
     val releasesPerMonth: List<TrafficBucket>,
 ) {
-    val summary: String
+    val summary
         get() = when {
             releasedLast90Days > 0 ->
                 "最近 90 天有 $releasedLast90Days 个应用发了新版，" +
@@ -1841,7 +1841,7 @@ data class CategoryBoard(
     val starsBoard: List<CategoryRankingEntry>,
     val smallestBoard: List<CategoryRankingEntry>,
 ) {
-    val summary: String
+    val summary
         get() {
             val qualityPart = averageQuality?.letEntry {
                 "，平均质量分 $it"
@@ -2127,12 +2127,12 @@ internal fun categoryBoard(
 // once; the compareBy/thenBy chain used to
 // be rebuilt on every call. Same keys, same
 // order.
-private val healthEntryComparator: Comparator<AppHealthEntry> =
+private val healthEntryComparator =
     compareBy<AppHealthEntry> { it.score }
         .thenBy(SharedCaseInsensitiveOrder) { it.app.name }
         .thenBy { it.app.id }
 
-private val healthIssueComparator: Comparator<AppHealthIssue> =
+private val healthIssueComparator =
     compareBy<AppHealthIssue> { it.severity.ordinalEntry() }
         .thenBy { it.kind.ordinalEntry() }
 
@@ -2149,21 +2149,21 @@ private val countPairTailComparator:
     compareByDescending<Pair<String, Int>> { it.secondEntry() }
         .thenBy { it.firstEntry() }
 
-private val trafficBucketComparator: Comparator<TrafficBucket> =
+private val trafficBucketComparator =
     compareByDescending<TrafficBucket> { it.bytes }
         .thenBy { it.label }
 
-private val catalogNameTailComparator: Comparator<CatalogApp> =
+private val catalogNameTailComparator =
     compareBy<CatalogApp, String>(
         SharedCaseInsensitiveOrder,
     ) { it.name }.thenBy { it.id }
 
-private val starsBoardComparator: Comparator<CatalogApp> =
+private val starsBoardComparator =
     compareByDescending<CatalogApp> { it.stars ?: -1L }
         .thenByDescending { it.quality }
         .thenEntry(catalogNameTailComparator)
 
-private val smallestBoardComparator: Comparator<CatalogApp> =
+private val smallestBoardComparator =
     compareBy<CatalogApp> { it.apkSize }
         .thenEntry(catalogNameTailComparator)
 
