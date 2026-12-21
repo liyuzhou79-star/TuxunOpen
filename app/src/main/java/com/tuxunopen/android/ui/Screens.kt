@@ -384,7 +384,7 @@ private var suggestCacheQuery: String? = null
 private var suggestCacheResults:
     List<CatalogApp>? = null
 
-private fun searchSuggestionsCached(
+private inline fun searchSuggestionsCached(
     apps: List<CatalogApp>,
     query: String,
 ): List<CatalogApp> {
@@ -4382,7 +4382,7 @@ private var headerTick: Int = -1
 private var headerIgnoredSource: Set<String>? = null
 private var headerCountsCache: List<Int>? = null
 
-private fun homeRecentCached(
+private inline fun homeRecentCached(
     lists: HomeLists,
     viewed: List<String>,
 ): List<CatalogApp>? {
@@ -4407,7 +4407,7 @@ private inline fun homeRecentStore(
     homeRecentCache = built
 }
 
-private fun homeNewlyCached(
+private inline fun homeNewlyCached(
     lists: HomeLists,
     log: List<NewlyAddedEntry>,
 ): List<Pair<
@@ -4459,7 +4459,7 @@ private fun orderedCatsStore(
     orderedCatsCache = built
 }
 
-private fun headerCountsCached(
+private inline fun headerCountsCached(
     state: StoreState,
     group: List<CatalogApp>,
 ): List<Int>? {
@@ -4508,7 +4508,7 @@ private var inStoreBytesCache: Long? = null
 private var visibleUpdatesSource: List<CatalogApp>? = null
 private var visibleUpdatesCache: List<CatalogApp>? = null
 
-private fun queueActiveCached(downloads: Any): Int? {
+private inline fun queueActiveCached(downloads: Any): Int? {
     val cached = queueActiveCache
     return if (cached != null &&
         queueActiveSource === downloads
@@ -4524,7 +4524,7 @@ private inline fun queueActiveStore(downloads: Any, built: Int) {
     queueActiveCache = built
 }
 
-private fun shownResultsCached(
+private inline fun shownResultsCached(
     results: List<CatalogApp>,
 ): List<CatalogApp>? {
     val cached = shownResultsCache
@@ -4545,7 +4545,7 @@ private inline fun shownResultsStore(
     shownResultsCache = built
 }
 
-private fun shownIgnoredCached(
+private inline fun shownIgnoredCached(
     ignored: List<CatalogApp>,
 ): List<CatalogApp>? {
     val cached = shownIgnoredCache
@@ -4566,7 +4566,7 @@ private inline fun shownIgnoredStore(
     shownIgnoredCache = built
 }
 
-private fun shownUpToDateCached(
+private inline fun shownUpToDateCached(
     upToDate: List<CatalogApp>,
 ): List<CatalogApp>? {
     val cached = shownUpToDateCache
@@ -4587,7 +4587,7 @@ private inline fun shownUpToDateStore(
     shownUpToDateCache = built
 }
 
-private fun updatesPartitionCached(
+private inline fun updatesPartitionCached(
     updates: List<CatalogApp>,
 ): Pair<List<CatalogApp>, List<CatalogApp>>? {
     val cached = updatesPartitionCache
@@ -4608,7 +4608,7 @@ private inline fun updatesPartitionStore(
     updatesPartitionCache = built
 }
 
-private fun inStoreBytesCached(
+private inline fun inStoreBytesCached(
     inStore: List<CatalogApp>,
 ): Long? {
     val cached = inStoreBytesCache
@@ -4629,7 +4629,7 @@ private inline fun inStoreBytesStore(
     inStoreBytesCache = built
 }
 
-private fun visibleUpdatesCached(
+private inline fun visibleUpdatesCached(
     shown: List<CatalogApp>,
 ): List<CatalogApp>? {
     val cached = visibleUpdatesCache

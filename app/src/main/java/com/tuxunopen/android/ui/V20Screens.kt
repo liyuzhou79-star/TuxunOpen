@@ -2655,6 +2655,11 @@ null, null, ),
     "目录接下来会涨得快一点吗？",
     "查到了：搜索翻页翻过头、整轮白查，加上目录刷新占着队把发现堵住。这一版把翻页、限速和排队都修了，发现恢复全速，目录继续向 6500 个推进。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版内部又改了什么？",
+    "包内离线目录做了第二十三轮瘦身、一批带分支的小函数改成直接展开少绕一层；名单内容、顺序、数字和样子与以前逐条一样，目录继续向 6500 个推进。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -3071,7 +3076,7 @@ private var coverageApps: List<CatalogApp>? = null
 private var coverageGeneratedAt: String? = null
 private var coverageCache: CatalogCoverageReport? = null
 
-private fun coverageReportCached(
+private inline fun coverageReportCached(
     apps: List<CatalogApp>,
     generatedAt: String,
 ): CatalogCoverageReport {
@@ -3101,7 +3106,7 @@ private var extrasCache:
     Triple<IntArray, Pair<Int, Int>?, Pair<Int, Int>?>? =
     null
 
-private fun coverageExtrasCached(
+private inline fun coverageExtrasCached(
     apps: List<CatalogApp>,
 ): Triple<IntArray, Pair<Int, Int>?, Pair<Int, Int>?> {
     val day = todayEpochDayEntry()
@@ -4155,7 +4160,7 @@ private var coverageShareLabel: String? = null
 private var coverageShareFetched: Long? = null
 private var coverageShareCache: String? = null
 
-private fun coverageShareCached(
+private inline fun coverageShareCached(
     report: CatalogCoverageReport,
     sourceLabel: String?,
     fetchedAtMillis: Long?,
@@ -4201,7 +4206,7 @@ private var featureShownCache: Pair<
             com.tuxunopen.android.data
                 .FeatureChecklistItem>>>? = null
 
-private fun featureShownCached(
+private inline fun featureShownCached(
     query: String,
     group: String?,
 ): Pair<
@@ -4246,7 +4251,7 @@ private inline fun featureShownStore(
 // UI-thread callers only.
 private var helpGroupsCache: List<String>? = null
 
-private fun helpGroupsCached(): List<String> {
+private inline fun helpGroupsCached(): List<String> {
     helpGroupsCache?.letEntry { return it }
     val seen = linkedHashSetEntry<String>((HELP_FAQS.sizeEntry() * 2).coerceAtMostEntry(512))
     for (faq in HELP_FAQS) seen.addEntry(faq.group)
@@ -4260,7 +4265,7 @@ private var helpShownGroup: String? = null
 private var helpShownCache:
     Pair<List<FaqItem>, Map<String, List<FaqItem>>>? = null
 
-private fun helpShownCached(
+private inline fun helpShownCached(
     query: String,
     group: String?,
 ): Pair<List<FaqItem>, Map<String, List<FaqItem>>>? {
@@ -4290,7 +4295,7 @@ private inline fun helpShownStore(
 private var coverageLabelsMetrics: List<*>? = null
 private var coverageLabelsCache: List<String>? = null
 
-private fun coverageLabelsCached(
+private inline fun coverageLabelsCached(
     metrics: List<CoverageMetric>,
 ): List<String> {
     val cached = coverageLabelsCache

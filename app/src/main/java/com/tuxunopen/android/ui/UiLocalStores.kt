@@ -491,7 +491,7 @@ object OfflinePackages {
     private var prefixIndexCache:
         HashMap<String, Int>? = null
 
-    private fun prefixIndexFor(
+    private inline fun prefixIndexFor(
         apps: List<CatalogApp>,
     ): HashMap<String, Int> {
         val cached = prefixIndexCache
@@ -931,7 +931,7 @@ object UiPrefsStore {
 private var cachedNotificationManager:
     android.app.NotificationManager? = null
 
-private fun notificationManager(
+private inline fun notificationManager(
     context: Context,
 ): android.app.NotificationManager {
     cachedNotificationManager?.letEntry { return it }

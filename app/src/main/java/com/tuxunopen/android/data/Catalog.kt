@@ -275,7 +275,7 @@ internal inline fun <T> Iterable<T>.firstDirect(
     return null
 }
 
-internal fun Iterable<String>.joinDirect(
+internal inline fun Iterable<String>.joinDirect(
     separator: String,
 ): String {
     // Perf (v7.4.0): long joins (exports, share
@@ -313,7 +313,7 @@ internal inline fun <T> Iterable<T>.joinDirect(
     return sb.toStringEntry()
 }
 
-internal fun Iterable<String>.sortedJoinDirect(
+internal inline fun Iterable<String>.sortedJoinDirect(
     separator: String,
 ): String {
     val copy = if (this is Collection<String>) {
@@ -391,7 +391,7 @@ internal inline fun <T> Collection<T>.toSetDirect(): Set<T> {
 // copies. These direct helpers scan/build once, stop
 // at the cap, and return the same values in the same
 // order.
-internal fun String.takeDirect(n: Int): String {
+internal inline fun String.takeDirect(n: Int): String {
     if (n <= 0) return ""
     if (n >= length) return this
     // Hardening (v10.27.0): a cut landing inside
@@ -415,7 +415,7 @@ internal inline fun <T> List<T>.takeLastDirect(n: Int): List<T> {
     return out
 }
 
-internal fun String.takeLastDirect(n: Int): String {
+internal inline fun String.takeLastDirect(n: Int): String {
     if (n <= 0) return ""
     if (n >= length) return this
     // Hardening (v10.27.0): same surrogate guard
@@ -653,7 +653,7 @@ internal inline fun String.firstDirect(): Char {
     return this[0]
 }
 
-internal fun <T> List<T>.indexOfDirect(element: T): Int {
+internal inline fun <T> List<T>.indexOfDirect(element: T): Int {
     for (index in indices) {
         if (this[index] == element) return index
     }
@@ -662,7 +662,7 @@ internal fun <T> List<T>.indexOfDirect(element: T): Int {
 
 // Same verdict as ^[A-Za-z0-9][A-Za-z0-9._-]*$ scanned
 // directly, no regex engine per id.
-internal fun isValidIdDirect(id: String): Boolean {
+internal inline fun isValidIdDirect(id: String): Boolean {
     if (id.isEmptyEntry()) return false
     for (index in id.indicesEntry()) {
         val ch = id[index]
@@ -676,7 +676,7 @@ internal fun isValidIdDirect(id: String): Boolean {
 
 // Same verdict as ^\d{4}-(0[1-9]|1[0-2])$ scanned
 // directly.
-internal fun isMonthKeyDirect(key: String): Boolean {
+internal inline fun isMonthKeyDirect(key: String): Boolean {
     if (key.lengthEntry() != 7 || key[4] != '-') return false
     for (index in 0..3) {
         if (key[index] !in '0'..'9') return false
@@ -687,7 +687,7 @@ internal fun isMonthKeyDirect(key: String): Boolean {
 
 // Same result as replace(Regex("\\s+"), " "): every run
 // of Java whitespace becomes one space.
-internal fun String.collapseWhitespaceDirect(): String {
+internal inline fun String.collapseWhitespaceDirect(): String {
     var out: StringBuilder? = null
     var inRun = false
     for (index in indices) {
@@ -712,7 +712,7 @@ internal fun String.collapseWhitespaceDirect(): String {
 // Same verdict as Regex("^[a-z][a-z0-9+.-]*:")
 // .containsMatchIn(lower) scanned directly; the
 // external-link guard still only lets http/https out.
-internal fun hasSchemePrefixDirect(lower: String): Boolean {
+internal inline fun hasSchemePrefixDirect(lower: String): Boolean {
     if (lower.isEmptyEntry() || lower[0] !in 'a'..'z') return false
     for (index in 1 until lower.lengthEntry()) {
         val ch = lower[index]
@@ -726,7 +726,7 @@ internal fun hasSchemePrefixDirect(lower: String): Boolean {
 
 // Same result as replace(Regex("[^A-Za-z0-9._-]"), repl)
 // scanned directly, one replacement per unsafe char.
-internal fun String.replaceFileUnsafeDirect(repl: Char): String {
+internal inline fun String.replaceFileUnsafeDirect(repl: Char): String {
     var out: StringBuilder? = null
     for (index in indices) {
         val ch = this[index]
@@ -748,7 +748,7 @@ internal fun String.replaceFileUnsafeDirect(repl: Char): String {
 // Same result as the compare-export unsafe regex:
 // every run of path separators, wildcards, quotes,
 // angle brackets, pipe or whitespace becomes one '-'.
-internal fun String.replaceCompareUnsafeDirect(): String {
+internal inline fun String.replaceCompareUnsafeDirect(): String {
     var out: StringBuilder? = null
     var inRun = false
     for (index in indices) {
@@ -794,7 +794,7 @@ internal inline fun String.trimEndDirect(): String {
     return substring(0, end)
 }
 
-internal fun String.lowercaseDirect(): String {
+internal inline fun String.lowercaseDirect(): String {
     for (index in indices) {
         val ch = this[index]
         if (ch.isUpperCase() || ch.isTitleCase() ||
@@ -806,7 +806,7 @@ internal fun String.lowercaseDirect(): String {
     return this
 }
 
-internal fun String.uppercaseDirect(): String {
+internal inline fun String.uppercaseDirect(): String {
     for (index in indices) {
         val ch = this[index]
         if (ch.isLowerCase() || ch.isTitleCase() ||
@@ -825,7 +825,7 @@ internal fun String.uppercaseDirect(): String {
 // is the identity, so the same string is returned
 // instead of a fresh copy. Anything else goes
 // through lowercase(Locale.ROOT) exactly as before.
-internal fun String.lowercaseRootDirect(): String {
+internal inline fun String.lowercaseRootDirect(): String {
     for (index in indices) {
         val ch = this[index]
         if (ch.isUpperCase() || ch.isTitleCase() ||
@@ -879,7 +879,7 @@ internal inline fun <T, R> withDirect(
 // number parsing scan directly and return the same
 // values. Non-ASCII ignore-case and non-ASCII digits
 // still go through the original stdlib check.
-internal fun CharSequence.isBlankDirect(): Boolean {
+internal inline fun CharSequence.isBlankDirect(): Boolean {
     for (index in indices) {
         if (!this[index].isWhitespaceEntry()) return false
     }
@@ -960,7 +960,7 @@ internal fun Array<*>?.isNullOrEmptyDirect(): Boolean {
 private inline fun foldAscii(ch: Char): Char =
     if (ch in 'A'..'Z') ch + 32 else ch
 
-private fun hasNonAscii(text: CharSequence): Boolean {
+private inline fun hasNonAscii(text: CharSequence): Boolean {
     for (index in text.indicesEntry()) {
         if (text[index].code > 127) return true
     }
@@ -1118,7 +1118,7 @@ internal fun String.indexOfDirect(
     return -1
 }
 
-internal fun String.lastIndexOfDirect(ch: Char): Int {
+internal inline fun String.lastIndexOfDirect(ch: Char): Int {
     var index = length - 1
     while (index >= 0) {
         if (this[index] == ch) return index
@@ -1282,7 +1282,7 @@ internal fun String.toIntOrNullDirect(): Int? {
     return value.toIntEntry()
 }
 
-internal fun String.repeatDirect(n: Int): String {
+internal inline fun String.repeatDirect(n: Int): String {
     requireEntry(n >= 0) { "Count 'n' must be non-negative, but was $n." }
     if (n == 0 || isEmpty()) return ""
     if (n == 1) return this
@@ -1438,7 +1438,7 @@ internal inline fun <T> Iterable<T>.firstOrNullDirect(
 
 // Same lines as lineSequence: split on \r\n, \n or \r,
 // keeping a trailing empty line.
-internal fun String.linesDirect(): List<String> {
+internal inline fun String.linesDirect(): List<String> {
     // Perf (v8.0.0): presize from length (capped);
     // long multi-line text no longer doubles.
     val out = arrayListEntry<String>(
@@ -1465,7 +1465,7 @@ internal fun String.linesDirect(): List<String> {
     return out
 }
 
-internal fun String.firstLineDirect(): String {
+internal inline fun String.firstLineDirect(): String {
     for (index in indices) {
         val ch = this[index]
         if (ch == '\n' || ch == '\r') {
@@ -1475,7 +1475,7 @@ internal fun String.firstLineDirect(): String {
     return this
 }
 
-internal fun String.substringDirect(startIndex: Int): String {
+internal inline fun String.substringDirect(startIndex: Int): String {
     if (startIndex < 0 || startIndex > length) {
         throw StringIndexOutOfBoundsException(
             "String index out of range: $startIndex",
@@ -1484,7 +1484,7 @@ internal fun String.substringDirect(startIndex: Int): String {
     return substring(startIndex)
 }
 
-internal fun String.substringDirect(
+internal inline fun String.substringDirect(
     startIndex: Int,
     endIndex: Int,
 ): String {
@@ -1541,7 +1541,7 @@ internal inline fun <T> MutableList<T>.clearRangeDirect(
     subList(fromIndex, toIndex).clearEntry()
 }
 
-internal fun <T> List<T>.subListDirect(
+internal inline fun <T> List<T>.subListDirect(
     fromIndex: Int,
     toIndex: Int,
 ): List<T> {
@@ -1717,7 +1717,7 @@ internal inline fun repeatDirect(
 
 // Same parts as split(sep), empty and trailing parts
 // kept, scanned once.
-internal fun String.splitDirect(sep: String): List<String> {
+internal inline fun String.splitDirect(sep: String): List<String> {
     // Perf (v8.0.0): presize from length (capped).
     val out = arrayListEntry<String>(
         minEntry(length / 8 + 2, 8192),
@@ -1733,7 +1733,7 @@ internal fun String.splitDirect(sep: String): List<String> {
     return out
 }
 
-internal fun String.splitDirect(sep: Char): List<String> {
+internal inline fun String.splitDirect(sep: Char): List<String> {
     // Perf (v8.0.0): presize from length (capped).
     val out = arrayListEntry<String>(
         minEntry(length / 8 + 2, 8192),
@@ -1920,7 +1920,7 @@ internal fun String.importIdsDirect(
 
 // Same result as replacing every [text](url) markdown
 // link with its text, non-greedy like the regex.
-internal fun String.stripMdLinksDirect(): String {
+internal inline fun String.stripMdLinksDirect(): String {
     var out: StringBuilder? = null
     var from = 0
     while (true) {
@@ -1943,7 +1943,7 @@ internal fun String.stripMdLinksDirect(): String {
 // Same result as replacing a leading "- " / "* "
 // bullet (dash or star plus a whitespace run) with
 // the middle dot.
-internal fun String.stripMdBulletDirect(): String {
+internal inline fun String.stripMdBulletDirect(): String {
     if (length < 2 || (this[0] != '-' && this[0] != '*')) {
         return this
     }
@@ -1961,7 +1961,7 @@ internal fun String.stripMdBulletDirect(): String {
 
 // Same result as literal replace(old, new), scanned
 // once; untouched text returns as-is.
-internal fun String.replaceDirect(
+internal inline fun String.replaceDirect(
     old: String,
     new: String,
 ): String {
@@ -2323,7 +2323,7 @@ object CatalogParser {
     // is one path segment of plain URL-safe chars;
     // a repo is exactly owner/name. Anything else
     // expands to blank, never a guessed host/path.
-    private fun isSafeToken(value: String): Boolean {
+    private inline fun isSafeToken(value: String): Boolean {
         if (value.isEmptyEntry() ||
             value.containsEntry("..")
         ) {
@@ -2341,7 +2341,7 @@ object CatalogParser {
         return true
     }
 
-    private fun isSafeRepo(value: String?): Boolean {
+    private inline fun isSafeRepo(value: String?): Boolean {
         if (value == null) return false
         val slash = value.indexOfEntry('/')
         if (slash <= 0 || slash != value.lastIndexOfEntry('/')) {
@@ -2351,7 +2351,7 @@ object CatalogParser {
             isSafeToken(value.substringEntry(slash + 1))
     }
 
-    private fun isSafePackageName(value: String): Boolean {
+    private inline fun isSafePackageName(value: String): Boolean {
         if (value.isEmptyEntry() ||
             value.containsEntry("..")
         ) {
@@ -2778,6 +2778,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim22 = root.optInt("slim22", 0) == 1
+        // Slim (v10.132.0): twenty-third slim, bundled
+        // fallback only (top-level slim23
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim23 = root.optInt("slim23", 0) == 1
+        fun expandSlim23Text(value: String): String =
+            value
+                .replace("¡M", "EvanKoe")
+                .replace("¡L", "toolbar")
+                .replace("¡K", "several")
+                .replace("¡J", "related")
+                .replace("¡I", "removed")
+                .replace("¡H", "requires")
+                .replace("¡G", "animated")
+                .replace("¡F", "comments")
+                .replace("¡E", "Launcher")
+                .replace("¡D", "OpenCode")
+                .replace("¡C", "blocking")
+                .replace("¡B", "subtitle")
+                .replace("¡A", "scanning")
+                .replace("¡z", "document")
+                .replace("¡y", "external")
+                .replace("¡x", "Enhanced")
+                .replace("¡w", "reliable")
+                .replace("¡v", "calendar")
+                .replace("¡u", "alongside")
+                .replace("¡t", "Optimized")
+                .replace("¡s", "correctly")
+                .replace("¡r", "real-time")
+                .replace("¡q", "developer")
+                .replace("¡p", "workspace")
+                .replace("¡o", "IMPORTANT")
+                .replace("¡n", "Community")
+                .replace("¡m", "end-to-end")
+                .replace("¡l", "protection")
+                .replace("¡k", "long-press")
+                .replace("¡j", "statistics")
+                .replace("¡i", "dictionary")
+                .replace("¡h", "dessalines")
+                .replace("¡g", "Navigation")
+                .replace("¡f", "WordPress-")
+                .replace("¡e", "wordpress-")
+                .replace("¡d", "soupslurpr")
+                .replace("¡c", "processing")
+                .replace("¡b", "Lightweight")
+                .replace("¡a", "replacement")
+                .replace("¡9", "lichess-org")
+                .replace("¡8", "suggestions")
+                .replace("¡7", "Multigravity")
+                .replace("¡6", "colonelpanic8")
+                .replace("¡5", "OpenStreetMap")
+                .replace("¡4", "Audiobookshelf")
+                .replace("¡3", "Tommy-Geenexus")
+                .replace("¡2", "MohitMaliFtechiz")
+                .replace("¡1", "org.thunderdog.challegram")
         fun expandSlim22Text(value: String): String =
             value
                 .replace("÷M", "HyperOS")
@@ -3322,6 +3381,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim23) out = expandSlim23Text(out)
             if (slim22) out = expandSlim22Text(out)
             if (slim21) out = expandSlim21Text(out)
             if (slim20) out = expandSlim20Text(out)
@@ -3345,7 +3405,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -4116,7 +4176,7 @@ object CatalogParser {
     // first occurrence wins. A hostile string with
     // no newline or a megabyte of suffixes reads as
     // empty/capped, never a layout OOM.
-    private fun screenshotPrefixList(
+    private inline fun screenshotPrefixList(
         packed: String,
         packageName: String,
     ): List<String> {
@@ -9523,7 +9583,7 @@ data class CatalogSearchFilter(
             }
         }
 
-        private fun licenseMatches(wanted: String, app: CatalogApp): Boolean {
+        private inline fun licenseMatches(wanted: String, app: CatalogApp): Boolean {
             val license = app.license.trimEntry()
             val unstated = license.isEmptyEntry() ||
                 license.equalsIgnoreCaseEntry("NOASSERTION", ignoreCase = true)
@@ -9623,7 +9683,7 @@ object SearchMatch {
     private val nonAsciiNameCache =
         hashMapEntry<String, Boolean>(4096)
 
-    private fun normalizedName(name: String): String {
+    private inline fun normalizedName(name: String): String {
         nameNormCache[name]?.letEntry { return it }
         val result = normalizeSearchMatchEntry(name)
         if (nameNormCache.sizeEntry() > 16384) nameNormCache.clearEntry()
@@ -9633,7 +9693,7 @@ object SearchMatch {
 
     // Perf (v6.46.0): also serves author names and the
     // suggestions pass, which compacted every name again.
-    private fun compactedText(text: String): String {
+    private inline fun compactedText(text: String): String {
         compactTextCache[text]?.letEntry { return it }
         val result = compact(text)
         if (compactTextCache.sizeEntry() > 16384) {
@@ -9722,7 +9782,7 @@ object SearchMatch {
         }
     }
 
-    private fun transliterate(text: String): String? {
+    private inline fun transliterate(text: String): String? {
         val (t, method) = transliterator ?: return null
         return try {
             method.invoke(t, text) as? String
@@ -9796,7 +9856,7 @@ object SearchMatch {
      * (dotted capital I, final sigma, long s) fall
      * back to the original normalize-then-contains.
      */
-    private fun containsWord(text: String, q: String): Boolean {
+    private inline fun containsWord(text: String, q: String): Boolean {
         val cachedExotic = exoticTextCache[text]
         val exotic: Boolean = if (cachedExotic != null) {
             cachedExotic
@@ -9822,7 +9882,7 @@ object SearchMatch {
         return text.containsEntry(q, ignoreCase = true)
     }
 
-    private fun pinyinInitial(ch: Char): Char? {
+    private inline fun pinyinInitial(ch: Char): Char? {
         fallbackInitials[ch]?.letEntry { return it }
         val latin = transliterateSearchMatchEntry(ch.toStringEntry())
             ?.trimEntry()?.lowercaseEntry() ?: return null
@@ -9909,7 +9969,7 @@ object SearchMatch {
     private val editScratch =
         ThreadLocal<Array<IntArray>>()
 
-    private fun editBuffers(size: Int): Array<IntArray> {
+    private inline fun editBuffers(size: Int): Array<IntArray> {
         var bufs = editScratch.get()
         if (bufs == null || bufs[0].sizeEntry() < size) {
             val cap = if (size > 64) size else 64
@@ -9953,7 +10013,7 @@ object SearchMatch {
      * [editDistance] but without copying the window out
      * (v6.41.0 search hot path).
      */
-    private fun editDistanceWindow(
+    private inline fun editDistanceWindow(
         a: String,
         b: String,
         bStart: Int,
@@ -10064,7 +10124,7 @@ object SearchMatch {
         val latin: Boolean,
     )
 
-    private fun prepareWords(
+    private inline fun prepareWords(
         words: List<String>,
     ): List<PreparedWord> {
         // Perf (v6.65.0): map + all{} copied and
@@ -10247,7 +10307,7 @@ object SearchMatch {
         return out
     }
 
-    private fun scoreWords(
+    private inline fun scoreWords(
         words: List<PreparedWord>,
         app: CatalogApp,
     ): Int {

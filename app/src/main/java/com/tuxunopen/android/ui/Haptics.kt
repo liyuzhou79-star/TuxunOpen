@@ -76,7 +76,7 @@ object Haptics {
     private var errorCacheAmp: Int = -1
     private var errorCache: VibrationEffect? = null
 
-    private fun predefined(id: Int, fallbackMs: Long) {
+    private inline fun predefined(id: Int, fallbackMs: Long) {
         if (!enabled) return
         try {
             val effect = predefinedCache[id]

@@ -178,7 +178,7 @@ private var subSingleApps: List<CatalogApp>? = null
 private var subSingleSubs: Set<String>? = null
 private var subSingleCache: List<CatalogApp>? = null
 
-private fun singleAppsCached(
+private inline fun singleAppsCached(
     apps: List<CatalogApp>,
     subscriptions: Set<String>,
 ): List<CatalogApp> {
@@ -278,7 +278,7 @@ private var subMatchApps: List<CatalogApp>? = null
 private val subMatchCache =
     hashMapEntry<String, List<CatalogApp>>()
 
-private fun subMatchingCached(
+private inline fun subMatchingCached(
     apps: List<CatalogApp>,
     sub: CatalogSubscription,
 ): List<CatalogApp> {
@@ -2575,7 +2575,7 @@ private var recentHitsAppsSource: List<CatalogApp>? = null
 private var recentHitsCache:
     List<Pair<CatalogApp, Long>>? = null
 
-private fun subsPartitionCached(
+private inline fun subsPartitionCached(
     subs: List<CatalogSubscription>,
 ): Pair<
     List<CatalogSubscription>,
@@ -2602,7 +2602,7 @@ private inline fun subsPartitionStore(
     subsPartitionCache = built
 }
 
-private fun checkedCatsCached(
+private inline fun checkedCatsCached(
     subs: List<CatalogSubscription>,
 ): Set<String>? {
     val cached = checkedCatsCache
@@ -2623,7 +2623,7 @@ private inline fun checkedCatsStore(
     checkedCatsCache = built
 }
 
-private fun checkedAuthorsCached(
+private inline fun checkedAuthorsCached(
     subs: List<CatalogSubscription>,
 ): Set<String>? {
     val cached = checkedAuthorsCache
@@ -2644,7 +2644,7 @@ private inline fun checkedAuthorsStore(
     checkedAuthorsCache = built
 }
 
-private fun matchedAuthorsCached(
+private inline fun matchedAuthorsCached(
     authors: List<Triple<String, List<CatalogApp>, String>>,
     query: String,
 ): List<Triple<String, List<CatalogApp>, String>>? {
@@ -2726,7 +2726,7 @@ private var shownAuthorsSource:
 private var shownAuthorsCache:
     List<Triple<String, List<CatalogApp>, String>>? = null
 
-private fun shownAuthorsCached(
+private inline fun shownAuthorsCached(
     matchedAuthors:
         List<Triple<String, List<CatalogApp>, String>>,
     showAll: Boolean,

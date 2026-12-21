@@ -931,7 +931,7 @@ private var compareB: CatalogApp? = null
 private var compareTick = -1
 private var compareRowsCache: List<CompareRow>? = null
 
-private fun compareRowsCached(
+private inline fun compareRowsCached(
     state: StoreState,
     a: CatalogApp,
     b: CatalogApp,
@@ -962,7 +962,7 @@ private var pickedAppsSource: List<CatalogApp>? = null
 private var pickedIdsSource: List<String>? = null
 private var pickedCache: List<CatalogApp>? = null
 
-private fun comparePickedCached(
+private inline fun comparePickedCached(
     state: StoreState,
 ): List<CatalogApp> {
     val cached = pickedCache
@@ -989,7 +989,7 @@ private var diffB: CatalogApp? = null
 private var diffCache:
     com.tuxunopen.android.data.AppComparison? = null
 
-private fun compareDiffCached(
+private inline fun compareDiffCached(
     a: CatalogApp,
     b: CatalogApp,
 ): com.tuxunopen.android.data.AppComparison {
@@ -1007,7 +1007,7 @@ private fun compareDiffCached(
 private var plainRawSource: List<String>? = null
 private var plainCache: String? = null
 
-private fun comparePlainNamesCached(
+private inline fun comparePlainNamesCached(
     raw: List<String>,
 ): String {
     val cached = plainCache

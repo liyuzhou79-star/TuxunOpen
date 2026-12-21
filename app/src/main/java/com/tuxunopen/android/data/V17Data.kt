@@ -1596,7 +1596,7 @@ data class CatalogDistributionStats(
 }
 
 /** Normalized license key; blank/NOASSERTION = unknown. */
-private fun licenseKey(app: CatalogApp): String {
+private inline fun licenseKey(app: CatalogApp): String {
     val raw = app.license.trimEntry()
     return if (raw.isEmptyEntry() ||
         raw.equalsIgnoreCaseEntry("NOASSERTION", ignoreCase = true)

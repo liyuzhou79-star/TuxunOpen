@@ -118,7 +118,7 @@ fun parseCatalogDateMillis(raw: String?): Long? {
     return built
 }
 
-private fun localMidnightOf(epochDay: Long): Long {
+private inline fun localMidnightOf(epochDay: Long): Long {
     val utcMidnight = epochDay * 86_400_000L
     // DST (v8.8.0): the offset at UTC midnight is not
     // always the offset at local midnight (the switch

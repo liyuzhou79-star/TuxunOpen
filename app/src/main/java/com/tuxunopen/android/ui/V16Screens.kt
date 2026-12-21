@@ -493,7 +493,7 @@ private fun HealthEntryCard(
 // 智能推荐 (local smart recommendations, data engine)
 // ---------------------------------------------------------------------
 
-private fun recommendationSignals(state: StoreState): RecommendationSignals {
+private inline fun recommendationSignals(state: StoreState): RecommendationSignals {
     // Perf (v6.57.0): filter + associate and filter +
     // map + toSet were multi-pass; fill the map and
     // set directly (later rating still wins).
@@ -544,7 +544,7 @@ private class RecommendCacheEntry(
 private val recommendCache =
     hashMapEntry<Int, RecommendCacheEntry>()
 
-private fun recommendCached(
+private inline fun recommendCached(
     state: StoreState,
     limit: Int,
 ): com.tuxunopen.android.data.RecommendationResult {
@@ -1212,7 +1212,7 @@ private var depthDay = -1L
 private val depthBoards =
     hashMapEntry<String, CategoryBoard?>()
 
-private fun categoryBoardCached(
+private inline fun categoryBoardCached(
     apps: List<CatalogApp>,
     category: String,
 ): CategoryBoard? {
@@ -1483,7 +1483,7 @@ private var healthFilterSource = -1
 private var healthShownCache:
     List<AppHealthEntry>? = null
 
-private fun healthShownCached(
+private inline fun healthShownCached(
     report: Any,
     filter: Int,
 ): List<AppHealthEntry>? {
@@ -1533,7 +1533,7 @@ private fun presentCatsCached(
     return built
 }
 
-private fun groupCountsCached(
+private inline fun groupCountsCached(
     state: StoreState,
     cat: String,
 ): Pair<Int, Int>? {
@@ -1571,7 +1571,7 @@ private var recommendShownSource:
 private var recommendShownCache:
     List<AppRecommendation>? = null
 
-private fun recommendShownCached(
+private inline fun recommendShownCached(
     shown: List<AppRecommendation>,
     showAll: Boolean,
 ): List<AppRecommendation> {

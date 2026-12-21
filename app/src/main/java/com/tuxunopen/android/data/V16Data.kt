@@ -39,7 +39,7 @@ fun publishedAgeDays(
 }
 
 /** Median of positive values, 0 when there is nothing to measure. */
-private fun medianPositive(
+private inline fun medianPositive(
     values: LongArray,
     count: Int,
 ): Long {
@@ -851,7 +851,7 @@ object LocalRecommendationEngine {
     // One helper collects just those ids (later
     // duplicate id still wins); rankings, reasons
     // and profile numbers are unchanged.
-    private fun signalApps(
+    private inline fun signalApps(
         apps: List<CatalogApp>,
         signals: RecommendationSignals,
     ): Map<String, CatalogApp> {

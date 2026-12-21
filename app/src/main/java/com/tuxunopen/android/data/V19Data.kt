@@ -482,7 +482,7 @@ object CatalogSubscriptionStore {
         return parsed
     }
 
-    private fun persist(
+    private inline fun persist(
         context: Context,
         subs: List<CatalogSubscription>,
     ) {

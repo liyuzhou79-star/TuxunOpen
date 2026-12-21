@@ -397,7 +397,7 @@ object StorageManager {
     private fun fileBytes(file: File): Long =
         file.lengthEntry()
 
-    private fun recordsBytes(context: Context): Long {
+    private inline fun recordsBytes(context: Context): Long {
         val dir = fileEntry(context.dataDir, "shared_prefs")
         // Perf (v6.65.0): sumOf lambda pass; add the
         // record files directly. Same bytes.
@@ -592,7 +592,7 @@ object StorageManager {
     fun cleanPartials(context: Context): StorageCleanResult =
         cleanPartials(context, OfflinePackages.list(context))
 
-    private fun cleanPartials(
+    private inline fun cleanPartials(
         context: Context,
         listed: List<CachedApk>,
     ): StorageCleanResult {
@@ -2006,7 +2006,7 @@ object Downloader {
     private var cachedNotificationManager:
         NotificationManager? = null
 
-    private fun notificationManager(
+    private inline fun notificationManager(
         context: Context,
     ): NotificationManager {
         cachedNotificationManager?.letEntry { return it }

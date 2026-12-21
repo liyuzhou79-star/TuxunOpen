@@ -1543,7 +1543,7 @@ private var ratingSummarySource:
 private var ratingSummaryCache:
     Triple<Int, Int, Int>? = null
 
-private fun ratingsSortedCached(
+private inline fun ratingsSortedCached(
     notes: List<PersonalAppNote>,
 ): List<PersonalAppNote> {
     val cached = ratingsSortedCache
@@ -1561,7 +1561,7 @@ private fun ratingsSortedCached(
     return list
 }
 
-private fun ratingSummaryCached(
+private inline fun ratingSummaryCached(
     notes: List<PersonalAppNote>,
 ): Triple<Int, Int, Int> {
     val cached = ratingSummaryCache
@@ -1601,7 +1601,7 @@ private var trendMaxSource: List<
         .CatalogCountSnapshot>? = null
 private var trendMaxCache: Int? = null
 
-private fun trendPointsCached(
+private inline fun trendPointsCached(
     snapshots: List<
         com.tuxunopen.android.data
             .CatalogCountSnapshot>,
@@ -1619,7 +1619,7 @@ private fun trendPointsCached(
     return built
 }
 
-private fun trendMaxCached(
+private inline fun trendMaxCached(
     points: List<
         com.tuxunopen.android.data
             .CatalogCountSnapshot>,
@@ -1641,7 +1641,7 @@ private fun trendMaxCached(
 private var layoutVisibleSource: Any? = null
 private var layoutVisibleCache: Int? = null
 
-private fun layoutVisibleCached(layout: Any): Int? {
+private inline fun layoutVisibleCached(layout: Any): Int? {
     val cached = layoutVisibleCache
     return if (cached != null &&
         layoutVisibleSource === layout

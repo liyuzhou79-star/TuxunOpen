@@ -438,7 +438,7 @@ object GitHubAuth {
     // never turn a star/unstar into a call to some
     // other endpoint. All 396 GitHub repos in the
     // current catalog pass unchanged.
-    private fun isValidOwner(owner: String): Boolean {
+    private inline fun isValidOwner(owner: String): Boolean {
         if (owner.isEmptyEntry() || owner.lengthEntry() > 39) {
             return false
         }
@@ -455,7 +455,7 @@ object GitHubAuth {
         return true
     }
 
-    private fun isValidRepoName(repo: String): Boolean {
+    private inline fun isValidRepoName(repo: String): Boolean {
         if (repo.isEmptyEntry() || repo.lengthEntry() > 100 ||
             repo == "." || repo == ".."
         ) {
@@ -470,7 +470,7 @@ object GitHubAuth {
         return true
     }
 
-    private fun isValidFullName(name: String): Boolean {
+    private inline fun isValidFullName(name: String): Boolean {
         val slash = name.indexOfEntry('/')
         if (slash <= 0 || slash >= name.lengthEntry() - 1) {
             return false

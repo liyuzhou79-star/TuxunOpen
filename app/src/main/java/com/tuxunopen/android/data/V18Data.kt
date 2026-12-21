@@ -396,7 +396,7 @@ fun monthLabel(monthKey: String): String {
 }
 
 /** "2026-12" -> "2026 年 12 月"; odd keys pass through. */
-private fun monthLabelRaw(monthKey: String): String {
+private inline fun monthLabelRaw(monthKey: String): String {
     val parts = monthKey.splitEntry("-")
     val year = parts.getOrNullEntry(0)?.toIntOrNullEntry()
     val month = parts.getOrNullEntry(1)?.toIntOrNullEntry()
@@ -571,7 +571,7 @@ object MonthlyStorageSnapshotStore {
         .putEntry("partialCount", snapshot.partialCount)
         .putEntry("downloadRecordCount", snapshot.downloadRecordCount)
 
-    private fun persist(
+    private inline fun persist(
         context: Context,
         snapshots: List<MonthlyStorageSnapshot>,
     ) {

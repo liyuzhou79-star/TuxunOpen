@@ -469,7 +469,7 @@ private val SHA256 = threadLocalEntry {
     messageDigestEntry("SHA-256")
 }
 
-private fun imageDiskKey(url: String): String {
+private inline fun imageDiskKey(url: String): String {
     imageDiskKeyCache[url]?.letEntry { return it }
     // Perf (v6.78.0): per-thread digest reuse; explicit
     // UTF-8 (Android's default) keeps cache keys identical.

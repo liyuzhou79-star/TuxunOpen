@@ -1409,7 +1409,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
     }
 
-    private fun pausableCount(): Int {
+    private inline fun pausableCount(): Int {
         // Perf (v6.49.0): this scanned all 342 catalog
         // apps to look each one up in the downloads
         // table, which only holds apps actually
@@ -2363,7 +2363,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * comes back notifies again, and repeats stay quiet.
      */
     /** Plain reason, never a raw path/exception dump. */
-    private fun plainRefreshReason(e: Exception): String {
+    private inline fun plainRefreshReason(e: Exception): String {
         val msg = e.messageEntry() ?: return "网络出错"
         return if (msg.containsEntry("/") ||
             msg.containsEntry(".tmp") ||
@@ -2519,7 +2519,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // cache, so detail surfaces still get full
     // permissions/cert/size from installed().
     // Same verdicts, same lists, same count.
-    private fun installedVersion(
+    private inline fun installedVersion(
         app: CatalogApp,
     ): InstalledInfo? {
         if (!app.packageName.isNotBlankEntry()) {

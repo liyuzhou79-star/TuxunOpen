@@ -1170,7 +1170,7 @@ object FeatureChecklist {
         return built
     }
 
-    private fun searchUncached(
+    private inline fun searchUncached(
         query: String,
         group: FeatureGroup?,
     ): List<FeatureChecklistItem> {

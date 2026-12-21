@@ -1588,7 +1588,7 @@ private var batchListsCache: Triple<
     List<CatalogApp>,
     >? = null
 
-private fun batchInstalledAppsCached(
+private inline fun batchInstalledAppsCached(
     pairs: List<Pair<CatalogApp, InstalledInfo>>,
 ): List<CatalogApp>? {
     val cached = batchAppsCache
@@ -1609,7 +1609,7 @@ private inline fun batchInstalledAppsStore(
     batchAppsCache = built
 }
 
-private fun batchInstalledByIdCached(
+private inline fun batchInstalledByIdCached(
     pairs: List<Pair<CatalogApp, InstalledInfo>>,
 ): Map<CatalogApp, InstalledInfo>? {
     val cached = batchByIdCache
@@ -1630,7 +1630,7 @@ private inline fun batchInstalledByIdStore(
     batchByIdCache = built
 }
 
-private fun batchUpdatableCached(
+private inline fun batchUpdatableCached(
     byId: Map<CatalogApp, InstalledInfo>,
 ): Set<String>? {
     val cached = batchUpdatableCache
@@ -1651,7 +1651,7 @@ private inline fun batchUpdatableStore(
     batchUpdatableCache = built
 }
 
-private fun batchListsCached(
+private inline fun batchListsCached(
     apps: List<CatalogApp>,
     updatable: Set<String>,
     filter: String,

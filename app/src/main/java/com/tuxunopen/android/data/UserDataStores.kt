@@ -66,7 +66,7 @@ object FavoriteGroups {
     private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
-    private fun groupFromJson(obj: JSONObject): FavoriteGroup? {
+    private inline fun groupFromJson(obj: JSONObject): FavoriteGroup? {
         val id = obj.optStringEntry("id").trimEntry()
         val name = obj.optStringEntry("name").trimEntry()
         if (id.isBlankEntry() || name.isBlankEntry()) return null
@@ -183,7 +183,7 @@ object FavoriteGroups {
         return list
     }
 
-    private fun cleanName(name: String): String {
+    private inline fun cleanName(name: String): String {
         val clean = name.trimEntry()
         if (clean.isEmptyEntry()) {
             throw illegalArgumentEntry("分组名字不能为空。")
@@ -217,7 +217,7 @@ object FavoriteGroups {
         }
     }
 
-    private fun checkAppId(appId: String): String {
+    private inline fun checkAppId(appId: String): String {
         val clean = appId.trimEntry()
         if (clean.lengthEntry() !in 1..128 || !isValidIdEntry(clean)) {
             throw illegalArgumentEntry(
@@ -952,7 +952,7 @@ object SavedSearches {
             a.sort?.trimEntry().orEmptyEntry() == b.sort?.trimEntry().orEmptyEntry() &&
             normalizeFilterSavedSearchesEntry(a.filter) == normalizeFilterSavedSearchesEntry(b.filter)
 
-    private fun searchToJson(search: SavedSearch): JSONObject {
+    private inline fun searchToJson(search: SavedSearch): JSONObject {
         val filter = jsonObjectEntry()
             .putEntry("sources", jsonArrayEntry(search.filter.sources.sortedEntry()))
             .putEntry("licenses", jsonArrayEntry(search.filter.licenses.sortedEntry()))
@@ -973,7 +973,7 @@ object SavedSearches {
             .putEntry("useCount", search.useCount)
     }
 
-    private fun stringSet(arr: JSONArray?): Set<String> {
+    private inline fun stringSet(arr: JSONArray?): Set<String> {
         // Perf (v6.56.0): map + filter + toSet was three
         // passes; fill the set directly.
         if (arr == null) return emptySetEntry()
@@ -1540,7 +1540,7 @@ object PersonalNotesStore {
     private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
-    private fun checkAppId(appId: String): String {
+    private inline fun checkAppId(appId: String): String {
         val clean = appId.trimEntry()
         requireEntry(clean.lengthEntry() in 1..128 && isValidIdEntry(clean)) {
             "这个应用的编号不对，没法存评分。"
@@ -1548,7 +1548,7 @@ object PersonalNotesStore {
         return clean
     }
 
-    private fun cleanRating(rating: Int): Int {
+    private inline fun cleanRating(rating: Int): Int {
         requireEntry(rating in 0..5) { "评分只能是 0 到 5 星。" }
         return rating
     }
@@ -1563,7 +1563,7 @@ object PersonalNotesStore {
             .putEntry("createdAtMillis", entry.createdAtMillis)
             .putEntry("updatedAtMillis", entry.updatedAtMillis)
 
-    private fun noteFromJson(obj: JSONObject): PersonalAppNote? {
+    private inline fun noteFromJson(obj: JSONObject): PersonalAppNote? {
         val appId = obj.optStringEntry("appId").trimEntry()
         if (appId.lengthEntry() !in 1..128 || !isValidIdEntry(appId)) {
             return null
@@ -2416,7 +2416,7 @@ object NotificationInboxStore {
             .putEntry("read", entry.read)
             .putEntry("dedupeKey", entry.dedupeKey)
 
-    private fun entryFromJson(obj: JSONObject): InboxEntry? {
+    private inline fun entryFromJson(obj: JSONObject): InboxEntry? {
         val kind = InboxKind.fromId(obj.optStringEntry("kind"))
             ?: return null
         val title = obj.optStringEntry("title").trimEntry()
@@ -3238,7 +3238,7 @@ object BatchSelectionStore {
     private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
-    private fun clean(ids: Collection<String>): Set<String> {
+    private inline fun clean(ids: Collection<String>): Set<String> {
         // Perf (v6.55.0): map + filter + toSet was three
         // passes; fill the set directly, same ids.
         val out = linkedHashSetEntry<String>(ids.sizeEntry() * 2)
@@ -3358,7 +3358,7 @@ object BatchOperationStore {
     private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
 
-    private fun stateToJson(state: BatchOperationState): JSONObject {
+    private inline fun stateToJson(state: BatchOperationState): JSONObject {
         val statuses = jsonObjectEntry()
         for ((id, status) in state.statuses) {
             if (id in state.appIds) statuses.putEntry(id, status.id)

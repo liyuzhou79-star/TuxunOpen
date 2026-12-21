@@ -817,7 +817,7 @@ private var changelogIgnoredSource: Set<String>? = null
 private var changelogActiveCache:
     Pair<List<CatalogApp>, Long>? = null
 
-private fun changelogActiveCached(
+private inline fun changelogActiveCached(
     updates: List<CatalogApp>,
     ignored: Set<String>,
 ): Pair<List<CatalogApp>, Long> {
@@ -851,7 +851,7 @@ private var storageUsageSource:
     com.tuxunopen.android.data.StorageUsage? = null
 private var storageRowsCache: List<StorageRowSpec>? = null
 
-private fun storageRowsCached(
+private inline fun storageRowsCached(
     usage: com.tuxunopen.android.data.StorageUsage,
 ): List<StorageRowSpec>? {
     val cached = storageRowsCache

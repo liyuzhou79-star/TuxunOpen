@@ -187,6 +187,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.132.0 · 3457" to "精简性能：离线目录第二十三轮瘦身、一批带分支小函数直接展开；样子不变。",
     "v10.131.0 · 3457" to "爬虫卡死修复：搜索星标分段、限速平滑重试、目录刷新与发现解耦；离线目录第二十二轮瘦身。",
     "v10.130.0 · 3457" to "精简性能：离线目录第二十一轮瘦身、一批小函数直接展开；样子不变。",
     "v10.129.0 · 3457" to "修搜索翻页越界白查的毛病、补真 OSI 许可证；离线目录第二十轮瘦身。",
@@ -4295,7 +4296,7 @@ private var favRawApps: List<CatalogApp>? = null
 private var favRawFavorites: Set<String>? = null
 private var favRawCache: List<CatalogApp>? = null
 
-private fun favoritesRawCached(
+private inline fun favoritesRawCached(
     apps: List<CatalogApp>,
     favorites: Set<String>,
 ): List<CatalogApp> {
@@ -5330,7 +5331,7 @@ private fun FavoritesScreen(
  * v1.3.0) with each app's tags injected, so one paste restores
  * favorites + groups and the tags stay readable in the text.
  */
-private fun favoritesExportText(
+private inline fun favoritesExportText(
     state: StoreState,
     context: android.content.Context,
 ): String {
@@ -7482,7 +7483,7 @@ private var installedIgnoredSource: Set<String>? = null
 private var installedTripleCache:
     Triple<List<CatalogApp>, Long, Int>? = null
 
-private fun queueEntriesCached(
+private inline fun queueEntriesCached(
     state: StoreState,
 ): List<Pair<CatalogApp, DownloadState>>? {
     val cached = queueEntriesCache
@@ -7505,7 +7506,7 @@ private inline fun queueEntriesStore(
     queueEntriesCache = built
 }
 
-private fun installedTripleCached(
+private inline fun installedTripleCached(
     state: StoreState,
 ): Triple<List<CatalogApp>, Long, Int>? {
     val cached = installedTripleCache
@@ -7559,7 +7560,7 @@ private var batchInstalledSource: List<CatalogApp>? = null
 private var batchSelectedSource: Set<String>? = null
 private var batchTargetsCache: List<CatalogApp>? = null
 
-private fun tagIndexCached(
+private inline fun tagIndexCached(
     state: StoreState,
     raw: List<CatalogApp>,
 ): Triple<List<String>, HashMap<String, Int>, Int>? {
@@ -7584,7 +7585,7 @@ private inline fun tagIndexStore(
     tagIndexCache = built
 }
 
-private fun groupIndexCached(
+private inline fun groupIndexCached(
     state: StoreState,
     raw: List<CatalogApp>,
 ): Pair<Int, HashMap<String, Int>>? {
@@ -7611,7 +7612,7 @@ private inline fun groupIndexStore(
     groupIndexCache = built
 }
 
-private fun estimatedBytesCached(
+private inline fun estimatedBytesCached(
     records: List<com.tuxunopen.android.data.DownloadRecord>,
     apps: List<CatalogApp>,
 ): Long? {
@@ -7636,7 +7637,7 @@ private inline fun estimatedBytesStore(
     estimatedBytesCache = built
 }
 
-private fun topAppsCached(
+private inline fun topAppsCached(
     records: List<com.tuxunopen.android.data.DownloadRecord>,
 ): List<Map.Entry<String, Int>>? {
     val cached = topAppsCache
@@ -7655,7 +7656,7 @@ private inline fun topAppsStore(
     topAppsCache = built
 }
 
-private fun failNotesCached(
+private inline fun failNotesCached(
     records: List<com.tuxunopen.android.data.DownloadRecord>,
 ): List<Map.Entry<String, Int>>? {
     val cached = failNotesCache
@@ -7674,7 +7675,7 @@ private inline fun failNotesStore(
     failNotesCache = built
 }
 
-private fun recordsOkCached(
+private inline fun recordsOkCached(
     records: List<com.tuxunopen.android.data.DownloadRecord>,
 ): Int? {
     val cached = recordsOkCache
@@ -7693,7 +7694,7 @@ private inline fun recordsOkStore(
     recordsOkCache = built
 }
 
-private fun batchTargetsCached(
+private inline fun batchTargetsCached(
     installed: List<CatalogApp>,
     selectedIds: Set<String>,
 ): List<CatalogApp>? {

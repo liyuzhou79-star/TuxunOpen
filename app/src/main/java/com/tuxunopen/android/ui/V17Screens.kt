@@ -1558,7 +1558,7 @@ private var vizSliceAppsDay = -1L
 private val vizSliceAppsCache =
     hashMapEntry<String, List<CatalogApp>>()
 
-private fun vizSliceAppsCached(
+private inline fun vizSliceAppsCached(
     apps: List<CatalogApp>,
     dimension: Int,
     slice: DistributionSlice,
@@ -1593,7 +1593,7 @@ private inline fun vizStatsCached(
     return stats
 }
 
-private fun vizQualitySlicesCached(
+private inline fun vizQualitySlicesCached(
     apps: List<CatalogApp>,
 ): List<DistributionSlice> {
     vizStatsCachedEntry(apps)
@@ -1610,7 +1610,7 @@ private fun vizQualitySlicesCached(
     return slices
 }
 
-private fun vizAgeSlicesCached(
+private inline fun vizAgeSlicesCached(
     apps: List<CatalogApp>,
 ): List<DistributionSlice> {
     vizStatsCachedEntry(apps)
@@ -1823,7 +1823,7 @@ private var presetCache:
         .AutoUpdateWindowPreset? = null
 private var presetCacheValid: Boolean = false
 
-private fun importPartitionCached(
+private inline fun importPartitionCached(
     preview:
         com.tuxunopen.android.data.FavoriteImportPreview?,
 ): Pair<
@@ -1856,7 +1856,7 @@ private inline fun importPartitionStore(
     importPartitionCache = built
 }
 
-private fun pendingBytesCached(
+private inline fun pendingBytesCached(
     pending: List<CatalogApp>,
 ): Long? {
     val cached = pendingBytesCache
@@ -1877,7 +1877,7 @@ private inline fun pendingBytesStore(
     pendingBytesCache = built
 }
 
-private fun matchingPresetCached(
+private inline fun matchingPresetCached(
     settings: com.tuxunopen.android.data.StoreSettings,
 ): com.tuxunopen.android.data.AutoUpdateWindowPreset? {
     if (presetCacheValid &&
@@ -1946,7 +1946,7 @@ private fun vizSlicesCached(
 private var favShareShownSource: List<CatalogApp>? = null
 private var favShareShownCache: List<CatalogApp>? = null
 
-private fun favShareShownCached(
+private inline fun favShareShownCached(
     favoriteApps: List<CatalogApp>,
     showAll: Boolean,
 ): List<CatalogApp> {

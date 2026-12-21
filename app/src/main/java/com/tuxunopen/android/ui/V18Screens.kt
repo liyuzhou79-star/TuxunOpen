@@ -141,7 +141,7 @@ private val monthEntriesCache = HashMap<
     List<com.tuxunopen.android.data.DownloadTrafficEntry>,
 >()
 
-private fun monthEntriesCached(
+private inline fun monthEntriesCached(
     context: android.content.Context,
     monthKey: String,
 ): List<com.tuxunopen.android.data.DownloadTrafficEntry> {
@@ -1225,7 +1225,7 @@ private var monthDaysCache:
     List<com.tuxunopen.android.data.TrafficBucket>? =
     null
 
-private fun monthExportCached(report: Any): String {
+private inline fun monthExportCached(report: Any): String {
     val cached = monthExportCache
     if (cached != null &&
         monthExportSource === report
@@ -1241,7 +1241,7 @@ private fun monthExportCached(report: Any): String {
     return built
 }
 
-private fun monthActiveDaysCached(
+private inline fun monthActiveDaysCached(
     report: Any,
 ): List<com.tuxunopen.android.data.TrafficBucket>? {
     val cached = monthDaysCache
@@ -1274,7 +1274,7 @@ private var monthLiveCache: Pair<
     Long,
     >? = null
 
-private fun monthLiveSlicesCached(
+private inline fun monthLiveSlicesCached(
     live: com.tuxunopen.android.data.StorageUsage,
 ): Pair<
     List<com.tuxunopen.android.data.StorageSlice>,

@@ -1635,7 +1635,7 @@ private var historyCache: Pair<
     List<String>,
     >? = null
 
-private fun permissionGroupsCached(
+private inline fun permissionGroupsCached(
     raw: List<String>,
 ): List<PermissionGroup> {
     val cached = permGroupsCache
@@ -1648,7 +1648,7 @@ private fun permissionGroupsCached(
     return built
 }
 
-private fun cleanNotesCached(raw: String): String {
+private inline fun cleanNotesCached(raw: String): String {
     val cached = cleanNotesCache
     if (cached != null && cleanNotesSource === raw) {
         return cached
@@ -1659,7 +1659,7 @@ private fun cleanNotesCached(raw: String): String {
     return built
 }
 
-private fun historyPairCached(
+private inline fun historyPairCached(
     app: CatalogApp,
 ): Pair<
     List<com.tuxunopen.android.data.HistoryEntry>,
@@ -1708,7 +1708,7 @@ private var shownHistorySource: List<
 private var shownHistoryCache: List<
     com.tuxunopen.android.data.HistoryEntry>? = null
 
-private fun detailDateChipCached(
+private inline fun detailDateChipCached(
     app: com.tuxunopen.android.data.CatalogApp,
 ): String {
     val day = todayEpochDayEntry()
@@ -1727,7 +1727,7 @@ private fun detailDateChipCached(
     return built
 }
 
-private fun detailRestCached(
+private inline fun detailRestCached(
     app: com.tuxunopen.android.data.CatalogApp,
 ): String {
     val cached = restCache
@@ -1742,7 +1742,7 @@ private fun detailRestCached(
     return built
 }
 
-private fun detailShownHistoryCached(
+private inline fun detailShownHistoryCached(
     olderHistory: List<
         com.tuxunopen.android.data.HistoryEntry>,
 ): List<com.tuxunopen.android.data.HistoryEntry> {
