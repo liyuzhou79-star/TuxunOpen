@@ -222,7 +222,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             "com.tuxunopen.android.WIDGET_REFRESH"
 
         /** Re-render every placed widget from the stored snapshot. */
-        internal fun refreshAll(context: Context) {
+        private fun refreshAll(context: Context) {
             try {
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(

@@ -2913,6 +2913,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim37 = root.optInt("slim37", 0) == 1
+        // Slim (v10.147.0): thirty-eighth slim, bundled
+        // fallback only (top-level slim38
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim38 = root.optInt("slim38", 0) == 1
+        fun expandSlim38Text(value: String): String =
+            value
+                .replace("ƐM", "major")
+                .replace("ƐL", "place")
+                .replace("ƐK", "stays")
+                .replace("ƐJ", "tools")
+                .replace("ƐI", "reduce")
+                .replace("ƐH", "unlock")
+                .replace("ƐG", "cannot")
+                .replace("ƐF", "groups")
+                .replace("ƐE", "detail")
+                .replace("ƐD", "Manage")
+                .replace("ƐC", "afaneca")
+                .replace("ƐB", "friends")
+                .replace("ƐA", "keeping")
+                .replace("Ɛz", "Cleaner")
+                .replace("Ɛy", "mumu-lhl")
+                .replace("Ɛx", "Floating")
+                .replace("Ɛw", "fastlane")
+                .replace("Ɛv", "interval")
+                .replace("Ɛu", "Wholphin")
+                .replace("Ɛt", "MiaoMint")
+                .replace("Ɛs", "removing")
+                .replace("Ɛr", "efocuses")
+                .replace("Ɛq", "Remember")
+                .replace("Ɛp", "pressing")
+                .replace("Ɛo", "homepage")
+                .replace("Ɛn", "GameOfLife")
+                .replace("Ɛm", "PaperForge")
+                .replace("Ɛl", "aayush2622")
+                .replace("Ɛk", "wolfsolver")
+                .replace("Ɛj", "Sideloadly")
+                .replace("Ɛi", "Snapdragon")
+                .replace("Ɛh", "standalone")
+                .replace("Ɛg", "ReadYouApp")
+                .replace("Ɛf", "introduced")
+                .replace("Ɛe", "Integrated")
+                .replace("Ɛd", "ani-6.4.1-")
+                .replace("Ɛc", "decryption")
+                .replace("Ɛb", "deprecated")
+                .replace("Ɛa", "v-apex-drama")
+                .replace("Ɛ9", "registration")
+                .replace("Ɛ8", "ConverterNOW")
+                .replace("Ɛ7", "Reproducible")
+                .replace("Ɛ6", "doubleangels")
+                .replace("Ɛ5", "DaVinci9196.")
+                .replace("Ɛ4", "jameskokoska")
+                .replace("Ɛ3", "BLUETOOTH_PRIVILEGED")
+                .replace("Ɛ2", "a804a57fc085e80c6cf5c1fcba0")
+                .replace("Ɛ1", "e50a1c03fe20dbe36bd6e8573679")
         fun expandSlim37Text(value: String): String =
             value
                 .replace("ɔM", "Smart")
@@ -4200,6 +4259,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim38 && out.indexOf('Ɛ') >= 0) out = expandSlim38Text(out)
             if (slim37 && out.indexOf('ɔ') >= 0) out = expandSlim37Text(out)
             if (slim36 && out.indexOf('Ɔ') >= 0) out = expandSlim36Text(out)
             if (slim35 && out.indexOf('ŋ') >= 0) out = expandSlim35Text(out)
@@ -4238,7 +4298,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -5704,7 +5764,7 @@ internal object CatalogRepository {
      * The source that served the most recent successful fetch, or
      * null when no fetch has succeeded yet (or before v1.3.0).
      */
-    internal fun lastSuccessfulSource(context: Context): CatalogSource? {
+    private fun lastSuccessfulSource(context: Context): CatalogSource? {
         val id = catalogPrefsCatalogRepositoryEntry(context).getStringEntry("lastSource", null)
             ?: return null
         // Perf (v6.66.0): firstOrNull lambda pass;
@@ -5716,7 +5776,7 @@ internal object CatalogRepository {
     }
 
     /** True when the last successful fetch fell back from a mirror. */
-    internal fun lastFetchFellBack(context: Context): Boolean =
+    private fun lastFetchFellBack(context: Context): Boolean =
         catalogPrefsCatalogRepositoryEntry(context).getBooleanEntry("lastFellBack", false)
 
     /** Bundled fallback shipped inside the APK: offline never white-screens. */
@@ -5744,7 +5804,7 @@ internal object CatalogRepository {
         }
     }
 
-    internal fun loadBundled(context: Context): Catalog {
+    private fun loadBundled(context: Context): Catalog {
         synchronizedEntry(memoLock) { bundledMemo?.letEntry { return it } }
         // Never crash-loop on a damaged bundled asset: empty
         // catalog renders the existing empty state (v2.7.0).
@@ -5768,7 +5828,7 @@ internal object CatalogRepository {
         return catalog
     }
 
-    internal fun loadCached(context: Context): CatalogState? {
+    private fun loadCached(context: Context): CatalogState? {
         val f = activeCacheFileCatalogRepositoryEntry(context) ?: return null
         return try {
             val stamp = cacheStampCatalogRepositoryEntry(f)
@@ -10403,7 +10463,7 @@ data class CatalogSearchFilter(
 
     companion object {
         /** "GitHub"/"F-Droid"/"Tor 官方" and machine types, one form. */
-        fun normalizeSource(raw: String): String? {
+        private fun normalizeSource(raw: String): String? {
             // Perf (v6.40.0): the else branch used to trim +
             // lowercase the same string a second time.
             val key = raw.trimEntry().lowercaseEntry()
@@ -10813,7 +10873,7 @@ internal object SearchMatch {
     }
 
     /** Edit distance, capped: returns > [maxDistance] early. */
-    internal fun editDistance(a: String, b: String, maxDistance: Int = 3): Int {
+    private fun editDistance(a: String, b: String, maxDistance: Int = 3): Int {
         if (a == b) return 0
         if (kotlin.math.abs(a.lengthEntry() - b.lengthEntry()) > maxDistance) {
             return maxDistance + 1
@@ -10881,7 +10941,7 @@ internal object SearchMatch {
     }
 
     /** Typo budget by query length: short queries stay strict. */
-    internal inline fun fuzzyBudget(queryLength: Int): Int = when {
+    private inline fun fuzzyBudget(queryLength: Int): Int = when {
         queryLength <= 3 -> 0
         queryLength <= 5 -> 1
         queryLength <= 9 -> 2
@@ -10939,7 +10999,7 @@ internal object SearchMatch {
     }
 
     /** Every char of [query] appears in [text], in order. */
-    internal fun isSubsequence(query: String, text: String): Boolean {
+    private fun isSubsequence(query: String, text: String): Boolean {
         var i = 0
         for (ch in text) {
             if (i < query.lengthEntry() && ch == query[i]) i++

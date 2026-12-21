@@ -214,7 +214,7 @@ internal object AutoUpdatePolicy {
         IntentFilter(Intent.ACTION_BATTERY_CHANGED)
 
     /** Any hour value folded into 0..23. */
-    inline fun normalizeHour(hour: Int): Int = ((hour % 24) + 24) % 24
+    private inline fun normalizeHour(hour: Int): Int = ((hour % 24) + 24) % 24
 
     /**
      * Is [minuteOfDay] inside the window? Equal hours = all
@@ -222,7 +222,7 @@ internal object AutoUpdatePolicy {
      * 23:00-23:59 and 00:00-01:59). The end hour itself is
      * outside: 2 -> 6 covers up to 05:59.
      */
-    inline fun isWithinWindow(
+    private inline fun isWithinWindow(
         startHour: Int,
         endHour: Int,
         minuteOfDay: Int,
@@ -239,7 +239,7 @@ internal object AutoUpdatePolicy {
     }
 
     /** Minutes until the window next opens; 0 when inside/all day. */
-    internal inline fun minutesUntilWindowStart(
+    private inline fun minutesUntilWindowStart(
         startHour: Int,
         endHour: Int,
         minuteOfDay: Int,

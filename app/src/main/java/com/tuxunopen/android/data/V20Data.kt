@@ -1109,7 +1109,7 @@ internal object FeatureChecklist {
         }
 
     /** Items of one group, in checklist order. */
-    internal fun byGroup(group: FeatureGroup): List<FeatureChecklistItem> =
+    private fun byGroup(group: FeatureGroup): List<FeatureChecklistItem> =
         groupedCache[group] ?: emptyListEntry()
 
     /** Group -> items, every group present even if empty. */

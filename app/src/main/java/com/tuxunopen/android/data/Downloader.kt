@@ -2369,7 +2369,7 @@ internal object IconPreloader {
     internal fun cacheFile(context: Context, url: String): File =
         fileEntry(cacheDir(context), cacheNameIconPreloaderEntry(url))
 
-    internal fun isCached(context: Context, url: String): Boolean {
+    private fun isCached(context: Context, url: String): Boolean {
         // Perf (v6.77.0): this runs per list row / preload
         // candidate; do not stat-or-create the icons dir
         // (cacheFile does) just to answer a read question,
@@ -2468,7 +2468,7 @@ internal object IconPreloader {
      * OFF never, WIFI_ONLY on Wi-Fi/ethernet, ALWAYS whenever
      * online. A zero per-pass count also blocks.
      */
-    internal fun shouldPreload(context: Context): Boolean {
+    private fun shouldPreload(context: Context): Boolean {
         if (SettingsStore.offlineModeEnabledSettingsStoreEntry(context)) return false
         if (SettingsStore.imagePreloadCountSettingsStoreEntry(context) <= 0) {
             return false

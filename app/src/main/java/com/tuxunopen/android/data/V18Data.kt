@@ -906,7 +906,7 @@ internal object MonthlyUsageReports {
         parseCatalogDateMillisEntry(monthKey.trimEntry() + "-01")
 
     /** Month key [monthsAgo] months before [nowMillis]'s month. */
-    internal fun monthKeyMonthsAgo(
+    private fun monthKeyMonthsAgo(
         monthsAgo: Int,
         nowMillis: Long = nowMillisEntry(),
     ): String {

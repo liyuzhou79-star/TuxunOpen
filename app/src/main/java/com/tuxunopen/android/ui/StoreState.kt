@@ -2502,7 +2502,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         return counts
     }
 
-    internal inline fun originText(origin: CatalogOrigin): String = when (origin) {
+    private inline fun originText(origin: CatalogOrigin): String = when (origin) {
         CatalogOrigin.NETWORK -> "最新"
         CatalogOrigin.CACHE -> "上次缓存的"
         CatalogOrigin.BUNDLED -> "包内自带的"
