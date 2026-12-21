@@ -13022,7 +13022,7 @@ internal inline fun SharedPreferences.editEntry(
 ): SharedPreferences.Editor =
     this.editDirect()
 
-internal inline fun elapsedRealtimeEntry(): Long =
+inline fun elapsedRealtimeEntry(): Long =
     elapsedRealtimeDirect()
 
 internal inline fun <T> emptyListEntry(): List<T> =
@@ -13092,7 +13092,7 @@ internal inline fun android.content.Intent.getIntExtraEntry(
 ): Int =
     this.getIntExtraDirect(name = name, defaultValue = defaultValue)
 
-internal inline fun <T> Result<T>.getOrDefaultEntry(
+inline fun <T> Result<T>.getOrDefaultEntry(
     defaultValue: T,
 ): T =
     this.getOrDefaultDirect(defaultValue = defaultValue)
