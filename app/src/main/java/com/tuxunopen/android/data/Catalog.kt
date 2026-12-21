@@ -3230,7 +3230,7 @@ object CatalogParser {
                 .replace("¶3", "Added ")
                 .replace("¶2", " your ")
                 .replace("¶1", " support")
-        inline fun expandSlim10Text(value: String): String =
+        fun expandSlim10Text(value: String): String =
             value.replace("§k", "GitHub")
                 .replace("§j", " from ")
                 .replace("§i", "Change")
@@ -3251,7 +3251,7 @@ object CatalogParser {
                 .replace("§3", " Android ")
                 .replace("§2", " by @")
                 .replace("§1", " in ~/g/")
-        inline fun expandSlim9Text(value: String): String =
+        fun expandSlim9Text(value: String): String =
             value.replace("~m~", "/compare/")
                 .replace("~p~", "/pull/")
                 .replace("~c~", "**Full Changelog**: ")
@@ -3261,7 +3261,7 @@ object CatalogParser {
                 .replace("~/f/", "https://f-droid.org/repo/")
                 .replace("~/r/", "https://raw.githubusercontent.com/")
                 .replace("~/g/", "https://github.com/")
-        inline fun expandBundledText(value: String): String {
+        fun expandBundledText(value: String): String {
             var out = value
             if (slim21) out = expandSlim21Text(out)
             if (slim20) out = expandSlim20Text(out)
@@ -7415,7 +7415,7 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         better: Int = 0,
         differs: Boolean = l != r,
     ) = AppFieldDiff(key, label, l, r, differs, better)
-    inline fun higherWins(l: Long?, r: Long?): Int =
+    fun higherWins(l: Long?, r: Long?): Int =
         if (l == null || r == null || l == r) 0 else if (l > r) 1 else -1
     fun known(v: String) = v.ifBlankDirect { "未知" }
     val versionCmp = compareVersionsEntry(left.version, right.version)
