@@ -6,7 +6,6 @@ import com.tuxunopen.android.data.AutoUpdatePolicy
 import com.tuxunopen.android.data.Catalog
 import com.tuxunopen.android.data.CatalogChangeEntry
 import com.tuxunopen.android.data.CatalogCountSnapshot
-import com.tuxunopen.android.data.CatalogSnapshotStore
 import com.tuxunopen.android.data.HomeSection
 import com.tuxunopen.android.data.HomeSectionsStore
 import com.tuxunopen.android.data.IgnoredUpdatesStore
@@ -1034,14 +1033,14 @@ internal class StoreState(private val context: Context, private val scope: Corou
         private set
 
     internal fun refreshChangeHistory() {
-        val store = CatalogSnapshotStore
+        val store = com.tuxunopen.android.data.CatalogSnapshotStore
         changeHistory = store.history(context)
         catalogCountSnapshots = store.countSnapshots(context)
         dataNewlyAddedIds = store.lastNewlyAddedIds(context)
     }
 
     internal fun clearChangeHistory() {
-        CatalogSnapshotStore
+        com.tuxunopen.android.data.CatalogSnapshotStore
             .clearHistory(context)
         refreshChangeHistory()
         hapticsTickEntry()
@@ -1290,7 +1289,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
         // background bookkeeping; history/trend still update.
         if (recordDataSnapshot) {
             try {
-                CatalogSnapshotStore
+                com.tuxunopen.android.data.CatalogSnapshotStore
                     .record(context, catalog)
             } catch (e: Exception) {
                 AppLog.logAppLogEntry(
