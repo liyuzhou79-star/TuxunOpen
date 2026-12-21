@@ -2348,19 +2348,19 @@ private fun appTopAppBarColors(): TopAppBarColors {
 // shared instance per constant serves every
 // site via then(); sizes and chain order are
 // unchanged.
-internal val SharedHeight96: Modifier = Modifier.heightEntry(96.dpEntry())
-internal val SharedPadding14: Modifier = Modifier.paddingEntry(14.dpEntry())
-private val SharedPaddingH14V10: Modifier = Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 10.dpEntry())
-internal val SharedPaddingH14V12: Modifier = Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 12.dpEntry())
-internal val SharedPaddingH16V10: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 10.dpEntry())
-internal val SharedPaddingH16V12: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 12.dpEntry())
-internal val SharedPaddingH16V14: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 14.dpEntry())
-private val SharedPaddingH16V4: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 4.dpEntry())
-private val SharedPaddingH16V8: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 8.dpEntry())
-internal val SharedPaddingTop10: Modifier = Modifier.paddingEntry(top = 10.dpEntry())
-internal val SharedPaddingTop4: Modifier = Modifier.paddingEntry(top = 4.dpEntry())
-internal val SharedPaddingV4: Modifier = Modifier.paddingEntry(vertical = 4.dpEntry())
-internal val SharedPaddingV8: Modifier = Modifier.paddingEntry(vertical = 8.dpEntry())
+internal val SharedHeight96 = Modifier.heightEntry(96.dpEntry())
+internal val SharedPadding14 = Modifier.paddingEntry(14.dpEntry())
+private val SharedPaddingH14V10 = Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 10.dpEntry())
+internal val SharedPaddingH14V12 = Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 12.dpEntry())
+internal val SharedPaddingH16V10 = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 10.dpEntry())
+internal val SharedPaddingH16V12 = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 12.dpEntry())
+internal val SharedPaddingH16V14 = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 14.dpEntry())
+private val SharedPaddingH16V4 = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 4.dpEntry())
+private val SharedPaddingH16V8 = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 8.dpEntry())
+internal val SharedPaddingTop10 = Modifier.paddingEntry(top = 10.dpEntry())
+internal val SharedPaddingTop4 = Modifier.paddingEntry(top = 4.dpEntry())
+internal val SharedPaddingV4 = Modifier.paddingEntry(vertical = 4.dpEntry())
+internal val SharedPaddingV8 = Modifier.paddingEntry(vertical = 8.dpEntry())
 
 // Perf (v10.56.0): remaining card-color sites
 // (container+content, container+disabled pair)
@@ -2849,103 +2849,103 @@ private fun rememberScrollbarAlpha() =
 // (450+ sites). Each icon is read once into a
 // shared val; call sites read the field. Same
 // ImageVector instance and glyph everywhere.
-internal val IconApps: ImageVector = Icons.Filled.Apps
-internal val IconAssessment: ImageVector = Icons.Filled.Assessment
-internal val IconAutoAwesome: ImageVector = Icons.Filled.AutoAwesome
-internal val IconBackup: ImageVector = Icons.Filled.Backup
-internal val IconBarChart: ImageVector = Icons.Filled.BarChart
-internal val IconBatteryChargingFull: ImageVector = Icons.Filled.BatteryChargingFull
-internal val IconBookmark: ImageVector = Icons.Filled.Bookmark
-internal val IconBugReport: ImageVector = Icons.Filled.BugReport
-internal val IconCalendarMonth: ImageVector = Icons.Filled.CalendarMonth
-internal val IconCategory: ImageVector = Icons.Filled.Category
-internal val IconCheckCircle: ImageVector = Icons.Filled.CheckCircle
-internal val IconChecklist: ImageVector = Icons.Filled.Checklist
-internal val IconCleaningServices: ImageVector = Icons.Filled.CleaningServices
-internal val IconClose: ImageVector = Icons.Filled.Close
-internal val IconCloud: ImageVector = Icons.Filled.Cloud
-internal val IconCloudOff: ImageVector = Icons.Filled.CloudOff
-internal val IconCloudSync: ImageVector = Icons.Filled.CloudSync
-internal val IconCode: ImageVector = Icons.Filled.Code
-internal val IconCompareArrows: ImageVector = Icons.Filled.CompareArrows
-internal val IconContentCopy: ImageVector = Icons.Filled.ContentCopy
-internal val IconContentPaste: ImageVector = Icons.Filled.ContentPaste
-internal val IconCreateNewFolder: ImageVector = Icons.Filled.CreateNewFolder
-internal val IconDarkMode: ImageVector = Icons.Filled.DarkMode
-internal val IconDataUsage: ImageVector = Icons.Filled.DataUsage
-internal val IconDataset: ImageVector = Icons.Filled.Dataset
-internal val IconDelete: ImageVector = Icons.Filled.Delete
-internal val IconDeleteSweep: ImageVector = Icons.Filled.DeleteSweep
-internal val IconDescription: ImageVector = Icons.Filled.Description
-internal val IconDownload: ImageVector = Icons.Filled.Download
-internal val IconEditNote: ImageVector = Icons.Filled.EditNote
-internal val IconErrorOutline: ImageVector = Icons.Filled.ErrorOutline
-internal val IconExpandLess: ImageVector = Icons.Filled.ExpandLess
-internal val IconExpandMore: ImageVector = Icons.Filled.ExpandMore
-internal val IconExplore: ImageVector = Icons.Filled.Explore
-internal val IconFavorite: ImageVector = Icons.Filled.Favorite
-internal val IconFavoriteBorder: ImageVector = Icons.Filled.FavoriteBorder
-internal val IconFolder: ImageVector = Icons.Filled.Folder
-internal val IconFormatSize: ImageVector = Icons.Filled.FormatSize
-internal val IconGavel: ImageVector = Icons.Filled.Gavel
-internal val IconHealthAndSafety: ImageVector = Icons.Filled.HealthAndSafety
-internal val IconHelpOutline: ImageVector = Icons.Filled.HelpOutline
-internal val IconHistory: ImageVector = Icons.Filled.History
-internal val IconHome: ImageVector = Icons.Filled.Home
-internal val IconInbox: ImageVector = Icons.Filled.Inbox
-internal val IconInfo: ImageVector = Icons.Filled.Info
-internal val IconInsights: ImageVector = Icons.Filled.Insights
-internal val IconInventory2: ImageVector = Icons.Filled.Inventory2
-internal val IconKeyboardArrowDown: ImageVector = Icons.Filled.KeyboardArrowDown
-internal val IconKeyboardArrowUp: ImageVector = Icons.Filled.KeyboardArrowUp
-internal val IconNewReleases: ImageVector = Icons.Filled.NewReleases
-internal val IconNewspaper: ImageVector = Icons.Filled.Newspaper
-internal val IconNotifications: ImageVector = Icons.Filled.Notifications
-internal val IconNotificationsActive: ImageVector = Icons.Filled.NotificationsActive
-internal val IconNotificationsOff: ImageVector = Icons.Filled.NotificationsOff
-internal val IconOpenInNew: ImageVector = Icons.Filled.OpenInNew
-internal val IconPalette: ImageVector = Icons.Filled.Palette
-internal val IconPause: ImageVector = Icons.Filled.Pause
-internal val IconPerson: ImageVector = Icons.Filled.Person
-internal val IconPhotoLibrary: ImageVector = Icons.Filled.PhotoLibrary
-internal val IconPieChart: ImageVector = Icons.Filled.PieChart
-internal val IconPlayArrow: ImageVector = Icons.Filled.PlayArrow
-internal val IconPushPin: ImageVector = Icons.Filled.PushPin
-internal val IconQueue: ImageVector = Icons.Filled.Queue
-internal val IconRecommend: ImageVector = Icons.Filled.Recommend
-internal val IconRefresh: ImageVector = Icons.Filled.Refresh
-internal val IconRocketLaunch: ImageVector = Icons.Filled.RocketLaunch
-internal val IconSave: ImageVector = Icons.Filled.Save
-internal val IconScale: ImageVector = Icons.Filled.Scale
-internal val IconSchedule: ImageVector = Icons.Filled.Schedule
-internal val IconScreenRotation: ImageVector = Icons.Filled.ScreenRotation
-internal val IconSearch: ImageVector = Icons.Filled.Search
-internal val IconSearchOff: ImageVector = Icons.Filled.SearchOff
-internal val IconSettings: ImageVector = Icons.Filled.Settings
-internal val IconShare: ImageVector = Icons.Filled.Share
-internal val IconShield: ImageVector = Icons.Filled.Shield
-internal val IconShuffle: ImageVector = Icons.Filled.Shuffle
-internal val IconSignalCellularAlt: ImageVector = Icons.Filled.SignalCellularAlt
-internal val IconSpeed: ImageVector = Icons.Filled.Speed
-internal val IconStar: ImageVector = Icons.Filled.Star
-internal val IconStarBorder: ImageVector = Icons.Filled.StarBorder
-internal val IconStorage: ImageVector = Icons.Filled.Storage
-internal val IconStorefront: ImageVector = Icons.Filled.Storefront
-internal val IconSupportAgent: ImageVector = Icons.Filled.SupportAgent
-internal val IconSystemUpdate: ImageVector = Icons.Filled.SystemUpdate
-internal val IconTipsAndUpdates: ImageVector = Icons.Filled.TipsAndUpdates
-internal val IconTune: ImageVector = Icons.Filled.Tune
-internal val IconVerified: ImageVector = Icons.Filled.Verified
-internal val IconVerifiedUser: ImageVector = Icons.Filled.VerifiedUser
-internal val IconVibration: ImageVector = Icons.Filled.Vibration
-internal val IconWidgets: ImageVector = Icons.Filled.Widgets
-internal val IconWifi: ImageVector = Icons.Filled.Wifi
-internal val IconMirroredArrowBack: ImageVector = Icons.AutoMirrored.Filled.ArrowBack
-internal val IconMirroredCompareArrows: ImageVector = Icons.AutoMirrored.Filled.CompareArrows
-internal val IconMirroredHelpOutline: ImageVector = Icons.AutoMirrored.Filled.HelpOutline
-internal val IconMirroredKeyboardArrowLeft: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft
-internal val IconMirroredKeyboardArrowRight: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight
-internal val IconMirroredMenuBook: ImageVector = Icons.AutoMirrored.Filled.MenuBook
+internal val IconApps = Icons.Filled.Apps
+internal val IconAssessment = Icons.Filled.Assessment
+internal val IconAutoAwesome = Icons.Filled.AutoAwesome
+internal val IconBackup = Icons.Filled.Backup
+internal val IconBarChart = Icons.Filled.BarChart
+internal val IconBatteryChargingFull = Icons.Filled.BatteryChargingFull
+internal val IconBookmark = Icons.Filled.Bookmark
+internal val IconBugReport = Icons.Filled.BugReport
+internal val IconCalendarMonth = Icons.Filled.CalendarMonth
+internal val IconCategory = Icons.Filled.Category
+internal val IconCheckCircle = Icons.Filled.CheckCircle
+internal val IconChecklist = Icons.Filled.Checklist
+internal val IconCleaningServices = Icons.Filled.CleaningServices
+internal val IconClose = Icons.Filled.Close
+internal val IconCloud = Icons.Filled.Cloud
+internal val IconCloudOff = Icons.Filled.CloudOff
+internal val IconCloudSync = Icons.Filled.CloudSync
+internal val IconCode = Icons.Filled.Code
+internal val IconCompareArrows = Icons.Filled.CompareArrows
+internal val IconContentCopy = Icons.Filled.ContentCopy
+internal val IconContentPaste = Icons.Filled.ContentPaste
+internal val IconCreateNewFolder = Icons.Filled.CreateNewFolder
+internal val IconDarkMode = Icons.Filled.DarkMode
+internal val IconDataUsage = Icons.Filled.DataUsage
+internal val IconDataset = Icons.Filled.Dataset
+internal val IconDelete = Icons.Filled.Delete
+internal val IconDeleteSweep = Icons.Filled.DeleteSweep
+internal val IconDescription = Icons.Filled.Description
+internal val IconDownload = Icons.Filled.Download
+internal val IconEditNote = Icons.Filled.EditNote
+internal val IconErrorOutline = Icons.Filled.ErrorOutline
+internal val IconExpandLess = Icons.Filled.ExpandLess
+internal val IconExpandMore = Icons.Filled.ExpandMore
+internal val IconExplore = Icons.Filled.Explore
+internal val IconFavorite = Icons.Filled.Favorite
+internal val IconFavoriteBorder = Icons.Filled.FavoriteBorder
+internal val IconFolder = Icons.Filled.Folder
+internal val IconFormatSize = Icons.Filled.FormatSize
+internal val IconGavel = Icons.Filled.Gavel
+internal val IconHealthAndSafety = Icons.Filled.HealthAndSafety
+internal val IconHelpOutline = Icons.Filled.HelpOutline
+internal val IconHistory = Icons.Filled.History
+internal val IconHome = Icons.Filled.Home
+internal val IconInbox = Icons.Filled.Inbox
+internal val IconInfo = Icons.Filled.Info
+internal val IconInsights = Icons.Filled.Insights
+internal val IconInventory2 = Icons.Filled.Inventory2
+internal val IconKeyboardArrowDown = Icons.Filled.KeyboardArrowDown
+internal val IconKeyboardArrowUp = Icons.Filled.KeyboardArrowUp
+internal val IconNewReleases = Icons.Filled.NewReleases
+internal val IconNewspaper = Icons.Filled.Newspaper
+internal val IconNotifications = Icons.Filled.Notifications
+internal val IconNotificationsActive = Icons.Filled.NotificationsActive
+internal val IconNotificationsOff = Icons.Filled.NotificationsOff
+internal val IconOpenInNew = Icons.Filled.OpenInNew
+internal val IconPalette = Icons.Filled.Palette
+internal val IconPause = Icons.Filled.Pause
+internal val IconPerson = Icons.Filled.Person
+internal val IconPhotoLibrary = Icons.Filled.PhotoLibrary
+internal val IconPieChart = Icons.Filled.PieChart
+internal val IconPlayArrow = Icons.Filled.PlayArrow
+internal val IconPushPin = Icons.Filled.PushPin
+internal val IconQueue = Icons.Filled.Queue
+internal val IconRecommend = Icons.Filled.Recommend
+internal val IconRefresh = Icons.Filled.Refresh
+internal val IconRocketLaunch = Icons.Filled.RocketLaunch
+internal val IconSave = Icons.Filled.Save
+internal val IconScale = Icons.Filled.Scale
+internal val IconSchedule = Icons.Filled.Schedule
+internal val IconScreenRotation = Icons.Filled.ScreenRotation
+internal val IconSearch = Icons.Filled.Search
+internal val IconSearchOff = Icons.Filled.SearchOff
+internal val IconSettings = Icons.Filled.Settings
+internal val IconShare = Icons.Filled.Share
+internal val IconShield = Icons.Filled.Shield
+internal val IconShuffle = Icons.Filled.Shuffle
+internal val IconSignalCellularAlt = Icons.Filled.SignalCellularAlt
+internal val IconSpeed = Icons.Filled.Speed
+internal val IconStar = Icons.Filled.Star
+internal val IconStarBorder = Icons.Filled.StarBorder
+internal val IconStorage = Icons.Filled.Storage
+internal val IconStorefront = Icons.Filled.Storefront
+internal val IconSupportAgent = Icons.Filled.SupportAgent
+internal val IconSystemUpdate = Icons.Filled.SystemUpdate
+internal val IconTipsAndUpdates = Icons.Filled.TipsAndUpdates
+internal val IconTune = Icons.Filled.Tune
+internal val IconVerified = Icons.Filled.Verified
+internal val IconVerifiedUser = Icons.Filled.VerifiedUser
+internal val IconVibration = Icons.Filled.Vibration
+internal val IconWidgets = Icons.Filled.Widgets
+internal val IconWifi = Icons.Filled.Wifi
+internal val IconMirroredArrowBack = Icons.AutoMirrored.Filled.ArrowBack
+internal val IconMirroredCompareArrows = Icons.AutoMirrored.Filled.CompareArrows
+internal val IconMirroredHelpOutline = Icons.AutoMirrored.Filled.HelpOutline
+internal val IconMirroredKeyboardArrowLeft = Icons.AutoMirrored.Filled.KeyboardArrowLeft
+internal val IconMirroredKeyboardArrowRight = Icons.AutoMirrored.Filled.KeyboardArrowRight
+internal val IconMirroredMenuBook = Icons.AutoMirrored.Filled.MenuBook
 
 // Perf (v10.85.0): ~500 spacer sites and ~120
 // exact-shared-modifier column sites spelled the
@@ -3674,33 +3674,33 @@ private fun AppBoldText(
 // so one shared instance per constant serves
 // every site; chained modifiers still stack on
 // top and every size value is unchanged.
-internal val SharedPaddingH18V10: Modifier = Modifier.paddingEntry(horizontal = 18.dpEntry(), vertical = 10.dpEntry())
+internal val SharedPaddingH18V10 = Modifier.paddingEntry(horizontal = 18.dpEntry(), vertical = 10.dpEntry())
 internal val SharedFillMaxWidth = Modifier.fillMaxWidthEntry()
 internal val SharedFillMaxSize = Modifier.fillMaxSizeEntry()
-internal val SharedPadding18: Modifier = Modifier.paddingEntry(18.dpEntry())
-internal val SharedPadding16: Modifier = Modifier.paddingEntry(16.dpEntry())
-internal val SharedPadding20: Modifier = Modifier.paddingEntry(20.dpEntry())
-private val SharedHeight2: Modifier = Modifier.heightEntry(2.dpEntry())
-private val SharedHeight4: Modifier = Modifier.heightEntry(4.dpEntry())
-private val SharedHeight6: Modifier = Modifier.heightEntry(6.dpEntry())
-internal val SharedHeight8: Modifier = Modifier.heightEntry(8.dpEntry())
-private val SharedHeight10: Modifier = Modifier.heightEntry(10.dpEntry())
-internal val SharedHeight12: Modifier = Modifier.heightEntry(12.dpEntry())
-private val SharedHeight24: Modifier = Modifier.heightEntry(24.dpEntry())
-private val SharedWidth4: Modifier = Modifier.widthEntry(4.dpEntry())
-private val SharedWidth6: Modifier = Modifier.widthEntry(6.dpEntry())
-private val SharedWidth8: Modifier = Modifier.widthEntry(8.dpEntry())
-private val SharedWidth10: Modifier = Modifier.widthEntry(10.dpEntry())
-private val SharedWidth12: Modifier = Modifier.widthEntry(12.dpEntry())
-private val SharedWidth14: Modifier = Modifier.widthEntry(14.dpEntry())
-private val SharedWidth16: Modifier = Modifier.widthEntry(16.dpEntry())
-internal val SharedSize16: Modifier = Modifier.sizeEntry(16.dpEntry())
-internal val SharedSize18: Modifier = Modifier.sizeEntry(18.dpEntry())
-internal val SharedSize20: Modifier = Modifier.sizeEntry(20.dpEntry())
-internal val SharedSize24: Modifier = Modifier.sizeEntry(24.dpEntry())
-internal val SharedSize28: Modifier = Modifier.sizeEntry(28.dpEntry())
-internal val SharedSize44: Modifier = Modifier.sizeEntry(44.dpEntry())
-internal val SharedSize48: Modifier = Modifier.sizeEntry(48.dpEntry())
+internal val SharedPadding18 = Modifier.paddingEntry(18.dpEntry())
+internal val SharedPadding16 = Modifier.paddingEntry(16.dpEntry())
+internal val SharedPadding20 = Modifier.paddingEntry(20.dpEntry())
+private val SharedHeight2 = Modifier.heightEntry(2.dpEntry())
+private val SharedHeight4 = Modifier.heightEntry(4.dpEntry())
+private val SharedHeight6 = Modifier.heightEntry(6.dpEntry())
+internal val SharedHeight8 = Modifier.heightEntry(8.dpEntry())
+private val SharedHeight10 = Modifier.heightEntry(10.dpEntry())
+internal val SharedHeight12 = Modifier.heightEntry(12.dpEntry())
+private val SharedHeight24 = Modifier.heightEntry(24.dpEntry())
+private val SharedWidth4 = Modifier.widthEntry(4.dpEntry())
+private val SharedWidth6 = Modifier.widthEntry(6.dpEntry())
+private val SharedWidth8 = Modifier.widthEntry(8.dpEntry())
+private val SharedWidth10 = Modifier.widthEntry(10.dpEntry())
+private val SharedWidth12 = Modifier.widthEntry(12.dpEntry())
+private val SharedWidth14 = Modifier.widthEntry(14.dpEntry())
+private val SharedWidth16 = Modifier.widthEntry(16.dpEntry())
+internal val SharedSize16 = Modifier.sizeEntry(16.dpEntry())
+internal val SharedSize18 = Modifier.sizeEntry(18.dpEntry())
+internal val SharedSize20 = Modifier.sizeEntry(20.dpEntry())
+internal val SharedSize24 = Modifier.sizeEntry(24.dpEntry())
+internal val SharedSize28 = Modifier.sizeEntry(28.dpEntry())
+internal val SharedSize44 = Modifier.sizeEntry(44.dpEntry())
+internal val SharedSize48 = Modifier.sizeEntry(48.dpEntry())
 
 // Perf (v10.53.0): remaining repeated standalone
 // Modifier constants (height/width/size/padding)
@@ -3709,35 +3709,35 @@ internal val SharedSize48: Modifier = Modifier.sizeEntry(48.dpEntry())
 // shared instance per constant serves every
 // site; chained modifiers still stack on top
 // and every size value is unchanged.
-private val SharedHeight14: Modifier = Modifier.heightEntry(14.dpEntry())
-private val SharedHeight16: Modifier = Modifier.heightEntry(16.dpEntry())
-private val SharedHeight18: Modifier = Modifier.heightEntry(18.dpEntry())
-internal val SharedWidth28: Modifier = Modifier.widthEntry(28.dpEntry())
-internal val SharedSize40: Modifier = Modifier.sizeEntry(40.dpEntry())
-internal val SharedSize56: Modifier = Modifier.sizeEntry(56.dpEntry())
-internal val SharedPadding22: Modifier = Modifier.paddingEntry(22.dpEntry())
-internal val SharedPaddingVertical6: Modifier = Modifier.paddingEntry(vertical = 6.dpEntry())
-internal val SharedPaddingTop8: Modifier = Modifier.paddingEntry(top = 8.dpEntry())
-internal val SharedPaddingBottom6: Modifier = Modifier.paddingEntry(bottom = 6.dpEntry())
-internal val SharedPaddingHorizontal4: Modifier = Modifier.paddingEntry(horizontal = 4.dpEntry())
-internal val SharedPaddingH16V2: Modifier = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 2.dpEntry())
-internal val SharedPaddingStart4Top8: Modifier = Modifier.paddingEntry(start = 4.dpEntry(), top = 8.dpEntry())
-internal val SharedPaddingStart8Top4: Modifier = Modifier.paddingEntry(start = 8.dpEntry(), top = 4.dpEntry())
-internal val SharedPaddingH18V12: Modifier = Modifier.paddingEntry(horizontal = 18.dpEntry(), vertical = 12.dpEntry())
-internal val SharedPaddingH18V14: Modifier = Modifier.paddingEntry(horizontal = 18.dpEntry(), vertical = 14.dpEntry())
-internal val SharedPaddingH4V6: Modifier = Modifier.paddingEntry(horizontal = 4.dpEntry(), vertical = 6.dpEntry())
+private val SharedHeight14 = Modifier.heightEntry(14.dpEntry())
+private val SharedHeight16 = Modifier.heightEntry(16.dpEntry())
+private val SharedHeight18 = Modifier.heightEntry(18.dpEntry())
+internal val SharedWidth28 = Modifier.widthEntry(28.dpEntry())
+internal val SharedSize40 = Modifier.sizeEntry(40.dpEntry())
+internal val SharedSize56 = Modifier.sizeEntry(56.dpEntry())
+internal val SharedPadding22 = Modifier.paddingEntry(22.dpEntry())
+internal val SharedPaddingVertical6 = Modifier.paddingEntry(vertical = 6.dpEntry())
+internal val SharedPaddingTop8 = Modifier.paddingEntry(top = 8.dpEntry())
+internal val SharedPaddingBottom6 = Modifier.paddingEntry(bottom = 6.dpEntry())
+internal val SharedPaddingHorizontal4 = Modifier.paddingEntry(horizontal = 4.dpEntry())
+internal val SharedPaddingH16V2 = Modifier.paddingEntry(horizontal = 16.dpEntry(), vertical = 2.dpEntry())
+internal val SharedPaddingStart4Top8 = Modifier.paddingEntry(start = 4.dpEntry(), top = 8.dpEntry())
+internal val SharedPaddingStart8Top4 = Modifier.paddingEntry(start = 8.dpEntry(), top = 4.dpEntry())
+internal val SharedPaddingH18V12 = Modifier.paddingEntry(horizontal = 18.dpEntry(), vertical = 12.dpEntry())
+internal val SharedPaddingH18V14 = Modifier.paddingEntry(horizontal = 18.dpEntry(), vertical = 14.dpEntry())
+internal val SharedPaddingH4V6 = Modifier.paddingEntry(horizontal = 4.dpEntry(), vertical = 6.dpEntry())
 
 // Perf (v10.54.0): remaining constant Modifier
 // chains (widthIn ranges and frequent two-step
 // chains on already-shared bases) were rebuilt on
 // every recomposition. One shared instance per
 // constant; every size value is unchanged.
-private val SharedWidthIn64To96: Modifier = Modifier.widthInEntry(min = 64.dpEntry(), max = 96.dpEntry())
-internal val SharedWidthIn220To280: Modifier = Modifier.widthInEntry(min = 220.dpEntry(), max = 280.dpEntry())
-internal val SharedWidthIn104To160: Modifier = Modifier.widthInEntry(min = 104.dpEntry(), max = 160.dpEntry())
-internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.heightEntry(8.dpEntry())
-internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.paddingEntry(vertical = 5.dpEntry())
-internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.paddingEntry(14.dpEntry())
+private val SharedWidthIn64To96 = Modifier.widthInEntry(min = 64.dpEntry(), max = 96.dpEntry())
+internal val SharedWidthIn220To280 = Modifier.widthInEntry(min = 220.dpEntry(), max = 280.dpEntry())
+internal val SharedWidthIn104To160 = Modifier.widthInEntry(min = 104.dpEntry(), max = 160.dpEntry())
+internal val SharedFillMaxWidthHeight8 = SharedFillMaxWidth.heightEntry(8.dpEntry())
+internal val SharedFillMaxWidthPaddingV5 = SharedFillMaxWidth.paddingEntry(vertical = 5.dpEntry())
+internal val SharedFillMaxWidthPadding14 = SharedFillMaxWidth.paddingEntry(14.dpEntry())
 internal val SharedSize56CircleClip = SharedSize56.thenEntry(sharedClipModifierEntry(CircleShape))
 internal val SharedFillMaxWidthHeightInMin52 =
     SharedFillMaxWidth.heightInEntry(min = 52.dpEntry())
@@ -3756,11 +3756,11 @@ private val SharedPaddingH14V9: Modifier =
     Modifier.paddingEntry(horizontal = 14.dpEntry(), vertical = 9.dpEntry())
 private val SharedPaddingTop8Bottom6: Modifier =
     Modifier.paddingEntry(top = 8.dpEntry(), bottom = 6.dpEntry())
-private val SharedSize22: Modifier = Modifier.sizeEntry(22.dpEntry())
-private val SharedPadding2: Modifier = Modifier.paddingEntry(2.dpEntry())
+private val SharedSize22 = Modifier.sizeEntry(22.dpEntry())
+private val SharedPadding2 = Modifier.paddingEntry(2.dpEntry())
 private val SharedPaddingH32V48: Modifier =
     Modifier.paddingEntry(horizontal = 32.dpEntry(), vertical = 48.dpEntry())
-private val SharedSize84: Modifier = Modifier.sizeEntry(84.dpEntry())
+private val SharedSize84 = Modifier.sizeEntry(84.dpEntry())
 private val SharedPaddingStart4Top24Bottom12: Modifier =
     Modifier.paddingEntry(start = 4.dpEntry(), top = 24.dpEntry(), bottom = 12.dpEntry())
 internal val SharedFillMaxHeight = Modifier.fillMaxHeightEntry()
@@ -3768,7 +3768,7 @@ internal val SharedPaddingStart16End4Top12Bottom12 =
     Modifier.paddingEntry(
         start = 16.dpEntry(), end = 4.dpEntry(), top = 12.dpEntry(), bottom = 12.dpEntry()
     )
-private val SharedWidth18: Modifier = Modifier.widthEntry(18.dpEntry())
+private val SharedWidth18 = Modifier.widthEntry(18.dpEntry())
 private val SharedPaddingH8V64: Modifier =
     Modifier.paddingEntry(horizontal = 8.dpEntry(), vertical = 64.dpEntry())
 internal val SharedPaddingH12V10: Modifier =
@@ -3777,10 +3777,10 @@ internal val SharedPaddingBottom22: Modifier =
     Modifier.paddingEntry(bottom = 22.dpEntry())
 internal val SharedPaddingH2V8: Modifier =
     Modifier.paddingEntry(horizontal = 2.dpEntry(), vertical = 8.dpEntry())
-internal val SharedSize32: Modifier = Modifier.sizeEntry(32.dpEntry())
-internal val SharedWidth22: Modifier = Modifier.widthEntry(22.dpEntry())
-internal val SharedSize30: Modifier = Modifier.sizeEntry(30.dpEntry())
-internal val SharedSize26: Modifier = Modifier.sizeEntry(26.dpEntry())
+internal val SharedSize32 = Modifier.sizeEntry(32.dpEntry())
+internal val SharedWidth22 = Modifier.widthEntry(22.dpEntry())
+internal val SharedSize30 = Modifier.sizeEntry(30.dpEntry())
+internal val SharedSize26 = Modifier.sizeEntry(26.dpEntry())
 internal val SharedPaddingStart4Top14: Modifier =
     Modifier.paddingEntry(start = 4.dpEntry(), top = 14.dpEntry())
 private val SharedPaddingH18: Modifier =
@@ -3791,15 +3791,15 @@ private val SharedPaddingV10: Modifier =
     Modifier.paddingEntry(vertical = 10.dpEntry())
 internal val SharedPaddingV3: Modifier =
     Modifier.paddingEntry(vertical = 3.dpEntry())
-private val SharedHeight5: Modifier = Modifier.heightEntry(5.dpEntry())
-private val SharedHeight3: Modifier = Modifier.heightEntry(3.dpEntry())
+private val SharedHeight5 = Modifier.heightEntry(5.dpEntry())
+private val SharedHeight3 = Modifier.heightEntry(3.dpEntry())
 internal val SharedPaddingStart4: Modifier =
     Modifier.paddingEntry(start = 4.dpEntry())
 internal val SharedPaddingStart4Top4: Modifier =
     Modifier.paddingEntry(start = 4.dpEntry(), top = 4.dpEntry())
-internal val SharedSize80: Modifier = Modifier.sizeEntry(80.dpEntry())
-internal val SharedWidth24: Modifier = Modifier.widthEntry(24.dpEntry())
-internal val SharedWidth30: Modifier = Modifier.widthEntry(30.dpEntry())
+internal val SharedSize80 = Modifier.sizeEntry(80.dpEntry())
+internal val SharedWidth24 = Modifier.widthEntry(24.dpEntry())
+internal val SharedWidth30 = Modifier.widthEntry(30.dpEntry())
 private val SharedPaddingStart16End4Bottom8: Modifier =
     Modifier.paddingEntry(start = 16.dpEntry(), end = 4.dpEntry(), bottom = 8.dpEntry())
 private val SharedPaddingH16V6: Modifier =
@@ -3808,25 +3808,25 @@ internal val SharedPaddingTop6: Modifier =
     Modifier.paddingEntry(top = 6.dpEntry())
 internal val SharedPaddingH4V8: Modifier =
     Modifier.paddingEntry(horizontal = 4.dpEntry(), vertical = 8.dpEntry())
-internal val SharedSize52: Modifier = Modifier.sizeEntry(52.dpEntry())
+internal val SharedSize52 = Modifier.sizeEntry(52.dpEntry())
 internal val SharedFillMaxWidth55Height18 =
     Modifier.fillMaxWidthEntry(0.55f).heightEntry(18.dpEntry())
 internal val SharedFillMaxWidth85Height14 =
     Modifier.fillMaxWidthEntry(0.85f).heightEntry(14.dpEntry())
 internal val SharedFillMaxWidth40Height12 =
     Modifier.fillMaxWidthEntry(0.4f).heightEntry(12.dpEntry())
-private val SharedHeight40: Modifier = Modifier.heightEntry(40.dpEntry())
+private val SharedHeight40 = Modifier.heightEntry(40.dpEntry())
 internal val SharedPaddingH24V16: Modifier =
     Modifier.paddingEntry(horizontal = 24.dpEntry(), vertical = 16.dpEntry())
 internal val SharedPaddingH8V12: Modifier =
     Modifier.paddingEntry(horizontal = 8.dpEntry(), vertical = 12.dpEntry())
-internal val SharedSize120: Modifier = Modifier.sizeEntry(120.dpEntry())
-internal val SharedSize60: Modifier = Modifier.sizeEntry(60.dpEntry())
-private val SharedHeight28: Modifier = Modifier.heightEntry(28.dpEntry())
+internal val SharedSize120 = Modifier.sizeEntry(120.dpEntry())
+internal val SharedSize60 = Modifier.sizeEntry(60.dpEntry())
+private val SharedHeight28 = Modifier.heightEntry(28.dpEntry())
 private val SharedPaddingV16: Modifier =
     Modifier.paddingEntry(vertical = 16.dpEntry())
-internal val SharedSize10: Modifier = Modifier.sizeEntry(10.dpEntry())
-internal val SharedSize8: Modifier = Modifier.sizeEntry(8.dpEntry())
+internal val SharedSize10 = Modifier.sizeEntry(10.dpEntry())
+internal val SharedSize8 = Modifier.sizeEntry(8.dpEntry())
 
 // Perf (v10.53.0): shared remember-state factories.
 // Each factory remembers in the caller's own slot
@@ -6062,7 +6062,7 @@ private fun AppSpacerDirect(modifier: Modifier = Modifier) {
 
 internal inline fun colorDirect(value: Long): Color = Color(value)
 
-private val SharedColorUnspecified: Color = Color.Unspecified
+private val SharedColorUnspecified = Color.Unspecified
 
 @Composable
 private fun AppColumnDirect(
@@ -6611,7 +6611,7 @@ private inline fun paddingValuesDirect(
 
 internal inline fun offsetDirect(x: Float, y: Float): Offset = Offset(x, y)
 
-internal val SharedOffsetZero: Offset = Offset.Zero
+internal val SharedOffsetZero = Offset.Zero
 
 private inline fun spacedByDirect(
     space: Dp,
