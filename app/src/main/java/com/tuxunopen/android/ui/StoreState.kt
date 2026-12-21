@@ -2380,7 +2380,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
     /** Plain reason, never a raw path/exception dump. */
     private inline fun plainRefreshReason(e: Exception): String {
         val msg = e.messageEntry() ?: return "网络出错"
-        return if (msg.containsEntry("/") ||
+        return if (msg.containsEntry('/') ||
             msg.containsEntry(".tmp") ||
             msg.containsEntry("catalog-cache") ||
             msg.containsEntry("Exception")

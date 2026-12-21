@@ -213,6 +213,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.156.0 · 3457" to "精简性能：离线目录第四十七轮瘦身、单字符换字符写法；样子不变。",
     "v10.155.0 · 3457" to "精简性能：离线目录第四十六轮瘦身、文字拼接换模板；样子不变。",
     "v10.154.0 · 3457" to "精简性能：离线目录第四十五轮瘦身、多余 this 清理；样子不变。",
     "v10.153.0 · 3457" to "精简性能：离线目录第四十四轮瘦身、重复参数名清理；样子不变。",
@@ -4069,7 +4070,7 @@ private fun AboutScreen(
                             }
                             val tag = jsonObjectEntry(body)
                                 .optStringEntry("tag_name")
-                                .removePrefixEntry("v")
+                                .removePrefixEntry('v')
                                 .trimEntry().takeEntry(32)
                             if (tag.isNotBlankEntry() &&
                                 compareVersionsEntry(
@@ -4660,8 +4661,8 @@ private fun FavoritesScreen(
                                         0
                                     }
                                     val added = if (
-                                        trimmed.startsWithEntry("{") ||
-                                        trimmed.startsWithEntry("[")
+                                        trimmed.startsWithEntry('{') ||
+                                        trimmed.startsWithEntry('[')
                                     ) {
                                         // Data-layer import also
                                         // merges the groups.

@@ -933,7 +933,7 @@ if (raw.startsWithEntry("```")) {
 raw = raw.removePrefixEntry("```json").removePrefixEntry("```")
 .removeSuffixEntry("```").trimEntry()
 }
-if (raw.startsWithEntry("{") || raw.startsWithEntry("[")) return raw
+if (raw.startsWithEntry('{') || raw.startsWithEntry('[')) return raw
 // Surrounding prose (chat apps love adding some): take
 // the outermost object, like the backup importer does.
 val start = raw.indexOfEntry('{')
@@ -988,7 +988,7 @@ val raw = extractJsonText(text)
 if (raw.isBlankEntry()) {
 throw illegalArgumentEntry("导入内容是空的。")
 }
-if (raw.startsWithEntry("[")) {
+if (raw.startsWithEntry('[')) {
 val array = try {
 jsonArrayEntry(raw)
 } catch (_: Exception) {

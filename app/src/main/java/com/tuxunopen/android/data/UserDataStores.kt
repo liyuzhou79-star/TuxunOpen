@@ -3273,7 +3273,7 @@ internal object BatchSelectionStore {
             return cached.ids
         }
         val out = linkedHashSetEntry<String>()
-        for (id in raw.splitEntry("\n")) {
+        for (id in raw.splitEntry('\n')) {
             if (id.isNotBlankEntry()) out.addEntry(id)
         }
         loadCache = LoadCache(raw, out)

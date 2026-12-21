@@ -399,7 +399,7 @@ private inline fun monthLabel(monthKey: String): String {
 
 /** "2026-12" -> "2026 年 12 月"; odd keys pass through. */
 private inline fun monthLabelRaw(monthKey: String): String {
-    val parts = monthKey.splitEntry("-")
+    val parts = monthKey.splitEntry('-')
     val year = parts.getOrNullEntry(0)?.toIntOrNullEntry()
     val month = parts.getOrNullEntry(1)?.toIntOrNullEntry()
     return if (year != null && month in 1..12) {

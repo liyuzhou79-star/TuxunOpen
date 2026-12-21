@@ -831,14 +831,14 @@ internal fun DetailScreen(
                 // version/notes; same rows/notes.
                 historyPairCached(app) ?: runEntry {
                 val current = app.versionName.trimEntry()
-                    .removePrefixEntry("v").removePrefixEntry("V")
+                    .removePrefixEntry('v').removePrefixEntry('V')
                 val older =
                     ArrayList<com.tuxunopen.android.data
                         .HistoryEntry>(app.history.sizeEntry())
                 val notes = arrayListEntry<String>(app.history.sizeEntry())
                 for (entry in app.history) {
-                    if (entry.version.trimEntry().removePrefixEntry("v")
-                            .removePrefixEntry("V") == current
+                    if (entry.version.trimEntry().removePrefixEntry('v')
+                            .removePrefixEntry('V') == current
                     ) continue
                     older.addEntry(entry)
                     notes.addEntry(
@@ -1611,7 +1611,7 @@ private inline fun cleanReleaseNotes(raw: String): String {
     var kept = 0
     for (line in raw.linesEntry()) {
         val cleaned = line.trimEntry()
-            .removePrefixEntry("##").removePrefixEntry("#").trimEntry()
+            .removePrefixEntry("##").removePrefixEntry('#').trimEntry()
             .stripMdLinksEntry()
             .replaceEntry("**", "").replaceEntry("`", "")
             .stripMdBulletEntry()

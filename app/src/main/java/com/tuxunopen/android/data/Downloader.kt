@@ -966,8 +966,8 @@ internal inline fun isSafeHttpsAuthority(url: String): Boolean {
     val host = authority.substringEntry(0, hostEnd)
         .lowercaseEntry()
     if (host.lengthEntry() !in 4..253 || '.' !in host) return false
-    if (host.startsWithEntry(".") ||
-        host.endsWithEntry(".") ||
+    if (host.startsWithEntry('.') ||
+        host.endsWithEntry('.') ||
         host.containsEntry("..") ||
         host.endsWithEntry(".local") ||
         host.endsWithEntry(".internal") ||

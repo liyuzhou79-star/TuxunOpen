@@ -1030,6 +1030,11 @@ private inline fun String.startsWithDirect(
     return true
 }
 
+private inline fun String.startsWithDirect(
+    prefix: Char,
+): Boolean =
+    length > 0 && this[0] == prefix
+
 private inline fun String.endsWithDirect(
     suffix: String,
     ignoreCase: Boolean = false,
@@ -1054,6 +1059,11 @@ private inline fun String.endsWithDirect(
     return true
 }
 
+private inline fun String.endsWithDirect(
+    suffix: Char,
+): Boolean =
+    length > 0 && this[length - 1] == suffix
+
 internal inline fun String.removePrefixDirect(prefix: String): String =
     if (startsWithEntry(prefix)) {
         substring(prefix.lengthEntry())
@@ -1064,6 +1074,13 @@ internal inline fun String.removePrefixDirect(prefix: String): String =
 internal inline fun String.removeSuffixDirect(suffix: String): String =
     if (endsWithEntry(suffix)) {
         substring(0, length - suffix.lengthEntry())
+    } else {
+        this
+    }
+
+internal inline fun String.removePrefixDirect(prefix: Char): String =
+    if (startsWithEntry(prefix)) {
+        substring(1)
     } else {
         this
     }
@@ -1118,6 +1135,11 @@ private inline fun String.containsDirect(
     }
     return false
 }
+
+private inline fun String.containsDirect(
+    other: Char,
+): Boolean =
+    indexOfDirect(ch = other) >= 0
 
 internal inline fun String.indexOfDirect(
     ch: Char,
@@ -2309,7 +2331,7 @@ object CatalogParser {
         }
         val body = value.substringEntry(7)
         // 44-char base64 of 32 bytes ends with one pad.
-        if (!body.endsWithEntry("=") ||
+        if (!body.endsWithEntry('=') ||
             body.endsWithEntry("==")
         ) {
             return value
@@ -2459,7 +2481,7 @@ object CatalogParser {
         // "@/<rest>" = a raw file in its repo (icon).
         // Rebuilt only from a safe owner/name repo;
         // expansion runs before caps/host checks.
-        if (value.startsWithEntry("@")) {
+        if (value.startsWithEntry('@')) {
             if (!isSafeRepo(sourceRepo)) return ""
             return when {
                 value == "@" ->
@@ -2468,9 +2490,9 @@ object CatalogParser {
                     val rest = value.substringEntry(2)
                     if (rest.isEmptyEntry() ||
                         rest.containsEntry("..") ||
-                        rest.containsEntry(" ") ||
-                        rest.containsEntry("?") ||
-                        rest.containsEntry("#")
+                        rest.containsEntry(' ') ||
+                        rest.containsEntry('?') ||
+                        rest.containsEntry('#')
                     ) {
                         ""
                     } else {
@@ -2506,7 +2528,7 @@ object CatalogParser {
             else -> {
                 val file = value.substringEntry(4)
                 if (file.isEmptyEntry() ||
-                    file.containsEntry("/") ||
+                    file.containsEntry('/') ||
                     file.containsEntry("..")
                 ) {
                     ""
@@ -3034,6 +3056,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim46 = root.optInt("slim46", 0) == 1
+        // Slim (v10.156.0): forty-seventh slim, bundled
+        // fallback only (top-level slim47
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim47 = root.optInt("slim47", 0) == 1
+        fun expandSlim47Text(value: String): String =
+            value
+                .replace("∞M", "swipe")
+                .replace("∞L", "guide")
+                .replace("∞K", "minor")
+                .replace("∞J", "click")
+                .replace("∞I", "Athena")
+                .replace("∞H", "normal")
+                .replace("∞G", "health")
+                .replace("∞F", "mirror")
+                .replace("∞E", "Volume")
+                .replace("∞D", "bundle")
+                .replace("∞C", "Client")
+                .replace("∞B", "Select")
+                .replace("∞A", "remain")
+                .replace("∞z", "prompt")
+                .replace("∞y", "pinned")
+                .replace("∞x", "banner")
+                .replace("∞w", "shipped")
+                .replace("∞v", "written")
+                .replace("∞u", "receive")
+                .replace("∞t", "minimum")
+                .replace("∞s", "Catappult")
+                .replace("∞r", "NClientV3")
+                .replace("∞q", "GhostMode")
+                .replace("∞p", "hardening")
+                .replace("∞o", "exercises")
+                .replace("∞n", "h-v1.5.0-")
+                .replace("∞m", "Recording")
+                .replace("∞l", "Increased")
+                .replace("∞k", "providing")
+                .replace("∞j", "thumbnail")
+                .replace("∞i", "Dispatcharr")
+                .replace("∞h", "Renarde-dev")
+                .replace("∞g", "revenge-mod")
+                .replace("∞f", "vectras-vm-")
+                .replace("∞e", "Kara-Zor-El")
+                .replace("∞d", "ClusterTune")
+                .replace("∞c", "Transitions")
+                .replace("∞b", "collapsible")
+                .replace("∞a", "piko-1.7.1-")
+                .replace("∞9", "bit-perfect")
+                .replace("∞8", "distracting")
+                .replace("∞7", "d-conscious")
+                .replace("∞6", "submissions")
+                .replace("∞5", "Flixclusive")
+                .replace("∞4", "d.myani.org")
+                .replace("∞3", "interrupted")
+                .replace("∞2", "DEPENDENCY_INFO_BLOCK")
+                .replace("∞1", "org.jetbrains.kotlin.")
         fun expandSlim46Text(value: String): String =
             value
                 .replace("√M", "cache")
@@ -4771,6 +4852,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim47 && out.indexOf('∞') >= 0) out = expandSlim47Text(out)
             if (slim46 && out.indexOf('√') >= 0) out = expandSlim46Text(out)
             if (slim45 && out.indexOf('π') >= 0) out = expandSlim45Text(out)
             if (slim44 && out.indexOf('Ω') >= 0) out = expandSlim44Text(out)
@@ -4818,7 +4900,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -5185,7 +5267,7 @@ object CatalogParser {
             val apkUrlFinal = when {
                 apkDerivedName.isNotEmptyEntry() ->
                     "~/f/${apkDerivedName}"
-                apkUrlRaw.startsWithEntry("@") -> {
+                apkUrlRaw.startsWithEntry('@') -> {
                     val tag = apkUrlRaw.substringEntry(1)
                     if (isSafeRepo(sourceRepoRaw) &&
                         isSafeToken(tag) &&
@@ -6681,7 +6763,7 @@ internal object CatalogRepository {
             else -> {
                 val msg = e.messageEntry()
                 if (msg.isNullOrBlankEntry() ||
-                    msg.containsEntry("/") ||
+                    msg.containsEntry('/') ||
                     msg.containsEntry(".tmp") ||
                     msg.containsEntry("catalog-cache")
                 ) {
@@ -7784,8 +7866,8 @@ fun compareVersions(a: String, b: String): Int {
         return -1
     }
     fun parse(v: String): ParsedVersion {
-        val s = v.trimEntry().removePrefixEntry("v")
-            .removePrefixEntry("V")
+        val s = v.trimEntry().removePrefixEntry('v')
+            .removePrefixEntry('V')
             .substringBeforeDirect('+')
         val dash = s.indexOfEntry('-')
         if (dash < 0) {
@@ -8228,7 +8310,7 @@ internal object FavoritesStore {
             raw = raw.removePrefixEntry("```json").removePrefixEntry("```")
                 .removeSuffixEntry("```").trimEntry()
         }
-        if (!raw.startsWithEntry("{")) return emptyListEntry()
+        if (!raw.startsWithEntry('{')) return emptyListEntry()
         val root = try {
             jsonObjectEntry(raw)
         } catch (_: Exception) {
@@ -8263,8 +8345,8 @@ internal object FavoritesStore {
         }
         val array: JSONArray = try {
             when {
-                raw.startsWithEntry("[") -> jsonArrayEntry(raw)
-                raw.startsWithEntry("{") -> {
+                raw.startsWithEntry('[') -> jsonArrayEntry(raw)
+                raw.startsWithEntry('{') -> {
                     val root = jsonObjectEntry(raw)
                     val type = root.optStringEntry("type")
                     if (type.isNotBlankEntry() && type != "favorites") {
@@ -8749,7 +8831,7 @@ internal object UpdateSubscriptionStore {
             if (row.isNotBlankEntry() &&
                 row.lengthEntry() <= 512
             ) {
-                val parts = row.splitEntry("\t")
+                val parts = row.splitEntry('\t')
                 val id = parts[0].trimEntry()
                 if (id.isNotEmptyEntry() &&
                     id.lengthEntry() <= 200
@@ -9234,7 +9316,7 @@ data class CatalogChangeEntry(
  */
 private inline fun catalogReleaseSignature(app: CatalogApp): String {
     val version = app.version.trimEntry().lowercaseEntry()
-        .removePrefixEntry("v")
+        .removePrefixEntry('v')
     val digest = app.digest?.trimEntry()?.lowercaseEntry().orEmptyEntry()
     return "${app.versionCode ?: ""}|$version|$digest"
 }
@@ -9397,7 +9479,7 @@ internal object CatalogSnapshotStore {
             if (row.isNotBlankEntry() &&
                 row.lengthEntry() <= 64
             ) {
-                val parts = row.splitEntry(":")
+                val parts = row.splitEntry(':')
                 if (parts.sizeEntry() == 2) {
                     val date = parts[0]
                         .toLongOrNullEntry()
@@ -10824,7 +10906,7 @@ private fun catalogChangelogBetween(
         // Unnumbered version strings ("beta" -> "stable") compare
         // equal numerically; a literal change still counts.
         fun plain(v: String) =
-            v.trimEntry().removePrefixEntry("v").removePrefixEntry("V").lowercaseEntry()
+            v.trimEntry().removePrefixEntry('v').removePrefixEntry('V').lowercaseEntry()
         // Perf (v6.44.0): plain(new.version) was
         // normalized twice; each side once now.
         val plainNew = plain(new.version)
@@ -13652,6 +13734,11 @@ internal inline fun String.containsEntry(
 ): Boolean =
     containsDirect(other, ignoreCase)
 
+internal inline fun String.containsEntry(
+    other: Char,
+): Boolean =
+    this.containsDirect(other = other)
+
 internal inline fun File.copyToEntry(
     target: File,
     overwrite: Boolean = false,
@@ -13739,6 +13826,11 @@ internal inline fun String.endsWithEntry(
     ignoreCase: Boolean = false,
 ): Boolean =
     endsWithDirect(suffix, ignoreCase)
+
+internal inline fun String.endsWithEntry(
+    suffix: Char,
+): Boolean =
+    this.endsWithDirect(suffix = suffix)
 
 internal inline fun <K, V> Map<K, V>.entriesEntry(): Set<Map.Entry<K, V>> =
     entriesDirect()
@@ -14442,6 +14534,9 @@ internal inline fun JSONObject.removeEntry(
 internal inline fun String.removePrefixEntry(prefix: String): String =
     removePrefixDirect(prefix)
 
+internal inline fun String.removePrefixEntry(prefix: Char): String =
+    this.removePrefixDirect(prefix = prefix)
+
 internal inline fun String.removeSuffixEntry(suffix: String): String =
     removeSuffixDirect(suffix)
 
@@ -14533,6 +14628,11 @@ internal inline fun String.startsWithEntry(
     ignoreCase: Boolean = false,
 ): Boolean =
     startsWithDirect(prefix, ignoreCase)
+
+internal inline fun String.startsWithEntry(
+    prefix: Char,
+): Boolean =
+    this.startsWithDirect(prefix = prefix)
 
 internal inline fun stringBuilderEntry(): StringBuilder =
     stringBuilderDirect()

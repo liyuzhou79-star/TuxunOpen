@@ -429,7 +429,7 @@ internal object CatalogSnapshotStore {
             val row = raw.substringEntry(segStart, segEnd)
             val n = longArrayEntry(5)
             var count = 0
-            for (field in row.splitEntry(",")) {
+            for (field in row.splitEntry(',')) {
                 val v = field.toLongOrNullEntry() ?: continue
                 if (count < 5) n[count] = v
                 count++
