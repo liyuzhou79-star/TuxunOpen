@@ -2408,7 +2408,7 @@ object IconPreloader {
     private class IconNameCache(
         val apps: List<CatalogApp>,
         val all: List<String>,
-        private val nonBlank: List<String>,
+        val nonBlank: List<String>,
     )
 
     @Volatile

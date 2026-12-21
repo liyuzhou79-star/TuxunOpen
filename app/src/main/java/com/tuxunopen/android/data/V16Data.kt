@@ -154,9 +154,9 @@ data class AppHealthReport(
         var urgent = 0
         var update = 0
         var stale = 0
-        private var permissionRisk = 0
+        var permissionRisk = 0
         var oversized = 0
-        private var scoreSum = 0
+        var scoreSum = 0
         var installedBytes = 0L
     }
     private val totals: Totals by lazy {
