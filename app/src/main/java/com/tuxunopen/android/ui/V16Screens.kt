@@ -1516,7 +1516,7 @@ private var presentCatsSource: Map<String, Int>? = null
 private var presentCatsCache: List<String>? = null
 private var groupCountsAppsSource: List<CatalogApp>? = null
 private var groupCountsCat: String? = null
-private var groupCountsTick: Int = -1
+private var groupCountsTick = -1
 private var groupCountsFavoritesSource: Set<String>? = null
 private var groupCountsCache: Pair<Int, Int>? = null
 

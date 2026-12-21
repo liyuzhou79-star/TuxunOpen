@@ -1570,7 +1570,7 @@ object PersonalNotesStore {
         }
         val entry = personalAppNoteEntry(
             appId = appId,
-            rating = obj.optIntEntry("rating", 0).coerceInEntry(0, 5),
+            rating = obj.optIntEntry("rating").coerceInEntry(0, 5),
             note = cleanNotePersonalNotesStoreEntry(obj.optStringEntry("note")),
             createdAtMillis = obj.optLongEntry("createdAtMillis")
                 .coerceInEntry(0L, nowMillisEntry() + 172_800_000L),

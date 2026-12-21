@@ -1378,10 +1378,10 @@ record(context = context, kind = kind, durationMillis = durationMillis, detail =
 */
 object PerfStartupTracker {
 @Volatile
-private var startElapsedRealtime: Long = -1L
+private var startElapsedRealtime = -1L
 
 @Volatile
-private var recorded: Boolean = false
+private var recorded = false
 
 fun markProcessStart() {
 if (startElapsedRealtime < 0) {

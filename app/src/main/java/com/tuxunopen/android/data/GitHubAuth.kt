@@ -199,8 +199,8 @@ object GitHubAuth {
     // repeats; sign-in/out changes the raw and
     // it re-reads. Same user, same avatar rule.
     private class CachedUserCache(
-        val loginRaw: String?,
-        val avatarRaw: String?,
+        private val loginRaw: String?,
+        private val avatarRaw: String?,
         val user: User?,
     )
 

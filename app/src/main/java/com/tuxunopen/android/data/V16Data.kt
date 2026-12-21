@@ -154,9 +154,9 @@ data class AppHealthReport(
         var urgent = 0
         var update = 0
         var stale = 0
-        var permissionRisk = 0
+        private var permissionRisk = 0
         var oversized = 0
-        var scoreSum = 0
+        private var scoreSum = 0
         var installedBytes = 0L
     }
     private val totals: Totals by lazy {
@@ -324,7 +324,7 @@ fun isPermissiveLicense(app: CatalogApp): Boolean {
 }
 
 /** Small-app ceiling (v3.0.0 小体积): under 10 MiB. */
-const val SMALL_APP_MAX_BYTES: Long = 10_485_760L
+const val SMALL_APP_MAX_BYTES = 10_485_760L
 
 /**
  * Small app (v3.0.0 小体积): in-store download with a recorded
@@ -336,7 +336,7 @@ inline fun isSmallApp(app: CatalogApp): Boolean =
     !app.isExternal && app.apkSize in 1 until SMALL_APP_MAX_BYTES
 
 /** Popular-app floor (v3.1.0 人气高): at least 10k stars. */
-const val POPULAR_MIN_STARS: Int = 10_000
+const val POPULAR_MIN_STARS = 10_000
 
 /**
  * Popular app (v3.1.0 人气高): the catalog recorded at least
@@ -348,7 +348,7 @@ inline fun isPopularApp(app: CatalogApp): Boolean =
     (app.stars ?: 0L) >= POPULAR_MIN_STARS
 
 /** Screenshot-rich floor (v3.2.0 截图齐全): at least 3 shots. */
-private const val SCREENSHOT_RICH_MIN: Int = 3
+private const val SCREENSHOT_RICH_MIN = 3
 
 /**
  * Screenshot-rich app (v3.2.0 截图齐全): the catalog recorded at
@@ -360,7 +360,7 @@ fun isScreenshotRich(app: CatalogApp): Boolean =
     app.screenshots.sizeEntry() >= SCREENSHOT_RICH_MIN
 
 /** Description-rich floor (v3.3.0 介绍清楚): at least 60 chars. */
-private const val DESCRIPTION_RICH_MIN_CHARS: Int = 60
+private const val DESCRIPTION_RICH_MIN_CHARS = 60
 
 /**
  * Description-rich app (v3.3.0 介绍清楚): the catalog recorded a
@@ -437,13 +437,13 @@ fun isValidPackageName(name: String): Boolean {
 }
 
 /** Days after which a pending update counts as long overdue. */
-private const val HEALTH_UPDATE_OVERDUE_DAYS: Long = 90L
+private const val HEALTH_UPDATE_OVERDUE_DAYS = 90L
 
 /** Days without a release before "很久没发新版" is raised. */
-private const val HEALTH_LONG_UNUPDATED_DAYS: Long = 365L
+private const val HEALTH_LONG_UNUPDATED_DAYS = 365L
 
 /** Permission count at/above which an app is "权限偏多". */
-private const val HEALTH_MANY_PERMISSIONS: Int = 25
+private const val HEALTH_MANY_PERMISSIONS = 25
 
 object AppHealthCheck {
     /**

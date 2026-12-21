@@ -186,7 +186,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         private var linesSnapshot: WidgetSnapshot? = null
         private var linesCache: String? = null
 
-        fun widgetLinesCached(
+        private fun widgetLinesCached(
             snapshot: WidgetSnapshot,
         ): String {
             val cached = linesCache
@@ -218,7 +218,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             return built
         }
 
-        const val ACTION_REFRESH =
+        private const val ACTION_REFRESH =
             "com.tuxunopen.android.WIDGET_REFRESH"
 
         /** Re-render every placed widget from the stored snapshot. */

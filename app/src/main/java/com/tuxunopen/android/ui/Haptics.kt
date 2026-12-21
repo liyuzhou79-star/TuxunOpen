@@ -24,8 +24,8 @@ import com.tuxunopen.android.data.alsoEntry
  */
 object Haptics {
     private var vibrator: Vibrator? = null
-    var enabled: Boolean = true
-    private var strength: String = "medium"
+    var enabled = true
+    private var strength = "medium"
 
     fun init(context: Context) {
         vibrator = if (SharedSdkInt >= SharedVersionCodeS) {
@@ -46,7 +46,7 @@ object Haptics {
     // Perf (v10.24.0): hasVibrator() can be an
     // IPC per read; the answer cannot change
     // for a process, so it is read once at init.
-    private var cachedHasVibrator: Boolean = false
+    private var cachedHasVibrator = false
 
     private val hasVibrator: Boolean get() = cachedHasVibrator
 
@@ -73,7 +73,7 @@ object Haptics {
     // strength change rebuilds it. Same feel.
     private val predefinedCache =
         hashMapEntry<Int, VibrationEffect>()
-    private var errorCacheAmp: Int = -1
+    private var errorCacheAmp = -1
     private var errorCache: VibrationEffect? = null
 
     private inline fun predefined(id: Int, fallbackMs: Long) {
@@ -98,7 +98,7 @@ object Haptics {
     fun tick() = predefinedHapticsEntry(VibrationEffect.EFFECT_TICK, 12)
 
     /** 波形震动：pattern 为 [震, 停, 震, 停…] 毫秒序列，repeat = -1 不重复 */
-    private fun waveform(pattern: LongArray, repeat: Int = -1) {
+    private inline fun waveform(pattern: LongArray, repeat: Int = -1) {
         if (pattern.isEmptyEntry()) return
         // Hardening (v10.27.0): createWaveform
         // throws on negative timings and on a

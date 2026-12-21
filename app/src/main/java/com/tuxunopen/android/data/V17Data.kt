@@ -650,7 +650,7 @@ private const val SHARE_DATA_MARKER: String =
 
 /** Compact one-line code prefix (v1.8.0): ids only, short
  *  enough to paste anywhere or turn into a QR code. */
-private const val COMPACT_PREFIX: String = "TUXUNOPEN-FAV1:"
+private const val COMPACT_PREFIX = "TUXUNOPEN-FAV1:"
 
 /** One-line compact code for [ids] (no groups/names). */
 private inline fun compactCode(ids: Collection<String>): String {

@@ -4378,7 +4378,7 @@ private var homeNewlyCache: List<Pair<
 private var orderedCatsSource: Map<String, Int>? = null
 private var orderedCatsCache: List<String>? = null
 private var headerGroupSource: List<CatalogApp>? = null
-private var headerTick: Int = -1
+private var headerTick = -1
 private var headerIgnoredSource: Set<String>? = null
 private var headerCountsCache: List<Int>? = null
 

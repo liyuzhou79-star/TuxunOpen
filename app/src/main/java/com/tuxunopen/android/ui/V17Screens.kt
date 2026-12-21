@@ -1821,7 +1821,7 @@ private var presetSettingsSource:
 private var presetCache:
     com.tuxunopen.android.data
         .AutoUpdateWindowPreset? = null
-private var presetCacheValid: Boolean = false
+private var presetCacheValid = false
 
 private inline fun importPartitionCached(
     preview:
