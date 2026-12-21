@@ -8196,7 +8196,7 @@ internal fun launchedEffectEntry(
     vararg keys: Any?,
     block: suspend CoroutineScope.() -> Unit,
 ) =
-    launchedEffectDirect(*keys, block)
+    launchedEffectDirect(*keys, block = block)
 
 internal inline fun offsetEntry(x: Float, y: Float): Offset =
     offsetDirect(x, y)
@@ -8264,7 +8264,7 @@ internal fun <T> rememberEntry(
     vararg keys: Any?,
     calculation: () -> T,
 ): T =
-    rememberDirect(*keys, calculation)
+    rememberDirect(*keys, calculation = calculation)
 
 @Composable
 internal fun rememberLazyListStateEntry(): LazyListState =

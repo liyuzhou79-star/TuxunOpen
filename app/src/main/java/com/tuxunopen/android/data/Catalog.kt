@@ -15461,7 +15461,7 @@ internal inline fun String.splitCharsEntry(
     vararg seps: Char,
     maxParts: Int = SharedIntMaxValue,
 ): List<String> =
-    splitCharsDirect(*seps, maxParts)
+    splitCharsDirect(*seps, maxParts = maxParts)
 
 internal inline fun String.splitImportEntry(
     maxParts: Int = SharedIntMaxValue,
