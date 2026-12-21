@@ -6615,6 +6615,428 @@
         "repo": "AquaWallet/aqua-wallet",
         "type": "github"
       }
+    },
+    {
+      "author": "ZCShou",
+      "category": "工具系统",
+      "description": "基于调试 API 与地图的虚拟定位工具，带可自由移动的摇杆。",
+      "iconUrl": "",
+      "id": "gogogo",
+      "license": "GPL-3.0",
+      "name": "GoGoGo 虚拟定位",
+      "packageName": "com.zcshou.gogogo",
+      "source": {
+        "assetInclude": "^VirtGO-[\\d.]+-build\\d+-arm64-v8a\\.apk$",
+        "repo": "ZCShou/GoGoGo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KaringX",
+      "category": "浏览器隐私",
+      "description": "基于 Mihomo 内核的代理客户端。",
+      "iconUrl": "",
+      "id": "clashmi",
+      "license": "GPL-3.0",
+      "name": "ClashMi",
+      "packageName": "com.nebula.clashmi",
+      "source": {
+        "assetInclude": "^clashmi_[\\d.]+_android_arm64-v8a\\.apk$",
+        "repo": "KaringX/clashmi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "diasurgical",
+      "category": "官方外链",
+      "description": "暗黑破坏神一代的开源引擎复刻（许可证非 OSI，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-devilutionx",
+      "license": "NOASSERTION",
+      "name": "DevilutionX",
+      "packageName": "org.diasurgical.devilutionx",
+      "source": {
+        "assetInclude": "^devilutionx-android\\.apk$",
+        "repo": "diasurgical/DevilutionX",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "naman14",
+      "category": "影音阅读",
+      "description": "轻量本地音乐播放器。",
+      "iconUrl": "",
+      "id": "timber",
+      "license": "GPL-3.0",
+      "name": "Timber",
+      "packageName": "naman14.timber",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "naman14/Timber",
+        "type": "github"
+      }
+    },
+    {
+      "author": "CodingGay",
+      "category": "工具系统",
+      "description": "安卓脱壳工具，支持从内存中转储 dex。",
+      "iconUrl": "",
+      "id": "blackdex",
+      "license": "Apache-2.0",
+      "name": "BlackDex",
+      "packageName": "top.niunaijun.blackdexa64",
+      "source": {
+        "assetInclude": "^app-BlackDex64\\.apk$",
+        "repo": "CodingGay/BlackDex",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rumboalla",
+      "category": "工具系统",
+      "description": "检查已安装应用更新的工具。",
+      "iconUrl": "",
+      "id": "apkupdater",
+      "license": "GPL-3.0",
+      "name": "APKUpdater",
+      "packageName": "com.apkupdater",
+      "source": {
+        "assetInclude": "^com\\.apkupdater\\.ci-release\\.apk$",
+        "repo": "rumboalla/apkupdater",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KieronQuinn",
+      "category": "工具系统",
+      "description": "双击手机背部触发快捷动作。",
+      "iconUrl": "",
+      "id": "taptap",
+      "license": "GPL-3.0",
+      "name": "TapTap",
+      "packageName": "com.kieronquinn.app.taptap",
+      "source": {
+        "assetInclude": "^TapTap-v[\\d.]+\\.apk$",
+        "repo": "KieronQuinn/TapTap",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KieronQuinn",
+      "category": "工具系统",
+      "description": "可自定义的 At a Glance 小部件增强工具。",
+      "iconUrl": "",
+      "id": "smartspacer",
+      "license": "GPL-3.0",
+      "name": "Smartspacer",
+      "packageName": "com.kieronquinn.app.smartspacer",
+      "source": {
+        "assetInclude": "^Smartspacer-v[\\d.]+\\.apk$",
+        "repo": "KieronQuinn/Smartspacer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KieronQuinn",
+      "category": "工具系统",
+      "description": "为非 Pixel 设备带来 Now Playing 环境音乐识别。",
+      "iconUrl": "",
+      "id": "ambientmusicmod",
+      "license": "GPL-3.0",
+      "name": "Ambient Music Mod",
+      "packageName": "com.kieronquinn.app.ambientmusicmod",
+      "source": {
+        "assetInclude": "^AmbientMusicMod-v[\\d.]+\\.apk$",
+        "repo": "KieronQuinn/AmbientMusicMod",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Fox2Code",
+      "category": "工具系统",
+      "description": "Magisk 模块管理器（已归档）。",
+      "iconUrl": "",
+      "id": "fox-mmm",
+      "license": "LGPL-3.0",
+      "name": "Fox Magisk Module Manager",
+      "packageName": "com.fox2code.mmm",
+      "source": {
+        "assetInclude": "^app-default-arm64-v8a-release\\.apk$",
+        "repo": "Fox2Code/FoxMagiskModuleManager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "timusus",
+      "category": "影音阅读",
+      "description": "本地音乐播放器（已归档）。",
+      "iconUrl": "",
+      "id": "shuttle",
+      "license": "GPL-3.0",
+      "name": "Shuttle",
+      "packageName": "another.music.player",
+      "source": {
+        "assetInclude": "^app-free-release\\.apk$",
+        "repo": "timusus/Shuttle",
+        "type": "github"
+      }
+    },
+    {
+      "author": "krlvm",
+      "category": "浏览器隐私",
+      "description": "带反审查功能的代理服务器工具。",
+      "iconUrl": "",
+      "id": "powertunnel",
+      "license": "GPL-3.0",
+      "name": "PowerTunnel",
+      "packageName": "io.github.krlvm.powertunnel.android",
+      "source": {
+        "assetInclude": "^PowerTunnel\\.apk$",
+        "repo": "krlvm/PowerTunnel-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "enricocid",
+      "category": "影音阅读",
+      "description": "极简本地音乐播放器（已归档）。",
+      "iconUrl": "",
+      "id": "music-player-go",
+      "license": "GPL-3.0",
+      "name": "Music Player GO",
+      "packageName": "com.iven.musicplayergo",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "enricocid/Music-Player-GO",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ElderDrivers",
+      "category": "工具系统",
+      "description": "EdXposed 框架的配套管理器。",
+      "iconUrl": "",
+      "id": "edxposed-manager",
+      "license": "GPL-3.0",
+      "name": "EdXposed Manager",
+      "packageName": "org.meowcat.edxposed.manager",
+      "source": {
+        "assetInclude": "^EdXposedManager-[\\d.]+-\\d+-org\\.meowcat\\.edxposed\\.manager-release\\.apk$",
+        "repo": "ElderDrivers/EdXposedManager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "x-falcon",
+      "category": "浏览器隐私",
+      "description": "免 root 用 VPN 模式实现 hosts 文件与自定义 DNS。",
+      "iconUrl": "",
+      "id": "virtual-hosts",
+      "license": "GPL-3.0",
+      "name": "Virtual Hosts",
+      "packageName": "com.github.xfalcon.vhosts",
+      "source": {
+        "assetInclude": "^app-Github-release\\.apk$",
+        "repo": "x-falcon/Virtual-Hosts",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fahrez182",
+      "category": "工具系统",
+      "description": "通过 ADB/Root 深度控制应用的玩机工具。",
+      "iconUrl": "",
+      "id": "axmanager",
+      "license": "Apache-2.0",
+      "name": "AxManager",
+      "packageName": "frb.axeron.manager",
+      "source": {
+        "assetInclude": "^AxManager_v[\\d.]+[.\\w]*-release-arm64-v8a_\\d+\\.apk$",
+        "repo": "fahrez182/AxManager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "工具系统",
+      "description": "简洁的本地文件管理器。",
+      "iconUrl": "",
+      "id": "simple-file-manager",
+      "license": "GPL-3.0",
+      "name": "Simple File Manager",
+      "packageName": "com.simplemobiletools.filemanager.pro",
+      "source": {
+        "assetInclude": "^file-manager-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-File-Manager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fandreuz",
+      "category": "工具系统",
+      "description": "命令行风格的极客桌面启动器。",
+      "iconUrl": "",
+      "id": "tui-console-launcher",
+      "license": "MIT",
+      "name": "TUI Console Launcher",
+      "packageName": "ohi.andre.consolelauncher",
+      "source": {
+        "assetInclude": "^ohi\\.andre\\.consolelauncher_fdroid_\\d+_[\\d.]+\\.apk$",
+        "repo": "fandreuz/TUI-ConsoleLauncher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Lambada10",
+      "category": "影音阅读",
+      "description": "为本地音乐库批量下载歌词。",
+      "iconUrl": "",
+      "id": "songsync",
+      "license": "GPL-3.0",
+      "name": "SongSync",
+      "packageName": "pl.lambada.songsync",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Lambada10/SongSync",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tejado",
+      "category": "工具系统",
+      "description": "把手机变成 USB 键盘、鼠标等 USB 设备。",
+      "iconUrl": "",
+      "id": "usb-gadget",
+      "license": "GPL-3.0",
+      "name": "USB Gadget Tool",
+      "packageName": "net.tjado.usbgadget",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "tejado/android-usb-gadget",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MojoLauncher",
+      "category": "游戏",
+      "description": "在安卓上运行 Minecraft Java 版的启动器。",
+      "iconUrl": "",
+      "id": "mojo-launcher",
+      "license": "LGPL-3.0",
+      "name": "MojoLauncher",
+      "packageName": "git.artdeell.mjlaunch",
+      "source": {
+        "assetInclude": "^MojoLauncher-release\\.apk$",
+        "repo": "MojoLauncher/MojoLauncher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "akaMrNagar",
+      "category": "生活安全",
+      "description": "专注与屏幕时间管理，限制分心应用。",
+      "iconUrl": "",
+      "id": "mindful",
+      "license": "GPL-2.0",
+      "name": "Mindful",
+      "packageName": "com.mindful.android",
+      "source": {
+        "assetInclude": "^Mindful_Universal_v[\\d.]+\\+\\d+\\.apk$",
+        "repo": "akaMrNagar/Mindful",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KieronQuinn",
+      "category": "工具系统",
+      "description": "恢复经典样式的电源菜单。",
+      "iconUrl": "",
+      "id": "classic-power-menu",
+      "license": "Apache-2.0",
+      "name": "Classic Power Menu",
+      "packageName": "com.kieronquinn.app.classicpowermenu",
+      "source": {
+        "assetInclude": "^ClassicPowerMenu-v[\\d.]+\\.apk$",
+        "repo": "KieronQuinn/ClassicPowerMenu",
+        "type": "github"
+      }
+    },
+    {
+      "author": "matan-h",
+      "category": "工具系统",
+      "description": "局域网内通过 Wi-Fi 上传下载文件的本地服务器。",
+      "iconUrl": "",
+      "id": "transfer",
+      "license": "MIT",
+      "name": "Transfer",
+      "packageName": "com.matanh.transfer",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "matan-h/Transfer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TacoTheDank",
+      "category": "工具系统",
+      "description": "记录应用崩溃日志的工具（已归档）。",
+      "iconUrl": "",
+      "id": "scoop",
+      "license": "Apache-2.0",
+      "name": "Scoop",
+      "packageName": "taco.scoop",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "TacoTheDank/Scoop",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BaltiApps",
+      "category": "官方外链",
+      "description": "应用与数据备份迁移工具（许可证非 OSI，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-migrate",
+      "license": "NOASSERTION",
+      "name": "Migrate",
+      "packageName": "balti.migrate",
+      "source": {
+        "assetInclude": "^Migrate-v[\\d.]+-release\\.apk$",
+        "repo": "BaltiApps/Migrate-OSS",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "safe-global",
+      "category": "生活安全",
+      "description": "Safe 多签智能合约钱包（已归档）。",
+      "iconUrl": "",
+      "id": "safe",
+      "license": "GPL-3.0",
+      "name": "Safe",
+      "packageName": "io.gnosis.safe",
+      "source": {
+        "assetInclude": "^safe-\\d+-release\\.apk$",
+        "repo": "safe-global/safe-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nunchuk-io",
+      "category": "生活安全",
+      "description": "比特币多签钱包。",
+      "iconUrl": "",
+      "id": "nunchuk",
+      "license": "GPL-3.0",
+      "name": "Nunchuk",
+      "packageName": "io.nunchuk.android",
+      "source": {
+        "assetInclude": "^[\\d.]+\\.apk$",
+        "repo": "nunchuk-io/nunchuk-android",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
