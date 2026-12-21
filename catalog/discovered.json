@@ -349922,9 +349922,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-megacubo",
+          "name": "Megacubo",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     }
   ]
 }
