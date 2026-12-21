@@ -9296,6 +9296,460 @@
         "repo": "sammyZi/warden",
         "type": "github"
       }
+    },
+    {
+      "author": "maotoumao",
+      "category": "影音阅读",
+      "description": "插件化音乐播放器，支持自定义音源插件。",
+      "iconUrl": "",
+      "id": "musicfree",
+      "license": "AGPL-3.0",
+      "name": "MusicFree",
+      "packageName": "fun.upup.musicfree",
+      "source": {
+        "assetInclude": "^MusicFree-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "maotoumao/MusicFree",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AlexandreRouma",
+      "category": "工具系统",
+      "description": "软件无线电接收应用，配合 SDR 硬件收听射频信号。",
+      "iconUrl": "",
+      "id": "sdrpp",
+      "license": "GPL-3.0",
+      "name": "SDR++",
+      "packageName": "org.sdrpp.sdrpp",
+      "source": {
+        "assetInclude": "^sdrpp\\.apk$",
+        "repo": "AlexandreRouma/SDRPlusPlus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GhostenEditor",
+      "category": "影音阅读",
+      "description": "视频播放器，支持网盘直连、元数据刮削与 IPTV。",
+      "iconUrl": "",
+      "id": "ghosten-player",
+      "license": "AGPL-3.0",
+      "name": "Ghosten Player",
+      "packageName": "com.ghosten.player",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "GhostenEditor/Ghosten-Player",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yeriomin",
+      "category": "工具系统",
+      "description": "从 Google Play 下载 APK 的第三方商店客户端。",
+      "iconUrl": "",
+      "id": "yalp-store",
+      "license": "GPL-2.0",
+      "name": "Yalp Store",
+      "packageName": "com.github.yeriomin.yalpstore",
+      "source": {
+        "assetInclude": "^com\\.github\\.yeriomin\\.yalpstore_[\\d]+\\.apk$",
+        "repo": "yeriomin/YalpStore",
+        "type": "github"
+      }
+    },
+    {
+      "author": "telegram-sms",
+      "category": "工具系统",
+      "description": "把短信转发到 Telegram 的转发机器人。",
+      "iconUrl": "",
+      "id": "telegram-sms",
+      "license": "BSD-3-Clause",
+      "name": "Telegram SMS",
+      "packageName": "com.qwe7002.telegram_sms",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "telegram-sms/telegram-sms",
+        "type": "github"
+      }
+    },
+    {
+      "author": "farmerbb",
+      "category": "工具系统",
+      "description": "桌面式任务栏与开始菜单，适合大屏和桌面模式。",
+      "iconUrl": "",
+      "id": "taskbar",
+      "license": "Apache-2.0",
+      "name": "Taskbar",
+      "packageName": "com.farmerbb.taskbar",
+      "source": {
+        "assetInclude": "^Taskbar-[\\d.]+\\.apk$",
+        "repo": "farmerbb/Taskbar",
+        "type": "github"
+      }
+    },
+    {
+      "author": "theothernt",
+      "category": "工具系统",
+      "description": "Android TV 航拍屏保。",
+      "iconUrl": "",
+      "id": "aerial-views",
+      "license": "GPL-3.0",
+      "name": "Aerial Views",
+      "packageName": "com.neilturner.aerialviews",
+      "source": {
+        "assetInclude": "^aerial-views-[\\d.]+\\.apk$",
+        "repo": "theothernt/AerialViews",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aiyakuaile",
+      "category": "官方外链",
+      "description": "轻量 IPTV 直播播放器（CC BY-NC-SA 许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-easytv-live",
+      "license": "CC-BY-NC-SA-4.0",
+      "name": "easyTV Live",
+      "packageName": "com.aiyakuaile.tvlive",
+      "source": {
+        "assetInclude": "^easyTV-[\\d.]+\\.apk$",
+        "repo": "aiyakuaile/easy_tv_live",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "trynoice",
+      "category": "影音阅读",
+      "description": "白噪音与环境音播放器，可混音助眠专注。",
+      "iconUrl": "",
+      "id": "noice",
+      "license": "GPL-3.0",
+      "name": "Noice",
+      "packageName": "com.github.ashutoshgngwr.noice",
+      "source": {
+        "assetInclude": "^noice-free\\.apk$",
+        "repo": "trynoice/android-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xjunz",
+      "category": "工具系统",
+      "description": "基于 Shizuku 授权的自动跳过开屏广告工具。",
+      "iconUrl": "",
+      "id": "autoskip",
+      "license": "Apache-2.0",
+      "name": "AutoSkip",
+      "packageName": "top.xjunz.automator",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "xjunz/AutoSkip",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kododake",
+      "category": "浏览器隐私",
+      "description": "Android Auto 车机浏览器。",
+      "iconUrl": "",
+      "id": "aabrowser",
+      "license": "GPL-3.0",
+      "name": "AABrowser",
+      "packageName": "com.kododake.aabrowser",
+      "source": {
+        "assetInclude": "^AABrowser-[\\d.]+\\.apk$",
+        "repo": "kododake/AABrowser",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nsh07",
+      "category": "影音阅读",
+      "description": "无干扰阅读维基百科的阅读器。",
+      "iconUrl": "",
+      "id": "wikireader",
+      "license": "GPL-3.0",
+      "name": "WikiReader",
+      "packageName": "org.nsh07.wikireader",
+      "source": {
+        "assetInclude": "^wikireader-v[\\d.]+-release\\.apk$",
+        "repo": "nsh07/WikiReader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dn0ne",
+      "category": "影音阅读",
+      "description": "本地音乐播放器。",
+      "iconUrl": "",
+      "id": "lotus",
+      "license": "GPL-3.0",
+      "name": "lotus",
+      "packageName": "com.dn0ne.lotus",
+      "source": {
+        "assetInclude": "^lotus-[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "dn0ne/lotus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "traccar",
+      "category": "工具系统",
+      "description": "把手机变成短信网关供 Traccar 等系统调用。",
+      "iconUrl": "",
+      "id": "traccar-sms-gateway",
+      "license": "GPL-3.0",
+      "name": "Traccar SMS Gateway",
+      "packageName": "org.traccar.gateway",
+      "source": {
+        "assetInclude": "^sms-messenger-traccar-release\\.apk$",
+        "repo": "traccar/traccar-sms-gateway",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jinweijie",
+      "category": "官方外链",
+      "description": "把通知转发到 Bark、邮件或 Webhook（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-notify-me",
+      "license": "NOASSERTION",
+      "name": "NotifyMe",
+      "packageName": "com.jinweijie.notifyme",
+      "source": {
+        "assetInclude": "^notify-me-release-[\\d.]+\\.apk$",
+        "repo": "jinweijie/notify-me",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "twinksoftware",
+      "category": "工具系统",
+      "description": "Android Auto 替代车机界面。",
+      "iconUrl": "",
+      "id": "gearslip",
+      "license": "AGPL-3.0",
+      "name": "Gearslip",
+      "packageName": "app.seb3thehacker.gearslip",
+      "source": {
+        "assetInclude": "^Gearslip-release\\.apk$",
+        "repo": "twinksoftware/Gearslip",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tylerbwong",
+      "category": "工具系统",
+      "description": "Stack Overflow 等 Stack Exchange 站点客户端。",
+      "iconUrl": "",
+      "id": "stack",
+      "license": "GPL-3.0",
+      "name": "Stack",
+      "packageName": "me.tylerbwong.stack",
+      "source": {
+        "assetInclude": "^app-base-release\\.apk$",
+        "repo": "tylerbwong/stack",
+        "type": "github"
+      }
+    },
+    {
+      "author": "opendocument-app",
+      "category": "影音阅读",
+      "description": "打开和编辑 OpenDocument、Office 与 PDF 文档。",
+      "iconUrl": "",
+      "id": "opendocument-reader",
+      "license": "MPL-2.0",
+      "name": "OpenDocument Reader",
+      "packageName": "app.opendocument.droid",
+      "source": {
+        "assetInclude": "^app-foss-release\\.apk$",
+        "repo": "opendocument-app/OpenDocument.droid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "msoultanidis",
+      "category": "工具系统",
+      "description": "Markdown 笔记与任务清单（已归档）。",
+      "iconUrl": "",
+      "id": "quillnote",
+      "license": "GPL-3.0",
+      "name": "Quillnote",
+      "packageName": "org.qosp.notes",
+      "source": {
+        "assetInclude": "^quillnote-v[\\d.]+\\.apk$",
+        "repo": "msoultanidis/quillnote",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kollerlukas",
+      "category": "影音阅读",
+      "description": "简洁相册图库（已归档）。",
+      "iconUrl": "",
+      "id": "camera-roll",
+      "license": "Apache-2.0",
+      "name": "Camera Roll",
+      "packageName": "us.koller.cameraroll",
+      "source": {
+        "assetInclude": "^app-release-[\\d]+\\.apk$",
+        "repo": "kollerlukas/Camera-Roll-Android-App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Xtr126",
+      "category": "工具系统",
+      "description": "键盘鼠标输入映射工具，适合模拟器与游戏。",
+      "iconUrl": "",
+      "id": "xtmapper",
+      "license": "GPL-3.0",
+      "name": "XtMapper",
+      "packageName": "xtr.keymapper",
+      "source": {
+        "assetInclude": "^XtMapper-release-v[\\d.]+\\.apk$",
+        "repo": "Xtr126/XtMapper",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AnantPlay",
+      "category": "影音阅读",
+      "description": "TV 优先的流媒体站点播放器。",
+      "iconUrl": "",
+      "id": "anantplay",
+      "license": "MIT",
+      "name": "AnantPlay",
+      "packageName": "me.champdev.weblock",
+      "source": {
+        "assetInclude": "^AnantPlay-Android-v[\\d.]+\\.apk$",
+        "repo": "AnantPlay/android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AKS-Labs",
+      "category": "工具系统",
+      "description": "把相册图片自动备份到云端的图库。",
+      "iconUrl": "",
+      "id": "cloudgallery",
+      "license": "GPL-3.0",
+      "name": "CloudGallery",
+      "packageName": "com.akslabs.cloudgallery",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "AKS-Labs/CloudGallery",
+        "type": "github"
+      }
+    },
+    {
+      "author": "imbbbbb",
+      "category": "官方外链",
+      "description": "局域网 APK 安装、远程输入与电视遥控（PolyForm Noncommercial 许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-bb-cast",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "name": "bb-cast",
+      "packageName": "com.bbcast.tv",
+      "source": {
+        "assetInclude": "^bb-cast-[\\d.]+\\.apk$",
+        "repo": "imbbbbb/bb-cast",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "davidtakac",
+      "category": "生活安全",
+      "description": "带小部件与离线支持的天气应用（已归档）。",
+      "iconUrl": "",
+      "id": "prognoza",
+      "license": "MIT",
+      "name": "Prognoza",
+      "packageName": "hr.dtakac.prognoza",
+      "source": {
+        "assetInclude": "^prognoza-[\\d.]+\\.apk$",
+        "repo": "davidtakac/prognoza",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jakubvalenta",
+      "category": "生活安全",
+      "description": "把地图链接转到其他地图应用并复制坐标。",
+      "iconUrl": "",
+      "id": "geoshare",
+      "license": "GPL-3.0",
+      "name": "GeoShare",
+      "packageName": "page.ooooo.geoshare",
+      "source": {
+        "assetInclude": "^page\\.ooooo\\.geoshare\\.apk$",
+        "repo": "jakubvalenta/geoshare",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sweakpl",
+      "category": "生活安全",
+      "description": "扫二维码或条码才能关闭的闹钟。",
+      "iconUrl": "",
+      "id": "qralarm",
+      "license": "GPL-3.0",
+      "name": "QRAlarm",
+      "packageName": "com.sweak.qralarm",
+      "source": {
+        "assetInclude": "^qralarm-[\\d.]+\\.apk$",
+        "repo": "sweakpl/qralarm-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "amirzaidi",
+      "category": "官方外链",
+      "description": "基于 Launcher3 的桌面启动器（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-shade-launcher",
+      "license": "NOASSERTION",
+      "name": "Shade Launcher",
+      "packageName": "com.android.launcher3",
+      "source": {
+        "assetInclude": "^Launcher3-shade-customUI-release\\.apk$",
+        "repo": "amirzaidi/Shade",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "Hamza417",
+      "category": "生活安全",
+      "description": "位置信息、指南针与时钟工具。",
+      "iconUrl": "",
+      "id": "positional",
+      "license": "GPL-3.0",
+      "name": "Positional",
+      "packageName": "app.simple.positional",
+      "source": {
+        "assetInclude": "^app-full-release\\.apk$",
+        "repo": "Hamza417/Positional",
+        "type": "github"
+      }
+    },
+    {
+      "author": "addozhang",
+      "category": "工具系统",
+      "description": "Android TV 无广告 DLNA/UPnP 投屏接收器。",
+      "iconUrl": "",
+      "id": "leancast",
+      "license": "Apache-2.0",
+      "name": "LeanCast",
+      "packageName": "app.solocraft.leancast",
+      "source": {
+        "assetInclude": "^LeanCast-[\\d.]+\\.apk$",
+        "repo": "addozhang/leancast",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
