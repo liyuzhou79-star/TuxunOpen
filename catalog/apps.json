@@ -25075,6 +25075,311 @@
         "repo": "Alone2235/DTV",
         "type": "github"
       }
+    },
+    {
+      "author": "qingchencloud",
+      "category": "官方外链",
+      "description": "OpenClaw AI 智能体手机聊天客户端，支持流式对话、图片收发与工具调用（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-clawapp",
+      "license": "NOASSERTION",
+      "name": "ClawApp",
+      "packageName": "com.qingchencloud.clawapp",
+      "source": {
+        "assetInclude": "^clawapp-[\\d.]+-debug\\.apk$",
+        "repo": "qingchencloud/clawapp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xiaojinzi123",
+      "category": "官方外链",
+      "description": "组件化 Android 记账 App，Kotlin + Compose + Room 构建（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-tally-app",
+      "license": "NOASSERTION",
+      "name": "Tally 记账",
+      "packageName": "com.xiaojinzi.tally",
+      "source": {
+        "assetInclude": "^tally-[\\d.]+\\.apk$",
+        "repo": "xiaojinzi123/TallyApp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mrfzh",
+      "category": "官方外链",
+      "description": "Android 小说阅读器，支持搜索阅读网络小说与导入本地 TXT/EPUB（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-freader",
+      "license": "NOASSERTION",
+      "name": "FReader 小说阅读器",
+      "packageName": "com.feng.freader",
+      "source": {
+        "assetInclude": "^FReader\\.apk$",
+        "repo": "Mrfzh/FReader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HankLiy",
+      "category": "官方外链",
+      "description": "Flutter 多端红果短剧客户端，Android / Windows / iOS / macOS（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-hongguojian",
+      "license": "NOASSERTION",
+      "name": "红果鉴 / 真果鉴",
+      "packageName": "com.duanju.duanju_app",
+      "source": {
+        "assetInclude": "^hongguojian-[\\d.]+\\+65-arm64-v8a\\.apk$",
+        "repo": "HankLiy/guoapp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SongTuT666",
+      "category": "影音阅读",
+      "description": "原生 Android 多音源音乐播放器，Kotlin / Jetpack Compose / Media3，液态玻璃界面。",
+      "iconUrl": "",
+      "id": "songguo-song",
+      "license": "GPL-3.0",
+      "name": "松果 SONG",
+      "packageName": "com.songguomusic.app",
+      "source": {
+        "assetInclude": "^SONG-v[\\d.]+\\.apk$",
+        "repo": "SongTuT666/Songguo-SONG",
+        "type": "github"
+      }
+    },
+    {
+      "author": "devemberteam-ops",
+      "category": "工具系统",
+      "description": "本地优先、自带 API Key 的 AI 角色扮演聊天客户端，支持 Android 等多平台。",
+      "iconUrl": "",
+      "id": "pyre",
+      "license": "AGPL-3.0",
+      "name": "Pyre",
+      "packageName": "app.pyre.client",
+      "source": {
+        "assetInclude": "^pyre-android\\.apk$",
+        "repo": "devemberteam-ops/Pyre",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fahadalijaved",
+      "category": "影音阅读",
+      "description": "IPTV + Stremio 播放器，适配 Android 手机与电视。",
+      "iconUrl": "",
+      "id": "lumora",
+      "license": "GPL-3.0",
+      "name": "Lumora",
+      "packageName": "com.fahadali.lumora",
+      "source": {
+        "assetInclude": "^Lumora-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "fahadalijaved/Lumora",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zqs1qiwan",
+      "category": "影音阅读",
+      "description": "轻量开源 D-pad IPTV 播放器，专为 Android TV 与电视盒子设计。",
+      "iconUrl": "",
+      "id": "iqtv-lite",
+      "license": "GPL-3.0",
+      "name": "IQTV Lite",
+      "packageName": "tv.iqtvlite.app",
+      "source": {
+        "assetInclude": "^IQTV-Lite-v[\\d.]+\\.apk$",
+        "repo": "zqs1qiwan/iqtvlite",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xycvip",
+      "category": "影音阅读",
+      "description": "红果短剧播放应用，支持手机、平板、Android TV 与电视盒子，兼顾触屏与遥控器。",
+      "iconUrl": "",
+      "id": "hongguotv-xycvip",
+      "license": "GPL-3.0",
+      "name": "红果TV（xycvip）",
+      "packageName": "com.x.hongguotv",
+      "source": {
+        "assetInclude": "^HongguoTV-[\\d.]+\\.apk$",
+        "repo": "xycvip/HongGuoTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "laozhangaa",
+      "category": "影音阅读",
+      "description": "红果短剧 Android 电视与投影原生客户端，支持漫剧与短剧、手机网页遥控与账号同步。",
+      "iconUrl": "",
+      "id": "hongguotv-laozhang",
+      "license": "GPL-3.0",
+      "name": "红果TV（laozhang）",
+      "packageName": "com.hongguotv",
+      "source": {
+        "assetInclude": "^hongguoTV-laozhang-v[\\d.]+\\.apk$",
+        "repo": "laozhangaa/HongGuoTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Amor5207",
+      "category": "影音阅读",
+      "description": "红果短剧 Android 电视 / 投影仪客户端，附桌面网页版。",
+      "iconUrl": "",
+      "id": "lvguo-tv",
+      "license": "GPL-3.0",
+      "name": "绿果TV",
+      "packageName": "ink.pengfei.lvguo",
+      "source": {
+        "assetInclude": "^LvguoTV-[\\d.]+\\.apk$",
+        "repo": "Amor5207/lvguo-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sushi342119",
+      "category": "影音阅读",
+      "description": "Android 小说阅读与本地书库应用。",
+      "iconUrl": "",
+      "id": "shuyu",
+      "license": "GPL-3.0",
+      "name": "书屿 Shuyu",
+      "packageName": "app.shuyu.reader",
+      "source": {
+        "assetInclude": "^shuyu-v[\\d.]+\\+\\d+-arm64-v8a\\.apk$",
+        "repo": "sushi342119/Shuyu",
+        "type": "github"
+      }
+    },
+    {
+      "author": "liying2008",
+      "category": "影音阅读",
+      "description": "轻量级第三方微博应用，具备微博基础功能，界面简洁省电省流量。",
+      "iconUrl": "",
+      "id": "simpler-weibo",
+      "license": "Apache-2.0",
+      "name": "Simpler 微博",
+      "packageName": "cc.duduhuo.simpler",
+      "source": {
+        "assetInclude": "^simpler_[\\d.]+\\.apk$",
+        "repo": "liying2008/Simpler",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zhihu-plus",
+      "category": "影音阅读",
+      "description": "知乎第三方 Android 客户端，去广告、低占用，支持内容存档。",
+      "iconUrl": "",
+      "id": "zhihu-plus-android",
+      "license": "AGPL-3.0",
+      "name": "知乎+",
+      "packageName": "com.github.zhihuplus",
+      "source": {
+        "assetInclude": "^zhihu\\+\\+-lite\\.apk$",
+        "repo": "zhihu-plus/android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dddmiku",
+      "category": "官方外链",
+      "description": "红果短剧 Android TV / 电视盒子客户端，独立源码持续更新（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-hongguo-livingroom",
+      "license": "NOASSERTION",
+      "name": "红果客厅",
+      "packageName": "cn.hongguo.tv",
+      "source": {
+        "assetInclude": "^hongguo-tv-[\\d.]+\\.APK$",
+        "repo": "dddmiku/hongguo-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ChangfengluoO71",
+      "category": "影音阅读",
+      "description": "Flutter + Rust 跨平台漫画阅读与个人漫画库管理器，支持本地漫画、NAS 与远程网盘。",
+      "iconUrl": "",
+      "id": "rch-reader",
+      "license": "MIT",
+      "name": "RCH 漫画阅读器",
+      "packageName": "com.rch.reader",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "ChangfengluoO71/RCH",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Jie009",
+      "category": "影音阅读",
+      "description": "抖音 TV 第三方客户端，原生 ExoPlayer 播放，遥控器上下滑动切换短视频。",
+      "iconUrl": "",
+      "id": "douyin-tv-jie009",
+      "license": "MIT",
+      "name": "抖音TV（Jie009）",
+      "packageName": "mulin.tvdy",
+      "source": {
+        "assetInclude": "^app-debug\\.apk$",
+        "repo": "Jie009/DouYin-TV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zhzipu",
+      "category": "影音阅读",
+      "description": "基于 TachiyomiSY 二次开发的 Android 漫画阅读器。",
+      "iconUrl": "",
+      "id": "tachiyomix",
+      "license": "Apache-2.0",
+      "name": "TachiyomiX",
+      "packageName": "com.tachiyomi.x",
+      "source": {
+        "assetInclude": "^TachiyomiX-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "zhzipu/TachiyomiX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SiqYin",
+      "category": "影音阅读",
+      "description": "第三方哔哩哔哩客户端，带 AI 界面与内容翻译。",
+      "iconUrl": "",
+      "id": "pilibabel",
+      "license": "GPL-3.0",
+      "name": "PiliBabel",
+      "packageName": "com.example.pilibabel",
+      "source": {
+        "assetInclude": "^PiliBabel\\.apk$",
+        "repo": "SiqYin/PiliBabel",
+        "type": "github"
+      }
+    },
+    {
+      "author": "conezcc",
+      "category": "影音阅读",
+      "description": "基于 Mihon 的 Android 漫画阅读器，增加水波纹翻页、文字增强与分区阅读。",
+      "iconUrl": "",
+      "id": "shihon",
+      "license": "Apache-2.0",
+      "name": "Shihon",
+      "packageName": "app.shihon",
+      "source": {
+        "assetInclude": "^Shihon-v[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "conezcc/Shihon",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
