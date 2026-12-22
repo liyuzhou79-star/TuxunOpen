@@ -19276,6 +19276,307 @@
         "repo": "googol-apps/Gallery",
         "type": "github"
       }
+    },
+    {
+      "author": "devhubapp",
+      "category": "工具系统",
+      "description": "GitHub 通知与动态客户端。",
+      "iconUrl": "",
+      "id": "devhub",
+      "license": "AGPL-3.0",
+      "name": "DevHub",
+      "packageName": "com.devhubapp",
+      "source": {
+        "assetInclude": "^DevHub-[\\d.]+\\.apk$",
+        "repo": "devhubapp/devhub",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mytv-android",
+      "category": "影音阅读",
+      "description": "电视直播 IPTV 播放器，适配手机与电视。",
+      "iconUrl": "",
+      "id": "mytv-android",
+      "license": "AGPL-3.0",
+      "name": "电视直播",
+      "packageName": "com.github.mytv.android",
+      "source": {
+        "assetInclude": "^mytv-android-tv-[\\d.]+-arm64-v8a-sdk23-original\\.apk$",
+        "repo": "mytv-android/mytv-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "WirelessAlien",
+      "category": "工具系统",
+      "description": "解压 rar、zip、7z 等压缩包。",
+      "iconUrl": "",
+      "id": "zipxtract",
+      "license": "GPL-3.0",
+      "name": "ZipXtract",
+      "packageName": "com.wirelessalien.zipxtract",
+      "source": {
+        "assetInclude": "^zipxtract-v[\\d.]+\\.apk$",
+        "repo": "WirelessAlien/ZipXtract",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TonnyL",
+      "category": "影音阅读",
+      "description": "知乎日报等文章阅读应用。",
+      "iconUrl": "",
+      "id": "paperplane",
+      "license": "Apache-2.0",
+      "name": "PaperPlane",
+      "packageName": "com.marktony.zhihudaily",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "TonnyL/PaperPlane",
+        "type": "github"
+      }
+    },
+    {
+      "author": "getodk",
+      "category": "生活安全",
+      "description": "离线表单数据采集应用。",
+      "iconUrl": "",
+      "id": "odk-collect",
+      "license": "Apache-2.0",
+      "name": "ODK Collect",
+      "packageName": "org.odk.collect.android",
+      "source": {
+        "assetInclude": "^ODK-Collect-v[\\d.]+\\.apk$",
+        "repo": "getodk/collect",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yueeng",
+      "category": "影音阅读",
+      "description": "琉璃神社 Android 客户端。",
+      "iconUrl": "",
+      "id": "hacg",
+      "license": "Apache-2.0",
+      "name": "琉璃神社",
+      "packageName": "io.github.yueeng.hacg",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "yueeng/hacg",
+        "type": "github"
+      }
+    },
+    {
+      "author": "oxygen-updater",
+      "category": "官方外链",
+      "description": "OnePlus/OPPO 系统更新助手（无许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-oxygen-updater",
+      "license": "NOASSERTION",
+      "name": "Oxygen Updater",
+      "packageName": "com.arjanvlek.oxygenupdater",
+      "source": {
+        "assetInclude": "^Oxygen\\.Updater\\.[\\d.]+\\.apk$",
+        "repo": "oxygen-updater/os-updater",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "zapstore",
+      "category": "工具系统",
+      "description": "基于 Nostr 的应用商店。",
+      "iconUrl": "",
+      "id": "zapstore",
+      "license": "MIT",
+      "name": "Zapstore",
+      "packageName": "dev.zapstore.app",
+      "source": {
+        "assetInclude": "^zapstore-[\\d.]+\\.apk$",
+        "repo": "zapstore/zapstore",
+        "type": "github"
+      }
+    },
+    {
+      "author": "axiel7",
+      "category": "影音阅读",
+      "description": "MyAnimeList 第三方客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "moelist",
+      "license": "GPL-3.0",
+      "name": "MoeList",
+      "packageName": "com.axiel7.moelist",
+      "source": {
+        "assetInclude": "^moelist-v[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "axiel7/MoeList",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Moderpach",
+      "category": "工具系统",
+      "description": "让应用在息屏时保持运行。",
+      "iconUrl": "",
+      "id": "extinguish",
+      "license": "GPL-3.0",
+      "name": "Extinguish",
+      "packageName": "own.moderpach.extinguish",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Moderpach/Extinguish",
+        "type": "github"
+      }
+    },
+    {
+      "author": "arikw",
+      "category": "工具系统",
+      "description": "把网站变成独立 Android 应用。",
+      "iconUrl": "",
+      "id": "wrappli",
+      "license": "GPL-3.0",
+      "name": "Wrappli",
+      "packageName": "net.wzmn.wrappli",
+      "source": {
+        "assetInclude": "^wrappli\\.apk$",
+        "repo": "arikw/wrappli",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Suwayomi",
+      "category": "影音阅读",
+      "description": "Suwayomi 漫画服务器客户端。",
+      "iconUrl": "",
+      "id": "suwayomi-jui",
+      "license": "MPL-2.0",
+      "name": "Suwayomi-JUI",
+      "packageName": "ca.gosyer.jui.android",
+      "source": {
+        "assetInclude": "^Suwayomi-JUI-android\\.apk$",
+        "repo": "Suwayomi/Suwayomi-JUI",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Timingyyds",
+      "category": "影音阅读",
+      "description": "Folia 音乐播放器 Android 版。",
+      "iconUrl": "",
+      "id": "folia-android",
+      "license": "AGPL-3.0",
+      "name": "Folia",
+      "packageName": "ti.folia.ming",
+      "source": {
+        "assetInclude": "^Folia-v[\\d.]+-ti\\.folia\\.ming-debug\\.apk$",
+        "repo": "Timingyyds/folia-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "naaammme",
+      "category": "影音阅读",
+      "description": "Bilibili 第三方客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "pilipro",
+      "license": "GPL-3.0",
+      "name": "PiliPro",
+      "packageName": "com.example.pilipro",
+      "source": {
+        "assetInclude": "^PiliPro_android_[\\d.]+-[0-9a-f]+\\+\\d+_arm64-v8a\\.apk$",
+        "repo": "naaammme/pilipro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "adamosmanski",
+      "category": "工具系统",
+      "description": "把摄像头变成带背景移除的虚拟摄像头。",
+      "iconUrl": "",
+      "id": "vision",
+      "license": "GPL-3.0",
+      "name": "Vision",
+      "packageName": "com.adamosmanski.vision",
+      "source": {
+        "assetInclude": "^Vision-[\\d.]+\\.apk$",
+        "repo": "adamosmanski/Vision",
+        "type": "github"
+      }
+    },
+    {
+      "author": "realth000",
+      "category": "影音阅读",
+      "description": "天使动漫论坛客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "tsdm-client",
+      "license": "MIT",
+      "name": "天使动漫论坛",
+      "packageName": "kzs.th000.tsdm_client",
+      "source": {
+        "assetInclude": "^tsdm_client-arm64_v8a\\.apk$",
+        "repo": "realth000/tsdm_client",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GAME-OVER-op",
+      "category": "浏览器隐私",
+      "description": "绕过网络封锁的工具。",
+      "iconUrl": "",
+      "id": "zdt-d",
+      "license": "GPL-3.0",
+      "name": "ZDT-D",
+      "packageName": "com.android.zdtd.service",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "GAME-OVER-op/ZDT-D",
+        "type": "github"
+      }
+    },
+    {
+      "author": "liuran001",
+      "category": "工具系统",
+      "description": "搞机助手·R，玩机工具箱（仓库已归档）。",
+      "iconUrl": "",
+      "id": "gjzs",
+      "license": "GPL-3.0",
+      "name": "搞机助手·R",
+      "packageName": "gjzs.online",
+      "source": {
+        "assetInclude": "^GJZS\\.R_v[\\d.]+[0-9a-f]*_\\d+_release\\.apk$",
+        "repo": "liuran001/GJZS",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Fleker",
+      "category": "影音阅读",
+      "description": "Android TV 直播频道播放器。",
+      "iconUrl": "",
+      "id": "cumulustv",
+      "license": "MIT",
+      "name": "CumulusTV",
+      "packageName": "com.felkertech.n.cumulustv",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Fleker/CumulusTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Predidit",
+      "category": "影音阅读",
+      "description": "Bilibili 第三方客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "bilineo",
+      "license": "GPL-3.0",
+      "name": "BiliNeo",
+      "packageName": "com.predidit.bilineo",
+      "source": {
+        "assetInclude": "^bilineo_android_[\\d.]+\\.apk$",
+        "repo": "Predidit/BiliNeo",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
