@@ -540,9 +540,40 @@ internal fun DetailScreen(
             }
             if (restDescription.isNotBlankEntry()) {
                 SectionTitleEntry("介绍")
+                var introExpanded by rememberFalseStateEntry(app.id)
                 AppLargeTextEntry(
-                    restDescription
+                    if (introExpanded ||
+                        restDescription.lengthEntry() <= 600
+                    ) {
+                        restDescription
+                    } else {
+                        restDescription.takeEntry(600)
+                            .trimEndEntry() + "…"
+                    }
                 )
+                if (restDescription.lengthEntry() > 600) {
+                    AppTextButtonEntry(
+                        onClick = {
+                            introExpanded = !introExpanded
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppPlainTextEntry(
+                            if (introExpanded) {
+                                "收起介绍"
+                            } else {
+                                "展开介绍全文"
+                            }
+                        )
+                        AppIconEntry(
+                            if (introExpanded) {
+                                IconExpandLess
+                            } else {
+                                IconExpandMore
+                            }
+                        )
+                    }
+                }
             }
             // Compact actions (v3.4.0 redesign): compare and
             // subscriptions as small chips, not essay cards.
@@ -797,6 +828,29 @@ internal fun DetailScreen(
                     }
                     var notesExpanded by rememberFalseStateEntry(app.id)
                     AppColumnPadding18 {
+                        if (notes.lengthEntry() > 600) {
+                            AppTextButtonEntry(
+                                onClick = {
+                                    notesExpanded = !notesExpanded
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    if (notesExpanded) {
+                                        "收起更新说明"
+                                    } else {
+                                        "展开全文"
+                                    }
+                                )
+                                AppIconEntry(
+                                    if (notesExpanded) {
+                                        IconExpandLess
+                                    } else {
+                                        IconExpandMore
+                                    }
+                                )
+                            }
+                        }
                         AppBodyTextEntry(
                             text = if (notesExpanded ||
                                 notes.lengthEntry() <= 600
@@ -896,6 +950,33 @@ internal fun DetailScreen(
                     appContextEntry()
                 GroupCard {
                     AppColumnPadding18 {
+                        if (olderHistory.sizeEntry() > 3) {
+                            AppTextButtonEntry(
+                                onClick = {
+                                    historyExpanded =
+                                        !historyExpanded
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppIconEntry(
+                                    if (historyExpanded) {
+                                        IconExpandLess
+                                    } else {
+                                        IconExpandMore
+                                    },
+                                    modifier = SharedSize18
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    if (historyExpanded) {
+                                        "收起，只看最近三条"
+                                    } else {
+                                        "展开全部 " +
+                                            olderHistory.sizeEntry() + " 条"
+                                    }
+                                )
+                            }
+                        }
                         // Slim (v4.9.0): default the three
                         // newest older entries; the rest sit
                         // behind one expand toggle instead of
