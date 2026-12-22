@@ -13218,6 +13218,309 @@
         "repo": "lab-ok/galaxy-optimization-advanced-tool",
         "type": "github"
       }
+    },
+    {
+      "author": "7723mod",
+      "category": "工具系统",
+      "description": "免 Root 的 Xposed 框架管理器，修补 APK 嵌入模块。",
+      "iconUrl": "",
+      "id": "npatch",
+      "license": "GPL-3.0",
+      "name": "NPatch",
+      "packageName": "top.nkbe.npatch",
+      "source": {
+        "assetInclude": "^manager-v[\\d.]+-\\d+-release\\.apk$",
+        "repo": "7723mod/NPatch",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zacharee",
+      "category": "工具系统",
+      "description": "解锁系统隐藏的 SystemUI 调校选项。",
+      "iconUrl": "",
+      "id": "systemui-tuner",
+      "license": "MIT",
+      "name": "SystemUI Tuner",
+      "packageName": "com.zacharee1.systemuituner",
+      "source": {
+        "assetInclude": "^SystemUITuner_\\d+-release\\.apk$",
+        "repo": "zacharee/Tweaker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zacharee",
+      "category": "工具系统",
+      "description": "下载三星设备官方固件。",
+      "iconUrl": "",
+      "id": "bifrost",
+      "license": "MIT",
+      "name": "Bifrost",
+      "packageName": "tk.zwander.samsungfirmwaredownloader",
+      "source": {
+        "assetInclude": "^bifrost_android_[\\d.]+\\.apk$",
+        "repo": "zacharee/Bifrost",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Tobi823",
+      "category": "工具系统",
+      "description": "更新 Firefox 等隐私浏览器。",
+      "iconUrl": "",
+      "id": "ffupdater",
+      "license": "GPL-3.0",
+      "name": "FFUpdater",
+      "packageName": "de.marmaro.krt.ffupdater",
+      "source": {
+        "assetInclude": "^ffupdater-release\\.apk$",
+        "repo": "Tobi823/ffupdater",
+        "type": "github"
+      }
+    },
+    {
+      "author": "vvb2060",
+      "category": "官方外链",
+      "description": "轻量强大的 APK 安装器（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-package-installer",
+      "license": "NOASSERTION",
+      "name": "Package Installer",
+      "packageName": "io.github.vvb2060.packageinstaller",
+      "source": {
+        "assetInclude": "^PackageInstaller-v[\\d.]+\\.apk$",
+        "repo": "vvb2060/PackageInstaller",
+        "type": "github"
+      }
+    },
+    {
+      "author": "VegaBobo",
+      "category": "工具系统",
+      "description": "为每个应用单独选择语言。",
+      "iconUrl": "",
+      "id": "language-selector",
+      "license": "Apache-2.0",
+      "name": "Language Selector",
+      "packageName": "vegabobo.languageselector",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "VegaBobo/Language-Selector",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fcaronte",
+      "category": "工具系统",
+      "description": "借 Shizuku 静默安装 APK。",
+      "iconUrl": "",
+      "id": "king-installer",
+      "license": "GPL-3.0",
+      "name": "KingInstaller",
+      "packageName": "com.example.kinginstaller",
+      "source": {
+        "assetInclude": "^KingInstaller-v[\\d.]+\\.apk$",
+        "repo": "fcaronte/KingInstaller",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Miuzarte",
+      "category": "工具系统",
+      "description": "在安卓上投屏控制另一台安卓设备。",
+      "iconUrl": "",
+      "id": "scrcpy-for-android",
+      "license": "Apache-2.0",
+      "name": "ScrcpyForAndroid",
+      "packageName": "io.github.miuzarte.scrcpyforandroid",
+      "source": {
+        "assetInclude": "^ScrcpyForAndroid-v[\\d.]+-app-universal-release\\.apk$",
+        "repo": "Miuzarte/ScrcpyForAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "henrichg",
+      "category": "工具系统",
+      "description": "按事件自动切换手机情景模式。",
+      "iconUrl": "",
+      "id": "phone-profiles-plus",
+      "license": "Apache-2.0",
+      "name": "PhoneProfilesPlus",
+      "packageName": "sk.henrichg.phoneprofilesplus",
+      "source": {
+        "assetInclude": "^PhoneProfilesPlus\\.apk$",
+        "repo": "henrichg/PhoneProfilesPlus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Clon1998",
+      "category": "官方外链",
+      "description": "Klipper/Moonraker 3D 打印机控制（许可证未被 SPDX 识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-mobileraker",
+      "license": "NOASSERTION",
+      "name": "Mobileraker",
+      "packageName": "com.mobileraker.android",
+      "source": {
+        "assetInclude": "^mobileraker-[\\d.]+\\.apk$",
+        "repo": "Clon1998/mobileraker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zacharee",
+      "category": "工具系统",
+      "description": "在锁屏上添加小部件。",
+      "iconUrl": "",
+      "id": "widgets-anywhere",
+      "license": "MIT",
+      "name": "Widgets Anywhere",
+      "packageName": "tk.zwander.lockscreenwidgets",
+      "source": {
+        "assetInclude": "^WidgetsAnywhere_[\\d.]+-release\\.apk$",
+        "repo": "zacharee/LockscreenWidgets",
+        "type": "github"
+      }
+    },
+    {
+      "author": "herzhenr",
+      "category": "工具系统",
+      "description": "检测设备 Play Integrity 完整性。",
+      "iconUrl": "",
+      "id": "spic",
+      "license": "MIT",
+      "name": "SPIC",
+      "packageName": "com.henrikherzig.playintegritychecker",
+      "source": {
+        "assetInclude": "^spic-v[\\d.]+\\.apk$",
+        "repo": "herzhenr/spic-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "CasperVerswijvelt",
+      "category": "工具系统",
+      "description": "恢复独立的 Wi-Fi 与移动数据磁贴。",
+      "iconUrl": "",
+      "id": "better-internet-tiles",
+      "license": "GPL-3.0",
+      "name": "Better Internet Tiles",
+      "packageName": "be.casperverswijvelt.unifiedinternetqs",
+      "source": {
+        "assetInclude": "^app-release-github\\.apk$",
+        "repo": "CasperVerswijvelt/Better-Internet-Tiles",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Bingblop",
+      "category": "工具系统",
+      "description": "借 ADB/Shizuku 管理应用与设备。",
+      "iconUrl": "",
+      "id": "adb-root-toolbox",
+      "license": "GPL-3.0",
+      "name": "ADB Application Manager",
+      "packageName": "com.bloatware.bingblop",
+      "source": {
+        "assetInclude": "^ADB_Application_Manager_Pro-v[\\d.]+-universal\\.apk$",
+        "repo": "Bingblop/ADB-Root-Toolbox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "C10udburst",
+      "category": "工具系统",
+      "description": "全屏灰度显示，指定应用保留彩色。",
+      "iconUrl": "",
+      "id": "grayscaler",
+      "license": "GPL-3.0",
+      "name": "Grayscaler",
+      "packageName": "io.github.cloudburst.grayscaler",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "C10udburst/Grayscaler",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mahmutaunal",
+      "category": "工具系统",
+      "description": "按使用场景自动切换屏幕刷新率。",
+      "iconUrl": "",
+      "id": "adaptive-hz",
+      "license": "MIT",
+      "name": "Adaptive Hz",
+      "packageName": "com.mahmutalperenunal.adaptivehz",
+      "source": {
+        "assetInclude": "^AdaptiveHz-v[\\d.]+\\.apk$",
+        "repo": "mahmutaunal/Adaptive-Hz",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LinerSRT",
+      "category": "官方外链",
+      "description": "一键关闭全部传感器（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-sensors-off",
+      "license": "NOASSERTION",
+      "name": "SensorsOff",
+      "packageName": "ru.liner.sensorprivacy",
+      "source": {
+        "assetInclude": "^SensorsOff\\.[\\d.]+\\.apk$",
+        "repo": "LinerSRT/SensorsOff",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yshalsager",
+      "category": "工具系统",
+      "description": "借 Shizuku 执行自定义 Shell 快捷操作。",
+      "iconUrl": "",
+      "id": "shizuku-shortcuts",
+      "license": "GPL-3.0",
+      "name": "Shizuku Shortcuts",
+      "packageName": "com.yshalsager.shizukushortcuts",
+      "source": {
+        "assetInclude": "^ShizukuShortcuts-v[\\d.]+-release\\.apk$",
+        "repo": "yshalsager/ShizukuShortcuts",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kerneldroid",
+      "category": "工具系统",
+      "description": "查看与编辑系统设置数据库。",
+      "iconUrl": "",
+      "id": "setedit-plus",
+      "license": "MIT",
+      "name": "SetEditPlus",
+      "packageName": "com.seteditplus",
+      "source": {
+        "assetInclude": "^setedit-[\\d.]+_release\\.apk$",
+        "repo": "kerneldroid/SetEditPlus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Nightdavisao",
+      "category": "工具系统",
+      "description": "添加系统未支持的语言区域。",
+      "iconUrl": "",
+      "id": "multi-locale",
+      "license": "MIT",
+      "name": "MultiLocale",
+      "packageName": "io.nightdavisao.multilocale",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Nightdavisao/MultiLocale",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
