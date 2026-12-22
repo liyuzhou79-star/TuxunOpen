@@ -12914,6 +12914,310 @@
         "repo": "CKopoer/BiliSail",
         "type": "github"
       }
+    },
+    {
+      "author": "MRepoApp",
+      "category": "工具系统",
+      "description": "Magisk/KernelSU/APatch 模块管理器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "mrepo",
+      "license": "GPL-3.0",
+      "name": "MRepo",
+      "packageName": "dev.sanmer.mrepo",
+      "source": {
+        "assetInclude": "^MRepo-[\\d.]+[.\\w-]*-release\\.apk$",
+        "repo": "MRepoApp/MRepo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Smooth-E",
+      "category": "工具系统",
+      "description": "一键开关无线调试。",
+      "iconUrl": "",
+      "id": "wireless-adb-switch",
+      "license": "GPL-3.0",
+      "name": "Wireless ADB Switch",
+      "packageName": "moe.smoothie.wadbs",
+      "source": {
+        "assetInclude": "^wadbs-v[\\d.]+\\.apk$",
+        "repo": "Smooth-E/wireless-adb-switch",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimonMarquis",
+      "category": "工具系统",
+      "description": "Firebase Cloud Messaging 调试工具箱。",
+      "iconUrl": "",
+      "id": "fcm-toolbox",
+      "license": "Apache-2.0",
+      "name": "FCM Toolbox",
+      "packageName": "fr.smarquis.fcm",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "SimonMarquis/FCM-toolbox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MiForge",
+      "category": "官方外链",
+      "description": "小米设备解锁与线刷工具（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-mitools",
+      "license": "NOASSERTION",
+      "name": "MiTools",
+      "packageName": "com.offici5l.mitools",
+      "source": {
+        "assetInclude": "^MiTools-[\\d.]+\\.apk$",
+        "repo": "MiForge/MiTools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "northmendo",
+      "category": "工具系统",
+      "description": "借 Root/Shizuku 停止后台应用省电提速。",
+      "iconUrl": "",
+      "id": "appzuku",
+      "license": "GPL-3.0",
+      "name": "Appzuku",
+      "packageName": "com.northmendo.Appzuku",
+      "source": {
+        "assetInclude": "^Appzuku-[\\d.]+\\.apk$",
+        "repo": "northmendo/Appzuku",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kakathic",
+      "category": "工具系统",
+      "description": "在手机上解包与重打包 ROM 和 APK。",
+      "iconUrl": "",
+      "id": "tool-tree",
+      "license": "Apache-2.0",
+      "name": "Tool-Tree",
+      "packageName": "com.tool.tree",
+      "source": {
+        "assetInclude": "^Tool-Tree\\.[\\d.]+\\.apk$",
+        "repo": "Kakathic/Tool-Tree",
+        "type": "github"
+      }
+    },
+    {
+      "author": "codehasan",
+      "category": "工具系统",
+      "description": "悬浮窗显示当前应用包名与 Activity 类名。",
+      "iconUrl": "",
+      "id": "current-activity",
+      "license": "GPL-3.0",
+      "name": "Current Activity",
+      "packageName": "io.github.ratul.topactivity",
+      "source": {
+        "assetInclude": "^curent-activity_global_v[\\d.]+\\.apk$",
+        "repo": "codehasan/Current-Activity",
+        "type": "github"
+      }
+    },
+    {
+      "author": "adivenxnataly",
+      "category": "工具系统",
+      "description": "独立版 KernelSU 模块 WebUI。",
+      "iconUrl": "",
+      "id": "ksuwebui",
+      "license": "GPL-3.0",
+      "name": "KsuWebUI",
+      "packageName": "io.github.a13e300.ksuwebui",
+      "source": {
+        "assetInclude": "^KsuWebUI-[\\d.-]+-release\\.apk$",
+        "repo": "adivenxnataly/KsuWebUI",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ZhhHugoChang",
+      "category": "官方外链",
+      "description": "Android TV 大屏工具箱（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-pushtv",
+      "license": "NOASSERTION",
+      "name": "PushTV",
+      "packageName": "com.example.pushtv",
+      "source": {
+        "assetInclude": "^PushTV_v[\\d.]+_release_arm64-v8a\\.apk$",
+        "repo": "ZhhHugoChang/PushTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "QingGeTech",
+      "category": "官方外链",
+      "description": "系统级安卓全能工具箱（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-onedroid",
+      "license": "NOASSERTION",
+      "name": "OneDroid",
+      "packageName": "tech.qingge.onedroid",
+      "source": {
+        "assetInclude": "^app-release-[\\d.]+\\.apk$",
+        "repo": "QingGeTech/OneDroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "uamo11",
+      "category": "工具系统",
+      "description": "双栏文件管理器兼逆向工具套件。",
+      "iconUrl": "",
+      "id": "openmanager",
+      "license": "GPL-3.0",
+      "name": "OpenManager",
+      "packageName": "com.y.om",
+      "source": {
+        "assetInclude": "^OpenManager-v[\\d.]+-release\\.apk$",
+        "repo": "uamo11/OpenManager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ravindu644",
+      "category": "工具系统",
+      "description": "把 Root 手机变成 U 盘、光驱与 USB 网卡键盘。",
+      "iconUrl": "",
+      "id": "usb-arsenal",
+      "license": "GPL-3.0",
+      "name": "USB Arsenal",
+      "packageName": "com.usbarsenal.app",
+      "source": {
+        "assetInclude": "^usb-arsenal-v[\\d.]+-[0-9a-f]+\\.apk$",
+        "repo": "ravindu644/USB-Arsenal",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ZUANVFX01",
+      "category": "工具系统",
+      "description": "Root 设备内核参数管理器。",
+      "iconUrl": "",
+      "id": "zkm",
+      "license": "GPL-3.0",
+      "name": "ZKM Kernel Manager",
+      "packageName": "com.zuan.kernelmanager",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "ZUANVFX01/ZKM",
+        "type": "github"
+      }
+    },
+    {
+      "author": "parallelcc",
+      "category": "工具系统",
+      "description": "免 Root 配置 Mix Flip 外屏可用应用。",
+      "iconUrl": "",
+      "id": "mixfliptool",
+      "license": "GPL-3.0",
+      "name": "MixFlipTool",
+      "packageName": "com.parallelc.mixfliptool",
+      "source": {
+        "assetInclude": "^MixFlipTool_[\\d.]+\\.apk$",
+        "repo": "parallelcc/MixFlipTool",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jojczak",
+      "category": "工具系统",
+      "description": "用手写笔模拟鼠标光标操作设备。",
+      "iconUrl": "",
+      "id": "penmouses",
+      "license": "GPL-3.0",
+      "name": "PenMouse S",
+      "packageName": "pl.jojczak.penmouses",
+      "source": {
+        "assetInclude": "^PenMouse_S_v[\\d.]+\\.apk$",
+        "repo": "jojczak/PenMouseS",
+        "type": "github"
+      }
+    },
+    {
+      "author": "udmodz0",
+      "category": "官方外链",
+      "description": "借 Shizuku 免 Root 克隆应用与多开空间（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-clonespace",
+      "license": "NOASSERTION",
+      "name": "CloneSpace",
+      "packageName": "com.clonespace.app",
+      "source": {
+        "assetInclude": "^CloneSpace-v[\\d.]+\\.apk$",
+        "repo": "udmodz0/adb-cloner",
+        "type": "github"
+      }
+    },
+    {
+      "author": "saroo98",
+      "category": "工具系统",
+      "description": "离线剪贴板历史，支持搜索与图片。",
+      "iconUrl": "",
+      "id": "klipino",
+      "license": "GPL-3.0",
+      "name": "Klipino",
+      "packageName": "app.klipino",
+      "source": {
+        "assetInclude": "^Klipino\\.apk$",
+        "repo": "saroo98/klipino",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rushiranpise",
+      "category": "工具系统",
+      "description": "查找、安装与更新 Xposed/LSPosed 模块。",
+      "iconUrl": "",
+      "id": "lsposed-modules-manager",
+      "license": "GPL-3.0",
+      "name": "LSPosed Modules Manager",
+      "packageName": "io.github.rushiranpise.modulesmanager",
+      "source": {
+        "assetInclude": "^ModulesManager-v[\\d.]+-release\\.apk$",
+        "repo": "rushiranpise/lsposed-modules-manager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cameleonnbss",
+      "category": "工具系统",
+      "description": "免 Root 调校 vivo/iQOO OriginOS 刷新率等设置。",
+      "iconUrl": "",
+      "id": "originos-toolkit",
+      "license": "MIT",
+      "name": "OriginOS Toolkit",
+      "packageName": "dev.cameleonnbss.originostoolkit",
+      "source": {
+        "assetInclude": "^originos-toolkit-[\\d.]+-release\\.apk$",
+        "repo": "cameleonnbss/originos-toolkit",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lab-ok",
+      "category": "工具系统",
+      "description": "免 Root 调校三星 Galaxy 的 DPI 与刷新率。",
+      "iconUrl": "",
+      "id": "goat-galaxy",
+      "license": "GPL-3.0",
+      "name": "GOAT",
+      "packageName": "com.labok.goat",
+      "source": {
+        "assetInclude": "^GOAT-[\\d.]+\\.apk$",
+        "repo": "lab-ok/galaxy-optimization-advanced-tool",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
