@@ -11403,6 +11403,307 @@
         "repo": "HatsuneMikuUwU/MikuBoxForAndroid",
         "type": "github"
       }
+    },
+    {
+      "author": "Droid-Deck",
+      "category": "工具系统",
+      "description": "把安卓手机变成 SteamOS 风格的游戏启动器。",
+      "iconUrl": "",
+      "id": "droiddeck",
+      "license": "GPL-3.0",
+      "name": "DroidDeck",
+      "packageName": "com.droiddeck.launcher",
+      "source": {
+        "assetInclude": "^DroidDeck-[\\d.]+\\.apk$",
+        "repo": "Droid-Deck/DroidDeck",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dupitydumb",
+      "category": "影音阅读",
+      "description": "轻量跨平台本地音乐播放器。",
+      "iconUrl": "",
+      "id": "audion",
+      "license": "GPL-3.0",
+      "name": "Audion",
+      "packageName": "com.audionplayer.audion",
+      "source": {
+        "assetInclude": "^audion_[\\d.-]+_android\\.apk$",
+        "repo": "dupitydumb/Audion",
+        "type": "github"
+      }
+    },
+    {
+      "author": "svenuks",
+      "category": "官方外链",
+      "description": "免 Root 为 Pixel 开启 VoLTE/VoNR/VoWiFi（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-ims-for-pixel",
+      "license": "NOASSERTION",
+      "name": "ImsForPixel",
+      "packageName": "com.svenuks.imsforpixel",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "svenuks/ImsForPixel",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kerneldroid",
+      "category": "工具系统",
+      "description": "Shizuku 分支，Material 3 Expressive 界面与新版 SDK 适配。",
+      "iconUrl": "",
+      "id": "nightzuku",
+      "license": "Apache-2.0",
+      "name": "Nightzuku",
+      "packageName": "kerneldroid.nightzuku",
+      "source": {
+        "assetInclude": "^nightzuku-v.+-release\\.apk$",
+        "repo": "kerneldroid/Nightzuku",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nichind",
+      "category": "工具系统",
+      "description": "跨平台媒体与文件下载归档工具。",
+      "iconUrl": "",
+      "id": "comine",
+      "license": "GPL-3.0",
+      "name": "Comine",
+      "packageName": "com.nichind.comine",
+      "source": {
+        "assetInclude": "^comine-[\\d.]+-universal\\.apk$",
+        "repo": "nichind/comine",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mihsian77",
+      "category": "工具系统",
+      "description": "安卓上的 Windows 模拟环境工具箱，按机型匹配 GPU 驱动与运行库。",
+      "iconUrl": "",
+      "id": "emubox",
+      "license": "MIT",
+      "name": "EmuBox",
+      "packageName": "com.emubox.app",
+      "source": {
+        "assetInclude": "^EmuBox-[\\d.]+\\.apk$",
+        "repo": "mihsian77/Emubox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cr-zhichen",
+      "category": "工具系统",
+      "description": "免 Root 经 Shizuku 切换默认密码管理器与自动填充服务。",
+      "iconUrl": "",
+      "id": "password-manager-switch",
+      "license": "MIT",
+      "name": "Password Manager Switch",
+      "packageName": "cn.zgccrui.passwordswitch",
+      "source": {
+        "assetInclude": "^password-manager-switch-v[\\d.]+\\.apk$",
+        "repo": "cr-zhichen/password-manager-switch",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tuyafeng",
+      "category": "工具系统",
+      "description": "锁定屏幕方向的小工具。",
+      "iconUrl": "",
+      "id": "orientation-lock",
+      "license": "GPL-3.0",
+      "name": "OrientationLock",
+      "packageName": "com.tuyafeng.orientationlock",
+      "source": {
+        "assetInclude": "^OrientationLock_v[\\d.]+\\.apk$",
+        "repo": "tuyafeng/OrientationLock",
+        "type": "github"
+      }
+    },
+    {
+      "author": "8enet",
+      "category": "工具系统",
+      "description": "Android AppOps 权限管理前端。",
+      "iconUrl": "",
+      "id": "appopsx",
+      "license": "MIT",
+      "name": "AppOpsX",
+      "packageName": "com.zzzmode.appopsx",
+      "source": {
+        "assetInclude": "^appopsx-[\\d.]+\\.apk$",
+        "repo": "8enet/AppOpsX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "heckmon",
+      "category": "工具系统",
+      "description": "安卓端极简代码编辑器与 IDE。",
+      "iconUrl": "",
+      "id": "roxum-ide",
+      "license": "MIT",
+      "name": "Roxum IDE",
+      "packageName": "com.roxum",
+      "source": {
+        "assetInclude": "^roxum-full\\.apk$",
+        "repo": "heckmon/roxum-ide",
+        "type": "github"
+      }
+    },
+    {
+      "author": "itsdrnoob",
+      "category": "工具系统",
+      "description": "流量用量监测工具。",
+      "iconUrl": "",
+      "id": "datamonitor",
+      "license": "GPL-3.0",
+      "name": "DataMonitor",
+      "packageName": "com.drnoob.datamonitor",
+      "source": {
+        "assetInclude": "^DataMonitor-v[\\d.]+\\.apk$",
+        "repo": "itsdrnoob/DataMonitor",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Khang-NT",
+      "category": "工具系统",
+      "description": "基于 FFmpeg 的开源媒体格式转换工具。",
+      "iconUrl": "",
+      "id": "android-media-converter",
+      "license": "GPL-3.0",
+      "name": "Android Media Converter",
+      "packageName": "com.github.khangnt.mcp",
+      "source": {
+        "assetInclude": "^app-arm8-release\\.apk$",
+        "repo": "Khang-NT/Android-Media-Converter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ravindu644",
+      "category": "工具系统",
+      "description": "把已 Root 手机变成真正的路由器热点。",
+      "iconUrl": "",
+      "id": "virtualap",
+      "license": "GPL-3.0",
+      "name": "VirtualAP",
+      "packageName": "com.virtualap.app",
+      "source": {
+        "assetInclude": "^VirtualAP-v[\\d.]+-[0-9a-f]+\\.apk$",
+        "repo": "ravindu644/VirtualAP",
+        "type": "github"
+      }
+    },
+    {
+      "author": "klyx-dev",
+      "category": "工具系统",
+      "description": "轻量高性能的安卓代码编辑器。",
+      "iconUrl": "",
+      "id": "klyx",
+      "license": "GPL-3.0",
+      "name": "Klyx",
+      "packageName": "com.klyx",
+      "source": {
+        "assetInclude": "^klyx-[\\d.]+-universal\\.apk$",
+        "repo": "klyx-dev/klyx",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GitMag",
+      "category": "工具系统",
+      "description": "经 Shizuku 在 Android Auto 车机屏上运行普通手机应用。",
+      "iconUrl": "",
+      "id": "anyauto",
+      "license": "GPL-3.0",
+      "name": "AnyAuto",
+      "packageName": "com.mag.anyauto",
+      "source": {
+        "assetInclude": "^AnyAuto-[\\d.]+\\.apk$",
+        "repo": "GitMag/AnyAuto",
+        "type": "github"
+      }
+    },
+    {
+      "author": "catpuppyapp",
+      "category": "工具系统",
+      "description": "安卓端 Git 客户端。",
+      "iconUrl": "",
+      "id": "puppygit",
+      "license": "GPL-3.0",
+      "name": "PuppyGit",
+      "packageName": "com.catpuppyapp.puppygit.play.pro",
+      "source": {
+        "assetInclude": "^app-universal-release\\.apk$",
+        "repo": "catpuppyapp/PuppyGit",
+        "type": "github"
+      }
+    },
+    {
+      "author": "virresh",
+      "category": "工具系统",
+      "description": "用电视遥控器本身控制的 Android TV 虚拟鼠标。",
+      "iconUrl": "",
+      "id": "matvt",
+      "license": "GPL-3.0",
+      "name": "matvt",
+      "packageName": "io.github.virresh.matvt",
+      "source": {
+        "assetInclude": "^matvt-app-release-v[\\d.]+\\.apk$",
+        "repo": "virresh/matvt",
+        "type": "github"
+      }
+    },
+    {
+      "author": "developer-krushna",
+      "category": "工具系统",
+      "description": "安卓端 DEX 字节码编辑器。",
+      "iconUrl": "",
+      "id": "dex-editor-android",
+      "license": "Apache-2.0",
+      "name": "Dex Editor Android",
+      "packageName": "modder.hub.dexeditor",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "developer-krushna/Dex-Editor-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tranleduy2000",
+      "category": "工具系统",
+      "description": "安卓端 Java IDE，带补全、编译与签名。",
+      "iconUrl": "",
+      "id": "javaide",
+      "license": "GPL-3.0",
+      "name": "JavaIDE",
+      "packageName": "com.duy.compiler.javanide",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "tranleduy2000/javaide",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ventic",
+      "category": "影音阅读",
+      "description": "桌面与安卓的媒体库与 BitTorrent 播放器。",
+      "iconUrl": "",
+      "id": "ventic",
+      "license": "MIT",
+      "name": "Ventic",
+      "packageName": "com.ventic.app",
+      "source": {
+        "assetInclude": "^Ventic\\.apk$",
+        "repo": "ventic/ventic",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
