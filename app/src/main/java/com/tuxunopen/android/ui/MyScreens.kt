@@ -211,6 +211,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.258.0 · 5356" to "我的页收藏/下载记录/离线安装包三名单展开入口提前到名单上面，底部按钮保留；名单顺序不变。",
     "v10.257.0 · 5356" to "更新页待更新/已忽略/已是最新版三区展开入口提前到名单上面，底部按钮保留；名单顺序不变。",
     "v10.256.0 · 5356" to "首页分类名单标题带真实计数、展开入口提前到名单上面，更新页已忽略/已是最新版标题带计数；名单顺序不变。",
     "v10.255.0 · 5356" to "详情页权限、版本历史、同一作者、同类推荐分区标题带真实计数；名单顺序不变。",
@@ -2002,6 +2003,24 @@ private fun OfflineScreen(
                         }
                     }
                 }
+                if (packages.sizeEntry() > 15) {
+                    itemEntry(key = "offline-expand-top", contentType = "offline-expand-top") {
+                        AppTextButtonEntry(
+                            onClick = {
+                                offlineExpanded = !offlineExpanded
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry(
+                                if (offlineExpanded) {
+                                    "收起，只看前十五个"
+                                } else {
+                                    "展开全部 ${packages.sizeEntry()} 个"
+                                }
+                            )
+                        }
+                    }
+                }
                 itemsEntry(shownPackages, key = { it.file.absolutePathEntry() }, contentType = { "app" }) { pkg ->
                     val isActive = pkg.app?.id in activeIds
                     AppCardEntry(
@@ -2822,6 +2841,24 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
             )
         } else {
             AppPageList16 {
+                if (records.sizeEntry() > 15) {
+                    itemEntry(key = "records-expand-top", contentType = "records-expand-top") {
+                        AppTextButtonEntry(
+                            onClick = {
+                                recordsExpanded = !recordsExpanded
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry(
+                                if (recordsExpanded) {
+                                    "收起，只看最近 15 条"
+                                } else {
+                                    "展开全部 ${records.sizeEntry()} 条记录"
+                                }
+                            )
+                        }
+                    }
+                }
                 itemsIndexedEntry(
                     if (recordsExpanded) records else records.takeCachedEntry(15),
                     key = { index, record -> record.appId + record.timeMillis + index },
@@ -5357,6 +5394,24 @@ private fun FavoritesScreen(
             )
         } else {
             AppPageList16 {
+                if (favorites.sizeEntry() > 20) {
+                    itemEntry(key = "favorites-expand-top", contentType = "favorites-expand-top") {
+                        AppTextButtonEntry(
+                            onClick = {
+                                favoritesExpanded = !favoritesExpanded
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry(
+                                if (favoritesExpanded) {
+                                    "收起，只看前二十个"
+                                } else {
+                                    "展开全部 ${favorites.sizeEntry()} 个"
+                                }
+                            )
+                        }
+                    }
+                }
                 itemsEntry(shownFavorites, key = { it.listKey }, contentType = { "app" }) { app ->
                     AppColumnEntry(modifier = sharedAnimateItem()) {
                         AppRowEntry(
