@@ -16854,6 +16854,310 @@
         "repo": "KoalaSat/nostros",
         "type": "github"
       }
+    },
+    {
+      "author": "margbug01",
+      "category": "影音阅读",
+      "description": "抖音与红果短剧原生客户端（TV 版）。",
+      "iconUrl": "",
+      "id": "mydouyin-tv",
+      "license": "Apache-2.0",
+      "name": "MyDouyin TV",
+      "packageName": "dev.margbug.mydouyin.tv",
+      "source": {
+        "assetInclude": "^mydouyin-tv-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "margbug01/MyDouyin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ravindu644",
+      "category": "工具系统",
+      "description": "LXC 式容器运行时，在安卓上原生运行完整 Linux 发行版。",
+      "iconUrl": "",
+      "id": "droidspaces",
+      "license": "GPL-3.0",
+      "name": "Droidspaces",
+      "packageName": "com.droidspaces.app",
+      "source": {
+        "assetInclude": "^Droidspaces-universal-v[\\d.]+\\.apk$",
+        "repo": "ravindu644/Droidspaces-OSS",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yamada95",
+      "category": "浏览器隐私",
+      "description": "V2Ray 客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "kitsunebi",
+      "license": "MIT",
+      "name": "Kitsunebi",
+      "packageName": "fun.kitsunebi.kitsunebi4android",
+      "source": {
+        "assetInclude": "^Kitsunebi-v[\\d.]+\\.apk$",
+        "repo": "yamada95/kitsunebi-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "15dd",
+      "category": "官方外链",
+      "description": "第三方轻小说文库客户端（仓库已归档、无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-wenku8reader",
+      "license": "NOASSERTION",
+      "name": "轻小说文库",
+      "packageName": "com.cyh128.hikari_novel",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "15dd/wenku8reader",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "boyan01",
+      "category": "官方外链",
+      "description": "Flutter 俄罗斯方块（仓库无明确许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-flutter-tetris",
+      "license": "NOASSERTION",
+      "name": "Flutter Tetris",
+      "packageName": "com.example.tetris",
+      "source": {
+        "assetInclude": "^android\\.app\\.apk$",
+        "repo": "boyan01/flutter-tetris",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "nikhilvishwakarma00",
+      "category": "影音阅读",
+      "description": "无广告 YouTube Music 第三方客户端。",
+      "iconUrl": "",
+      "id": "velune",
+      "license": "GPL-3.0",
+      "name": "Velune",
+      "packageName": "com.nikhil.yt",
+      "source": {
+        "assetInclude": "^velune-universal-release\\.apk$",
+        "repo": "nikhilvishwakarma00/Velune",
+        "type": "github"
+      }
+    },
+    {
+      "author": "2dust",
+      "category": "浏览器隐私",
+      "description": "V2Ray 客户端，支持 v2fly 内核。",
+      "iconUrl": "",
+      "id": "v2flyng",
+      "license": "GPL-3.0",
+      "name": "v2flyNG",
+      "packageName": "com.v2ray.v2fly",
+      "source": {
+        "assetInclude": "^v2flyNG_[\\d.]+_arm64-v8a\\.apk$",
+        "repo": "2dust/v2flyNG",
+        "type": "github"
+      }
+    },
+    {
+      "author": "techjarves",
+      "category": "工具系统",
+      "description": "手机上的 AI 编程 IDE，可运行 Linux 命令与改代码。",
+      "iconUrl": "",
+      "id": "mobile-harness",
+      "license": "MIT",
+      "name": "Mobile Harness",
+      "packageName": "com.jarves.mh",
+      "source": {
+        "assetInclude": "^mobile-harness-online\\.apk$",
+        "repo": "techjarves/Mobile-Harness",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BHznJNs",
+      "category": "生活安全",
+      "description": "用 100Hz 声音缓解晕车晕船。",
+      "iconUrl": "",
+      "id": "motion-ease-tune",
+      "license": "GPL-3.0",
+      "name": "MotionEaseTune",
+      "packageName": "com.bhznjns.motion_ease_tune",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "BHznJNs/MotionEaseTune",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NuoRan",
+      "category": "游戏",
+      "description": "电脑玩安卓游戏的投屏伴侣端，键位映射与手柄支持。",
+      "iconUrl": "",
+      "id": "gamescrcpy-companion",
+      "license": "Apache-2.0",
+      "name": "GameScrcpy Companion",
+      "packageName": "com.gamescrcpy.companion",
+      "source": {
+        "assetInclude": "^companion-release\\.apk$",
+        "repo": "NuoRan/GameScrcpy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GcsSloop",
+      "category": "影音阅读",
+      "description": "diycode 社区安卓客户端。",
+      "iconUrl": "",
+      "id": "diycode",
+      "license": "Apache-2.0",
+      "name": "diycode",
+      "packageName": "com.gcssloop.diycode",
+      "source": {
+        "assetInclude": "^diycode-v[\\d.]+\\.apk$",
+        "repo": "GcsSloop/diycode",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Xmader",
+      "category": "工具系统",
+      "description": "Aria2 图形界面安卓客户端。",
+      "iconUrl": "",
+      "id": "aria-ng-gui",
+      "license": "MIT",
+      "name": "AriaNg GUI",
+      "packageName": "com.xmader.aria_ng_gui_android",
+      "source": {
+        "assetInclude": "^AriaNgGUI-Android-v[\\d.]+\\.apk$",
+        "repo": "Xmader/aria-ng-gui-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lampa-app",
+      "category": "官方外链",
+      "description": "LAMPA 媒体客户端浏览器（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-lampa",
+      "license": "NOASSERTION",
+      "name": "LAMPA",
+      "packageName": "top.rootu.lampa",
+      "source": {
+        "assetInclude": "^app-lite-release\\.apk$",
+        "repo": "lampa-app/LAMPA",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "GGBondLab",
+      "category": "工具系统",
+      "description": "兼容 HICAR 的安卓车机接收端。",
+      "iconUrl": "",
+      "id": "openhc",
+      "license": "GPL-3.0",
+      "name": "OpenHC",
+      "packageName": "io.github.gcbond.openhc",
+      "source": {
+        "assetInclude": "^OpenHC-[\\d.]+\\.apk$",
+        "repo": "GGBondLab/OpenHC",
+        "type": "github"
+      }
+    },
+    {
+      "author": "flyun",
+      "category": "生活安全",
+      "description": "原生 AI 聊天客户端，支持 ChatGPT、Gemini、Claude 与 DeepSeek。",
+      "iconUrl": "",
+      "id": "chatair",
+      "license": "GPL-3.0",
+      "name": "chatAir",
+      "packageName": "info.flyun.chatair",
+      "source": {
+        "assetInclude": "^chatAir_[\\d.]+\\.apk$",
+        "repo": "flyun/chatAir",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fabricezhang",
+      "category": "工具系统",
+      "description": "吾爱破解论坛第三方安卓客户端。",
+      "iconUrl": "",
+      "id": "lcg",
+      "license": "MIT",
+      "name": "吾爱破解",
+      "packageName": "top.easelink.lcg",
+      "source": {
+        "assetInclude": "^lcg-[\\d.]+\\.apk$",
+        "repo": "fabricezhang/lcg",
+        "type": "github"
+      }
+    },
+    {
+      "author": "avadhesh18",
+      "category": "官方外链",
+      "description": "AT4K 桌面启动器（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-at4k",
+      "license": "NOASSERTION",
+      "name": "AT4K Launcher",
+      "packageName": "com.overdevs.at4k",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "avadhesh18/at4k",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "hegaojian",
+      "category": "影音阅读",
+      "description": "玩安卓开放 API 客户端，Kotlin 练手项目。",
+      "iconUrl": "",
+      "id": "wanandroid-hegj",
+      "license": "Apache-2.0",
+      "name": "WanAndroid",
+      "packageName": "me.hegj.wandroid",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "hegaojian/WanAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "shellus",
+      "category": "生活安全",
+      "description": "闲置安卓机在浏览器里接打电话、收发短信（客户端）。",
+      "iconUrl": "",
+      "id": "phonelink-client",
+      "license": "MIT",
+      "name": "PhoneLink Client",
+      "packageName": "app.phonelink.client",
+      "source": {
+        "assetInclude": "^phonelink-client-v[\\d.]+\\.apk$",
+        "repo": "shellus/phonelink",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SpolzerMod",
+      "category": "影音阅读",
+      "description": "Yandex Music 非官方客户端，Rust 编写。",
+      "iconUrl": "",
+      "id": "yamusic-rs",
+      "license": "GPL-3.0",
+      "name": "yamusic-rs",
+      "packageName": "io.github.spolzermod.yamusicrs",
+      "source": {
+        "assetInclude": "^yamusic-rs-arm64-v8a\\.apk$",
+        "repo": "SpolzerMod/yamusic-rs",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
