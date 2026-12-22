@@ -211,6 +211,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.265.0 · 5356" to "搜索页可以下拉刷新目录，和首页下拉同一动作；关键词和筛选状态不变。",
     "v10.264.0 · 5356" to "分类页可以下拉刷新目录，和首页下拉同一动作；选中分类和展开状态不变。",
     "v10.263.0 · 5356" to "更新页可以下拉重新检测，和右上角刷新按钮同一动作；名单顺序和展开状态不变。",
     "v10.262.0 · 5356" to "首页各精选分区和分类精选标题带真实显示计数，滑之前就知道每区几行；名单顺序不变。",

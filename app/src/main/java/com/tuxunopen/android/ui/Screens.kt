@@ -3346,6 +3346,18 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 }
             }
         }
+        // search-pull-refresh (v10.265.0):
+        // pull down on the search results to
+        // refresh the catalog, same action
+        // as the home pull-to-refresh.
+        PullToRefreshBox(
+            isRefreshing = state.refreshing,
+            onRefresh = {
+                state.refreshEntry()
+                hapticsTickEntry()
+            },
+            modifier = SharedFillMaxSize,
+        ) {
         AnimatedContentEntry(
             targetState = results.isEmptyEntry(),
             label = "search-results",
@@ -3484,6 +3496,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     }
                 }
             }
+        }
         }
         }
     }
