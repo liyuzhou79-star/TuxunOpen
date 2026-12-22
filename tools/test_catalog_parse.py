@@ -40,7 +40,18 @@ def main():
     seen = set()
     kept = []
     for a in apps:
-        i = str(a.get("id") or "").strip()
+        # v10.202.0 structural round 2: id 0/1 is
+        # derived from the github repo slug, exactly
+        # as the parser restores it.
+        i = a.get("id")
+        if isinstance(i, int) and i in (0, 1):
+            so = a.get("so") or a.get("source")
+            repo = (so[1] if isinstance(so, list)
+                    and len(so) > 1 else
+                    so if isinstance(so, str) else "")
+            slug = repo.split("/")[-1].lower()
+            i = slug if i == 0 else "~" + slug
+        i = str(i or "").strip()
         if i and i not in seen:
             seen.add(i)
             kept.append(a)
