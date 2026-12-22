@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.GitHubAuth
 import com.tuxunopen.android.data.lowercaseEntry
@@ -429,6 +430,81 @@ internal fun GitHubScreen(
                             color = appOnSurfaceVariantColorEntry()
                         )
                         else -> {
+                            // starred-download-missing
+                            // (v10.282.0): starred but not
+                            // installed yet can queue in one
+                            // tap; the same list feeds the
+                            // count and the download loop.
+                            // External entries and anything
+                            // already downloading, queued,
+                            // verifying or ready to install
+                            // never count and never re-queue.
+                            val starredNotInstalled =
+                                arrayListEntry<CatalogApp>(
+                                    shelf.sizeEntry()
+                                )
+                            for (app in shelf) {
+                                val dl = state.downloads[app.id]
+                                if (!app.isExternal &&
+                                    state.installedEntry(app) == null &&
+                                    dl !is DownloadState.Queued &&
+                                    dl !is DownloadState.Downloading &&
+                                    dl !is DownloadState.Verifying &&
+                                    dl !is DownloadState.ReadyToInstall
+                                ) {
+                                    starredNotInstalled.addEntry(app)
+                                }
+                            }
+                            if (starredNotInstalled.sizeEntry() > 0) {
+                                AppCenterRowEntry {
+                                    AppBodyTextEntry(
+                                        "星标的里面 " +
+                                            starredNotInstalled
+                                                .sizeEntry() +
+                                            " 个还没装",
+                                        modifier =
+                                            sharedWeightEntry(1f)
+                                    )
+                                    SpacerW12Entry()
+                                    AppButtonEntry(
+                                        onClick = {
+                                            if (state.offlineMode) {
+                                                message =
+                                                    "离线模式开着，" +
+                                                        "没有开始下载。" +
+                                                        "去「我的 → 设置」" +
+                                                        "关掉离线模式再下。"
+                                            } else {
+                                                for (app in
+                                                    starredNotInstalled
+                                                ) {
+                                                    state
+                                                        .downloadEntry(app)
+                                                }
+                                                message =
+                                                    "已排队下载 " +
+                                                        starredNotInstalled
+                                                            .sizeEntry() +
+                                                        " 个星标的 App，" +
+                                                        "去下载队列看进度。"
+                                            }
+                                            hapticsTickEntry()
+                                        },
+                                    ) {
+                                        AppIconEntry(
+                                            IconDownload,
+                                            modifier = SharedSize18
+                                        )
+                                        SpacerW6Entry()
+                                        AppPlainTextEntry(
+                                            "下载这 " +
+                                                starredNotInstalled
+                                                    .sizeEntry() +
+                                                " 个"
+                                        )
+                                    }
+                                }
+                            }
                             GroupCard {
                                 for (app in shelf) {
                                     AppCenterRowEntry(
