@@ -14432,6 +14432,312 @@
         "repo": "Rikj000/Android-Auto-XLauncher-Unlocked",
         "type": "github"
       }
+    },
+    {
+      "author": "islavikfx",
+      "category": "工具系统",
+      "description": "重置安卓/广告 ID、隐藏设备属性、删系统应用。",
+      "iconUrl": "",
+      "id": "android-spoof",
+      "license": "MIT",
+      "name": "Android Spoof",
+      "packageName": "com.islavikfx.spoof",
+      "source": {
+        "assetInclude": "^AndroidSpoof\\.apk$",
+        "repo": "islavikfx/Android-Spoof",
+        "type": "github"
+      }
+    },
+    {
+      "author": "shi-zi-feng",
+      "category": "工具系统",
+      "description": "Root 本地备份手机数据，带校验与回滚。",
+      "iconUrl": "",
+      "id": "crate-backup",
+      "license": "MIT",
+      "name": "CrateBackup",
+      "packageName": "io.cratebackup.app",
+      "source": {
+        "assetInclude": "^CrateBackup\\-v[\\d.]+\\.apk$",
+        "repo": "shi-zi-feng/CrateBackup",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SinaXhpm",
+      "category": "工具系统",
+      "description": "跨平台网络工具集。",
+      "iconUrl": "",
+      "id": "echoes",
+      "license": "MIT",
+      "name": "Echoes",
+      "packageName": "com.sinaxhpm.echoes",
+      "source": {
+        "assetInclude": "^Echoes\\-Android\\.apk$",
+        "repo": "SinaXhpm/Echoes",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Curzyori",
+      "category": "工具系统",
+      "description": "免 Root 提取、分享与备份已装应用 APK。",
+      "iconUrl": "",
+      "id": "ex-apk",
+      "license": "Apache-2.0",
+      "name": "ExAPK",
+      "packageName": "com.curzyori.exapk",
+      "source": {
+        "assetInclude": "^ExAPK\\-V[\\d.]+\\.apk$",
+        "repo": "Curzyori/ex-apk",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tignioj",
+      "category": "官方外链",
+      "description": "免 Root 定时隐藏应用与锁屏（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-auto-freeze",
+      "license": "NOASSERTION",
+      "name": "AutoFreezeApp",
+      "packageName": "com.tignioj.freezeapp",
+      "source": {
+        "assetInclude": "^AutoFreezeAppV[\\d.]+\\-install\\-directly\\.apk$",
+        "repo": "tignioj/AutoFreezeApp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "osscv",
+      "category": "官方外链",
+      "description": "网络诊断与系统信息工具箱（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-cvtoolkit",
+      "license": "NOASSERTION",
+      "name": "CV Toolkit",
+      "packageName": "cv.toolkit",
+      "source": {
+        "assetInclude": "^CVToolkit\\-V\\d+\\-release\\.apk$",
+        "repo": "osscv/CVToolkit",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Qutaiba-Khader",
+      "category": "官方外链",
+      "description": "免 Root 的剪贴板历史管理（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-easy-clipboard",
+      "license": "NOASSERTION",
+      "name": "Easy Clipboard",
+      "packageName": "com.easyclipboard.app",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "Qutaiba-Khader/easy-clipboard",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jacopotediosi",
+      "category": "官方外链",
+      "description": "解锁 Google 应用隐藏功能（仓库已归档、许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-gappsmod",
+      "license": "NOASSERTION",
+      "name": "GAppsMod",
+      "packageName": "com.jacopomii.gappsmod",
+      "source": {
+        "assetInclude": "^GoogleDialerMod\\-[\\d.]+\\-release\\.apk$",
+        "repo": "jacopotediosi/GAppsMod",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yqs112358",
+      "category": "官方外链",
+      "description": "Root 监控 tombed 进程与应用（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-tombed-monitor",
+      "license": "NOASSERTION",
+      "name": "TombedMonitor",
+      "packageName": "com.yqs112358.tombedappsmonitor",
+      "source": {
+        "assetInclude": "^TombedMonitor\\-[\\d.]+\\.apk$",
+        "repo": "yqs112358/TombedMonitor",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LittleCabbage-00",
+      "category": "官方外链",
+      "description": "工具箱，含文件与字符串加解密（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-toolbox-littlecabbage",
+      "license": "NOASSERTION",
+      "name": "Toolbox",
+      "packageName": "com.example.cryptoapp",
+      "source": {
+        "assetInclude": "^Toolbox\\-v[\\d.]+\\-arm\\d+\\-v\\d+a\\.apk$",
+        "repo": "LittleCabbage-00/Toolbox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Samantha-fd",
+      "category": "工具系统",
+      "description": "借 Shizuku 暂停选中应用而不卸载。",
+      "iconUrl": "",
+      "id": "freezer",
+      "license": "MIT",
+      "name": "Freezer",
+      "packageName": "com.juneapps.freezer",
+      "source": {
+        "assetInclude": "^freezer\\-v[\\d.]+\\-release\\.apk$",
+        "repo": "Samantha-fd/Freezer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Spring-bulid",
+      "category": "工具系统",
+      "description": "内核 Root 管理器，带恢复维护工具。",
+      "iconUrl": "",
+      "id": "makosu",
+      "license": "GPL-3.0",
+      "name": "MakoSU",
+      "packageName": "com.makosu.manager",
+      "source": {
+        "assetInclude": "^MakoSU_v[\\d.]+_\\d+\\-release\\.apk$",
+        "repo": "Spring-bulid/MakoSU",
+        "type": "github"
+      }
+    },
+    {
+      "author": "pisoj",
+      "category": "工具系统",
+      "description": "经典安卓风的网络工具箱。",
+      "iconUrl": "",
+      "id": "og-nettools",
+      "license": "Apache-2.0",
+      "name": "OG NetTools",
+      "packageName": "xyz.pisoj.og.nettools",
+      "source": {
+        "assetInclude": "^og\\-nettools_[\\d.]+\\.apk$",
+        "repo": "pisoj/og-nettools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Bahoz420",
+      "category": "工具系统",
+      "description": "保存通知历史，可重发与提醒。",
+      "iconUrl": "",
+      "id": "renotify",
+      "license": "GPL-3.0",
+      "name": "ReNotify",
+      "packageName": "com.renotify.oss",
+      "source": {
+        "assetInclude": "^ReNotify\\-[\\d.]+\\.apk$",
+        "repo": "Bahoz420/ReNotify-App-OpenSource",
+        "type": "github"
+      }
+    },
+    {
+      "author": "it-at-m",
+      "category": "工具系统",
+      "description": "实时监控设备网络状态。",
+      "iconUrl": "",
+      "id": "signalo",
+      "license": "MIT",
+      "name": "Signalo",
+      "packageName": "de.muenchen.appcenter.signalo",
+      "source": {
+        "assetInclude": "^Signalo_v[\\d.]+\\.apk$",
+        "repo": "it-at-m/signalo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MDP43140",
+      "category": "工具系统",
+      "description": "更方便地停止后台耗电应用。",
+      "iconUrl": "",
+      "id": "superfreezz-next",
+      "license": "GPL-3.0",
+      "name": "SuperFreezZ Next",
+      "packageName": "io.mdp43140.superfreeze_next",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "MDP43140/SuperFreezZ_Next",
+        "type": "github"
+      }
+    },
+    {
+      "author": "akash705",
+      "category": "工具系统",
+      "description": "传感器、测量、换算等二十余种工具。",
+      "iconUrl": "",
+      "id": "toolbox-android",
+      "license": "MIT",
+      "name": "Toolbox",
+      "packageName": "com.vedtechnologies.toolbox",
+      "source": {
+        "assetInclude": "^toolbox\\-[\\d.]+\\.apk$",
+        "repo": "akash705/Toolbox-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Zykrave",
+      "category": "工具系统",
+      "description": "三十余种日常小工具合一。",
+      "iconUrl": "",
+      "id": "toolixhub",
+      "license": "Apache-2.0",
+      "name": "ToolixHub",
+      "packageName": "com.zykrave.toolixhub",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "Zykrave/ToolixHub",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AgusRomeroL",
+      "category": "工具系统",
+      "description": "让 Pixel 的 Video Boost 保持开启。",
+      "iconUrl": "",
+      "id": "video-boost-ao",
+      "license": "MIT",
+      "name": "Video Boost AO",
+      "packageName": "com.agustin.videoboostao",
+      "source": {
+        "assetInclude": "^VideoBoostAO\\-v[\\d.]+\\.apk$",
+        "repo": "AgusRomeroL/video-boost-ao",
+        "type": "github"
+      }
+    },
+    {
+      "author": "seht",
+      "category": "工具系统",
+      "description": "在通知与快捷设置里调音量。",
+      "iconUrl": "",
+      "id": "volume-notification",
+      "license": "Apache-2.0",
+      "name": "Volume Notification",
+      "packageName": "net.hyx.app.volumenotification",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "seht/volumenotification",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
