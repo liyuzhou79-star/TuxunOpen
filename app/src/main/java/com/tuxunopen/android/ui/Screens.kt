@@ -2517,6 +2517,25 @@ internal fun CategoryScreen(
                             )
                         }
                     }
+                    if (group.sizeEntry() > 20) {
+                        itemEntry(key = "category-expand-top-$category", contentType = "category-expand-top-$category") {
+                            AppTextButtonEntry(
+                                onClick = {
+                                    showAllCat = !showAllCat
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    if (showAllCat) {
+                                        "收起，只看前二十个"
+                                    } else {
+                                        "展开全部 " +
+                                            group.sizeEntry() + " 个"
+                                    }
+                                )
+                            }
+                        }
+                    }
                     itemsEntry(shownGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                         AppRowEntry(
                             modifier = sharedAnimateItem(),
@@ -3358,6 +3377,25 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         } else {
             AppPageList(state = searchListState) {
+                if (results.sizeEntry() > 30) {
+                    itemEntry(key = "search-expand-top", contentType = "search-expand-top") {
+                        AppTextButtonEntry(
+                            onClick = {
+                                showAllResults = !showAllResults
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry(
+                                if (showAllResults) {
+                                    "收起，只看前三十个"
+                                } else {
+                                    "展开全部 " +
+                                        results.sizeEntry() + " 个"
+                                }
+                            )
+                        }
+                    }
+                }
                 itemsEntry(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
                     AppRowEntry(
                         modifier = sharedAnimateItem(),

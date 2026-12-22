@@ -449,6 +449,15 @@ internal fun DetailScreen(
                     IconCalendarMonth
                 )
                 InfoChipEntry(app.category, IconFolder)
+                app.stars?.letEntry {
+                    InfoChipEntry(
+                        "★ " + formatStarsEntry(it),
+                        IconStar
+                    )
+                }
+                if (app.license.isNotBlankEntry()) {
+                    InfoChipEntry(app.license, IconGavel)
+                }
             }
 
             }
