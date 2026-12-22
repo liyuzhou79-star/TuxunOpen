@@ -21428,6 +21428,307 @@
         "repo": "Jaqennn/LiteCast",
         "type": "github"
       }
+    },
+    {
+      "author": "ycngmn",
+      "category": "浏览器隐私",
+      "description": "无广告的 Facebook Lite 第三方客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "nobook",
+      "license": "GPL-3.0",
+      "name": "Nobook",
+      "packageName": "com.ycngmn.nobook",
+      "source": {
+        "assetInclude": "^Nobook_v[\\d.]+\\.apk$",
+        "repo": "ycngmn/Nobook",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Spikeysanju",
+      "category": "生活安全",
+      "description": "极简记账应用，记录日常支出。",
+      "iconUrl": "",
+      "id": "expenso",
+      "license": "Apache-2.0",
+      "name": "Expenso",
+      "packageName": "dev.spikeysanju.expensetracker",
+      "source": {
+        "assetInclude": "^Expenso\\.apk$",
+        "repo": "Spikeysanju/Expenso",
+        "type": "github"
+      }
+    },
+    {
+      "author": "JunWan666",
+      "category": "工具系统",
+      "description": "在安卓手机本地部署和管理 AstrBot，支持 QQ/微信机器人与 PRoot Ubuntu，无需 Root。",
+      "iconUrl": "",
+      "id": "astrbot-for-android",
+      "license": "MIT",
+      "name": "AstrBot for Android",
+      "packageName": "io.astrbot.android",
+      "source": {
+        "assetInclude": "^AstrBot-for-Android-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "JunWan666/astrbot-for-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "googol-apps",
+      "category": "影音阅读",
+      "description": "基于 ExoPlayer/Media3 的轻量安卓媒体播放器。",
+      "iconUrl": "",
+      "id": "audiofy",
+      "license": "Apache-2.0",
+      "name": "Audiofy",
+      "packageName": "com.prime.player",
+      "source": {
+        "assetInclude": "^app-release-unsigned-signed\\.apk$",
+        "repo": "googol-apps/Audiofy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cr4sh-me",
+      "category": "工具系统",
+      "description": "快速启动 NetHunter 渗透测试工具的启动器。",
+      "iconUrl": "",
+      "id": "nhlauncher",
+      "license": "GPL-3.0",
+      "name": "NHLauncher",
+      "packageName": "com.cr4sh.nhlauncher",
+      "source": {
+        "assetInclude": "^NHLauncher\\.apk$",
+        "repo": "cr4sh-me/NHLauncher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cameleonnbss",
+      "category": "工具系统",
+      "description": "无线协议研究、NFC/RFID 与硬件模拟多功能工具。",
+      "iconUrl": "",
+      "id": "dolphy-enhanced",
+      "license": "GPL-3.0",
+      "name": "Dolphy Enhanced",
+      "packageName": "com.droid.dolphy",
+      "source": {
+        "assetInclude": "^Dolphy-Enhanced-v[\\d.]+-debug\\.apk$",
+        "repo": "cameleonnbss/dolphy-enhanced",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mazurio",
+      "category": "官方外链",
+      "description": "自重健身训练应用（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-bodyweight-fitness",
+      "license": "NOASSERTION",
+      "name": "Bodyweight Fitness",
+      "packageName": "com.bodyweight.fitness.free",
+      "source": {
+        "assetInclude": "^app-free-release\\.apk$",
+        "repo": "mazurio/bodyweight-fitness-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yanisplugg",
+      "category": "浏览器隐私",
+      "description": "基于 Xray 与 sing-box 核心的 VPN 客户端，支持主流协议与 DNS 隧道。",
+      "iconUrl": "",
+      "id": "yptun",
+      "license": "GPL-3.0",
+      "name": "YPtun",
+      "packageName": "org.yptun.app",
+      "source": {
+        "assetInclude": "^YPtun-[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "yanisplugg/yptun",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tharunbirla",
+      "category": "影音阅读",
+      "description": "从社交媒体与流媒体平台下载视频。",
+      "iconUrl": "",
+      "id": "fetchit",
+      "license": "MIT",
+      "name": "FetchIt",
+      "packageName": "com.tharunbirla.fetchit",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "tharunbirla/FetchIt",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Modificator",
+      "category": "工具系统",
+      "description": "为墨水屏阅读器设计的安卓桌面。",
+      "iconUrl": "",
+      "id": "e-ink-launcher",
+      "license": "Apache-2.0",
+      "name": "E-Ink Launcher",
+      "packageName": "cn.modificator.launcher",
+      "source": {
+        "assetInclude": "^app-epd-release\\.apk$",
+        "repo": "Modificator/E-Ink-Launcher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "itsvic-dev",
+      "category": "生活安全",
+      "description": "快递包裹追踪应用。",
+      "iconUrl": "",
+      "id": "deliveries",
+      "license": "GPL-3.0",
+      "name": "Deliveries",
+      "packageName": "dev.itsvic.parceltracker",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "itsvic-dev/deliveries",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Iamlooker",
+      "category": "生活安全",
+      "description": "健身训练日志应用。",
+      "iconUrl": "",
+      "id": "kenko",
+      "license": "GPL-3.0",
+      "name": "Kenko",
+      "packageName": "com.looker.kenko",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Iamlooker/Kenko",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OlauncherCF",
+      "category": "工具系统",
+      "description": "简洁无杂物的极简桌面（仓库已归档）。",
+      "iconUrl": "",
+      "id": "olauncher-cf",
+      "license": "GPL-3.0",
+      "name": "Olauncher CF",
+      "packageName": "app.olaunchercf",
+      "source": {
+        "assetInclude": "^OlauncherCF\\.apk$",
+        "repo": "OlauncherCF/OlauncherCF",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hash-checker",
+      "category": "工具系统",
+      "description": "为文件和文本生成并比对哈希值（仓库已归档）。",
+      "iconUrl": "",
+      "id": "hash-checker",
+      "license": "MIT",
+      "name": "Hash Checker",
+      "packageName": "com.smlnskgmail.jaman.hashchecker",
+      "source": {
+        "assetInclude": "^hash-checker_no-google-play_[\\d.]+\\.apk$",
+        "repo": "hash-checker/hash-checker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lilstiffy",
+      "category": "工具系统",
+      "description": "虚拟定位应用，无广告。",
+      "iconUrl": "",
+      "id": "mockgps-lilstiffy",
+      "license": "GPL-3.0",
+      "name": "MockGps",
+      "packageName": "com.lilstiffy.mockgps",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "lilstiffy/MockGps",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sadellie",
+      "category": "工具系统",
+      "description": "KWGT 替代品，创建自定义安卓桌面小部件。",
+      "iconUrl": "",
+      "id": "sukko",
+      "license": "GPL-3.0",
+      "name": "Sukko",
+      "packageName": "io.github.sadellie.sukko",
+      "source": {
+        "assetInclude": "^androidApp-release\\.apk$",
+        "repo": "sadellie/sukko",
+        "type": "github"
+      }
+    },
+    {
+      "author": "meow-rs",
+      "category": "浏览器隐私",
+      "description": "Clash/mihomo 安卓客户端，Flutter 界面。",
+      "iconUrl": "",
+      "id": "meow-android",
+      "license": "MIT",
+      "name": "Meow",
+      "packageName": "io.github.madeye.meow",
+      "source": {
+        "assetInclude": "^meow-v[\\d.]+-universal\\.apk$",
+        "repo": "meow-rs/meow-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sankerXD",
+      "category": "游戏",
+      "description": "现代化 J2ME 模拟器，支持手柄与全局按键映射。",
+      "iconUrl": "",
+      "id": "jl-modern",
+      "license": "Apache-2.0",
+      "name": "JL-Modern",
+      "packageName": "io.github.sankerxd.jlmodern",
+      "source": {
+        "assetInclude": "^JL-Modern_[\\d.]+\\.apk$",
+        "repo": "sankerXD/JL-Modern",
+        "type": "github"
+      }
+    },
+    {
+      "author": "axlecho",
+      "category": "影音阅读",
+      "description": "漫画浏览器。",
+      "iconUrl": "",
+      "id": "mhviewer",
+      "license": "Apache-2.0",
+      "name": "MHViewer",
+      "packageName": "com.axlecho.mhviewer",
+      "source": {
+        "assetInclude": "^mhviewer[\\d.]+\\.apk$",
+        "repo": "axlecho/MHViewer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "astarivi",
+      "category": "影音阅读",
+      "description": "基于 XDCC 的免费动漫流媒体平台客户端。",
+      "iconUrl": "",
+      "id": "kaizoyu",
+      "license": "GPL-3.0",
+      "name": "Kaizoyu",
+      "packageName": "com.astarivi.kaizoyu",
+      "source": {
+        "assetInclude": "^app-mainline-arm64-v8a-release\\.apk$",
+        "repo": "astarivi/Kaizoyu",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
