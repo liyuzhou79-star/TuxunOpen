@@ -3708,6 +3708,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim121 = root.optInt("slim121", 0) == 1
+        // Slim (v10.238.0): hundred-twenty-second slim, bundled
+        // fallback only (top-level slim122
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim122 = root.optInt("slim122", 0) == 1
+        fun expandSlim122Text(value: String): String =
+            value
+                .replace("ÚM", "BSUMS")
+                .replace("ÚL", "oName")
+                .replace("ÚK", "Gable")
+                .replace("ÚJ", "Close")
+                .replace("ÚI", "night")
+                .replace("ÚH", "novel")
+                .replace("ÚG", "Trakt")
+                .replace("ÚF", "movie")
+                .replace("ÚE", "fetch")
+                .replace("ÚD", "skips")
+                .replace("ÚC", "MacOS")
+                .replace("ÚB", "thank")
+                .replace("ÚA", "alive")
+                .replace("Úz", "Sorry")
+                .replace("Úy", "Color")
+                .replace("Úx", "decide")
+                .replace("Úw", "OpenCV")
+                .replace("Úv", "sorted")
+                .replace("Úu", "Market")
+                .replace("Út", "shadow")
+                .replace("Ús", "likely")
+                .replace("Úr", "deprec")
+                .replace("Úq", "Script")
+                .replace("Úp", "Events")
+                .replace("Úo", "glitch")
+                .replace("Ún", "vector")
+                .replace("Úm", "keypad")
+                .replace("Úl", "Future")
+                .replace("Úk", "punctu")
+                .replace("Új", "denied")
+                .replace("Úi", "poster")
+                .replace("Úh", "Neural")
+                .replace("Úg", "Drawer")
+                .replace("Úf", "binder")
+                .replace("Úe", "loader")
+                .replace("Úd", "severity")
+                .replace("Úc", "Scanning")
+                .replace("Úb", "Fetching")
+                .replace("Úa", "Airsonic")
+                .replace("Ú9", "Pressure")
+                .replace("Ú8", "branding")
+                .replace("Ú7", "Browsing")
+                .replace("Ú6", "Chapters")
+                .replace("Ú5", "per-game")
+                .replace("Ú4", "frequent")
+                .replace("Ú3", "Pipeline")
+                .replace("Ú2", "one-shot")
+                .replace("Ú1", "haydexlawal.")
         fun expandSlim121Text(value: String): String =
             value
                 .replace("ÙM", "h.com")
@@ -3758,56 +3817,78 @@ object CatalogParser {
                 .replace("Ù3", "v3.0.7105...v3.0.7108")
                 .replace("Ù2", "LToPositionWithOffset")
                 .replace("Ù1", "CHANNEL_OUT_BACK_LEFT")
-        fun expandSlim120Text(value: String): String =
-            value
-                .replace("ØM", "Czech")
-                .replace("ØL", "code.")
-                .replace("ØK", "Quest")
-                .replace("ØJ", "JsApps")
-                .replace("ØI", "JMK712")
-                .replace("ØH", "Cherry")
-                .replace("ØG", "nesbox")
-                .replace("ØF", "TIC-80")
-                .replace("ØE", "CarLife")
-                .replace("ØD", "spatial")
-                .replace("ØC", "psiphon")
-                .replace("ØB", "attempt")
-                .replace("ØA", "pmy.name")
-                .replace("Øz", "leftover")
-                .replace("Øy", "Cyrillic")
-                .replace("Øx", "jkuester")
-                .replace("Øw", "cafeterias")
-                .replace("Øv", "ecandidate")
-                .replace("Øu", "rock-solid")
-                .replace("Øt", "Prioritize")
-                .replace("Øs", "wizerState")
-                .replace("Ør", "MiniScript")
-                .replace("Øq", "Andrew-Sor")
-                .replace("Øp", "love2d.org")
-                .replace("Øo", "hayribakici")
-                .replace("Øn", "metehankaygsz")
-                .replace("Øm", "SparshKaushik")
-                .replace("Øl", "byte-for-byte")
-                .replace("Øk", "droidputter-v0.0.5.aab")
-                .replace("Øj", "droidputter-v0.0.5.apk")
-                .replace("Øi", "droidputter-v0.0.6.aab")
-                .replace("Øh", "H-1253339046.cossh.myq")
-                .replace("Øg", "J.saveGamepadMappings.")
-                .replace("Øf", "CHANNEL_OUT_FRONT_LEFT")
-                .replace("Øe", "CHANNEL_OUT_FRONT_RIGHT")
-                .replace("Ød", "CHANNEL_OUT_FRONT_CENTER")
-                .replace("Øc", "CHANNEL_OUT_LOW_FREQUENCY")
-                .replace("Øb", "CHANNEL_OUT_9POINT1POINT6")
-                .replace("Øa", "CHANNEL_OUT_9POINT1POINT4")
-                .replace("Ø9", "CHANNEL_OUT_7POINT1POINT4")
-                .replace("Ø8", "CHANNEL_OUT_7POINT1POINT2")
-                .replace("Ø7", "CHANNEL_OUT_5POINT1POINT4")
-                .replace("Ø6", "CHANNEL_OUT_5POINT1POINT2")
-                .replace("Ø5", "J.getGamepadMappingString.")
-                .replace("Ø4", "CHANNEL_OUT_7POINT1_SURROUND")
-                .replace("Ø3", "SPATIALIZATION_BEHAVIOR_AUTO")
-                .replace("Ø2", "SPATIALIZATION_BEHAVIOR_NEVER")
-                .replace("Ø1", "SPATIALIZER_IMMERSIVE_LEVEL_NONE")
+        fun expandSlim120Text(value: String): String {
+            // Single-pass expansion (v10.176.0):
+            // one scan instead of 48 replace
+            // passes; output identical (no plain
+            // phrase contains the token prefix).
+            val out = StringBuilder(value.length + 64)
+            var i = 0
+            while (i < value.length) {
+                val c = value[i]
+                if (c == 'Ø' && i + 1 < value.length) {
+                    val plain = when (value[i + 1]) {
+                        'M' -> "Czech"
+                        'L' -> "code."
+                        'K' -> "Quest"
+                        'J' -> "JsApps"
+                        'I' -> "JMK712"
+                        'H' -> "Cherry"
+                        'G' -> "nesbox"
+                        'F' -> "TIC-80"
+                        'E' -> "CarLife"
+                        'D' -> "spatial"
+                        'C' -> "psiphon"
+                        'B' -> "attempt"
+                        'A' -> "pmy.name"
+                        'z' -> "leftover"
+                        'y' -> "Cyrillic"
+                        'x' -> "jkuester"
+                        'w' -> "cafeterias"
+                        'v' -> "ecandidate"
+                        'u' -> "rock-solid"
+                        't' -> "Prioritize"
+                        's' -> "wizerState"
+                        'r' -> "MiniScript"
+                        'q' -> "Andrew-Sor"
+                        'p' -> "love2d.org"
+                        'o' -> "hayribakici"
+                        'n' -> "metehankaygsz"
+                        'm' -> "SparshKaushik"
+                        'l' -> "byte-for-byte"
+                        'k' -> "droidputter-v0.0.5.aab"
+                        'j' -> "droidputter-v0.0.5.apk"
+                        'i' -> "droidputter-v0.0.6.aab"
+                        'h' -> "H-1253339046.cossh.myq"
+                        'g' -> "J.saveGamepadMappings."
+                        'f' -> "CHANNEL_OUT_FRONT_LEFT"
+                        'e' -> "CHANNEL_OUT_FRONT_RIGHT"
+                        'd' -> "CHANNEL_OUT_FRONT_CENTER"
+                        'c' -> "CHANNEL_OUT_LOW_FREQUENCY"
+                        'b' -> "CHANNEL_OUT_9POINT1POINT6"
+                        'a' -> "CHANNEL_OUT_9POINT1POINT4"
+                        '9' -> "CHANNEL_OUT_7POINT1POINT4"
+                        '8' -> "CHANNEL_OUT_7POINT1POINT2"
+                        '7' -> "CHANNEL_OUT_5POINT1POINT4"
+                        '6' -> "CHANNEL_OUT_5POINT1POINT2"
+                        '5' -> "J.getGamepadMappingString."
+                        '4' -> "CHANNEL_OUT_7POINT1_SURROUND"
+                        '3' -> "SPATIALIZATION_BEHAVIOR_AUTO"
+                        '2' -> "SPATIALIZATION_BEHAVIOR_NEVER"
+                        '1' -> "SPATIALIZER_IMMERSIVE_LEVEL_NONE"
+                        else -> null
+                    }
+                    if (plain != null) {
+                        out.append(plain)
+                        i += 2
+                        continue
+                    }
+                }
+                out.append(c)
+                i++
+            }
+            return out.toString()
+        }
         fun expandSlim119Text(value: String): String {
             // Single-pass expansion (v10.176.0):
             // one scan instead of 48 replace
@@ -11628,6 +11709,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim122 && out.indexOf('Ú') >= 0) out = expandSlim122Text(out)
             if (slim121 && out.indexOf('Ù') >= 0) out = expandSlim121Text(out)
             if (slim120 && out.indexOf('Ø') >= 0) out = expandSlim120Text(out)
             if (slim119 && out.indexOf('Õ') >= 0) out = expandSlim119Text(out)
@@ -12206,7 +12288,7 @@ object CatalogParser {
                     }
                 }
             }
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83 || slim84 || slim85 || slim86 || slim87 || slim88 || slim89 || slim90 || slim91 || slim92 || slim93 || slim94 || slim95 || slim96 || slim97 || slim98 || slim99 || slim100 || slim101 || slim102 || slim103 || slim104 || slim105 || slim106 || slim107 || slim108 || slim109 || slim110 || slim111 || slim112 || slim113 || slim114 || slim115 || slim116 || slim117 || slim118 || slim119 || slim120 || slim121) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83 || slim84 || slim85 || slim86 || slim87 || slim88 || slim89 || slim90 || slim91 || slim92 || slim93 || slim94 || slim95 || slim96 || slim97 || slim98 || slim99 || slim100 || slim101 || slim102 || slim103 || slim104 || slim105 || slim106 || slim107 || slim108 || slim109 || slim110 || slim111 || slim112 || slim113 || slim114 || slim115 || slim116 || slim117 || slim118 || slim119 || slim120 || slim121 || slim122) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
