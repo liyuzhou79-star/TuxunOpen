@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.278.0 · 6024" to "通知中心可以按标题或 App 名搜索，和只看未读能一起用，顺序和未读数字不变。",
     "v10.277.0 · 5740" to "新收录日志可以按名称或作者搜索，新在前顺序和展开全部不变，没搜到可一键清空。",
     "v10.276.0 · 5740" to "我的评分可以按名称或笔记搜索，顺序和汇总数字不变，没搜到可一键清空。",
     "v10.275.0 · 5740" to "我的收藏名单可以按星标、最近更新或名称排序，默认顺序不变，搜索标签分组口径不变。",

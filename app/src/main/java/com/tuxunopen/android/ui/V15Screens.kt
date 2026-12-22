@@ -24,6 +24,9 @@ import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetEntry
 
 import com.tuxunopen.android.data.arrayListEntry
+import com.tuxunopen.android.data.containsEntry
+import com.tuxunopen.android.data.takeEntry
+import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.hashSetEntry
 import com.tuxunopen.android.data.illegalStateEntry
 import com.tuxunopen.android.data.intentEntry
@@ -1049,6 +1052,35 @@ internal fun NotificationCenterScreen(
     }
     val visible = inboxPair.firstEntry()
     val unread = inboxPair.secondEntry()
+    // inbox-search (v10.278.0): filter the same
+    // newest-first inbox (already unread-filtered)
+    // by title / body / linked app name.
+    var inboxQuery by rememberSaveableEmptyStringStateEntry()
+    val filteredInbox = rememberEntry(
+        visible, inboxQuery, appsById,
+    ) {
+        val q = inboxQuery.trimEntry()
+        if (q.isEmptyEntry()) {
+            visible
+        } else {
+            val out = arrayListEntry<InboxEntry>(
+                visible.sizeEntry()
+            )
+            for (entry in visible) {
+                val app = entry.appId?.letEntry { id ->
+                    appsById[id]
+                }
+                if (entry.title.containsEntry(q, ignoreCase = true) ||
+                    entry.body.containsEntry(q, ignoreCase = true) ||
+                    (app != null &&
+                        app.name.containsEntry(q, ignoreCase = true))
+                ) {
+                    out.addEntry(entry)
+                }
+            }
+            out
+        }
+    }
 
     AppColumnFillMaxSize {
         SubTopBarEntry("通知中心", onBack)
@@ -1148,24 +1180,76 @@ internal fun NotificationCenterScreen(
                     }
                 }
             }
-            if (visible.isEmptyEntry()) {
-                itemEntry(key = "inbox-empty", contentType = "inbox-empty") {
-                    EmptyStateEntry(
-                        icon = IconNotifications,
-                        title = when {
-                            all.isEmptyEntry() -> "还没有通知"
-                            unreadOnly -> "没有未读通知"
-                            else -> "这类通知还没有"
+            if (all.isNotEmptyEntry()) {
+                itemEntry(key = "inbox-search", contentType = "inbox-search") {
+                    AppOutlinedTextFieldEntry(
+                        value = inboxQuery,
+                        onValueChange = {
+                            inboxQuery = it.takeEntry(100)
                         },
-                        subtitle = "已装 App 出新版、下载完成、" +
-                            "目录新增或下架时，会记到这里。"
+                        modifier = SharedFillMaxWidth,
+                        placeholder = {
+                            AppPlainTextEntry("在通知里搜标题或 App 名")
+                        },
+                        leadingIcon = { AppIconEntry(IconSearch) },
+                        trailingIcon = if (inboxQuery.isNotEmptyEntry()) {
+                            {
+                                AppIconButtonEntry(
+                                    onClick = {
+                                        inboxQuery = ""
+                                        hapticsTickEntry()
+                                    }
+                                ) {
+                                    AppDescribedIconEntry(
+                                        IconClose,
+                                        contentDescription = "清空搜索"
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                        shape = appExtraLargeShapeEntry()
                     )
                 }
             }
+            if (inboxQuery.trimEntry().isNotEmptyEntry()) {
+                itemEntry(key = "inbox-found", contentType = "inbox-found") {
+                    AppBodyTextEntry(
+                        "找到 " + filteredInbox.sizeEntry() + " 条",
+                        color = appOnSurfaceVariantColorEntry()
+                    )
+                }
+            }
+            if (filteredInbox.isEmptyEntry()) {
+                itemEntry(key = "inbox-empty", contentType = "inbox-empty") {
+                    if (inboxQuery.trimEntry().isNotEmptyEntry()) {
+                        EmptyStateEntry(
+                            icon = IconSearchOff,
+                            title = "没搜到通知",
+                            subtitle = "换个词试试，或者清空搜索看全部通知。",
+                            actionLabel = "清空搜索",
+                            onAction = { inboxQuery = "" }
+                        )
+                    } else {
+                        EmptyStateEntry(
+                            icon = IconNotifications,
+                            title = when {
+                                all.isEmptyEntry() -> "还没有通知"
+                                unreadOnly -> "没有未读通知"
+                                else -> "这类通知还没有"
+                            },
+                            subtitle = "已装 App 出新版、下载完成、" +
+                                "目录新增或下架时，会记到这里。"
+                        )
+                    }
+                }
+            }
             val shownInbox = if (showAllInbox) {
-                visible
+                filteredInbox
             } else {
-                visible.takeCachedEntry(15)
+                filteredInbox.takeCachedEntry(15)
             }
             itemsIndexedEntry(shownInbox, key = { index, entry -> "inbox-${entry.id}" + "-$index" }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = entry.appId?.letEntry { id ->
@@ -1261,7 +1345,7 @@ internal fun NotificationCenterScreen(
                     }
                 }
             }
-            if (visible.sizeEntry() > 15) {
+            if (filteredInbox.sizeEntry() > 15) {
                 itemEntry(key = "inbox-expand", contentType = "inbox-expand") {
                     AppTextButtonEntry(
                         onClick = {
@@ -1274,7 +1358,7 @@ internal fun NotificationCenterScreen(
                                 "收起，只看前十五个"
                             } else {
                                 "展开全部 " +
-                                    visible.sizeEntry() + " 个"
+                                    filteredInbox.sizeEntry() + " 个"
                             }
                         )
                     }
