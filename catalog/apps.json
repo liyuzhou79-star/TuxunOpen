@@ -17461,6 +17461,309 @@
         "repo": "kartaview/android",
         "type": "github"
       }
+    },
+    {
+      "author": "4gray",
+      "category": "影音阅读",
+      "description": "IPTV 播放器的电视版外壳，导入直播源在电视上看。",
+      "iconUrl": "",
+      "id": "iptvnator-tv",
+      "license": "MIT",
+      "name": "IPTVnator TV",
+      "packageName": "org.tvshell.iptvnator",
+      "source": {
+        "assetInclude": "^iptvnator-tv-shell-[\\d.]+-[0-9a-f]+\\.apk$",
+        "repo": "4gray/iptvnator",
+        "type": "github"
+      }
+    },
+    {
+      "author": "orailnoor",
+      "category": "工具系统",
+      "description": "把安卓手机变成 Linux 桌面环境（基于 Termux）。",
+      "iconUrl": "",
+      "id": "droiddesk",
+      "license": "GPL-3.0",
+      "name": "DroidDesk",
+      "packageName": "com.orailnoor.droiddesk",
+      "source": {
+        "assetInclude": "^DroidDesk-v[\\d.]+\\.apk$",
+        "repo": "orailnoor/DroidDesk",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lizongying",
+      "category": "影音阅读",
+      "description": "电视直播播放软件，可自定义视频源。",
+      "iconUrl": "",
+      "id": "my-tv-0",
+      "license": "MIT",
+      "name": "我的电视·〇",
+      "packageName": "com.lizongying.mytv0",
+      "source": {
+        "assetInclude": "^my-tv-0_[\\d.]+\\.apk$",
+        "repo": "lizongying/my-tv-0",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fossasia",
+      "category": "工具系统",
+      "description": "给 LED 徽章屏编辑和发送滚动文字与图案。",
+      "iconUrl": "",
+      "id": "badgemagic",
+      "license": "Apache-2.0",
+      "name": "BadgeMagic",
+      "packageName": "org.fossasia.badgemagic",
+      "source": {
+        "assetInclude": "^badge-magic-store-update-release\\.apk$",
+        "repo": "fossasia/badgemagic-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "feelfreelinux",
+      "category": "工具系统",
+      "description": "把旧安卓手机当 OctoPrint 服务器控制 3D 打印机。",
+      "iconUrl": "",
+      "id": "octo4a",
+      "license": "AGPL-3.0",
+      "name": "octo4a",
+      "packageName": "com.octo4a",
+      "source": {
+        "assetInclude": "^octo4a-[\\d.]+\\.apk$",
+        "repo": "feelfreelinux/octo4a",
+        "type": "github"
+      }
+    },
+    {
+      "author": "PureDark",
+      "category": "影音阅读",
+      "description": "用选择器规则抓取网站内容的阅读器。",
+      "iconUrl": "",
+      "id": "h-viewer",
+      "license": "Apache-2.0",
+      "name": "H-Viewer",
+      "packageName": "ml.puredark.hviewer",
+      "source": {
+        "assetInclude": "^app-github-release_signed_7zip_aligned\\.apk$",
+        "repo": "PureDark/H-Viewer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "guyijie1211",
+      "category": "影音阅读",
+      "description": "聚合国内多个直播平台内容的直播客户端。",
+      "iconUrl": "",
+      "id": "justlive",
+      "license": "MIT",
+      "name": "JustLive",
+      "packageName": "com.yj1211.justlive",
+      "source": {
+        "assetInclude": "^[\\d.]+\\.apk$",
+        "repo": "guyijie1211/JustLive-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KieronQuinn",
+      "category": "工具系统",
+      "description": "在任意安卓手机上使用三星 Galaxy SmartTag。",
+      "iconUrl": "",
+      "id": "utag",
+      "license": "GPL-3.0",
+      "name": "uTag",
+      "packageName": "com.kieronquinn.app.utag",
+      "source": {
+        "assetInclude": "^uTag-v[\\d.]+\\.apk$",
+        "repo": "KieronQuinn/uTag",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Replica0110",
+      "category": "影音阅读",
+      "description": "音乐标签编辑器，支持标签搜索编辑与逐字歌词。",
+      "iconUrl": "",
+      "id": "lyrico",
+      "license": "Apache-2.0",
+      "name": "Lyrico",
+      "packageName": "com.lonx.lyrico",
+      "source": {
+        "assetInclude": "^Lyrico-[\\d.]+-[0-9a-f]+-arm64-v8a\\.apk$",
+        "repo": "Replica0110/Lyrico",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Sam42a",
+      "category": "影音阅读",
+      "description": "Jellyfin 电视客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "dune-jellyfin-tv",
+      "license": "GPL-2.0",
+      "name": "Dune",
+      "packageName": "dune.enhanced.tv",
+      "source": {
+        "assetInclude": "^Dune\\.androidtv-[\\d.]+-release\\.apk$",
+        "repo": "Sam42a/DUNE",
+        "type": "github"
+      }
+    },
+    {
+      "author": "eiyooooo",
+      "category": "工具系统",
+      "description": "用安卓车机控制手机的投屏控制工具。",
+      "iconUrl": "",
+      "id": "easycontrol-car",
+      "license": "GPL-3.0",
+      "name": "易控车机版",
+      "packageName": "top.eiyooooo.easycontrol.app",
+      "source": {
+        "assetInclude": "^V[\\d.]+\\.apk$",
+        "repo": "eiyooooo/Easycontrol_For_Car",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sunshine0523",
+      "category": "工具系统",
+      "description": "一键在安卓手机上启动 Ollama 服务跑本地大模型。",
+      "iconUrl": "",
+      "id": "ollama-server",
+      "license": "GPL-3.0",
+      "name": "OllamaServer",
+      "packageName": "io.kindbrave.ollamaserver",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "sunshine0523/OllamaServer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jing332",
+      "category": "官方外链",
+      "description": "AList 网盘聚合的安卓版，装上即用（仓库已归档、无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-alist-android",
+      "license": "NOASSERTION",
+      "name": "AList Android",
+      "packageName": "com.github.jing332.alistandroid",
+      "source": {
+        "assetInclude": "^AList-v[\\d.]+_arm64-v8a\\.apk$",
+        "repo": "jing332/AlistAndroid",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "fw867",
+      "category": "工具系统",
+      "description": "安卓手机自绘车机界面，支持无线 CarPlay 投送。",
+      "iconUrl": "",
+      "id": "hypercar",
+      "license": "GPL-3.0",
+      "name": "HyperCar",
+      "packageName": "io.github.hypercar",
+      "source": {
+        "assetInclude": "^HyperCar-[\\d.]+-release\\.apk$",
+        "repo": "fw867/hypercar",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Potato-66",
+      "category": "官方外链",
+      "description": "打开即看的电视直播软件，直播源定期维护（无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-simpletv",
+      "license": "NOASSERTION",
+      "name": "SimpleTV",
+      "packageName": "com.ww.simpletv",
+      "source": {
+        "assetInclude": "^SimpleTV-[\\d.]+\\.apk$",
+        "repo": "Potato-66/SimpleTV",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "jiuxina",
+      "category": "影音阅读",
+      "description": "安卓 Markdown 编辑器。",
+      "iconUrl": "",
+      "id": "ushio-md",
+      "license": "MIT",
+      "name": "Ushio MD",
+      "packageName": "com.ushiomd",
+      "source": {
+        "assetInclude": "^ushio-md-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "jiuxina/ushio-md",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kagg886",
+      "category": "影音阅读",
+      "description": "跨平台第三方 Pixiv 客户端，专注浏览。",
+      "iconUrl": "",
+      "id": "pixiv-multiplatform",
+      "license": "GPL-3.0",
+      "name": "Pixiv-MultiPlatform",
+      "packageName": "top.kagg886.pmf",
+      "source": {
+        "assetInclude": "^android\\.apk$",
+        "repo": "kagg886/Pixiv-MultiPlatform-Legacy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ella8192",
+      "category": "工具系统",
+      "description": "安卓虚拟定位服务（仓库已归档）。",
+      "iconUrl": "",
+      "id": "portal-fakelocation",
+      "license": "Apache-2.0",
+      "name": "Portal",
+      "packageName": "moe.fuqiuluo.portal",
+      "source": {
+        "assetInclude": "^PortalDev-.*\\.apk$",
+        "repo": "ella8192/Portal",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ChenGuoqing1001",
+      "category": "官方外链",
+      "description": "安卓模拟定位工具（无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-mocklocation",
+      "license": "NOASSERTION",
+      "name": "MockLocation",
+      "packageName": "com.yangtools.gps.simulator",
+      "source": {
+        "assetInclude": "^MockLocation-product\\.apk$",
+        "repo": "ChenGuoqing1001/MockLocation",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "SimpleMobileTools",
+      "category": "工具系统",
+      "description": "简单轻量的桌面启动器。",
+      "iconUrl": "",
+      "id": "simple-launcher",
+      "license": "GPL-3.0",
+      "name": "Simple Launcher",
+      "packageName": "com.simplemobiletools.launcher",
+      "source": {
+        "assetInclude": "^launcher-fdroid-release\\.apk$",
+        "repo": "SimpleMobileTools/Simple-Launcher",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
