@@ -16551,6 +16551,309 @@
         "repo": "jkuester/unlauncher",
         "type": "github"
       }
+    },
+    {
+      "author": "permissionlesstech",
+      "category": "生活安全",
+      "description": "蓝牙网状网络去中心化聊天，无需账号与服务器。",
+      "iconUrl": "",
+      "id": "bitchat",
+      "license": "MIT",
+      "name": "bitchat",
+      "packageName": "com.bitchat.droid",
+      "source": {
+        "assetInclude": "^bitchat-android-arm64\\.apk$",
+        "repo": "permissionlesstech/bitchat-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hxh19950701",
+      "category": "官方外链",
+      "description": "电视直播 WebView 客户端（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-webview-tv-live",
+      "license": "NOASSERTION",
+      "name": "WebViewTvLive",
+      "packageName": "com.vasthread.webviewtv",
+      "source": {
+        "assetInclude": "^app-debug\\.apk$",
+        "repo": "hxh19950701/WebViewTvLive",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "HuanCheng65",
+      "category": "生活安全",
+      "description": "第三方百度贴吧客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "tieba-lite",
+      "license": "GPL-3.0",
+      "name": "贴吧 Lite",
+      "packageName": "com.huanchengfly.tieba.post",
+      "source": {
+        "assetInclude": "^[\\d.]+\\.apk$",
+        "repo": "HuanCheng65/TiebaLite",
+        "type": "github"
+      }
+    },
+    {
+      "author": "android-password-store",
+      "category": "生活安全",
+      "description": "兼容 pass 命令行的密码管理器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "android-password-store",
+      "license": "GPL-3.0",
+      "name": "Android Password Store",
+      "packageName": "app.passwordstore",
+      "source": {
+        "assetInclude": "^APS-free_v[\\d.]+\\.apk$",
+        "repo": "android-password-store/Android-Password-Store",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MatsuriDayo",
+      "category": "浏览器隐私",
+      "description": "通用代理工具链，SagerNet 分支（仓库已归档）。",
+      "iconUrl": "",
+      "id": "matsuri",
+      "license": "GPL-3.0",
+      "name": "Matsuri",
+      "packageName": "moe.matsuri.lite",
+      "source": {
+        "assetInclude": "^Matsuri-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "MatsuriDayo/Matsuri",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hefengbao",
+      "category": "影音阅读",
+      "description": "中华文化阅读，诗词汉字成语与传统节日。",
+      "iconUrl": "",
+      "id": "jingmo",
+      "license": "GPL-3.0",
+      "name": "京墨",
+      "packageName": "com.hefengbao.jingmo",
+      "source": {
+        "assetInclude": "^jingmo_v[\\d.]+_release\\.apk$",
+        "repo": "hefengbao/jingmo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "balzack",
+      "category": "生活安全",
+      "description": "自托管轻量即时通讯。",
+      "iconUrl": "",
+      "id": "databag",
+      "license": "Apache-2.0",
+      "name": "Databag",
+      "packageName": "com.databag",
+      "source": {
+        "assetInclude": "^databag\\.apk$",
+        "repo": "balzack/databag",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sayaka-sh",
+      "category": "影音阅读",
+      "description": "YouTube Music 第三方客户端。",
+      "iconUrl": "",
+      "id": "spmp",
+      "license": "GPL-3.0",
+      "name": "SpMp",
+      "packageName": "com.toasterofbread.spmp",
+      "source": {
+        "assetInclude": "^spmp-v[\\d.]+-android-universal\\.apk$",
+        "repo": "sayaka-sh/spmp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dead8309",
+      "category": "工具系统",
+      "description": "Discord Rich Presence 状态管理器。",
+      "iconUrl": "",
+      "id": "kizzy",
+      "license": "GPL-3.0",
+      "name": "Kizzy",
+      "packageName": "com.my.kizzy",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "dead8309/Kizzy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NiagaraLauncher",
+      "category": "官方外链",
+      "description": "极简桌面启动器（闭源，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-niagara-launcher",
+      "license": "NOASSERTION",
+      "name": "Niagara Launcher",
+      "packageName": "bitpit.launcher",
+      "source": {
+        "assetInclude": "^Niagara_Launcher_v[\\d.]+-release\\.apk$",
+        "repo": "NiagaraLauncher/Niagara-Issues",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "K1rakishou",
+      "category": "影音阅读",
+      "description": "图片论坛（imageboard）浏览器。",
+      "iconUrl": "",
+      "id": "kurobaex",
+      "license": "GPL-3.0",
+      "name": "KurobaEx",
+      "packageName": "com.github.k1rakishou.chan",
+      "source": {
+        "assetInclude": "^KurobaEx-arm64-v8a\\.apk$",
+        "repo": "K1rakishou/Kuroba-Experimental",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yashoncode",
+      "category": "影音阅读",
+      "description": "YouTube 与 YouTube Music 二合一客户端。",
+      "iconUrl": "",
+      "id": "meetube",
+      "license": "GPL-3.0",
+      "name": "MeeTube",
+      "packageName": "io.yash.meetube",
+      "source": {
+        "assetInclude": "^MeeTube_[\\d.]+_arm64-v8a\\.apk$",
+        "repo": "yashoncode/meetube",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KiWi233333",
+      "category": "生活安全",
+      "description": "跨平台即时通讯，集成 AI 助手。",
+      "iconUrl": "",
+      "id": "jiwuchat",
+      "license": "AGPL-3.0",
+      "name": "JiwuChat",
+      "packageName": "com.jiwuchat.app",
+      "source": {
+        "assetInclude": "^JiwuChat_[\\d.]+\\.apk$",
+        "repo": "KiWi233333/JiwuChat",
+        "type": "github"
+      }
+    },
+    {
+      "author": "functionland",
+      "category": "影音阅读",
+      "description": "开源相册，接近 Google 相册的流畅度。",
+      "iconUrl": "",
+      "id": "fx-fotos",
+      "license": "MIT",
+      "name": "Fx Fotos",
+      "packageName": "land.fx.fotos",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "functionland/fx-fotos",
+        "type": "github"
+      }
+    },
+    {
+      "author": "CherretGit",
+      "category": "浏览器隐私",
+      "description": "DPI 绕过工具 zaprett 的安卓客户端。",
+      "iconUrl": "",
+      "id": "zaprett",
+      "license": "GPL-3.0",
+      "name": "zaprett",
+      "packageName": "com.cherret.zaprett",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "CherretGit/zaprett-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zhanghai",
+      "category": "浏览器隐私",
+      "description": "分享链接前去除追踪参数。",
+      "iconUrl": "",
+      "id": "untracker",
+      "license": "Apache-2.0",
+      "name": "Untracker",
+      "packageName": "me.zhanghai.android.untracker",
+      "source": {
+        "assetInclude": "^app-release-universal\\.apk$",
+        "repo": "zhanghai/Untracker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zhashut",
+      "category": "官方外链",
+      "description": "本地电子书阅读器（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-goread",
+      "license": "NOASSERTION",
+      "name": "GoRead",
+      "packageName": "com.tauri_app.goread",
+      "source": {
+        "assetInclude": "^GoRead-v[\\d.]+-aarch64\\.apk$",
+        "repo": "zhashut/goread",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "brarcher",
+      "category": "工具系统",
+      "description": "视频转码与压缩工具。",
+      "iconUrl": "",
+      "id": "video-transcoder",
+      "license": "GPL-3.0",
+      "name": "Video Transcoder",
+      "packageName": "protect.videoeditor",
+      "source": {
+        "assetInclude": "^video-transcoder\\.apk$",
+        "repo": "brarcher/video-transcoder",
+        "type": "github"
+      }
+    },
+    {
+      "author": "JonasBernard",
+      "category": "工具系统",
+      "description": "息屏但保持应用运行的假待机。",
+      "iconUrl": "",
+      "id": "fake-standby",
+      "license": "GPL-3.0",
+      "name": "Fake Standby",
+      "packageName": "android.jonas.fakestandby",
+      "source": {
+        "assetInclude": "^FakeStandby_v[\\d.]+_adfree_release\\.apk$",
+        "repo": "JonasBernard/FakeStandby",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KoalaSat",
+      "category": "生活安全",
+      "description": "Nostr 协议社交客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "nostros",
+      "license": "Apache-2.0",
+      "name": "Nostros",
+      "packageName": "com.nostros",
+      "source": {
+        "assetInclude": "^nostros-v[\\d.]+-beta-arm64-v8a\\.apk$",
+        "repo": "KoalaSat/nostros",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
