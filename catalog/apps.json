@@ -18976,6 +18976,306 @@
         "repo": "Leon-Ning-san/HomuraReader",
         "type": "github"
       }
+    },
+    {
+      "author": "Kyosee",
+      "category": "影音阅读",
+      "description": "基于 Venera 增强的跨平台漫画阅读器，支持 AI 翻译。",
+      "iconUrl": "",
+      "id": "venerax",
+      "license": "GPL-3.0",
+      "name": "VeneraX",
+      "packageName": "io.github.kyosee.venera",
+      "source": {
+        "assetInclude": "^VeneraX-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "Kyosee/VeneraX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "iota9star",
+      "category": "影音阅读",
+      "description": "蜜柑计划的第三方客户端，追番与下载管理。",
+      "iconUrl": "",
+      "id": "mikan",
+      "license": "Apache-2.0",
+      "name": "蜜柑计划",
+      "packageName": "io.nichijou.flutter.mikan",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "iota9star/mikan_flutter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimonSchubert",
+      "category": "工具系统",
+      "description": "口袋里的 OpenClaw 替代 AI 助手。",
+      "iconUrl": "",
+      "id": "kai",
+      "license": "Apache-2.0",
+      "name": "Kai",
+      "packageName": "com.inspiredandroid.kai",
+      "source": {
+        "assetInclude": "^Kai-[\\d.]+-android\\.apk$",
+        "repo": "SimonSchubert/Kai",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lucaslus",
+      "category": "影音阅读",
+      "description": "LINUX DO 社区多端客户端。",
+      "iconUrl": "",
+      "id": "lindo",
+      "license": "GPL-3.0",
+      "name": "LinDo",
+      "packageName": "do_.linux.lindo",
+      "source": {
+        "assetInclude": "^lindo-[\\d.]+-build\\d+\\.apk$",
+        "repo": "lucaslus/LinDo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "playbridgeapp",
+      "category": "影音阅读",
+      "description": "开源投屏套件，手机浏览、大屏播放。",
+      "iconUrl": "",
+      "id": "playbridge",
+      "license": "MPL-2.0",
+      "name": "PlayBridge",
+      "packageName": "com.playbridge.player",
+      "source": {
+        "assetInclude": "^playbridge-tv-player-[\\d.]+-app-foss-arm64-v8a-release\\.apk$",
+        "repo": "playbridgeapp/playbridge",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yuliskov",
+      "category": "工具系统",
+      "description": "Android TV 设备专用键盘。",
+      "iconUrl": "",
+      "id": "lean-keyboard",
+      "license": "MIT",
+      "name": "Lean Keyboard",
+      "packageName": "org.liskovsoft.leankeykeyboard.pro",
+      "source": {
+        "assetInclude": "^LeanKeyboard_v[\\d.]+_playstore_r\\.apk$",
+        "repo": "yuliskov/LeanKeyboard",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RamazanKara",
+      "category": "游戏",
+      "description": "把 PC 游戏串流到手机与电视上玩。",
+      "iconUrl": "",
+      "id": "nightjar",
+      "license": "GPL-3.0",
+      "name": "Nightjar",
+      "packageName": "com.butterpollo.client",
+      "source": {
+        "assetInclude": "^nightjar-[\\d.]+\\.apk$",
+        "repo": "RamazanKara/nightjar",
+        "type": "github"
+      }
+    },
+    {
+      "author": "proninyaroslav",
+      "category": "生活安全",
+      "description": "注重隐私的跨平台快递包裹追踪。",
+      "iconUrl": "",
+      "id": "libretrack",
+      "license": "GPL-3.0",
+      "name": "LibreTrack",
+      "packageName": "org.proninyaroslav.libretrack",
+      "source": {
+        "assetInclude": "^LibreTrack-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "proninyaroslav/libretrack",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SkyD666",
+      "category": "工具系统",
+      "description": "记录、搜索与管理手机表情包贴纸。",
+      "iconUrl": "",
+      "id": "rays",
+      "license": "GPL-3.0",
+      "name": "Rays",
+      "packageName": "com.skyd.rays",
+      "source": {
+        "assetInclude": "^Rays_[\\d.]+_arm64-v8a_release_GitHub\\.apk$",
+        "repo": "SkyD666/Rays-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "keshav-space",
+      "category": "生活安全",
+      "description": "本地加密的隐私记事本。",
+      "iconUrl": "",
+      "id": "safenotes",
+      "license": "GPL-3.0",
+      "name": "Safe Notes",
+      "packageName": "com.trisven.safenotes",
+      "source": {
+        "assetInclude": "^safenotes-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "keshav-space/safenotes",
+        "type": "github"
+      }
+    },
+    {
+      "author": "moritz-weber",
+      "category": "影音阅读",
+      "description": "Android 音乐播放器。",
+      "iconUrl": "",
+      "id": "mucke",
+      "license": "GPL-3.0",
+      "name": "mucke",
+      "packageName": "rocks.mucke.dev",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-github-release\\.apk$",
+        "repo": "moritz-weber/mucke",
+        "type": "github"
+      }
+    },
+    {
+      "author": "retrowars",
+      "category": "游戏",
+      "description": "开源复古游戏多人对战。",
+      "iconUrl": "",
+      "id": "retrowars",
+      "license": "GPL-3.0",
+      "name": "RetroWars",
+      "packageName": "com.serwylo.retrowars",
+      "source": {
+        "assetInclude": "^com\\.serwylo\\.retrowars_\\d+\\.apk$",
+        "repo": "retrowars/retrowars",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yamin8000",
+      "category": "影音阅读",
+      "description": "基于 freeDictionaryAPI 与 Wiktionary 的词典。",
+      "iconUrl": "",
+      "id": "owl-dictionary",
+      "license": "GPL-3.0",
+      "name": "Owl Dictionary",
+      "packageName": "io.github.yamin8000.owl",
+      "source": {
+        "assetInclude": "^io\\.github\\.yamin8000\\.owl-v\\d+-n[\\d.]+-release\\.apk$",
+        "repo": "yamin8000/freeDictionaryApp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "herzhenr",
+      "category": "工具系统",
+      "description": "通过网络唤醒局域网机器。",
+      "iconUrl": "",
+      "id": "simple-wake-on-lan",
+      "license": "MIT",
+      "name": "Simple Wake On Lan",
+      "packageName": "com.henrikherzig.simplewol",
+      "source": {
+        "assetInclude": "^simple_wake_on_lan\\.apk$",
+        "repo": "herzhenr/simple-wake-on-lan",
+        "type": "github"
+      }
+    },
+    {
+      "author": "teccheck",
+      "category": "影音阅读",
+      "description": "下载正在播放歌曲的歌词。",
+      "iconUrl": "",
+      "id": "fastlyrics",
+      "license": "GPL-3.0",
+      "name": "FastLyrics",
+      "packageName": "io.github.teccheck.fastlyrics",
+      "source": {
+        "assetInclude": "^FastLyrics_v[\\d.]+\\.apk$",
+        "repo": "teccheck/FastLyrics",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hashemi-hossein",
+      "category": "生活安全",
+      "description": "剪贴板管理与保护工具。",
+      "iconUrl": "",
+      "id": "memory-guardian",
+      "license": "GPL-3.0",
+      "name": "Memory Guardian",
+      "packageName": "ara.memoryguardian",
+      "source": {
+        "assetInclude": "^MemoryGuardian_[\\d.]+-signed\\.apk$",
+        "repo": "hashemi-hossein/memory-guardian",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nikbulavin",
+      "category": "生活安全",
+      "description": "个人财务管理应用。",
+      "iconUrl": "",
+      "id": "cashsense",
+      "license": "Apache-2.0",
+      "name": "CashSense",
+      "packageName": "ru.resodostudios.cashsense",
+      "source": {
+        "assetInclude": "^cashsense-[\\d.]+\\.apk$",
+        "repo": "nikbulavin/cashsense",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Vaibhav2002",
+      "category": "影音阅读",
+      "description": "Kotlin 与 Jetpack Compose 音乐播放器。",
+      "iconUrl": "",
+      "id": "musicx",
+      "license": "MIT",
+      "name": "MusicX",
+      "packageName": "dev.vaibhav.musicx",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Vaibhav2002/MusicX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "DeweyReed",
+      "category": "工具系统",
+      "description": "通过服务、小部件与快捷磁贴清理剪贴板。",
+      "iconUrl": "",
+      "id": "clipboard-cleaner",
+      "license": "MIT",
+      "name": "Clipboard Cleaner",
+      "packageName": "io.github.deweyreed.clipboardcleaner",
+      "source": {
+        "assetInclude": "^ClipboardCleaner-v[\\d.]+-release\\.apk$",
+        "repo": "DeweyReed/ClipboardCleaner",
+        "type": "github"
+      }
+    },
+    {
+      "author": "googol-apps",
+      "category": "影音阅读",
+      "description": "轻快智能的照片与视频相册。",
+      "iconUrl": "",
+      "id": "googol-gallery",
+      "license": "Apache-2.0",
+      "name": "Googol Gallery",
+      "packageName": "com.googol.android.apps.photos",
+      "source": {
+        "assetInclude": "^app-standard-release-unsigned-signed\\.apk$",
+        "repo": "googol-apps/Gallery",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
