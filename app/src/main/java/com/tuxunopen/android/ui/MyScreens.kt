@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.284.0 · 6044" to "更新日志聚合的全部更新只更新店内的，外链单独明说去官方页下。",
     "v10.283.0 · 6044" to "我的评分和笔记可以一次复制带走，搜索不影响、复制永远是全部。",
     "v10.282.0 · 6044" to "GitHub 星标的 App 没装的可以一次下齐，已装和外链的不算。",
     "v10.281.0 · 6044" to "离线安装包可以只清理没下完的残包，下完整的包一个不动。",

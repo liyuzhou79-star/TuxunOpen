@@ -611,6 +611,26 @@ internal fun ChangelogScreen(
     }
     val active = activePair.firstEntry()
     val activeBytes = activePair.secondEntry()
+    // changelog-instore-update (v10.284.0): official
+    // external entries jump to the official page and
+    // must never be queued for in-store download;
+    // partition once so the summary count, the byte
+    // total and the batch button all share one list.
+    val activeSplit = rememberEntry(active) {
+        val inStore =
+            arrayListEntry<CatalogApp>(active.sizeEntry())
+        var externalCount = 0
+        for (app in active) {
+            if (app.isExternal) {
+                externalCount += 1
+            } else {
+                inStore.addEntry(app)
+            }
+        }
+        inStore to externalCount
+    }
+    val inStoreActive = activeSplit.firstEntry()
+    val externalActiveCount = activeSplit.secondEntry()
     var expanded by rememberEmptyStringSetStateEntry()
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
@@ -649,18 +669,37 @@ internal fun ChangelogScreen(
                                     } else {
                                         ""
                                     } +
-                                    "，共 " +
-                                    formatSizeEntry(activeBytes),
+                                    if (inStoreActive.isNotEmptyEntry()) {
+                                        "，店内可直接更新 " +
+                                            inStoreActive.sizeEntry() +
+                                            " 个共 " +
+                                            formatSizeEntry(activeBytes)
+                                    } else {
+                                        ""
+                                    } +
+                                    if (externalActiveCount > 0) {
+                                        "；官方外链 " +
+                                            externalActiveCount +
+                                            " 个要去官方页下"
+                                    } else {
+                                        ""
+                                    },
                                 modifier = sharedWeightEntry(1f)
                             )
-                            if (active.isNotEmptyEntry()) {
+                            if (inStoreActive.isNotEmptyEntry()) {
                                 AppButtonEntry(
                                     onClick = {
-                                        active.forEachEntry {
+                                        inStoreActive.forEachEntry {
                                             state.downloadEntry(it)
                                         }
                                     },
-                                ) { AppPlainTextEntry("全部更新") }
+                                ) {
+                                    AppPlainTextEntry(
+                                        "全部更新（店内 " +
+                                            inStoreActive.sizeEntry() +
+                                            " 个）"
+                                    )
+                                }
                             }
                         }
                         AppRowSpaced8 {
@@ -837,7 +876,9 @@ private inline fun changelogActiveCached(
     for (app in updates) {
         if (app.id !in ignored) {
             list.addEntry(app)
-            bytes += app.apkSize
+            if (!app.isExternal) {
+                bytes += app.apkSize
+            }
         }
     }
     val built = list to bytes
