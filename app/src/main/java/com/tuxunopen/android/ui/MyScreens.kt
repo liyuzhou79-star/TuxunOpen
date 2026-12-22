@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.279.0 · 6024" to "下载队列没下成的可以一次全部重试，正在下载、排队和待安装的都不受影响。",
     "v10.278.0 · 6024" to "通知中心可以按标题或 App 名搜索，和只看未读能一起用，顺序和未读数字不变。",
     "v10.277.0 · 5740" to "新收录日志可以按名称或作者搜索，新在前顺序和展开全部不变，没搜到可一键清空。",
     "v10.276.0 · 5740" to "我的评分可以按名称或笔记搜索，顺序和汇总数字不变，没搜到可一键清空。",
@@ -2756,6 +2757,37 @@ private fun DownloadQueueScreen(
                                             )
                                             SpacerW6Entry()
                                             AppPlainTextEntry("全部取消")
+                                        }
+                                    }
+                                    // queue-retry-all (v10.279.0):
+                                    // one tap re-queues every
+                                    // failed entry through the
+                                    // same downloadEntry path
+                                    // as the per-item retry;
+                                    // active/ready rows are
+                                    // untouched.
+                                    if (failedCount > 0) {
+                                        AppButtonFullEntry(
+                                            onClick = {
+                                                entries.forEachEntry {
+                                                    if (it.secondEntry() is DownloadState.Failed) {
+                                                        state.downloadEntry(
+                                                            it.firstEntry()
+                                                        )
+                                                    }
+                                                }
+                                                hapticsTickEntry()
+                                            },
+                                        ) {
+                                            AppIconEntry(
+                                                IconRefresh
+                                            )
+                                            SpacerW6Entry()
+                                            AppPlainTextEntry(
+                                                "重试全部没下成的（" +
+                                                    failedCount +
+                                                    "）"
+                                            )
                                         }
                                     }
                                     if (finished.isNotEmptyEntry()) {
