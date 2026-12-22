@@ -2292,13 +2292,48 @@ internal fun HomeScreen(
                             },
                             SharedHomeSectionCategoryLists to {
                     for ((category, group) in homeCategoryGroups) {
-                        itemEntry(key = "title-$category", contentType = "title-$category") { SectionTitleEntry(category) }
+                        itemEntry(key = "title-$category", contentType = "title-$category") {
+                            SectionTitleEntry(
+                                category + " · " +
+                                    group.sizeEntry() + " 个"
+                            )
+                        }
                         val shownCatGroup =
                             if (category in expandedHomeCats) {
                                 group
                             } else {
                                 group.takeCachedEntry(5)
                             }
+                        if (group.sizeEntry() > 5) {
+                            itemEntry(key = "cat-expand-top-$category", contentType = "cat-expand-top-$category") {
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        expandedHomeCats =
+                                            if (category in
+                                                expandedHomeCats
+                                            ) {
+                                                expandedHomeCats -
+                                                    category
+                                            } else {
+                                                expandedHomeCats +
+                                                    category
+                                            }
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppPlainTextEntry(
+                                        if (category in
+                                            expandedHomeCats
+                                        ) {
+                                            "收起，只看前五个"
+                                        } else {
+                                            "展开全部 " +
+                                                group.sizeEntry() + " 个"
+                                        }
+                                    )
+                                }
+                            }
+                        }
                         itemsEntry(shownCatGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
@@ -4073,7 +4108,11 @@ internal fun UpdatesScreen(
                     if (ignored.isNotEmptyEntry()) {
                         itemEntry(key = "ignored-title", contentType = "ignored-title") {
                             Column {
-                                SectionTitleEntry("已忽略的更新")
+                                SectionTitleEntry(
+                                    "已忽略的更新 · " +
+                                        ignored.sizeEntry() +
+                                        " 个"
+                                )
                                 TextButton(
                                     onClick = { state.setIgnoredEntry(emptySetEntry()) },
                                     shapes = appButtonShapesEntry(),
@@ -4133,7 +4172,11 @@ internal fun UpdatesScreen(
                     }
                     if (!onlyUpdatable && upToDate.isNotEmptyEntry()) {
                         itemEntry(key = "uptodate-title", contentType = "uptodate-title") {
-                            SectionTitleEntry("已是最新版")
+                            SectionTitleEntry(
+                                "已是最新版 · " +
+                                    upToDate.sizeEntry() +
+                                    " 个"
+                            )
                         }
                         itemsEntry(
                             shownUpToDate,
