@@ -51,6 +51,15 @@ def main():
                     so if isinstance(so, str) else "")
             slug = repo.split("/")[-1].lower()
             i = slug if i == 0 else "~" + slug
+        # v10.205.0 structural round 3: id 2/3 is
+        # derived from the app name slug, exactly
+        # as the parser restores it.
+        if isinstance(i, int) and i in (2, 3):
+            import re as _re
+            nm = a.get("n") or a.get("name") or ""
+            slug = _re.sub(
+                r"[^a-z0-9]+", "-", nm.lower()).strip("-")
+            i = slug if i == 2 else "~" + slug
         i = str(i or "").strip()
         if i and i not in seen:
             seen.add(i)
