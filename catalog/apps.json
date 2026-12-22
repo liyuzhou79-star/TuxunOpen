@@ -24164,6 +24164,307 @@
         "repo": "Slumber999/JMComic-Shelf",
         "type": "github"
       }
+    },
+    {
+      "author": "Koustubh12345",
+      "category": "影音阅读",
+      "description": "轻量 YouTube 与 YouTube Music 第三方客户端，支持无广告播放与同步歌词。",
+      "iconUrl": "",
+      "id": "ytxtube",
+      "license": "GPL-3.0",
+      "name": "YTXTube",
+      "packageName": "com.tensei.ytxtube",
+      "source": {
+        "assetInclude": "^YTXTube\\.apk$",
+        "repo": "Koustubh12345/YTXTube",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aradhyas8",
+      "category": "影音阅读",
+      "description": "基于 Stremio 的 Android TV 第三方客户端。",
+      "iconUrl": "",
+      "id": "alder-tv",
+      "license": "GPL-3.0",
+      "name": "Alder",
+      "packageName": "dev.alder",
+      "source": {
+        "assetInclude": "^Alder-v[\\d.]+\\.apk$",
+        "repo": "aradhyas8/Alder",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hritwikjohri",
+      "category": "影音阅读",
+      "description": "Jellyfin 原生安卓客户端，面向电视大屏播放。",
+      "iconUrl": "",
+      "id": "voidtv-jellyfin",
+      "license": "GPL-3.0",
+      "name": "VoidTV",
+      "packageName": "com.hritwik.avoid",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "hritwikjohri/VoidTV-for-jellyfin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lorcinv",
+      "category": "影音阅读",
+      "description": "本地漫画阅读器，支持图片、压缩包、PDF 与 EPUB 及书架续读。",
+      "iconUrl": "",
+      "id": "omicomic",
+      "license": "GPL-3.0",
+      "name": "OmiComic",
+      "packageName": "io.github.lorcinv.omicomic",
+      "source": {
+        "assetInclude": "^OmiComic-[\\d.]+-android\\.apk$",
+        "repo": "lorcinv/OmiComic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "flex36ty",
+      "category": "官方外链",
+      "description": "Jellyfin 第三方 Android TV 客户端（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-elefin",
+      "license": "NOASSERTION",
+      "name": "Elefin",
+      "packageName": "com.flex.elefin",
+      "source": {
+        "assetInclude": "^elefin-[\\d.]+\\.apk$",
+        "repo": "flex36ty/elefin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ymlyyy",
+      "category": "影音阅读",
+      "description": "轻量电视直播软件，整合网络直播资源为频道列表，适配电视、手机与平板。",
+      "iconUrl": "",
+      "id": "tv-auto",
+      "license": "MIT",
+      "name": "TV Auto",
+      "packageName": "mulin.tvauto.pro",
+      "source": {
+        "assetInclude": "^TV\\.Auto\\.[\\d.]+\\.apk$",
+        "repo": "ymlyyy/TVAuto",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zexadev",
+      "category": "工具系统",
+      "description": "DeepSeek Harness 手机远程访问客户端，点对点连接。",
+      "iconUrl": "",
+      "id": "dsh-tether",
+      "license": "MIT",
+      "name": "DSH Tether",
+      "packageName": "cc.zexa.dshtether",
+      "source": {
+        "assetInclude": "^dsh-tether-[\\d.]+-arm64\\.apk$",
+        "repo": "zexadev/dsh-tether",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hongshuxifan321",
+      "category": "工具系统",
+      "description": "DeepSeek Harness 安卓远程客户端。",
+      "iconUrl": "",
+      "id": "dsh-remote-mobile",
+      "license": "MIT",
+      "name": "DSH Remote",
+      "packageName": "com.dshmobile.app",
+      "source": {
+        "assetInclude": "^DSH-Remote-v[\\d-]+\\.apk$",
+        "repo": "hongshuxifan321/dsh-mobile-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Saber-Alter-Lily",
+      "category": "影音阅读",
+      "description": "漫画书库管理、阅读与下载工具，支持 PicACG 等来源。",
+      "iconUrl": "",
+      "id": "pica-library",
+      "license": "MIT",
+      "name": "Pica Library",
+      "packageName": "com.picalibrary.android",
+      "source": {
+        "assetInclude": "^Pica-Library-Android-v\\d+\\.apk$",
+        "repo": "Saber-Alter-Lily/pica-library",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ruzhe85",
+      "category": "影音阅读",
+      "description": "原生安卓漫画阅读器，支持多来源与 AI 画质增强。",
+      "iconUrl": "",
+      "id": "komiho",
+      "license": "Apache-2.0",
+      "name": "Komiho",
+      "packageName": "cn.ruzhe.komiho",
+      "source": {
+        "assetInclude": "^komiho-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "ruzhe85/Komiho",
+        "type": "github"
+      }
+    },
+    {
+      "author": "anITer",
+      "category": "影音阅读",
+      "description": "北京联通 IPTV 安卓播放器。",
+      "iconUrl": "",
+      "id": "utv-unicom",
+      "license": "MIT",
+      "name": "UTV",
+      "packageName": "com.bjunicom.iptv",
+      "source": {
+        "assetInclude": "^bj-unicom-iptv-release-signed\\.apk$",
+        "repo": "anITer/utv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SCSpotato",
+      "category": "工具系统",
+      "description": "远程控制 DeepSeek Harness 的原生安卓客户端。",
+      "iconUrl": "",
+      "id": "dsh-remote",
+      "license": "GPL-3.0",
+      "name": "DSH Remote 原生版",
+      "packageName": "dev.dsh.remote",
+      "source": {
+        "assetInclude": "^dsh-remote-v[\\d.]+\\.apk$",
+        "repo": "SCSpotato/dsh-remote",
+        "type": "github"
+      }
+    },
+    {
+      "author": "paulherter",
+      "category": "影音阅读",
+      "description": "Jellyfin 原生客户端，支持安卓等平台。",
+      "iconUrl": "",
+      "id": "swiftly-player",
+      "license": "MPL-2.0",
+      "name": "Swiftly Player",
+      "packageName": "de.paulherter.swiftly",
+      "source": {
+        "assetInclude": "^Swiftly-[\\d.]+\\.apk$",
+        "repo": "paulherter/swiftly-player",
+        "type": "github"
+      }
+    },
+    {
+      "author": "songloft-org",
+      "category": "影音阅读",
+      "description": "Songloft 安卓 TV 客户端。",
+      "iconUrl": "",
+      "id": "songloft-tv",
+      "license": "Apache-2.0",
+      "name": "Songloft TV",
+      "packageName": "com.songloft.tv",
+      "source": {
+        "assetInclude": "^songloft-tv\\.apk$",
+        "repo": "songloft-org/songloft-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "teng-lin",
+      "category": "影音阅读",
+      "description": "跨平台 IPTV 播放器，适配安卓平板与电视。",
+      "iconUrl": "",
+      "id": "patina-iptv",
+      "license": "AGPL-3.0",
+      "name": "Patina IPTV",
+      "packageName": "com.hantekllc.iptvrs",
+      "source": {
+        "assetInclude": "^Patina-[\\d.]+-android-tablet-tv\\.apk$",
+        "repo": "teng-lin/patina-iptv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dereferencex",
+      "category": "影音阅读",
+      "description": "轻量 M3U IPTV 播放器，适配安卓与 Android TV。",
+      "iconUrl": "",
+      "id": "prysm-iptv",
+      "license": "MIT",
+      "name": "Prysm",
+      "packageName": "com.prysmplayer.app",
+      "source": {
+        "assetInclude": "^prysm-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "dereferencex/prysm",
+        "type": "github"
+      }
+    },
+    {
+      "author": "27Aaron",
+      "category": "影音阅读",
+      "description": "轻量安卓直播电视应用，支持实时 EPG 与 7 天回看。",
+      "iconUrl": "",
+      "id": "zentv",
+      "license": "GPL-3.0",
+      "name": "ZenTV",
+      "packageName": "com.zentv.app",
+      "source": {
+        "assetInclude": "^ZenTV-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "27Aaron/ZenTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "prprbell",
+      "category": "影音阅读",
+      "description": "300百合会论坛安卓阅读器，优化小说与漫画阅读体验。",
+      "iconUrl": "",
+      "id": "yamibo-reader-pro",
+      "license": "AGPL-3.0",
+      "name": "YamiboReaderPro 百合会阅读器",
+      "packageName": "org.shirakawatyu.yamibo.novel",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "prprbell/YamiboReaderPro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "djylb",
+      "category": "工具系统",
+      "description": "安卓 NPS 内网穿透客户端（NPC）。",
+      "iconUrl": "",
+      "id": "nps-client",
+      "license": "GPL-3.0",
+      "name": "NPS Client",
+      "packageName": "com.duanlab.npsclient",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "djylb/npsclient",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kadaliao",
+      "category": "影音阅读",
+      "description": "红果短剧极简安卓客户端，无广告。",
+      "iconUrl": "",
+      "id": "kaixinguo",
+      "license": "MIT",
+      "name": "开心果 Kaixinguo",
+      "packageName": "com.kadaliao.kaixinguo",
+      "source": {
+        "assetInclude": "^kai-xin-guo-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "kadaliao/kaixinguo-android",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
