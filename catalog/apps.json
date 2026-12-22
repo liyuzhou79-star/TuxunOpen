@@ -14738,6 +14738,308 @@
         "repo": "seht/volumenotification",
         "type": "github"
       }
+    },
+    {
+      "author": "ToftMalone",
+      "category": "工具系统",
+      "description": "Wi-Fi、蓝牙、NFC 等无线工具合一。",
+      "iconUrl": "",
+      "id": "all-radio-tools",
+      "license": "GPL-3.0",
+      "name": "All Radio Tools",
+      "packageName": "com.allnetworktools",
+      "source": {
+        "assetInclude": "^AllRadioTools\\-v[\\d.]+\\.apk$",
+        "repo": "ToftMalone/All-Radio-Tools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SimonMarquis",
+      "category": "工具系统",
+      "description": "ARCore 增强现实工具箱（仓库已归档）。",
+      "iconUrl": "",
+      "id": "ar-toolbox",
+      "license": "Apache-2.0",
+      "name": "AR Toolbox",
+      "packageName": "fr.smarquis.ar_toolbox",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "SimonMarquis/AR-Toolbox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Herbrax",
+      "category": "工具系统",
+      "description": "文件管理与 FTP 工具箱。",
+      "iconUrl": "",
+      "id": "chiral-ftp",
+      "license": "GPL-3.0",
+      "name": "Chiral FTP",
+      "packageName": "io.github.herbrax.chiralftp",
+      "source": {
+        "assetInclude": "^chiral\\-ftp\\-[\\d.]+\\-android\\.apk$",
+        "repo": "Herbrax/Chiral-FTP",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Yorick-Ryu",
+      "category": "工具系统",
+      "description": "面向 vivo/iQOO 的小工具箱。",
+      "iconUrl": "",
+      "id": "cokotools",
+      "license": "Apache-2.0",
+      "name": "CokoTools",
+      "packageName": "com.yorick.cokotools",
+      "source": {
+        "assetInclude": "^CokoTools\\-[\\d.]+\\.apk$",
+        "repo": "Yorick-Ryu/CokoTools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tyrex-team",
+      "category": "官方外链",
+      "description": "监控陀螺仪、加速度计等内部传感器（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-senslogs",
+      "license": "NOASSERTION",
+      "name": "SensLogs",
+      "packageName": "fr.inria.tyrex.senslogs",
+      "source": {
+        "assetInclude": "^senslogs\\-[\\d.]+\\.apk$",
+        "repo": "tyrex-team/senslogs",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kokomi7QAQ",
+      "category": "官方外链",
+      "description": "经 VPN 服务实现的网络抓包（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-wirebare",
+      "license": "NOASSERTION",
+      "name": "WireBare",
+      "packageName": "top.sankokomi.wirebare.ui",
+      "source": {
+        "assetInclude": "^wirebare\\.apk$",
+        "repo": "Kokomi7QAQ/wirebare-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yukstarlight",
+      "category": "工具系统",
+      "description": "Shizuku／无线调试／Root 三通道玩机工具箱。",
+      "iconUrl": "",
+      "id": "guang-lab",
+      "license": "GPL-3.0",
+      "name": "光 · 实验室",
+      "packageName": "com.guang.lab",
+      "source": {
+        "assetInclude": "^GuangLab\\-[\\d.]+\\.apk$",
+        "repo": "yukstarlight/guang-lab",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dadaewq",
+      "category": "工具系统",
+      "description": "接入 Shizuku 等实现静默安装 APK。",
+      "iconUrl": "",
+      "id": "install-lion",
+      "license": "GPL-3.0",
+      "name": "Install Lion",
+      "packageName": "com.modosa.apkinstaller",
+      "source": {
+        "assetInclude": "^Install\\.Dog_release\\.apk$",
+        "repo": "dadaewq/Install-Lion",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KolektivComputer",
+      "category": "工具系统",
+      "description": "简洁的指南针，支持 Material You。",
+      "iconUrl": "",
+      "id": "kompass",
+      "license": "MIT",
+      "name": "Kompass",
+      "packageName": "dev.synapsetech.compass",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "KolektivComputer/Kompass",
+        "type": "github"
+      }
+    },
+    {
+      "author": "halifox",
+      "category": "工具系统",
+      "description": "网络诊断工具箱，含 NAT 行为检测。",
+      "iconUrl": "",
+      "id": "nat-toolbox",
+      "license": "GPL-3.0",
+      "name": "NAT Toolbox",
+      "packageName": "com.halifox.nat_toolbox",
+      "source": {
+        "assetInclude": "^NAT\\-Toolbox\\-[\\d.]+\\-arm64\\.apk$",
+        "repo": "halifox/nat_toolbox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yinghuajimew",
+      "category": "工具系统",
+      "description": "Minecraft 基岩版存档与 NBT 编辑工具箱。",
+      "iconUrl": "",
+      "id": "nibnya",
+      "license": "AGPL-3.0",
+      "name": "Nibnya",
+      "packageName": "yhjmew.nibnya",
+      "source": {
+        "assetInclude": "^Nibnya\\-v[\\d.]+\\-release\\.apk$",
+        "repo": "yinghuajimew/Nibnya",
+        "type": "github"
+      }
+    },
+    {
+      "author": "1orz",
+      "category": "工具系统",
+      "description": "安卓系统资源监控。",
+      "iconUrl": "",
+      "id": "openmonitor",
+      "license": "GPL-3.0",
+      "name": "OpenMonitor",
+      "packageName": "com.cloudorz.openmonitor",
+      "source": {
+        "assetInclude": "^OpenMonitor\\-v[\\d.]+_\\d+\\-universal\\-release\\.apk$",
+        "repo": "1orz/OpenMonitor",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mazemingw",
+      "category": "工具系统",
+      "description": "双卡设备网络与信号分析工具。",
+      "iconUrl": "",
+      "id": "oplus-network-helper",
+      "license": "Apache-2.0",
+      "name": "OPlus Network Helper",
+      "packageName": "com.nvmex.networkhelper",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "mazemingw/oplus-network-helper",
+        "type": "github"
+      }
+    },
+    {
+      "author": "troikoss",
+      "category": "工具系统",
+      "description": "系统监控与进程管理工具。",
+      "iconUrl": "",
+      "id": "pensum",
+      "license": "GPL-3.0",
+      "name": "Pensum",
+      "packageName": "com.troikoss.pensum",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "troikoss/Pensum",
+        "type": "github"
+      }
+    },
+    {
+      "author": "brobata",
+      "category": "工具系统",
+      "description": "Unihertz Titan 2 Elite 键盘与设备工具箱。",
+      "iconUrl": "",
+      "id": "physiboard",
+      "license": "GPL-3.0",
+      "name": "PhysiBoard",
+      "packageName": "brobata.physiboard",
+      "source": {
+        "assetInclude": "^physiboard\\-[\\d.]+\\.apk$",
+        "repo": "brobata/physiboard",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xUmutKx",
+      "category": "工具系统",
+      "description": "安卓全能工具箱。",
+      "iconUrl": "",
+      "id": "pulse",
+      "license": "GPL-3.0",
+      "name": "Pulse",
+      "packageName": "com.umutk.pulse",
+      "source": {
+        "assetInclude": "^Pulse\\-[\\d.]+\\.apk$",
+        "repo": "xUmutKx/Pulse",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Steppschuh",
+      "category": "工具系统",
+      "description": "记录与绘制设备传感器数据。",
+      "iconUrl": "",
+      "id": "sensor-data-logger",
+      "license": "Apache-2.0",
+      "name": "Sensor Data Logger",
+      "packageName": "net.steppschuh.sensordatalogger",
+      "source": {
+        "assetInclude": "^sensor\\-data\\-logger\\-mobile\\-\\d+\\.apk$",
+        "repo": "Steppschuh/Sensor-Data-Logger",
+        "type": "github"
+      }
+    },
+    {
+      "author": "prathameshkhade",
+      "category": "工具系统",
+      "description": "在手机上管理 Linux 服务器。",
+      "iconUrl": "",
+      "id": "sysadmin",
+      "license": "GPL-3.0",
+      "name": "SysAdmin",
+      "packageName": "dev.prathameshkhade.sysadmin",
+      "source": {
+        "assetInclude": "^SysAdmin\\-v[\\d.]+\\-arm64\\-v8a\\.apk$",
+        "repo": "prathameshkhade/SysAdmin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mengchengqi1",
+      "category": "工具系统",
+      "description": "以人话展示并管理 AppOps 权限。",
+      "iconUrl": "",
+      "id": "zero-ops",
+      "license": "GPL-3.0",
+      "name": "ZERO-ops",
+      "packageName": "com.twilight.permmanager",
+      "source": {
+        "assetInclude": "^ZERO\\-ops\\-v[\\d.]+\\-release\\.apk$",
+        "repo": "mengchengqi1/ZERO-ops",
+        "type": "github"
+      }
+    },
+    {
+      "author": "huilygyc",
+      "category": "工具系统",
+      "description": "完全离线的文件工具集，零上传。",
+      "iconUrl": "",
+      "id": "zerodrop",
+      "license": "MIT",
+      "name": "ZeroDrop",
+      "packageName": "app.zerodrop.mobile",
+      "source": {
+        "assetInclude": "^ZeroDrop\\-Android\\-[\\d.]+\\.apk$",
+        "repo": "huilygyc/ZeroDrop",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
