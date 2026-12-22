@@ -2441,6 +2441,14 @@ internal fun CategoryScreen(
             selected = initialCategory
         }
     }
+    // category-sort (v10.273.0): user-picked list
+    // order; 0 = default (original order,
+    // untouched), 1 = stars, 2 = newest,
+    // 3 = name. Same apps, same count. One
+    // dropdown like search-sort (v10.269.0),
+    // not the old sub-filter wall.
+    var catSortMode by rememberSaveableZeroIntState()
+    var catSortMenuOpen by rememberFalseStateEntry()
     // Fix (v6.94.0): saveable per-category scroll;
     // detail back / tab switch no longer jumps top.
     val catListState = rememberSaveableLazyListStateEntry("cat-scroll-$selected")
@@ -2526,16 +2534,51 @@ internal fun CategoryScreen(
             // State restore (v7.3.0): expanded-all
             // survives detail back / tab switch,
             // per category.
-            var showAllCat by rememberSaveableFalseStateEntry(category)
+            var showAllCat by rememberSaveableFalseStateEntry(category, catSortMode)
             // Perf (v10.12.0): central per-category
             // cache; switching chips away and back
             // used to rebuild (and for 全部 re-sort)
             // the whole list. Same apps, same order.
             val group = state.categoryGroupEntry(category)
+            val sortedGroup = rememberEntry(group, catSortMode) {
+                when (catSortMode) {
+                    1 -> {
+                        val out = arrayListEntry<CatalogApp>(
+                            group.sizeEntry()
+                        )
+                        out.addAllEntry(group)
+                        out.sortByDescendingEntry {
+                            it.stars ?: -1L
+                        }
+                        out
+                    }
+                    2 -> {
+                        val out = arrayListEntry<CatalogApp>(
+                            group.sizeEntry()
+                        )
+                        out.addAllEntry(group)
+                        out.sortByDescendingEntry {
+                            it.publishedAt ?: ""
+                        }
+                        out
+                    }
+                    3 -> {
+                        val out = arrayListEntry<CatalogApp>(
+                            group.sizeEntry()
+                        )
+                        out.addAllEntry(group)
+                        out.sortByEntry {
+                            it.name.lowercaseEntry()
+                        }
+                        out
+                    }
+                    else -> group
+                }
+            }
             // Perf (v6.37.0): take(20) copied on every
             // recomposition (download ticks included).
-            val shownGroup = rememberEntry(group, showAllCat) {
-                if (showAllCat) group else group.takeCachedEntry(20)
+            val shownGroup = rememberEntry(sortedGroup, showAllCat) {
+                if (showAllCat) sortedGroup else sortedGroup.takeCachedEntry(20)
             }
             // Slim (v5.8.0): featured sort cached on the
             // group instead of re-sorting on every
@@ -2566,6 +2609,114 @@ internal fun CategoryScreen(
                                 apps = featured,
                                 onApp = onApp
                             )
+                        }
+                    }
+                    itemEntry(key = "category-sort-$category", contentType = "category-sort-$category") {
+                        AppCenterRowEntry(
+                            modifier = SharedFillMaxWidth,
+                        ) {
+                            AppBoxEntry(modifier = sharedWeightEntry(1f)) {
+                                AppTextEntry(
+                                    "名单 · " + group.sizeEntry() + " 个",
+                                    style = appLabelLargeStyleEntry(),
+                                    color = appOnSurfaceVariantColorEntry(),
+                                    modifier = SharedPaddingH16V2
+                                )
+                            }
+                            AppBoxEntry(modifier = SharedPaddingH16V2) {
+                                TextButton(
+                                    onClick = { catSortMenuOpen = true },
+                                    shapes = appButtonShapesEntry(),
+                                    contentPadding = SharedButtonContentPadding,
+                                    colors = appTextButtonColorsEntry(),
+                                ) {
+                                    AppPlainTextEntry(
+                                        "排序：" + when (catSortMode) {
+                                            1 -> "星标最高"
+                                            2 -> "最近更新"
+                                            3 -> "名称"
+                                            else -> "默认顺序"
+                                        }
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = catSortMenuOpen,
+                                    onDismissRequest = { catSortMenuOpen = false },
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { AppPlainTextEntry("默认顺序") },
+                                        leadingIcon = if (catSortMode == 0) {
+                                            {
+                                                AppIconEntry(
+                                                    IconCheckCircle,
+                                                    modifier = SharedSize16
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                        onClick = {
+                                            catSortMode = 0
+                                            catSortMenuOpen = false
+                                            hapticsTickEntry()
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { AppPlainTextEntry("星标最高") },
+                                        leadingIcon = if (catSortMode == 1) {
+                                            {
+                                                AppIconEntry(
+                                                    IconCheckCircle,
+                                                    modifier = SharedSize16
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                        onClick = {
+                                            catSortMode = 1
+                                            catSortMenuOpen = false
+                                            hapticsTickEntry()
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { AppPlainTextEntry("最近更新") },
+                                        leadingIcon = if (catSortMode == 2) {
+                                            {
+                                                AppIconEntry(
+                                                    IconCheckCircle,
+                                                    modifier = SharedSize16
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                        onClick = {
+                                            catSortMode = 2
+                                            catSortMenuOpen = false
+                                            hapticsTickEntry()
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { AppPlainTextEntry("名称") },
+                                        leadingIcon = if (catSortMode == 3) {
+                                            {
+                                                AppIconEntry(
+                                                    IconCheckCircle,
+                                                    modifier = SharedSize16
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                        onClick = {
+                                            catSortMode = 3
+                                            catSortMenuOpen = false
+                                            hapticsTickEntry()
+                                        },
+                                    )
+                                }
+                            }
                         }
                     }
                     if (group.sizeEntry() > 20) {

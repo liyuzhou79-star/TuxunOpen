@@ -6730,7 +6730,6 @@ object CatalogParser {
                         'v' -> "Handling"
                         'u' -> "suggests"
                         't' -> "register"
-                        's' -> "presence"
                         'r' -> "StashFlow"
                         'q' -> "trierarch"
                         'p' -> "i_toolbox"
