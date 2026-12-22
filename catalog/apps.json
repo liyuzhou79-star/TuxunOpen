@@ -22951,6 +22951,310 @@
         "repo": "Mu-Wan/papery-epub-reader",
         "type": "github"
       }
+    },
+    {
+      "author": "zhongyi-tong",
+      "category": "工具系统",
+      "description": "微信抢红包辅助工具，基于无障碍服务（仓库已归档）。",
+      "iconUrl": "",
+      "id": "wechat-lucky-money",
+      "license": "MIT",
+      "name": "微信抢红包助手",
+      "packageName": "xyz.monkeytong.hongbao",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "zhongyi-tong/WeChatLuckyMoney",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gallonyin",
+      "category": "工具系统",
+      "description": "无障碍自动化工具，可控制企业微信/微信做群管理机器人。",
+      "iconUrl": "",
+      "id": "worktool",
+      "license": "Apache-2.0",
+      "name": "WorkTool",
+      "packageName": "org.yameida.worktool",
+      "source": {
+        "assetInclude": "^worktool-[\\d.]+\\.apk$",
+        "repo": "gallonyin/worktool",
+        "type": "github"
+      }
+    },
+    {
+      "author": "pmh1314520",
+      "category": "官方外链",
+      "description": "虚拟局域网联机工具，兼容各类局域网游戏（自定义非商业许可，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-mctier",
+      "license": "NOASSERTION",
+      "name": "MCTier",
+      "packageName": "top.pmh13.mctier",
+      "source": {
+        "assetInclude": "^MCTier-Android\\.apk$",
+        "repo": "pmh1314520/MCTier",
+        "type": "github"
+      }
+    },
+    {
+      "author": "saya-ch",
+      "category": "工具系统",
+      "description": "DeepSeek Harness 远程访问的安卓客户端，支持局域网与多种远程通道。",
+      "iconUrl": "",
+      "id": "dsh-mobile-client",
+      "license": "Apache-2.0",
+      "name": "dsh-mobile",
+      "packageName": "io.github.sayach.dshmobile",
+      "source": {
+        "assetInclude": "^dsh-mobile-android-v[\\d.]+\\.apk$",
+        "repo": "saya-ch/dsh-mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Chion82",
+      "category": "工具系统",
+      "description": "统计微信朋友圈数据并导出为 JSON。",
+      "iconUrl": "",
+      "id": "wechat-moment-stat",
+      "license": "GPL-3.0",
+      "name": "微信朋友圈统计",
+      "packageName": "moe.chionlab.wechatmomentstat",
+      "source": {
+        "assetInclude": "^WeChatMomentStat_v[\\d.]+\\.apk$",
+        "repo": "Chion82/WeChatMomentStat-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "caolib",
+      "category": "影音阅读",
+      "description": "拷贝漫画、热辣漫画的第三方客户端，支持漫画与轻小说。",
+      "iconUrl": "",
+      "id": "kira",
+      "license": "MIT",
+      "name": "Kira",
+      "packageName": "io.github.caolib.kira",
+      "source": {
+        "assetInclude": "^kira-v[\\d.]+-\\d+-arm64-v8a\\.apk$",
+        "repo": "caolib/kira",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Buwrt",
+      "category": "官方外链",
+      "description": "轻量 GitHub 第三方客户端，浏览仓库、Issue/PR 与 Actions（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-githup",
+      "license": "NOASSERTION",
+      "name": "githup",
+      "packageName": "com.hubmobile.app",
+      "source": {
+        "assetInclude": "^githup-v[\\d.]+\\.apk$",
+        "repo": "Buwrt/githup",
+        "type": "github"
+      }
+    },
+    {
+      "author": "YYTT20261026",
+      "category": "官方外链",
+      "description": "四季锦鲤池塘动态壁纸（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-moyu",
+      "license": "NOASSERTION",
+      "name": "摸鱼锦鲤池塘",
+      "packageName": "com.bichi.koipond",
+      "source": {
+        "assetInclude": "^MoYu-[\\d.]+-Android\\.apk$",
+        "repo": "YYTT20261026/moyu",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nerve-sparks",
+      "category": "工具系统",
+      "description": "本地运行 GGUF/llama.cpp 模型的离线 AI 对话应用。",
+      "iconUrl": "",
+      "id": "iris",
+      "license": "Apache-2.0",
+      "name": "IRIS",
+      "packageName": "com.nervesparks.iris",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "nerve-sparks/iris_android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "baishu136",
+      "category": "工具系统",
+      "description": "一键保存多站点视频、音频与原图，支持批量下载。",
+      "iconUrl": "",
+      "id": "omni-downloader",
+      "license": "MIT",
+      "name": "OmniDownloader",
+      "packageName": "com.omni.downloader",
+      "source": {
+        "assetInclude": "^OmniDownloader-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "baishu136/OmniDownloader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GuitaristRin",
+      "category": "影音阅读",
+      "description": "网易云音乐第三方客户端，支持无损播放与逐字歌词。",
+      "iconUrl": "",
+      "id": "ncrust",
+      "license": "MIT",
+      "name": "Ncrust",
+      "packageName": "com.takahashirinta.ncrust",
+      "source": {
+        "assetInclude": "^ncrust-android-universal-[\\d.]+\\.apk$",
+        "repo": "GuitaristRin/Ncrust",
+        "type": "github"
+      }
+    },
+    {
+      "author": "morangse",
+      "category": "影音阅读",
+      "description": "Android TV 原生直播播放器，支持 M3U、XMLTV 与遥控换台。",
+      "iconUrl": "",
+      "id": "swifttv",
+      "license": "Apache-2.0",
+      "name": "SwiftTV",
+      "packageName": "app.swifttv.player",
+      "source": {
+        "assetInclude": "^SwiftTV-[\\d.]+\\.apk$",
+        "repo": "morangse/SwiftTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bmizhou",
+      "category": "影音阅读",
+      "description": "洛雪音乐的 Android TV 版，适配遥控器操作。",
+      "iconUrl": "",
+      "id": "lx-music-tv",
+      "license": "Apache-2.0",
+      "name": "LX Music TV",
+      "packageName": "com.lxmusic.tv",
+      "source": {
+        "assetInclude": "^LXTV-[\\d.]+-universal-release\\.apk$",
+        "repo": "bmizhou/lx-music-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KnIfER",
+      "category": "影音阅读",
+      "description": "电子词典应用，解析 MDX/DSL 词典文件。",
+      "iconUrl": "",
+      "id": "plain-dictionary",
+      "license": "GPL-3.0",
+      "name": "无限词典",
+      "packageName": "com.knziha.plod.plaindict",
+      "source": {
+        "assetInclude": "^_v[\\d.]+\\.apk$",
+        "repo": "KnIfER/PlainDictionaryAPP",
+        "type": "github"
+      }
+    },
+    {
+      "author": "su-Insight",
+      "category": "生活安全",
+      "description": "为老年用户设计的桌面启动器，微信通话一键直达。",
+      "iconUrl": "",
+      "id": "moretalk",
+      "license": "MIT",
+      "name": "MoreTalk",
+      "packageName": "com.example.onepass",
+      "source": {
+        "assetInclude": "^moretalk\\.apk$",
+        "repo": "su-Insight/moretalk",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Sraw",
+      "category": "工具系统",
+      "description": "离线中文输入法，自带拼音引擎。",
+      "iconUrl": "",
+      "id": "youmo-ime",
+      "license": "LGPL-2.1",
+      "name": "幽默输入法",
+      "packageName": "io.github.sraw.youmo",
+      "source": {
+        "assetInclude": "^youmo-[\\d.]+\\.apk$",
+        "repo": "Sraw/youmo-ime",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gaboolic",
+      "category": "官方外链",
+      "description": "支持九键、26键、语音与五笔的中文输入法（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-moqi-im",
+      "license": "NOASSERTION",
+      "name": "墨奇输入法",
+      "packageName": "com.moqi.im",
+      "source": {
+        "assetInclude": "^moqi-im-android-full-[\\d.]+\\.apk$",
+        "repo": "gaboolic/moqi-im-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jichun29",
+      "category": "工具系统",
+      "description": "Android TV 玻璃风格桌面，无广告无推荐，带翻页时钟屏保。",
+      "iconUrl": "",
+      "id": "glasstv",
+      "license": "MIT",
+      "name": "GlassTV 玻璃桌面",
+      "packageName": "com.glasstv.tvhome",
+      "source": {
+        "assetInclude": "^GlassTV-Launcher-universal\\.apk$",
+        "repo": "jichun29/glasstv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cakeni",
+      "category": "生活安全",
+      "description": "本地优先的课程表，支持教务网页与 Excel 导入、课程提醒。",
+      "iconUrl": "",
+      "id": "qing-course-schedule",
+      "license": "MIT",
+      "name": "晴课表",
+      "packageName": "com.courseschedule",
+      "source": {
+        "assetInclude": "^CourseSchedule-[\\d.]+-release\\.apk$",
+        "repo": "cakeni/CourseSchedule",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kola96",
+      "category": "影音阅读",
+      "description": "Bilibili 直播第三方客户端，专为 Android TV 与电视盒子设计。",
+      "iconUrl": "",
+      "id": "blive",
+      "license": "MIT",
+      "name": "BLive",
+      "packageName": "com.blive.tv",
+      "source": {
+        "assetInclude": "^BLive-release-v[\\d.]+\\.apk$",
+        "repo": "Kola96/BLive",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
