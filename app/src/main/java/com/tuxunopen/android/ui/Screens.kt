@@ -3759,6 +3759,21 @@ internal fun UpdatesScreen(
         // filter or sort changes. Batch update and ignore-all
         // still cover everything.
         var showAllUpdates by rememberSaveableFalseStateEntry()
+        // updates-pull-refresh (v10.263.0):
+        // pull down on the updates list to
+        // re-detect installed versions and
+        // refresh the catalog, same action
+        // as the top-bar refresh button.
+        PullToRefreshBox(
+            isRefreshing = state.refreshing,
+            onRefresh = {
+                state.refreshInstalledEntry()
+                state.refreshEntry()
+                hapticsTickEntry()
+            },
+            modifier = SharedFillMaxSize,
+        ) {
+        AppColumnFillMaxSize {
         BatchProgressCard(state)
         // v6.19.0: all update sorts (size/newest/oldest) and
         // eleven filters deleted (user: nobody sorts updates
@@ -4302,6 +4317,8 @@ internal fun UpdatesScreen(
                     }
                 }
             }
+        }
+        }
         }
     }
 }
