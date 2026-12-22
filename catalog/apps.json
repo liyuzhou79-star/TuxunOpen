@@ -20225,6 +20225,306 @@
         "repo": "zxing/zxing",
         "type": "github"
       }
+    },
+    {
+      "author": "mars885",
+      "category": "影音阅读",
+      "description": "浏览游戏资讯与游戏资料的应用。",
+      "iconUrl": "",
+      "id": "gamedge",
+      "license": "Apache-2.0",
+      "name": "Gamedge",
+      "packageName": "com.paulrybitskyi.gamedge",
+      "source": {
+        "assetInclude": "^gamedge-release\\.apk$",
+        "repo": "mars885/gamedge",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OpenListApp",
+      "category": "工具系统",
+      "description": "OpenList/AList 的图形界面应用，可在本机运行服务端。",
+      "iconUrl": "",
+      "id": "openlist-app",
+      "license": "MIT",
+      "name": "OpenListApp",
+      "packageName": "com.github.openlist.openlist",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "OpenListApp/OpenListApp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Purehi",
+      "category": "影音阅读",
+      "description": "轻量 YouTube 客户端。",
+      "iconUrl": "",
+      "id": "wetube",
+      "license": "MIT",
+      "name": "WeTube",
+      "packageName": "free.wetube.apk.do",
+      "source": {
+        "assetInclude": "^[\\d]+\\.apk$",
+        "repo": "Purehi/wetube_flutter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MiaoWuNYA",
+      "category": "工具系统",
+      "description": "AI 聊天客户端，支持导入酒馆角色卡与 RP 模式。",
+      "iconUrl": "",
+      "id": "rikkahub-sillytavern",
+      "license": "AGPL-3.0",
+      "name": "RikkaHub 酒馆版",
+      "packageName": "me.rerere.rikkahub.huadeng",
+      "source": {
+        "assetInclude": "^rikkahub-plus-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "MiaoWuNYA/rikkahub-sillytavern-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SecUSo",
+      "category": "生活安全",
+      "description": "注重隐私的计步应用。",
+      "iconUrl": "",
+      "id": "privacy-friendly-pedometer",
+      "license": "GPL-3.0",
+      "name": "Privacy Friendly Pedometer",
+      "packageName": "org.secuso.privacyfriendlyactivitytracker",
+      "source": {
+        "assetInclude": "^pfa-pedometer-release-v[\\d.]+\\.apk$",
+        "repo": "SecUSo/privacy-friendly-pedometer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kaljurand",
+      "category": "工具系统",
+      "description": "为其他应用提供语音转文字界面的应用。",
+      "iconUrl": "",
+      "id": "konele",
+      "license": "Apache-2.0",
+      "name": "Kõnele",
+      "packageName": "ee.ioc.phon.android.speak",
+      "source": {
+        "assetInclude": "^K6nele-[\\d.]+\\.apk$",
+        "repo": "Kaljurand/K6nele",
+        "type": "github"
+      }
+    },
+    {
+      "author": "warren-bank",
+      "category": "工具系统",
+      "description": "模拟 GPS 与网络定位的玩机工具。",
+      "iconUrl": "",
+      "id": "mock-my-gps",
+      "license": "GPL-2.0",
+      "name": "Mock my GPS",
+      "packageName": "com.github.warren_bank.mock_location",
+      "source": {
+        "assetInclude": "^Mock-my-GPS-[\\d.]+-19API-withAllLanguageTranslations-withAospLocationProviders-withBackupRestoreSAF-release\\.apk$",
+        "repo": "warren-bank/Android-Mock-Location",
+        "type": "github"
+      }
+    },
+    {
+      "author": "adamff-dev",
+      "category": "生活安全",
+      "description": "拦截骚扰电话，可自定义隐藏/未知号码过滤。",
+      "iconUrl": "",
+      "id": "spam-call-blocker",
+      "license": "GPL-3.0",
+      "name": "Spam Call Blocker",
+      "packageName": "com.addev.listaspam",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "adamff-dev/spam-call-blocker-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "theolm",
+      "category": "生活安全",
+      "description": "不加联系人直接发起 WhatsApp 聊天。",
+      "iconUrl": "",
+      "id": "whatsapp-no-contact",
+      "license": "MIT",
+      "name": "WhatsAppNoContact",
+      "packageName": "dev.theolm.wwc",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "theolm/WhatsAppNoContact",
+        "type": "github"
+      }
+    },
+    {
+      "author": "0xdad0",
+      "category": "浏览器隐私",
+      "description": "按应用匿名化采集的个人数据。",
+      "iconUrl": "",
+      "id": "hidedroid",
+      "license": "AGPL-3.0",
+      "name": "HideDroid",
+      "packageName": "it.unige.hidedroid",
+      "source": {
+        "assetInclude": "^hidedroid-fat\\.apk$",
+        "repo": "0xdad0/HideDroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "CorruptedArk",
+      "category": "生活安全",
+      "description": "服药记录与提醒应用。",
+      "iconUrl": "",
+      "id": "did-i-take-my-meds",
+      "license": "GPL-3.0",
+      "name": "Did I Take My Meds?",
+      "packageName": "dev.corruptedark.diditakemymeds",
+      "source": {
+        "assetInclude": "^dev\\.corruptedark\\.diditakemymeds-[\\d.]+-release\\.apk$",
+        "repo": "CorruptedArk/did-i-take-my-meds",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tkrajina",
+      "category": "生活安全",
+      "description": "用例句学习外语单词的应用。",
+      "iconUrl": "",
+      "id": "10000-sentences",
+      "license": "Apache-2.0",
+      "name": "10000 Sentences",
+      "packageName": "info.puzz.a10000sentences",
+      "source": {
+        "assetInclude": "^10000sentencesapp-release-\\d+\\.apk$",
+        "repo": "tkrajina/10000sentences",
+        "type": "github"
+      }
+    },
+    {
+      "author": "vitaminncpp",
+      "category": "工具系统",
+      "description": "通过局域网把手机当笔记本触控板。",
+      "iconUrl": "",
+      "id": "touchdroid",
+      "license": "GPL-3.0",
+      "name": "TouchDroid",
+      "packageName": "com.akshayaap.touchdroid",
+      "source": {
+        "assetInclude": "^TouchDroid-[\\d.]+\\.apk$",
+        "repo": "vitaminncpp/TouchDroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sanzoghenzo",
+      "category": "影音阅读",
+      "description": "把网页链接转换成 Markdown 并分享到笔记应用。",
+      "iconUrl": "",
+      "id": "markdownr",
+      "license": "MIT",
+      "name": "markdownr",
+      "packageName": "com.sanzoghenzo.markdownr",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "sanzoghenzo/markdownr",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gonzaroman",
+      "category": "工具系统",
+      "description": "类似 iOS 快捷指令的 Android 自动化工具。",
+      "iconUrl": "",
+      "id": "acornix",
+      "license": "MIT",
+      "name": "Acornix",
+      "packageName": "com.gonzaroman.acornix",
+      "source": {
+        "assetInclude": "^acornix\\.apk$",
+        "repo": "gonzaroman/acornix",
+        "type": "github"
+      }
+    },
+    {
+      "author": "softartdev",
+      "category": "生活安全",
+      "description": "带加密的多平台笔记应用。",
+      "iconUrl": "",
+      "id": "notedelight",
+      "license": "GPL-3.0",
+      "name": "NoteDelight",
+      "packageName": "com.softartdev.noteroom",
+      "source": {
+        "assetInclude": "^android-release\\.apk$",
+        "repo": "softartdev/NoteDelight",
+        "type": "github"
+      }
+    },
+    {
+      "author": "coveninja",
+      "category": "影音阅读",
+      "description": "媒体流应用，支持手机与 Android TV。",
+      "iconUrl": "",
+      "id": "cove",
+      "license": "AGPL-3.0",
+      "name": "Cove",
+      "packageName": "com.coveninja.cove",
+      "source": {
+        "assetInclude": "^cove-android\\.apk$",
+        "repo": "coveninja/cove",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Orang-Studio",
+      "category": "工具系统",
+      "description": "Instagram 内容下载工具。",
+      "iconUrl": "",
+      "id": "instadownload",
+      "license": "GPL-3.0",
+      "name": "InstaDownload",
+      "packageName": "com.vakarux.instadownload",
+      "source": {
+        "assetInclude": "^InstaDownload-[\\d.]+-main\\.apk$",
+        "repo": "Orang-Studio/InstaDownload",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HQAnime",
+      "category": "影音阅读",
+      "description": "anime1 的非官方客户端。",
+      "iconUrl": "",
+      "id": "animeone",
+      "license": "MIT",
+      "name": "AnimeOne",
+      "packageName": "org.github.henryquan.animeone",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "HQAnime/AnimeOne",
+        "type": "github"
+      }
+    },
+    {
+      "author": "FunnySaltyFish",
+      "category": "工具系统",
+      "description": "多平台翻译应用，支持 AI 翻译。",
+      "iconUrl": "",
+      "id": "transtation",
+      "license": "GPL-3.0",
+      "name": "Transtation",
+      "packageName": "com.funny.translation",
+      "source": {
+        "assetInclude": "^v[\\d.]+-Android-release\\.apk$",
+        "repo": "FunnySaltyFish/Transtation-KMP",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
