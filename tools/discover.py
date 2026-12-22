@@ -9170,8 +9170,17 @@ def main():
     # all drawing from the shared CORE_LIMITER budget in api().
     # Outcomes assemble in selection order, so passed/external/
     # candidate ordering is unchanged.
+    # Core-budget cap: each check spends >=1 core call
+    # from the 850/hr bucket, so checking the full
+    # MAX_CHECK_PER_RUN (2200) would pace past the job
+    # timeout and lose the whole run. 550 checks fit a
+    # ~40min run alongside Crawl's share; free-gate
+    # passers are checked first, so yield per check is
+    # the highest slice, and the rotation reaches the
+    # rest in later runs.
     to_check = github_check_order(
-        found.values(), known_repos, recent_rejects, now)
+        found.values(), known_repos, recent_rejects, now,
+        cap=min(MAX_CHECK_PER_RUN, 550))
     print(f"discovery: skipped {len(recent_rejects)} "
           "recently-rejected repos before API checks")
     checked = len(to_check)
