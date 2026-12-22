@@ -21127,6 +21127,307 @@
         "repo": "KoukeNeko/EssentialKeyTools",
         "type": "github"
       }
+    },
+    {
+      "author": "jojodogm-ctrl",
+      "category": "游戏",
+      "description": "安卓模拟器远程联机工具，支持 3DS/Switch/PSP/PS2/DS/Wii。",
+      "iconUrl": "",
+      "id": "emufii",
+      "license": "AGPL-3.0",
+      "name": "Emufii",
+      "packageName": "eu.emufii.app",
+      "source": {
+        "assetInclude": "^Emufii-[\\d.]+-\\d+\\.apk$",
+        "repo": "jojodogm-ctrl/emufii",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GhostFlying",
+      "category": "工具系统",
+      "description": "在中国大陆等地开启 Google 位置报告等功能。",
+      "iconUrl": "",
+      "id": "location-report-enabler",
+      "license": "GPL-3.0",
+      "name": "Location Report Enabler",
+      "packageName": "com.ghostflying.locationreportenabler",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "GhostFlying/LocationReportEnabler",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Spikeysanju",
+      "category": "生活安全",
+      "description": "艾森豪威尔矩阵任务优先级应用。",
+      "iconUrl": "",
+      "id": "einsen",
+      "license": "Apache-2.0",
+      "name": "Einsen",
+      "packageName": "dev.spikeysanju.einsen",
+      "source": {
+        "assetInclude": "^Einsen\\.apk$",
+        "repo": "Spikeysanju/Einsen",
+        "type": "github"
+      }
+    },
+    {
+      "author": "flexbooru",
+      "category": "影音阅读",
+      "description": "Booru 图站客户端，支持 Danbooru/Moebooru/Gelbooru 等（仓库已归档）。",
+      "iconUrl": "",
+      "id": "flexbooru",
+      "license": "GPL-3.0",
+      "name": "Flexbooru",
+      "packageName": "onlymash.flexbooru.play",
+      "source": {
+        "assetInclude": "^flexbooru_[\\d.]+\\.c\\d+\\.apk$",
+        "repo": "flexbooru/flexbooru",
+        "type": "github"
+      }
+    },
+    {
+      "author": "niranjan94",
+      "category": "工具系统",
+      "description": "安卓端 APK/JAR/Dex 反编译工具。",
+      "iconUrl": "",
+      "id": "show-java",
+      "license": "GPL-3.0",
+      "name": "Show Java",
+      "packageName": "com.njlabs.showjava",
+      "source": {
+        "assetInclude": "^ShowJava_v[\\d_]+\\.apk$",
+        "repo": "niranjan94/show-java",
+        "type": "github"
+      }
+    },
+    {
+      "author": "linesoft2",
+      "category": "工具系统",
+      "description": "把打开（view）文件转换为分享（send）文件。",
+      "iconUrl": "",
+      "id": "open2share",
+      "license": "Apache-2.0",
+      "name": "Open2Share",
+      "packageName": "top.linesoft.open2share",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "linesoft2/open2share",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AceDroidX",
+      "category": "工具系统",
+      "description": "frp 内网穿透安卓客户端。",
+      "iconUrl": "",
+      "id": "frp-android-acedroidx",
+      "license": "Apache-2.0",
+      "name": "frp Android",
+      "packageName": "io.github.acedroidx.frp",
+      "source": {
+        "assetInclude": "^frp_arm64-v8a_[\\d.]+\\.apk$",
+        "repo": "AceDroidX/frp-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "DavidBuchanan314",
+      "category": "游戏",
+      "description": "用安卓手机给 Switch 发送 Fusée Gelée payload。",
+      "iconUrl": "",
+      "id": "nxloader",
+      "license": "MIT",
+      "name": "NXLoader",
+      "packageName": "io.github.davidbuchanan314.nxloader",
+      "source": {
+        "assetInclude": "^NXLoader-v[\\d.]+\\.apk$",
+        "repo": "DavidBuchanan314/NXLoader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nekohasekai",
+      "category": "官方外链",
+      "description": "远程桌面客户端（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-open-screen-sharing",
+      "license": "NOASSERTION",
+      "name": "Open Screen Sharing",
+      "packageName": "io.nekohasekai.screensharing",
+      "source": {
+        "assetInclude": "^OpenScreenSharing-arm64-v8a\\.apk$",
+        "repo": "nekohasekai/open-screen-sharing",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gitskarios",
+      "category": "工具系统",
+      "description": "GitHub 安卓客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "gitskarios",
+      "license": "MIT",
+      "name": "Gitskarios",
+      "packageName": "com.alorma.github",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "gitskarios/Gitskarios",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Ahmed-Abousaif",
+      "category": "游戏",
+      "description": "安卓一体式游戏模拟器。",
+      "iconUrl": "",
+      "id": "omnidroid",
+      "license": "GPL-3.0",
+      "name": "Omnidroid",
+      "packageName": "com.omnidroid",
+      "source": {
+        "assetInclude": "^Omnidroid-dynamic-universal-release-v[\\d.]+\\.apk$",
+        "repo": "Ahmed-Abousaif/Omnidroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LumeraD3v",
+      "category": "影音阅读",
+      "description": "安卓 TV 流媒体应用，支持 Stremio 插件。",
+      "iconUrl": "",
+      "id": "lumera",
+      "license": "GPL-3.0",
+      "name": "Lumera",
+      "packageName": "com.lumera.app",
+      "source": {
+        "assetInclude": "^Lumera-v[\\d.]+-beta\\.apk$",
+        "repo": "LumeraD3v/Lumera",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MCDFsteve",
+      "category": "影音阅读",
+      "description": "网易云音乐第三方客户端，支持安卓与电视、手表。",
+      "iconUrl": "",
+      "id": "enji",
+      "license": "MIT",
+      "name": "Enji Music",
+      "packageName": "com.mcdfsteve.enji",
+      "source": {
+        "assetInclude": "^Enji-[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "MCDFsteve/Enji",
+        "type": "github"
+      }
+    },
+    {
+      "author": "medium-gh",
+      "category": "影音阅读",
+      "description": "漫画与轻小说阅读器，带动画播放器，可导入 Mihon 备份。",
+      "iconUrl": "",
+      "id": "scancore",
+      "license": "GPL-3.0",
+      "name": "SCANCORE",
+      "packageName": "com.mediumdev.scancore",
+      "source": {
+        "assetInclude": "^SCANCORE-[\\d.]+-android-arm64\\.apk$",
+        "repo": "medium-gh/scancore",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yomihon",
+      "category": "影音阅读",
+      "description": "开源漫画阅读器，带 OCR 文字识别。",
+      "iconUrl": "",
+      "id": "yomihon",
+      "license": "Apache-2.0",
+      "name": "Yomihon",
+      "packageName": "app.yomihon",
+      "source": {
+        "assetInclude": "^yomihon-universal-v[\\d.]+\\.apk$",
+        "repo": "yomihon/yomihon",
+        "type": "github"
+      }
+    },
+    {
+      "author": "majorleeevil",
+      "category": "影音阅读",
+      "description": "安卓 TV 的 IPTV 直播播放器。",
+      "iconUrl": "",
+      "id": "imd-tv",
+      "license": "GPL-3.0",
+      "name": "imd-tv",
+      "packageName": "org.imdtv.iptvtv",
+      "source": {
+        "assetInclude": "^imd-tv\\.apk$",
+        "repo": "majorleeevil/imd-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NoXqc",
+      "category": "影音阅读",
+      "description": "安卓 TV 与手机通用媒体播放器，支持 IPTV 与 Jellyfin/Emby。",
+      "iconUrl": "",
+      "id": "vespertv",
+      "license": "GPL-3.0",
+      "name": "VesperTV",
+      "packageName": "com.nox.nox_iptv",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "NoXqc/VesperTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AzeemIdrisi",
+      "category": "工具系统",
+      "description": "Instagram 媒体批量下载工具。",
+      "iconUrl": "",
+      "id": "instaloader-app",
+      "license": "GPL-3.0",
+      "name": "InstaLoaderApp",
+      "packageName": "com.alphacorp.instaloader",
+      "source": {
+        "assetInclude": "^InstaLoaderApp-[\\d.]+-release\\.apk$",
+        "repo": "AzeemIdrisi/InstaLoaderApp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bewue",
+      "category": "工具系统",
+      "description": "分析周围 WiFi 网络的工具。",
+      "iconUrl": "",
+      "id": "wlanscanner",
+      "license": "GPL-3.0",
+      "name": "WLANScanner",
+      "packageName": "org.bitbatzen.wlanscanner",
+      "source": {
+        "assetInclude": "^WLANScanner-v[\\d.]+\\.apk$",
+        "repo": "bewue/WLANScanner",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Jaqennn",
+      "category": "影音阅读",
+      "description": "安卓电视投屏接收端，支持 AirPlay 镜像与 DLNA。",
+      "iconUrl": "",
+      "id": "litecast",
+      "license": "GPL-3.0",
+      "name": "LiteCast",
+      "packageName": "io.github.litecast",
+      "source": {
+        "assetInclude": "^LiteCast\\.apk$",
+        "repo": "Jaqennn/LiteCast",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
