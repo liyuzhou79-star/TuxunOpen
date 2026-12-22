@@ -20525,6 +20525,308 @@
         "repo": "FunnySaltyFish/Transtation-KMP",
         "type": "github"
       }
+    },
+    {
+      "author": "chrisk44",
+      "category": "工具系统",
+      "description": "Wi-Fi 安全测试工具的图形界面（仓库已归档）。",
+      "iconUrl": "",
+      "id": "hijacker",
+      "license": "GPL-3.0",
+      "name": "Hijacker",
+      "packageName": "com.hijacker",
+      "source": {
+        "assetInclude": "^Hijacker-release-v[\\d.]+-beta\\.[\\d]+\\.apk$",
+        "repo": "chrisk44/Hijacker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nightmare-space",
+      "category": "工具系统",
+      "description": "ADB 图形工具箱，管理与调试安卓设备。",
+      "iconUrl": "",
+      "id": "adb-kit",
+      "license": "BSD-3-Clause",
+      "name": "ADBKIT",
+      "packageName": "com.nightmare.adbtools",
+      "source": {
+        "assetInclude": "^ADBKIT_[\\d.]+_Android_arm64\\.apk$",
+        "repo": "nightmare-space/adb_kit",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BFWXKJGS",
+      "category": "工具系统",
+      "description": "AList 网盘客户端，浏览与管理文件。",
+      "iconUrl": "",
+      "id": "alistclient",
+      "license": "AGPL-3.0",
+      "name": "AlistClient",
+      "packageName": "com.github.alist.client",
+      "source": {
+        "assetInclude": "^ALClient_v[\\d.]+\\.apk$",
+        "repo": "BFWXKJGS/AlistClient",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xlist-io",
+      "category": "工具系统",
+      "description": "多功能 AList 客户端，聚合网盘文件。",
+      "iconUrl": "",
+      "id": "xlist",
+      "license": "GPL-3.0",
+      "name": "xlist",
+      "packageName": "io.xlist",
+      "source": {
+        "assetInclude": "^xlist-v[\\d.]+-release\\.apk$",
+        "repo": "xlist-io/xlist",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AnyPortal",
+      "category": "官方外链",
+      "description": "多协议代理客户端 GUI（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-anyportal",
+      "license": "NOASSERTION",
+      "name": "AnyPortal",
+      "packageName": "com.github.anyportal.anyportal",
+      "source": {
+        "assetInclude": "^anyportal-android-apilatest-arm64-v8a\\.apk$",
+        "repo": "AnyPortal/AnyPortal",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Angel-Studio",
+      "category": "官方外链",
+      "description": "仿灵动岛的悬浮通知岛（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-material-you-dynamic-island",
+      "license": "NOASSERTION",
+      "name": "Material You Dynamic Island",
+      "packageName": "fr.angel.dynamicisland",
+      "source": {
+        "assetInclude": "^material-you-dynamic-island-v[\\d.]+\\.apk$",
+        "repo": "Angel-Studio/MaterialYou-Dynamic-Island",
+        "type": "github"
+      }
+    },
+    {
+      "author": "l6t9",
+      "category": "生活安全",
+      "description": "Material 3 风格的 Discord 第三方客户端。",
+      "iconUrl": "",
+      "id": "lampcord",
+      "license": "GPL-3.0",
+      "name": "Lampcord",
+      "packageName": "me.lampu.lampcord",
+      "source": {
+        "assetInclude": "^lampcord-android-[\\d.]+\\.apk$",
+        "repo": "l6t9/Lampcord",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Arijit-05",
+      "category": "生活安全",
+      "description": "简洁的番茄钟专注计时应用。",
+      "iconUrl": "",
+      "id": "fomodoro",
+      "license": "MIT",
+      "name": "Fomodoro",
+      "packageName": "com.arijit.pomodoro",
+      "source": {
+        "assetInclude": "^Fomodoro-v[\\d.]+\\.apk$",
+        "repo": "Arijit-05/Fomodoro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nicolaserlonghi",
+      "category": "工具系统",
+      "description": "卸载系统应用的小工具。",
+      "iconUrl": "",
+      "id": "uninstall-system-apps",
+      "license": "MIT",
+      "name": "Uninstall System Apps",
+      "packageName": "com.sernic.uninstallsystemapps",
+      "source": {
+        "assetInclude": "^UninstallSystemApps-v[\\d.]+\\.apk$",
+        "repo": "nicolaserlonghi/UninstallSystemApps",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jvde-github",
+      "category": "工具系统",
+      "description": "接收船舶 AIS 信号并在地图上显示。",
+      "iconUrl": "",
+      "id": "ais-catcher",
+      "license": "GPL-3.0",
+      "name": "AIS Catcher",
+      "packageName": "com.jvdegithub.aiscatcher",
+      "source": {
+        "assetInclude": "^app-release-signed\\.apk$",
+        "repo": "jvde-github/AIS-catcher-for-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "longluo",
+      "category": "影音阅读",
+      "description": "支持多种电子书格式与朗读的阅读器。",
+      "iconUrl": "",
+      "id": "ebookreader",
+      "license": "MIT",
+      "name": "EbookReader",
+      "packageName": "com.longluo.ebookreader",
+      "source": {
+        "assetInclude": "^EbookReader_master_v[\\d.]+\\.apk$",
+        "repo": "longluo/EbookReader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cybruGhost",
+      "category": "影音阅读",
+      "description": "简洁的本地音乐播放器。",
+      "iconUrl": "",
+      "id": "cubic-music",
+      "license": "GPL-3.0",
+      "name": "Cubic Music",
+      "packageName": "com.Cubic.music",
+      "source": {
+        "assetInclude": "^Cubic-Music-full\\.apk$",
+        "repo": "cybruGhost/Cubic-Music",
+        "type": "github"
+      }
+    },
+    {
+      "author": "PuffOpenSource",
+      "category": "生活安全",
+      "description": "使用 Blowfish 加密的密码管理器。",
+      "iconUrl": "",
+      "id": "puff",
+      "license": "MIT",
+      "name": "Puff",
+      "packageName": "sun.bob.leela",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "PuffOpenSource/Puff-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Ammar64",
+      "category": "工具系统",
+      "description": "通过浏览器向其他设备分享文件与应用。",
+      "iconUrl": "",
+      "id": "sharing",
+      "license": "AGPL-3.0",
+      "name": "Sharing",
+      "packageName": "com.ammar.sharing",
+      "source": {
+        "assetInclude": "^Sharing-v.+\\.apk$",
+        "repo": "Ammar64/Sharing",
+        "type": "github"
+      }
+    },
+    {
+      "author": "greyoak111",
+      "category": "工具系统",
+      "description": "在安卓手机上原生运行 Claude Code 的终端工具。",
+      "iconUrl": "",
+      "id": "cccodroid",
+      "license": "Apache-2.0",
+      "name": "cccodroid",
+      "packageName": "cc.codroid",
+      "source": {
+        "assetInclude": "^cccodroid\\.apk$",
+        "repo": "greyoak111/cccodroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Tans5",
+      "category": "工具系统",
+      "description": "在安卓设备与电脑之间传输文件和应用。",
+      "iconUrl": "",
+      "id": "tfiletransfer",
+      "license": "Apache-2.0",
+      "name": "tFileTransfer",
+      "packageName": "com.tans.tfiletransporter",
+      "source": {
+        "assetInclude": "^tfiletransfer-[\\d.]+-release\\.apk$",
+        "repo": "Tans5/tFileTransfer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tawhidmonowar",
+      "category": "浏览器隐私",
+      "description": "把网页保存为 PDF 文件。",
+      "iconUrl": "",
+      "id": "webcapture",
+      "license": "MIT",
+      "name": "WebCapture",
+      "packageName": "com.tawhid.webcapture",
+      "source": {
+        "assetInclude": "^WebCapture\\.apk$",
+        "repo": "tawhidmonowar/WebCapture",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fennifith",
+      "category": "影音阅读",
+      "description": "轻量简洁的节拍器应用。",
+      "iconUrl": "",
+      "id": "metronome",
+      "license": "Apache-2.0",
+      "name": "Metronome",
+      "packageName": "james.metronome",
+      "source": {
+        "assetInclude": "^Metronome\\.phone\\.apk$",
+        "repo": "fennifith/Metronome-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "googol-apps",
+      "category": "影音阅读",
+      "description": "支持多种音视频格式的离线媒体播放器。",
+      "iconUrl": "",
+      "id": "oneplayer",
+      "license": "Apache-2.0",
+      "name": "OnePlayer",
+      "packageName": "com.googol.android.apps.oneplayer",
+      "source": {
+        "assetInclude": "^app-standard-release-unsigned-signed\\.apk$",
+        "repo": "googol-apps/OnePlayer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "J-shw",
+      "category": "生活安全",
+      "description": "离线经期追踪应用。",
+      "iconUrl": "",
+      "id": "menstrudel",
+      "license": "GPL-3.0",
+      "name": "Menstrudel",
+      "packageName": "com.whitticase.menstrudel",
+      "source": {
+        "assetInclude": "^menstrudel-v[\\d.]+\\.apk$",
+        "repo": "J-shw/Menstrudel",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
