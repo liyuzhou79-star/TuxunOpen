@@ -23255,6 +23255,310 @@
         "repo": "Kola96/BLive",
         "type": "github"
       }
+    },
+    {
+      "author": "roro2239",
+      "category": "工具系统",
+      "description": "Shizuku 的另一种实现，为应用提供特权 API 访问。",
+      "iconUrl": "",
+      "id": "stellar",
+      "license": "MPL-2.0",
+      "name": "Stellar",
+      "packageName": "roro.stellar.manager",
+      "source": {
+        "assetInclude": "^stellar-v[\\d.]+-release\\.apk$",
+        "repo": "roro2239/Stellar",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Yuelioi",
+      "category": "工具系统",
+      "description": "Rust 开发的 B 站视频下载器，支持 8K、批量与字幕下载。",
+      "iconUrl": "",
+      "id": "bdl",
+      "license": "MIT",
+      "name": "BDL",
+      "packageName": "com.yueli.bdl",
+      "source": {
+        "assetInclude": "^BDL-v[\\d.]+-android-arm64\\.apk$",
+        "repo": "Yuelioi/bdl",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Guang233",
+      "category": "影音阅读",
+      "description": "第三方网易云音乐下载软件。",
+      "iconUrl": "",
+      "id": "cloudx",
+      "license": "MIT",
+      "name": "CloudX",
+      "packageName": "com.guang.cloudx",
+      "source": {
+        "assetInclude": "^CloudX-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "Guang233/CloudX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "woesss",
+      "category": "游戏",
+      "description": "J2ME 模拟器，J2ME-Loader 的非官方分支。",
+      "iconUrl": "",
+      "id": "jl-mod",
+      "license": "Apache-2.0",
+      "name": "JL-Mod",
+      "packageName": "ru.woesss.j2meloader",
+      "source": {
+        "assetInclude": "^JL-Mod_[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "woesss/JL-Mod",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TheARCreactorGUY",
+      "category": "官方外链",
+      "description": "Netflix 风格的影视动漫流媒体应用（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-euthopiar",
+      "license": "NOASSERTION",
+      "name": "Euthopiar",
+      "packageName": "com.euthopiar",
+      "source": {
+        "assetInclude": "^Euthopiar-v[\\d.]+\\.apk$",
+        "repo": "TheARCreactorGUY/Euthopiar",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jordyamc",
+      "category": "影音阅读",
+      "description": "动漫追番应用，另有 TV 版。",
+      "iconUrl": "",
+      "id": "ukiku",
+      "license": "MIT",
+      "name": "UKIKU",
+      "packageName": "knf.kuma",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "jordyamc/UKIKU",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rianlu",
+      "category": "官方外链",
+      "description": "面向新版 Android 的 HandShaker 非官方维护版（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-handshaker-maintained",
+      "license": "NOASSERTION",
+      "name": "HandShaker 维护版",
+      "packageName": "com.smartisanos.smartfolder.aoa",
+      "source": {
+        "assetInclude": "^handshaker-maintained-[\\d.]+-r\\d+-release\\.apk$",
+        "repo": "rianlu/handshaker-android-maintained",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ap-atul",
+      "category": "影音阅读",
+      "description": "轻量本地音乐播放器。",
+      "iconUrl": "",
+      "id": "music-player-lite",
+      "license": "Unlicense",
+      "name": "Music Player Lite",
+      "packageName": "com.atul.musicplayer",
+      "source": {
+        "assetInclude": "^mplite\\.apk$",
+        "repo": "ap-atul/music_player_lite",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kingmuchen",
+      "category": "影音阅读",
+      "description": "开源安卓音乐播放器，UI 参考 CeruMusic。",
+      "iconUrl": "",
+      "id": "mint-music",
+      "license": "MIT",
+      "name": "薄荷音乐 Mint Music",
+      "packageName": "com.kingmc.mintmusic.mintmusic",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "kingmuchen/Mint-Music",
+        "type": "github"
+      }
+    },
+    {
+      "author": "andychucs",
+      "category": "游戏",
+      "description": "舰队收藏专用浏览器，支持安卓。",
+      "iconUrl": "",
+      "id": "conning-tower",
+      "license": "Apache-2.0",
+      "name": "Conning Tower 舰队收藏浏览器",
+      "packageName": "com.conntower.open",
+      "source": {
+        "assetInclude": "^ConningTower-v[\\d.]+-release\\.apk$",
+        "repo": "andychucs/conning_tower",
+        "type": "github"
+      }
+    },
+    {
+      "author": "e-cells",
+      "category": "官方外链",
+      "description": "酷狗概念版第三方音乐播放器（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-e-cells-music",
+      "license": "NOASSERTION",
+      "name": "易格音乐 E-cells Music",
+      "packageName": "com.muye.ecells.music",
+      "source": {
+        "assetInclude": "^e-cells-music-arm64-v8a-v[\\d.]+\\.apk$",
+        "repo": "e-cells/E-cells-Music",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sureshfizzy",
+      "category": "影音阅读",
+      "description": "Jellyfin 与 Emby 双支持的媒体客户端，含手机与 TV 版。",
+      "iconUrl": "",
+      "id": "jellycine",
+      "license": "GPL-3.0",
+      "name": "JellyCine",
+      "packageName": "com.jellycine.app",
+      "source": {
+        "assetInclude": "^jellycine-phone-release-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "sureshfizzy/JellyCine",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Aobanana-chan",
+      "category": "影音阅读",
+      "description": "多平台第三方百度贴吧客户端。",
+      "iconUrl": "",
+      "id": "tiebanana",
+      "license": "MIT",
+      "name": "Tiebanana",
+      "packageName": "pers.aobanana.Tiebanana",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "Aobanana-chan/Tiebanana",
+        "type": "github"
+      }
+    },
+    {
+      "author": "META-Xiao",
+      "category": "官方外链",
+      "description": "算法竞赛练习 IDE，支持 C++/Java/Python（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-acc-ide",
+      "license": "NOASSERTION",
+      "name": "ACC IDE",
+      "packageName": "com.acc_ide",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "META-Xiao/acc_ide",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nu1lkali",
+      "category": "影音阅读",
+      "description": "Emby 服务器的安卓第三方客户端播放器。",
+      "iconUrl": "",
+      "id": "cineisle",
+      "license": "Apache-2.0",
+      "name": "影屿 CineIsle",
+      "packageName": "app.cineisle.player",
+      "source": {
+        "assetInclude": "^CineIsle-v[\\d.]+_\\d+-arm64-v8a-release-\\d+-\\d+\\.apk$",
+        "repo": "nu1lkali/CineIsle",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NightDreamGames",
+      "category": "生活安全",
+      "description": "成绩记录与追踪应用。",
+      "iconUrl": "",
+      "id": "graded",
+      "license": "GPL-3.0",
+      "name": "Graded",
+      "packageName": "com.NightDreamGames.Grade.ly",
+      "source": {
+        "assetInclude": "^graded-[\\d.]+\\.apk$",
+        "repo": "NightDreamGames/Graded",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LiveFastEatTrashRaccoon",
+      "category": "影音阅读",
+      "description": "Lemmy 社区客户端，Kotlin Multiplatform。",
+      "iconUrl": "",
+      "id": "raccoon-for-lemmy",
+      "license": "GPL-3.0",
+      "name": "Raccoon for Lemmy",
+      "packageName": "com.livefast.eattrash.raccoonforlemmy.android",
+      "source": {
+        "assetInclude": "^RaccoonForLemmy-arm64-v8a-release\\.apk$",
+        "repo": "LiveFastEatTrashRaccoon/RaccoonForLemmy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OpenAppsLabs",
+      "category": "工具系统",
+      "description": "5G 网络模式切换工具，支持 NR Only。",
+      "iconUrl": "",
+      "id": "fiveg-switcher",
+      "license": "GPL-3.0",
+      "name": "5G 网络模式切换",
+      "packageName": "com.openappslabs.fiveg",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "OpenAppsLabs/5G",
+        "type": "github"
+      }
+    },
+    {
+      "author": "andrikeev",
+      "category": "工具系统",
+      "description": "RuTracker 的非官方移动客户端。",
+      "iconUrl": "",
+      "id": "flow-rutracker",
+      "license": "MIT",
+      "name": "Flow",
+      "packageName": "me.rutrackersearch.app",
+      "source": {
+        "assetInclude": "^flow-[\\d.]+\\.apk$",
+        "repo": "andrikeev/Flow",
+        "type": "github"
+      }
+    },
+    {
+      "author": "skidworks-openengineering",
+      "category": "工具系统",
+      "description": "把 Root 后的安卓手机变成可启动 U 盘，挂载 ISO 引导。",
+      "iconUrl": "",
+      "id": "simpleboot",
+      "license": "GPL-3.0",
+      "name": "SimpleBoot",
+      "packageName": "skidworks.app.simpleboot",
+      "source": {
+        "assetInclude": "^SimpleBoot-v[\\d.]+\\.apk$",
+        "repo": "skidworks-openengineering/SimpleBoot",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
