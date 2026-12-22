@@ -23863,6 +23863,307 @@
         "repo": "liang-coder/BLILI",
         "type": "github"
       }
+    },
+    {
+      "author": "1wc10086",
+      "category": "影音阅读",
+      "description": "Flutter 跨平台 Hanime1 第三方客户端，支持安卓等平台。",
+      "iconUrl": "",
+      "id": "han1me-plus",
+      "license": "AGPL-3.0",
+      "name": "Han1mePlus",
+      "packageName": "com.liar.han1meplus",
+      "source": {
+        "assetInclude": "^android\\.arm64\\.apk$",
+        "repo": "1wc10086/Han1mePlus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Bakumon",
+      "category": "影音阅读",
+      "description": "Gank.io 第三方客户端，MVP 架构。",
+      "iconUrl": "",
+      "id": "ugank",
+      "license": "GPL-3.0",
+      "name": "有干货 UGank",
+      "packageName": "me.bakumon.ugank",
+      "source": {
+        "assetInclude": "^ugank_release_[\\d.]+-final_\\d+\\.apk$",
+        "repo": "Bakumon/UGank",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bilieebiliee1-design",
+      "category": "工具系统",
+      "description": "安卓本地 SO 逆向 MCP 服务器，支持 ELF 分析、反汇编与补丁会话。",
+      "iconUrl": "",
+      "id": "somcp",
+      "license": "AGPL-3.0",
+      "name": "SOMCP",
+      "packageName": "com.soreverse.mcp",
+      "source": {
+        "assetInclude": "^SOMCP-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "bilieebiliee1-design/SOMCP",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zyf2007",
+      "category": "工具系统",
+      "description": "安卓悬浮窗搜题 AI 客户端，可自定义模型提供方与助手提示词。",
+      "iconUrl": "",
+      "id": "hanako-ai",
+      "license": "AGPL-3.0",
+      "name": "HanakoAI 悬浮搜题",
+      "packageName": "fun.kirari.hanako",
+      "source": {
+        "assetInclude": "^app-full-arm64-v8a-release\\.apk$",
+        "repo": "zyf2007/HanakoAI",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AZHi-xinxin",
+      "category": "工具系统",
+      "description": "原生安卓 AI 客户端，支持聊天陪伴、藏书阁共读与可选手机工具。",
+      "iconUrl": "",
+      "id": "orbis",
+      "license": "AGPL-3.0",
+      "name": "Orbis",
+      "packageName": "org.orbis.agent",
+      "source": {
+        "assetInclude": "^Orbis-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "AZHi-xinxin/Orbis",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nobYoQ",
+      "category": "影音阅读",
+      "description": "面向轻小说机翻机器人的安卓客户端。",
+      "iconUrl": "",
+      "id": "novelia",
+      "license": "GPL-3.0",
+      "name": "Novelia",
+      "packageName": "cc.novelia.app",
+      "source": {
+        "assetInclude": "^Novelia-[\\d.]+-release-arm64-v8a\\.apk$",
+        "repo": "nobYoQ/novelia",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KYRIE66nb",
+      "category": "工具系统",
+      "description": "安卓端 AI 聊天与本地工具 Agent。",
+      "iconUrl": "",
+      "id": "mobile-agent",
+      "license": "Apache-2.0",
+      "name": "Mobile Agent",
+      "packageName": "xyz.chouxuewei.mobile_agent",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "KYRIE66nb/mobile-agent",
+        "type": "github"
+      }
+    },
+    {
+      "author": "whykang",
+      "category": "影音阅读",
+      "description": "So Novel 安卓客户端，聚合小说搜索与阅读。",
+      "iconUrl": "",
+      "id": "sonovel-android",
+      "license": "AGPL-3.0",
+      "name": "So Novel 安卓版",
+      "packageName": "com.wang.sonovel",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "whykang/sonovel--Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kid-depress",
+      "category": "影音阅读",
+      "description": "安卓原生第三方网易云音乐客户端。",
+      "iconUrl": "",
+      "id": "mooic",
+      "license": "GPL-3.0",
+      "name": "Mooic",
+      "packageName": "com.rcmiku.music",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "kid-depress/Mooic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "chen-zeong",
+      "category": "官方外链",
+      "description": "抖音、哔哩哔哩、斗鱼、虎牙轻量化非官方客户端（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-dtv-mobile",
+      "license": "NOASSERTION",
+      "name": "DTV 轻量客户端",
+      "packageName": "dtv.mobile",
+      "source": {
+        "assetInclude": "^dtv_[\\d.]+_release\\.apk$",
+        "repo": "chen-zeong/dtv_mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Bacillusf",
+      "category": "工具系统",
+      "description": "安卓内核刷写工具，支持 AK3、KSU 与分区镜像刷写及自动备份。",
+      "iconUrl": "",
+      "id": "rekernel-flasher",
+      "license": "GPL-3.0",
+      "name": "ReKernelFlasher",
+      "packageName": "safe.kernel.flash",
+      "source": {
+        "assetInclude": "^ReKernelFlasher-v[\\d.]+\\.apk$",
+        "repo": "Bacillusf/ReKernelFlasher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Xocio",
+      "category": "影音阅读",
+      "description": "JMComic 第三方安卓客户端，Compose 与 Material 3 构建。",
+      "iconUrl": "",
+      "id": "jmcomic-cu",
+      "license": "GPL-3.0",
+      "name": "JMComicCu",
+      "packageName": "com.jmcomiccu",
+      "source": {
+        "assetInclude": "^JMComicCu-[\\d.]+\\.apk$",
+        "repo": "Xocio/JMComicCu",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SkyD666",
+      "category": "工具系统",
+      "description": "本地记录与查找抽象段落、评论区小作文的工具，Material You 风格。",
+      "iconUrl": "",
+      "id": "raca",
+      "license": "GPL-3.0",
+      "name": "Raca",
+      "packageName": "com.skyd.raca",
+      "source": {
+        "assetInclude": "^app_release_github_[\\d.]+\\.apk$",
+        "repo": "SkyD666/Raca-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "monetcarlos2026",
+      "category": "工具系统",
+      "description": "安卓 ADB 与 Root 授权管理器，支持无线调试、应用授权与冻结。",
+      "iconUrl": "",
+      "id": "monetsu",
+      "license": "Apache-2.0",
+      "name": "MonetSU",
+      "packageName": "com.monetcarlos.monetsu",
+      "source": {
+        "assetInclude": "^MonetSU-[\\d.]+\\.apk$",
+        "repo": "monetcarlos2026/MonetSU",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lusfern",
+      "category": "影音阅读",
+      "description": "V2EX 第三方客户端。",
+      "iconUrl": "",
+      "id": "v2pal",
+      "license": "MIT",
+      "name": "v2pal",
+      "packageName": "com.lusitong.v2pal",
+      "source": {
+        "assetInclude": "^v2pal-v[\\d.]+\\.apk$",
+        "repo": "lusfern/v2pal",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Re-BiliTerminal",
+      "category": "影音阅读",
+      "description": "轻量安卓第三方手表哔哩哔哩客户端，哔哩终端重写版。",
+      "iconUrl": "",
+      "id": "bili-zepam-compose",
+      "license": "GPL-3.0",
+      "name": "哔哩终端 BiliZepam",
+      "packageName": "com.huanli233.bilizepam.compose",
+      "source": {
+        "assetInclude": "^BiliZepam-release-[\\d.]+\\+[0-9a-f]+-arm64-v8a\\.apk$",
+        "repo": "Re-BiliTerminal/BiliZepam-Compose",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ZZCYUN",
+      "category": "影音阅读",
+      "description": "Iwara 第三方安卓客户端。",
+      "iconUrl": "",
+      "id": "iwara-android",
+      "license": "GPL-3.0",
+      "name": "Iwara 安卓版",
+      "packageName": "junzi.iwara",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "ZZCYUN/IwaraAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sillycats",
+      "category": "工具系统",
+      "description": "123云盘第三方安卓客户端。",
+      "iconUrl": "",
+      "id": "123pan-mobile",
+      "license": "MIT",
+      "name": "123云盘移动版",
+      "packageName": "com.yunpan.mobile",
+      "source": {
+        "assetInclude": "^123pan-mobile-[\\d.]+\\.apk$",
+        "repo": "sillycats/123pan-mobile-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RyensX",
+      "category": "影音阅读",
+      "description": "樱花动漫第三方安卓客户端。",
+      "iconUrl": "",
+      "id": "sakura-anime-plugin",
+      "license": "GPL-3.0",
+      "name": "樱花动漫 SakuraAnime",
+      "packageName": "com.su.sakuraanimeplugin",
+      "source": {
+        "assetInclude": "^SakuraAnimePlugin_[\\d.]+\\.apk$",
+        "repo": "RyensX/SakuraAnimePlugin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Slumber999",
+      "category": "影音阅读",
+      "description": "禁漫天堂第三方客户端，支持广告屏蔽、收藏夹检索与本地历史。",
+      "iconUrl": "",
+      "id": "jmcomic-shelf",
+      "license": "MIT",
+      "name": "JMComic Shelf",
+      "packageName": "com.slumber999.jmcomic_shelf",
+      "source": {
+        "assetInclude": "^jmcomic-shelf-v[\\d.]+-android-arm64\\.apk$",
+        "repo": "Slumber999/JMComic-Shelf",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
