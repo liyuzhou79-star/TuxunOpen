@@ -3378,7 +3378,7 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     modifier = SharedPaddingH16V2
                 )
             }
-            AppBoxEntry {
+            AppBoxEntry(modifier = SharedPaddingH16V2) {
                 TextButton(
                     onClick = { sortMenuOpen = true },
                     shapes = appButtonShapesEntry(),
