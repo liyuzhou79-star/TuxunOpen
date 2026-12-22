@@ -20827,6 +20827,306 @@
         "repo": "J-shw/Menstrudel",
         "type": "github"
       }
+    },
+    {
+      "author": "DanXi-Dev",
+      "category": "生活安全",
+      "description": "复旦大学学生综合服务应用。",
+      "iconUrl": "",
+      "id": "danxi",
+      "license": "GPL-3.0",
+      "name": "DanXi",
+      "packageName": "io.github.danxi_dev.dan_xi",
+      "source": {
+        "assetInclude": "^DanXi-[\\d.]+-release\\.android\\.apk$",
+        "repo": "DanXi-Dev/DanXi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fython",
+      "category": "生活安全",
+      "description": "快递包裹追踪应用（仓库已归档）。",
+      "iconUrl": "",
+      "id": "package-tracker",
+      "license": "GPL-3.0",
+      "name": "Package Tracker",
+      "packageName": "info.papdt.express.helper",
+      "source": {
+        "assetInclude": "^PackageTracker-[\\d.]+-[\\d]+\\.apk$",
+        "repo": "fython/PackageTracker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "beradeep",
+      "category": "工具系统",
+      "description": "基于 Telegram 的简洁照片管理器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "whitehole",
+      "license": "Apache-2.0",
+      "name": "Whitehole",
+      "packageName": "com.bera.whitehole",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "beradeep/whitehole",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sayampy",
+      "category": "影音阅读",
+      "description": "离线 AI 音频降噪应用。",
+      "iconUrl": "",
+      "id": "deepdenoiser",
+      "license": "GPL-3.0",
+      "name": "DeepDenoiser",
+      "packageName": "com.sayampy.deepdenoiser",
+      "source": {
+        "assetInclude": "^DeepDenoiser-Arm64-v8\\.apk$",
+        "repo": "sayampy/deepdenoiser",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ofalvai",
+      "category": "生活安全",
+      "description": "简洁的习惯追踪应用。",
+      "iconUrl": "",
+      "id": "habitbuilder",
+      "license": "Apache-2.0",
+      "name": "HabitBuilder",
+      "packageName": "com.ofalvai.habittracker",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "ofalvai/HabitBuilder",
+        "type": "github"
+      }
+    },
+    {
+      "author": "notdxbi",
+      "category": "影音阅读",
+      "description": "Stremio 风格的流媒体客户端（手机版）。",
+      "iconUrl": "",
+      "id": "dxbi",
+      "license": "GPL-3.0",
+      "name": "dx.bi",
+      "packageName": "com.notdxbi.dxbi.mobile",
+      "source": {
+        "assetInclude": "^dxbi-mobile\\.apk$",
+        "repo": "notdxbi/dxbi-stremio",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cjtestuse",
+      "category": "游戏",
+      "description": "安卓端 Steam 创意工坊下载工具。",
+      "iconUrl": "",
+      "id": "workshop-native",
+      "license": "GPL-3.0",
+      "name": "Workshop Native",
+      "packageName": "com.slay.workshopnative",
+      "source": {
+        "assetInclude": "^workshop-native-release\\.apk$",
+        "repo": "cjtestuse/Workshop-Native",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bennybar",
+      "category": "生活安全",
+      "description": "Reddit 第三方客户端。",
+      "iconUrl": "",
+      "id": "luli-reddit",
+      "license": "MIT",
+      "name": "Luli for Reddit",
+      "packageName": "com.bennybar.luli_for_reddit",
+      "source": {
+        "assetInclude": "^ilay-for-reddit-[\\d.]+\\.apk$",
+        "repo": "bennybar/LuliReddit",
+        "type": "github"
+      }
+    },
+    {
+      "author": "snehilrx",
+      "category": "影音阅读",
+      "description": "动漫观看应用。",
+      "iconUrl": "",
+      "id": "fetch-anime",
+      "license": "GPL-3.0",
+      "name": "Fetch",
+      "packageName": "com.otaku.fetch",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "snehilrx/Fetch",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jahen",
+      "category": "工具系统",
+      "description": "frp 内网穿透安卓版，含客户端与服务端。",
+      "iconUrl": "",
+      "id": "frp-android",
+      "license": "Apache-2.0",
+      "name": "frp Android",
+      "packageName": "max.plus.frp",
+      "source": {
+        "assetInclude": "^frp-release-v[\\d.]+\\.apk$",
+        "repo": "jahen/frp-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "shirkeharsh",
+      "category": "影音阅读",
+      "description": "YouTube 与 YouTube Music 原生播放器。",
+      "iconUrl": "",
+      "id": "mooziac",
+      "license": "GPL-3.0",
+      "name": "Mooziac",
+      "packageName": "app.mooziac.android",
+      "source": {
+        "assetInclude": "^Mooziac-universal\\.apk$",
+        "repo": "shirkeharsh/mooziac",
+        "type": "github"
+      }
+    },
+    {
+      "author": "FeDeveloper95",
+      "category": "生活安全",
+      "description": "用药提醒应用。",
+      "iconUrl": "",
+      "id": "med",
+      "license": "Apache-2.0",
+      "name": "Med",
+      "packageName": "com.fedeveloper95.med",
+      "source": {
+        "assetInclude": "^Med-FOSS-[\\d.]+\\.apk$",
+        "repo": "FeDeveloper95/Med",
+        "type": "github"
+      }
+    },
+    {
+      "author": "barrylk",
+      "category": "工具系统",
+      "description": "Pixel 手机 5G/VoLTE 诊断与开启工具（Shizuku）。",
+      "iconUrl": "",
+      "id": "pixel-ims-5g",
+      "license": "GPL-3.0",
+      "name": "Pixel IMS 5G",
+      "packageName": "com.nirmala.pixel5gims",
+      "source": {
+        "assetInclude": "^Pixel-IMS-5G-v[\\d.]+\\.apk$",
+        "repo": "barrylk/Pixel-IMS-5G",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xingyeovo",
+      "category": "工具系统",
+      "description": "安卓性能调度工具，CPU/GPU 调频与温控管理。",
+      "iconUrl": "",
+      "id": "hoshino-scene",
+      "license": "MIT",
+      "name": "HoshinoScene",
+      "packageName": "com.omarea.vtools",
+      "source": {
+        "assetInclude": "^HoshinoScene-.+\\.apk$",
+        "repo": "xingyeovo/HoshinoScene-oss",
+        "type": "github"
+      }
+    },
+    {
+      "author": "4zyz4",
+      "category": "工具系统",
+      "description": "把手机变成虚拟手柄、键盘与鼠标。",
+      "iconUrl": "",
+      "id": "gkme",
+      "license": "GPL-3.0",
+      "name": "GKME",
+      "packageName": "com.zyz4.gkme",
+      "source": {
+        "assetInclude": "^GKME-[\\d.]+\\.apk$",
+        "repo": "4zyz4/GKME",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dkajan19",
+      "category": "工具系统",
+      "description": "用 Shizuku 让通知常驻不可划掉。",
+      "iconUrl": "",
+      "id": "notifixer",
+      "license": "MIT",
+      "name": "NotiFixer",
+      "packageName": "com.dkajan.notifixer",
+      "source": {
+        "assetInclude": "^notifixer-v[\\d.]+\\.apk$",
+        "repo": "dkajan19/NotiFixer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mygod",
+      "category": "游戏",
+      "description": "增强 Pokémon GO Plus 的工具。",
+      "iconUrl": "",
+      "id": "pogoplusle",
+      "license": "Apache-2.0",
+      "name": "pogoplusle",
+      "packageName": "be.mygod.pogoplusplus",
+      "source": {
+        "assetInclude": "^pogoplusle-v[\\d.]+\\.apk$",
+        "repo": "Mygod/pogoplusle",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Yukstarlight",
+      "category": "工具系统",
+      "description": "系统级文本改写工具，离线运行（Shizuku/Root）。",
+      "iconUrl": "",
+      "id": "nekotype",
+      "license": "GPL-3.0",
+      "name": "NekoType",
+      "packageName": "com.nekotype.app",
+      "source": {
+        "assetInclude": "^NekoType-v[\\d.]+\\.apk$",
+        "repo": "Yukstarlight/NekoType",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ezn24",
+      "category": "工具系统",
+      "description": "免 Root 把安卓手机连接 CarPlay 车机。",
+      "iconUrl": "",
+      "id": "droidcar",
+      "license": "GPL-3.0",
+      "name": "DroidCar",
+      "packageName": "io.github.ezn24.droidcar",
+      "source": {
+        "assetInclude": "^DroidCar-v[\\d.]+-release\\.apk$",
+        "repo": "ezn24/DroidCar",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KoukeNeko",
+      "category": "工具系统",
+      "description": "免 Root 重映射 Nothing Phone Essential 按键。",
+      "iconUrl": "",
+      "id": "essential-key-tools",
+      "license": "MIT",
+      "name": "EssentialKeyTools",
+      "packageName": "dev.koukeneko.essentialkeytools",
+      "source": {
+        "assetInclude": "^EssentialKeyTools-v[\\d.]+\\.apk$",
+        "repo": "KoukeNeko/EssentialKeyTools",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
