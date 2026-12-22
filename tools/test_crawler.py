@@ -157,6 +157,14 @@ class GateAndGuardTest(unittest.TestCase):
             discover.next_probe_page(10, 100, False, {10}))
         self.assertEqual(
             discover.next_probe_page(1, 100, False, {7, 1}), 2)
+        # v10.224.0: recent rejects are known for the
+        # walk target (run 50989257393 checked only 20).
+        self.assertEqual(discover.fresh_unknown_count(
+            [{"full_name": "A/known"},
+             {"full_name": "B/recent"},
+             {"full_name": "C/fresh"},
+             {"full_name": "D/Fresh2"}],
+            {"a/known"}, {"b/recent"}), 2)
         self.assertEqual(
             discover.FDROID_MAX_CHECK_PER_RUN, 800)
 

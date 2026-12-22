@@ -4829,6 +4829,25 @@ def next_probe_page(pg, got, unknown_count, seen,
     return nxt if 1 <= nxt <= 10 and nxt not in seen else None
 
 
+def fresh_unknown_count(items, known_repos,
+                        recent_rejects):
+    """Search-page repos worth probing on for: neither
+    already listed nor rejected within the last 7 days.
+
+    Convicted 2026-12-22 (first post-paging-fix run
+    50989257393: checkedGithub 20, passed 0, added 0):
+    the walk counted recent rejects as unknown, hit the
+    25-per-query target with them, and stopped -- then
+    github_check_order filtered them out, starving the
+    check cap. Recent rejects are known for walk
+    purposes; gates unchanged."""
+    return sum(
+        1 for item in items
+        if item["full_name"].lower() not in known_repos
+        and item["full_name"].lower()
+        not in recent_rejects)
+
+
 class TokenBucket:
     """Thread-safe token bucket (v2.9.0, wiring the v2.8.1
     parallel design): every parallel worker draws from ONE
@@ -7639,6 +7658,15 @@ def main():
           f"category counts={counts}, "
           f"gap order={gap_order}, "
           f"queries={queries}")
+    # Efficiency (v6.94.0): repos rejected in the last
+    # 7 days are not rechecked (release/package API
+    # calls saved); they rotate back after a week.
+    recent_rejects = set()
+    for rec in previous_candidates.get("candidates", []):
+        checked_at = parse_time(rec.get("checkedAt"))
+        if checked_at and now - checked_at < timedelta(days=7):
+            if rec.get("repo"):
+                recent_rejects.add(rec["repo"].lower())
     # Parallel search (v2.9.0): queries shard across workers,
     # all drawing from the one SEARCH_LIMITER budget above.
     def run_shard(shard):
@@ -7674,10 +7702,8 @@ def main():
                     break
                 got = data.get("items", [])
                 items.extend(got)
-                unknown_found += sum(
-                    1 for item in got
-                    if item["full_name"].lower()
-                    not in known_repos)
+                unknown_found += fresh_unknown_count(
+                    got, known_repos, recent_rejects)
                 pg = next_probe_page(
                     pg, len(got), unknown_found, seen)
         return items
@@ -7698,15 +7724,6 @@ def main():
     # all drawing from the shared CORE_LIMITER budget in api().
     # Outcomes assemble in selection order, so passed/external/
     # candidate ordering is unchanged.
-    # Efficiency (v6.94.0): repos rejected in the last
-    # 7 days are not rechecked (release/package API
-    # calls saved); they rotate back after a week.
-    recent_rejects = set()
-    for rec in previous_candidates.get("candidates", []):
-        checked_at = parse_time(rec.get("checkedAt"))
-        if checked_at and now - checked_at < timedelta(days=7):
-            if rec.get("repo"):
-                recent_rejects.add(rec["repo"].lower())
     to_check = github_check_order(
         found.values(), known_repos, recent_rejects, now)
     print(f"discovery: skipped {len(recent_rejects)} "
