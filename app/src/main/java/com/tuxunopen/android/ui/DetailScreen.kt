@@ -180,6 +180,8 @@ internal fun DetailScreen(
     // survive back and process restore, per app.
     var techExpanded by rememberSaveableFalseStateEntry(app.id)
     var historyExpanded by rememberSaveableFalseStateEntry(app.id)
+    var sameAuthorExpanded by rememberSaveableFalseStateEntry(app.id)
+    var relatedExpanded by rememberSaveableFalseStateEntry(app.id)
     var showShareCard by rememberFalseStateEntry(app.id)
 
     AppColumnFillMaxSize {
@@ -1007,7 +1009,7 @@ internal fun DetailScreen(
                 // hit and full-sorting. Strict comparison
                 // keeps the stable-sort tie order (catalog
                 // order), as on the home sections.
-                val scored = arrayListEntry<Pair<CatalogApp, Int>>(4)
+                val scored = arrayListEntry<Pair<CatalogApp, Int>>(12)
                 // Perf (v6.89.0): license family cached per
                 // license string within this pass; the
                 // catalog has few distinct licenses.
@@ -1017,9 +1019,7 @@ internal fun DetailScreen(
                     if (!authorBlank &&
                         rel.author == app.author
                     ) {
-                        if (sameAuthor.sizeEntry() < 4) {
-                            sameAuthor.addEntry(rel)
-                        }
+                        sameAuthor.addEntry(rel)
                         continue
                     }
                     var score = 0
@@ -1069,9 +1069,9 @@ internal fun DetailScreen(
                             if (!better) break
                             pos--
                         }
-                        if (pos < 4) {
+                        if (pos < 12) {
                             scored.addEntry(pos, rel to score)
-                            if (scored.sizeEntry() > 4) {
+                            if (scored.sizeEntry() > 12) {
                                 scored.removeAtEntry(
                                     scored.lastIndexEntry()
                                 )
@@ -1094,7 +1094,13 @@ internal fun DetailScreen(
                 )
                 GroupCard {
                     Column {
-                        for (rel in sameAuthor) {
+                        val shownSameAuthor =
+                            if (sameAuthorExpanded) {
+                                sameAuthor
+                            } else {
+                                sameAuthor.takeEntry(4)
+                            }
+                        for (rel in shownSameAuthor) {
                             AppRowEntry(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
@@ -1113,19 +1119,48 @@ internal fun DetailScreen(
                     }
                 }
             }
+            if (sameAuthor.sizeEntry() > 4) {
+                AppTextButtonEntry(
+                    onClick = {
+                        sameAuthorExpanded = !sameAuthorExpanded
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppIconEntry(
+                        if (sameAuthorExpanded) {
+                            IconExpandLess
+                        } else {
+                            IconExpandMore
+                        },
+                        modifier = SharedSize18
+                    )
+                    SpacerW6Entry()
+                    AppPlainTextEntry(
+                        if (sameAuthorExpanded) {
+                            "收起，只看前四个"
+                        } else {
+                            "展开全部 " +
+                    sameAuthor.sizeEntry() + " 个"
+                        }
+                    )
+                }
+            }
             // Related apps: scored by same category, same
             // license and similar size (v3.4.0: no reason
             // narration under rows). Same-author apps are
             // already listed above, not repeated.
             val related = detailRelated.secondEntry()
             if (related.isNotEmptyEntry()) {
-                SectionTitleEntry(
-                    "同类推荐 · " +
-                        related.sizeEntry() + " 个"
-                )
+                SectionTitleEntry("同类推荐")
                 GroupCard {
                     Column {
-                        for ((rel, _) in related) {
+                        val shownRelated =
+                            if (relatedExpanded) {
+                                related
+                            } else {
+                                related.takeEntry(4)
+                            }
+                        for ((rel, _) in shownRelated) {
                             AppRowEntry(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
@@ -1145,6 +1180,32 @@ internal fun DetailScreen(
                 }
             }
 
+            if (related.sizeEntry() > 4) {
+                AppTextButtonEntry(
+                    onClick = {
+                        relatedExpanded = !relatedExpanded
+                        hapticsTickEntry()
+                    },
+                ) {
+                    AppIconEntry(
+                        if (relatedExpanded) {
+                            IconExpandLess
+                        } else {
+                            IconExpandMore
+                        },
+                        modifier = SharedSize18
+                    )
+                    SpacerW6Entry()
+                    AppPlainTextEntry(
+                        if (relatedExpanded) {
+                            "收起，只看前四个"
+                        } else {
+                            "展开更多推荐（共 " +
+                    related.sizeEntry() + " 个）"
+                        }
+                    )
+                }
+            }
             RatingNoteCard(state, app)
             SpacerH24Entry()
         }

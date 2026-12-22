@@ -211,6 +211,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.259.0 · 5356" to "详情页同一作者收全量可展开、同类推荐扩到评分前十二个可展开，标题计数改真实总数；顺序评分不变。",
     "v10.258.0 · 5356" to "我的页收藏/下载记录/离线安装包三名单展开入口提前到名单上面，底部按钮保留；名单顺序不变。",
     "v10.257.0 · 5356" to "更新页待更新/已忽略/已是最新版三区展开入口提前到名单上面，底部按钮保留；名单顺序不变。",
     "v10.256.0 · 5356" to "首页分类名单标题带真实计数、展开入口提前到名单上面，更新页已忽略/已是最新版标题带计数；名单顺序不变。",
