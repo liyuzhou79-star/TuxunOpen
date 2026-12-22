@@ -164139,7 +164139,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 2,
+        "daysSinceRelease": 3,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -280011,7 +280011,7 @@
       "suggestedCategory": null,
       "origin": "auto",
       "downloadPolicy": "external",
-      "stars": 5782,
+      "stars": 5781,
       "forks": 528,
       "version": "3.8.3",
       "publishedAt": "2026-08-01T17:16:42Z",
@@ -280571,7 +280571,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 55,
+        "daysSinceRelease": 56,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -282927,7 +282927,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 315,
+        "daysSinceRelease": 316,
         "level": "dormant",
         "levelLabel": "久未更新",
         "windowDays": 90,
@@ -320884,7 +320884,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 16,
+        "daysSinceRelease": 17,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -323345,7 +323345,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 172,
+        "daysSinceRelease": 173,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -366925,9 +366925,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-mikansei",
+          "name": "Mikansei",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-32steps",
@@ -367082,9 +367098,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-subtitleeditforandroid",
+          "name": "SubtitleEditforAndroid",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-subtitleeditforandroid",
+          "name": "SubtitleEditforAndroid",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-harmoni",
@@ -367156,9 +367203,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-harmoni",
+          "name": "harmoni",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-gamut",
@@ -367267,9 +367330,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-gamut",
+          "name": "gamut",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-gamut",
+          "name": "gamut",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-vanillify",
@@ -367410,9 +367504,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-seacard",
+          "name": "SeaCard",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-woo-todo",
@@ -367501,9 +367611,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-woo-todo",
+          "name": "woo-todo",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-woo-todo",
+          "name": "woo-todo",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-redirectguard",
@@ -367657,9 +367798,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-aniultimatium",
+          "name": "AniUltimatium",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-anonpdf",
@@ -367753,9 +367910,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-anonpdf",
+          "name": "anonpdf",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-anonpdf",
+          "name": "anonpdf",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-copyover",
@@ -367851,9 +368039,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-copyover",
+          "name": "copyover",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-copyover",
+          "name": "copyover",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-earshot",
@@ -367971,9 +368190,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-earshot",
+          "name": "earshot",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-earshot",
+          "name": "earshot",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-animetrack",
@@ -368052,9 +368302,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-animetrack",
+          "name": "AnimeTrack",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-transpose",
@@ -368141,9 +368407,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-transpose",
+          "name": "Transpose",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-minimalsf-launcher",
@@ -368424,9 +368706,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-hometint",
+          "name": "HomeTint",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-hometint",
+          "name": "HomeTint",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-sing-for-android",
@@ -368498,9 +368811,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-sing-for-android",
+          "name": "sing-for-android",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-emulebb-rust",
@@ -368596,9 +368925,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-emulebb-rust",
+          "name": "emulebb-rust",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-emulebb-rust",
+          "name": "emulebb-rust",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-goftar",
@@ -368703,9 +369063,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-goftar",
+          "name": "goftar",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-goftar",
+          "name": "goftar",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-bishare-flutter",
@@ -368809,9 +369200,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-bishare-flutter",
+          "name": "bishare-flutter",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-daptune",
@@ -368905,9 +369312,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-daptune",
+          "name": "DapTune",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-daptune",
+          "name": "DapTune",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-todorbit",
@@ -368978,9 +369416,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-todorbit",
+          "name": "Todorbit",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-bru",
@@ -369128,9 +369582,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-noize",
+          "name": "noize",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-burnponyandroid",
@@ -369266,9 +369736,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-hado",
+          "name": "hado",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-filebrowsermobile",
@@ -369347,9 +369833,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-filebrowsermobile",
+          "name": "FileBrowserMobile",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-filebrowsermobile",
+          "name": "FileBrowserMobile",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-subtitle-finder",
@@ -369410,9 +369927,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-subtitle-finder",
+          "name": "subtitle-finder",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-clipboard-bridge",
@@ -369512,9 +370045,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-clipboard-bridge",
+          "name": "Clipboard-Bridge",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-clipboard-bridge",
+          "name": "Clipboard-Bridge",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-7x-lyrics",
@@ -369651,9 +370215,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-dr-music-android",
+          "name": "dr-music-android",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-azureql",
@@ -369714,9 +370294,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-azureql",
+          "name": "AzureQL",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-nearclip",
@@ -369823,9 +370419,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-nearclip",
+          "name": "nearclip",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-nearclip",
+          "name": "nearclip",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-revelations2android",
@@ -369917,9 +370544,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-revelations2android",
+          "name": "revelations2android",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-revelations2android",
+          "name": "revelations2android",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-re-anime-x",
@@ -370017,9 +370675,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-re-anime-x",
+          "name": "Re-Anime-X",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-re-anime-x",
+          "name": "Re-Anime-X",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-emaki",
@@ -370114,9 +370803,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-emaki",
+          "name": "Emaki",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-emaki",
+          "name": "Emaki",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-pikamusic",
@@ -370198,9 +370918,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-pikamusic",
+          "name": "PikaMusic",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-pahebatcher-mobile",
@@ -370273,9 +371009,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-pahebatcher-mobile",
+          "name": "pahebatcher_mobile",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-android-autosrt-v2",
@@ -370359,9 +371111,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-android-autosrt-v2",
+          "name": "android-autosrt-v2",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-live-subtitle",
@@ -370432,9 +371200,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-live-subtitle",
+          "name": "Live-Subtitle",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-rootlessbrennandsp",
@@ -370536,9 +371320,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-rootlessbrennandsp",
+          "name": "RootlessBrennanDSP",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-rootlessbrennandsp",
+          "name": "RootlessBrennanDSP",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-zevlink",
@@ -370646,9 +371461,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-zevlink",
+          "name": "ZevLink",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-leantype-ocr-plugin",
@@ -370735,9 +371566,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-leantype-ocr-plugin",
+          "name": "LeanType-OCR-Plugin",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-leantype-ocr-plugin",
+          "name": "LeanType-OCR-Plugin",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-yomi-reader",
@@ -370832,9 +371694,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-yomi-reader",
+          "name": "yomi-reader",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-yomi-reader",
+          "name": "yomi-reader",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-aniflix",
@@ -370895,9 +371788,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-aniflix",
+          "name": "AniFlix",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-don3txt",
@@ -370961,9 +371870,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-don3txt",
+          "name": "don3txt",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-mediarescue",
@@ -371050,9 +371975,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-mediarescue",
+          "name": "MediaRescue",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-thegreatequalizer",
@@ -371131,9 +372072,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-thegreatequalizer",
+          "name": "TheGreatEqualizer",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-thegreatequalizer",
+          "name": "TheGreatEqualizer",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-latch",
@@ -371205,9 +372177,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-latch",
+          "name": "Latch",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-tasuku",
@@ -371359,9 +372347,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-danggui-app",
+          "name": "danggui-app",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-windows11-on-mobile",
@@ -371447,9 +372451,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-windows11-on-mobile",
+          "name": "Windows11-On-Mobile",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-windows11-on-mobile",
+          "name": "Windows11-On-Mobile",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-aura-music-player",
@@ -371526,9 +372561,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-aura-music-player",
+          "name": "aura_music_player",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-push-filter",
@@ -371616,9 +372667,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-push-filter",
+          "name": "push-filter",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-push-filter",
+          "name": "push-filter",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-dex",
@@ -371715,9 +372797,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-dex",
+          "name": "Dex",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-dex",
+          "name": "Dex",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-betterncm-android",
@@ -371808,9 +372921,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-betterncm-android",
+          "name": "BetterNCM-Android",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-betterncm-android",
+          "name": "BetterNCM-Android",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-ridm-app",
@@ -371962,9 +373106,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-linkzary",
+          "name": "Linkzary",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-termuxvault",
@@ -372093,9 +373253,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-tru",
+          "name": "tru",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-nanosonic",
@@ -372162,9 +373338,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-nanosonic",
+          "name": "NanoSonic",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-everythingclient",
@@ -372225,9 +373417,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-everythingclient",
+          "name": "EverythingClient",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-linuxdrop",
@@ -372331,9 +373539,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "auto-linuxdrop",
+          "name": "linuxdrop",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-linuxdrop",
+          "name": "linuxdrop",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "ext-global-icon-pack-android",
@@ -372510,9 +373749,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-phantomcheck",
+          "name": "PhantomCheck",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "ext-phantomcheck",
+          "name": "PhantomCheck",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "ext-auto-subtitle-generator",
@@ -372598,9 +373868,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-auto-subtitle-generator",
+          "name": "auto-subtitle-generator",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-eyeopener-translator",
@@ -372665,9 +373951,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-eyeopener-translator",
+          "name": "EyeOpener-Translator",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-subtitle-finder",
@@ -372741,9 +374043,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-subtitle-finder",
+          "name": "subtitle-finder",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-text-master-ocr",
@@ -372811,9 +374129,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-text-master-ocr",
+          "name": "Text-Master-OCR",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-ivlyrics-android",
@@ -372906,9 +374240,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-ivlyrics-android",
+          "name": "ivLyrics-Android",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "ext-ivlyrics-android",
+          "name": "ivLyrics-Android",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "ext-nova-browser",
@@ -372995,9 +374360,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-nova-browser",
+          "name": "nova-browser",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-papercript",
@@ -373161,9 +374542,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-android-virtual-screen",
+          "name": "android-virtual-screen",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "ext-android-virtual-screen",
+          "name": "android-virtual-screen",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "ext-odot",
@@ -373239,9 +374651,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-odot",
+          "name": "odot",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-onionvpn",
@@ -373340,9 +374768,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-onionvpn",
+          "name": "OnionVPN",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "ext-onionvpn",
+          "name": "OnionVPN",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "ext-android-and-tv",
@@ -373415,9 +374874,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-android-and-tv",
+          "name": "android-and-tv",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-hexaplayer",
@@ -373508,9 +374983,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-hexaplayer",
+          "name": "HexaPlayer",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-miko",
@@ -373603,9 +375094,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-miko",
+          "name": "miko",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-digitdns",
@@ -373691,9 +375198,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-digitdns",
+          "name": "DigitDNS",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-minamo",
@@ -373767,9 +375290,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-minamo",
+          "name": "Minamo",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-kammel-ssh",
@@ -373847,9 +375386,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-kammel-ssh",
+          "name": "Kammel_ssh",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-g-toolbox",
@@ -373928,9 +375483,25 @@
       ],
       "linkRepairAutoQueuedCount": 1,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-g-toolbox",
+          "name": "G-Toolbox",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-amneziaguard",
@@ -373960,7 +375531,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 136,
+        "daysSinceRelease": 137,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -374013,9 +375584,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-amneziaguard",
+          "name": "amneziaguard",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "ext-amneziaguard",
+          "name": "amneziaguard",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "ext-sms-to-pc",
@@ -374119,9 +375721,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-sms-to-pc",
+          "name": "sms-to-pc",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "ext-sms-to-pc",
+          "name": "sms-to-pc",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "ext-netvalve",
@@ -374222,9 +375855,40 @@
       ],
       "linkRepairAutoQueuedCount": 2,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [],
+      "linkRepairClosure": [
+        {
+          "id": "ext-netvalve",
+          "name": "NetValve",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "ext-netvalve",
+          "name": "NetValve",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
       "linkRepairResolvedCount": 0,
-      "linkRepairStillOpenCount": 0
+      "linkRepairStillOpenCount": 2
     }
   ]
 }
