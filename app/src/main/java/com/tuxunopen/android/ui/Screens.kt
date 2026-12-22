@@ -1728,7 +1728,10 @@ internal fun HomeScreen(
                     val newlyAdded = homeNewlyAdded
                     if (newlyAdded.isNotEmptyEntry()) {
                         itemEntry(key = "title-newly", contentType = "title-newly") {
-                            SectionTitleEntry("新收录")
+                            SectionTitleEntry(
+                                "新收录 · 最近 " +
+                                    newlyAdded.sizeEntry() + " 个"
+                            )
                         }
                         itemsEntry(
                             newlyAdded,

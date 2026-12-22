@@ -1974,9 +1974,11 @@ enum class HomeSection(
         }
 
         /**
-         * The factory home order (v3.4.0): the four default
-         * sections first — 精选大卡、最近更新、大家都在用、
-         * 分类宫格 — then everything else, hidden by default.
+         * The factory home order: the default sections first
+         * — 精选大卡、新收录、最近更新、大家都在用、分类宫格
+         * (新收录 joined the defaults in v10.253.0 so catalog
+         * growth is visible on the home page) — then
+         * everything else, hidden by default.
          */
         val defaultOrder: List<HomeSection>
             get() {
@@ -1984,6 +1986,7 @@ enum class HomeSection(
                 // the order; build directly. Same order.
                 val out = arrayListEntry<HomeSection>(entries.sizeEntry())
                 out.addEntry(FEATURED_CARDS)
+                out.addEntry(NEWLY_ADDED)
                 out.addEntry(RECENTLY_UPDATED)
                 out.addEntry(POPULAR)
                 out.addEntry(CATEGORY_GRID)
@@ -1996,13 +1999,13 @@ enum class HomeSection(
             }
 
         /**
-         * Sections shown by default (v3.4.0 slim home): only
-         * these four; every other section starts hidden and can
-         * be turned back on in 排首页区块.
+         * Sections shown by default: these five (新收录 added
+         * in v10.253.0); every other section starts hidden and
+         * can be turned back on in 排首页区块.
          */
         val defaultVisible: Set<HomeSection> = setOfEntry(
-            FEATURED_CARDS, RECENTLY_UPDATED, POPULAR,
-            CATEGORY_GRID
+            FEATURED_CARDS, NEWLY_ADDED, RECENTLY_UPDATED,
+            POPULAR, CATEGORY_GRID
         )
 
 fun fromIdHomeSectionEntry(id: String?): HomeSection? =
@@ -2064,6 +2067,7 @@ internal object HomeSectionsStore {
     private const val PREFS = "tuxunopen-home-sections"
     private const val KEY = "sections"
     private const val KEY_SLIM_V34 = "slim-v34-migrated"
+    private const val KEY_NEWLY_V10253 = "newly-v10253-migrated"
 
     private inline fun prefs(context: Context) =
         context.cachedPrefsEntry(PREFS)
@@ -2164,9 +2168,50 @@ internal object HomeSectionsStore {
             }
             persistHomeSectionsStoreEntry(context, migrated)
             p.editEntry().putBooleanEntry(KEY_SLIM_V34, true).applyEntry()
+            p.editEntry().putBooleanEntry(KEY_NEWLY_V10253, true).applyEntry()
             return migrated
         }
-        return normalizeHomeSectionsEntry(loadStoredHomeSectionsStoreEntry(context))
+        val current = normalizeHomeSectionsEntry(loadStoredHomeSectionsStoreEntry(context))
+        if (p.getBooleanEntry(KEY_NEWLY_V10253, false)) {
+            return current
+        }
+        // One-time v10.253.0 migration: 新收录 joins the
+        // default home, so a stored layout gets it switched
+        // on and moved right after 精选大卡. Runs once;
+        // hiding or moving it afterwards is the user's call
+        // and is never overridden again.
+        val rest = arrayListEntry<HomeSectionSetting>(current.sizeEntry())
+        var newly: HomeSectionSetting? = null
+        for (setting in current) {
+            if (setting.section == HomeSection.NEWLY_ADDED) {
+                newly = setting.copy(visible = true)
+            } else {
+                rest.addEntry(setting)
+            }
+        }
+        val migrated = arrayListEntry<HomeSectionSetting>(current.sizeEntry())
+        val newlySetting = newly
+        var inserted = false
+        for (setting in rest) {
+            migrated.addEntry(setting)
+            if (!inserted &&
+                setting.section == HomeSection.FEATURED_CARDS &&
+                newlySetting != null
+            ) {
+                migrated.addEntry(newlySetting)
+                inserted = true
+            }
+        }
+        if (!inserted && newlySetting != null) {
+            migrated.addEntry(newlySetting)
+        }
+        for (index in migrated.indicesEntry()) {
+            migrated[index] =
+                migrated[index].copy(sortOrder = index)
+        }
+        persistHomeSectionsStoreEntry(context, migrated)
+        p.editEntry().putBooleanEntry(KEY_NEWLY_V10253, true).applyEntry()
+        return migrated
     }
 
     internal inline fun visibleCount(context: Context): Int {
@@ -2255,7 +2300,7 @@ internal object HomeSectionsStore {
         return loadHomeSectionsStoreEntry(context)
     }
 
-    /** Back to the factory slim home (four sections). */
+    /** Back to the factory home (default sections). */
     internal fun reset(context: Context) {
         prefsHomeSectionsStoreEntry(context).editEntry().clearEntry()
             .putBooleanEntry(KEY_SLIM_V34, true).applyEntry()

@@ -455,6 +455,67 @@ internal fun DetailScreen(
             // GitHub star (v6.85.0): GitHub-sourced apps only,
             // the button hides itself for other sources.
             GitHubStarButton(app)
+            // Screenshots before 介绍 (v10.253.0, Play/Aurora
+            // order): see what the app looks like first, read
+            // the long description after. No screenshots = no
+            // section at all, as before.
+            if (app.screenshots.isNotEmptyEntry()) {
+                SectionTitleEntry(
+                    "截图 · " +
+                        app.screenshots.sizeEntry() + " 张"
+                )
+                var viewerIndex by rememberEntry(app.id) {
+                    mutableStateEntry<Int?>(null)
+                }
+                // Slim (v5.9.0): lazy row instead of an eager
+                // Row, so opening a detail page only composes
+                // the screenshots on screen, not all of them.
+                // Look, spacing and tap-to-fullscreen unchanged.
+                ScrollbarLazyRowEntry(
+                    modifier = SharedFillMaxWidth,
+                    horizontalArrangement = PageSpacedBy10,
+                ) {
+                    itemsEntry(
+                        app.screenshots.sizeEntry(),
+                        key = { "shot-$it" },
+                        contentType = { "shot" },
+                    ) { index ->
+                        val shot = app.screenshots[index]
+                        AppCardEntry(
+                            onClick = {
+                                viewerIndex = index
+                                hapticsTickEntry()
+                            },
+                            shape = appExtraLargeShapeEntry(),
+                            containerColor = appSurfaceContainerColorEntry(),
+                        ) {
+                            RemoteImage(
+                                url = shot,
+                                // Fit, not Crop (v2.4.0): landscape
+                                // screenshots were cropped into a
+                                // portrait strip; show them whole.
+                                modifier = Modifier
+                                    .widthInEntry(min = 180.dpEntry(), max = 240.dpEntry())
+                                    .heightInEntry(min = 180.dpEntry(), max = 300.dpEntry()),
+                                contentScale = SharedContentScaleFit,
+                                contentDescription = app.name +
+                                    " 截图 ${index + 1}，点按全屏看"
+                            )
+                        }
+                    }
+                }
+                viewerIndex?.letEntry { startIndex ->
+                    ScreenshotGallery(
+                        screenshots = app.screenshots,
+                        startIndex = startIndex,
+                        appName = app.name,
+                        onDismiss = { viewerIndex = null }
+                    )
+                }
+            }
+            // No screenshots = no section at all (v4.1.0): a
+            // title-less "官方暂时没放截图。" line only took
+            // space on 19 of 56 detail pages.
             // Intro already shown at the top; the 介绍 section
             // only carries what the intro does not repeat.
             // Perf (v6.32.0): long descriptions were
@@ -534,60 +595,6 @@ internal fun DetailScreen(
             if (showShareCard) {
                 ShareCardDialog(state, app) { showShareCard = false }
             }
-            if (app.screenshots.isNotEmptyEntry()) {
-                SectionTitleEntry("截图")
-                var viewerIndex by rememberEntry(app.id) {
-                    mutableStateEntry<Int?>(null)
-                }
-                // Slim (v5.9.0): lazy row instead of an eager
-                // Row, so opening a detail page only composes
-                // the screenshots on screen, not all of them.
-                // Look, spacing and tap-to-fullscreen unchanged.
-                ScrollbarLazyRowEntry(
-                    modifier = SharedFillMaxWidth,
-                    horizontalArrangement = PageSpacedBy10,
-                ) {
-                    itemsEntry(
-                        app.screenshots.sizeEntry(),
-                        key = { "shot-$it" },
-                        contentType = { "shot" },
-                    ) { index ->
-                        val shot = app.screenshots[index]
-                        AppCardEntry(
-                            onClick = {
-                                viewerIndex = index
-                                hapticsTickEntry()
-                            },
-                            shape = appExtraLargeShapeEntry(),
-                            containerColor = appSurfaceContainerColorEntry(),
-                        ) {
-                            RemoteImage(
-                                url = shot,
-                                // Fit, not Crop (v2.4.0): landscape
-                                // screenshots were cropped into a
-                                // portrait strip; show them whole.
-                                modifier = Modifier
-                                    .widthInEntry(min = 180.dpEntry(), max = 240.dpEntry())
-                                    .heightInEntry(min = 180.dpEntry(), max = 300.dpEntry()),
-                                contentScale = SharedContentScaleFit,
-                                contentDescription = app.name +
-                                    " 截图 ${index + 1}，点按全屏看"
-                            )
-                        }
-                    }
-                }
-                viewerIndex?.letEntry { startIndex ->
-                    ScreenshotGallery(
-                        screenshots = app.screenshots,
-                        startIndex = startIndex,
-                        appName = app.name,
-                        onDismiss = { viewerIndex = null }
-                    )
-                }
-            }
-            // No screenshots = no section at all (v4.1.0): a
-            // title-less "官方暂时没放截图。" line only took
-            // space on 19 of 56 detail pages.
 
             // Source & license in plain words; technical details expandable.
             AppCardEntry(
