@@ -6207,7 +6207,11 @@ def api(url):
     # the whole run's corner (job log 50689396137).
     # Core calls keep single-shot behaviour; their
     # callers already fail-soft per app.
-    attempts = 4 if "/search/" in url else 3
+    # Core retries are short: a long rate-limit wait
+    # stalls 16 check workers at once; deferring the
+    # check to the next run (deferred reason, no
+    # poisoning) beats sleeping inside this one.
+    attempts = 4 if "/search/" in url else 2
     for attempt in range(attempts):
         if "/search/" in url:
             SEARCH_LIMITER.acquire()
@@ -6234,8 +6238,10 @@ def api(url):
                 reset = e.headers.get("x-ratelimit-reset") \
                     if e.headers else None
                 try:
-                    wait = min(120, max(5, int(reset)
-                                        - int(time.time())))
+                    wait = min(30 if "/search/" not in url
+                               else 120,
+                               max(5, int(reset)
+                                   - int(time.time())))
                 except (TypeError, ValueError):
                     wait = 20 * (attempt + 1)
             print(f"WARN api {e.code}, retry in {wait}s",
