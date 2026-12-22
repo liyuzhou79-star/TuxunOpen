@@ -290,6 +290,8 @@ internal fun RatingsScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
+    val ratingsContext = appContextEntry()
+    val ratingsClipboard = appClipboardManagerEntry()
     var deleteTarget by rememberNullState<PersonalAppNote>()
     // Slim (v6.21.0): sort chips and the notes-only filter
     // deleted; fixed best-first order (the old default).
@@ -399,6 +401,72 @@ internal fun RatingsScreen(
                 }
             }
             if (sorted.isNotEmptyEntry()) {
+                itemEntry(key = "ratings-copy-all", contentType = "ratings-copy-all") {
+                    // ratings-copy-all (v10.283.0):
+                    // copy every rating and note in
+                    // list order as plain text; the
+                    // count is the whole list, the
+                    // search filter never shrinks it,
+                    // and the guarded copy never
+                    // truncates or claims success.
+                    AppOutlinedButtonFullEntry(
+                        onClick = {
+                            val lines =
+                                arrayListEntry<String>(
+                                    sorted.sizeEntry() * 2 + 1
+                                )
+                            lines.addEntry(
+                                "我的评分（" +
+                                    sorted.sizeEntry() +
+                                    " 条）"
+                            )
+                            for (entry in sorted) {
+                                val app = appById[entry.appId]
+                                val name = app?.name
+                                    ?: (entry.appId +
+                                        "（已不在目录里）")
+                                lines.addEntry(
+                                    "· " + name + " — " +
+                                        if (entry.hasRating) {
+                                            entry.rating
+                                                .toStringEntry() +
+                                                " 星（" +
+                                                personalRatingLabel(
+                                                    entry.rating
+                                                ) + "）"
+                                        } else {
+                                            "没打分，只写了笔记"
+                                        }
+                                )
+                                if (entry.note
+                                        .isNotBlankEntry()
+                                ) {
+                                    lines.addEntry(
+                                        "  " + entry.note
+                                    )
+                                }
+                            }
+                            ratingsContext.safeCopyText(
+                                ratingsClipboard,
+                                lines.joinEntry("\n"),
+                                "全部评分已复制，" +
+                                    "粘贴到笔记或聊天里就行。"
+                            )
+                            hapticsTickEntry()
+                        },
+                    ) {
+                        AppIconEntry(
+                            IconContentCopy,
+                            modifier = SharedSize18
+                        )
+                        SpacerW6Entry()
+                        AppPlainTextEntry(
+                            "复制全部评分（" +
+                                sorted.sizeEntry() +
+                                " 条）"
+                        )
+                    }
+                }
                 itemEntry(key = "ratings-search", contentType = "ratings-search") {
                     AppOutlinedTextFieldEntry(
                         value = ratingsQuery,
