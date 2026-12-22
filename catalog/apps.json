@@ -11103,6 +11103,306 @@
         "repo": "renkindevbugs/Renkin",
         "type": "github"
       }
+    },
+    {
+      "author": "Shabinder",
+      "category": "影音阅读",
+      "description": "从 Spotify、Gaana、YouTube Music 等下载音乐。",
+      "iconUrl": "",
+      "id": "spotiflyer",
+      "license": "GPL-3.0",
+      "name": "SpotiFlyer",
+      "packageName": "com.shabinder.spotiflyer",
+      "source": {
+        "assetInclude": "^SpotiFlyer-[\\d.]+\\.apk$",
+        "repo": "Shabinder/SpotiFlyer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mosheng1",
+      "category": "工具系统",
+      "description": "跨平台剪贴板增强与同步工具。",
+      "iconUrl": "",
+      "id": "quickclipboard",
+      "license": "Apache-2.0",
+      "name": "QuickClipboard",
+      "packageName": "com.quickclipboard.app",
+      "source": {
+        "assetInclude": "^QuickClipboard_Android_v[\\d.]+\\.apk$",
+        "repo": "mosheng1/QuickClipboard",
+        "type": "github"
+      }
+    },
+    {
+      "author": "daboynb",
+      "category": "浏览器隐私",
+      "description": "占位包，阻止 Google SafetyCore 被安装与更新。",
+      "iconUrl": "",
+      "id": "safetycore-placeholder",
+      "license": "GPL-3.0",
+      "name": "SafetyCore Placeholder",
+      "packageName": "com.google.android.safetycore",
+      "source": {
+        "assetInclude": "^Safetycore-placeholder\\.apk$",
+        "repo": "daboynb/Safetycore-placeholder",
+        "type": "github"
+      }
+    },
+    {
+      "author": "horsemail",
+      "category": "影音阅读",
+      "description": "安卓电视直播播放器，支持 IPTV 与自定义源。",
+      "iconUrl": "",
+      "id": "yourtv",
+      "license": "MIT",
+      "name": "YourTV",
+      "packageName": "com.horsenma.yourtv",
+      "source": {
+        "assetInclude": "^yourtv_v[\\d.]+\\.apk$",
+        "repo": "horsemail/yourtv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bjzhou",
+      "category": "工具系统",
+      "description": "专注静态摄影的开源相机。",
+      "iconUrl": "",
+      "id": "photon-camera",
+      "license": "Apache-2.0",
+      "name": "Photon Camera",
+      "packageName": "com.hinnka.mycamera",
+      "source": {
+        "assetInclude": "^app-default-release\\.apk$",
+        "repo": "bjzhou/PhotonCamera",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aquamarine5",
+      "category": "工具系统",
+      "description": "学习通签到辅助，支持多种签到方式。",
+      "iconUrl": "",
+      "id": "chaoxing-sign-faker",
+      "license": "AGPL-3.0",
+      "name": "学习通签到助手",
+      "packageName": "org.aquamarine5.brainspark.chaoxingsignfaker",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "aquamarine5/ChaoxingSignFaker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "devgianlu",
+      "category": "工具系统",
+      "description": "在安卓上运行 aria2 下载引擎。",
+      "iconUrl": "",
+      "id": "aria2-android",
+      "license": "GPL-3.0",
+      "name": "Aria2Android",
+      "packageName": "com.gianlu.aria2android",
+      "source": {
+        "assetInclude": "^app-foss-release\\.apk$",
+        "repo": "devgianlu/Aria2Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ShiftHackZ",
+      "category": "工具系统",
+      "description": "Stable Diffusion AI 绘图客户端。",
+      "iconUrl": "",
+      "id": "sdai",
+      "license": "AGPL-3.0",
+      "name": "SDAI",
+      "packageName": "com.shifthackz.aisdv1.app",
+      "source": {
+        "assetInclude": "^sdai-foss-release-[\\d.]+\\.apk$",
+        "repo": "ShiftHackZ/SDAI-KMP",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MoyerZhang-Claude",
+      "category": "影音阅读",
+      "description": "解析视频与网盘链接并下载。",
+      "iconUrl": "",
+      "id": "link-downloader",
+      "license": "GPL-3.0",
+      "name": "链接解析下载器",
+      "packageName": "com.videodl.app",
+      "source": {
+        "assetInclude": "^LinkDownloader-[\\d.]+-android\\.apk$",
+        "repo": "MoyerZhang-Claude/link-downloader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Null9797",
+      "category": "工具系统",
+      "description": "电视桌面，基于 Aerial，提供标准版与守护版。",
+      "iconUrl": "",
+      "id": "ext-halo-tv",
+      "license": "HaloTV 非商业许可",
+      "name": "HaloTV",
+      "packageName": "app.halotv.launcher",
+      "source": {
+        "assetInclude": "^HaloTV-[\\d.]+-standard\\.apk$",
+        "repo": "Null9797/halo-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fgl27",
+      "category": "影音阅读",
+      "description": "电视版 Twitch 客户端。",
+      "iconUrl": "",
+      "id": "smart-twitch-tv",
+      "license": "GPL-3.0",
+      "name": "SmartTwitchTV",
+      "packageName": "com.fgl27.twitch",
+      "source": {
+        "assetInclude": "^SmartTV_twitch_[\\d_]+\\.apk$",
+        "repo": "fgl27/SmartTwitchTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "EchoMusicApp",
+      "category": "影音阅读",
+      "description": "Material 风格在线音乐播放器。",
+      "iconUrl": "",
+      "id": "echo-music",
+      "license": "GPL-3.0",
+      "name": "Echo Music",
+      "packageName": "echo.music.iad1tya",
+      "source": {
+        "assetInclude": "^EchoMusic\\.apk$",
+        "repo": "EchoMusicApp/Echo-Music",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AChep",
+      "category": "工具系统",
+      "description": "放进口袋时自动锁屏防误触。",
+      "iconUrl": "",
+      "id": "pocket-mode",
+      "license": "GPL-3.0",
+      "name": "Pocket Mode",
+      "packageName": "com.artemchep.pocketmode",
+      "source": {
+        "assetInclude": "^pocketmode-release-oss-v[\\d.]+\\.apk$",
+        "repo": "AChep/PocketMode",
+        "type": "github"
+      }
+    },
+    {
+      "author": "F0x1d",
+      "category": "工具系统",
+      "description": "查看设备传感器数据。",
+      "iconUrl": "",
+      "id": "sense",
+      "license": "GPL-3.0",
+      "name": "Sense",
+      "packageName": "com.f0x1d.sense",
+      "source": {
+        "assetInclude": "^Sense-[\\d.]+\\.apk$",
+        "repo": "F0x1d/Sense",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LinZong",
+      "category": "工具系统",
+      "description": "借助 Shizuku 管理系统 hosts。",
+      "iconUrl": "",
+      "id": "hostman",
+      "license": "MIT",
+      "name": "Hostman",
+      "packageName": "moe.nemesiss.hostman",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "LinZong/Hostman",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AhmetCanArslan",
+      "category": "工具系统",
+      "description": "借助 Shizuku 克隆应用多开。",
+      "iconUrl": "",
+      "id": "clonecat",
+      "license": "GPL-3.0",
+      "name": "CloneCat",
+      "packageName": "com.arslan.clonecat",
+      "source": {
+        "assetInclude": "^CloneCat-[\\d.]+\\.apk$",
+        "repo": "AhmetCanArslan/CloneCat",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BobbyESP",
+      "category": "影音阅读",
+      "description": "Spotify 第三方客户端（已归档）。",
+      "iconUrl": "",
+      "id": "jetispot",
+      "license": "Apache-2.0",
+      "name": "Jetispot",
+      "packageName": "bruhcollective.itaysonlab.jetispot",
+      "source": {
+        "assetInclude": "^Jetispot-[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "BobbyESP/Jetispot",
+        "type": "github"
+      }
+    },
+    {
+      "author": "patrykcoding",
+      "category": "工具系统",
+      "description": "rclone 云存储文件管理器。",
+      "iconUrl": "",
+      "id": "rclone-explorer",
+      "license": "MIT",
+      "name": "Rclone Explorer",
+      "packageName": "ca.pkay.rcloneexplorer",
+      "source": {
+        "assetInclude": "^RcloneExplorer\\.apk$",
+        "repo": "patrykcoding/rcloneExplorer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xxf098",
+      "category": "浏览器隐私",
+      "description": "ShadowsocksR、V2Ray 与 Trojan 代理客户端。",
+      "iconUrl": "",
+      "id": "ssrray",
+      "license": "GPL-3.0",
+      "name": "SSRRAY",
+      "packageName": "com.xxf098.ssrray",
+      "source": {
+        "assetInclude": "^ssrray-release-\\d+\\.\\d+\\.\\d+\\.apk$",
+        "repo": "xxf098/shadowsocksr-v2ray-trojan-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HatsuneMikuUwU",
+      "category": "浏览器隐私",
+      "description": "基于 NekoBox 的 sing-box 代理客户端，初音主题。",
+      "iconUrl": "",
+      "id": "mikubox",
+      "license": "GPL-3.0",
+      "name": "MikuBox",
+      "packageName": "top.uwu.mikubox",
+      "source": {
+        "assetInclude": "^MikuBox-[\\d.]+-UwU-arm64-v8a\\.apk$",
+        "repo": "HatsuneMikuUwU/MikuBoxForAndroid",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
