@@ -14129,6 +14129,309 @@
         "repo": "Order52/tinykit",
         "type": "github"
       }
+    },
+    {
+      "author": "anlaki-py",
+      "category": "工具系统",
+      "description": "借 Shizuku 免 Root 改刷新率，带磁贴与实时 FPS。",
+      "iconUrl": "",
+      "id": "akihz",
+      "license": "MIT",
+      "name": "akiHz",
+      "packageName": "akihz.anlaki.dev",
+      "source": {
+        "assetInclude": "^akihz-v[\\d.]+-universal\\.apk$",
+        "repo": "anlaki-py/akihz",
+        "type": "github"
+      }
+    },
+    {
+      "author": "c0d3h01",
+      "category": "工具系统",
+      "description": "看电池真实健康，Root 后还能调性能与充电。",
+      "iconUrl": "",
+      "id": "android-tweaker",
+      "license": "MIT",
+      "name": "AndroidTweaker",
+      "packageName": "com.c0d3h01.androidtweaker",
+      "source": {
+        "assetInclude": "^androidtweaker-[\\d.]+-build\\.\\d+\\.apk$",
+        "repo": "c0d3h01/AndroidTweaker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "0ranko0P",
+      "category": "工具系统",
+      "description": "定时开关深色模式的小工具（仓库已归档）。",
+      "iconUrl": "",
+      "id": "auto-dark",
+      "license": "MIT",
+      "name": "AutoDark",
+      "packageName": "me.ranko.autodark",
+      "source": {
+        "assetInclude": "^AutoDark_[\\d.]+\\.apk$",
+        "repo": "0ranko0P/AutoDark",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ankitchanki",
+      "category": "工具系统",
+      "description": "借 Shizuku 在安卓 9–16 触发 Circle to Search。",
+      "iconUrl": "",
+      "id": "circlet",
+      "license": "GPL-3.0",
+      "name": "Circlet (CTS)",
+      "packageName": "io.github.ankitchanki.circlet",
+      "source": {
+        "assetInclude": "^Circlet-Full_[\\d.]+_\\d+\\.apk$",
+        "repo": "ankitchanki/CTS",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hari161008",
+      "category": "工具系统",
+      "description": "手势、系统控制与智能小工具合一的安卓调校工具箱。",
+      "iconUrl": "",
+      "id": "everlasting-tweak",
+      "license": "MIT",
+      "name": "Everlasting Android Tweak",
+      "packageName": "com.coolappstore.everlastingandroidtweak",
+      "source": {
+        "assetInclude": "^Everlasting\\.Android\\.Tweak\\.v[\\d.]+\\.apk$",
+        "repo": "hari161008/Everlasting-Android-Tweak-New-Repo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "akhilkedia",
+      "category": "官方外链",
+      "description": "在应用内原地翻译安卓应用界面（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-alltrans",
+      "license": "NOASSERTION",
+      "name": "AllTrans",
+      "packageName": "akhil.alltrans",
+      "source": {
+        "assetInclude": "^AllTrans\\.apk$",
+        "repo": "akhilkedia/AllTrans",
+        "type": "github"
+      }
+    },
+    {
+      "author": "superboyyy",
+      "category": "官方外链",
+      "description": "荣耀机型临时 Root 研究工具（仓库许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-honeclick",
+      "license": "NOASSERTION",
+      "name": "HOneClick",
+      "packageName": "com.aiden.honeclick",
+      "source": {
+        "assetInclude": "^HOneClick-[\\d.]+\\.apk$",
+        "repo": "superboyyy/HOneClick",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SBFlabs",
+      "category": "官方外链",
+      "description": "离线手势与系统控制层，可选 Shizuku（仓库许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-lightspeed",
+      "license": "NOASSERTION",
+      "name": "Lightspeed",
+      "packageName": "com.sbf.lightspeed",
+      "source": {
+        "assetInclude": "^app-universal-release\\.apk$",
+        "repo": "SBFlabs/Lightspeed",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mthli",
+      "category": "工具系统",
+      "description": "免 Root 挂载/卸载不喜欢的应用。",
+      "iconUrl": "",
+      "id": "mount",
+      "license": "GPL-3.0",
+      "name": "Mount",
+      "packageName": "io.github.mthli.mount",
+      "source": {
+        "assetInclude": "^Mount\\.[\\d.]+\\.apk$",
+        "repo": "mthli/Mount",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bimoalfarrabi",
+      "category": "工具系统",
+      "description": "给 Poco F4 定制内核用的 M3E 内核管理器。",
+      "iconUrl": "",
+      "id": "n0kontzzz-kernel-manager",
+      "license": "GPL-3.0",
+      "name": "N0Kontzzz Kernel Manager",
+      "packageName": "id.nkz.nokontzzzmanager",
+      "source": {
+        "assetInclude": "^nkm-[\\d.]+-release\\.apk$",
+        "repo": "bimoalfarrabi/N0Kontzzz-Kernel-Manager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LiuYang-Y",
+      "category": "工具系统",
+      "description": "基于虚拟显示的安卓多窗口工作区。",
+      "iconUrl": "",
+      "id": "one-step",
+      "license": "GPL-3.0",
+      "name": "OneStep",
+      "packageName": "com.qingke.onestep",
+      "source": {
+        "assetInclude": "^OneStep-v[\\d.]+\\.apk$",
+        "repo": "LiuYang-Y/one-step",
+        "type": "github"
+      }
+    },
+    {
+      "author": "neveSZ",
+      "category": "工具系统",
+      "description": "借 Shizuku 控制三星与小米系屏幕刷新率。",
+      "iconUrl": "",
+      "id": "onehz",
+      "license": "MIT",
+      "name": "OneHZ",
+      "packageName": "io.github.nevesz.onehz",
+      "source": {
+        "assetInclude": "^OneHZ-[\\d.]+\\.apk$",
+        "repo": "neveSZ/onehz",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fzer0x",
+      "category": "工具系统",
+      "description": "检测蜂窝网络异常与疑似 IMSI 捕获器的取证工具。",
+      "iconUrl": "",
+      "id": "sentry-radio",
+      "license": "GPL-3.0",
+      "name": "SentryRadio",
+      "packageName": "dev.fzer0x.imsicatcherdetector2",
+      "source": {
+        "assetInclude": "^SentryRadio-\\d+\\.apk$",
+        "repo": "fzer0x/SentryRadio",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Lennoard",
+      "category": "工具系统",
+      "description": "图形化管理与调校安卓 sysctl 内核变量。",
+      "iconUrl": "",
+      "id": "sysctl-gui",
+      "license": "MIT",
+      "name": "SysctlGUI",
+      "packageName": "com.androidvip.sysctlgui",
+      "source": {
+        "assetInclude": "^sysctlgui-v[\\d.]+\\.apk$",
+        "repo": "Lennoard/SysctlGUI",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aianime0012-coder",
+      "category": "工具系统",
+      "description": "借 Shizuku 可逆冻结谷歌组件并查追踪器。",
+      "iconUrl": "",
+      "id": "temp-degoogle",
+      "license": "MIT",
+      "name": "TempDeGoogle",
+      "packageName": "com.tempdegoogle.app",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "aianime0012-coder/TempDeGoogle",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MahanYTT",
+      "category": "工具系统",
+      "description": "三星与 GKI 2.0 机型一键 KernelSU Root 工具。",
+      "iconUrl": "",
+      "id": "uniroot-next",
+      "license": "MIT",
+      "name": "UniRoot-Next",
+      "packageName": "com.example.universalsystemporter",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "MahanYTT/UniRoot-Next",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lebiggg",
+      "category": "工具系统",
+      "description": "隐私优先的应用休眠管理器，Greenify 继任者。",
+      "iconUrl": "",
+      "id": "volt",
+      "license": "GPL-3.0",
+      "name": "Volt",
+      "packageName": "com.tonnomdeved.volt",
+      "source": {
+        "assetInclude": "^Volt-v[\\d.]+-alpha\\.apk$",
+        "repo": "lebiggg/volt",
+        "type": "github"
+      }
+    },
+    {
+      "author": "d4rken-org",
+      "category": "工具系统",
+      "description": "手动获取不同类型唤醒锁的工具（仓库已归档）。",
+      "iconUrl": "",
+      "id": "wakelock",
+      "license": "Apache-2.0",
+      "name": "Wakelock",
+      "packageName": "eu.thedarken.wl",
+      "source": {
+        "assetInclude": "^eu\\.thedarken\\.wl-v[\\d.]+-f-\\d+-[0-9a-f]+\\.apk$",
+        "repo": "d4rken-org/wakelock",
+        "type": "github"
+      }
+    },
+    {
+      "author": "0x4f53",
+      "category": "工具系统",
+      "description": "给智能手表用的开源双因素验证应用。",
+      "iconUrl": "",
+      "id": "wristkey",
+      "license": "MIT",
+      "name": "Wristkey",
+      "packageName": "zeroxfourf.wristkey",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "0x4f53/Wristkey",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Rikj000",
+      "category": "工具系统",
+      "description": "解锁更多功能的 Android Auto 自定义启动器。",
+      "iconUrl": "",
+      "id": "xlauncher-unlocked",
+      "license": "GPL-3.0",
+      "name": "Android Auto XLauncher Unlocked",
+      "packageName": "com.google.android.projection.gearhead.xunlocked",
+      "source": {
+        "assetInclude": "^AndroidAuto-XLauncherUnlocked-v[\\d.]+\\.apk$",
+        "repo": "Rikj000/Android-Auto-XLauncher-Unlocked",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
