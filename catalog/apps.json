@@ -11704,6 +11704,307 @@
         "repo": "ventic/ventic",
         "type": "github"
       }
+    },
+    {
+      "author": "tranleduy2000",
+      "category": "工具系统",
+      "description": "功能强大的计算器，可解代数与微积分问题（仓库已归档）。",
+      "iconUrl": "",
+      "id": "ncalc",
+      "license": "GPL-3.0",
+      "name": "NCalc",
+      "packageName": "com.duy.calculator.free",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "tranleduy2000/ncalc",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RohitKushvaha01",
+      "category": "工具系统",
+      "description": "简洁的安卓终端模拟器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "reterminal",
+      "license": "MIT",
+      "name": "ReTerminal",
+      "packageName": "com.rk.terminal",
+      "source": {
+        "assetInclude": "^reterminal\\-v[\\d.]+\\.apk$",
+        "repo": "RohitKushvaha01/ReTerminal",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Yet-Zio",
+      "category": "工具系统",
+      "description": "简洁实用的安卓计算器。",
+      "iconUrl": "",
+      "id": "yetcalc",
+      "license": "BSD-3-Clause",
+      "name": "yetCalc",
+      "packageName": "yetzio.yetcalc",
+      "source": {
+        "assetInclude": "^yetCalc\\-v[\\d.]+\\.apk$",
+        "repo": "Yet-Zio/yetCalc",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ycngmn",
+      "category": "影音阅读",
+      "description": "安卓 TV 的 YouTube Leanback 客户端，支持 4K 与去广告（仓库已归档）。",
+      "iconUrl": "",
+      "id": "notubetv",
+      "license": "GPL-3.0",
+      "name": "NoTubeTV",
+      "packageName": "com.ycngmn.notubetv",
+      "source": {
+        "assetInclude": "^NoTubeTV_v[\\d.]+f\\.apk$",
+        "repo": "ycngmn/NoTubeTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "CodeWorksCreativeHub",
+      "category": "工具系统",
+      "description": "极简无干扰的安卓启动器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "easylauncher",
+      "license": "GPL-3.0",
+      "name": "EasyLauncher",
+      "packageName": "app.easy.launcher",
+      "source": {
+        "assetInclude": "^EasyLauncher\\-[\\d.]+\\-Signed\\.apk$",
+        "repo": "CodeWorksCreativeHub/EasyLauncher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "coldMEW",
+      "category": "影音阅读",
+      "description": "免 Root 跳过 Spotify 广告段落的辅助工具。",
+      "iconUrl": "",
+      "id": "hush",
+      "license": "GPL-3.0",
+      "name": "Hush",
+      "packageName": "io.coldmew.hush",
+      "source": {
+        "assetInclude": "^Hush\\-[\\d.]+\\.apk$",
+        "repo": "coldMEW/Hush",
+        "type": "github"
+      }
+    },
+    {
+      "author": "0xProbabillity",
+      "category": "工具系统",
+      "description": "tvOS 风格的安卓 TV 桌面，无广告无追踪。",
+      "iconUrl": "",
+      "id": "luma-tv",
+      "license": "MIT",
+      "name": "Luma TV",
+      "packageName": "dev.luma.tv",
+      "source": {
+        "assetInclude": "^luma\\-tv\\.apk$",
+        "repo": "0xProbabillity/luma-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mslalith",
+      "category": "工具系统",
+      "description": "Jetpack Compose 打造的极简安卓启动器。",
+      "iconUrl": "",
+      "id": "focus-launcher",
+      "license": "GPL-3.0",
+      "name": "Focus Launcher",
+      "packageName": "dev.mslalith.focuslauncher",
+      "source": {
+        "assetInclude": "^Focus\\-Launcher\\-v[\\d.]+\\.apk$",
+        "repo": "mslalith/focus_launcher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MobileRoboticsSkoltech",
+      "category": "工具系统",
+      "description": "同步录制视频与 IMU 传感器数据的相机工具（仓库已归档）。",
+      "iconUrl": "",
+      "id": "opencamera-sensors",
+      "license": "GPL-3.0",
+      "name": "OpenCamera Sensors",
+      "packageName": "com.opencamera_sensors.app",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "MobileRoboticsSkoltech/OpenCamera-Sensors",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ghmxr",
+      "category": "工具系统",
+      "description": "提取设备上已安装应用的 APK 安装包。",
+      "iconUrl": "",
+      "id": "apkextractor",
+      "license": "GPL-3.0",
+      "name": "APK Extractor",
+      "packageName": "com.github.ghmxr.apkextractor",
+      "source": {
+        "assetInclude": "^Build-[\\d]+\\.apk$",
+        "repo": "ghmxr/apkextractor",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ahmmedrejowan",
+      "category": "影音阅读",
+      "description": "现代化的安卓 PDF 阅读器。",
+      "iconUrl": "",
+      "id": "pdfreaderpro",
+      "license": "GPL-3.0",
+      "name": "PdfReaderPro",
+      "packageName": "com.rejowan.pdfreaderpro",
+      "source": {
+        "assetInclude": "^PdfReaderPro\\-v[\\d.]+\\.apk$",
+        "repo": "ahmmedrejowan/PdfReaderPro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TrueMLGPro",
+      "category": "工具系统",
+      "description": "查看 Wi-Fi 与网络详细信息的工具集。",
+      "iconUrl": "",
+      "id": "wi-fi-info",
+      "license": "Apache-2.0",
+      "name": "Wi-Fi Info",
+      "packageName": "com.truemlgpro.wifiinfo",
+      "source": {
+        "assetInclude": "^Wi\\-Fi_Info_v[\\d.]+\\.apk$",
+        "repo": "TrueMLGPro/Wi-Fi_Info",
+        "type": "github"
+      }
+    },
+    {
+      "author": "finnmglas",
+      "category": "工具系统",
+      "description": "简洁的安卓启动器。",
+      "iconUrl": "",
+      "id": "launcher",
+      "license": "MIT",
+      "name": "Launcher",
+      "packageName": "com.finnmglas.launcher",
+      "source": {
+        "assetInclude": "^Launcher\\-v[\\d.]+\\.apk$",
+        "repo": "finnmglas/Launcher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "smswithoutborders",
+      "category": "生活安全",
+      "description": "通过短信中继发送消息的通信工具。",
+      "iconUrl": "",
+      "id": "relaysms-android",
+      "license": "GPL-3.0",
+      "name": "RelaySMS",
+      "packageName": "com.afkanerd.sw0b",
+      "source": {
+        "assetInclude": "^[\\d.]+\\-arm64\\-v8a\\.apk$",
+        "repo": "smswithoutborders/RelaySMS-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Parseus",
+      "category": "工具系统",
+      "description": "查看设备编解码器支持情况（仓库已归档）。",
+      "iconUrl": "",
+      "id": "codecinfo",
+      "license": "Apache-2.0",
+      "name": "Codec Info",
+      "packageName": "com.parseus.codecinfo",
+      "source": {
+        "assetInclude": "^app\\-standard\\-mobile\\-release\\.apk$",
+        "repo": "Parseus/codecinfo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "loopotto",
+      "category": "工具系统",
+      "description": "清理安卓设备冗余文件的工具。",
+      "iconUrl": "",
+      "id": "cleansweep",
+      "license": "GPL-3.0",
+      "name": "CleanSweep",
+      "packageName": "com.cleansweep",
+      "source": {
+        "assetInclude": "^cleansweep\\-v[\\d.]+\\-release\\.apk$",
+        "repo": "loopotto/CleanSweep",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nikita-yfh",
+      "category": "工具系统",
+      "description": "在安卓设备上使用 ADB 调试工具。",
+      "iconUrl": "",
+      "id": "android-adb-tools",
+      "license": "MIT",
+      "name": "ADB Tools",
+      "packageName": "ru.nikita.adb",
+      "source": {
+        "assetInclude": "^app\\-release\\-signed\\.apk$",
+        "repo": "nikita-yfh/android-adb-tools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "saulhdev",
+      "category": "官方外链",
+      "description": "安卓启动器（仓库无许可证文件且已归档，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-zimlx",
+      "license": "NOASSERTION",
+      "name": "ZimLX",
+      "packageName": "org.zimmob.zimlx",
+      "source": {
+        "assetInclude": "^Zim\\.Launcher\\.v[\\d.]+b\\.build\\.[\\d]+\\.apk$",
+        "repo": "saulhdev/ZimLX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "prathameshmm02",
+      "category": "工具系统",
+      "description": "安卓计算器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "calculator-inator",
+      "license": "GPL-3.0",
+      "name": "Calculator-inator",
+      "packageName": "com.inator.calculator",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "prathameshmm02/Calculator-inator",
+        "type": "github"
+      }
+    },
+    {
+      "author": "developer-krushna",
+      "category": "工具系统",
+      "description": "面向大文本与代码的安卓编辑器。",
+      "iconUrl": "",
+      "id": "mh-texteditor",
+      "license": "GPL-3.0",
+      "name": "MH TextEditor",
+      "packageName": "modder.hub.editor",
+      "source": {
+        "assetInclude": "^MH\\-TextEditor\\.v[\\d.]+\\.apk$",
+        "repo": "developer-krushna/MH-TextEditor",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
