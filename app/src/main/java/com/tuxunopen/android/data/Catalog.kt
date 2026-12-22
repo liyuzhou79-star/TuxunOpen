@@ -3807,6 +3807,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim132 = root.optInt("slim132", 0) == 1
+        // Slim (v10.249.0): hundred-thirty-third slim, bundled
+        // fallback only (top-level slim133
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim133 = root.optInt("slim133", 0) == 1
+        fun expandSlim133Text(value: String): String =
+            value
+                .replace("ăM", "Games")
+                .replace("ăL", "ubook")
+                .replace("ăK", "illustr")
+                .replace("ăJ", "heatmap")
+                .replace("ăI", "shrimqy")
+                .replace("ăH", "wrapped")
+                .replace("ăG", "perfect")
+                .replace("ăF", "Conduit")
+                .replace("ăE", "Disturb")
+                .replace("ăD", "portals")
+                .replace("ăC", "retried")
+                .replace("ăB", "Nostros")
+                .replace("ăA", "Bitchat")
+                .replace("ăz", "optical")
+                .replace("ăy", "caption")
+                .replace("ăx", "Xclipse")
+                .replace("ăw", "v2.8.16")
+                .replace("ăv", "xUmutKx")
+                .replace("ău", "garcore")
+                .replace("ăt", "Notepad")
+                .replace("ăs", "Silence")
+                .replace("ăr", "Rikj000")
+                .replace("ăq", "Alignment")
+                .replace("ăp", "StrongBox")
+                .replace("ăo", "matrix.to")
+                .replace("ăn", "Afrikaans")
+                .replace("ăm", "rectangle")
+                .replace("ăl", "yukonisen")
+                .replace("ăk", "Incognito")
+                .replace("ăj", "inclusion")
+                .replace("ăi", "obtainium")
+                .replace("ăh", "premature")
+                .replace("ăg", "determine")
+                .replace("ăf", "Ten-Shine")
+                .replace("ăe", "beginning")
+                .replace("ăd", "kyoyacchi")
+                .replace("ăc", "hectorqin")
+                .replace("ăb", "wireguard")
+                .replace("ăa", "rejecting")
+                .replace("ă9", "estimates")
+                .replace("ă8", "capturing")
+                .replace("ă7", "on-demand")
+                .replace("ă6", "GAppsMod.")
+                .replace("ă5", "Forensics")
+                .replace("ă4", "slink-host-v1.7.apk")
+                .replace("ă3", "J.setGamepadMapping")
+                .replace("ă2", "GHSA-xxph-c9ww-hj94")
+                .replace("ă1", "StealthHookDelegate")
         fun expandSlim132Text(value: String): String =
             value
                 .replace("⋄M", "front")
@@ -3857,56 +3916,78 @@ object CatalogParser {
                 .replace("⋄3", "michaelisomer-cyber")
                 .replace("⋄2", "chuchu.jossephus.et")
                 .replace("⋄1", "onTertiaryContainer")
-        fun expandSlim131Text(value: String): String =
-            value
-                .replace("‱M", "Model")
-                .replace("‱L", "units")
-                .replace("‱K", "H.264")
-                .replace("‱J", "ebook")
-                .replace("‱I", "Moved")
-                .replace("‱H", "Gitee")
-                .replace("‱G", "fluid")
-                .replace("‱F", "size.")
-                .replace("‱E", "though")
-                .replace("‱D", "elapsed")
-                .replace("‱C", "Waiting")
-                .replace("‱B", "Mozilla")
-                .replace("‱A", "heading")
-                .replace("‱z", "complex")
-                .replace("‱y", "ryensx.")
-                .replace("‱x", "talking")
-                .replace("‱w", "audits.")
-                .replace("‱v", "Vibrant")
-                .replace("‱u", "Per-app")
-                .replace("‱t", "Iconify")
-                .replace("‱s", "meaning")
-                .replace("‱r", "Restore")
-                .replace("‱q", "Restored")
-                .replace("‱p", "settings")
-                .replace("‱o", "modifiers")
-                .replace("‱n", "Precision")
-                .replace("‱m", "Pedometer")
-                .replace("‱l", "Decreased")
-                .replace("‱k", "long-term")
-                .replace("‱j", "keymapper")
-                .replace("‱i", "dangerous")
-                .replace("‱h", "fastbootd")
-                .replace("‱g", "Zeus8314B")
-                .replace("‱f", "Favourite")
-                .replace("‱e", "Temporary")
-                .replace("‱d", "tightened")
-                .replace("‱c", "DNS-over-")
-                .replace("‱b", "ultranity")
-                .replace("‱a", "edge-case")
-                .replace("‱9", "activates")
-                .replace("‱8", "asettings")
-                .replace("‱7", "jsettings")
-                .replace("‱6", "settings.")
-                .replace("‱5", "v1.9.100...v1.9.103")
-                .replace("‱4", "v0.0.135...v0.0.136")
-                .replace("‱3", "nguyentuan9834nblkh")
-                .replace("‱2", "kuzmanovic.zivojin2")
-                .replace("‱1", "LOCAL_AUTO_UNFREEZE")
+        fun expandSlim131Text(value: String): String {
+            // Single-pass expansion (v10.176.0):
+            // one scan instead of 48 replace
+            // passes; output identical (no plain
+            // phrase contains the token prefix).
+            val out = StringBuilder(value.length + 64)
+            var i = 0
+            while (i < value.length) {
+                val c = value[i]
+                if (c == '‱' && i + 1 < value.length) {
+                    val plain = when (value[i + 1]) {
+                        'M' -> "Model"
+                        'L' -> "units"
+                        'K' -> "H.264"
+                        'J' -> "ebook"
+                        'I' -> "Moved"
+                        'H' -> "Gitee"
+                        'G' -> "fluid"
+                        'F' -> "size."
+                        'E' -> "though"
+                        'D' -> "elapsed"
+                        'C' -> "Waiting"
+                        'B' -> "Mozilla"
+                        'A' -> "heading"
+                        'z' -> "complex"
+                        'y' -> "ryensx."
+                        'x' -> "talking"
+                        'w' -> "audits."
+                        'v' -> "Vibrant"
+                        'u' -> "Per-app"
+                        't' -> "Iconify"
+                        's' -> "meaning"
+                        'r' -> "Restore"
+                        'q' -> "Restored"
+                        'p' -> "settings"
+                        'o' -> "modifiers"
+                        'n' -> "Precision"
+                        'm' -> "Pedometer"
+                        'l' -> "Decreased"
+                        'k' -> "long-term"
+                        'j' -> "keymapper"
+                        'i' -> "dangerous"
+                        'h' -> "fastbootd"
+                        'g' -> "Zeus8314B"
+                        'f' -> "Favourite"
+                        'e' -> "Temporary"
+                        'd' -> "tightened"
+                        'c' -> "DNS-over-"
+                        'b' -> "ultranity"
+                        'a' -> "edge-case"
+                        '9' -> "activates"
+                        '8' -> "asettings"
+                        '7' -> "jsettings"
+                        '6' -> "settings."
+                        '5' -> "v1.9.100...v1.9.103"
+                        '4' -> "v0.0.135...v0.0.136"
+                        '3' -> "nguyentuan9834nblkh"
+                        '2' -> "kuzmanovic.zivojin2"
+                        '1' -> "LOCAL_AUTO_UNFREEZE"
+                        else -> null
+                    }
+                    if (plain != null) {
+                        out.append(plain)
+                        i += 2
+                        continue
+                    }
+                }
+                out.append(c)
+                i++
+            }
+            return out.toString()
+        }
         fun expandSlim130Text(value: String): String {
             // Single-pass expansion (v10.176.0):
             // one scan instead of 48 replace
@@ -12516,6 +12597,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim133 && out.indexOf('ă') >= 0) out = expandSlim133Text(out)
             if (slim132 && out.indexOf('⋄') >= 0) out = expandSlim132Text(out)
             if (slim131 && out.indexOf('‱') >= 0) out = expandSlim131Text(out)
             if (slim130 && out.indexOf('↚') >= 0) out = expandSlim130Text(out)
@@ -13105,7 +13187,7 @@ object CatalogParser {
                     }
                 }
             }
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83 || slim84 || slim85 || slim86 || slim87 || slim88 || slim89 || slim90 || slim91 || slim92 || slim93 || slim94 || slim95 || slim96 || slim97 || slim98 || slim99 || slim100 || slim101 || slim102 || slim103 || slim104 || slim105 || slim106 || slim107 || slim108 || slim109 || slim110 || slim111 || slim112 || slim113 || slim114 || slim115 || slim116 || slim117 || slim118 || slim119 || slim120 || slim121 || slim122 || slim123 || slim124 || slim125 || slim126 || slim127 || slim128 || slim129 || slim130 || slim131 || slim132) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83 || slim84 || slim85 || slim86 || slim87 || slim88 || slim89 || slim90 || slim91 || slim92 || slim93 || slim94 || slim95 || slim96 || slim97 || slim98 || slim99 || slim100 || slim101 || slim102 || slim103 || slim104 || slim105 || slim106 || slim107 || slim108 || slim109 || slim110 || slim111 || slim112 || slim113 || slim114 || slim115 || slim116 || slim117 || slim118 || slim119 || slim120 || slim121 || slim122 || slim123 || slim124 || slim125 || slim126 || slim127 || slim128 || slim129 || slim130 || slim131 || slim132 || slim133) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
