@@ -19924,6 +19924,307 @@
         "repo": "albu-razvan/Stario",
         "type": "github"
       }
+    },
+    {
+      "author": "Yu-Core",
+      "category": "生活安全",
+      "description": "开源跨平台本地日记应用。",
+      "iconUrl": "",
+      "id": "swashbuckler-diary",
+      "license": "AGPL-3.0",
+      "name": "侠客日记",
+      "packageName": "com.yucore.swashbucklerdiary",
+      "source": {
+        "assetInclude": "^SwashbucklerDiary-[\\d.]+-android-arm64\\.apk$",
+        "repo": "Yu-Core/SwashbucklerDiary",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Pilipala9919",
+      "category": "影音阅读",
+      "description": "多端自适应播放器，支持电视与手机平板，不含影视资源。",
+      "iconUrl": "",
+      "id": "marcomovie",
+      "license": "GPL-3.0",
+      "name": "MarcoMovie",
+      "packageName": "com.pilipala.marcomovie",
+      "source": {
+        "assetInclude": "^MarcoMovie-[\\d.]+-android-mobile\\.apk$",
+        "repo": "Pilipala9919/MarcoMovie",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Fredolx",
+      "category": "影音阅读",
+      "description": "开源 IPTV 电视播放器。",
+      "iconUrl": "",
+      "id": "fred-tv",
+      "license": "AGPL-3.0",
+      "name": "Fred TV",
+      "packageName": "dev.fredol.open_tv",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Fredolx/fred-tv-mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "reactivedroid",
+      "category": "影音阅读",
+      "description": "影视信息浏览应用，基于 TMDB 数据。",
+      "iconUrl": "",
+      "id": "tvflix",
+      "license": "MIT",
+      "name": "TvFlix",
+      "packageName": "com.android.tvflix",
+      "source": {
+        "assetInclude": "^app-prod-release\\.apk$",
+        "repo": "reactivedroid/TvFlix",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AndronixApp",
+      "category": "工具系统",
+      "description": "无需 Root 在 Android 上运行 Linux 发行版（Termux + proot）。",
+      "iconUrl": "",
+      "id": "andronix",
+      "license": "MIT",
+      "name": "Andronix",
+      "packageName": "studio.com.techriz.andronix",
+      "source": {
+        "assetInclude": "^andronix-app-.*\\.apk$",
+        "repo": "AndronixApp/AndronixOrigin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "canxin121",
+      "category": "官方外链",
+      "description": "Flutter 与 Rust 构建的音乐软件（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-app-rhyme",
+      "license": "NOASSERTION",
+      "name": "AppRhyme",
+      "packageName": "canxin.app.rhyme",
+      "source": {
+        "assetInclude": "^AppRhyme-release-android-arm64_v8a-[\\d.]+\\.apk$",
+        "repo": "canxin121/app_rhyme",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mabDc",
+      "category": "影音阅读",
+      "description": "漫画、小说阅读与音视频播放合一的应用。",
+      "iconUrl": "",
+      "id": "eso",
+      "license": "GPL-3.0",
+      "name": "亦搜 ESO",
+      "packageName": "com.mabdc.eso",
+      "source": {
+        "assetInclude": "^ESO-[\\d.]+-\\d+-arm64-v8a-release\\.apk$",
+        "repo": "mabDc/eso",
+        "type": "github"
+      }
+    },
+    {
+      "author": "apoorvdarshan",
+      "category": "生活安全",
+      "description": "AI 热量与健身记录，本地优先、自带 API Key。",
+      "iconUrl": "",
+      "id": "fud-ai",
+      "license": "MIT",
+      "name": "Fud AI",
+      "packageName": "com.apoorvdarshan.calorietracker",
+      "source": {
+        "assetInclude": "^fudai-v[\\d.]+\\.apk$",
+        "repo": "apoorvdarshan/fud-ai",
+        "type": "github"
+      }
+    },
+    {
+      "author": "shinhyo",
+      "category": "工具系统",
+      "description": "连接本地 Ollama 的 AI 聊天客户端。",
+      "iconUrl": "",
+      "id": "ollama-talk",
+      "license": "MIT",
+      "name": "OllamaTalk",
+      "packageName": "io.github.shinhyo.ollama.talk",
+      "source": {
+        "assetInclude": "^OllamaTalk-Android\\.apk$",
+        "repo": "shinhyo/OllamaTalk",
+        "type": "github"
+      }
+    },
+    {
+      "author": "abdulmominsakib",
+      "category": "工具系统",
+      "description": "本地大模型与云端模型聊天客户端，注重隐私。",
+      "iconUrl": "",
+      "id": "localmind",
+      "license": "MIT",
+      "name": "LocalMind",
+      "packageName": "pro.momin.localmind",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "abdulmominsakib/localmind",
+        "type": "github"
+      }
+    },
+    {
+      "author": "msp1974",
+      "category": "工具系统",
+      "description": "Home Assistant View Assist 的 Android 伴侣应用。",
+      "iconUrl": "",
+      "id": "viewassist-companion",
+      "license": "Apache-2.0",
+      "name": "View Assist Companion",
+      "packageName": "com.msp1974.vacompanion",
+      "source": {
+        "assetInclude": "^vaca-[\\d.]+\\.apk$",
+        "repo": "msp1974/ViewAssist_Companion_App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tema6120",
+      "category": "生活安全",
+      "description": "间隔重复闪卡学习应用。",
+      "iconUrl": "",
+      "id": "forgetmenot",
+      "license": "GPL-3.0",
+      "name": "ForgetMeNot",
+      "packageName": "com.odnovolov.forgetmenot",
+      "source": {
+        "assetInclude": "^ForgetMeNot_v[\\d.]+\\.apk$",
+        "repo": "tema6120/ForgetMeNot",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fossasia",
+      "category": "工具系统",
+      "description": "照片编辑与处理应用（仓库已归档）。",
+      "iconUrl": "",
+      "id": "phimpme",
+      "license": "GPL-3.0",
+      "name": "Phimp.me",
+      "packageName": "org.fossasia.phimpme",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "fossasia/phimpme-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mylxsw",
+      "category": "工具系统",
+      "description": "聚合主流大模型与图像生成模型的 AI 应用。",
+      "iconUrl": "",
+      "id": "aidea",
+      "license": "MIT",
+      "name": "Aidea",
+      "packageName": "cc.aicode.flutter.askaide.askaide",
+      "source": {
+        "assetInclude": "^aidea-[\\d.]+-\\d+-android\\.apk$",
+        "repo": "mylxsw/aidea",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jiangtian616",
+      "category": "影音阅读",
+      "description": "E-Hentai / ExHentai 第三方漫画客户端。",
+      "iconUrl": "",
+      "id": "jhentai",
+      "license": "Apache-2.0",
+      "name": "JHenTai",
+      "packageName": "top.jtmonster.jhentai",
+      "source": {
+        "assetInclude": "^JHenTai-[\\d.]+\\+\\d+-arm64-v8a\\.apk$",
+        "repo": "jiangtian616/JHenTai",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Ansub",
+      "category": "工具系统",
+      "description": "给 Android TV 换上无广告的简洁主屏幕。",
+      "iconUrl": "",
+      "id": "tv-detox",
+      "license": "MIT",
+      "name": "TV Detox",
+      "packageName": "com.ansub.tvhome",
+      "source": {
+        "assetInclude": "^tvhome\\.apk$",
+        "repo": "Ansub/tv-detox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "skydoves",
+      "category": "工具系统",
+      "description": "使用 OpenAI API 的 ChatGPT 客户端。",
+      "iconUrl": "",
+      "id": "chatgpt-android-skydoves",
+      "license": "Apache-2.0",
+      "name": "ChatGPT Android",
+      "packageName": "com.skydoves.chatgpt",
+      "source": {
+        "assetInclude": "^chatgpt-android\\.apk$",
+        "repo": "skydoves/chatgpt-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "evan361425",
+      "category": "工具系统",
+      "description": "面向小餐馆与小商家的开源收银系统。",
+      "iconUrl": "",
+      "id": "flutter-pos-system",
+      "license": "Apache-2.0",
+      "name": "Flutter POS System",
+      "packageName": "com.evanlu.possystem",
+      "source": {
+        "assetInclude": "^pos_system\\.dev\\.\\d+\\.apk$",
+        "repo": "evan361425/flutter-pos-system",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ligi",
+      "category": "生活安全",
+      "description": "查看电子票券与通行证的应用。",
+      "iconUrl": "",
+      "id": "passandroid",
+      "license": "GPL-3.0",
+      "name": "PassAndroid",
+      "packageName": "org.ligi.passandroid",
+      "source": {
+        "assetInclude": "^PassAndroid-[\\d.]+-.*\\.apk$",
+        "repo": "ligi/passandroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zxing",
+      "category": "工具系统",
+      "description": "ZXing 官方条码与二维码扫描应用。",
+      "iconUrl": "",
+      "id": "zxing-barcode-scanner",
+      "license": "Apache-2.0",
+      "name": "Barcode Scanner",
+      "packageName": "com.google.zxing.client.android",
+      "source": {
+        "assetInclude": "^BarcodeScanner-[\\d.]+\\.apk$",
+        "repo": "zxing/zxing",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
