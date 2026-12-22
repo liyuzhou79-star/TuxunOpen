@@ -22032,6 +22032,311 @@
         "repo": "lmh-codes/Nrfr",
         "type": "github"
       }
+    },
+    {
+      "author": "aaa1115910",
+      "category": "影音阅读",
+      "description": "哔哩哔哩第三方安卓客户端，支持手机与电视界面。",
+      "iconUrl": "",
+      "id": "bv",
+      "license": "MIT",
+      "name": "BV",
+      "packageName": "dev.aaa1115910.bv",
+      "source": {
+        "assetInclude": "^BV_[\\d.]+.*\\.release_default_universal\\.apk$",
+        "repo": "aaa1115910/bv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mangi-11",
+      "category": "工具系统",
+      "description": "系统级安卓 AI Agent，可让模型访问底层 API、屏幕与终端。",
+      "iconUrl": "",
+      "id": "eta",
+      "license": "GPL-3.0",
+      "name": "Eta",
+      "packageName": "io.github.mangi.eta",
+      "source": {
+        "assetInclude": "^Eta-v[\\d.]+\\.apk$",
+        "repo": "Mangi-11/Eta",
+        "type": "github"
+      }
+    },
+    {
+      "author": "oxters168",
+      "category": "游戏",
+      "description": "轻量级非官方 Steam 安卓客户端。",
+      "iconUrl": "",
+      "id": "pluvia",
+      "license": "GPL-3.0",
+      "name": "Pluvia",
+      "packageName": "com.OxGames.Pluvia",
+      "source": {
+        "assetInclude": "^universal\\.apk$",
+        "repo": "oxters168/Pluvia",
+        "type": "github"
+      }
+    },
+    {
+      "author": "blackbbc",
+      "category": "影音阅读",
+      "description": "吐槽网第三方安卓客户端。",
+      "iconUrl": "",
+      "id": "tucao",
+      "license": "MIT",
+      "name": "Tucao",
+      "packageName": "me.sweetll.tucao",
+      "source": {
+        "assetInclude": "^Tucao_[\\d.]+\\.apk$",
+        "repo": "blackbbc/Tucao",
+        "type": "github"
+      }
+    },
+    {
+      "author": "pounat",
+      "category": "影音阅读",
+      "description": "Audiobookshelf 有声书服务器的跨平台客户端。",
+      "iconUrl": "",
+      "id": "absorb",
+      "license": "GPL-3.0",
+      "name": "Absorb",
+      "packageName": "com.barnabas.absorb",
+      "source": {
+        "assetInclude": "^absorb-[\\d.]+-\\d+-arm64-v8a\\.apk$",
+        "repo": "pounat/absorb",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RanggaCasper",
+      "category": "游戏",
+      "description": "《极品飞车：最高通缉》Xbox 版的非官方安卓原生移植（不含游戏资源）。",
+      "iconUrl": "",
+      "id": "most-wanted-android",
+      "license": "GPL-3.0",
+      "name": "Most Wanted Android",
+      "packageName": "com.racas.mostwanted",
+      "source": {
+        "assetInclude": "^MostWanted-[\\d.]+\\.apk$",
+        "repo": "RanggaCasper/MostWanted-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wzgrx",
+      "category": "影音阅读",
+      "description": "聚合 34 个直播平台与网络电视，支持弹幕、录制与小窗播放。",
+      "iconUrl": "",
+      "id": "purelive",
+      "license": "AGPL-3.0",
+      "name": "PureLive",
+      "packageName": "com.mystyle.purelive",
+      "source": {
+        "assetInclude": "^PureLive-[\\d.]+-\\d+-debug-signed-android-arm64-v8a-release\\.apk$",
+        "repo": "wzgrx/PureLive",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Ghael-V",
+      "category": "游戏",
+      "description": "面向 Adreno GPU 的安卓 Nintendo Switch 模拟器（Standard 版）。",
+      "iconUrl": "",
+      "id": "lemon-emulator",
+      "license": "GPL-3.0",
+      "name": "Lemon",
+      "packageName": "dev.lemon.lemon_emulator",
+      "source": {
+        "assetInclude": "^Lemon-v[\\d.]+-standard\\.apk$",
+        "repo": "Ghael-V/Lemon-Project",
+        "type": "github"
+      }
+    },
+    {
+      "author": "huangder",
+      "category": "影音阅读",
+      "description": "简洁易用的安卓电子书阅读器。",
+      "iconUrl": "",
+      "id": "lumi-books",
+      "license": "Apache-2.0",
+      "name": "Lumi Books",
+      "packageName": "com.huangder.lumibooks",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "huangder/Lumi_Books",
+        "type": "github"
+      }
+    },
+    {
+      "author": "YZH2006517",
+      "category": "官方外链",
+      "description": "胶片相机应用，在手机 GPU 上做光谱胶片模拟（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-photo-all",
+      "license": "NOASSERTION",
+      "name": "Photo-All",
+      "packageName": "org.photoall.film",
+      "source": {
+        "assetInclude": "^app-debug\\.apk$",
+        "repo": "YZH2006517/Photo-All-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mclhm8182",
+      "category": "官方外链",
+      "description": "Apple TV 风格的 Android TV 桌面（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-tvhome-zh",
+      "license": "NOASSERTION",
+      "name": "TVHome-ZH",
+      "packageName": "com.gathin.tvhome",
+      "source": {
+        "assetInclude": "^tvhome-zh-debug\\.apk$",
+        "repo": "mclhm8182/tvhome-zh",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LISTEN-moe",
+      "category": "影音阅读",
+      "description": "LISTEN.moe 官方安卓应用，收听日本动画与游戏音乐电台。",
+      "iconUrl": "",
+      "id": "listen-moe",
+      "license": "MIT",
+      "name": "LISTEN.moe",
+      "packageName": "me.echeung.moemoekyun",
+      "source": {
+        "assetInclude": "^app-full-release-unsigned-signed\\.apk$",
+        "repo": "LISTEN-moe/android-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "delta-comic",
+      "category": "影音阅读",
+      "description": "多源媒体聚合客户端，可看漫画等内容，界面仿哔哩哔哩。",
+      "iconUrl": "",
+      "id": "delta-comic",
+      "license": "AGPL-3.0",
+      "name": "Delta Comic",
+      "packageName": "org.wenxig.delta_comic",
+      "source": {
+        "assetInclude": "^app\\.apk$",
+        "repo": "delta-comic/delta-comic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mangi-11",
+      "category": "官方外链",
+      "description": "用现代安卓技术栈重写的锤子天气复活版（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-smartisan-weather-revived",
+      "license": "NOASSERTION",
+      "name": "SmartisanWeather Revived",
+      "packageName": "app.smartisanweather.revived",
+      "source": {
+        "assetInclude": "^SmartisanWeather-Revived-[\\d.]+\\.apk$",
+        "repo": "Mangi-11/SmartisanWeather-Revived",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Dylanmurzello",
+      "category": "官方外链",
+      "description": "Zed 代码编辑器的安卓原生移植，集成 Termux 与 SSH（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-zdroid",
+      "license": "NOASSERTION",
+      "name": "Zdroid",
+      "packageName": "com.zdroid",
+      "source": {
+        "assetInclude": "^Zdroid-[\\d.]+\\.apk$",
+        "repo": "Dylanmurzello/zed-android-port",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mister-album",
+      "category": "影音阅读",
+      "description": "Komga、Kavita、Suwayomi 等媒体服务器的第三方客户端与阅读器。",
+      "iconUrl": "",
+      "id": "koharia",
+      "license": "Apache-2.0",
+      "name": "Koharia",
+      "packageName": "app.koharia",
+      "source": {
+        "assetInclude": "^Koharia-v[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "Mister-album/Koharia",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Raival-e",
+      "category": "工具系统",
+      "description": "安卓文件管理器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "raival-file-explorer",
+      "license": "GPL-3.0",
+      "name": "File Explorer",
+      "packageName": "com.raival.fileexplorer",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Raival-e/File-Explorer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "izzy2lost",
+      "category": "游戏",
+      "description": "基于 PCSX2 的安卓 PS2 模拟器。",
+      "iconUrl": "",
+      "id": "psx2",
+      "license": "GPL-3.0",
+      "name": "PSX2",
+      "packageName": "com.izzy2lost.psx2",
+      "source": {
+        "assetInclude": "^PSX2_\\d+_\\d+-release\\.apk$",
+        "repo": "izzy2lost/PSX2",
+        "type": "github"
+      }
+    },
+    {
+      "author": "capllen",
+      "category": "官方外链",
+      "description": "本地优先的订阅与分期管理应用，带桌面小组件（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-subnook",
+      "license": "NOASSERTION",
+      "name": "Subnook",
+      "packageName": "com.subnook.app",
+      "source": {
+        "assetInclude": "^Subnook-[\\d.]+\\.apk$",
+        "repo": "capllen/Subnook",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kxdebug",
+      "category": "影音阅读",
+      "description": "提莫听书：本地书、WebDAV 与在线书源的有声书播放器。",
+      "iconUrl": "",
+      "id": "timbre",
+      "license": "GPL-3.0",
+      "name": "Timbre",
+      "packageName": "app.timbre.audiobook",
+      "source": {
+        "assetInclude": "^timbre-v[\\d.]+\\.apk$",
+        "repo": "kxdebug/Timbre",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
