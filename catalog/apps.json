@@ -9750,6 +9750,456 @@
         "repo": "addozhang/leancast",
         "type": "github"
       }
+    },
+    {
+      "author": "quik-sms",
+      "category": "生活安全",
+      "description": "开源短信应用，QKSMS 的复活延续版。",
+      "iconUrl": "",
+      "id": "quik",
+      "license": "GPL-3.0",
+      "name": "QUIK",
+      "packageName": "dev.octoshrimpy.quik",
+      "source": {
+        "assetInclude": "^QUIK-v[\\d.]+-release\\.apk$",
+        "repo": "quik-sms/quik",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wangchenyan",
+      "category": "官方外链",
+      "description": "仿网易云音乐界面的在线音乐播放器。",
+      "iconUrl": "",
+      "id": "ext-ponymusic",
+      "license": "NOASSERTION",
+      "name": "PonyMusic",
+      "packageName": "me.wcy.music",
+      "source": {
+        "assetInclude": "^ponymusic-.*\\.apk$",
+        "repo": "wangchenyan/ponymusic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Dar9586",
+      "category": "影音阅读",
+      "description": "非官方 NHentai 安卓客户端。",
+      "iconUrl": "",
+      "id": "nclientv2",
+      "license": "Apache-2.0",
+      "name": "NClientV2",
+      "packageName": "com.dar.nclientv2",
+      "source": {
+        "assetInclude": "^NClientV2\\.[\\d.]+\\.Release\\.apk$",
+        "repo": "Dar9586/NClientV2",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Aliothmoon",
+      "category": "游戏",
+      "description": "《明日方舟》日常任务自动化助手安卓版。",
+      "iconUrl": "",
+      "id": "maa-meow",
+      "license": "AGPL-3.0",
+      "name": "MAA-Meow",
+      "packageName": "com.aliothmoon.maameow",
+      "source": {
+        "assetInclude": "^MaaMeow-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "Aliothmoon/MAA-Meow",
+        "type": "github"
+      }
+    },
+    {
+      "author": "iamr0s",
+      "category": "工具系统",
+      "description": "现代化的安卓应用安装器（已归档）。",
+      "iconUrl": "",
+      "id": "installerx",
+      "license": "GPL-3.0",
+      "name": "InstallerX",
+      "packageName": "com.rosan.installer.x",
+      "source": {
+        "assetInclude": "^InstallerX_v[\\d.]+\\.apk$",
+        "repo": "iamr0s/InstallerX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ComicSparks",
+      "category": "官方外链",
+      "description": "跨平台漫画客户端，支持安卓。",
+      "iconUrl": "",
+      "id": "ext-wax",
+      "license": "NOASSERTION",
+      "name": "Wax",
+      "packageName": "opensource.wax",
+      "source": {
+        "assetInclude": "^wax-v[\\d.]+-android\\.apk$",
+        "repo": "ComicSparks/wax",
+        "type": "github"
+      }
+    },
+    {
+      "author": "adswill",
+      "category": "工具系统",
+      "description": "软件无线电接收应用，支持 330 多种模式。",
+      "iconUrl": "",
+      "id": "onair-sdr",
+      "license": "GPL-3.0",
+      "name": "OnAir SDR",
+      "packageName": "io.github.adswill.onair",
+      "source": {
+        "assetInclude": "^OnAir-[\\d.]+-android\\.apk$",
+        "repo": "adswill/OnAir-SDR",
+        "type": "github"
+      }
+    },
+    {
+      "author": "komikku-app",
+      "category": "影音阅读",
+      "description": "免费开源的安卓动漫观看应用。",
+      "iconUrl": "",
+      "id": "anikku",
+      "license": "Apache-2.0",
+      "name": "Anikku",
+      "packageName": "app.anikku",
+      "source": {
+        "assetInclude": "^Anikku-arm64-v8a-v[\\d.]+\\.apk$",
+        "repo": "komikku-app/anikku",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Skythinker616",
+      "category": "工具系统",
+      "description": "安卓端 GPT 助手，可用音量键唤起语音交流。",
+      "iconUrl": "",
+      "id": "gptassistant",
+      "license": "GPL-3.0",
+      "name": "GPT Assistant",
+      "packageName": "com.skythinker.gptassistant",
+      "source": {
+        "assetInclude": "^GPTAssistant\\.apk$",
+        "repo": "Skythinker616/gpt-assistant-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Ernani1234",
+      "category": "影音阅读",
+      "description": "开源音乐播放器，播放 YouTube Music 曲库。",
+      "iconUrl": "",
+      "id": "musike",
+      "license": "MIT",
+      "name": "Musike",
+      "packageName": "app.musike.android",
+      "source": {
+        "assetInclude": "^Musike-Setup-[\\d.]+-Android\\.apk$",
+        "repo": "Ernani1234/musike",
+        "type": "github"
+      }
+    },
+    {
+      "author": "woaiys3",
+      "category": "工具系统",
+      "description": "在手机上免 Root 运行 DeepSeek Harness 的安卓应用。",
+      "iconUrl": "",
+      "id": "deepseek-harness",
+      "license": "MIT",
+      "name": "DeepSeek Harness",
+      "packageName": "com.deepseek.harness",
+      "source": {
+        "assetInclude": "^DeepSeekHarness\\.apk$",
+        "repo": "woaiys3/deepseek-harness-android-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Cosmic-Ide",
+      "category": "工具系统",
+      "description": "安卓上的桌面级通用 IDE，带完整 Linux 环境。",
+      "iconUrl": "",
+      "id": "cosmic-ide",
+      "license": "GPL-3.0",
+      "name": "Cosmic IDE",
+      "packageName": "org.cosmicide",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "Cosmic-Ide/Cosmic-IDE",
+        "type": "github"
+      }
+    },
+    {
+      "author": "thecowan",
+      "category": "工具系统",
+      "description": "把安卓设备变成网页仪表盘与智能家居面板。",
+      "iconUrl": "",
+      "id": "wallpanel",
+      "license": "Apache-2.0",
+      "name": "WallPanel",
+      "packageName": "com.thanksmister.iot.wallpanel",
+      "source": {
+        "assetInclude": "^wallpanel_[\\d.]+\\.apk$",
+        "repo": "thecowan/wallpanel-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lesnolie",
+      "category": "工具系统",
+      "description": "tvOS 风格的 Android TV 桌面启动器。",
+      "iconUrl": "",
+      "id": "tigris",
+      "license": "MIT",
+      "name": "Tigris",
+      "packageName": "com.leslie.tvhome",
+      "source": {
+        "assetInclude": "^Tigris-v[\\d.]+\\.apk$",
+        "repo": "lesnolie/Tigris",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NeoTerrm",
+      "category": "工具系统",
+      "description": "现代化的安卓终端模拟器。",
+      "iconUrl": "",
+      "id": "neoterm",
+      "license": "GPL-3.0",
+      "name": "NeoTerm",
+      "packageName": "io.neoterm",
+      "source": {
+        "assetInclude": "^NeoTerm-[\\d.]+\\.apk$",
+        "repo": "NeoTerrm/NeoTerm",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lerdb",
+      "category": "影音阅读",
+      "description": "基于 Rust 下载核心的音乐下载工具，支持安卓。",
+      "iconUrl": "",
+      "id": "hotdownloader",
+      "license": "Apache-2.0",
+      "name": "HotDownloader",
+      "packageName": "lerd.hotdownloader",
+      "source": {
+        "assetInclude": "^app-universal-release\\.apk$",
+        "repo": "lerdb/HotDownloader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "farlume",
+      "category": "工具系统",
+      "description": "开源移动 SSH/Mosh 终端，带原生 AI 工作区。",
+      "iconUrl": "",
+      "id": "termish",
+      "license": "MIT",
+      "name": "Termish",
+      "packageName": "dev.termish.app",
+      "source": {
+        "assetInclude": "^Termish-[\\d.]+-release\\.apk$",
+        "repo": "farlume/termish",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aunchagaonkar",
+      "category": "工具系统",
+      "description": "一键切换安卓网络模式的小工具。",
+      "iconUrl": "",
+      "id": "networkswitch",
+      "license": "GPL-3.0",
+      "name": "NetworkSwitch",
+      "packageName": "com.supernova.networkswitch",
+      "source": {
+        "assetInclude": "^NetworkSwitch-v[\\d.]+\\.apk$",
+        "repo": "aunchagaonkar/NetworkSwitch",
+        "type": "github"
+      }
+    },
+    {
+      "author": "maltaisn",
+      "category": "工具系统",
+      "description": "简洁的安卓笔记应用。",
+      "iconUrl": "",
+      "id": "another-notes",
+      "license": "Apache-2.0",
+      "name": "Another Notes",
+      "packageName": "com.maltaisn.notes",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "maltaisn/another-notes-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xiaoyuanhost",
+      "category": "工具系统",
+      "description": "把安卓短信转发到邮件或钉钉的工具。",
+      "iconUrl": "",
+      "id": "transpondsms",
+      "license": "BSD-2-Clause",
+      "name": "TranspondSms",
+      "packageName": "com.tim.tsms.transpondsms",
+      "source": {
+        "assetInclude": "^TSMS_release_\\d+_[\\d.]+\\.apk$",
+        "repo": "xiaoyuanhost/TranspondSms",
+        "type": "github"
+      }
+    },
+    {
+      "author": "carlelieser",
+      "category": "工具系统",
+      "description": "借 Shizuku 免 Root 绕过 WiFi 共享限制。",
+      "iconUrl": "",
+      "id": "shizzi",
+      "license": "MIT",
+      "name": "Shizzi",
+      "packageName": "dev.shizzi",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "carlelieser/shizzi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "farmerbb",
+      "category": "工具系统",
+      "description": "简单无修饰的安卓记事本。",
+      "iconUrl": "",
+      "id": "notepad",
+      "license": "Apache-2.0",
+      "name": "Notepad",
+      "packageName": "com.farmerbb.notepad",
+      "source": {
+        "assetInclude": "^Notepad-[\\d.]+\\.apk$",
+        "repo": "farmerbb/Notepad",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zend10",
+      "category": "影音阅读",
+      "description": "非官方 AniList 客户端，追踪动漫与漫画。",
+      "iconUrl": "",
+      "id": "al-chan",
+      "license": "GPL-3.0",
+      "name": "AL-chan",
+      "packageName": "com.zen.alchan",
+      "source": {
+        "assetInclude": "^AL-chan\\.v[\\d.]+\\.apk$",
+        "repo": "zend10/AL-chan",
+        "type": "github"
+      }
+    },
+    {
+      "author": "theSoberSobber",
+      "category": "工具系统",
+      "description": "在安卓上管理远程 Docker 部署的应用。",
+      "iconUrl": "",
+      "id": "docker-manager",
+      "license": "GPL-3.0",
+      "name": "Docker Manager",
+      "packageName": "com.pavit.docker",
+      "source": {
+        "assetInclude": "^DockerManager-[\\d.]+\\.apk$",
+        "repo": "theSoberSobber/Docker-Manager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xioneko",
+      "category": "影音阅读",
+      "description": "用 Jetpack Compose 构建的动漫番剧应用。",
+      "iconUrl": "",
+      "id": "nekoanime",
+      "license": "GPL-3.0",
+      "name": "NekoAnime",
+      "packageName": "com.xioneko.android.nekoanime",
+      "source": {
+        "assetInclude": "^NekoAnime-v[\\d.]+-release\\.apk$",
+        "repo": "xioneko/neko-anime",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sumingyd",
+      "category": "影音阅读",
+      "description": "专业 IPTV 播放器，支持手机、平板与电视。",
+      "iconUrl": "",
+      "id": "guangyu",
+      "license": "GPL-3.0-or-later",
+      "name": "光屿 GuangYu",
+      "packageName": "com.iptv.scanner.editor.pro",
+      "source": {
+        "assetInclude": "^GuangYu-Android-[\\d.]+-arm64\\.apk$",
+        "repo": "sumingyd/guangyu",
+        "type": "github"
+      }
+    },
+    {
+      "author": "303562915",
+      "category": "工具系统",
+      "description": "免 Root 卸载预装系统应用的工具。",
+      "iconUrl": "",
+      "id": "unicanta",
+      "license": "LGPL-3.0",
+      "name": "unicanta",
+      "packageName": "io.github.a303562915.unicanta",
+      "source": {
+        "assetInclude": "^androidApp-release\\.apk$",
+        "repo": "303562915/unicanta",
+        "type": "github"
+      }
+    },
+    {
+      "author": "enricocid",
+      "category": "工具系统",
+      "description": "矢量壁纸应用，收藏 400 多张矢量图（已归档）。",
+      "iconUrl": "",
+      "id": "vectorifydahome",
+      "license": "Apache-2.0",
+      "name": "VectorifyDaHome",
+      "packageName": "com.iven.iconify",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "enricocid/VectorifyDaHome",
+        "type": "github"
+      }
+    },
+    {
+      "author": "WuDi-ZhanShen",
+      "category": "官方外链",
+      "description": "仅 ADB 权限即可息屏运行应用的小工具。",
+      "iconUrl": "",
+      "id": "ext-screenoff",
+      "license": "NOASSERTION",
+      "name": "ScreenOff 息屏运行",
+      "packageName": "com.tile.screenoff",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "WuDi-ZhanShen/ScreenOff",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ken-0819",
+      "category": "工具系统",
+      "description": "双卡 SIM 国家码与运营商信息管理工具，支持 Shizuku。",
+      "iconUrl": "",
+      "id": "sim-air",
+      "license": "Apache-2.0",
+      "name": "SIM Air",
+      "packageName": "com.simair.app",
+      "source": {
+        "assetInclude": "^SIM-Air-[\\d.]+\\.apk$",
+        "repo": "ken-0819/SIM-Air",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
