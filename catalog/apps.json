@@ -10651,6 +10651,458 @@
         "repo": "baiyuze/pasteferry",
         "type": "github"
       }
+    },
+    {
+      "author": "RSSNext",
+      "category": "影音阅读",
+      "description": "聚合 RSS 与社交订阅的阅读客户端。",
+      "iconUrl": "",
+      "id": "folo",
+      "license": "AGPL-3.0",
+      "name": "Folo",
+      "packageName": "is.follow",
+      "source": {
+        "assetInclude": "^build\\.apk$",
+        "repo": "RSSNext/Folo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "utkarshdalal",
+      "category": "游戏",
+      "description": "在安卓上运行 Windows 游戏的兼容层前端。",
+      "iconUrl": "",
+      "id": "gamenative",
+      "license": "GPL-3.0",
+      "name": "GameNative",
+      "packageName": "app.gamenative",
+      "source": {
+        "assetInclude": "^gamenative-v[\\d.]+\\.apk$",
+        "repo": "utkarshdalal/GameNative",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HapeLee",
+      "category": "影音阅读",
+      "description": "Material 3 风格的阅读 Legado 分支，支持书源与漫画。",
+      "iconUrl": "",
+      "id": "legado-md3",
+      "license": "GPL-3.0",
+      "name": "阅读 MD3 版",
+      "packageName": "io.legato.kazusa",
+      "source": {
+        "assetInclude": "^legado-[\\d.]+-core-arm64-v8a\\.apk$",
+        "repo": "HapeLee/legado-with-MD3",
+        "type": "github"
+      }
+    },
+    {
+      "author": "simbasjungles",
+      "category": "工具系统",
+      "description": "无广告的电视主屏幕，替代厂商桌面。",
+      "iconUrl": "",
+      "id": "free-my-tv",
+      "license": "MIT",
+      "name": "FreeMyTV",
+      "packageName": "io.freemytv",
+      "source": {
+        "assetInclude": "^FreeMyTV\\.apk$",
+        "repo": "simbasjungles/free-my-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yuliskov",
+      "category": "影音阅读",
+      "description": "电视版 YouTube 客户端旧版（已归档）。",
+      "iconUrl": "",
+      "id": "smarttube-legacy",
+      "license": "MPL-2.0",
+      "name": "SmartTube Legacy",
+      "packageName": "com.liskovsoft.videomanager",
+      "source": {
+        "assetInclude": "^smartyoutubetv_latest\\.apk$",
+        "repo": "yuliskov/SmartTubeLegacy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GuoXiCheng",
+      "category": "工具系统",
+      "description": "自动跳过 App 开屏广告。",
+      "iconUrl": "",
+      "id": "skip-ad",
+      "license": "GPL-3.0",
+      "name": "SKIP 自动跳过",
+      "packageName": "com.android.skip",
+      "source": {
+        "assetInclude": "^SKIP-v[\\d.]+\\.apk$",
+        "repo": "GuoXiCheng/SKIP",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Risin42",
+      "category": "生活安全",
+      "description": "Telegram 第三方客户端（已归档）。",
+      "iconUrl": "",
+      "id": "nagramx",
+      "license": "GPL-3.0",
+      "name": "NagramX",
+      "packageName": "nu.gpu.nagram",
+      "source": {
+        "assetInclude": "^NagramX-v[\\d.]+-\\d+-arm64-v8a\\.apk$",
+        "repo": "Risin42/NagramX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Seagey",
+      "category": "工具系统",
+      "description": "电视主屏幕，替换厂商桌面与追踪。",
+      "iconUrl": "",
+      "id": "couch-tv",
+      "license": "MIT",
+      "name": "Couch TV",
+      "packageName": "app.couchtv.launcher",
+      "source": {
+        "assetInclude": "^couch-tv-home\\.apk$",
+        "repo": "Seagey/couch-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "chadyi",
+      "category": "官方外链",
+      "description": "电视与手机学习应用（Source Available 个人使用许可，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-studyontv",
+      "license": "NOASSERTION",
+      "name": "StudyOnTV",
+      "packageName": "com.studyontv.mobile",
+      "source": {
+        "assetInclude": "^StudyOnTV-Mobile-v[\\d.]+\\.apk$",
+        "repo": "chadyi/StudyOnTV",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "Myzel394",
+      "category": "工具系统",
+      "description": "把手机当行车记录仪，循环保存最近行程。",
+      "iconUrl": "",
+      "id": "alibi",
+      "license": "GPL-3.0",
+      "name": "Alibi 行车记录",
+      "packageName": "app.myzel394.alibi",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "Myzel394/Alibi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "niuhuan",
+      "category": "影音阅读",
+      "description": "漫画与轻小说客户端，无广告。",
+      "iconUrl": "",
+      "id": "daisy",
+      "license": "MIT",
+      "name": "Daisy 动漫之家",
+      "packageName": "opensource.daisy",
+      "source": {
+        "assetInclude": "^daisy-arm64-v[\\d.]+\\.apk$",
+        "repo": "niuhuan/daisy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "7788dev",
+      "category": "影音阅读",
+      "description": "跨平台影视播放应用手机版。",
+      "iconUrl": "",
+      "id": "pandatv",
+      "license": "MIT",
+      "name": "PandaTV",
+      "packageName": "app.panda.mobile",
+      "source": {
+        "assetInclude": "^Panda-Android-[\\d.]+\\.apk$",
+        "repo": "7788dev/PandaTv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "21stware",
+      "category": "官方外链",
+      "description": "mihomo 代理客户端（PolyForm 非商业许可，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-bowel",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "name": "Bowel",
+      "packageName": "dev.mygo.app",
+      "source": {
+        "assetInclude": "^bowel-[\\d.]+-android-arm64\\.apk$",
+        "repo": "21stware/bowel",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "lanlinju",
+      "category": "影音阅读",
+      "description": "简洁的动漫播放应用，支持弹幕与多数据源。",
+      "iconUrl": "",
+      "id": "animius",
+      "license": "GPL-3.0",
+      "name": "Animius",
+      "packageName": "com.lanlinju.animius",
+      "source": {
+        "assetInclude": "^Animius-v[\\d.]+-release\\.apk$",
+        "repo": "lanlinju/Animius",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hajisensai",
+      "category": "影音阅读",
+      "description": "沉浸式语言学习：电子书、视频字幕查词与有声书同步。",
+      "iconUrl": "",
+      "id": "fushi",
+      "license": "GPL-3.0",
+      "name": "Fushi",
+      "packageName": "app.fushi.reader",
+      "source": {
+        "assetInclude": "^fushi-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "hajisensai/Fushi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "YangDai2003",
+      "category": "工具系统",
+      "description": "多功能计算器，含单位换算等工具。",
+      "iconUrl": "",
+      "id": "multi-calculator",
+      "license": "Apache-2.0",
+      "name": "Multi Calculator",
+      "packageName": "com.yangdai.calc",
+      "source": {
+        "assetInclude": "^Multi-Calculator\\._Release_[\\d.]+\\.apk$",
+        "repo": "YangDai2003/Multi-Calculator-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "YasserNull",
+      "category": "工具系统",
+      "description": "借助 Shizuku 停止后台应用以提升性能。",
+      "iconUrl": "",
+      "id": "shappky",
+      "license": "GPL-3.0",
+      "name": "Shappky",
+      "packageName": "com.yassernull.shappky",
+      "source": {
+        "assetInclude": "^shappky-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "YasserNull/shappky",
+        "type": "github"
+      }
+    },
+    {
+      "author": "alexcmgit",
+      "category": "工具系统",
+      "description": "提取已安装应用的 APK 安装包。",
+      "iconUrl": "",
+      "id": "kanade",
+      "license": "MIT",
+      "name": "Kanade",
+      "packageName": "io.alexrintt.kanade",
+      "source": {
+        "assetInclude": "^kanade-arm64-v8a-v[\\d.]+\\.apk$",
+        "repo": "alexcmgit/kanade",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mozilla-lockwise",
+      "category": "生活安全",
+      "description": "Firefox 密码管理器旧版（已归档）。",
+      "iconUrl": "",
+      "id": "lockwise",
+      "license": "MPL-2.0",
+      "name": "Firefox Lockwise",
+      "packageName": "mozilla.lockbox",
+      "source": {
+        "assetInclude": "^lockbox-app-release-\\d+-signed\\.apk$",
+        "repo": "mozilla-lockwise/lockwise-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "weekdayjast",
+      "category": "工具系统",
+      "description": "安卓电视投屏接收端，支持主流视频应用投屏。",
+      "iconUrl": "",
+      "id": "miracast-receiver",
+      "license": "MIT",
+      "name": "Miracast Receiver",
+      "packageName": "top.jast.miracastreceiver",
+      "source": {
+        "assetInclude": "^miracast-receiver-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "weekdayjast/MiracastReceiver",
+        "type": "github"
+      }
+    },
+    {
+      "author": "alexmercerind",
+      "category": "影音阅读",
+      "description": "识别周围正在播放的音乐。",
+      "iconUrl": "",
+      "id": "audire",
+      "license": "GPL-3.0",
+      "name": "Audire",
+      "packageName": "com.alexmercerind.audire",
+      "source": {
+        "assetInclude": "^app-release-signed\\.apk$",
+        "repo": "alexmercerind/audire",
+        "type": "github"
+      }
+    },
+    {
+      "author": "d4rken-org",
+      "category": "工具系统",
+      "description": "Shizuku 的维护分支，为应用提供 ADB 特权访问。",
+      "iconUrl": "",
+      "id": "porter",
+      "license": "Apache-2.0",
+      "name": "Porter",
+      "packageName": "eu.darken.porter",
+      "source": {
+        "assetInclude": "^porter-v[\\d.]+-rc\\d+-release\\.apk$",
+        "repo": "d4rken-org/porter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "39aldo39",
+      "category": "工具系统",
+      "description": "用 DecSync 同步联系人与日历。",
+      "iconUrl": "",
+      "id": "decsync-cc",
+      "license": "GPL-3.0",
+      "name": "DecSync CC",
+      "packageName": "org.decsync.cc",
+      "source": {
+        "assetInclude": "^decsync-cc-v[\\d.]+\\.apk$",
+        "repo": "39aldo39/DecSyncCC",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Chimahon",
+      "category": "影音阅读",
+      "description": "带词典查词的 Mihon 分支，支持漫画与动画。",
+      "iconUrl": "",
+      "id": "chimahon",
+      "license": "GPL-3.0",
+      "name": "Chimahon",
+      "packageName": "app.chimahon",
+      "source": {
+        "assetInclude": "^chimahon-arm64-v8a-v[\\d.]+\\.apk$",
+        "repo": "Chimahon/chimahon",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TNT-Likely",
+      "category": "影音阅读",
+      "description": "IPTV 与 M3U 播放列表播放器。",
+      "iconUrl": "",
+      "id": "xplayer",
+      "license": "MIT",
+      "name": "XPlayer",
+      "packageName": "com.tntlikely.xplayer",
+      "source": {
+        "assetInclude": "^xplayer-[\\d.]+\\.apk$",
+        "repo": "TNT-Likely/xplayer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Maxr1998",
+      "category": "生活安全",
+      "description": "应用锁，支持 Root 与免 Root 实现。",
+      "iconUrl": "",
+      "id": "maxlock",
+      "license": "GPL-3.0",
+      "name": "MaxLock",
+      "packageName": "de.Maxr1998.xposed.maxlock",
+      "source": {
+        "assetInclude": "^MaxLock_[\\d.]+\\.apk$",
+        "repo": "Maxr1998/MaxLock",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OpalPlayer",
+      "category": "影音阅读",
+      "description": "流媒体播放中心，可对接 Plex 与 Jellyfin。",
+      "iconUrl": "",
+      "id": "opal-player",
+      "license": "GPL-3.0",
+      "name": "Opal Player",
+      "packageName": "com.debpalash.opal",
+      "source": {
+        "assetInclude": "^Opal-[\\d.]+-android\\.apk$",
+        "repo": "OpalPlayer/OpalPlayer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lhns",
+      "category": "工具系统",
+      "description": "Restic 备份的安卓客户端。",
+      "iconUrl": "",
+      "id": "restic-android",
+      "license": "GPL-2.0",
+      "name": "Restic Android",
+      "packageName": "de.lolhens.resticui",
+      "source": {
+        "assetInclude": "^restic-android-[\\d.]+-arm64-v8a-release\\.apk$",
+        "repo": "lhns/restic-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "petabyt",
+      "category": "工具系统",
+      "description": "富士相机等设备的 WiFi 与蓝牙连接应用。",
+      "iconUrl": "",
+      "id": "fudge",
+      "license": "GPL-3.0",
+      "name": "Fudge",
+      "packageName": "dev.danielc",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "petabyt/fudge",
+        "type": "github"
+      }
+    },
+    {
+      "author": "renkindevbugs",
+      "category": "工具系统",
+      "description": "把其他图标包的图标组合成自己的图标包。",
+      "iconUrl": "",
+      "id": "renkin",
+      "license": "GPL-3.0",
+      "name": "Renkin",
+      "packageName": "dev.renkinProject.renkin",
+      "source": {
+        "assetInclude": "^Renkin-v[\\d.]+\\.apk$",
+        "repo": "renkindevbugs/Renkin",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
