@@ -13826,6 +13826,309 @@
         "repo": "RohitKushvaha01/TaskManager",
         "type": "github"
       }
+    },
+    {
+      "author": "DurchEins",
+      "category": "工具系统",
+      "description": "跨 Play、F-Droid 等来源追踪应用更新的工具。",
+      "iconUrl": "",
+      "id": "apkup",
+      "license": "GPL-3.0",
+      "name": "ApkUp",
+      "packageName": "com.apkup",
+      "source": {
+        "assetInclude": "^ApkUp-v[\\d.]+-build\\d+\\.apk$",
+        "repo": "DurchEins/apkup",
+        "type": "github"
+      }
+    },
+    {
+      "author": "superisuer",
+      "category": "工具系统",
+      "description": "借 Shizuku 或 Root 可视化修改电池显示数据。",
+      "iconUrl": "",
+      "id": "battery-stats-changer",
+      "license": "GPL-3.0",
+      "name": "Battery Stats Changer",
+      "packageName": "com.huker667.bsc",
+      "source": {
+        "assetInclude": "^BSC_release\\.apk$",
+        "repo": "superisuer/battery-stats-changer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gauthier1024",
+      "category": "工具系统",
+      "description": "给已 Root 安卓机管理与制作开机动画。",
+      "iconUrl": "",
+      "id": "boot-studio",
+      "license": "GPL-3.0",
+      "name": "BootStudio",
+      "packageName": "com.bootstudio",
+      "source": {
+        "assetInclude": "^BootStudio\\.apk$",
+        "repo": "gauthier1024/BootStudio",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cubsync",
+      "category": "工具系统",
+      "description": "借 Shizuku 或 Root 的多用户应用分身工具。",
+      "iconUrl": "",
+      "id": "cub-clone",
+      "license": "Apache-2.0",
+      "name": "CubClone",
+      "packageName": "com.cubsync.cubclone",
+      "source": {
+        "assetInclude": "^CubClone-[\\d.]+-universal\\.apk$",
+        "repo": "cubsync/CubClone",
+        "type": "github"
+      }
+    },
+    {
+      "author": "superisuer",
+      "category": "工具系统",
+      "description": "借 dumpsys 修改电池显示数值（仓库已归档）。",
+      "iconUrl": "",
+      "id": "dumpsys-battery-manager",
+      "license": "GPL-3.0",
+      "name": "Dumpsys Battery Manager",
+      "packageName": "com.huker667.dumpsysmanager",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "superisuer/dumpsys-battery-manager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jcx396905-gif",
+      "category": "工具系统",
+      "description": "给普通安卓机加全屏折叠视觉效果的玩机工具。",
+      "iconUrl": "",
+      "id": "duofold",
+      "license": "MIT",
+      "name": "DuoFold",
+      "packageName": "dev.duofold",
+      "source": {
+        "assetInclude": "^DuoFold-[\\d.]+-Android14-and-newer\\.apk$",
+        "repo": "jcx396905-gif/DuoFold-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Qutaiba-Khader",
+      "category": "官方外链",
+      "description": "安卓 TV 最近应用切换器，借 Shizuku（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-recent-apps-tv",
+      "license": "NOASSERTION",
+      "name": "RecentAppsTV",
+      "packageName": "com.websnake.recentstv",
+      "source": {
+        "assetInclude": "^RecentAppsTV-[\\d.]+\\.apk$",
+        "repo": "Qutaiba-Khader/RecentAppsTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SubmitCodes",
+      "category": "官方外链",
+      "description": "给 vivo/iQOO 机换字体图标主题，借 Shizuku 免 Root（仓库许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-vfont",
+      "license": "NOASSERTION",
+      "name": "VFont",
+      "packageName": "dev.fontlab",
+      "source": {
+        "assetInclude": "^VFont-[\\d.]+-universal\\.apk$",
+        "repo": "SubmitCodes/VFont",
+        "type": "github"
+      }
+    },
+    {
+      "author": "pccr10001",
+      "category": "官方外链",
+      "description": "给任意安卓机用的 VoWiFi 工具，支持 Shizuku（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-voany",
+      "license": "NOASSERTION",
+      "name": "VoAny",
+      "packageName": "li.power.app.voany",
+      "source": {
+        "assetInclude": "^VoAny-v[\\d.]+-universal\\.apk$",
+        "repo": "pccr10001/VoAny",
+        "type": "github"
+      }
+    },
+    {
+      "author": "broknhrt2562",
+      "category": "工具系统",
+      "description": "更细粒度的安卓音量控制，可分应用与分流调节。",
+      "iconUrl": "",
+      "id": "fine-volume",
+      "license": "Apache-2.0",
+      "name": "FineVolume",
+      "packageName": "dev.finevolume.app",
+      "source": {
+        "assetInclude": "^FineVolume-release\\.apk$",
+        "repo": "broknhrt2562/finevolume",
+        "type": "github"
+      }
+    },
+    {
+      "author": "spideytznn",
+      "category": "工具系统",
+      "description": "小米折叠屏实时玻璃开合动画，支持桌面与锁屏。",
+      "iconUrl": "",
+      "id": "glass-projection",
+      "license": "MIT",
+      "name": "GlassProjection",
+      "packageName": "io.github.sixzleo.tabfold.projection",
+      "source": {
+        "assetInclude": "^GlassProjection-[\\d.]+\\.apk$",
+        "repo": "spideytznn/GlassProjection",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yashoncode",
+      "category": "工具系统",
+      "description": "用手机遥控并精简旧安卓电视的工具。",
+      "iconUrl": "",
+      "id": "konnect-tv",
+      "license": "MIT",
+      "name": "KonnectTV",
+      "packageName": "io.konnecttv",
+      "source": {
+        "assetInclude": "^KonnectTV\\.apk$",
+        "repo": "yashoncode/konnect-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lengsukq",
+      "category": "工具系统",
+      "description": "免 Root 的安卓多屏桌面工作站与外接显示投送。",
+      "iconUrl": "",
+      "id": "opaldesk",
+      "license": "MIT",
+      "name": "OpalDesk",
+      "packageName": "io.github.lengsukq.opaldesk",
+      "source": {
+        "assetInclude": "^OpalDesk_v[\\d.]+\\.apk$",
+        "repo": "lengsukq/OpalDesk",
+        "type": "github"
+      }
+    },
+    {
+      "author": "henrichg",
+      "category": "工具系统",
+      "description": "PhoneProfilesPlus 的辅助应用，免 Root 改系统设置参数。",
+      "iconUrl": "",
+      "id": "ppp-put-settings",
+      "license": "Apache-2.0",
+      "name": "PPPPutSettings",
+      "packageName": "sk.henrichg.pppputsettings",
+      "source": {
+        "assetInclude": "^PPPPutSettings\\.apk$",
+        "repo": "henrichg/PPPPutSettings",
+        "type": "github"
+      }
+    },
+    {
+      "author": "musaddiqbaluch",
+      "category": "工具系统",
+      "description": "快捷设置磁贴系统小工具合集，离线可用。",
+      "iconUrl": "",
+      "id": "quick-slate",
+      "license": "MIT",
+      "name": "QuickSlate",
+      "packageName": "com.musaddiqbaluch.quickslate",
+      "source": {
+        "assetInclude": "^QuickSlate\\.[\\d.]+\\.apk$",
+        "repo": "musaddiqbaluch/QuickSlate",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BioHazard786",
+      "category": "工具系统",
+      "description": "用快捷设置磁贴快速生成 UPI 收款二维码。",
+      "iconUrl": "",
+      "id": "quick-upi",
+      "license": "MIT",
+      "name": "Quick UPI",
+      "packageName": "com.biohazard786.quickupi",
+      "source": {
+        "assetInclude": "^quick-upi-v[\\d.]+\\.apk$",
+        "repo": "BioHazard786/quick-upi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NiToot",
+      "category": "工具系统",
+      "description": "小米背屏充电仪表盘，借 Shizuku 免 Root 看功率与温度。",
+      "iconUrl": "",
+      "id": "rear-charge",
+      "license": "GPL-3.0",
+      "name": "RearCharge",
+      "packageName": "com.tgwgroup.MiRearScreenSwitcher.rearcharge",
+      "source": {
+        "assetInclude": "^RearCharge-[\\d.]+-arm64\\.apk$",
+        "repo": "NiToot/RearCharge",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Order52",
+      "category": "工具系统",
+      "description": "不用电脑、借 Termux 或一键启动 Shizuku。",
+      "iconUrl": "",
+      "id": "shizuku-termux",
+      "license": "MIT",
+      "name": "Shizuku Termux",
+      "packageName": "io.github.order52.shizukutermux",
+      "source": {
+        "assetInclude": "^ShizukuTermux\\.apk$",
+        "repo": "Order52/shizuku-termux",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kr328",
+      "category": "工具系统",
+      "description": "借 Shizuku 设置安卓系统代理的小工具。",
+      "iconUrl": "",
+      "id": "sys-proxy",
+      "license": "GPL-3.0",
+      "name": "SysProxy",
+      "packageName": "com.github.kr328.sysproxy",
+      "source": {
+        "assetInclude": "^sysproxy-release\\.apk$",
+        "repo": "Kr328/SysProxy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Order52",
+      "category": "工具系统",
+      "description": "借 Shizuku 的小体积安卓系统小 tweaks 合集，免 Root。",
+      "iconUrl": "",
+      "id": "tinykit",
+      "license": "MIT",
+      "name": "TinyKit",
+      "packageName": "io.github.order52.tinykit",
+      "source": {
+        "assetInclude": "^TinyKit-[\\d.]+\\.apk$",
+        "repo": "Order52/tinykit",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
