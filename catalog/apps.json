@@ -13521,6 +13521,311 @@
         "repo": "Nightdavisao/MultiLocale",
         "type": "github"
       }
+    },
+    {
+      "author": "abanana84",
+      "category": "工具系统",
+      "description": "查看电池健康与充电信息。",
+      "iconUrl": "",
+      "id": "abcheck",
+      "license": "Apache-2.0",
+      "name": "abCheck",
+      "packageName": "com.abanana.abattery",
+      "source": {
+        "assetInclude": "^abCheck-[\\d.]+\\.apk$",
+        "repo": "abanana84/abCheck",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sunilpaulmathew",
+      "category": "工具系统",
+      "description": "备份与恢复应用 APK 的工具。",
+      "iconUrl": "",
+      "id": "appvaultx",
+      "license": "GPL-3.0",
+      "name": "AppVaultX",
+      "packageName": "in.sunilpaulmathew.appvaultx",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "sunilpaulmathew/AppVaultX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "eiyooooo",
+      "category": "工具系统",
+      "description": "按应用自动切换屏幕旋转设置。",
+      "iconUrl": "",
+      "id": "auto-rotate",
+      "license": "GPL-3.0",
+      "name": "AutoRotate",
+      "packageName": "com.eiyooooo.autorotate",
+      "source": {
+        "assetInclude": "^AutoRotate_V[\\d.]+\\.apk$",
+        "repo": "eiyooooo/AutoRotate",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mlm-games",
+      "category": "工具系统",
+      "description": "查看电池统计与耗电情况。",
+      "iconUrl": "",
+      "id": "batstats",
+      "license": "GPL-3.0",
+      "name": "BatStats",
+      "packageName": "org.mlm.batstats",
+      "source": {
+        "assetInclude": "^batstats-[\\d.]+-universal\\.apk$",
+        "repo": "mlm-games/BatStats",
+        "type": "github"
+      }
+    },
+    {
+      "author": "g8row",
+      "category": "工具系统",
+      "description": "把安卓屏幕投送到 AirPlay 设备。",
+      "iconUrl": "",
+      "id": "centuryplay",
+      "license": "AGPL-3.0",
+      "name": "CenturyPlay",
+      "packageName": "com.airplay.streamer",
+      "source": {
+        "assetInclude": "^centuryplay-v[\\d.]+\\.apk$",
+        "repo": "g8row/centuryplay",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sachinmandawi",
+      "category": "工具系统",
+      "description": "隐藏状态栏图标让顶栏更干净。",
+      "iconUrl": "",
+      "id": "cleanbar",
+      "license": "MIT",
+      "name": "CleanBar",
+      "packageName": "com.cleanbar.hider",
+      "source": {
+        "assetInclude": "^CleanBar-v[\\d.]+\\.apk$",
+        "repo": "sachinmandawi/CleanBar",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mygod",
+      "category": "工具系统",
+      "description": "快捷设置磁贴切换移动数据 SIM 卡。",
+      "iconUrl": "",
+      "id": "data-sim-tile",
+      "license": "Apache-2.0",
+      "name": "DataSimTile",
+      "packageName": "be.mygod.datasimtile",
+      "source": {
+        "assetInclude": "^DataSimTile-v[\\d.]+\\.apk$",
+        "repo": "Mygod/DataSimTile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cygnusx-1-org",
+      "category": "工具系统",
+      "description": "发现并更新 GitHub 等来源的开源应用。",
+      "iconUrl": "",
+      "id": "discoverium",
+      "license": "GPL-3.0",
+      "name": "Discoverium",
+      "packageName": "org.cygnusx1.discoverium",
+      "source": {
+        "assetInclude": "^discoverium-[\\d.]+\\.apk$",
+        "repo": "cygnusx-1-org/Discoverium",
+        "type": "github"
+      }
+    },
+    {
+      "author": "androidexpert35",
+      "category": "官方外链",
+      "description": "借 Shizuku 优化应用运行的工具（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-app-booster",
+      "license": "NOASSERTION",
+      "name": "AppBooster",
+      "packageName": "com.tony.appbooster",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "androidexpert35/AppBooster",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nullbytepl",
+      "category": "官方外链",
+      "description": "自定义运营商显示名称（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-carrier-vanity-name",
+      "license": "NOASSERTION",
+      "name": "Carrier Vanity Name",
+      "packageName": "gay.nullby.carriername",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "nullbytepl/CarrierVanityName",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Velocity081",
+      "category": "官方外链",
+      "description": "安卓玩机工具箱（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-droidtools",
+      "license": "NOASSERTION",
+      "name": "DroidTools",
+      "packageName": "com.droidbubble.app",
+      "source": {
+        "assetInclude": "^Droidtools\\.apk$",
+        "repo": "Velocity081/droidtools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "binhmod",
+      "category": "官方外链",
+      "description": "悬浮显示当前帧率（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-fps-viewer",
+      "license": "NOASSERTION",
+      "name": "FPS Viewer",
+      "packageName": "me.binhmod.fps",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "binhmod/FPSViewer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "pascua28",
+      "category": "官方外链",
+      "description": "三星设备电池相关调校（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-sbattery-tweaks",
+      "license": "NOASSERTION",
+      "name": "SBatteryTweaks",
+      "packageName": "com.sammy.sbatterytweaks",
+      "source": {
+        "assetInclude": "^com\\.sammy\\.sbatterytweaks-v[\\d.]+\\.apk$",
+        "repo": "pascua28/SBatteryTweaks",
+        "type": "github"
+      }
+    },
+    {
+      "author": "84593320z",
+      "category": "工具系统",
+      "description": "MIUIX 界面的 GKD 融合版，自动跳过开屏与弹窗广告。",
+      "iconUrl": "",
+      "id": "gkd-xa",
+      "license": "GPL-3.0",
+      "name": "GKD-XA",
+      "packageName": "li.songe.gkdx",
+      "source": {
+        "assetInclude": "^GKD-XA-v[\\d.]+\\.apk$",
+        "repo": "84593320z/GKD-XA",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wxxsfxyzm",
+      "category": "工具系统",
+      "description": "查看与发送安卓 Intent 的调试工具。",
+      "iconUrl": "",
+      "id": "intentx",
+      "license": "GPL-3.0",
+      "name": "IntentX",
+      "packageName": "io.github.wxxsfxyzm.intentx",
+      "source": {
+        "assetInclude": "^IntentX-[\\d.]+\\.apk$",
+        "repo": "wxxsfxyzm/IntentX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aliernfrog",
+      "category": "工具系统",
+      "description": "借 Shizuku 管理应用组件的工具。",
+      "iconUrl": "",
+      "id": "lac-tool",
+      "license": "GPL-3.0",
+      "name": "LAC Tool",
+      "packageName": "com.aliernfrog.lactool",
+      "source": {
+        "assetInclude": "^lactool\\.apk$",
+        "repo": "aliernfrog/lac-tool",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LibreStatic",
+      "category": "工具系统",
+      "description": "在三星手表上使用 Samsung Health Monitor 的修补工具。",
+      "iconUrl": "",
+      "id": "librewrist",
+      "license": "MIT",
+      "name": "LibreWrist Patcher",
+      "packageName": "io.openshm.patcher",
+      "source": {
+        "assetInclude": "^openshm-patcher-[\\d.]+-r\\d+\\.apk$",
+        "repo": "LibreStatic/LibreWrist",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gree1d",
+      "category": "工具系统",
+      "description": "借 Shizuku 恢复被卸载应用的工具。",
+      "iconUrl": "",
+      "id": "reappzuku",
+      "license": "GPL-3.0",
+      "name": "ReAppzuku",
+      "packageName": "com.gree1d.reappzuku",
+      "source": {
+        "assetInclude": "^ReAppzuku_[\\d.]+\\.apk$",
+        "repo": "gree1d/ReAppzuku",
+        "type": "github"
+      }
+    },
+    {
+      "author": "burakgon",
+      "category": "工具系统",
+      "description": "借 Shizuku 强制停止应用的工具。",
+      "iconUrl": "",
+      "id": "stop",
+      "license": "GPL-3.0",
+      "name": "Stop",
+      "packageName": "io.github.burakgon.stop",
+      "source": {
+        "assetInclude": "^stop-[\\d.]+\\.apk$",
+        "repo": "burakgon/stop",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RohitKushvaha01",
+      "category": "工具系统",
+      "description": "借 Shizuku 查看与管理进程的任务管理器。",
+      "iconUrl": "",
+      "id": "task-manager",
+      "license": "Apache-2.0",
+      "name": "Task Manager",
+      "packageName": "com.rk.taskmanager",
+      "source": {
+        "assetInclude": "^taskmanager-v[\\d.]+\\.apk$",
+        "repo": "RohitKushvaha01/TaskManager",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
