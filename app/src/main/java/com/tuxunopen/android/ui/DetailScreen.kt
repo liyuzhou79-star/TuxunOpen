@@ -734,7 +734,12 @@ internal fun DetailScreen(
             // No permission data and not installed = no section
             // (v4.1.0), same rule as screenshots above.
             if (installed != null || app.permissions.isNotEmptyEntry()) {
-            SectionTitleEntry("权限")
+            SectionTitleEntry(
+                "权限 · " +
+                    (installed?.permissions
+                        ?: app.permissions).sizeEntry() +
+                    " 项"
+            )
             GroupCard {
                 AppColumnPadding18 {
                     if (installed != null &&
@@ -881,7 +886,10 @@ internal fun DetailScreen(
             val olderHistory = historyPair.firstEntry()
             if (olderHistory.isNotEmptyEntry()) {
                 val historyNotes = historyPair.secondEntry()
-                SectionTitleEntry("版本历史")
+                SectionTitleEntry(
+                    "版本历史 · " +
+                        olderHistory.sizeEntry() + " 条"
+                )
                 val historyContext =
                     appContextEntry()
                 GroupCard {
@@ -1080,7 +1088,10 @@ internal fun DetailScreen(
             }
             val sameAuthor = detailRelated.firstEntry()
             if (sameAuthor.isNotEmptyEntry()) {
-                SectionTitleEntry("同一作者")
+                SectionTitleEntry(
+                    "同一作者 · " +
+                        sameAuthor.sizeEntry() + " 个"
+                )
                 GroupCard {
                     Column {
                         for (rel in sameAuthor) {
@@ -1108,7 +1119,10 @@ internal fun DetailScreen(
             // already listed above, not repeated.
             val related = detailRelated.secondEntry()
             if (related.isNotEmptyEntry()) {
-                SectionTitleEntry("同类推荐")
+                SectionTitleEntry(
+                    "同类推荐 · " +
+                        related.sizeEntry() + " 个"
+                )
                 GroupCard {
                     Column {
                         for ((rel, _) in related) {
