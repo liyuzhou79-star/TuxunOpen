@@ -22337,6 +22337,315 @@
         "repo": "kxdebug/Timbre",
         "type": "github"
       }
+    },
+    {
+      "author": "google",
+      "category": "工具系统",
+      "description": "查看 Android 与 Java 字节码的工具（仓库已归档）。",
+      "iconUrl": "",
+      "id": "classyshark",
+      "license": "Apache-2.0",
+      "name": "ClassyShark",
+      "packageName": "com.google.classysharkandroid",
+      "source": {
+        "assetInclude": "^classyshark\\.apk$",
+        "repo": "google/android-classyshark",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jhaizhou-ops",
+      "category": "游戏",
+      "description": "《暗黑破坏神 II：重制版》安卓兼容层（不含游戏资源）。",
+      "iconUrl": "",
+      "id": "d2r-mobile",
+      "license": "MIT",
+      "name": "D2R Mobile",
+      "packageName": "com.xiaoboluo.d2r",
+      "source": {
+        "assetInclude": "^D2RMobile-android\\.apk$",
+        "repo": "jhaizhou-ops/d2r-mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ob-f",
+      "category": "工具系统",
+      "description": "把智能手机用作低成本机器人大脑的机器人端应用。",
+      "iconUrl": "",
+      "id": "openbot",
+      "license": "MIT",
+      "name": "OpenBot",
+      "packageName": "org.openbot.app.robot",
+      "source": {
+        "assetInclude": "^OpenBot-[\\d.]+\\.apk$",
+        "repo": "ob-f/OpenBot",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Apps2Samsung",
+      "category": "工具系统",
+      "description": "一键给三星电视、投影仪与智能显示器安装应用。",
+      "iconUrl": "",
+      "id": "apps2samsung",
+      "license": "GPL-3.0",
+      "name": "Apps2Samsung",
+      "packageName": "nl.madebypatrick.apps2samsung",
+      "source": {
+        "assetInclude": "^Apps2Samsung-v[\\d.]+-android\\.apk$",
+        "repo": "Apps2Samsung/Apps2Samsung",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wildfirechat",
+      "category": "官方外链",
+      "description": "野火 IM 安卓客户端，支持即时通讯聊天（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-wildfirechat",
+      "license": "NOASSERTION",
+      "name": "野火IM",
+      "packageName": "cn.wildfirechat.chat.open",
+      "source": {
+        "assetInclude": "^chat-release-latest\\.apk$",
+        "repo": "wildfirechat/android-chat",
+        "type": "github"
+      }
+    },
+    {
+      "author": "humblemuzzu",
+      "category": "官方外链",
+      "description": "通过 ADB 去除 Fire TV 广告与跟踪的电视桌面（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-dumbtv",
+      "license": "NOASSERTION",
+      "name": "DumbTV",
+      "packageName": "tv.dumbtv.home",
+      "source": {
+        "assetInclude": "^dumbtv-home\\.apk$",
+        "repo": "humblemuzzu/dumbtv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tumuyan",
+      "category": "官方外链",
+      "description": "基于 NCNN 的安卓图片超分辨率与插帧工具（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-realsr-ncnn",
+      "license": "NOASSERTION",
+      "name": "RealSR-NCNN",
+      "packageName": "com.tumuyan.ncnn.realsr",
+      "source": {
+        "assetInclude": "^RealSR-NCNN-Android-GUI-armv8a-[\\d.]+\\.apk$",
+        "repo": "tumuyan/RealSR-NCNN-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yaoxieyoulei",
+      "category": "影音阅读",
+      "description": "安卓电视直播播放软件（仓库已归档）。",
+      "iconUrl": "",
+      "id": "mytv-tv",
+      "license": "MIT",
+      "name": "MyTV",
+      "packageName": "top.yogiczy.mytv",
+      "source": {
+        "assetInclude": "^mytv-android-tv-[\\d.]+-all-sdk21\\.apk$",
+        "repo": "yaoxieyoulei/mytv-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "PatilShreyas",
+      "category": "生活安全",
+      "description": "Kotlin 全栈笔记应用的安卓客户端（Compose 版）。",
+      "iconUrl": "",
+      "id": "notykt",
+      "license": "Apache-2.0",
+      "name": "NotyKT",
+      "packageName": "dev.shreyaspatil.noty.composeapp",
+      "source": {
+        "assetInclude": "^noty-android-compose\\.apk$",
+        "repo": "PatilShreyas/NotyKT",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RPCSX",
+      "category": "游戏",
+      "description": "RPCSX 的安卓前端界面（PlayStation 3 模拟相关）。",
+      "iconUrl": "",
+      "id": "rpcsx",
+      "license": "GPL-2.0",
+      "name": "RPCSX",
+      "packageName": "net.rpcsx",
+      "source": {
+        "assetInclude": "^rpcsx-release\\.apk$",
+        "repo": "RPCSX/rpcsx-ui-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "EspressifApp",
+      "category": "官方外链",
+      "description": "乐鑫官方配网工具，把 Wi-Fi 信息发给 ESP 设备（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-esptouch",
+      "license": "NOASSERTION",
+      "name": "EspTouch",
+      "packageName": "com.espressif.esptouch.android",
+      "source": {
+        "assetInclude": "^esptouch-v[\\d.]+\\.apk$",
+        "repo": "EspressifApp/EsptouchForAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fm-sys",
+      "category": "工具系统",
+      "description": "PairDrop 局域网文件分享的安卓客户端。",
+      "iconUrl": "",
+      "id": "pairdrop",
+      "license": "GPL-3.0",
+      "name": "PairDrop",
+      "packageName": "com.fmsys.snapdrop",
+      "source": {
+        "assetInclude": "^snapdrop_v[\\d.]+\\.apk$",
+        "repo": "fm-sys/pairdrop-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "vhqtvn",
+      "category": "官方外链",
+      "description": "在安卓上运行 code-server 的代码编辑器（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-vheditor",
+      "license": "NOASSERTION",
+      "name": "VHEditor",
+      "packageName": "vn.vhn.vsc",
+      "source": {
+        "assetInclude": "^VHSCode-arm64--[\\d.]+\\.apk$",
+        "repo": "vhqtvn/VHEditor-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Pangu-Immortal",
+      "category": "官方外链",
+      "description": "安卓本地大语言模型原型应用，基于 ONNX Runtime（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-magicwx",
+      "license": "NOASSERTION",
+      "name": "MagicWX",
+      "packageName": "com.qihao.open.rwkv",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Pangu-Immortal/MagicWX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "harmony-on-android",
+      "category": "官方外链",
+      "description": "在安卓上运行 OpenHarmony hap 应用（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-hoa",
+      "license": "NOASSERTION",
+      "name": "HOA",
+      "packageName": "app.hackeris.hoa",
+      "source": {
+        "assetInclude": "^HOA-[\\d.]+\\.apk$",
+        "repo": "harmony-on-android/HOA",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ZaneYork",
+      "category": "游戏",
+      "description": "给安卓版《星露谷物语》安装 SMAPI 模组的工具（仓库已归档）。",
+      "iconUrl": "",
+      "id": "smapi-installer",
+      "license": "LGPL-3.0",
+      "name": "SMAPI Installer",
+      "packageName": "com.zane.smapiinstaller",
+      "source": {
+        "assetInclude": "^SMAPI\\.Installer_v[\\d.]+\\.apk$",
+        "repo": "ZaneYork/SMAPI-Android-Installer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BimmerGestalt",
+      "category": "生活安全",
+      "description": "非官方宝马 iDrive 的 Android Auto 功能实现（无地图无统计版）。",
+      "iconUrl": "",
+      "id": "aaidrive",
+      "license": "MIT",
+      "name": "AAIdrive",
+      "packageName": "me.hufman.androidautoidrive",
+      "source": {
+        "assetInclude": "^androidautoidrive-[\\d.]+-nomap-nonalytics-full-release\\.apk$",
+        "repo": "BimmerGestalt/AAIdrive",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yhs0602",
+      "category": "工具系统",
+      "description": "反汇编各类文件（含 .so、PE）的安卓工具。",
+      "iconUrl": "",
+      "id": "android-disassembler",
+      "license": "MIT",
+      "name": "Android Disassembler",
+      "packageName": "com.kyhsgeekcode.disassembler",
+      "source": {
+        "assetInclude": "^app-debug\\.apk$",
+        "repo": "yhs0602/Android-Disassembler",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bookdash",
+      "category": "官方外链",
+      "description": "下载免费儿童图书的安卓应用（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-bookdash",
+      "license": "NOASSERTION",
+      "name": "Book Dash",
+      "packageName": "org.bookdash.android",
+      "source": {
+        "assetInclude": "^book_dash_[\\d_]+\\.apk$",
+        "repo": "bookdash/bookdash-android-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "b-lam",
+      "category": "官方外链",
+      "description": "非官方 Unsplash 安卓客户端（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-resplash",
+      "license": "NOASSERTION",
+      "name": "Resplash",
+      "packageName": "com.b_lam.resplash",
+      "source": {
+        "assetInclude": "^resplash-[\\d.]+\\.apk$",
+        "repo": "b-lam/Resplash",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
