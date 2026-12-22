@@ -22,6 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.State
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import com.tuxunopen.android.data.SettingsStore
+import com.tuxunopen.android.data.launchEntry
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -368,6 +370,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -4446,17 +4449,47 @@ private fun ScrollbarLazyColumn(
     userScrollEnabled: Boolean = true,
     content: LazyListScope.() -> Unit,
 ) {
-    LazyColumn(
-        modifier = modifier.lazyScrollbar(state, vertical = true),
-        state = state,
-        contentPadding = contentPadding,
-        reverseLayout = reverseLayout,
-        verticalArrangement = verticalArrangement,
-        horizontalAlignment = horizontalAlignment,
-        flingBehavior = flingBehavior,
-        userScrollEnabled = userScrollEnabled,
-        content = content
-    )
+    Box(modifier = modifier) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize()
+                .lazyScrollbar(state, vertical = true),
+            state = state,
+            contentPadding = contentPadding,
+            reverseLayout = reverseLayout,
+            verticalArrangement = verticalArrangement,
+            horizontalAlignment = horizontalAlignment,
+            flingBehavior = flingBehavior,
+            userScrollEnabled = userScrollEnabled,
+            content = content
+        )
+        val showBackToTop by remember(state) {
+            derivedStateOf {
+                state.firstVisibleItemIndex >= 10
+            }
+        }
+        val backToTopScope = appCoroutineScopeEntry()
+        AnimatedVisibility(
+            visible = showBackToTop,
+            enter = SharedFadeEnter,
+            exit = SharedFadeExit,
+            modifier = Modifier.align(Alignment.BottomEnd)
+                .padding(16.dp),
+        ) {
+            SmallFloatingActionButton(
+                onClick = {
+                    hapticsTickEntry()
+                    backToTopScope.launchEntry {
+                        state.animateScrollToItem(0)
+                    }
+                },
+            ) {
+                AppDescribedIconEntry(
+                    IconKeyboardArrowUp,
+                    contentDescription = "回到顶部"
+                )
+            }
+        }
+    }
 }
 
 /** [LazyRow] with the visible scrollbar thumb. */
