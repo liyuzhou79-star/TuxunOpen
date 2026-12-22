@@ -17158,6 +17158,309 @@
         "repo": "SpolzerMod/yamusic-rs",
         "type": "github"
       }
+    },
+    {
+      "author": "xiaye13579",
+      "category": "官方外链",
+      "description": "第三方哔哩哔哩客户端（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-bbll",
+      "license": "NOASSERTION",
+      "name": "BBLL",
+      "packageName": "com.xx.blbl",
+      "source": {
+        "assetInclude": "^BBLL[\\d.]+\\.apk$",
+        "repo": "xiaye13579/BBLL",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "omnivore-app",
+      "category": "影音阅读",
+      "description": "稍后读阅读器，支持高亮与笔记（可自托管）。",
+      "iconUrl": "",
+      "id": "omnivore",
+      "license": "AGPL-3.0",
+      "name": "Omnivore",
+      "packageName": "app.omnivore.omnivore",
+      "source": {
+        "assetInclude": "^omnivore-[\\d.]+\\.apk$",
+        "repo": "omnivore-app/omnivore",
+        "type": "github"
+      }
+    },
+    {
+      "author": "WSTxda",
+      "category": "官方外链",
+      "description": "QuickPic 图库的现代化改版（无许可证文件，仅外链；需 32 位兼容）。",
+      "iconUrl": "",
+      "id": "ext-qp-gallery",
+      "license": "NOASSERTION",
+      "name": "QuickPic Gallery Mod",
+      "packageName": "com.alensw.PicFolder",
+      "source": {
+        "assetInclude": "^stable\\.apk$",
+        "repo": "WSTxda/QP-Gallery-Releases",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "msasikanth",
+      "category": "影音阅读",
+      "description": "RSS 阅读器，支持多家自托管同步服务。",
+      "iconUrl": "",
+      "id": "twine",
+      "license": "GPL-3.0",
+      "name": "Twine",
+      "packageName": "dev.sasikanth.rss.reader",
+      "source": {
+        "assetInclude": "^androidApp-foss-arm64-v8a-release\\.apk$",
+        "repo": "msasikanth/twine",
+        "type": "github"
+      }
+    },
+    {
+      "author": "d4rken-org",
+      "category": "官方外链",
+      "description": "清理系统垃圾与残留文件（仓库已归档、无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-sd-maid",
+      "license": "NOASSERTION",
+      "name": "SD Maid",
+      "packageName": "eu.thedarken.sdm",
+      "source": {
+        "assetInclude": "^SD_Maid-v.*\\.apk$",
+        "repo": "d4rken-org/sdmaid",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "ZoneMinder",
+      "category": "生活安全",
+      "description": "ZoneMinder 监控系统的移动客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "zmninja",
+      "license": "GPL-3.0",
+      "name": "zmNinja",
+      "packageName": "com.zoneminder.zmninja",
+      "source": {
+        "assetInclude": "^zmNinja_\\d+\\.apk$",
+        "repo": "ZoneMinder/zmNinja",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Geocld",
+      "category": "游戏",
+      "description": "Xbox 串流客户端，远程游玩 Xbox 游戏。",
+      "iconUrl": "",
+      "id": "xstreaming",
+      "license": "AGPL-3.0",
+      "name": "XStreaming",
+      "packageName": "com.xstreaming",
+      "source": {
+        "assetInclude": "^XStreaming-[\\d.]+\\.apk$",
+        "repo": "Geocld/XStreaming",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Clarklevis1995",
+      "category": "生活安全",
+      "description": "DeepSeek Harness 的移动端客户端。",
+      "iconUrl": "",
+      "id": "dsh-mobile",
+      "license": "MIT",
+      "name": "DeepSeek Harness Mobile",
+      "packageName": "com.clarklevis.dsh.android",
+      "source": {
+        "assetInclude": "^DshMobile-android-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "Clarklevis1995/dsh-mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "huamurui",
+      "category": "影音阅读",
+      "description": "轻量第三方知乎客户端。",
+      "iconUrl": "",
+      "id": "zhihu-minus-minus",
+      "license": "GPL-3.0",
+      "name": "知乎--",
+      "packageName": "com.huamu013.ZhihuMinusMinus",
+      "source": {
+        "assetInclude": "^zhihu-minus-minus-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "huamurui/zhihu-minus-minus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RikkaApps",
+      "category": "工具系统",
+      "description": "一键开启无线 ADB 调试。",
+      "iconUrl": "",
+      "id": "wadb",
+      "license": "Apache-2.0",
+      "name": "WADB",
+      "packageName": "moe.haruue.wadb",
+      "source": {
+        "assetInclude": "^wadb-.*-release\\.apk$",
+        "repo": "RikkaApps/WADB",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mozilla-mobile",
+      "category": "浏览器隐私",
+      "description": "Mozilla 官方 VPN 客户端。",
+      "iconUrl": "",
+      "id": "mozilla-vpn",
+      "license": "MPL-2.0",
+      "name": "Mozilla VPN",
+      "packageName": "org.mozilla.firefox.vpn",
+      "source": {
+        "assetInclude": "^mozillavpn-arm64-v8a-release\\.apk$",
+        "repo": "mozilla-mobile/mozilla-vpn-client",
+        "type": "github"
+      }
+    },
+    {
+      "author": "project-robius",
+      "category": "生活安全",
+      "description": "Matrix 聊天客户端，Rust 编写。",
+      "iconUrl": "",
+      "id": "robrix",
+      "license": "MIT",
+      "name": "Robrix",
+      "packageName": "rs.robius.robrix",
+      "source": {
+        "assetInclude": "^Robrix-.*-android-aarch64\\.apk$",
+        "repo": "project-robius/robrix",
+        "type": "github"
+      }
+    },
+    {
+      "author": "simple-login",
+      "category": "浏览器隐私",
+      "description": "SimpleLogin 邮箱别名服务的安卓客户端。",
+      "iconUrl": "",
+      "id": "simplelogin",
+      "license": "Apache-2.0",
+      "name": "SimpleLogin",
+      "packageName": "io.simplelogin.android",
+      "source": {
+        "assetInclude": "^simplelogin-playstore-[\\d.]+\\.apk$",
+        "repo": "simple-login/Simple-Login-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "vipulyaara",
+      "category": "影音阅读",
+      "description": "从 archive.org 阅读与下载图书。",
+      "iconUrl": "",
+      "id": "kafka",
+      "license": "GPL-3.0",
+      "name": "Kafka",
+      "packageName": "com.kafka.user",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "vipulyaara/Kafka",
+        "type": "github"
+      }
+    },
+    {
+      "author": "WJZ-P",
+      "category": "浏览器隐私",
+      "description": "全局消息加解密工具，支持文字、图片与文件。",
+      "iconUrl": "",
+      "id": "nekocrypt",
+      "license": "GPL-2.0",
+      "name": "NekoCrypt",
+      "packageName": "me.wjz.nekocrypt",
+      "source": {
+        "assetInclude": "^NekoCrypt-v[\\d.]+-release\\.apk$",
+        "repo": "WJZ-P/NekoCrypt",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gsantner",
+      "category": "影音阅读",
+      "description": "表情包制作工具，简单无广告。",
+      "iconUrl": "",
+      "id": "memetastic",
+      "license": "GPL-3.0",
+      "name": "MemeTastic",
+      "packageName": "io.github.gsantner.memetastic",
+      "source": {
+        "assetInclude": "^io\\.github\\.gsantner\\.memetastic-.*-release\\.apk$",
+        "repo": "gsantner/memetastic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "woocommerce",
+      "category": "生活安全",
+      "description": "WooCommerce 店铺管理客户端。",
+      "iconUrl": "",
+      "id": "woocommerce",
+      "license": "GPL-2.0",
+      "name": "WooCommerce",
+      "packageName": "com.woocommerce.android",
+      "source": {
+        "assetInclude": "^WooCommerce-[\\d.]+-universal\\.apk$",
+        "repo": "woocommerce/woocommerce-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OwlGramDev",
+      "category": "生活安全",
+      "description": "第三方 Telegram 客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "owlgram",
+      "license": "GPL-2.0",
+      "name": "OwlGram",
+      "packageName": "it.owlgram.android",
+      "source": {
+        "assetInclude": "^OwlGram\\.[\\d.]+\\.arm64-v8a\\.apk$",
+        "repo": "OwlGramDev/OwlGram",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TBog",
+      "category": "工具系统",
+      "description": "轻量桌面启动器。",
+      "iconUrl": "",
+      "id": "tblauncher",
+      "license": "GPL-3.0",
+      "name": "TBLauncher",
+      "packageName": "rocks.tbog.tblauncher",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "TBog/TBLauncher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kartaview",
+      "category": "生活安全",
+      "description": "街景影像采集与上传工具。",
+      "iconUrl": "",
+      "id": "kartaview",
+      "license": "MIT",
+      "name": "KartaView",
+      "packageName": "com.telenav.streetview",
+      "source": {
+        "assetInclude": "^KV_release_[\\d.]+\\.apk$",
+        "repo": "kartaview/android",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
