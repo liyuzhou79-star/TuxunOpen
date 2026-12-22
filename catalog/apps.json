@@ -12306,6 +12306,310 @@
         "repo": "metzger100/calculator",
         "type": "github"
       }
+    },
+    {
+      "author": "jing332",
+      "category": "官方外链",
+      "description": "安卓系统 TTS 应用，可导入本地 TTS 引擎（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-tts-server",
+      "license": "NOASSERTION",
+      "name": "TTS Server",
+      "packageName": "com.github.jing332.tts_server_android",
+      "source": {
+        "assetInclude": "^TTS\\-Server\\-v[\\d._]+_arm64\\-v8a\\.apk$",
+        "repo": "jing332/tts-server-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "maxim-saplin",
+      "category": "工具系统",
+      "description": "测试存储与内存读写速度的跨平台工具。",
+      "iconUrl": "",
+      "id": "cross-platform-disk-test",
+      "license": "MIT",
+      "name": "CrossPlatformDiskTest",
+      "packageName": "com.Saplin.CPDT",
+      "source": {
+        "assetInclude": "^com\\.Saplin\\.CPDT\\.apk$",
+        "repo": "maxim-saplin/CrossPlatformDiskTest",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nominalista",
+      "category": "生活安全",
+      "description": "简洁的预算与支出记录应用。",
+      "iconUrl": "",
+      "id": "nominalista-expenses",
+      "license": "Apache-2.0",
+      "name": "Expenses",
+      "packageName": "com.nominalista.expenses",
+      "source": {
+        "assetInclude": "^expenses\\-v[\\d.]+\\.apk$",
+        "repo": "nominalista/expenses",
+        "type": "github"
+      }
+    },
+    {
+      "author": "vmihalachi",
+      "category": "工具系统",
+      "description": "简单强大的安卓文件编辑器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "turbo-editor",
+      "license": "GPL-3.0",
+      "name": "Turbo Editor",
+      "packageName": "com.maskyn.fileeditor",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "vmihalachi/turbo-editor",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SkyD666",
+      "category": "影音阅读",
+      "description": "集 RSS、下载与播放于一体的播客应用。",
+      "iconUrl": "",
+      "id": "podaura",
+      "license": "GPL-3.0",
+      "name": "PodAura",
+      "packageName": "com.skyd.podaura",
+      "source": {
+        "assetInclude": "^PodAura_[\\d.]+_Android_arm64\\-v8a_GitHub\\.apk$",
+        "repo": "SkyD666/PodAura",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Florianisme",
+      "category": "工具系统",
+      "description": "通过网络唤醒局域网设备的工具。",
+      "iconUrl": "",
+      "id": "wake-on-lan",
+      "license": "GPL-2.0",
+      "name": "Wake On Lan",
+      "packageName": "de.florianisme.wakeonlan",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "Florianisme/WakeOnLan",
+        "type": "github"
+      }
+    },
+    {
+      "author": "blockbasti",
+      "category": "生活安全",
+      "description": "简单易用的健身训练计时器。",
+      "iconUrl": "",
+      "id": "just-another-workout-timer",
+      "license": "MIT",
+      "name": "Just Another Workout Timer",
+      "packageName": "com.blockbasti.justanotherworkouttimer",
+      "source": {
+        "assetInclude": "^com\\.blockbasti\\.justanotherworkouttimer\\.apk$",
+        "repo": "blockbasti/just_another_workout_timer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Seeneva",
+      "category": "官方外链",
+      "description": "智能漫画阅读器（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-seeneva-reader",
+      "license": "NOASSERTION",
+      "name": "Seeneva Reader",
+      "packageName": "app.seeneva.reader",
+      "source": {
+        "assetInclude": "^seeneva\\-[\\d.]+\\-gh\\-arm64\\-v8a\\.apk$",
+        "repo": "Seeneva/seeneva-reader-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Albert221",
+      "category": "生活安全",
+      "description": "简单易用的购物清单应用。",
+      "iconUrl": "",
+      "id": "fast-shopping",
+      "license": "Apache-2.0",
+      "name": "Fast Shopping",
+      "packageName": "me.wolszon.fastshopping",
+      "source": {
+        "assetInclude": "^FastShopping\\.apk$",
+        "repo": "Albert221/FastShopping",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Jinjinov",
+      "category": "生活安全",
+      "description": "跨平台习惯追踪，含笔记与任务。",
+      "iconUrl": "",
+      "id": "open-habit-tracker",
+      "license": "GPL-3.0",
+      "name": "OpenHabitTracker",
+      "packageName": "net.openhabittracker",
+      "source": {
+        "assetInclude": "^OpenHabitTracker\\.Android\\.[\\d.]+\\.apk$",
+        "repo": "Jinjinov/OpenHabitTracker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wgtunnel",
+      "category": "浏览器隐私",
+      "description": "WireGuard 与 AmneziaWG 客户端，支持自动隧道。",
+      "iconUrl": "",
+      "id": "wg-tunnel",
+      "license": "MIT",
+      "name": "WG Tunnel",
+      "packageName": "com.zaneschepke.wireguardautotunnel",
+      "source": {
+        "assetInclude": "^wgtunnel\\-standalone\\-v[\\d.]+\\-arm64\\.apk$",
+        "repo": "wgtunnel/android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cgeo",
+      "category": "工具系统",
+      "description": "功能强大的安卓地理藏宝（Geocaching）应用。",
+      "iconUrl": "",
+      "id": "cgeo",
+      "license": "Apache-2.0",
+      "name": "c:geo",
+      "packageName": "cgeo.geocaching",
+      "source": {
+        "assetInclude": "^cgeo\\-release_\\d+\\.apk$",
+        "repo": "cgeo/cgeo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Stormlyd",
+      "category": "工具系统",
+      "description": "AirPods 的开源安卓伴侣应用。",
+      "iconUrl": "",
+      "id": "podtide",
+      "license": "GPL-3.0",
+      "name": "PodTide",
+      "packageName": "io.github.podbridge.companion",
+      "source": {
+        "assetInclude": "^PodTide\\-[\\d.]+\\.apk$",
+        "repo": "Stormlyd/PodTide",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BasicAirData",
+      "category": "工具系统",
+      "description": "记录 GPS 轨迹的轻量工具。",
+      "iconUrl": "",
+      "id": "gps-logger-basicairdata",
+      "license": "GPL-3.0",
+      "name": "GPS Logger",
+      "packageName": "eu.basicairdata.graziano.gpslogger",
+      "source": {
+        "assetInclude": "^GPSLogger\\-[\\d.]+\\.apk$",
+        "repo": "BasicAirData/GPSLogger",
+        "type": "github"
+      }
+    },
+    {
+      "author": "OneBusAway",
+      "category": "官方外链",
+      "description": "OneBusAway 官方安卓公交应用（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-onebusaway",
+      "license": "NOASSERTION",
+      "name": "OneBusAway",
+      "packageName": "org.onebusaway.android",
+      "source": {
+        "assetInclude": "^obaGoogleRelease\\-v[\\d.]+\\.apk$",
+        "repo": "OneBusAway/onebusaway-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rohankhayech",
+      "category": "工具系统",
+      "description": "支持自定义调弦的吉他调音器。",
+      "iconUrl": "",
+      "id": "choona",
+      "license": "GPL-3.0",
+      "name": "Choona",
+      "packageName": "com.rohankhayech.choona",
+      "source": {
+        "assetInclude": "^Choona\\-Android\\-Open\\-v[\\d.]+\\.apk$",
+        "repo": "rohankhayech/Choona",
+        "type": "github"
+      }
+    },
+    {
+      "author": "pandulapeter",
+      "category": "影音阅读",
+      "description": "歌词与和弦歌本，含节拍器与调音器。",
+      "iconUrl": "",
+      "id": "campfire-songbook",
+      "license": "MPL-2.0",
+      "name": "Campfire",
+      "packageName": "com.pandulapeter.campfire",
+      "source": {
+        "assetInclude": "^campfire\\-[\\d.]+\\-android\\.apk$",
+        "repo": "pandulapeter/campfire",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xororz",
+      "category": "官方外链",
+      "description": "在安卓设备本地运行 Stable Diffusion（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-local-dream",
+      "license": "NOASSERTION",
+      "name": "Local Dream",
+      "packageName": "io.github.xororz.localdream",
+      "source": {
+        "assetInclude": "^LocalDream_armv8a_[\\d.]+\\.apk$",
+        "repo": "xororz/local-dream",
+        "type": "github"
+      }
+    },
+    {
+      "author": "JHubi1",
+      "category": "工具系统",
+      "description": "现代易用的 Ollama 客户端。",
+      "iconUrl": "",
+      "id": "ollama-app",
+      "license": "Apache-2.0",
+      "name": "Ollama App",
+      "packageName": "com.freakurl.apps.ollama",
+      "source": {
+        "assetInclude": "^ollama\\-android\\-v[\\d.]+\\.apk$",
+        "repo": "JHubi1/ollama-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "DenserMeerkat",
+      "category": "生活安全",
+      "description": "注重隐私的多媒体日记应用。",
+      "iconUrl": "",
+      "id": "june-journal",
+      "license": "GPL-3.0",
+      "name": "June",
+      "packageName": "com.denser.june",
+      "source": {
+        "assetInclude": "^app\\-foss\\-release\\.apk$",
+        "repo": "DenserMeerkat/June",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
