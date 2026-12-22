@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.277.0 · 5740" to "新收录日志可以按名称或作者搜索，新在前顺序和展开全部不变，没搜到可一键清空。",
     "v10.276.0 · 5740" to "我的评分可以按名称或笔记搜索，顺序和汇总数字不变，没搜到可一键清空。",
     "v10.275.0 · 5740" to "我的收藏名单可以按星标、最近更新或名称排序，默认顺序不变，搜索标签分组口径不变。",
     "v10.274.0 · 5717" to "首页「最近看过」每行可以单条移除，不用整表清空，其余顺序不变。",
@@ -2347,13 +2348,41 @@ private fun NewlyScreen(
     // finds new apps; default to the newest fifteen with
     // an expand toggle, app lookup via an id index.
     var newlyExpanded by rememberSaveableFalseStateEntry()
+    // newly-search (v10.277.0): filter the same
+    // newest-first log by app name / author;
+    // entries no longer in the catalog match by
+    // the name recorded in the log.
+    var newlyQuery by rememberSaveableEmptyStringStateEntry()
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsByIdEntry()
+    val filteredNewly = rememberEntry(
+        state.newlyAddedLog, newlyQuery, appById,
+    ) {
+        val q = newlyQuery.trimEntry()
+        if (q.isEmptyEntry()) {
+            state.newlyAddedLog
+        } else {
+            val out = arrayListEntry<NewlyAddedEntry>(
+                state.newlyAddedLog.sizeEntry()
+            )
+            for (entry in state.newlyAddedLog) {
+                val app = appById[entry.appId]
+                if (entry.appName.containsEntry(q, ignoreCase = true) ||
+                    (app != null &&
+                        (app.name.containsEntry(q, ignoreCase = true) ||
+                            app.author.containsEntry(q, ignoreCase = true)))
+                ) {
+                    out.addEntry(entry)
+                }
+            }
+            out
+        }
+    }
     val shownNewly = if (newlyExpanded) {
-        state.newlyAddedLog
+        filteredNewly
     } else {
-        state.newlyAddedLog.takeCachedEntry(15)
+        filteredNewly.takeCachedEntry(15)
     }
     AppColumnFillMaxSize {
         SubTopBarEntry("新收录日志", onBack)
@@ -2366,6 +2395,57 @@ private fun NewlyScreen(
             )
         } else {
             AppPageList {
+                itemEntry(key = "newly-search", contentType = "newly-search") {
+                    AppOutlinedTextFieldEntry(
+                        value = newlyQuery,
+                        onValueChange = {
+                            newlyQuery = it.takeEntry(100)
+                        },
+                        modifier = SharedFillMaxWidth,
+                        placeholder = {
+                            AppPlainTextEntry("在新收录里搜名称或作者")
+                        },
+                        leadingIcon = { AppIconEntry(IconSearch) },
+                        trailingIcon = if (newlyQuery.isNotEmptyEntry()) {
+                            {
+                                AppIconButtonEntry(
+                                    onClick = {
+                                        newlyQuery = ""
+                                        hapticsTickEntry()
+                                    }
+                                ) {
+                                    AppDescribedIconEntry(
+                                        IconClose,
+                                        contentDescription = "清空搜索"
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                        shape = appExtraLargeShapeEntry()
+                    )
+                }
+                if (newlyQuery.trimEntry().isNotEmptyEntry()) {
+                    itemEntry(key = "newly-found", contentType = "newly-found") {
+                        AppBodyTextEntry(
+                            "找到 " + filteredNewly.sizeEntry() + " 条",
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                    }
+                }
+                if (filteredNewly.isEmptyEntry()) {
+                    itemEntry(key = "newly-search-empty", contentType = "newly-search-empty") {
+                        EmptyStateEntry(
+                            icon = IconSearchOff,
+                            title = "没搜到新收录",
+                            subtitle = "换个词试试，或者清空搜索看全部新收录。",
+                            actionLabel = "清空搜索",
+                            onAction = { newlyQuery = "" }
+                        )
+                    }
+                }
                 // v6.27.0: same app logged twice at the same
                 // millisecond (restore/re-add) would collide;
                 // index joins the key.
@@ -2422,7 +2502,7 @@ private fun NewlyScreen(
                         }
                     }
                 }
-                if (state.newlyAddedLog.sizeEntry() > 15) {
+                if (filteredNewly.sizeEntry() > 15) {
                     itemEntry(key = "newly-toggle", contentType = "newly-toggle") {
                         AppTextButtonEntry(
                             onClick = {
@@ -2444,7 +2524,7 @@ private fun NewlyScreen(
                                     "收起，只看最近十五条"
                                 } else {
                                     "展开全部 " +
-                                        state.newlyAddedLog.sizeEntry() +
+                                        filteredNewly.sizeEntry() +
                                         " 条"
                                 }
                             )
