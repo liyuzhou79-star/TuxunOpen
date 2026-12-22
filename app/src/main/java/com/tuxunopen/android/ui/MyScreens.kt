@@ -132,6 +132,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.TextButton
@@ -163,6 +165,9 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatMonthDay
 import com.tuxunopen.android.data.maxOfEntry
 import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.lowercaseEntry
+import com.tuxunopen.android.data.sortByDescendingEntry
+import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.sortByIntDescendingEntry
 import com.tuxunopen.android.data.lastEntry
 import com.tuxunopen.android.data.trimEntry
@@ -212,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.275.0 · 5740" to "我的收藏名单可以按星标、最近更新或名称排序，默认顺序不变，搜索标签分组口径不变。",
     "v10.274.0 · 5717" to "首页「最近看过」每行可以单条移除，不用整表清空，其余顺序不变。",
     "v10.273.0 · 5717" to "分类页名单可以按星标、最近更新或名称排序，默认顺序不变，换分类选择保留。",
     "v10.272.0 · 5637" to "详情页竖屏底部常驻安装条，滑到截图、介绍或版本历史时不用滑回顶部就能装。",
@@ -4827,6 +4833,13 @@ private fun FavoritesScreen(
     val groupCounts = groupIndex.secondEntry()
     var tagsExpanded by rememberSaveableFalseStateEntry()
     var favoritesQuery by rememberSaveableEmptyStringStateEntry()
+    // favorites-sort (v10.275.0): user-picked list
+    // order; 0 = default (original order,
+    // untouched), 1 = stars, 2 = newest,
+    // 3 = name. Same apps, same count. One
+    // dropdown like category-sort (v10.273.0).
+    var favSortMode by rememberSaveableZeroIntState()
+    var favSortMenuOpen by rememberFalseStateEntry()
     val shownTags = if (tagsExpanded || allTags.sizeEntry() <= 12) {
         allTags
     } else {
@@ -4872,7 +4885,7 @@ private fun FavoritesScreen(
     // Slim (v5.2.0): every favorite used to render as a big
     // card plus its tag/group button row; show the first 20
     // until expanded. Batch actions still cover all of them.
-    var favoritesExpanded by rememberFalseStateEntry(tagFilter, groupFilter)
+    var favoritesExpanded by rememberFalseStateEntry(tagFilter, groupFilter, favSortMode)
     val favoritesFiltered = rememberEntry(favorites, favoritesQuery) {
         val q = favoritesQuery.trimEntry()
         if (q.isEmptyEntry()) {
@@ -4890,10 +4903,45 @@ private fun FavoritesScreen(
             out
         }
     }
+    val favoritesSortedShown = rememberEntry(favoritesFiltered, favSortMode) {
+        when (favSortMode) {
+            1 -> {
+                val out = arrayListEntry<CatalogApp>(
+                    favoritesFiltered.sizeEntry()
+                )
+                out.addAllEntry(favoritesFiltered)
+                out.sortByDescendingEntry {
+                    it.stars ?: -1L
+                }
+                out
+            }
+            2 -> {
+                val out = arrayListEntry<CatalogApp>(
+                    favoritesFiltered.sizeEntry()
+                )
+                out.addAllEntry(favoritesFiltered)
+                out.sortByDescendingEntry {
+                    it.publishedAt ?: ""
+                }
+                out
+            }
+            3 -> {
+                val out = arrayListEntry<CatalogApp>(
+                    favoritesFiltered.sizeEntry()
+                )
+                out.addAllEntry(favoritesFiltered)
+                out.sortByEntry {
+                    it.name.lowercaseEntry()
+                }
+                out
+            }
+            else -> favoritesFiltered
+        }
+    }
     val shownFavorites = if (favoritesExpanded) {
-        favoritesFiltered
+        favoritesSortedShown
     } else {
-        favoritesFiltered.takeCachedEntry(20)
+        favoritesSortedShown.takeCachedEntry(20)
     }
     val selectedGroup = state.favoriteGroups
         .firstEntry { it.id == groupFilter }
@@ -5655,6 +5703,114 @@ private fun FavoritesScreen(
                         singleLine = true,
                         shape = appExtraLargeShapeEntry()
                     )
+                }
+                itemEntry(key = "favorites-sort", contentType = "favorites-sort") {
+                    AppCenterRowEntry(
+                        modifier = SharedFillMaxWidth,
+                    ) {
+                        AppBoxEntry(modifier = sharedWeightEntry(1f)) {
+                            AppTextEntry(
+                                "名单 · " + favoritesFiltered.sizeEntry() + " 个",
+                                style = appLabelLargeStyleEntry(),
+                                color = appOnSurfaceVariantColorEntry(),
+                                modifier = SharedPaddingH16V2
+                            )
+                        }
+                        AppBoxEntry(modifier = SharedPaddingH16V2) {
+                            TextButton(
+                                onClick = { favSortMenuOpen = true },
+                                shapes = appButtonShapesEntry(),
+                                contentPadding = SharedButtonContentPadding,
+                                colors = appTextButtonColorsEntry(),
+                            ) {
+                                AppPlainTextEntry(
+                                    "排序：" + when (favSortMode) {
+                                        1 -> "星标最高"
+                                        2 -> "最近更新"
+                                        3 -> "名称"
+                                        else -> "默认顺序"
+                                    }
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = favSortMenuOpen,
+                                onDismissRequest = { favSortMenuOpen = false },
+                            ) {
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("默认顺序") },
+                                    leadingIcon = if (favSortMode == 0) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        favSortMode = 0
+                                        favSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("星标最高") },
+                                    leadingIcon = if (favSortMode == 1) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        favSortMode = 1
+                                        favSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("最近更新") },
+                                    leadingIcon = if (favSortMode == 2) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        favSortMode = 2
+                                        favSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { AppPlainTextEntry("名称") },
+                                    leadingIcon = if (favSortMode == 3) {
+                                        {
+                                            AppIconEntry(
+                                                IconCheckCircle,
+                                                modifier = SharedSize16
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onClick = {
+                                        favSortMode = 3
+                                        favSortMenuOpen = false
+                                        hapticsTickEntry()
+                                    },
+                                )
+                            }
+                        }
+                    }
                 }
                 if (favoritesQuery.trimEntry().isNotEmptyEntry()) {
                     itemEntry(key = "favorites-found", contentType = "favorites-found") {
