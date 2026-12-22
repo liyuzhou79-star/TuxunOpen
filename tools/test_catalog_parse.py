@@ -37,6 +37,26 @@ def main():
         return 1
     # Parser skips blank/duplicate ids; mirror that and require
     # the surviving catalog to still be large.
+    # v10.229.0 structural round 4: ten small
+    # coded fields packed into q by mixed radix,
+    # gated on the top-level struct4 marker;
+    # restore id/su/iu exactly as the parser does.
+    if data.get("struct4") == 1:
+        for a in apps:
+            q = a.get("q")
+            if isinstance(q, int) and q < 0 and "c" not in a:
+                v0, packed = divmod(-q - 1, 17472000)
+                a["q"] = v0 // 8
+                a["c"] = v0 % 8
+                idc, packed = packed % 5, packed // 5
+                suc, packed = packed % 4, packed // 4
+                iuc, packed = packed % 20, packed // 20
+                if idc:
+                    a["id"] = idc - 1
+                if suc:
+                    a["su"] = (1, 2, "@")[suc - 1]
+                if iuc:
+                    a["iu"] = iuc - 1
     seen = set()
     kept = []
     for a in apps:
