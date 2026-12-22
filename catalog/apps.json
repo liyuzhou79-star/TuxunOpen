@@ -10200,6 +10200,457 @@
         "repo": "ken-0819/SIM-Air",
         "type": "github"
       }
+    },
+    {
+      "author": "jev-chat",
+      "category": "工具系统",
+      "description": "读消息上下文的聊天决策助手，回复前先判断意图与风险。",
+      "iconUrl": "",
+      "id": "jev-assistant",
+      "license": "MIT",
+      "name": "Jev Assistant",
+      "packageName": "com.jev.probe",
+      "source": {
+        "assetInclude": "^jev-assistant-v[\\d.]+-release\\.apk$",
+        "repo": "jev-chat/jev-chat-jarvis",
+        "type": "github"
+      }
+    },
+    {
+      "author": "flectar",
+      "category": "生活安全",
+      "description": "主打速度的原生邮件客户端。",
+      "iconUrl": "",
+      "id": "flectar-mail",
+      "license": "AGPL-3.0",
+      "name": "Flectar Mail",
+      "packageName": "com.flectar.mail",
+      "source": {
+        "assetInclude": "^flectar-mail-[\\d.]+-beta\\.[\\d.]+-android-arm64\\.apk$",
+        "repo": "flectar/mail",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nano-muse",
+      "category": "工具系统",
+      "description": "面向各种设备的开源个人智能体。",
+      "iconUrl": "",
+      "id": "nanomuse",
+      "license": "GPL-3.0",
+      "name": "nanoMuse",
+      "packageName": "io.github.nanomuse.app",
+      "source": {
+        "assetInclude": "^nanoMuse-[\\d.]+-arm64\\.apk$",
+        "repo": "nano-muse/nanoMuse",
+        "type": "github"
+      }
+    },
+    {
+      "author": "DSH-APP",
+      "category": "工具系统",
+      "description": "免 Root 免 Termux，在手机上运行 DeepSeek Harness。",
+      "iconUrl": "",
+      "id": "dsha",
+      "license": "MIT",
+      "name": "DSHA",
+      "packageName": "com.deepseekharness.app",
+      "source": {
+        "assetInclude": "^dsha-[\\d.]+\\.apk$",
+        "repo": "DSH-APP/DSHA",
+        "type": "github"
+      }
+    },
+    {
+      "author": "harjot-oberai",
+      "category": "官方外链",
+      "description": "带 DNA 式可视化效果的安卓音乐播放器（CC BY-NC-SA，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-musicdna",
+      "license": "CC-BY-NC-SA-4.0",
+      "name": "MusicDNA",
+      "packageName": "com.sdsmdg.harjot.MusicDNA",
+      "source": {
+        "assetInclude": "^MusicDNA\\.v[\\d.]+\\.apk$",
+        "repo": "harjot-oberai/MusicDNA",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "sqlpxc",
+      "category": "工具系统",
+      "description": "低延迟远程桌面，QUIC 传输加硬件编解码。",
+      "iconUrl": "",
+      "id": "airhand",
+      "license": "MIT",
+      "name": "Airhand",
+      "packageName": "app.airhand.android",
+      "source": {
+        "assetInclude": "^Airhand_[\\d.]+_android\\.apk$",
+        "repo": "sqlpxc/airhand",
+        "type": "github"
+      }
+    },
+    {
+      "author": "VegaBobo",
+      "category": "工具系统",
+      "description": "用安卓 DSU 功能免刷机安装 GSI 系统镜像。",
+      "iconUrl": "",
+      "id": "dsu-sideloader",
+      "license": "Apache-2.0",
+      "name": "DSU Sideloader",
+      "packageName": "vegabobo.dsusideloader",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "VegaBobo/DSU-Sideloader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mithun50",
+      "category": "工具系统",
+      "description": "在安卓上运行 OpenClaw AI 网关，内置终端环境。",
+      "iconUrl": "",
+      "id": "openclaw-termux",
+      "license": "MIT",
+      "name": "OpenClaw Termux",
+      "packageName": "com.nxg.openclawproot",
+      "source": {
+        "assetInclude": "^OpenClaw-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "mithun50/openclaw-termux",
+        "type": "github"
+      }
+    },
+    {
+      "author": "iceCola7",
+      "category": "影音阅读",
+      "description": "玩 Android 社区客户端，Kotlin 开发。",
+      "iconUrl": "",
+      "id": "wanandroid",
+      "license": "Apache-2.0",
+      "name": "WanAndroid",
+      "packageName": "com.cxz.wanandroid",
+      "source": {
+        "assetInclude": "^WanAndroid-release\\.apk$",
+        "repo": "iceCola7/WanAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "meefik",
+      "category": "工具系统",
+      "description": "安卓版 BusyBox 工具箱，含常用 Unix 命令。",
+      "iconUrl": "",
+      "id": "busybox-android",
+      "license": "GPL-2.0",
+      "name": "BusyBox for Android",
+      "packageName": "ru.meefik.busybox",
+      "source": {
+        "assetInclude": "^busybox-v[\\d_]+-\\d+\\.apk$",
+        "repo": "meefik/busybox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "google",
+      "category": "生活安全",
+      "description": "谷歌验证器安卓旧开源版，已归档。",
+      "iconUrl": "",
+      "id": "google-authenticator-legacy",
+      "license": "Apache-2.0",
+      "name": "Google Authenticator（旧开源版）",
+      "packageName": "com.google.android.apps.authenticator2",
+      "source": {
+        "assetInclude": "^authenticator\\.apk$",
+        "repo": "google/google-authenticator-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jagandeepbrar",
+      "category": "影音阅读",
+      "description": "自托管影音服务控制器，已归档。",
+      "iconUrl": "",
+      "id": "lunasea",
+      "license": "GPL-3.0",
+      "name": "LunaSea",
+      "packageName": "app.lunasea.lunasea",
+      "source": {
+        "assetInclude": "^lunasea-android\\.apk$",
+        "repo": "jagandeepbrar/lunasea",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jackwener",
+      "category": "工具系统",
+      "description": "免 Root 免 Termux，一个 APK 在手机上跑 DeepSeek Harness。",
+      "iconUrl": "",
+      "id": "dsh-android",
+      "license": "Apache-2.0",
+      "name": "DSH Android",
+      "packageName": "io.github.jackwener.dsh",
+      "source": {
+        "assetInclude": "^DSH-Android-v[\\d.]+-arm64\\.apk$",
+        "repo": "jackwener/DSH-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "apiko-dev",
+      "category": "生活安全",
+      "description": "非官方 Gitter 聊天客户端。",
+      "iconUrl": "",
+      "id": "gittermobile",
+      "license": "MIT",
+      "name": "GitterMobile",
+      "packageName": "com.gittermobile",
+      "source": {
+        "assetInclude": "^GitterMobile_[\\d.]+\\.apk$",
+        "repo": "apiko-dev/GitterMobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "furkanaskin",
+      "category": "生活安全",
+      "description": "基于 OpenWeatherMap 的五日天气预报应用。",
+      "iconUrl": "",
+      "id": "weatherapp-faskn",
+      "license": "MIT",
+      "name": "Weatherapp",
+      "packageName": "com.faskn.app.weatherapp",
+      "source": {
+        "assetInclude": "^weatherapp-release\\.apk$",
+        "repo": "furkanaskin/Weatherapp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ahpxex",
+      "category": "影音阅读",
+      "description": "本地电子书阅读器，带可扩展阅读智能体。",
+      "iconUrl": "",
+      "id": "readaware",
+      "license": "AGPL-3.0",
+      "name": "ReadAware",
+      "packageName": "com.readaware.app",
+      "source": {
+        "assetInclude": "^ReadAware-android-arm64\\.apk$",
+        "repo": "ahpxex/read-aware",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dineshsoudagar",
+      "category": "工具系统",
+      "description": "在手机本地运行 Gemma、Qwen、Llama 等大模型离线聊天。",
+      "iconUrl": "",
+      "id": "pocket-llm",
+      "license": "MIT",
+      "name": "Pocket LLM",
+      "packageName": "io.github.dineshsoudagar.pocketllm",
+      "source": {
+        "assetInclude": "^pocket_llm_v[\\d.]+\\.apk$",
+        "repo": "dineshsoudagar/local-llms-on-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cyb3rl00m",
+      "category": "工具系统",
+      "description": "安卓去臃肿工具，清理预装应用优化设备。",
+      "iconUrl": "",
+      "id": "prune-debloater",
+      "license": "GPL-3.0",
+      "name": "Prune",
+      "packageName": "io.github.cyb3rl00m.prune",
+      "source": {
+        "assetInclude": "^Prune-[\\d.]+\\.apk$",
+        "repo": "cyb3rl00m/prune-debloater",
+        "type": "github"
+      }
+    },
+    {
+      "author": "majido",
+      "category": "工具系统",
+      "description": "通过 ADB shell 与系统剪贴板交互的小工具。",
+      "iconUrl": "",
+      "id": "clipper-adb",
+      "license": "MIT",
+      "name": "Clipper",
+      "packageName": "ca.zgrs.clipper",
+      "source": {
+        "assetInclude": "^clipper\\.apk$",
+        "repo": "majido/clipper",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aniruddha-adhikary",
+      "category": "生活安全",
+      "description": "地铁出行辅助应用。",
+      "iconUrl": "",
+      "id": "mrt-buddy",
+      "license": "GPL-3.0",
+      "name": "MRT Buddy",
+      "packageName": "net.adhikary.mrtbuddy",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "aniruddha-adhikary/mrt-buddy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bitwarden",
+      "category": "生活安全",
+      "description": "Bitwarden 两步验证器，已归档。",
+      "iconUrl": "",
+      "id": "bitwarden-authenticator",
+      "license": "GPL-3.0",
+      "name": "Bitwarden Authenticator",
+      "packageName": "com.bitwarden.authenticator",
+      "source": {
+        "assetInclude": "^com\\.bitwarden\\.authenticator-release\\.apk$",
+        "repo": "bitwarden/authenticator-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "PotatoProject",
+      "category": "生活安全",
+      "description": "POSP 官方笔记应用。",
+      "iconUrl": "",
+      "id": "leaflet-notes",
+      "license": "MIT",
+      "name": "Leaflet",
+      "packageName": "com.potatoproject.notes",
+      "source": {
+        "assetInclude": "^app-production-release\\.apk$",
+        "repo": "PotatoProject/Leaflet",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nanihadesuka",
+      "category": "影音阅读",
+      "description": "安卓网络小说阅读器。",
+      "iconUrl": "",
+      "id": "noveldokusha",
+      "license": "GPL-3.0",
+      "name": "NovelDokusha",
+      "packageName": "my.noveldokusha",
+      "source": {
+        "assetInclude": "^NovelDokusha_v[\\d.]+_foss\\.apk$",
+        "repo": "nanihadesuka/NovelDokusha",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sunweike",
+      "category": "影音阅读",
+      "description": "支持杜比视界的 MPV 全平台播放器安卓版。",
+      "iconUrl": "",
+      "id": "visionmpv",
+      "license": "Apache-2.0",
+      "name": "VisionMPV",
+      "packageName": "com.visionmpv.spiderbridge",
+      "source": {
+        "assetInclude": "^VisionMPV-Android-v[\\d.]+\\.apk$",
+        "repo": "sunweike/VisionMPV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "DanielRendox",
+      "category": "生活安全",
+      "description": "日程规划与习惯追踪应用，已归档。",
+      "iconUrl": "",
+      "id": "routinetracker",
+      "license": "GPL-3.0",
+      "name": "RoutineTracker",
+      "packageName": "com.rendox.routinetracker",
+      "source": {
+        "assetInclude": "^routinetracker-v[\\d.]+\\.apk$",
+        "repo": "DanielRendox/RoutineTracker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "martinstoeckli",
+      "category": "生活安全",
+      "description": "注重隐私的简单笔记应用。",
+      "iconUrl": "",
+      "id": "silentnotes",
+      "license": "MPL-2.0",
+      "name": "SilentNotes",
+      "packageName": "ch.martinstoeckli.silentnotes",
+      "source": {
+        "assetInclude": "^ch\\.martinstoeckli\\.silentnotes-arm64\\.apk$",
+        "repo": "martinstoeckli/SilentNotes",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kananinirav",
+      "category": "影音阅读",
+      "description": "印度直播电视频道 IPTV 应用。",
+      "iconUrl": "",
+      "id": "indian-iptv",
+      "license": "MIT",
+      "name": "Indian IPTV",
+      "packageName": "com.nk.live_tv",
+      "source": {
+        "assetInclude": "^iptv-mobile\\.apk$",
+        "repo": "kananinirav/Indian-IPTV-App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "6eero",
+      "category": "生活安全",
+      "description": "免费开源密码管理器。",
+      "iconUrl": "",
+      "id": "newpass",
+      "license": "GPL-3.0",
+      "name": "NewPass",
+      "packageName": "com.gero.newpass",
+      "source": {
+        "assetInclude": "^NewPass-v[\\d.]+\\.apk$",
+        "repo": "6eero/NewPass",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yzfly",
+      "category": "影音阅读",
+      "description": "免费开源全格式电子书阅读器，支持 EPUB 与 PDF。",
+      "iconUrl": "",
+      "id": "lightread",
+      "license": "AGPL-3.0",
+      "name": "LightRead 轻阅",
+      "packageName": "com.yzfly.lightread",
+      "source": {
+        "assetInclude": "^LightRead_app-v[\\d.]+_android_arm64\\.apk$",
+        "repo": "yzfly/LightRead",
+        "type": "github"
+      }
+    },
+    {
+      "author": "baiyuze",
+      "category": "工具系统",
+      "description": "设备间点对点剪贴板与文件传输工具。",
+      "iconUrl": "",
+      "id": "pasteferry",
+      "license": "AGPL-3.0",
+      "name": "PasteFerry",
+      "packageName": "com.pasteferry.app",
+      "source": {
+        "assetInclude": "^PasteFerry-android-arm64\\.apk$",
+        "repo": "baiyuze/pasteferry",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
