@@ -24465,6 +24465,310 @@
         "repo": "kadaliao/kaixinguo-android",
         "type": "github"
       }
+    },
+    {
+      "author": "gybeyond1",
+      "category": "影音阅读",
+      "description": "短剧聚合播放器，支持红果、黄果多源播放与下载。",
+      "iconUrl": "",
+      "id": "veyra",
+      "license": "GPL-3.0",
+      "name": "Veyra",
+      "packageName": "com.veyra.gybeyond",
+      "source": {
+        "assetInclude": "^Veyra-[\\d.]+\\.apk$",
+        "repo": "gybeyond1/Veyra",
+        "type": "github"
+      }
+    },
+    {
+      "author": "670848654",
+      "category": "影音阅读",
+      "description": "影视聚合第三方应用，浏览播放影视站点内容。",
+      "iconUrl": "",
+      "id": "moviesbox",
+      "license": "MIT",
+      "name": "MoviesBox",
+      "packageName": "my.project.moviesbox",
+      "source": {
+        "assetInclude": "^MoviesBox_v[\\d.]+_all\\.apk$",
+        "repo": "670848654/MoviesBox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hein1225",
+      "category": "官方外链",
+      "description": "海因影视，LunaTV（MoonTV）的 Android TV 与手机客户端（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-heinplay",
+      "license": "NOASSERTION",
+      "name": "HeinPlay 海因影视",
+      "packageName": "com.heinplay.hain_tv",
+      "source": {
+        "assetInclude": "^heinplay-[\\d.]+-tv\\.apk$",
+        "repo": "hein1225/HeinPlay",
+        "type": "github"
+      }
+    },
+    {
+      "author": "leowang-evo",
+      "category": "官方外链",
+      "description": "面向 Android TV 的第三方哔哩哔哩客户端，支持遥控器导航、直播与弹幕（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-bblltv",
+      "license": "NOASSERTION",
+      "name": "BBLLTV",
+      "packageName": "com.damon.bblab.standalone",
+      "source": {
+        "assetInclude": "^BBLLTV-v[\\d.]+\\.apk$",
+        "repo": "leowang-evo/BBLLTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "chenqi92",
+      "category": "影音阅读",
+      "description": "聚合 NAS、WebDAV、SMB 中的视频、音乐、照片与漫画集中浏览播放。",
+      "iconUrl": "",
+      "id": "my-nas",
+      "license": "MIT",
+      "name": "MyNAS",
+      "packageName": "com.kkape.mynas",
+      "source": {
+        "assetInclude": "^MyNAS-[\\d.]+-android-arm64-v8a\\.apk$",
+        "repo": "chenqi92/my-nas",
+        "type": "github"
+      }
+    },
+    {
+      "author": "RoaycL",
+      "category": "官方外链",
+      "description": "Android TV 影视播放器，聚合 Emby、Jellyfin 片库并支持弹幕（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-viora",
+      "license": "NOASSERTION",
+      "name": "Viora",
+      "packageName": "com.viora.viora",
+      "source": {
+        "assetInclude": "^Viora-[\\d.]+-android\\.apk$",
+        "repo": "RoaycL/Viora",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Amor5207",
+      "category": "影音阅读",
+      "description": "抖音第三方 Android 电视与投影仪客户端，支持推荐流、直播与弹幕。",
+      "iconUrl": "",
+      "id": "douyin-tv",
+      "license": "GPL-3.0",
+      "name": "抖音TV",
+      "packageName": "ink.pengfei.douyin",
+      "source": {
+        "assetInclude": "^DouyinTV-[\\d.]+\\.apk$",
+        "repo": "Amor5207/douyin-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ahaodev",
+      "category": "生活安全",
+      "description": "多人同时记账，支持账单统计可视化与导入导出。",
+      "iconUrl": "",
+      "id": "heji",
+      "license": "Apache-2.0",
+      "name": "合记",
+      "packageName": "com.hao.heji",
+      "source": {
+        "assetInclude": "^release-[\\d.-]+\\.apk$",
+        "repo": "ahaodev/heji",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hongyanmo",
+      "category": "影音阅读",
+      "description": "夸克网盘私人影院 Android TV 客户端，带影视识别与海报匹配。",
+      "iconUrl": "",
+      "id": "quarkbox",
+      "license": "MIT",
+      "name": "QuarkBox",
+      "packageName": "com.quarkbox.app",
+      "source": {
+        "assetInclude": "^QuarkBox-Android-TV-Native-v[\\d.]+\\.apk$",
+        "repo": "hongyanmo/QuarkBox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ucmao",
+      "category": "工具系统",
+      "description": "现代化文档扫描与处理应用，基于 OpenCV 与 MLKit。",
+      "iconUrl": "",
+      "id": "juziscan",
+      "license": "MIT",
+      "name": "桔子扫描",
+      "packageName": "cn.yuandianai.juziscan",
+      "source": {
+        "assetInclude": "^JuZiScan-v[\\d.]+-FullAccess\\.apk$",
+        "repo": "ucmao/juziscan",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dongpingwang",
+      "category": "影音阅读",
+      "description": "简洁高性能的本地漫画阅读器。",
+      "iconUrl": "",
+      "id": "local-manga-reader",
+      "license": "GPL-3.0",
+      "name": "MangaReader 本地漫画",
+      "packageName": "com.wolf2.reader",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "dongpingwang/MangaReader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kauid323",
+      "category": "生活安全",
+      "description": "云湖第三方客户端，Material Design 3 界面。",
+      "iconUrl": "",
+      "id": "yhchat-md3",
+      "license": "GPL-3.0",
+      "name": "云湖 MD3",
+      "packageName": "com.yhchat.canary",
+      "source": {
+        "assetInclude": "^app-standard-release\\.apk$",
+        "repo": "Kauid323/Yhchat_MD3",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Hao-yiwen",
+      "category": "影音阅读",
+      "description": "仿网易云音乐的 Flutter 第三方客户端。",
+      "iconUrl": "",
+      "id": "netease-cloud-music-flutter",
+      "license": "MIT",
+      "name": "网易云音乐 Flutter 版",
+      "packageName": "com.example.netease_cloud_music_app",
+      "source": {
+        "assetInclude": "^netease-[\\d.]+-arm64\\.apk$",
+        "repo": "Hao-yiwen/netease_cloud_music_app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fuoins",
+      "category": "影音阅读",
+      "description": "禁漫天堂、漫蛙、哔咔三平台聚合漫画软件。",
+      "iconUrl": "",
+      "id": "zycomic",
+      "license": "Apache-2.0",
+      "name": "ZYComic",
+      "packageName": "com.zycomic.app",
+      "source": {
+        "assetInclude": "^ZYComic-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "fuoins/ZYComic-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yanfan-cn",
+      "category": "官方外链",
+      "description": "Android 浏览器阅读器，一键净读小说漫画、净视播放网页视频（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-xunye",
+      "license": "NOASSERTION",
+      "name": "巡页浏览器",
+      "packageName": "com.xunye.app",
+      "source": {
+        "assetInclude": "^xunye-[\\d.]+\\.apk$",
+        "repo": "yanfan-cn/Xunye-Browser",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zerorooot",
+      "category": "工具系统",
+      "description": "115 网盘第三方客户端，Jetpack Compose 编写。",
+      "iconUrl": "",
+      "id": "nap511",
+      "license": "GPL-3.0",
+      "name": "nap511",
+      "packageName": "github.zerorooot.nap511",
+      "source": {
+        "assetInclude": "^nap511_v[\\d.]+\\.apk$",
+        "repo": "zerorooot/nap511",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Viciy2023",
+      "category": "影音阅读",
+      "description": "面向 Android TV、电视盒子与手机的影视播放器，支持聚合搜索、字幕与弹幕。",
+      "iconUrl": "",
+      "id": "onefilm",
+      "license": "GPL-3.0",
+      "name": "壹家影视",
+      "packageName": "com.onefilm.android.tv",
+      "source": {
+        "assetInclude": "^OneFilm-Mobile-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "Viciy2023/Onefilm",
+        "type": "github"
+      }
+    },
+    {
+      "author": "81199000",
+      "category": "影音阅读",
+      "description": "红果短剧第三方客户端，一个安装包适配直板机、折叠屏与平板。",
+      "iconUrl": "",
+      "id": "guoduo-android",
+      "license": "GPL-3.0",
+      "name": "GuoDuo",
+      "packageName": "me.rrmm.guoduo",
+      "source": {
+        "assetInclude": "^guoduo-android-[\\d.]+\\.apk$",
+        "repo": "81199000/GuoDuo-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Hjdd14",
+      "category": "影音阅读",
+      "description": "网易云音乐、QQ 音乐、酷狗音乐三合一第三方客户端。",
+      "iconUrl": "",
+      "id": "mconnect",
+      "license": "MIT",
+      "name": "Mconnect",
+      "packageName": "com.mconnect.mconnect",
+      "source": {
+        "assetInclude": "^Mconnect-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "Hjdd14/Mconnect-Music_connect",
+        "type": "github"
+      }
+    },
+    {
+      "author": "1wc10086",
+      "category": "影音阅读",
+      "description": "跨平台 JMComic 第三方客户端，Kotlin 与 Compose Multiplatform 编写。",
+      "iconUrl": "",
+      "id": "jmcomic-plus",
+      "license": "AGPL-3.0",
+      "name": "JMComicPlus",
+      "packageName": "com.liar.jmcomicplus",
+      "source": {
+        "assetInclude": "^android\\.arm64\\.apk$",
+        "repo": "1wc10086/JMComicPlus",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
