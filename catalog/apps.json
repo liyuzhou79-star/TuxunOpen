@@ -18673,6 +18673,309 @@
         "repo": "juananzzz/resonus",
         "type": "github"
       }
+    },
+    {
+      "author": "listen1",
+      "category": "影音阅读",
+      "description": "聚合多家音乐平台的一站式音乐播放器。",
+      "iconUrl": "",
+      "id": "listen1",
+      "license": "MIT",
+      "name": "Listen1",
+      "packageName": "com.listen1.app",
+      "source": {
+        "assetInclude": "^listen1_[\\d.]+\\.apk$",
+        "repo": "listen1/listen1_mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BareBrowser",
+      "category": "浏览器隐私",
+      "description": "去 Google 化的 Chromium 隐私浏览器。",
+      "iconUrl": "",
+      "id": "bare-browser",
+      "license": "BSD-3-Clause",
+      "name": "Bare Browser",
+      "packageName": "org.barebrowser",
+      "source": {
+        "assetInclude": "^Bare-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "BareBrowser/bare-browser",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KarimElghamry",
+      "category": "影音阅读",
+      "description": "Flutter 音乐播放应用。",
+      "iconUrl": "",
+      "id": "chillify",
+      "license": "MIT",
+      "name": "Chillify",
+      "packageName": "com.example.music_app",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "KarimElghamry/chillify",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ymusic-io",
+      "category": "影音阅读",
+      "description": "多平台音乐播放器。",
+      "iconUrl": "",
+      "id": "ymusic",
+      "license": "GPL-3.0",
+      "name": "YMusic",
+      "packageName": "io.ymusic.android",
+      "source": {
+        "assetInclude": "^YMusic-[\\d.]+-android-arm64\\.apk$",
+        "repo": "ymusic-io/YMusicV4",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jovanovski",
+      "category": "官方外链",
+      "description": "仿 Windows 9x/XP/Vista 的复古桌面启动器（无许可证，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-windows-launcher",
+      "license": "NOASSERTION",
+      "name": "Windows Launcher",
+      "packageName": "rocks.gorjan.gokixp",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "jovanovski/windowslauncher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jspw",
+      "category": "工具系统",
+      "description": "Ubuntu GNOME 风格的桌面启动器。",
+      "iconUrl": "",
+      "id": "ubuntu-launcher",
+      "license": "GPL-3.0",
+      "name": "Ubuntu Launcher",
+      "packageName": "com.ubuntu.launcher",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "jspw/Ubuntu-Launcher",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aerium-browser",
+      "category": "浏览器隐私",
+      "description": "支持桌面扩展与内置广告拦截的 Chromium 隐私浏览器。",
+      "iconUrl": "",
+      "id": "aerium-browser",
+      "license": "GPL-3.0",
+      "name": "Aerium Browser",
+      "packageName": "com.aeriumbrowser.android",
+      "source": {
+        "assetInclude": "^aerium-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "aerium-browser/aerium-browser-core",
+        "type": "github"
+      }
+    },
+    {
+      "author": "damontecres",
+      "category": "影音阅读",
+      "description": "Android/Fire TV 版 Stash 媒体客户端。",
+      "iconUrl": "",
+      "id": "stashapp-androidtv",
+      "license": "AGPL-3.0",
+      "name": "StashAppAndroidTV",
+      "packageName": "com.github.damontecres.stashapp",
+      "source": {
+        "assetInclude": "^StashAppAndroidTV-arm64-v8a\\.apk$",
+        "repo": "damontecres/StashAppAndroidTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Joel-Mercier",
+      "category": "影音阅读",
+      "description": "兼容 Navidrome、Jellyfin 与 OpenSubsonic 的音乐流媒体应用。",
+      "iconUrl": "",
+      "id": "wavio",
+      "license": "MIT",
+      "name": "wavio",
+      "packageName": "com.jmercier.wavio",
+      "source": {
+        "assetInclude": "^wavio-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "Joel-Mercier/wavio",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Efimj",
+      "category": "官方外链",
+      "description": "Material You 风格记事本（无许可证，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-shkiper",
+      "license": "NOASSERTION",
+      "name": "Shkiper",
+      "packageName": "com.jobik.shkiper",
+      "source": {
+        "assetInclude": "^shkiper-[\\d.]+-release\\.apk$",
+        "repo": "Efimj/Shkiper",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wangshaojie",
+      "category": "影音阅读",
+      "description": "LibreTV 非官方跨平台客户端的 Android 版。",
+      "iconUrl": "",
+      "id": "libretv-app",
+      "license": "AGPL-3.0",
+      "name": "LibreTV App",
+      "packageName": "com.wangshaojie.libretv",
+      "source": {
+        "assetInclude": "^LibreTV-App-Android-v[\\d.]+-universal-android5\\.apk$",
+        "repo": "wangshaojie/LibreTV-App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fython",
+      "category": "工具系统",
+      "description": "在安卓设备上托管 CarPlay 的本地网络服务器。",
+      "iconUrl": "",
+      "id": "wheelplay",
+      "license": "GPL-3.0",
+      "name": "WheelPlay",
+      "packageName": "moe.feng.wheelplay",
+      "source": {
+        "assetInclude": "^wheelplay-release-v[\\d.]+\\.apk$",
+        "repo": "fython/wheelplay",
+        "type": "github"
+      }
+    },
+    {
+      "author": "vhaudiquet",
+      "category": "影音阅读",
+      "description": "支持多来源的音乐播放器。",
+      "iconUrl": "",
+      "id": "bladeplayer",
+      "license": "Apache-2.0",
+      "name": "BladePlayer",
+      "packageName": "v.blade",
+      "source": {
+        "assetInclude": "^blade-[\\d.]+\\.apk$",
+        "repo": "vhaudiquet/BladePlayer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Baggio94",
+      "category": "生活安全",
+      "description": "掌机睡眠/唤醒管理，降低待机耗电。",
+      "iconUrl": "",
+      "id": "sleepmanager",
+      "license": "GPL-3.0",
+      "name": "SleepManager",
+      "packageName": "com.med.sleepmanager",
+      "source": {
+        "assetInclude": "^SleepManager-[\\d.]+\\.apk$",
+        "repo": "Baggio94/SleepManager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "pakka-papad",
+      "category": "影音阅读",
+      "description": "Material You 风格本地音乐播放器。",
+      "iconUrl": "",
+      "id": "zen-music",
+      "license": "MIT",
+      "name": "Zen",
+      "packageName": "com.github.pakka_papad",
+      "source": {
+        "assetInclude": "^zen-music-v[\\d.]+\\.apk$",
+        "repo": "pakka-papad/Zen",
+        "type": "github"
+      }
+    },
+    {
+      "author": "pilot51",
+      "category": "生活安全",
+      "description": "把通知内容朗读出来的无障碍工具。",
+      "iconUrl": "",
+      "id": "voicenotify",
+      "license": "Apache-2.0",
+      "name": "VoiceNotify",
+      "packageName": "com.pilot51.voicenotify",
+      "source": {
+        "assetInclude": "^VoiceNotify_v[\\d.]+\\.apk$",
+        "repo": "pilot51/voicenotify",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ezra-bible-app",
+      "category": "影音阅读",
+      "description": "现代化的圣经阅读与学习应用。",
+      "iconUrl": "",
+      "id": "ezra-bible",
+      "license": "GPL-2.0",
+      "name": "Ezra Bible App",
+      "packageName": "net.ezrabibleapp.cordova",
+      "source": {
+        "assetInclude": "^ezra-bible-app_android_[\\d.]+\\.apk$",
+        "repo": "ezra-bible-app/ezra-bible-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "metabrainz",
+      "category": "官方外链",
+      "description": "ListenBrainz 官方移动客户端（无许可证，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-listenbrainz",
+      "license": "NOASSERTION",
+      "name": "ListenBrainz",
+      "packageName": "org.listenbrainz.android",
+      "source": {
+        "assetInclude": "^androidApp-github-release\\.apk$",
+        "repo": "metabrainz/listenbrainz-mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "prirai",
+      "category": "浏览器隐私",
+      "description": "支持多配置文件、PWA 与扩展的 Gecko 浏览器。",
+      "iconUrl": "",
+      "id": "nira-browser",
+      "license": "MPL-2.0",
+      "name": "Nira Browser",
+      "packageName": "com.prirai.android.nira",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "prirai/nira-browser",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Leon-Ning-san",
+      "category": "影音阅读",
+      "description": "本地优先的漫画与小说阅读器。",
+      "iconUrl": "",
+      "id": "homura-reader",
+      "license": "MIT",
+      "name": "HomuraReader",
+      "packageName": "com.homura.reader",
+      "source": {
+        "assetInclude": "^HOMURA_[\\d.]+_arm64\\.apk$",
+        "repo": "Leon-Ning-san/HomuraReader",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
