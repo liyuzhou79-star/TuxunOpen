@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.280.0 · 6024" to "已装清单可以只看有新版的，和搜索能一起用，大小顺序和汇总数字不变。",
     "v10.279.0 · 6024" to "下载队列没下成的可以一次全部重试，正在下载、排队和待安装的都不受影响。",
     "v10.278.0 · 6024" to "通知中心可以按标题或 App 名搜索，和只看未读能一起用，顺序和未读数字不变。",
     "v10.277.0 · 5740" to "新收录日志可以按名称或作者搜索，新在前顺序和展开全部不变，没搜到可一键清空。",
@@ -3234,6 +3235,11 @@ private fun InstalledScreen(
     // batch uninstall still cover everything.
     var showAllInstalled by rememberSaveableFalseStateEntry()
     var installedQuery by rememberSaveableEmptyStringStateEntry()
+    // installed-updates-only (v10.280.0): summary
+    // already says how many have a new version;
+    // this switch lists just those, same verdict
+    // as the count (hasUpdate + not ignored).
+    var updatesOnly by rememberSaveableFalseStateEntry()
     var uninstallQueue by rememberEntry {
         mutableStateEntry<List<CatalogApp>>(emptyListEntry())
     }
@@ -3307,14 +3313,27 @@ private fun InstalledScreen(
         builtTriple
         }
     }
-    val installedFiltered = rememberEntry(installed, installedQuery) {
+    val installedFiltered = rememberEntry(
+        installed, installedQuery, updatesOnly,
+        state.ignoredUpdates, state.installedTick,
+    ) {
         val q = installedQuery.trimEntry()
-        if (q.isEmptyEntry()) {
+        if (q.isEmptyEntry() && !updatesOnly) {
             installed
         } else {
             val out = arrayListEntry<CatalogApp>(installed.sizeEntry())
             for (app in installed) {
-                if (app.name.containsEntry(q, ignoreCase = true) ||
+                if (updatesOnly) {
+                    val info = state.installedEntry(app)
+                    if (info == null ||
+                        !hasUpdateEntry(app, info) ||
+                        app.id in state.ignoredUpdates
+                    ) {
+                        continue
+                    }
+                }
+                if (q.isEmptyEntry() ||
+                    app.name.containsEntry(q, ignoreCase = true) ||
                     app.author.containsEntry(q, ignoreCase = true) ||
                     app.packageName.containsEntry(q, ignoreCase = true)
                 ) {
@@ -3352,6 +3371,38 @@ private fun InstalledScreen(
                             )
                             SpacerH10Entry()
                             AppFlowRowFillSpaced8 {
+                                if (updateCount > 0) {
+                                    if (updatesOnly) {
+                                        AppButtonFullEntry(
+                                            onClick = {
+                                                updatesOnly = false
+                                                hapticsTickEntry()
+                                            },
+                                        ) {
+                                            AppIconEntry(
+                                                IconSystemUpdate
+                                            )
+                                            SpacerW6Entry()
+                                            AppPlainTextEntry("看全部已装")
+                                        }
+                                    } else {
+                                        AppOutlinedButtonFullEntry(
+                                            onClick = {
+                                                updatesOnly = true
+                                                hapticsTickEntry()
+                                            },
+                                        ) {
+                                            AppIconEntry(
+                                                IconSystemUpdate
+                                            )
+                                            SpacerW6Entry()
+                                            AppPlainTextEntry(
+                                                "只看有新版（" +
+                                                    updateCount + "）"
+                                            )
+                                        }
+                                    }
+                                }
                                 if (!selecting) {
                                     AppOutlinedButtonFullEntry(
                                         onClick = {
@@ -3470,8 +3521,10 @@ private fun InstalledScreen(
                         shape = appExtraLargeShapeEntry()
                     )
                 }
-                if (installedQuery.trimEntry().isNotEmptyEntry()) {
-                    itemEntry(key = "installed-found", contentType = "installed-found") {
+                if (installedQuery.trimEntry().isNotEmptyEntry() ||
+                    updatesOnly
+                ) {
+                    itemEntry(key = "installed-found", contentType = "installed-updates-only") {
                         AppBodyTextEntry(
                             "找到 " + installedFiltered.sizeEntry() + " 个",
                             color = appOnSurfaceVariantColorEntry()
@@ -3482,10 +3535,28 @@ private fun InstalledScreen(
                     itemEntry(key = "installed-search-empty", contentType = "installed-search-empty") {
                         EmptyStateEntry(
                             icon = IconSearchOff,
-                            title = "没搜到已装的",
-                            subtitle = "换个词试试，或者清空搜索看全部已装。",
-                            actionLabel = "清空搜索",
-                            onAction = { installedQuery = "" }
+                            title = if (updatesOnly &&
+                                installedQuery.trimEntry()
+                                    .isEmptyEntry()
+                            ) {
+                                "有新版的都装好了"
+                            } else {
+                                "没搜到已装的"
+                            },
+                            subtitle = if (updatesOnly) {
+                                "点下面看全部已装，或者清空搜索再找。"
+                            } else {
+                                "换个词试试，或者清空搜索看全部已装。"
+                            },
+                            actionLabel = if (updatesOnly) {
+                                "看全部已装"
+                            } else {
+                                "清空搜索"
+                            },
+                            onAction = {
+                                installedQuery = ""
+                                updatesOnly = false
+                            }
                         )
                     }
                 }
