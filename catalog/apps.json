@@ -12005,6 +12005,307 @@
         "repo": "developer-krushna/MH-TextEditor",
         "type": "github"
       }
+    },
+    {
+      "author": "forzzzzz",
+      "category": "工具系统",
+      "description": "Material You 风格的安卓计算器。",
+      "iconUrl": "",
+      "id": "calculator-you",
+      "license": "GPL-3.0",
+      "name": "Calculator You",
+      "packageName": "com.marktka.calculatorYou",
+      "source": {
+        "assetInclude": "^CalculatorYou\\-v[\\d.]+\\.apk$",
+        "repo": "forzzzzz/Calculator-You",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fk0u",
+      "category": "工具系统",
+      "description": "自由开源的安卓 TV 启动器。",
+      "iconUrl": "",
+      "id": "once-home",
+      "license": "GPL-3.0",
+      "name": "ONCE Home",
+      "packageName": "tech.kousozo.once.home",
+      "source": {
+        "assetInclude": "^ONCE\\-Android\\-TV\\.apk$",
+        "repo": "fk0u/once-home",
+        "type": "github"
+      }
+    },
+    {
+      "author": "VD171",
+      "category": "工具系统",
+      "description": "查看设备硬件与系统详细信息的工具。",
+      "iconUrl": "",
+      "id": "vd-infos",
+      "license": "AGPL-3.0",
+      "name": "VD Infos",
+      "packageName": "ru.vd171.vdinfos",
+      "source": {
+        "assetInclude": "^VDInfos\\-v[\\d.]+-SDK_35-release\\.apk$",
+        "repo": "VD171/VD-Infos",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Yanndroid",
+      "category": "工具系统",
+      "description": "为安卓设置两张不同壁纸并自动切换。",
+      "iconUrl": "",
+      "id": "dual-wallpaper",
+      "license": "MIT",
+      "name": "DualWallpaper",
+      "packageName": "de.dlyt.yanndroid.dualwallpaper",
+      "source": {
+        "assetInclude": "^DualWallpaper_v[\\d.]+\\.apk$",
+        "repo": "Yanndroid/DualWallpaper",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hushenghao",
+      "category": "工具系统",
+      "description": "状态栏网速显示等原生工具集（仓库已归档）。",
+      "iconUrl": "",
+      "id": "native-tools",
+      "license": "Apache-2.0",
+      "name": "NativeTools",
+      "packageName": "com.dede.nativetools",
+      "source": {
+        "assetInclude": "^native_tools_[\\d.]+_64-release\\.apk$",
+        "repo": "hushenghao/NativeTools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lokey-t",
+      "category": "工具系统",
+      "description": "跨平台局域网协同，支持键鼠共享与远程桌面。",
+      "iconUrl": "",
+      "id": "lanlink",
+      "license": "GPL-3.0",
+      "name": "LanLink",
+      "packageName": "com.lanlink.app",
+      "source": {
+        "assetInclude": "^LanLink-[\\d.]+-android\\.apk$",
+        "repo": "lokey-t/lanlink",
+        "type": "github"
+      }
+    },
+    {
+      "author": "caarmen",
+      "category": "官方外链",
+      "description": "监控网络连接状态的安卓工具（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-network-monitor",
+      "license": "NOASSERTION",
+      "name": "Network Monitor",
+      "packageName": "ca.rmen.android.networkmonitor",
+      "source": {
+        "assetInclude": "^networkmonitor-[\\d.]+-release\\.apk$",
+        "repo": "caarmen/network-monitor",
+        "type": "github"
+      }
+    },
+    {
+      "author": "polodarb",
+      "category": "工具系统",
+      "description": "可平滑调节闪光灯亮度的手电筒应用。",
+      "iconUrl": "",
+      "id": "flashlight-tiramisu",
+      "license": "Apache-2.0",
+      "name": "Flashlight Tiramisu",
+      "packageName": "com.pdb82.flashlighttiramisu",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "polodarb/Flashlight-Tiramisu",
+        "type": "github"
+      }
+    },
+    {
+      "author": "greenhub-project",
+      "category": "工具系统",
+      "description": "安卓电池状态监测应用。",
+      "iconUrl": "",
+      "id": "batteryhub",
+      "license": "Apache-2.0",
+      "name": "BatteryHub",
+      "packageName": "com.hmatalonga.greenhub",
+      "source": {
+        "assetInclude": "^batteryhub-v[\\d.]+\\.apk$",
+        "repo": "greenhub-project/batteryhub",
+        "type": "github"
+      }
+    },
+    {
+      "author": "XiaoHao560",
+      "category": "工具系统",
+      "description": "基于 FFmpeg 的安卓媒体文件转码工具。",
+      "iconUrl": "",
+      "id": "ezconvert",
+      "license": "GPL-3.0",
+      "name": "EzConvert",
+      "packageName": "com.tech.ezconvert",
+      "source": {
+        "assetInclude": "^EzConvert-arm64-v8a-v[\\d.]+\\.apk$",
+        "repo": "XiaoHao560/EzConvert",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Angel-Studio",
+      "category": "工具系统",
+      "description": "增强安卓音乐聆听体验的音频工具。",
+      "iconUrl": "",
+      "id": "soundtap",
+      "license": "Apache-2.0",
+      "name": "SoundTap",
+      "packageName": "fr.angel.soundtap",
+      "source": {
+        "assetInclude": "^[\\d.]+\\.apk$",
+        "repo": "Angel-Studio/SoundTap",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Pixel-Tailor-CN",
+      "category": "工具系统",
+      "description": "网络速度监测应用。",
+      "iconUrl": "",
+      "id": "pixel-meter",
+      "license": "Apache-2.0",
+      "name": "PixelMeter",
+      "packageName": "vip.mystery0.pixel.meter",
+      "source": {
+        "assetInclude": "^PixelMeter-v[\\d.]+\\.apk$",
+        "repo": "Pixel-Tailor-CN/PixelMeter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "erfansn",
+      "category": "工具系统",
+      "description": "简洁美观的安卓计算器。",
+      "iconUrl": "",
+      "id": "silicone-calculator",
+      "license": "Apache-2.0",
+      "name": "Silicone Calculator",
+      "packageName": "ir.erfansn.siliconecalculator",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "erfansn/SiliconeCalculator",
+        "type": "github"
+      }
+    },
+    {
+      "author": "FoedusProgramme",
+      "category": "工具系统",
+      "description": "安卓极简工具箱。",
+      "iconUrl": "",
+      "id": "omni",
+      "license": "GPL-3.0",
+      "name": "Omni",
+      "packageName": "uk.akane.omni",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "FoedusProgramme/Omni",
+        "type": "github"
+      }
+    },
+    {
+      "author": "fython",
+      "category": "工具系统",
+      "description": "夜间护眼屏幕滤镜（仓库已归档）。",
+      "iconUrl": "",
+      "id": "blackbulb",
+      "license": "GPL-3.0",
+      "name": "Blackbulb",
+      "packageName": "info.papdt.blackblub",
+      "source": {
+        "assetInclude": "^blackbulb-[\\d.]+-[\\d]+\\.apk$",
+        "repo": "fython/Blackbulb",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cjyyx",
+      "category": "工具系统",
+      "description": "护眼防频闪的安卓屏幕滤镜。",
+      "iconUrl": "",
+      "id": "screen-filter",
+      "license": "MIT",
+      "name": "ScreenFilter",
+      "packageName": "com.cjyyxn.screenfilter",
+      "source": {
+        "assetInclude": "^ScreenFilter_[\\d.]+\\.apk$",
+        "repo": "cjyyx/ScreenFilter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Shyri",
+      "category": "工具系统",
+      "description": "把手柄按键映射为屏幕触摸的工具。",
+      "iconUrl": "",
+      "id": "touchmapper",
+      "license": "GPL-3.0",
+      "name": "TouchMapper",
+      "packageName": "es.shyri.touchmapper",
+      "source": {
+        "assetInclude": "^touchmapper-v[\\d]+\\.apk$",
+        "repo": "Shyri/TouchMapper",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wized2",
+      "category": "工具系统",
+      "description": "离线 Material You 系统监测工具。",
+      "iconUrl": "",
+      "id": "fern",
+      "license": "MIT",
+      "name": "Fern",
+      "packageName": "com.endroid.fern",
+      "source": {
+        "assetInclude": "^Fern-release\\.apk$",
+        "repo": "wized2/Fern",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kevxngg",
+      "category": "工具系统",
+      "description": "Root/Shizuku 系统监测工具。",
+      "iconUrl": "",
+      "id": "monitor-root",
+      "license": "MIT",
+      "name": "MonitorRoot",
+      "packageName": "com.kevxngg.monitorroot",
+      "source": {
+        "assetInclude": "^MonitorRoot\\.apk$",
+        "repo": "kevxngg/monitor-root",
+        "type": "github"
+      }
+    },
+    {
+      "author": "metzger100",
+      "category": "工具系统",
+      "description": "带可扩展单位换算的安卓计算器。",
+      "iconUrl": "",
+      "id": "metzger-calculator",
+      "license": "AGPL-3.0",
+      "name": "Calculator",
+      "packageName": "com.metzger100.calculator",
+      "source": {
+        "assetInclude": "^Calculator-[\\d.]+\\.apk$",
+        "repo": "metzger100/calculator",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
