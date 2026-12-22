@@ -21729,6 +21729,309 @@
         "repo": "astarivi/Kaizoyu",
         "type": "github"
       }
+    },
+    {
+      "author": "CarGuo",
+      "category": "工具系统",
+      "description": "Kotlin 版 GitHub 客户端，可浏览仓库、动态与用户信息。",
+      "iconUrl": "",
+      "id": "gsy-github-app-kotlin",
+      "license": "Apache-2.0",
+      "name": "GSY Github App Kotlin",
+      "packageName": "com.shuyu.github.kotlin",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "CarGuo/GSYGithubAppKotlin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nickbutcher",
+      "category": "工具系统",
+      "description": "预览和调试安卓自适应图标（Adaptive Icon）效果的工具。",
+      "iconUrl": "",
+      "id": "adaptive-icon-playground",
+      "license": "Apache-2.0",
+      "name": "Adaptive Icon Playground",
+      "packageName": "uk.co.nickbutcher.adaptiveiconplayground",
+      "source": {
+        "assetInclude": "^adaptive-icon-playground\\.apk$",
+        "repo": "nickbutcher/AdaptiveIconPlayground",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lukaspieper",
+      "category": "工具系统",
+      "description": "为无 Google 服务的手机伪造必要接口，让 GCam 相机可正常使用（basic 版）。",
+      "iconUrl": "",
+      "id": "gcam-services-provider",
+      "license": "MIT",
+      "name": "GCam Services Provider",
+      "packageName": "de.lukaspieper.gcam.services",
+      "source": {
+        "assetInclude": "^app-basic-release\\.apk$",
+        "repo": "lukaspieper/Gcam-Services-Provider",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NikhilKain",
+      "category": "官方外链",
+      "description": "基于 GitHub 的安卓应用商店（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-vyxel-apps",
+      "license": "NOASSERTION",
+      "name": "Vyxel Apps",
+      "packageName": "com.vythera.vyxelapps",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "NikhilKain/vyxel-apps",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xbdcc",
+      "category": "官方外链",
+      "description": "微信抢红包辅助应用（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-grab-red-envelope",
+      "license": "NOASSERTION",
+      "name": "GrabRedEnvelope",
+      "packageName": "com.carlos.grabredenvelope",
+      "source": {
+        "assetInclude": "^GrabRedEnvelope[\\d.]+\\.apk$",
+        "repo": "xbdcc/GrabRedEnvelope",
+        "type": "github"
+      }
+    },
+    {
+      "author": "chrissotraidis",
+      "category": "游戏",
+      "description": "在安卓上原生运行 Mario Kart Wii 与 Retro Rewind 的游戏应用。",
+      "iconUrl": "",
+      "id": "kartpad",
+      "license": "GPL-3.0",
+      "name": "KartPad",
+      "packageName": "dev.kartpad.android",
+      "source": {
+        "assetInclude": "^KartPad-v[\\d.]+-android\\.apk$",
+        "repo": "chrissotraidis/kartpad",
+        "type": "github"
+      }
+    },
+    {
+      "author": "WinNative-Emu",
+      "category": "游戏",
+      "description": "在安卓上运行 Steam、Epic、GOG 等 Windows 游戏（仓库已归档，Standard 版）。",
+      "iconUrl": "",
+      "id": "winnative",
+      "license": "GPL-3.0",
+      "name": "WinNative",
+      "packageName": "com.winnative.cmod",
+      "source": {
+        "assetInclude": "^WinNative-.+-Standard-signed\\.apk$",
+        "repo": "WinNative-Emu/WinNative",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AdguardTeam",
+      "category": "浏览器隐私",
+      "description": "为三星浏览器、Yandex 浏览器提供广告与跟踪拦截的内容拦截扩展。",
+      "iconUrl": "",
+      "id": "adguard-content-blocker",
+      "license": "GPL-3.0",
+      "name": "AdGuard Content Blocker",
+      "packageName": "com.adguard.android.contentblocker",
+      "source": {
+        "assetInclude": "^adguard-mini-[\\d.]+\\.apk$",
+        "repo": "AdguardTeam/ContentBlocker",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rewanthtammana",
+      "category": "工具系统",
+      "description": "故意留有漏洞的银行应用，用于安卓安全测试与渗透练习。",
+      "iconUrl": "",
+      "id": "damn-vulnerable-bank",
+      "license": "MIT",
+      "name": "Damn Vulnerable Bank",
+      "packageName": "com.app.damnvulnerablebank",
+      "source": {
+        "assetInclude": "^dvba_v[\\d.]+\\.apk$",
+        "repo": "rewanthtammana/Damn-Vulnerable-Bank",
+        "type": "github"
+      }
+    },
+    {
+      "author": "B3nac",
+      "category": "工具系统",
+      "description": "带有一系列漏洞关卡的安卓安全练习应用（仓库已归档）。",
+      "iconUrl": "",
+      "id": "injuredandroid",
+      "license": "Apache-2.0",
+      "name": "InjuredAndroid",
+      "packageName": "b3nac.injuredandroid",
+      "source": {
+        "assetInclude": "^InjuredAndroid-[\\d.]+-release\\.apk$",
+        "repo": "B3nac/InjuredAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "qaul",
+      "category": "生活安全",
+      "description": "无需互联网基础设施的无线网状网络通信应用。",
+      "iconUrl": "",
+      "id": "qaul",
+      "license": "AGPL-3.0",
+      "name": "qaul",
+      "packageName": "net.qaul.qaul_app",
+      "source": {
+        "assetInclude": "^qaul-[\\w.-]+\\.apk$",
+        "repo": "qaul/qaul.net",
+        "type": "github"
+      }
+    },
+    {
+      "author": "EwenLoy",
+      "category": "浏览器隐私",
+      "description": "本地运行 ByeDPI 并将流量经其转发的抗 DPI 检测工具。",
+      "iconUrl": "",
+      "id": "byebyedpi-x-tg",
+      "license": "GPL-3.0",
+      "name": "ByeByeDPI-x-tg",
+      "packageName": "io.github.ewenloy.byedpixtg",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "EwenLoy/ByeByeDPI-x-tg",
+        "type": "github"
+      }
+    },
+    {
+      "author": "The412Banner",
+      "category": "游戏",
+      "description": "基于 Wine 与 Box64 在安卓上运行 Windows 游戏和应用（Standard 版）。",
+      "iconUrl": "",
+      "id": "bannerlator",
+      "license": "GPL-3.0",
+      "name": "Bannerlator",
+      "packageName": "com.winlator.banner",
+      "source": {
+        "assetInclude": "^Bannerlator-[\\d.]+-standard\\.apk$",
+        "repo": "The412Banner/Bannerlator",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LivingWithHippos",
+      "category": "影音阅读",
+      "description": "Real-Debrid 服务的安卓客户端，管理下载与串流链接。",
+      "iconUrl": "",
+      "id": "unchained",
+      "license": "GPL-3.0",
+      "name": "Unchained",
+      "packageName": "com.github.livingwithhippos.unchained",
+      "source": {
+        "assetInclude": "^unchained-release-v[\\d.]+\\.apk$",
+        "repo": "LivingWithHippos/unchained-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mickstar",
+      "category": "官方外链",
+      "description": "在安卓上查看 Zotero 文献库（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-zoo-for-zotero",
+      "license": "NOASSERTION",
+      "name": "Zoo for Zotero",
+      "packageName": "com.mickstarify.zooforzotero",
+      "source": {
+        "assetInclude": "^zoo-for-zotero\\.[\\d.]+\\.release\\.apk$",
+        "repo": "mickstar/Zoo-For-Zotero",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ekibun",
+      "category": "影音阅读",
+      "description": "Bangumi 番组计划第三方安卓客户端。",
+      "iconUrl": "",
+      "id": "bangumi-ekibun",
+      "license": "Apache-2.0",
+      "name": "Bangumi",
+      "packageName": "soko.ekibun.bangumi",
+      "source": {
+        "assetInclude": "^app-github-release\\.apk$",
+        "repo": "ekibun/Bangumi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mjaakko",
+      "category": "工具系统",
+      "description": "为地理定位服务贡献基站与 Wi-Fi 数据的采集应用（full 版）。",
+      "iconUrl": "",
+      "id": "neostumbler",
+      "license": "MIT",
+      "name": "NeoStumbler",
+      "packageName": "xyz.malkki.neostumbler",
+      "source": {
+        "assetInclude": "^app-full-default-arm64-v8a-release\\.apk$",
+        "repo": "mjaakko/NeoStumbler",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AurelioB",
+      "category": "工具系统",
+      "description": "调节 CPU 频率上限的安卓工具，兼顾性能与续航。",
+      "iconUrl": "",
+      "id": "clustertune",
+      "license": "MIT",
+      "name": "ClusterTune",
+      "packageName": "com.aure.clustertune",
+      "source": {
+        "assetInclude": "^ClusterTune-v[\\d.]+\\.apk$",
+        "repo": "AurelioB/ClusterTune",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kyujin-cho",
+      "category": "工具系统",
+      "description": "不依赖 GMS 的 Quick Share（附近分享）纯安卓实现。",
+      "iconUrl": "",
+      "id": "bada",
+      "license": "GPL-3.0",
+      "name": "Bada",
+      "packageName": "dev.bluehouse.bada",
+      "source": {
+        "assetInclude": "^dev\\.bluehouse\\.bada-[\\d.]+\\.apk$",
+        "repo": "kyujin-cho/Bada",
+        "type": "github"
+      }
+    },
+    {
+      "author": "lmh-codes",
+      "category": "工具系统",
+      "description": "免 Root 的 SIM 运营商配置覆盖工具（Android 16+）。",
+      "iconUrl": "",
+      "id": "nrfr-lmh",
+      "license": "Apache-2.0",
+      "name": "Nrfr",
+      "packageName": "com.lmhcodes.nrfr",
+      "source": {
+        "assetInclude": "^Nrfr-v[\\d.]+\\.apk$",
+        "repo": "lmh-codes/Nrfr",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
