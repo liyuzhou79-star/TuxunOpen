@@ -60,6 +60,8 @@ import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.lastEntry
 import com.tuxunopen.android.data.indexOfEntry
 import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.containsEntry
+import com.tuxunopen.android.data.addEntry
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isEmptyEntry
 import com.tuxunopen.android.data.isNotEmptyEntry
@@ -294,6 +296,10 @@ internal fun RatingsScreen(
     // Default to the first fifteen entries with an expand
     // toggle; per-row app lookup uses an id index.
     var ratingsExpanded by rememberSaveableFalseStateEntry()
+    // ratings-search (v10.276.0): filter the same
+    // best-first list by app name / app id / note
+    // text; summary numbers stay whole-list.
+    var ratingsQuery by rememberSaveableEmptyStringStateEntry()
     // Perf (v6.61.0): associateBy and sortedWith built
     // extra tables/lists and take(15) copied on every
     // recomposition; build directly, sort a copy in
@@ -308,11 +314,36 @@ internal fun RatingsScreen(
         // Same order.
         ratingsSortedCached(state.ratingNotes)
     }
-    val shownRatings = rememberEntry(sorted, ratingsExpanded) {
-        if (ratingsExpanded || sorted.sizeEntry() <= 15) {
+    val filteredRatings = rememberEntry(
+        sorted, ratingsQuery, appById,
+    ) {
+        val q = ratingsQuery.trimEntry()
+        if (q.isEmptyEntry()) {
             sorted
         } else {
-            sorted.subListEntry(0, 15)
+            val out = arrayListEntry<PersonalAppNote>(
+                sorted.sizeEntry()
+            )
+            for (entry in sorted) {
+                val name = appById[entry.appId]?.name
+                if ((name != null &&
+                        name.containsEntry(q, ignoreCase = true)) ||
+                    entry.appId.containsEntry(q, ignoreCase = true) ||
+                    entry.note.containsEntry(q, ignoreCase = true)
+                ) {
+                    out.addEntry(entry)
+                }
+            }
+            out
+        }
+    }
+    val shownRatings = rememberEntry(
+        filteredRatings, ratingsExpanded,
+    ) {
+        if (ratingsExpanded || filteredRatings.sizeEntry() <= 15) {
+            filteredRatings
+        } else {
+            filteredRatings.subListEntry(0, 15)
         }
     }
     // Slim (v6.8.0): the rated list, the noted count
@@ -363,6 +394,59 @@ internal fun RatingsScreen(
                                     " 星。评分和笔记只存在这台手机上。"
                             },
                             color = appOnPrimaryContainerColorEntry()
+                        )
+                    }
+                }
+            }
+            if (sorted.isNotEmptyEntry()) {
+                itemEntry(key = "ratings-search", contentType = "ratings-search") {
+                    AppOutlinedTextFieldEntry(
+                        value = ratingsQuery,
+                        onValueChange = {
+                            ratingsQuery = it.takeEntry(100)
+                        },
+                        modifier = SharedFillMaxWidth,
+                        placeholder = {
+                            AppPlainTextEntry("在评分里搜名称或笔记")
+                        },
+                        leadingIcon = { AppIconEntry(IconSearch) },
+                        trailingIcon = if (ratingsQuery.isNotEmptyEntry()) {
+                            {
+                                AppIconButtonEntry(
+                                    onClick = {
+                                        ratingsQuery = ""
+                                        hapticsTickEntry()
+                                    }
+                                ) {
+                                    AppDescribedIconEntry(
+                                        IconClose,
+                                        contentDescription = "清空搜索"
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                        shape = appExtraLargeShapeEntry()
+                    )
+                }
+                if (ratingsQuery.trimEntry().isNotEmptyEntry()) {
+                    itemEntry(key = "ratings-found", contentType = "ratings-found") {
+                        AppBodyTextEntry(
+                            "找到 " + filteredRatings.sizeEntry() + " 个",
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                    }
+                }
+                if (filteredRatings.isEmptyEntry()) {
+                    itemEntry(key = "ratings-search-empty", contentType = "ratings-search-empty") {
+                        EmptyStateEntry(
+                            icon = IconSearchOff,
+                            title = "没搜到评分",
+                            subtitle = "换个词试试，或者清空搜索看全部评分。",
+                            actionLabel = "清空搜索",
+                            onAction = { ratingsQuery = "" }
                         )
                     }
                 }
@@ -451,7 +535,7 @@ internal fun RatingsScreen(
                     }
                 }
             }
-            if (sorted.sizeEntry() > 15) {
+            if (filteredRatings.sizeEntry() > 15) {
                 itemEntry(key = "ratings-toggle", contentType = "ratings-toggle") {
                     AppTextButtonEntry(
                         onClick = {
@@ -472,7 +556,7 @@ internal fun RatingsScreen(
                             if (ratingsExpanded) {
                                 "收起，只看前十五条"
                             } else {
-                                "展开全部 ${sorted.sizeEntry()} 条"
+                                "展开全部 ${filteredRatings.sizeEntry()} 条"
                             }
                         )
                     }

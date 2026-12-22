@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.276.0 · 5740" to "我的评分可以按名称或笔记搜索，顺序和汇总数字不变，没搜到可一键清空。",
     "v10.275.0 · 5740" to "我的收藏名单可以按星标、最近更新或名称排序，默认顺序不变，搜索标签分组口径不变。",
     "v10.274.0 · 5717" to "首页「最近看过」每行可以单条移除，不用整表清空，其余顺序不变。",
     "v10.273.0 · 5717" to "分类页名单可以按星标、最近更新或名称排序，默认顺序不变，换分类选择保留。",
