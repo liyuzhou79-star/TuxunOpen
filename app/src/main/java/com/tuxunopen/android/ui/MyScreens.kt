@@ -37,6 +37,7 @@ import com.tuxunopen.android.data.clearAppLogEntry
 import com.tuxunopen.android.data.clearDownloadRecordsEntry
 import com.tuxunopen.android.data.clearLastCrashAppLogEntry
 import com.tuxunopen.android.data.countDownloadRecordsEntry
+import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.deleteDownloadRecordsEntry
 import com.tuxunopen.android.data.lastCrashAppLogEntry
 import com.tuxunopen.android.data.listDownloadRecordsEntry
@@ -211,6 +212,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.266.0 · 5356" to "已装清单可以按名称、作者或包名搜索，汇总与批量卸载口径不变。",
     "v10.265.0 · 5356" to "搜索页可以下拉刷新目录，和首页下拉同一动作；关键词和筛选状态不变。",
     "v10.264.0 · 5356" to "分类页可以下拉刷新目录，和首页下拉同一动作；选中分类和展开状态不变。",
     "v10.263.0 · 5356" to "更新页可以下拉重新检测，和右上角刷新按钮同一动作；名单顺序和展开状态不变。",
@@ -2971,6 +2973,7 @@ private fun InstalledScreen(
     // shown in full; default to first 15. Select-all and
     // batch uninstall still cover everything.
     var showAllInstalled by rememberSaveableFalseStateEntry()
+    var installedQuery by rememberSaveableEmptyStringStateEntry()
     var uninstallQueue by rememberEntry {
         mutableStateEntry<List<CatalogApp>>(emptyListEntry())
     }
@@ -3042,6 +3045,23 @@ private fun InstalledScreen(
             tripleEntry(installedApps, totalBytes, updates)
         installedTripleStore(state, builtTriple)
         builtTriple
+        }
+    }
+    val installedFiltered = rememberEntry(installed, installedQuery) {
+        val q = installedQuery.trimEntry()
+        if (q.isEmptyEntry()) {
+            installed
+        } else {
+            val out = arrayListEntry<CatalogApp>(installed.sizeEntry())
+            for (app in installed) {
+                if (app.name.containsEntry(q, ignoreCase = true) ||
+                    app.author.containsEntry(q, ignoreCase = true) ||
+                    app.packageName.containsEntry(q, ignoreCase = true)
+                ) {
+                    out.addEntry(app)
+                }
+            }
+            out
         }
     }
     AppColumnFillMaxSize {
@@ -3161,10 +3181,58 @@ private fun InstalledScreen(
                         }
                     }
                 }
+                itemEntry(key = "installed-search", contentType = "installed-search") {
+                    AppOutlinedTextFieldEntry(
+                        value = installedQuery,
+                        onValueChange = {
+                            installedQuery = it.takeEntry(100)
+                        },
+                        modifier = SharedFillMaxWidth,
+                        placeholder = {
+                            AppPlainTextEntry("在已装里搜名称、作者或包名")
+                        },
+                        leadingIcon = { AppIconEntry(IconSearch) },
+                        trailingIcon = if (installedQuery.isNotEmptyEntry()) {
+                            {
+                                AppIconButtonEntry(
+                                    onClick = { installedQuery = "" }
+                                ) {
+                                    AppDescribedIconEntry(
+                                        IconClose,
+                                        contentDescription = "清空搜索"
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                        shape = appExtraLargeShapeEntry()
+                    )
+                }
+                if (installedQuery.trimEntry().isNotEmptyEntry()) {
+                    itemEntry(key = "installed-found", contentType = "installed-found") {
+                        AppBodyTextEntry(
+                            "找到 " + installedFiltered.sizeEntry() + " 个",
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                    }
+                }
+                if (installedFiltered.isEmptyEntry()) {
+                    itemEntry(key = "installed-search-empty", contentType = "installed-search-empty") {
+                        EmptyStateEntry(
+                            icon = IconSearchOff,
+                            title = "没搜到已装的",
+                            subtitle = "换个词试试，或者清空搜索看全部已装。",
+                            actionLabel = "清空搜索",
+                            onAction = { installedQuery = "" }
+                        )
+                    }
+                }
                 val shownInstalled = if (showAllInstalled) {
-                    installed
+                    installedFiltered
                 } else {
-                    installed.takeCachedEntry(15)
+                    installedFiltered.takeCachedEntry(15)
                 }
                 itemsIndexedEntry(
                     shownInstalled,
@@ -3290,7 +3358,7 @@ private fun InstalledScreen(
                         }
                     }
                 }
-                if (installed.sizeEntry() > 15) {
+                if (installedFiltered.sizeEntry() > 15) {
                     itemEntry(key = "installed-expand", contentType = "installed-expand") {
                         AppTextButtonEntry(
                             onClick = {
@@ -3303,7 +3371,7 @@ private fun InstalledScreen(
                                     "收起，只看前十五个"
                                 } else {
                                     "展开全部 " +
-                                        installed.sizeEntry() + " 个"
+                                        installedFiltered.sizeEntry() + " 个"
                                 }
                             )
                         }
