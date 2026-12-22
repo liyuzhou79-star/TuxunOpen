@@ -91,6 +91,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
@@ -124,6 +126,7 @@ import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.sortByDescendingEntry
+import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.sortByIntDescendingEntry
 import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.trimEntry
@@ -3288,24 +3291,65 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // State restore (v7.9.0): expanded results
         // survive returning to the tab for the same
         // query+category; a new query still resets.
-        var showAllResults by rememberSaveableFalseStateEntry(query, categoryFilter)
+        // search-sort (v10.269.0): user-picked result
+        // order; 0 = relevance (original order,
+        // untouched), 1 = stars, 2 = newest,
+        // 3 = name. Same results, same count.
+        var sortMode by rememberSaveableZeroIntState()
+        var sortMenuOpen by rememberFalseStateEntry()
+        val sortedResults = rememberEntry(results, sortMode) {
+            when (sortMode) {
+                1 -> {
+                    val out = arrayListEntry<CatalogApp>(
+                        results.sizeEntry()
+                    )
+                    out.addAllEntry(results)
+                    out.sortByDescendingEntry {
+                        it.stars ?: -1L
+                    }
+                    out
+                }
+                2 -> {
+                    val out = arrayListEntry<CatalogApp>(
+                        results.sizeEntry()
+                    )
+                    out.addAllEntry(results)
+                    out.sortByDescendingEntry {
+                        it.publishedAt ?: ""
+                    }
+                    out
+                }
+                3 -> {
+                    val out = arrayListEntry<CatalogApp>(
+                        results.sizeEntry()
+                    )
+                    out.addAllEntry(results)
+                    out.sortByEntry {
+                        it.name.lowercaseEntry()
+                    }
+                    out
+                }
+                else -> results
+            }
+        }
+        var showAllResults by rememberSaveableFalseStateEntry(query, categoryFilter, sortMode)
         // Perf (v6.37.0): take(30) copied on every
         // recomposition; cache it on its inputs.
-        val shownResults = rememberEntry(results, showAllResults) {
+        val shownResults = rememberEntry(sortedResults, showAllResults) {
             if (showAllResults) {
-                results
+                sortedResults
             } else {
                 // Perf (v10.33.0): re-entry cache
                 // keyed by the results identity;
                 // same first 30, same order.
-                shownResultsCached(results) ?: runEntry {
+                shownResultsCached(sortedResults) ?: runEntry {
                 // Perf (v6.63.0): take copied; cap-stop.
                 val out = arrayListEntry<CatalogApp>(30)
-                for (app in results) {
+                for (app in sortedResults) {
                     if (out.sizeEntry() >= 30) break
                     out.addEntry(app)
                 }
-                shownResultsStore(results, out)
+                shownResultsStore(sortedResults, out)
                 out
                 }
             }
@@ -3322,13 +3366,113 @@ internal fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 emptyListEntry()
             }
         }
-        AppTextEntry(
-            "找到 ${results.sizeEntry()} 个" +
-                (categoryFilter?.letEntry { "（分类：$it）" } ?: ""),
-            style = appLabelLargeStyleEntry(),
-            color = appOnSurfaceVariantColorEntry(),
-            modifier = SharedPaddingH16V2
-        )
+        AppCenterRowEntry(
+            modifier = SharedFillMaxWidth,
+        ) {
+            AppBoxEntry(modifier = sharedWeightEntry(1f)) {
+                AppTextEntry(
+                    "找到 ${results.sizeEntry()} 个" +
+                        (categoryFilter?.letEntry { "（分类：$it）" } ?: ""),
+                    style = appLabelLargeStyleEntry(),
+                    color = appOnSurfaceVariantColorEntry(),
+                    modifier = SharedPaddingH16V2
+                )
+            }
+            AppBoxEntry {
+                TextButton(
+                    onClick = { sortMenuOpen = true },
+                    shapes = appButtonShapesEntry(),
+                    contentPadding = SharedButtonContentPadding,
+                    colors = appTextButtonColorsEntry(),
+                ) {
+                    AppPlainTextEntry(
+                        "排序：" + when (sortMode) {
+                            1 -> "星标最高"
+                            2 -> "最近更新"
+                            3 -> "名称"
+                            else -> "相关程度"
+                        }
+                    )
+                }
+                DropdownMenu(
+                    expanded = sortMenuOpen,
+                    onDismissRequest = { sortMenuOpen = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { AppPlainTextEntry("相关程度") },
+                        leadingIcon = if (sortMode == 0) {
+                            {
+                                AppIconEntry(
+                                    IconCheckCircle,
+                                    modifier = SharedSize16
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            sortMode = 0
+                            sortMenuOpen = false
+                            hapticsTickEntry()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { AppPlainTextEntry("星标最高") },
+                        leadingIcon = if (sortMode == 1) {
+                            {
+                                AppIconEntry(
+                                    IconCheckCircle,
+                                    modifier = SharedSize16
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            sortMode = 1
+                            sortMenuOpen = false
+                            hapticsTickEntry()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { AppPlainTextEntry("最近更新") },
+                        leadingIcon = if (sortMode == 2) {
+                            {
+                                AppIconEntry(
+                                    IconCheckCircle,
+                                    modifier = SharedSize16
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            sortMode = 2
+                            sortMenuOpen = false
+                            hapticsTickEntry()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { AppPlainTextEntry("名称") },
+                        leadingIcon = if (sortMode == 3) {
+                            {
+                                AppIconEntry(
+                                    IconCheckCircle,
+                                    modifier = SharedSize16
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            sortMode = 3
+                            sortMenuOpen = false
+                            hapticsTickEntry()
+                        },
+                    )
+                }
+            }
+        }
         if (suggestions.isNotEmptyEntry()) {
             AppFlowRowFillH16V4Spaced8 {
                 AppTitleSemiBoldTextEntry(

@@ -212,6 +212,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.269.0 · 5356" to "搜索结果可以按星标、最近更新或名称排序，默认相关程度顺序不变。",
     "v10.268.0 · 5356" to "下载记录和离线安装包都可以搜索，汇总与清理口径不变。",
     "v10.267.0 · 5356" to "我的收藏可以按名称、作者或包名搜索，分组标签与导出导入口径不变。",
     "v10.266.0 · 5356" to "已装清单可以按名称、作者或包名搜索，汇总与批量卸载口径不变。",
