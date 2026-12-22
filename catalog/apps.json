@@ -15343,6 +15343,306 @@
         "repo": "Xodiosx/XoDos-Ark",
         "type": "github"
       }
+    },
+    {
+      "author": "pluscubed",
+      "category": "工具系统",
+      "description": "用 Chrome Custom Tabs 预加载屏幕上的链接。",
+      "iconUrl": "",
+      "id": "anticipate",
+      "license": "GPL-3.0",
+      "name": "Anticipate",
+      "packageName": "com.pluscubed.anticipate",
+      "source": {
+        "assetInclude": "^com\\.pluscubed\\.anticipate_[\\d.]+\\.apk$",
+        "repo": "pluscubed/anticipate",
+        "type": "github"
+      }
+    },
+    {
+      "author": "The412Banner",
+      "category": "工具系统",
+      "description": "电池日志与健康图表。",
+      "iconUrl": "",
+      "id": "batterylog",
+      "license": "GPL-3.0",
+      "name": "BatteryLog",
+      "packageName": "com.the412banner.batterylog.debug",
+      "source": {
+        "assetInclude": "^BatteryLog-v[\\d.]+-[0-9a-f]+\\.apk$",
+        "repo": "The412Banner/BatteryLog",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Verlintas",
+      "category": "工具系统",
+      "description": "自带 API key 的原生 AI 聊天客户端。",
+      "iconUrl": "",
+      "id": "better-ai-chat",
+      "license": "MIT",
+      "name": "BetterAIChat",
+      "packageName": "com.betteraichat",
+      "source": {
+        "assetInclude": "^BetterAIChat-[\\d.]+-full\\.apk$",
+        "repo": "Verlintas/BetterAIChat",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Antony-12s",
+      "category": "工具系统",
+      "description": "只读电池监测。",
+      "iconUrl": "",
+      "id": "catfish-battery",
+      "license": "Apache-2.0",
+      "name": "CatfishBattery",
+      "packageName": "com.catfish.battery",
+      "source": {
+        "assetInclude": "^catfish_battery_[\\d.]+_release\\.apk$",
+        "repo": "Antony-12s/CatfishBattery",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xiaoeyv",
+      "category": "工具系统",
+      "description": "轻量原生电池/充电监测。",
+      "iconUrl": "",
+      "id": "charge-x",
+      "license": "MIT",
+      "name": "Charge-X",
+      "packageName": "com.xiaoeyv.chargex",
+      "source": {
+        "assetInclude": "^Charge-X-v[\\d.]+\\.apk$",
+        "repo": "xiaoeyv/Charge-X",
+        "type": "github"
+      }
+    },
+    {
+      "author": "x13a",
+      "category": "工具系统",
+      "description": "清理剪贴板内容。",
+      "iconUrl": "",
+      "id": "clipeus",
+      "license": "GPL-3.0",
+      "name": "Clipeus",
+      "packageName": "me.lucky.clipeus",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "x13a/Clipeus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "czlucius",
+      "category": "工具系统",
+      "description": "扫描与生成二维码/条形码。",
+      "iconUrl": "",
+      "id": "code-scanner",
+      "license": "AGPL-3.0",
+      "name": "Code Scanner",
+      "packageName": "com.czlucius.scan",
+      "source": {
+        "assetInclude": "^code-scanner-[\\d.]+\\.apk$",
+        "repo": "czlucius/code-scanner",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kiowx",
+      "category": "工具系统",
+      "description": "本地深度清理与存储管理。",
+      "iconUrl": "",
+      "id": "deep-cleaner",
+      "license": "Apache-2.0",
+      "name": "Deep Cleaner",
+      "packageName": "com.kiowx.deepcleaner",
+      "source": {
+        "assetInclude": "^Deep-Cleaner-[\\d.]+-release\\.apk$",
+        "repo": "Kiowx/Deep_Cleaner",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Xtratter",
+      "category": "工具系统",
+      "description": "htop 式进程与资源监控。",
+      "iconUrl": "",
+      "id": "droidtop",
+      "license": "GPL-3.0",
+      "name": "DroidTop",
+      "packageName": "io.github.xtratter.droidtop",
+      "source": {
+        "assetInclude": "^DroidTop-v[\\d.]+\\.apk$",
+        "repo": "Xtratter/droidtop",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aiyu-ayaan",
+      "category": "工具系统",
+      "description": "Jetpack Compose 文件管理器。",
+      "iconUrl": "",
+      "id": "findex",
+      "license": "Apache-2.0",
+      "name": "Findex",
+      "packageName": "com.aiyu.findex",
+      "source": {
+        "assetInclude": "^Findex-[\\d.]+\\.apk$",
+        "repo": "aiyu-ayaan/Findex",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bqj6666",
+      "category": "工具系统",
+      "description": "水月雨蓝牙耳机弹窗连接工具。",
+      "iconUrl": "",
+      "id": "fxxk-moondrop",
+      "license": "GPL-3.0",
+      "name": "FxxkMoondrop",
+      "packageName": "com.fxxkmoondrop.secret",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "bqj6666/FxxkMoondrop",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mrndstvndv",
+      "category": "工具系统",
+      "description": "命令面板式全局搜索：启动应用、搜设备内容。",
+      "iconUrl": "",
+      "id": "omniprompt",
+      "license": "GPL-3.0",
+      "name": "OmniPrompt",
+      "packageName": "com.mrndstvndv.search",
+      "source": {
+        "assetInclude": "^search-v[\\d.]+\\.apk$",
+        "repo": "mrndstvndv/OmniPrompt",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yunyu614",
+      "category": "工具系统",
+      "description": "玩机工具箱：模块浏览、应用冻结、分区管理等。",
+      "iconUrl": "",
+      "id": "omnix",
+      "license": "MIT",
+      "name": "Omnix",
+      "packageName": "com.dsh.modrepo",
+      "source": {
+        "assetInclude": "^Omnix-[\\d.]+\\.apk$",
+        "repo": "yunyu614/omnix",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ZacSweers",
+      "category": "工具系统",
+      "description": "从图片生成配色板。",
+      "iconUrl": "",
+      "id": "palette-helper",
+      "license": "Apache-2.0",
+      "name": "PaletteHelper",
+      "packageName": "io.sweers.palettehelper",
+      "source": {
+        "assetInclude": "^palettehelper-release\\.apk$",
+        "repo": "ZacSweers/palettehelper",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tanvirr007",
+      "category": "工具系统",
+      "description": "存储空间分析，树状图看占用。",
+      "iconUrl": "",
+      "id": "quarry",
+      "license": "Apache-2.0",
+      "name": "Quarry",
+      "packageName": "app.quarry.tanvir.info",
+      "source": {
+        "assetInclude": "^Quarry-v[\\d.]+\\.apk$",
+        "repo": "tanvirr007/quarry-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "n1th1n-19",
+      "category": "工具系统",
+      "description": "实时系统监控小部件：CPU、内存、电池、网络。",
+      "iconUrl": "",
+      "id": "rtmon",
+      "license": "MIT",
+      "name": "RTMON",
+      "packageName": "com.nothing.systemwidget",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "n1th1n-19/RTMON",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bonepeople",
+      "category": "工具系统",
+      "description": "清理 SD 卡垃圾文件。",
+      "iconUrl": "",
+      "id": "sdcard-cleaner",
+      "license": "GPL-3.0",
+      "name": "SDCardCleaner",
+      "packageName": "com.bonepeople.android.sdcardcleaner",
+      "source": {
+        "assetInclude": "^SDCardCleaner_release_[\\d.]+\\.apk$",
+        "repo": "bonepeople/SDCardCleaner",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cajdata",
+      "category": "工具系统",
+      "description": "数字健康：拦截无意识刷手机。",
+      "iconUrl": "",
+      "id": "tapblok",
+      "license": "Apache-2.0",
+      "name": "TapBlok",
+      "packageName": "com.cj.tapblok",
+      "source": {
+        "assetInclude": "^TapBlok-v[\\d.]+\\.apk$",
+        "repo": "cajdata/TapBlok",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MuntashirAkon",
+      "category": "工具系统",
+      "description": "把 apkm 安装包转换成 apks。",
+      "iconUrl": "",
+      "id": "unapkm",
+      "license": "GPL-3.0",
+      "name": "UnApkm",
+      "packageName": "io.github.muntashirakon.unapkm",
+      "source": {
+        "assetInclude": "^UnApkm\\.apk$",
+        "repo": "MuntashirAkon/unapkm-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "adeekshith",
+      "category": "工具系统",
+      "description": "为 WhatsApp 等聊天应用自动回复。",
+      "iconUrl": "",
+      "id": "watomatic",
+      "license": "GPL-3.0",
+      "name": "Watomatic",
+      "packageName": "com.parishod.watomatic",
+      "source": {
+        "assetInclude": "^Watomatic-[\\d_]+\\.apk$",
+        "repo": "adeekshith/watomatic",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
