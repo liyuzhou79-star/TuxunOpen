@@ -23559,6 +23559,310 @@
         "repo": "skidworks-openengineering/SimpleBoot",
         "type": "github"
       }
+    },
+    {
+      "author": "phoenixsky",
+      "category": "官方外链",
+      "description": "Flutter 版玩Android第三方客户端（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-fun-android-flutter",
+      "license": "NOASSERTION",
+      "name": "玩Android FunAndroid",
+      "packageName": "cn.phoenixsky.wan_android",
+      "source": {
+        "assetInclude": "^FunAndroid_[\\d.]+\\.apk$",
+        "repo": "phoenixsky/fun_android_flutter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TakWolf",
+      "category": "影音阅读",
+      "description": "CNode 社区第三方原生客户端，Material Design 风格，支持夜间模式。",
+      "iconUrl": "",
+      "id": "cnode-material-design",
+      "license": "Apache-2.0",
+      "name": "CNode Material Design",
+      "packageName": "org.cnodejs.android.md",
+      "source": {
+        "assetInclude": "^CNodeMD-v[\\d.]+\\.apk$",
+        "repo": "TakWolf/CNode-Material-Design",
+        "type": "github"
+      }
+    },
+    {
+      "author": "molihuan",
+      "category": "工具系统",
+      "description": "将哔哩哔哩缓存视频合并导出为 MP4，支持安卓端缓存。",
+      "iconUrl": "",
+      "id": "hlbmerge",
+      "license": "Apache-2.0",
+      "name": "哔哩缓存合并 hlbmerge",
+      "packageName": "com.molihuan.hlbmerge",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "molihuan/hlbmerge_flutter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Yu2002s",
+      "category": "工具系统",
+      "description": "第三方蓝奏云客户端，双面板快速管理文件。",
+      "iconUrl": "",
+      "id": "split-lanzou",
+      "license": "Apache-2.0",
+      "name": "蓝奏云 SplitLanzou",
+      "packageName": "com.lanzou.cloud",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Yu2002s/SplitLanzou",
+        "type": "github"
+      }
+    },
+    {
+      "author": "darusc",
+      "category": "工具系统",
+      "description": "把安卓手机变成电脑的鼠标与键盘。",
+      "iconUrl": "",
+      "id": "mousedroid",
+      "license": "MIT",
+      "name": "Mousedroid",
+      "packageName": "com.darusc.mousedroid",
+      "source": {
+        "assetInclude": "^Mousedroid\\.apk$",
+        "repo": "darusc/Mousedroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "notune",
+      "category": "工具系统",
+      "description": "离线语音输入键盘与实时字幕工具。",
+      "iconUrl": "",
+      "id": "offline-voice-input",
+      "license": "Apache-2.0",
+      "name": "Offline Voice Input",
+      "packageName": "dev.notune.transcribe",
+      "source": {
+        "assetInclude": "^offline-voice-input-[\\d.]+\\.apk$",
+        "repo": "notune/android_transcribe_app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NLick47",
+      "category": "浏览器隐私",
+      "description": "Rust 实现的本地 TLS 代理，改善常用站点连通性。",
+      "iconUrl": "",
+      "id": "hakimi",
+      "license": "MIT",
+      "name": "Hakimi",
+      "packageName": "com.hakimi.probe",
+      "source": {
+        "assetInclude": "^hakimi-[\\d.]+-android\\.apk$",
+        "repo": "NLick47/hakimi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bapaws",
+      "category": "工具系统",
+      "description": "基于 ChatGPT API 的开源聊天客户端。",
+      "iconUrl": "",
+      "id": "answer-chat",
+      "license": "GPL-3.0",
+      "name": "小答 Answer",
+      "packageName": "com.bapaws.answer",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "bapaws/answer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bileizhen",
+      "category": "影音阅读",
+      "description": "支持网易云音乐库与 Navidrome 自建曲库的音乐客户端，可双人一起听。",
+      "iconUrl": "",
+      "id": "current-music-x",
+      "license": "GPL-3.0",
+      "name": "CurrentMusicX",
+      "packageName": "com.bileizhen.currentmusic",
+      "source": {
+        "assetInclude": "^CurrentMusic-Android-v[\\d.]+\\.apk$",
+        "repo": "bileizhen/CurrentMusicX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xihan123",
+      "category": "影音阅读",
+      "description": "使用 AGE 动漫 API 的第三方安卓客户端。",
+      "iconUrl": "",
+      "id": "age-anime",
+      "license": "GPL-3.0",
+      "name": "AGE 动漫",
+      "packageName": "cn.xihan.age",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "xihan123/AGE",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bjzhou",
+      "category": "影音阅读",
+      "description": "酷安第三方开源客户端（Kotlin 实现）。",
+      "iconUrl": "",
+      "id": "coolapk-kotlin",
+      "license": "GPL-2.0",
+      "name": "酷安开源版",
+      "packageName": "bjzhou.coolapk.app",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "bjzhou/Coolapk-kotlin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "infinityf4p",
+      "category": "影音阅读",
+      "description": "原生 Compose 的非官方贴吧客户端，无广告，支持搜索、收藏与媒体查看。",
+      "iconUrl": "",
+      "id": "tieba-pure",
+      "license": "GPL-3.0",
+      "name": "TiebaPure 贴吧",
+      "packageName": "dev.infinityf4p.tiebapure",
+      "source": {
+        "assetInclude": "^TiebaPure-Android-v[\\d.]+\\.apk$",
+        "repo": "infinityf4p/TiebaPure-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xuange6610",
+      "category": "影音阅读",
+      "description": "自托管同步观影客户端，多人异地同步播放视频并聊天。",
+      "iconUrl": "",
+      "id": "syncwatch",
+      "license": "Apache-2.0",
+      "name": "SyncWatch 同步观影",
+      "packageName": "com.xuan.syncwatch",
+      "source": {
+        "assetInclude": "^SyncWatch-Android-v[\\d.]+-universal\\.apk$",
+        "repo": "xuange6610/SyncWatch",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cooaer",
+      "category": "影音阅读",
+      "description": "Compose 构建的 V2EX 第三方客户端。",
+      "iconUrl": "",
+      "id": "v2compose",
+      "license": "GPL-3.0",
+      "name": "V2Compose",
+      "packageName": "io.github.v2compose",
+      "source": {
+        "assetInclude": "^v2v-v[\\d.]+-foss\\.apk$",
+        "repo": "cooaer/v2compose",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jiabenguiyin",
+      "category": "影音阅读",
+      "description": "面向智能手表、旧手机与低性能设备的轻量哔哩哔哩客户端。",
+      "iconUrl": "",
+      "id": "bili-terminal-revival",
+      "license": "GPL-3.0",
+      "name": "哔哩终端复活版",
+      "packageName": "com.RobinNotBad.BiliClient",
+      "source": {
+        "assetInclude": "^BiliTerminal-[\\d.]+-\\d+-release\\.apk$",
+        "repo": "jiabenguiyin/BiliTerminal-Revival",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Duzc01",
+      "category": "官方外链",
+      "description": "NGA 第三方安卓客户端（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-lumaga",
+      "license": "NOASSERTION",
+      "name": "LumaGA",
+      "packageName": "com.bugenzhao.mnga",
+      "source": {
+        "assetInclude": "^LumaGA_[\\d.]+\\.apk$",
+        "repo": "Duzc01/LumaGA",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gaoxipeng",
+      "category": "官方外链",
+      "description": "无广告的微博第三方安卓客户端（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-android16-weibo",
+      "license": "NOASSERTION",
+      "name": "无广告微博客户端",
+      "packageName": "com.example.myweibo",
+      "source": {
+        "assetInclude": "^Weibo-\\d+-build\\d+\\.apk$",
+        "repo": "gaoxipeng/Android_16_Weibo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "XiaoshengTongxue",
+      "category": "影音阅读",
+      "description": "第三方小红书客户端，原生界面加 WebView 内容层。",
+      "iconUrl": "",
+      "id": "batared",
+      "license": "Apache-2.0",
+      "name": "Batared 小红书",
+      "packageName": "com.batared",
+      "source": {
+        "assetInclude": "^Batared-[\\d.]+-\\d+-release-signed\\.apk$",
+        "repo": "XiaoshengTongxue/Batared",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Costben",
+      "category": "官方外链",
+      "description": "Compose 从零实现的哔哩哔哩第三方客户端（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-bilico",
+      "license": "NOASSERTION",
+      "name": "BiliCO",
+      "packageName": "erl.bilico",
+      "source": {
+        "assetInclude": "^BiliCO-android-release\\.apk$",
+        "repo": "Costben/BiliCO",
+        "type": "github"
+      }
+    },
+    {
+      "author": "liang-coder",
+      "category": "影音阅读",
+      "description": "哔哩哔哩第三方 TV 客户端。",
+      "iconUrl": "",
+      "id": "blili",
+      "license": "MIT",
+      "name": "BLILI",
+      "packageName": "com.xlxu.blili",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release_v[\\d.]+\\+\\d+\\.apk$",
+        "repo": "liang-coder/BLILI",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
