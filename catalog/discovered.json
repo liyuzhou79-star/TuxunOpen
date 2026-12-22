@@ -321773,7 +321773,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 2,
+        "daysSinceRelease": 3,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -322957,7 +322957,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 70,
+        "daysSinceRelease": 71,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
