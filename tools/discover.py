@@ -4666,7 +4666,11 @@ def search_page(seed):
     return 1 + (seed // 2) % 10
 
 
-def next_probe_page(pg, got, has_unknown, seen):
+UNKNOWN_PER_QUERY_TARGET = 25
+
+
+def next_probe_page(pg, got, unknown_count, seen,
+                    target=UNKNOWN_PER_QUERY_TARGET):
     """Next search page to probe for one query, or None.
 
     Convicted 2026-12-21 (run 50701286384): page 7 x
@@ -4674,19 +4678,32 @@ def next_probe_page(pg, got, has_unknown, seen):
     0 repos across 128 queries - a deep page in a
     narrow star band needs >600 in-band results, and
     the old walk broke on empty pages without ever
-    probing shallower, so checked stayed 0. Now: an
-    empty page probes page 1 (then forward via the
-    all-known rule), an all-known page probes one
-    deeper, any unknown repo stops the walk. Pages
-    stay within Search's first-1000 window (1-10);
-    caller caps probes per query, same rate bucket,
-    gates unchanged."""
-    if has_unknown:
+    probing shallower, so checked stayed 0. Empty
+    pages probe page 1, all-known full pages probe
+    one deeper; pages stay within Search's first-1000
+    window (1-10), caller caps probes per query, same
+    rate bucket, gates unchanged.
+
+    Convicted again 2026-12-22 (first post-fix run:
+    checked 149 passed 0, search 294 repos from 128
+    queries): the walk stopped at the FIRST unknown
+    repo on a page, so a page of 99 known + 1 unknown
+    ended the query with almost no yield and the
+    check cap starved. Now the walk keeps probing
+    until the query has collected `target` unknown
+    repos (or probes/pages run out): full pages go
+    deeper, a partial page means the tail is here so
+    it walks shallower toward the full pages instead
+    of deeper into emptiness. Ordering/yield only -
+    every gate is re-applied in _check_repo exactly
+    as before, anti-features/stale/no-apk included.
+    """
+    if unknown_count >= target:
         return None
     if got == 0:
         return 1 if pg > 1 and 1 not in seen else None
-    nxt = pg + 1
-    return nxt if nxt <= 10 and nxt not in seen else None
+    nxt = pg + 1 if got >= 100 else pg - 1
+    return nxt if 1 <= nxt <= 10 and nxt not in seen else None
 
 
 class TokenBucket:
@@ -7248,6 +7265,34 @@ def discovery_quality_report(candidates, added, added_external,
         for reason in record.get("reasons") or []:
             kind = _candidate_reason_kind(reason)
             reason_counts[kind] = reason_counts.get(kind, 0) + 1
+    # Anti-feature breakdown by name (2026-12-22 diagnosis):
+    # the blanket kind hid that NonFreeNet/TetheredNet were
+    # 562 of 589 held while Tracking/Ads were 49 - the gate
+    # stays exactly as strict, but the report now names the
+    # split (and how many were held by anti-features alone)
+    # so the blocker is never a single opaque number again.
+    anti_counts = {}
+    anti_sole_counts = {}
+    for record in candidates:
+        names = [n for n in (record.get("antiFeatures") or [])
+                 if isinstance(n, str) and n]
+        if not names:
+            for reason in record.get("reasons") or []:
+                if isinstance(reason, str) and \
+                        "anti-features exclude" in reason:
+                    names = [n.strip().split(" (")[0]
+                             for n in reason.split(":", 1)[-1]
+                             .split(",") if n.strip()]
+        for name in names:
+            anti_counts[name] = anti_counts.get(name, 0) + 1
+        if names and len(record.get("reasons") or []) == 1:
+            for name in names:
+                anti_sole_counts[name] = \
+                    anti_sole_counts.get(name, 0) + 1
+    anti_counts = dict(sorted(
+        anti_counts.items(), key=lambda kv: (-kv[1], kv[0])))
+    anti_sole_counts = dict(sorted(
+        anti_sole_counts.items(), key=lambda kv: (-kv[1], kv[0])))
     reason_total = sum(reason_counts.values())
     reason_counts = dict(sorted(reason_counts.items(),
                                 key=lambda kv: (-kv[1], kv[0])))
@@ -7291,6 +7336,8 @@ def discovery_quality_report(candidates, added, added_external,
                 kind: pct(count, reason_total)
                 for kind, count in reason_counts.items()},
             "topBlocker": top_blocker,
+            "antiFeatureCounts": anti_counts,
+            "antiFeatureSoleCounts": anti_sole_counts,
             "capHeldCount": reason_counts.get("cap-held", 0),
             "duplicateCount": reason_counts.get("duplicate", 0),
             "suggestedCategories": tally(
@@ -7487,7 +7534,7 @@ def main():
             # known pages probe deeper; at most 6
             # probes per query, same rate bucket,
             # gates unchanged.
-            pg, seen = page, set()
+            pg, seen, unknown_found = page, set(), 0
             for _probe in range(6):
                 if pg is None or pg in seen:
                     break
@@ -7504,11 +7551,12 @@ def main():
                     break
                 got = data.get("items", [])
                 items.extend(got)
+                unknown_found += sum(
+                    1 for item in got
+                    if item["full_name"].lower()
+                    not in known_repos)
                 pg = next_probe_page(
-                    pg, len(got), any(
-                        item["full_name"].lower()
-                        not in known_repos for item in got),
-                    seen)
+                    pg, len(got), unknown_found, seen)
         return items
 
     found = {}

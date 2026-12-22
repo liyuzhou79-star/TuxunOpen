@@ -141,15 +141,45 @@ class GateAndGuardTest(unittest.TestCase):
         self.assertIsNone(
             discover.next_probe_page(1, 0, False, {1}))
         self.assertEqual(
-            discover.next_probe_page(7, 100, False, {7}), 8)
+            discover.next_probe_page(7, 100, 0, {7}), 8)
+        # First unknown no longer ends the query (2026-12-22:
+        # checked 149 from 128 queries); walk until target.
+        self.assertEqual(
+            discover.next_probe_page(7, 100, 1, {7}), 8)
+        self.assertIsNone(discover.next_probe_page(
+            7, 100, discover.UNKNOWN_PER_QUERY_TARGET, {7}))
+        # Partial page: tail is here, walk shallower.
+        self.assertEqual(
+            discover.next_probe_page(7, 30, 2, {7}), 6)
         self.assertIsNone(
-            discover.next_probe_page(7, 100, True, {7}))
+            discover.next_probe_page(1, 30, 2, {1}))
         self.assertIsNone(
             discover.next_probe_page(10, 100, False, {10}))
         self.assertEqual(
             discover.next_probe_page(1, 100, False, {7, 1}), 2)
         self.assertEqual(
             discover.FDROID_MAX_CHECK_PER_RUN, 800)
+
+    def test_held_reasons_anti_feature_breakdown(self):
+        report = discover.discovery_quality_report(
+            [{"reasons": ["anti-features exclude in-store "
+                          "listing: NonFreeNet"],
+              "antiFeatures": ["NonFreeNet"]},
+             {"reasons": ["anti-features exclude in-store "
+                          "listing: Tracking,Ads",
+                          "not updated within 365 days"],
+              "antiFeatures": ["Tracking", "Ads"]},
+             {"reasons": ["no GitHub release"]}],
+            [], [], [], checked=3)
+        held = report["heldReasons"]
+        self.assertEqual(held["antiFeatureCounts"],
+                         {"NonFreeNet": 1, "Tracking": 1,
+                          "Ads": 1})
+        self.assertEqual(held["antiFeatureSoleCounts"],
+                         {"NonFreeNet": 1})
+        # Gates unchanged in intent: caps stay pinned.
+        self.assertEqual(discover.MAX_ADD_PER_RUN, 600)
+        self.assertEqual(discover.QUERIES_PER_RUN, 128)
 
     def test_crawl_thresholds_unchanged(self):
         self.assertEqual(crawl.FEATURED_LIMIT, 12)

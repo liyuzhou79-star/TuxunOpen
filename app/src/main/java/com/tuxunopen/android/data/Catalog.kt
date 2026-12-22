@@ -3555,6 +3555,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim104 = root.optInt("slim104", 0) == 1
+        // Slim (v10.221.0): hundred-fifth slim, bundled
+        // fallback only (top-level slim105
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim105 = root.optInt("slim105", 0) == 1
+        fun expandSlim105Text(value: String): String =
+            value
+                .replace("ÄM", "drops")
+                .replace("ÄL", "Photo")
+                .replace("ÄK", "Dolby")
+                .replace("ÄJ", "Songs")
+                .replace("ÄI", "Philips")
+                .replace("ÄH", "tagging")
+                .replace("ÄG", "MagicOS")
+                .replace("ÄF", "Shuffle")
+                .replace("ÄE", "malware")
+                .replace("ÄD", "Content")
+                .replace("ÄC", "capsule")
+                .replace("ÄB", "approve")
+                .replace("ÄA", "usually")
+                .replace("Äz", "MaaCore")
+                .replace("Äy", "rewrote")
+                .replace("Äx", "ringing")
+                .replace("Äw", "Thermal")
+                .replace("Äv", "Command")
+                .replace("Äu", "helping")
+                .replace("Ät", "learned")
+                .replace("Äs", "whisper")
+                .replace("Är", "Bramble")
+                .replace("Äq", "AdGuard")
+                .replace("Äp", "Flipper")
+                .replace("Äo", "Gopeed-")
+                .replace("Än", "Dropbox")
+                .replace("Äm", "Atrafon")
+                .replace("Äl", "SillyTavern")
+                .replace("Äk", "eligibility")
+                .replace("Äj", "Synchronize")
+                .replace("Äi", "Temperature")
+                .replace("Äh", "DecentPaste")
+                .replace("Äg", "incremental")
+                .replace("Äf", "Harvester57")
+                .replace("Äe", "WildKernels")
+                .replace("Äd", "Transcribro")
+                .replace("Äc", "instruction")
+                .replace("Äb", "rectangular")
+                .replace("Äa", "Progressive")
+                .replace("Ä9", "cherry-pick")
+                .replace("Ä8", "autojs6.com")
+                .replace("Ä7", "Persistence")
+                .replace("Ä6", "appropriate")
+                .replace("Ä5", "com.deepseek.harness.beta")
+                .replace("Ä4", "DecentPaste_0.8.1_x64.dmg")
+                .replace("Ä3", "Gtamp-via-proofsign-drop-")
+                .replace("Ä2", "lazer...2026.1215.0-lazer")
+                .replace("Ä1", "GL_EXT_clip_cull_distance")
         fun expandSlim104Text(value: String): String =
             value
                 .replace("ÃM", "Dutch")
@@ -3605,56 +3664,78 @@ object CatalogParser {
                 .replace("Ã3", "Aster-Mail-1.0.48-full.apk")
                 .replace("Ã2", "Aster-Mail-1.0.49-full.apk")
                 .replace("Ã1", "Hls.Events.BUFFER_APPENDED")
-        fun expandSlim103Text(value: String): String =
-            value
-                .replace("ÂM", "guest")
-                .replace("ÂL", "flags")
-                .replace("ÂK", "alpha")
-                .replace("ÂJ", "drive")
-                .replace("ÂI", "paste")
-                .replace("ÂH", "cause")
-                .replace("ÂG", "v1.0.6")
-                .replace("ÂF", "person")
-                .replace("ÂE", "sqlpxc")
-                .replace("ÂD", "v0.6.0")
-                .replace("ÂC", "v1.3.1")
-                .replace("ÂB", "worlds")
-                .replace("ÂA", "narrow")
-                .replace("Âz", "arrows")
-                .replace("Ây", "enough")
-                .replace("Âx", "SQLite")
-                .replace("Âw", "circle")
-                .replace("Âv", "Branch")
-                .replace("Âu", "finger")
-                .replace("Ât", "navbar")
-                .replace("Âs", "scheme")
-                .replace("Âr", "insets")
-                .replace("Âq", "schema")
-                .replace("Âp", "Handle")
-                .replace("Âo", "v1.3.3...v1.3.4")
-                .replace("Ân", "v3.1.0...v3.1.1")
-                .replace("Âm", "v2.4.3...v2.4.4")
-                .replace("Âl", "v0.6.1...v0.6.2")
-                .replace("Âk", "v0.6.2...v0.6.3")
-                .replace("Âj", "v1.5.0...v1.5.1")
-                .replace("Âi", "v0.2.0...v0.2.1")
-                .replace("Âh", "t-x64-1.8.0.msi")
-                .replace("Âg", "v1.5.8...v1.5.9")
-                .replace("Âf", "v2.7.1...v2.8.0")
-                .replace("Âe", "v4.3.0...v4.4.0")
-                .replace("Âd", "v0.1.2...v0.1.3")
-                .replace("Âc", "v0.1.3...v0.1.4")
-                .replace("Âb", "v0.5.1...v0.5.2")
-                .replace("Âa", "green-green-avk")
-                .replace("Â9", "WriteNoResponse")
-                .replace("Â8", "v0.3.5...v0.3.6")
-                .replace("Â7", "udhaykumarbala.")
-                .replace("Â6", "v2.4.1...v2.4.2")
-                .replace("Â5", "v0.7.7...v0.7.8")
-                .replace("Â4", "v1.6.2...v1.6.3")
-                .replace("Â3", "E-x64-2.2.0.App")
-                .replace("Â2", "t-x64-2.2.0.zip")
-                .replace("Â1", "MIXER_BEHAVIOR_BIT_PERFECT")
+        fun expandSlim103Text(value: String): String {
+            // Single-pass expansion (v10.176.0):
+            // one scan instead of 48 replace
+            // passes; output identical (no plain
+            // phrase contains the token prefix).
+            val out = StringBuilder(value.length + 64)
+            var i = 0
+            while (i < value.length) {
+                val c = value[i]
+                if (c == 'Â' && i + 1 < value.length) {
+                    val plain = when (value[i + 1]) {
+                        'M' -> "guest"
+                        'L' -> "flags"
+                        'K' -> "alpha"
+                        'J' -> "drive"
+                        'I' -> "paste"
+                        'H' -> "cause"
+                        'G' -> "v1.0.6"
+                        'F' -> "person"
+                        'E' -> "sqlpxc"
+                        'D' -> "v0.6.0"
+                        'C' -> "v1.3.1"
+                        'B' -> "worlds"
+                        'A' -> "narrow"
+                        'z' -> "arrows"
+                        'y' -> "enough"
+                        'x' -> "SQLite"
+                        'w' -> "circle"
+                        'v' -> "Branch"
+                        'u' -> "finger"
+                        't' -> "navbar"
+                        's' -> "scheme"
+                        'r' -> "insets"
+                        'q' -> "schema"
+                        'p' -> "Handle"
+                        'o' -> "v1.3.3...v1.3.4"
+                        'n' -> "v3.1.0...v3.1.1"
+                        'm' -> "v2.4.3...v2.4.4"
+                        'l' -> "v0.6.1...v0.6.2"
+                        'k' -> "v0.6.2...v0.6.3"
+                        'j' -> "v1.5.0...v1.5.1"
+                        'i' -> "v0.2.0...v0.2.1"
+                        'h' -> "t-x64-1.8.0.msi"
+                        'g' -> "v1.5.8...v1.5.9"
+                        'f' -> "v2.7.1...v2.8.0"
+                        'e' -> "v4.3.0...v4.4.0"
+                        'd' -> "v0.1.2...v0.1.3"
+                        'c' -> "v0.1.3...v0.1.4"
+                        'b' -> "v0.5.1...v0.5.2"
+                        'a' -> "green-green-avk"
+                        '9' -> "WriteNoResponse"
+                        '8' -> "v0.3.5...v0.3.6"
+                        '7' -> "udhaykumarbala."
+                        '6' -> "v2.4.1...v2.4.2"
+                        '5' -> "v0.7.7...v0.7.8"
+                        '4' -> "v1.6.2...v1.6.3"
+                        '3' -> "E-x64-2.2.0.App"
+                        '2' -> "t-x64-2.2.0.zip"
+                        '1' -> "MIXER_BEHAVIOR_BIT_PERFECT"
+                        else -> null
+                    }
+                    if (plain != null) {
+                        out.append(plain)
+                        i += 2
+                        continue
+                    }
+                }
+                out.append(c)
+                i++
+            }
+            return out.toString()
+        }
         fun expandSlim102Text(value: String): String {
             // Single-pass expansion (v10.176.0):
             // one scan instead of 48 replace
@@ -9229,7 +9310,6 @@ object CatalogParser {
                         'p' -> "favorite"
                         'o' -> "Real-time"
                         'n' -> "directory"
-                        'm' -> "upgrading"
                         'l' -> "AirBridge"
                         'k' -> "VSCodroid"
                         'j' -> "MorpheApp"
@@ -10238,6 +10318,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim105 && out.indexOf('Ä') >= 0) out = expandSlim105Text(out)
             if (slim104 && out.indexOf('Ã') >= 0) out = expandSlim104Text(out)
             if (slim103 && out.indexOf('Â') >= 0) out = expandSlim103Text(out)
             if (slim102 && out.indexOf('Á') >= 0) out = expandSlim102Text(out)
@@ -10751,7 +10832,7 @@ object CatalogParser {
                     }
                 }
             }
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83 || slim84 || slim85 || slim86 || slim87 || slim88 || slim89 || slim90 || slim91 || slim92 || slim93 || slim94 || slim95 || slim96 || slim97 || slim98 || slim99 || slim100 || slim101 || slim102 || slim103 || slim104) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83 || slim84 || slim85 || slim86 || slim87 || slim88 || slim89 || slim90 || slim91 || slim92 || slim93 || slim94 || slim95 || slim96 || slim97 || slim98 || slim99 || slim100 || slim101 || slim102 || slim103 || slim104 || slim105) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
