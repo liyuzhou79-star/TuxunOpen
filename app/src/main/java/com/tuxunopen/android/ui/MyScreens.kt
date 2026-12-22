@@ -212,6 +212,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.272.0 · 5637" to "详情页竖屏底部常驻安装条，滑到截图、介绍或版本历史时不用滑回顶部就能装。",
     "v10.271.0 · 5637" to "更新页可以搜索，待更新、已忽略和已是最新版一起过滤，汇总与全部更新不变。",
     "v10.270.0 · 5637" to "包内离线目录追平在线 5637 个，断网也能搜新收录；包内版本历史只留最近三条，联网刷新看完整。",
     "v10.269.0 · 5356" to "搜索结果可以按星标、最近更新或名称排序，默认相关程度顺序不变。",

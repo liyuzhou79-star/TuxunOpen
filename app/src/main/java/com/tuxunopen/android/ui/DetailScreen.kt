@@ -205,7 +205,8 @@ internal fun DetailScreen(
         // single scroll column exactly as before.
         BoxWithConstraints(modifier = SharedFillMaxSize) {
             val wide = maxWidth >= 720.dpEntry()
-            AppRowEntry(modifier = SharedFillMaxSize) {
+            AppColumnEntry(modifier = SharedFillMaxSize) {
+            AppRowEntry(modifier = Modifier.weight(1f)) {
                 if (wide) {
                     AppColumnSpaced14(modifier = sharedWeightEntry(0.38f)
                             .thenEntry(SharedFillMaxHeight)
@@ -1295,6 +1296,42 @@ internal fun DetailScreen(
             RatingNoteCard(state, app)
             SpacerH24Entry()
         }
+            }
+            // detail-sticky-install (v10.272.0):
+            // portrait detail keeps the main action
+            // reachable at the bottom while reading
+            // screenshots/intro/history; same button,
+            // same state and callbacks as the hero.
+            // Wide layout already pins install in the
+            // left pane, so no bar there.
+            if (!wide) {
+                AppBoxEntry(
+                    modifier = SharedFillMaxWidth
+                        .backgroundEntry(
+                            color =
+                                appSurfaceContainerColorEntry()
+                        )
+                        .navigationBarsPadding()
+                        .thenEntry(SharedPaddingH16V10)
+                ) {
+                    InstallButtonEntry(
+                        app,
+                        installed,
+                        download,
+                        onDownload = {
+                            state.downloadEntry(app)
+                        },
+                        onInstall = {
+                            state.installEntry(app)
+                        },
+                        onOpen = { state.openEntry(app) },
+                        onCancel = {
+                            state.cancelDownloadEntry(app)
+                        },
+                        modifier = SharedFillMaxWidth
+                    )
+                }
+            }
             }
         }
     }
