@@ -16249,6 +16249,308 @@
         "repo": "LibreShift/red-moon",
         "type": "github"
       }
+    },
+    {
+      "author": "ente",
+      "category": "生活安全",
+      "description": "端到端加密保险箱，存证件与重要文件。",
+      "iconUrl": "",
+      "id": "ente-locker",
+      "license": "AGPL-3.0",
+      "name": "Ente Locker",
+      "packageName": "io.ente.locker",
+      "source": {
+        "assetInclude": "^ente-locker-v[\\d.]+\\.apk$",
+        "repo": "ente/ente",
+        "type": "github"
+      }
+    },
+    {
+      "author": "BeyondDimension",
+      "category": "工具系统",
+      "description": "Steam 工具箱（原 Steam++），含网络加速与账号工具。",
+      "iconUrl": "",
+      "id": "watt-toolkit",
+      "license": "GPL-3.0",
+      "name": "Watt Toolkit",
+      "packageName": "net.steampp.app",
+      "source": {
+        "assetInclude": "^Steam\\+\\+_android_v[\\d.]+\\.apk$",
+        "repo": "BeyondDimension/SteamTools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Minireel",
+      "category": "官方外链",
+      "description": "插件式媒体播放器（PolyForm 非商业许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-hghub",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "name": "HGhub",
+      "packageName": "com.hghub.player",
+      "source": {
+        "assetInclude": "^HGhub_[\\d.]+_arm64\\.apk$",
+        "repo": "Minireel/HGhub",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "Team-xManager",
+      "category": "影音阅读",
+      "description": "Spotify 修改版管理器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "xmanager",
+      "license": "GPL-3.0",
+      "name": "xManager",
+      "packageName": "com.xc3fff0e.xmanager",
+      "source": {
+        "assetInclude": "^xManager\\.apk$",
+        "repo": "Team-xManager/xManager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "hectorqin",
+      "category": "影音阅读",
+      "description": "阅读 3 开源版服务器与安卓客户端。",
+      "iconUrl": "",
+      "id": "reader-pro",
+      "license": "AGPL-3.0",
+      "name": "阅读Pro",
+      "packageName": "com.htmake.readerpro",
+      "source": {
+        "assetInclude": "^reader-pro-[\\d.]+\\.apk$",
+        "repo": "hectorqin/reader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "love2d",
+      "category": "游戏",
+      "description": "2D 游戏引擎 LÖVE 的安卓运行时。",
+      "iconUrl": "",
+      "id": "love2d",
+      "license": "Zlib",
+      "name": "LÖVE",
+      "packageName": "org.love2d.android",
+      "source": {
+        "assetInclude": "^love-[\\d.]+-android\\.apk$",
+        "repo": "love2d/love",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mozilla-mobile",
+      "category": "浏览器隐私",
+      "description": "Firefox 安卓版旧仓库构建（仓库已归档）。",
+      "iconUrl": "",
+      "id": "fenix",
+      "license": "MPL-2.0",
+      "name": "Fenix",
+      "packageName": "org.mozilla.fenix",
+      "source": {
+        "assetInclude": "^fenix-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "mozilla-mobile/fenix",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nesbox",
+      "category": "游戏",
+      "description": "幻想主机 TIC-80，写小游戏与演示。",
+      "iconUrl": "",
+      "id": "tic-80",
+      "license": "MIT",
+      "name": "TIC-80",
+      "packageName": "com.nesbox.tic",
+      "source": {
+        "assetInclude": "^tic80-v[\\d.]+-android\\.apk$",
+        "repo": "nesbox/TIC-80",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tiajinsha",
+      "category": "影音阅读",
+      "description": "第三方哔哩哔哩客户端。",
+      "iconUrl": "",
+      "id": "jkvideo",
+      "license": "MIT",
+      "name": "JKVideo",
+      "packageName": "com.anonymous.jkvideo",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "tiajinsha/JKVideo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gitpoint",
+      "category": "工具系统",
+      "description": "GitHub 第三方客户端。",
+      "iconUrl": "",
+      "id": "gitpoint",
+      "license": "MIT",
+      "name": "GitPoint",
+      "packageName": "com.gitpoint",
+      "source": {
+        "assetInclude": "^GitPoint\\.apk$",
+        "repo": "gitpoint/git-point",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SplashCodes",
+      "category": "官方外链",
+      "description": "E-Hentai 漫画阅读器（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-javiewer",
+      "license": "NOASSERTION",
+      "name": "JAViewer",
+      "packageName": "io.github.javiewer",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "SplashCodes/JAViewer",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "CherryHQ",
+      "category": "工具系统",
+      "description": "多模型 AI 客户端移动版。",
+      "iconUrl": "",
+      "id": "cherry-studio",
+      "license": "AGPL-3.0",
+      "name": "Cherry Studio",
+      "packageName": "com.cherryai.cherrystudio_app",
+      "source": {
+        "assetInclude": "^cherry-studio-[\\d.]+-android\\.apk$",
+        "repo": "CherryHQ/cherry-studio-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Haleydu",
+      "category": "影音阅读",
+      "description": "漫画阅读器，支持多图源。",
+      "iconUrl": "",
+      "id": "cimoc",
+      "license": "GPL-3.0",
+      "name": "Cimoc",
+      "packageName": "com.haleydu.cimoc",
+      "source": {
+        "assetInclude": "^Cimoc_[\\d.]+_\\d+\\.apk$",
+        "repo": "Haleydu/Cimoc",
+        "type": "github"
+      }
+    },
+    {
+      "author": "GFW-knocker",
+      "category": "浏览器隐私",
+      "description": "基于 v2rayNG 的代理客户端，内置节点订阅。",
+      "iconUrl": "",
+      "id": "mahsang",
+      "license": "GPL-3.0",
+      "name": "MahsaNG",
+      "packageName": "com.MahsaNG.EMS",
+      "source": {
+        "assetInclude": "^MahsaNG_\\d+_arm64-v8a\\.apk$",
+        "repo": "GFW-knocker/MahsaNG",
+        "type": "github"
+      }
+    },
+    {
+      "author": "twoyi",
+      "category": "工具系统",
+      "description": "虚拟安卓容器，免 Root 双开（仓库已归档）。",
+      "iconUrl": "",
+      "id": "twoyi",
+      "license": "MPL-2.0",
+      "name": "Twoyi",
+      "packageName": "io.twoyi",
+      "source": {
+        "assetInclude": "^twoyi_[\\d.]+-\\d+-release\\.apk$",
+        "repo": "twoyi/twoyi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "deltachat",
+      "category": "生活安全",
+      "description": "基于邮件协议的加密聊天。",
+      "iconUrl": "",
+      "id": "deltachat",
+      "license": "GPL-3.0",
+      "name": "Delta Chat",
+      "packageName": "chat.delta",
+      "source": {
+        "assetInclude": "^deltachat-gplay-release-[\\d.]+\\.apk$",
+        "repo": "deltachat/deltachat-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "mozilla-mobile",
+      "category": "浏览器隐私",
+      "description": "Firefox Klar 隐私浏览器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "klar",
+      "license": "MPL-2.0",
+      "name": "Firefox Klar",
+      "packageName": "org.mozilla.klar",
+      "source": {
+        "assetInclude": "^klar-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "mozilla-mobile/firefox-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "TwidereProject",
+      "category": "生活安全",
+      "description": "Twitter/X 第三方客户端。",
+      "iconUrl": "",
+      "id": "twiderex",
+      "license": "GPL-3.0",
+      "name": "Twidere X",
+      "packageName": "com.twidere.twiderex",
+      "source": {
+        "assetInclude": "^android-google-release\\.apk$",
+        "repo": "TwidereProject/TwidereX-Android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MuntashirAkon",
+      "category": "工具系统",
+      "description": "系统设置数据库编辑器。",
+      "iconUrl": "",
+      "id": "setedit",
+      "license": "GPL-3.0",
+      "name": "SetEdit",
+      "packageName": "io.github.muntashirakon.setedit",
+      "source": {
+        "assetInclude": "^SetEdit-v[\\d.]+.*\\.apk$",
+        "repo": "MuntashirAkon/SetEdit",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jkuester",
+      "category": "工具系统",
+      "description": "极简文字启动器。",
+      "iconUrl": "",
+      "id": "unlauncher",
+      "license": "MIT",
+      "name": "Unlauncher",
+      "packageName": "com.jkuester.unlauncher",
+      "source": {
+        "assetInclude": "^com\\.jkuester\\.unlauncher\\.apk$",
+        "repo": "jkuester/unlauncher",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
