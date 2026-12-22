@@ -211,6 +211,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.211.0 · 4370" to "精简性能：离线目录第九十五轮瘦身、短标记单趟还原第二十九批；样子不变。",
     "v10.210.0 · 4370" to "精简性能：离线目录第九十四轮瘦身、短标记单趟还原第二十八批、发现查询第二十三批；样子不变。",
     "v10.209.0 · 4370" to "精简性能：离线目录第九十三轮瘦身、短标记单趟还原第二十七批、发现查询第二十二批；样子不变。",
     "v10.208.0 · 4370" to "精简性能：离线目录第九十二轮瘦身、短标记单趟还原第二十六批；样子不变。",
