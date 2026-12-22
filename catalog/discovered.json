@@ -29171,7 +29171,7 @@
       "suggestedCategory": null,
       "origin": "auto",
       "downloadPolicy": "external",
-      "stars": 2061,
+      "stars": 2062,
       "forks": 454,
       "version": "2.0.0",
       "publishedAt": "2026-04-23T11:53:43Z",
@@ -266138,7 +266138,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 48,
+        "daysSinceRelease": 49,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -342652,7 +342652,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 104,
+        "daysSinceRelease": 105,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
