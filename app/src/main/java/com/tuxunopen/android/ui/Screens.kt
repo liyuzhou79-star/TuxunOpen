@@ -130,6 +130,7 @@ import com.tuxunopen.android.data.sortByEntry
 import com.tuxunopen.android.data.sortByIntDescendingEntry
 import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.trimEntry
+import com.tuxunopen.android.data.containsEntry
 import com.tuxunopen.android.data.lowercaseEntry
 import com.tuxunopen.android.data.isNotBlankEntry
 import com.tuxunopen.android.data.isNullOrBlankEntry
@@ -3929,6 +3930,7 @@ internal fun UpdatesScreen(
         // filter or sort changes. Batch update and ignore-all
         // still cover everything.
         var showAllUpdates by rememberSaveableFalseStateEntry()
+        var updatesQuery by rememberSaveableEmptyStringStateEntry()
         // updates-pull-refresh (v10.263.0):
         // pull down on the updates list to
         // re-detect installed versions and
@@ -3973,7 +3975,38 @@ internal fun UpdatesScreen(
                 )
             }
         }
-        val shownUpdates = updates
+        // updates-search (v10.271.0): one search box filters
+        // the updatable / ignored / up-to-date lists by name,
+        // author or package; summary and batch actions still
+        // cover everything. Empty query keeps list identity.
+        fun filterUpdates(list: List<CatalogApp>): List<CatalogApp> {
+            val q = updatesQuery.trimEntry()
+            if (q.isEmptyEntry()) {
+                return list
+            }
+            val out = arrayListEntry<CatalogApp>(list.sizeEntry())
+            for (app in list) {
+                if (app.name.containsEntry(q, ignoreCase = true) ||
+                    app.author.containsEntry(q, ignoreCase = true) ||
+                    app.packageName.containsEntry(q, ignoreCase = true)
+                ) {
+                    out.addEntry(app)
+                }
+            }
+            return out
+        }
+        val shownUpdates = rememberEntry(updates, updatesQuery) {
+            filterUpdates(updates)
+        }
+        val ignoredFiltered = rememberEntry(ignored, updatesQuery) {
+            filterUpdates(ignored)
+        }
+        val upToDateFiltered = rememberEntry(upToDate, updatesQuery) {
+            filterUpdates(upToDate)
+        }
+        val updatesFoundCount = shownUpdates.sizeEntry() +
+            ignoredFiltered.sizeEntry() +
+            if (onlyUpdatable) 0 else upToDateFiltered.sizeEntry()
         // Slim (v5.0.0): the ignored / up-to-date tails below
         // the real updates listed every installed app as a
         // full card; default to ten each with an expand
@@ -3985,39 +4018,39 @@ internal fun UpdatesScreen(
         // download ticks included; cached on their
         // inputs now, same lists and order.
         val shownIgnored = rememberEntry(
-            ignored, ignoredExpanded,
+            ignoredFiltered, ignoredExpanded,
         ) {
             if (ignoredExpanded) {
-                ignored
+                ignoredFiltered
             } else {
                 // Perf (v10.33.0): re-entry cache;
                 // same first 10, same order.
-                shownIgnoredCached(ignored) ?: runEntry {
+                shownIgnoredCached(ignoredFiltered) ?: runEntry {
                 val out = arrayListEntry<CatalogApp>(10)
-                for (app in ignored) {
+                for (app in ignoredFiltered) {
                     if (out.sizeEntry() >= 10) break
                     out.addEntry(app)
                 }
-                shownIgnoredStore(ignored, out)
+                shownIgnoredStore(ignoredFiltered, out)
                 out
                 }
             }
         }
         val shownUpToDate = rememberEntry(
-            upToDate, upToDateExpanded,
+            upToDateFiltered, upToDateExpanded,
         ) {
             if (upToDateExpanded) {
-                upToDate
+                upToDateFiltered
             } else {
                 // Perf (v10.33.0): re-entry cache;
                 // same first 10, same order.
-                shownUpToDateCached(upToDate) ?: runEntry {
+                shownUpToDateCached(upToDateFiltered) ?: runEntry {
                 val out = arrayListEntry<CatalogApp>(10)
-                for (app in upToDate) {
+                for (app in upToDateFiltered) {
                     if (out.sizeEntry() >= 10) break
                     out.addEntry(app)
                 }
-                shownUpToDateStore(upToDate, out)
+                shownUpToDateStore(upToDateFiltered, out)
                 out
                 }
             }
@@ -4225,8 +4258,61 @@ internal fun UpdatesScreen(
                             }
                         }
                     }
+                    if (installedApps.isNotEmptyEntry()) {
+                        itemEntry(key = "updates-search", contentType = "updates-search") {
+                            AppOutlinedTextFieldEntry(
+                                value = updatesQuery,
+                                onValueChange = {
+                                    updatesQuery = it.takeEntry(100)
+                                },
+                                modifier = SharedFillMaxWidth,
+                                placeholder = {
+                                    AppPlainTextEntry("在更新里搜名称、作者或包名")
+                                },
+                                leadingIcon = { AppIconEntry(IconSearch) },
+                                trailingIcon = if (updatesQuery.isNotEmptyEntry()) {
+                                    {
+                                        AppIconButtonEntry(
+                                            onClick = { updatesQuery = "" }
+                                        ) {
+                                            AppDescribedIconEntry(
+                                                IconClose,
+                                                contentDescription = "清空搜索"
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
+                                singleLine = true,
+                                shape = appExtraLargeShapeEntry()
+                            )
+                        }
+                    }
+                    if (updatesQuery.trimEntry().isNotEmptyEntry()) {
+                        itemEntry(key = "updates-found", contentType = "updates-found") {
+                            AppBodyTextEntry(
+                                "找到 " + updatesFoundCount + " 个",
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                        }
+                    }
+                    if (updatesQuery.trimEntry().isNotEmptyEntry() &&
+                        updatesFoundCount == 0
+                    ) {
+                        itemEntry(key = "updates-search-empty", contentType = "updates-search-empty") {
+                            EmptyStateEntry(
+                                icon = IconSearchOff,
+                                title = "没搜到更新",
+                                subtitle = "换个词试试，或者清空搜索看全部更新。",
+                                actionLabel = "清空搜索",
+                                onAction = { updatesQuery = "" }
+                            )
+                        }
+                    }
                     if (updates.isNotEmptyEntry() &&
-                        shownUpdates.isEmptyEntry()
+                        shownUpdates.isEmptyEntry() &&
+                        updatesQuery.trimEntry().isEmptyEntry()
                     ) {
                         itemEntry(key = "updates-filter-empty", contentType = "updates-filter-empty") {
                             AppBodyTextEntry(
@@ -4309,12 +4395,12 @@ internal fun UpdatesScreen(
                             }
                         }
                     }
-                    if (ignored.isNotEmptyEntry()) {
+                    if (ignoredFiltered.isNotEmptyEntry()) {
                         itemEntry(key = "ignored-title", contentType = "ignored-title") {
                             Column {
                                 SectionTitleEntry(
                                     "已忽略的更新 · " +
-                                        ignored.sizeEntry() +
+                                        ignoredFiltered.sizeEntry() +
                                         " 个"
                                 )
                                 TextButton(
@@ -4325,7 +4411,7 @@ internal fun UpdatesScreen(
                                 ) { AppPlainTextEntry("全部恢复提醒") }
                             }
                         }
-                        if (ignored.sizeEntry() > 10) {
+                        if (ignoredFiltered.sizeEntry() > 10) {
                             itemEntry(key = "ignored-expand-top", contentType = "ignored-expand-top") {
                                 AppTextButtonEntry(
                                     onClick = {
@@ -4339,7 +4425,7 @@ internal fun UpdatesScreen(
                                             "收起，只看前十个"
                                         } else {
                                             "展开全部 " +
-                                            ignored.sizeEntry() +
+                                            ignoredFiltered.sizeEntry() +
                                             " 个已忽略"
                                         }
                                     )
@@ -4370,7 +4456,7 @@ internal fun UpdatesScreen(
                                 ) { AppPlainTextEntry("恢复提醒") }
                             }
                         }
-                        if (ignored.sizeEntry() > 10) {
+                        if (ignoredFiltered.sizeEntry() > 10) {
                             itemEntry(key = "ignored-toggle", contentType = "ignored-toggle") {
                                 TextButton(
                                     onClick = {
@@ -4387,7 +4473,7 @@ internal fun UpdatesScreen(
                                             "收起，只看前十个"
                                         } else {
                                             "展开全部 " +
-                                                ignored.sizeEntry() +
+                                                ignoredFiltered.sizeEntry() +
                                                 " 个已忽略"
                                         }
                                     )
@@ -4395,15 +4481,15 @@ internal fun UpdatesScreen(
                             }
                         }
                     }
-                    if (!onlyUpdatable && upToDate.isNotEmptyEntry()) {
+                    if (!onlyUpdatable && upToDateFiltered.isNotEmptyEntry()) {
                         itemEntry(key = "uptodate-title", contentType = "uptodate-title") {
                             SectionTitleEntry(
                                 "已是最新版 · " +
-                                    upToDate.sizeEntry() +
+                                    upToDateFiltered.sizeEntry() +
                                     " 个"
                             )
                         }
-                        if (upToDate.sizeEntry() > 10) {
+                        if (upToDateFiltered.sizeEntry() > 10) {
                             itemEntry(key = "uptodate-expand-top", contentType = "uptodate-expand-top") {
                                 AppTextButtonEntry(
                                     onClick = {
@@ -4417,7 +4503,7 @@ internal fun UpdatesScreen(
                                             "收起，只看前十个"
                                         } else {
                                             "展开全部 " +
-                                            upToDate.sizeEntry() +
+                                            upToDateFiltered.sizeEntry() +
                                             " 个已是最新版"
                                         }
                                     )
@@ -4460,7 +4546,7 @@ internal fun UpdatesScreen(
                                 )
                             }
                         }
-                        if (upToDate.sizeEntry() > 10) {
+                        if (upToDateFiltered.sizeEntry() > 10) {
                             itemEntry(key = "uptodate-toggle", contentType = "uptodate-toggle") {
                                 TextButton(
                                     onClick = {
@@ -4477,7 +4563,7 @@ internal fun UpdatesScreen(
                                             "收起，只看前十个"
                                         } else {
                                             "展开全部 " +
-                                                upToDate.sizeEntry() +
+                                                upToDateFiltered.sizeEntry() +
                                                 " 个已是最新版"
                                         }
                                     )
