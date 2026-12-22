@@ -211,6 +211,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.262.0 · 5356" to "首页各精选分区和分类精选标题带真实显示计数，滑之前就知道每区几行；名单顺序不变。",
     "v10.261.0 · 5356" to "详情页长介绍先露一段可展开全文，更新说明与版本历史展开入口提前到内容上面；文字顺序不变。",
     "v10.260.0 · 5356" to "长名单滑远后右下角浮出回到顶部按钮，点一下平滑滚回顶部；名单顺序内容不变。",
     "v10.259.0 · 5356" to "详情页同一作者收全量可展开、同类推荐扩到评分前十二个可展开，标题计数改真实总数；顺序评分不变。",

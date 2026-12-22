@@ -1830,7 +1830,7 @@ internal fun HomeScreen(
                                 modifier = SharedFillMaxWidth,
                             ) {
                                 AppBoxEntry(modifier = sharedWeightEntry(1f)) {
-                                    SectionTitleEntry("最近看过")
+                                    SectionTitleEntry("最近看过 · " + recentViewed.sizeEntry() + " 个")
                                 }
                                 TextButton(
                                     onClick = { state.clearRecentlyViewedEntry() },
@@ -1863,7 +1863,7 @@ internal fun HomeScreen(
                     val curatedTop = homeCuratedTop
                     if (curatedTop.isNotEmptyEntry()) {
                         itemEntry(key = "title-curated", contentType = "title-curated") {
-                            SectionTitleEntry("精选推荐")
+                            SectionTitleEntry("精选推荐 · " + curatedTop.sizeEntry() + " 个")
                         }
                         itemsEntry(curatedTop, key = { "cur-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
@@ -1888,7 +1888,7 @@ internal fun HomeScreen(
                     val externalApps = homeExternal
                     if (externalApps.isNotEmptyEntry()) {
                         itemEntry(key = "title-external", contentType = "title-external") {
-                            SectionTitleEntry("官方外链专区")
+                            SectionTitleEntry("官方外链专区 · " + externalApps.sizeEntry() + " 个")
                         }
                         itemsEntry(externalApps, key = { "ext-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
@@ -1928,7 +1928,7 @@ internal fun HomeScreen(
                     val newAuto = homeNewAuto
                     if (newAuto.isNotEmptyEntry()) {
                         itemEntry(key = "title-auto", contentType = "title-auto") {
-                            SectionTitleEntry("自动发现新货")
+                            SectionTitleEntry("自动发现新货 · " + newAuto.sizeEntry() + " 个")
                         }
                         itemsEntry(newAuto, key = { "auto-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
@@ -1957,7 +1957,7 @@ internal fun HomeScreen(
                         val shotRich = homeShotRich
                         if (shotRich.isNotEmptyEntry()) {
                             itemEntry(key = "title-shot-rich", contentType = "title-shot-rich") {
-                                SectionTitleEntry("截图齐全精选")
+                                SectionTitleEntry("截图齐全精选 · " + shotRich.sizeEntry() + " 个")
                             }
                             itemsEntry(
                                 shotRich,
@@ -1990,7 +1990,7 @@ internal fun HomeScreen(
                         val descRich = homeDescRich
                         if (descRich.isNotEmptyEntry()) {
                             itemEntry(key = "title-desc-rich", contentType = "title-desc-rich") {
-                                SectionTitleEntry("介绍清楚精选")
+                                SectionTitleEntry("介绍清楚精选 · " + descRich.sizeEntry() + " 个")
                             }
                             itemsEntry(
                                 descRich,
@@ -2023,7 +2023,7 @@ internal fun HomeScreen(
                         val profileComplete = homeProfileComplete
                         if (profileComplete.isNotEmptyEntry()) {
                             itemEntry(key = "title-profile-complete", contentType = "title-profile-complete") {
-                                SectionTitleEntry("资料齐全精选")
+                                SectionTitleEntry("资料齐全精选 · " + profileComplete.sizeEntry() + " 个")
                             }
                             itemsEntry(
                                 profileComplete,
@@ -2055,7 +2055,7 @@ internal fun HomeScreen(
                         val healthy = homeHealthy
                         if (healthy.isNotEmptyEntry()) {
                             itemEntry(key = "title-healthy", contentType = "title-healthy") {
-                                SectionTitleEntry("状态健康精选")
+                                SectionTitleEntry("状态健康精选 · " + healthy.sizeEntry() + " 个")
                             }
                             itemsEntry(
                                 healthy,
@@ -2088,7 +2088,7 @@ internal fun HomeScreen(
                         val active = homeActive
                         if (active.isNotEmptyEntry()) {
                             itemEntry(key = "title-active", contentType = "title-active") {
-                                SectionTitleEntry("维护活跃精选")
+                                SectionTitleEntry("维护活跃精选 · " + active.sizeEntry() + " 个")
                             }
                             itemsEntry(
                                 active,
@@ -2120,7 +2120,7 @@ internal fun HomeScreen(
                         val fresh = homeFresh
                         if (fresh.isNotEmptyEntry()) {
                             itemEntry(key = "title-fresh-week", contentType = "title-fresh-week") {
-                                SectionTitleEntry("本周新版")
+                                SectionTitleEntry("本周新版 · " + fresh.sizeEntry() + " 个")
                             }
                             itemsEntry(
                                 fresh,
@@ -2152,7 +2152,7 @@ internal fun HomeScreen(
                         val light = homeLight
                         if (light.isNotEmptyEntry()) {
                             itemEntry(key = "title-permission-light", contentType = "title-permission-light") {
-                                SectionTitleEntry("权限克制精选")
+                                SectionTitleEntry("权限克制精选 · " + light.sizeEntry() + " 个")
                             }
                             itemsEntry(
                                 light,
@@ -2184,7 +2184,7 @@ internal fun HomeScreen(
                         val permissive = homePermissive
                         if (permissive.isNotEmptyEntry()) {
                             itemEntry(key = "title-permissive-picks", contentType = "title-permissive-picks") {
-                                SectionTitleEntry("许可证宽松精选")
+                                SectionTitleEntry("许可证宽松精选 · " + permissive.sizeEntry() + " 个")
                             }
                             itemsEntry(
                                 permissive,
@@ -2216,7 +2216,7 @@ internal fun HomeScreen(
                         val smallApps = homeSmallApps
                         if (smallApps.isNotEmptyEntry()) {
                             itemEntry(key = "title-small", contentType = "title-small") {
-                                SectionTitleEntry("轻量小应用")
+                                SectionTitleEntry("轻量小应用 · " + smallApps.sizeEntry() + " 个")
                             }
                             itemsEntry(
                                 smallApps,
@@ -2244,7 +2244,7 @@ internal fun HomeScreen(
                             SharedHomeSectionRecentlyUpdated to {
                     val recent = homeRecent
                     if (recent.isNotEmptyEntry()) {
-                        itemEntry(key = "title-recent", contentType = "title-recent") { SectionTitleEntry("最近更新") }
+                        itemEntry(key = "title-recent", contentType = "title-recent") { SectionTitleEntry("最近更新 · " + recent.sizeEntry() + " 个") }
                         itemsEntry(recent, key = { "recent-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
@@ -2270,7 +2270,7 @@ internal fun HomeScreen(
                     // unknown stars never qualifies.
                     val popular = homePopular
                     if (popular.isNotEmptyEntry()) {
-                        itemEntry(key = "title-popular", contentType = "title-popular") { SectionTitleEntry("大家都在用") }
+                        itemEntry(key = "title-popular", contentType = "title-popular") { SectionTitleEntry("大家都在用 · " + popular.sizeEntry() + " 个") }
                         itemsEntry(popular, key = { "pop-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppRowEntry(
                                 modifier = sharedAnimateItem(),
@@ -2788,7 +2788,7 @@ private fun CategoryFeaturedRow(
     onApp: (CatalogApp) -> Unit,
 ) {
     Column {
-        SectionTitleEntry("本分类精选")
+        SectionTitleEntry("本分类精选 · " + apps.sizeEntry() + " 个")
         ScrollbarLazyRowEntry(
             horizontalArrangement = SpacedBy12,
             contentPadding = RowContentPadding2,
