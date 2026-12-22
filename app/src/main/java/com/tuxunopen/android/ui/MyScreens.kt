@@ -211,6 +211,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.257.0 · 5356" to "更新页待更新/已忽略/已是最新版三区展开入口提前到名单上面，底部按钮保留；名单顺序不变。",
     "v10.256.0 · 5356" to "首页分类名单标题带真实计数、展开入口提前到名单上面，更新页已忽略/已是最新版标题带计数；名单顺序不变。",
     "v10.255.0 · 5356" to "详情页权限、版本历史、同一作者、同类推荐分区标题带真实计数；名单顺序不变。",
     "v10.254.0 · 5356" to "分类和搜索的展开全部入口提前到名单顶部、详情数据条补星标和许可证；名单顺序不变。",

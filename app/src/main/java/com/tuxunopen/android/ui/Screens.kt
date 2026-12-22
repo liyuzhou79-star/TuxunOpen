@@ -4052,6 +4052,25 @@ internal fun UpdatesScreen(
                             )
                         }
                     }
+                    if (shownUpdates.sizeEntry() > 15) {
+                        itemEntry(key = "updates-expand-top", contentType = "updates-expand-top") {
+                            AppTextButtonEntry(
+                                onClick = {
+                                    showAllUpdates = !showAllUpdates
+                                    hapticsTickEntry()
+                                },
+                            ) {
+                                AppPlainTextEntry(
+                                    if (showAllUpdates) {
+                                        "收起，只看前十五个"
+                                    } else {
+                                        "展开全部 " +
+                                        shownUpdates.sizeEntry() + " 个"
+                                    }
+                                )
+                            }
+                        }
+                    }
                     itemsEntry(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                         val info = state.installedEntry(app)
                         AppColumnEntry(modifier = sharedAnimateItem()) {
@@ -4121,6 +4140,27 @@ internal fun UpdatesScreen(
                                 ) { AppPlainTextEntry("全部恢复提醒") }
                             }
                         }
+                        if (ignored.sizeEntry() > 10) {
+                            itemEntry(key = "ignored-expand-top", contentType = "ignored-expand-top") {
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        ignoredExpanded =
+                                            !ignoredExpanded
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppPlainTextEntry(
+                                        if (ignoredExpanded) {
+                                            "收起，只看前十个"
+                                        } else {
+                                            "展开全部 " +
+                                            ignored.sizeEntry() +
+                                            " 个已忽略"
+                                        }
+                                    )
+                                }
+                            }
+                        }
                         itemsEntry(shownIgnored, key = { "ig-${it.listKey}" }, contentType = { "app" }) { app ->
                             AppColumnEntry(modifier = sharedAnimateItem()) {
                                 AppRowEntry(
@@ -4177,6 +4217,27 @@ internal fun UpdatesScreen(
                                     upToDate.sizeEntry() +
                                     " 个"
                             )
+                        }
+                        if (upToDate.sizeEntry() > 10) {
+                            itemEntry(key = "uptodate-expand-top", contentType = "uptodate-expand-top") {
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        upToDateExpanded =
+                                            !upToDateExpanded
+                                        hapticsTickEntry()
+                                    },
+                                ) {
+                                    AppPlainTextEntry(
+                                        if (upToDateExpanded) {
+                                            "收起，只看前十个"
+                                        } else {
+                                            "展开全部 " +
+                                            upToDate.sizeEntry() +
+                                            " 个已是最新版"
+                                        }
+                                    )
+                                }
+                            }
                         }
                         itemsEntry(
                             shownUpToDate,
