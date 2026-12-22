@@ -1291,6 +1291,33 @@ class CategoryCompletionTest(unittest.TestCase):
         self.assertEqual(discover.MAX_ADD_PER_RUN, 600)
         self.assertEqual(discover.QUERIES_PER_RUN, 128)
 
+    def test_relaxed_topic_query_v10234(self):
+        # v10.234.0: starved niche-topic queries
+        # retry once as plain keywords; every gate
+        # qualifier stays, caps unchanged.
+        q = discover.relaxed_topic_query(
+            "android topic:tennis-game-android",
+            "2025-01-01")
+        self.assertTrue(q.startswith("android tennis game "))
+        self.assertNotIn("topic:", q)
+        self.assertIn("stars:>=10", q)
+        self.assertIn("pushed:>2025-01-01", q)
+        self.assertIn("archived:false", q)
+        self.assertIn("fork:false", q)
+        q = discover.relaxed_topic_query(
+            "topic:android-camera android", "2025-01-01")
+        self.assertTrue(q.startswith("android camera "))
+        q = discover.relaxed_topic_query(
+            "android app topic:open-source", "2025-01-01")
+        self.assertTrue(q.startswith("android open source "))
+        self.assertIsNone(discover.relaxed_topic_query(
+            "android app language:Kotlin", "2025-01-01"))
+        self.assertIsNone(discover.relaxed_topic_query(
+            "android topic:android", "2025-01-01"))
+        self.assertEqual(discover.MIN_STARS, 10)
+        self.assertEqual(discover.MAX_ADD_PER_RUN, 600)
+        self.assertEqual(discover.QUERIES_PER_RUN, 128)
+
     def test_query_pool_expansion_v10229(self):
         # v10.229.0: tranche-32 queries widen the
         # search surface toward 6500; gates unchanged.

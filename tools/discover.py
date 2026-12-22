@@ -5480,6 +5480,58 @@ def band_fallback_query(query, pushed_after):
             "archived:false fork:false")
 
 
+def relaxed_topic_query(query, pushed_after):
+    """Keyword retry for a starved topic query
+    (v10.234.0).
+
+    Joblog 51022367873: 14 repos from 128 queries,
+    checked 10 / passed 5 / added 5. The pool is
+    almost all topic: queries and the tranche
+    topics are ultra-niche (topic:tennis-game-
+    android and kin) that often do not exist on
+    GitHub at all, so the band walk and the
+    stars>=MIN_STARS band fallback both return
+    ~0 -- widening the star band cannot help a
+    topic nobody uses. One page-1 retry with the
+    topic stripped to plain keywords (hyphens
+    split, android/app filler dropped, android
+    kept) searches the words instead of the
+    label. Every gate qualifier stays in the
+    query (stars>=MIN_STARS, pushed, archived,
+    fork) and every admission gate is re-applied
+    in _check_repo exactly as before: OSI
+    in-store official direct only, no mirror,
+    non-OSI external only, anti/stale/no-apk/
+    package/dedupe unchanged. Returns None when
+    there is no topic to relax or nothing but
+    "android" would be left."""
+    words = []
+    has_topic = False
+    for token in query.split():
+        if token.startswith("topic:"):
+            has_topic = True
+            parts = token[len("topic:"):].split("-")
+        elif ":" in token:
+            if token not in words:
+                words.append(token)
+            continue
+        else:
+            parts = [token]
+        for part in parts:
+            if part and part != "app" and part not in words:
+                words.append(part)
+    if not has_topic:
+        return None
+    if "android" not in words:
+        words.insert(0, "android")
+    if len([w for w in words if ":" not in w]) < 2:
+        return None
+    return (" ".join(words)
+            + f" stars:>={MIN_STARS} "
+            f"pushed:>{pushed_after} "
+            "archived:false fork:false")
+
+
 class TokenBucket:
     """Thread-safe token bucket (v2.9.0, wiring the v2.8.1
     parallel design): every parallel worker draws from ONE
@@ -8318,6 +8370,7 @@ def main():
             # probes per query, same rate bucket,
             # gates unchanged.
             pg, seen, unknown_found = page, set(), 0
+            total_got = 0
             for _probe in range(6):
                 if pg is None or pg in seen:
                     break
@@ -8334,21 +8387,48 @@ def main():
                     break
                 got = data.get("items", [])
                 items.extend(got)
+                total_got += len(got)
                 unknown_found += fresh_unknown_count(
                     got, known_repos, recent_rejects)
                 pg = next_probe_page(
                     pg, len(got), unknown_found, seen)
-            if unknown_found < 5:
+            # v10.234.0: a band walk that returned
+            # literally nothing means the topic does
+            # not exist; widening stars cannot help,
+            # so skip the band fallback and spend
+            # that probe on the keyword retry below.
+            if unknown_found < 5 and total_got > 0:
                 url = ("https://api.github.com/search/repositories?q="
                        + urllib.parse.quote(
                            band_fallback_query(q, pushed_after))
                        + f"&sort={sort}&order=desc"
                          "&per_page=100&page=1")
                 try:
-                    items.extend(api(url).get("items", []))
+                    got = api(url).get("items", [])
+                    items.extend(got)
+                    unknown_found += fresh_unknown_count(
+                        got, known_repos, recent_rejects)
                 except Exception as e:
                     print(f"WARN search fallback failed {q}: {e}",
                           file=sys.stderr)
+            if unknown_found < 5:
+                relaxed = relaxed_topic_query(q, pushed_after)
+                if relaxed:
+                    # Keyword search sorted by stars
+                    # returns known giants on page 1;
+                    # recently-updated surfaces fresh
+                    # unknown apps instead. Gates in
+                    # the query and in _check_repo are
+                    # exactly as before.
+                    url = ("https://api.github.com/search/repositories?q="
+                           + urllib.parse.quote(relaxed)
+                           + "&sort=updated&order=desc"
+                             "&per_page=100&page=1")
+                    try:
+                        items.extend(api(url).get("items", []))
+                    except Exception as e:
+                        print(f"WARN search relaxed failed {q}: {e}",
+                              file=sys.stderr)
         return items
 
     found = {}
