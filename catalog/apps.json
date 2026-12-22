@@ -24769,6 +24769,312 @@
         "repo": "1wc10086/JMComicPlus",
         "type": "github"
       }
+    },
+    {
+      "author": "yhan-sun",
+      "category": "工具系统",
+      "description": "跨平台 P2P 虚拟局域网工具，NAT 穿透与房间组网让异地设备像在同一局域网互联。",
+      "iconUrl": "",
+      "id": "p2wlan",
+      "license": "MIT",
+      "name": "p2wlan",
+      "packageName": "com.p2wlan.client",
+      "source": {
+        "assetInclude": "^p2wlan-android-arm64-release\\.apk$",
+        "repo": "yhan-sun/p2wlan",
+        "type": "github"
+      }
+    },
+    {
+      "author": "pan8664716",
+      "category": "影音阅读",
+      "description": "Android 短剧客户端，壳、内容插件与播放内核分离。",
+      "iconUrl": "",
+      "id": "hgtv",
+      "license": "MIT",
+      "name": "HGTV 红果短剧",
+      "packageName": "com.hgtv.star",
+      "source": {
+        "assetInclude": "^HGTV_[\\d.]+\\.apk$",
+        "repo": "pan8664716/HGTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "PiggyBackBayonet",
+      "category": "工具系统",
+      "description": "小米/OPPO/vivo 等 ICCOA CarLink 手机投车机，无线连接无需转接盒与 root。",
+      "iconUrl": "",
+      "id": "miauto",
+      "license": "AGPL-3.0",
+      "name": "MiAuto",
+      "packageName": "com.miauto.app",
+      "source": {
+        "assetInclude": "^MiAuto-[\\d.]+\\.apk$",
+        "repo": "PiggyBackBayonet/MiAuto",
+        "type": "github"
+      }
+    },
+    {
+      "author": "never88gone",
+      "category": "官方外链",
+      "description": "红果短剧多平台客户端，无自建服务器（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-thlredlook",
+      "license": "NOASSERTION",
+      "name": "THLRedLook 红果短剧",
+      "packageName": "com.never88gone.redlook",
+      "source": {
+        "assetInclude": "^THLRedLook-[\\d.]+\\+\\d+-arm64-v8a\\.apk$",
+        "repo": "never88gone/THLRedGuo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ygtec-org",
+      "category": "影音阅读",
+      "description": "专为 Android TV 设计的抖音客户端，WebView 嵌入抖音网页浏览播放短视频。",
+      "iconUrl": "",
+      "id": "ygtec-douyin-tv",
+      "license": "MIT",
+      "name": "抖音TV（ygtec）",
+      "packageName": "com.douyin.tv",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "ygtec-org/douyin-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dphmoblie",
+      "category": "工具系统",
+      "description": "dsh 安卓版，集成 DeepSeek Harness、Ubuntu 环境、插件与文件管理。",
+      "iconUrl": "",
+      "id": "deepseek-harness-android",
+      "license": "MIT",
+      "name": "DeepSeek Harness 安卓版",
+      "packageName": "io.deepseekharness.mobile",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "dphmoblie/deepseek-harness-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ILikeVideo",
+      "category": "官方外链",
+      "description": "免费 Android 电视短剧与漫剧客户端，支持片单同步、弹幕与遥控器操作（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-hongguo-tv",
+      "license": "NOASSERTION",
+      "name": "红果TV",
+      "packageName": "com.hongguo.tv",
+      "source": {
+        "assetInclude": "^hongguotv-[\\d.]+-release\\.apk$",
+        "repo": "ILikeVideo/HongGuoTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Yukioooooo0",
+      "category": "工具系统",
+      "description": "抖音无水印下载 Android 客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "qingzai",
+      "license": "MIT",
+      "name": "青仔抖音下载",
+      "packageName": "com.douyin.downloader",
+      "source": {
+        "assetInclude": "^app\\.apk$",
+        "repo": "Yukioooooo0/QingZai",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gstory0404",
+      "category": "影音阅读",
+      "description": "小说、漫画阅读器，支持自定义书源导入与多语言。",
+      "iconUrl": "",
+      "id": "fun-reader",
+      "license": "MIT",
+      "name": "FunReader 趣阅读",
+      "packageName": "com.gstory.fun_reader",
+      "source": {
+        "assetInclude": "^funreader_v[\\d.]+\\.apk$",
+        "repo": "gstory0404/fun_reader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aston314",
+      "category": "官方外链",
+      "description": "红果短剧 Android TV 客户端，侧栏布局与遥控器操作（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-aston-hongguo-tv",
+      "license": "NOASSERTION",
+      "name": "红果TV（aston）",
+      "packageName": "rocks.aston.hongguotv",
+      "source": {
+        "assetInclude": "^hongguo-tv-[\\d.]+\\.apk$",
+        "repo": "aston314/hongguo-tv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Evening-01",
+      "category": "官方外链",
+      "description": "Jetpack Compose 个人财务记账 App，收支记录、趋势图表与桌面微件（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-dailylife",
+      "license": "NOASSERTION",
+      "name": "DailyLife 日常记账",
+      "packageName": "com.evening.dailylife",
+      "source": {
+        "assetInclude": "^DailyLife-[\\d.]+\\.apk$",
+        "repo": "Evening-01/DailyLife",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KC900",
+      "category": "工具系统",
+      "description": "Android TV / Google TV 桌面启动器，以影视海报填充主屏。",
+      "iconUrl": "",
+      "id": "vesper-home",
+      "license": "GPL-3.0",
+      "name": "Vesper Home",
+      "packageName": "com.vesper.home",
+      "source": {
+        "assetInclude": "^VesperHome\\.apk$",
+        "repo": "KC900/vesper-home",
+        "type": "github"
+      }
+    },
+    {
+      "author": "silirim",
+      "category": "影音阅读",
+      "description": "自托管媒体中心客户端，支持 M3U 直播与影视库播放。",
+      "iconUrl": "",
+      "id": "vodmax",
+      "license": "AGPL-3.0",
+      "name": "VodMax",
+      "packageName": "app.vodmax.client",
+      "source": {
+        "assetInclude": "^VodMax\\.apk$",
+        "repo": "silirim/VodMax",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Roylyl",
+      "category": "工具系统",
+      "description": "面向 Android 手机与车机的无线 CarPlay 接收应用。",
+      "iconUrl": "",
+      "id": "androidplay",
+      "license": "GPL-3.0",
+      "name": "AndroidPlay",
+      "packageName": "com.androidplay.app",
+      "source": {
+        "assetInclude": "^AndroidPlay-[\\d.]+\\.apk$",
+        "repo": "Roylyl/AndroidPlay",
+        "type": "github"
+      }
+    },
+    {
+      "author": "eternaljust",
+      "category": "浏览器隐私",
+      "description": "虫部落搜索论坛第三方安卓 App，Jetpack Compose 与 Material Design 3 构建。",
+      "iconUrl": "",
+      "id": "msea",
+      "license": "GPL-3.0",
+      "name": "虫部落搜索 Msea",
+      "packageName": "com.eternaljust.msea",
+      "source": {
+        "assetInclude": "^Msea_[\\d.]+\\.apk$",
+        "repo": "eternaljust/msea-compose",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ikooc",
+      "category": "官方外链",
+      "description": "百度网盘不限速解析 Flutter 客户端，内嵌 Gopeed 下载引擎（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-baidujiexi",
+      "license": "NOASSERTION",
+      "name": "百度解析 TierFlow",
+      "packageName": "com.liuguang.bdmfjx",
+      "source": {
+        "assetInclude": "^tierflow-[\\d.]+-arm64\\.apk$",
+        "repo": "ikooc/baidujiexi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "a312354805",
+      "category": "影音阅读",
+      "description": "红果桌面版果子TV，Windows 与 Android TV 非官方红果短剧客户端。",
+      "iconUrl": "",
+      "id": "guozi-tv",
+      "license": "GPL-3.0",
+      "name": "果子TV",
+      "packageName": "com.hongguotv.redesign",
+      "source": {
+        "assetInclude": "^guozi-tv-[\\d.]+-universal\\.apk$",
+        "repo": "a312354805/hongguo-desktop",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yoyocat",
+      "category": "影音阅读",
+      "description": "简洁的 Emby / Jellyfin Android TV 客户端。",
+      "iconUrl": "",
+      "id": "jebytv",
+      "license": "GPL-3.0",
+      "name": "JebyTV",
+      "packageName": "com.remby.tv",
+      "source": {
+        "assetInclude": "^JebyTV-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "yoyocat/JebyTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "silorny",
+      "category": "影音阅读",
+      "description": "第三方 Pixiv Android 客户端，Jetpack Compose 构建。",
+      "iconUrl": "",
+      "id": "hikari-pixiv",
+      "license": "MPL-2.0",
+      "name": "Hikari Pixiv",
+      "packageName": "moe.huiguang.pixiv",
+      "source": {
+        "assetInclude": "^Hikari-v[\\d.]+-release\\.apk$",
+        "repo": "silorny/Hikari-Pixiv",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Alone2235",
+      "category": "官方外链",
+      "description": "抖音 TV 客户端，支持 Android TV 与手机遥控、弹幕与遥控器导航（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-dtv",
+      "license": "NOASSERTION",
+      "name": "DTV 抖音TV",
+      "packageName": "com.example.douyintv",
+      "source": {
+        "assetInclude": "^Dtv-[\\d.]+-release\\.apk$",
+        "repo": "Alone2235/DTV",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
