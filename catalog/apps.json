@@ -12610,6 +12610,310 @@
         "repo": "DenserMeerkat/June",
         "type": "github"
       }
+    },
+    {
+      "author": "parallelcc",
+      "category": "工具系统",
+      "description": "在任意安卓设备上触发 Circle to Search 圈选搜索。",
+      "iconUrl": "",
+      "id": "micts",
+      "license": "GPL-3.0",
+      "name": "MiCTS",
+      "packageName": "com.parallelc.micts",
+      "source": {
+        "assetInclude": "^MiCTS_[\\d.]+\\.apk$",
+        "repo": "parallelcc/MiCTS",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Cateners",
+      "category": "工具系统",
+      "description": "在安卓上点击运行带桌面环境的 Debian 容器。",
+      "iconUrl": "",
+      "id": "tiny-container",
+      "license": "GPL-3.0",
+      "name": "Tiny Container",
+      "packageName": "com.fct.tc4",
+      "source": {
+        "assetInclude": "^tiny-container\\.apk$",
+        "repo": "Cateners/tiny_container",
+        "type": "github"
+      }
+    },
+    {
+      "author": "arianneorpilla",
+      "category": "影音阅读",
+      "description": "沉浸式日语学习套件，支持词典与媒体挖词（仓库已归档）。",
+      "iconUrl": "",
+      "id": "jidoujisho",
+      "license": "GPL-3.0",
+      "name": "Jidoujisho",
+      "packageName": "app.arianneorpilla.yuuna",
+      "source": {
+        "assetInclude": "^jidoujisho_yuuna_[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "arianneorpilla/jidoujisho",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ZhFahim",
+      "category": "生活安全",
+      "description": "开源离线优先笔记应用，支持自托管同步。",
+      "iconUrl": "",
+      "id": "anchor-notes",
+      "license": "AGPL-3.0",
+      "name": "Anchor",
+      "packageName": "com.zhfahim.anchor",
+      "source": {
+        "assetInclude": "^anchor-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "ZhFahim/anchor",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Ackites",
+      "category": "工具系统",
+      "description": "免 Root 修改 SIM 卡国家码，改善海外 SIM 本地化体验。",
+      "iconUrl": "",
+      "id": "nrfr",
+      "license": "Apache-2.0",
+      "name": "Nrfr",
+      "packageName": "com.github.nrfr",
+      "source": {
+        "assetInclude": "^nrfr-v[\\d.]+\\.apk$",
+        "repo": "Ackites/Nrfr",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jxlarrea",
+      "category": "官方外链",
+      "description": "把安卓设备变成 Home Assistant 专用信息亭（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-kiosk-satellite",
+      "license": "NOASSERTION",
+      "name": "Kiosk Satellite",
+      "packageName": "me.jxl.kiosk_satellite",
+      "source": {
+        "assetInclude": "^kiosk-satellite-[\\d.]+\\.arm64-v8a\\.apk$",
+        "repo": "jxlarrea/kiosk-satellite",
+        "type": "github"
+      }
+    },
+    {
+      "author": "670848654",
+      "category": "官方外链",
+      "description": "樱花动漫第三方客户端（仓库已归档、无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-sakura-anime",
+      "license": "NOASSERTION",
+      "name": "SakuraAnime",
+      "packageName": "my.project.sakuraproject",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "670848654/SakuraAnime",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zly2006",
+      "category": "影音阅读",
+      "description": "无广告、低占用的知乎第三方客户端。",
+      "iconUrl": "",
+      "id": "zhihu-plus-plus",
+      "license": "AGPL-3.0",
+      "name": "Zhihu++",
+      "packageName": "com.github.zly2006.zhplus",
+      "source": {
+        "assetInclude": "^zhihu\\+\\+-full\\.apk$",
+        "repo": "zly2006/zhihu-plus-plus",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Sketchware-Pro",
+      "category": "官方外链",
+      "description": "在手机上以积木方式开发安卓应用（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-sketchware-pro",
+      "license": "NOASSERTION",
+      "name": "Sketchware Pro",
+      "packageName": "pro.sketchware",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "Sketchware-Pro/Sketchware-Pro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rikkaw",
+      "category": "工具系统",
+      "description": "检测设备 SafetyNet/Play Integrity 状态（仓库已归档）。",
+      "iconUrl": "",
+      "id": "yasnac",
+      "license": "MIT",
+      "name": "YASNAC",
+      "packageName": "rikka.safetynetchecker",
+      "source": {
+        "assetInclude": "^yasnac-v[\\d.]+.+-release\\.apk$",
+        "repo": "rikkaw/YASNAC",
+        "type": "github"
+      }
+    },
+    {
+      "author": "inotia00",
+      "category": "工具系统",
+      "description": "ReVanced Extended 补丁管理器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "rvx-manager",
+      "license": "GPL-3.0",
+      "name": "RVX Manager",
+      "packageName": "app.rvx.manager.flutter",
+      "source": {
+        "assetInclude": "^rvx-manager-v[\\d.]+-universal\\.apk$",
+        "repo": "inotia00/revanced-manager",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sschueller",
+      "category": "影音阅读",
+      "description": "PeerTube 去中心化视频平台安卓客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "peertube-android",
+      "license": "AGPL-3.0",
+      "name": "PeerTube",
+      "packageName": "net.schueller.peertube",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "sschueller/peertube-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MMRLApp",
+      "category": "工具系统",
+      "description": "独立版模块 WebUI，管理 KernelSU/Magisk 模块界面。",
+      "iconUrl": "",
+      "id": "webui-x-portable",
+      "license": "GPL-3.0",
+      "name": "WebUI X Portable",
+      "packageName": "com.dergoogler.mmrl.wx",
+      "source": {
+        "assetInclude": "^WebUI-X-v\\d+-release-official\\.apk$",
+        "repo": "MMRLApp/WebUI-X-Portable",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MrBoomDeveloper",
+      "category": "官方外链",
+      "description": "动漫与漫画追番阅读应用（仓库无许可证文件，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-awery",
+      "license": "NOASSERTION",
+      "name": "Awery",
+      "packageName": "com.mrboomdev.awery",
+      "source": {
+        "assetInclude": "^app-prod-modern-release-signed\\.apk$",
+        "repo": "MrBoomDeveloper/Awery",
+        "type": "github"
+      }
+    },
+    {
+      "author": "qianyumeng0228",
+      "category": "工具系统",
+      "description": "Shizuku 增强分支，内置 Dhizuku 与扩展 API。",
+      "iconUrl": "",
+      "id": "shizukux",
+      "license": "Apache-2.0",
+      "name": "ShizukuX",
+      "packageName": "af.shizuku.manager",
+      "source": {
+        "assetInclude": "^ShizukuX-v[\\d.]+\\.r\\d+\\.apk$",
+        "repo": "qianyumeng0228/ShizukuX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zhihulite",
+      "category": "影音阅读",
+      "description": "基于 LuaJVM 的知乎第三方安卓客户端。",
+      "iconUrl": "",
+      "id": "hydrogen-zhihu",
+      "license": "MIT",
+      "name": "Hydrogen",
+      "packageName": "io.github.zhihulite.hydrogen",
+      "source": {
+        "assetInclude": "^Hydrogen_v[\\d.]+\\.apk$",
+        "repo": "zhihulite/Hydrogen",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ldlywt",
+      "category": "生活安全",
+      "description": "Compose 闪念笔记应用，快速记录想法。",
+      "iconUrl": "",
+      "id": "idea-memo",
+      "license": "GPL-3.0",
+      "name": "IdeaMemo",
+      "packageName": "com.ldlywt.note",
+      "source": {
+        "assetInclude": "^IdeaMemo-release-[\\d.]+\\.apk$",
+        "repo": "ldlywt/IdeaMemo",
+        "type": "github"
+      }
+    },
+    {
+      "author": "MDeLuise",
+      "category": "生活安全",
+      "description": "开源园艺助手，记录植物与浇水提醒。",
+      "iconUrl": "",
+      "id": "plant-it",
+      "license": "GPL-3.0",
+      "name": "Plant-it",
+      "packageName": "com.github.mdeluise.plantit",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "MDeLuise/plant-it",
+        "type": "github"
+      }
+    },
+    {
+      "author": "N3urda",
+      "category": "影音阅读",
+      "description": "安卓 TV 红果短剧客户端。",
+      "iconUrl": "",
+      "id": "hongguo-tv",
+      "license": "GPL-3.0",
+      "name": "HongguoTV",
+      "packageName": "com.hongguotv.nativeapp",
+      "source": {
+        "assetInclude": "^hongguotv-kotlin-[\\d.]+-android6-arm64-v8a\\.apk$",
+        "repo": "N3urda/hongguoTV",
+        "type": "github"
+      }
+    },
+    {
+      "author": "CKopoer",
+      "category": "影音阅读",
+      "description": "注重观看体验的哔哩哔哩第三方客户端。",
+      "iconUrl": "",
+      "id": "bilisail",
+      "license": "GPL-3.0",
+      "name": "BiliSail",
+      "packageName": "dev.bilisail.bilisail",
+      "source": {
+        "assetInclude": "^BiliSail-[\\d.+]+-android-arm64\\.apk$",
+        "repo": "CKopoer/BiliSail",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
