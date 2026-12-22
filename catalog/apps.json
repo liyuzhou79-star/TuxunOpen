@@ -15040,6 +15040,309 @@
         "repo": "huilygyc/ZeroDrop",
         "type": "github"
       }
+    },
+    {
+      "author": "Gnayoah",
+      "category": "工具系统",
+      "description": "查看并启动已安装应用的 Activity。",
+      "iconUrl": "",
+      "id": "activity-tap",
+      "license": "AGPL-3.0",
+      "name": "ActivityTap",
+      "packageName": "com.gnayoah.activitytap",
+      "source": {
+        "assetInclude": "^ActivityTap\\-[\\d.]+\\.apk$",
+        "repo": "Gnayoah/ActivityTap",
+        "type": "github"
+      }
+    },
+    {
+      "author": "samlu",
+      "category": "工具系统",
+      "description": "把闲置手机变成家庭监控摄像头。",
+      "iconUrl": "",
+      "id": "camonitor",
+      "license": "Apache-2.0",
+      "name": "CamMonitor",
+      "packageName": "com.a0soft.gphone.camonitor",
+      "source": {
+        "assetInclude": "^Camonitor\\-v[\\d.]+\\-\\d+_\\d+\\.apk$",
+        "repo": "samlu/CamMonitor",
+        "type": "github"
+      }
+    },
+    {
+      "author": "starryalley",
+      "category": "工具系统",
+      "description": "将 ANT+ 踏频/心率传感器桥接为蓝牙 LE。",
+      "iconUrl": "",
+      "id": "csc-ble-bridge",
+      "license": "MIT",
+      "name": "CSC BLE Bridge",
+      "packageName": "idv.markkuo.cscblebridge",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "starryalley/CSC_BLE_Bridge",
+        "type": "github"
+      }
+    },
+    {
+      "author": "darsaliq00",
+      "category": "工具系统",
+      "description": "管理 OpenWrt 路由器与新设备接入。",
+      "iconUrl": "",
+      "id": "doorman",
+      "license": "GPL-3.0",
+      "name": "Doorman",
+      "packageName": "com.msinfotech.doorman",
+      "source": {
+        "assetInclude": "^Doorman\\.apk$",
+        "repo": "darsaliq00/doorman",
+        "type": "github"
+      }
+    },
+    {
+      "author": "m0h31h31",
+      "category": "官方外链",
+      "description": "3D 打印耗材 RFID 读写管理（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-filament-rfid-tool",
+      "license": "NOASSERTION",
+      "name": "3DPrint Filament RFID Tool",
+      "packageName": "com.m0h31h31.bamburfidreader",
+      "source": {
+        "assetInclude": "^M0RFID\\d+\\.apk$",
+        "repo": "m0h31h31/3DPrint-Filament-RFID-Tool",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rorist",
+      "category": "官方外链",
+      "description": "发现局域网主机并扫描端口（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-network-discovery",
+      "license": "NOASSERTION",
+      "name": "Network Discovery",
+      "packageName": "info.lamatricexiste.network",
+      "source": {
+        "assetInclude": "^NetworkDiscovery\\-[\\d.]+\\.apk$",
+        "repo": "rorist/android-network-discovery",
+        "type": "github"
+      }
+    },
+    {
+      "author": "system32crowdstrikewin11",
+      "category": "官方外链",
+      "description": "性能监控与调校工具集（许可证未识别，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-perfcat",
+      "license": "NOASSERTION",
+      "name": "PerfCat",
+      "packageName": "com.perfcat.app",
+      "source": {
+        "assetInclude": "^PerfCat\\-[\\d.]+\\-arm64\\-v8a\\-release\\.apk$",
+        "repo": "system32crowdstrikewin11/PerfCat-OSS",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AieatAssam",
+      "category": "工具系统",
+      "description": "多合一网络工具箱。",
+      "iconUrl": "",
+      "id": "net-swiss-knife",
+      "license": "MIT",
+      "name": "NetSwissKnife",
+      "packageName": "net.aieat.netswissknife",
+      "source": {
+        "assetInclude": "^NetSwissKnife\\-[\\d.]+\\.apk$",
+        "repo": "AieatAssam/android-network-tools",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Integreight",
+      "category": "工具系统",
+      "description": "配合 1Sheeld 硬件盾控制 Arduino。",
+      "iconUrl": "",
+      "id": "onesheeld",
+      "license": "GPL-3.0",
+      "name": "1Sheeld",
+      "packageName": "com.integreight.onesheeld",
+      "source": {
+        "assetInclude": "^1Sheeld\\.v[\\d.]+\\.\\d+\\.apk$",
+        "repo": "Integreight/1Sheeld-Android-App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AIMFllyYS",
+      "category": "工具系统",
+      "description": "启动器式安卓 Web 应用管理。",
+      "iconUrl": "",
+      "id": "pocket-web-shell",
+      "license": "GPL-3.0",
+      "name": "PocketWebShell",
+      "packageName": "com.webshell.app",
+      "source": {
+        "assetInclude": "^PocketWebShell\\-v[\\d.]+\\.apk$",
+        "repo": "AIMFllyYS/PocketWebShell",
+        "type": "github"
+      }
+    },
+    {
+      "author": "chuhe0719",
+      "category": "工具系统",
+      "description": "用显式 Intent 启动应用内部 Activity。",
+      "iconUrl": "",
+      "id": "quick-jump",
+      "license": "MIT",
+      "name": "QuickJump",
+      "packageName": "com.chuhe.quickjump",
+      "source": {
+        "assetInclude": "^QuickJump\\-v[\\d.]+\\.apk$",
+        "repo": "chuhe0719/QuickJump",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Foxpace",
+      "category": "工具系统",
+      "description": "测量与查看各类传感器数据。",
+      "iconUrl": "",
+      "id": "sensor-box",
+      "license": "Apache-2.0",
+      "name": "SensorBox",
+      "packageName": "com.tomasrepcik.sensorbox",
+      "source": {
+        "assetInclude": "^mobile\\-nofirebase\\.apk$",
+        "repo": "Foxpace/SensorBox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "smellouk",
+      "category": "工具系统",
+      "description": "把网站封装成隔离的 WebView 应用。",
+      "iconUrl": "",
+      "id": "shellify",
+      "license": "Apache-2.0",
+      "name": "Shellify",
+      "packageName": "io.shellify.app",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "smellouk/shellify",
+        "type": "github"
+      }
+    },
+    {
+      "author": "beenuar",
+      "category": "工具系统",
+      "description": "安全套件：深伪检测、杀毒与 VPN。",
+      "iconUrl": "",
+      "id": "shieldapp",
+      "license": "MIT",
+      "name": "ShieldApp",
+      "packageName": "com.deepfakeshield",
+      "source": {
+        "assetInclude": "^app\\-release\\.apk$",
+        "repo": "beenuar/shieldapp-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "SiliconLabsSoftware",
+      "category": "工具系统",
+      "description": "蓝牙 LE 设备连接与调试工具。",
+      "iconUrl": "",
+      "id": "simplicity-connect",
+      "license": "Apache-2.0",
+      "name": "Simplicity Connect",
+      "packageName": "com.siliconlabs.bledemo",
+      "source": {
+        "assetInclude": "^Si\\-Connect\\-v[\\d.]+\\.apk$",
+        "repo": "SiliconLabsSoftware/simplicity-connect-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "WeilJimmer",
+      "category": "工具系统",
+      "description": "用闪光灯发摩尔斯 SOS 信号。",
+      "iconUrl": "",
+      "id": "sos-flashlight",
+      "license": "GPL-3.0",
+      "name": "SOS Flashlight",
+      "packageName": "org.wbftw.weil.sos_flashlight",
+      "source": {
+        "assetInclude": "^org\\.wbftw\\.weil\\.sos_flashlight_release_[\\d.]+\\.apk$",
+        "repo": "WeilJimmer/SOSFlashlightApp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "taixu-lab",
+      "category": "工具系统",
+      "description": "免 Root 的 Linux 运行时与终端工具箱。",
+      "iconUrl": "",
+      "id": "taixu",
+      "license": "GPL-3.0",
+      "name": "TaiXu",
+      "packageName": "top.wkbin.taixu",
+      "source": {
+        "assetInclude": "^TaiXu\\-arm64\\-v[\\d.]+\\.apk$",
+        "repo": "taixu-lab/taixu",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Bibarud",
+      "category": "工具系统",
+      "description": "免 Root 在手机上运行 Linux 桌面应用与 Shell。",
+      "iconUrl": "",
+      "id": "termfold",
+      "license": "Apache-2.0",
+      "name": "TermFold",
+      "packageName": "com.termfold.mobile",
+      "source": {
+        "assetInclude": "^TermFold\\-Mobile\\-v[\\d.]+\\.apk$",
+        "repo": "Bibarud/TermFold",
+        "type": "github"
+      }
+    },
+    {
+      "author": "rfj53005-gif",
+      "category": "工具系统",
+      "description": "SM8850 CPU 电压调节 Root 工具。",
+      "iconUrl": "",
+      "id": "voltset",
+      "license": "Apache-2.0",
+      "name": "VoltSet",
+      "packageName": "io.voltset.sm8850",
+      "source": {
+        "assetInclude": "^VoltSet\\-[\\d.]+\\.apk$",
+        "repo": "rfj53005-gif/VoltSet",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Xodiosx",
+      "category": "工具系统",
+      "description": "安卓原生终端与 proot Linux 容器。",
+      "iconUrl": "",
+      "id": "xodos-ark",
+      "license": "GPL-3.0",
+      "name": "XoDos Ark",
+      "packageName": "app.xodos2",
+      "source": {
+        "assetInclude": "^xodosark\\-[\\d.]+\\-arm64\\-v8a\\.apk$",
+        "repo": "Xodiosx/XoDos-Ark",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
