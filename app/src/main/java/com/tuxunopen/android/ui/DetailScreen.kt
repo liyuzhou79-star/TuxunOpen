@@ -944,7 +944,12 @@ internal fun DetailScreen(
                 val historyNotes = historyPair.secondEntry()
                 SectionTitleEntry(
                     "版本历史 · " +
-                        olderHistory.sizeEntry() + " 条"
+                        olderHistory.sizeEntry() + " 条" +
+                        if (state.catalogState?.catalog?.historyDepth == 3) {
+                            "（离线目录只留最近 3 条，联网刷新后看完整历史）"
+                        } else {
+                            ""
+                        }
                 )
                 val historyContext =
                     appContextEntry()

@@ -2251,7 +2251,12 @@ data class Catalog(
     // Changelog embedded by the crawler (added/removed/updated ids
     // since the previous catalog); null on catalogs without one.
     // Appended last so existing construction keeps compiling.
-    val changelog: CatalogChangelog? = null
+    val changelog: CatalogChangelog? = null,
+    // Bundled fallback only (struct6, v10.270.0):
+    // per-app history kept to the newest 3 entries
+    // so the full catalog fits the offline budget.
+    // 0 = complete history (online catalog).
+    val historyDepth: Int = 0
 )
 
 object CatalogParser {
@@ -5457,6 +5462,7 @@ object CatalogParser {
         }
         val struct4 = root.optInt("struct4", 0) == 1
         val struct5 = root.optInt("struct5", 0) == 1
+        val struct6 = root.optInt("struct6", 0) == 1
         fun expandSlim113Text(value: String): String {
             // Single-pass expansion (v10.176.0):
             // one scan instead of 48 replace
@@ -14230,7 +14236,8 @@ object CatalogParser {
                 64,
             ),
             apps = apps,
-            changelog = CatalogChangelogParser.parseCatalogChangelogParserEntry(root)
+            changelog = CatalogChangelogParser.parseCatalogChangelogParserEntry(root),
+            historyDepth = if (struct6) 3 else 0
         )
     }
 
@@ -22055,7 +22062,8 @@ private inline fun catalogDirect(
     generatedAt: String,
     apps: List<CatalogApp>,
     changelog: CatalogChangelog? = null,
-): Catalog = Catalog(generatedAt, apps, changelog)
+    historyDepth: Int = 0,
+): Catalog = Catalog(generatedAt, apps, changelog, historyDepth)
 
 private fun catalogStateDirect(
     catalog: Catalog,
@@ -22478,8 +22486,9 @@ private inline fun catalogEntry(
     generatedAt: String,
     apps: List<CatalogApp>,
     changelog: CatalogChangelog? = null,
+    historyDepth: Int = 0,
 ): Catalog =
-    catalogDirect(generatedAt, apps, changelog)
+    catalogDirect(generatedAt, apps, changelog, historyDepth)
 
 internal inline fun catalogSearchFilterEntry(
     sources: Set<String> = emptySetEntry(),
