@@ -17764,6 +17764,307 @@
         "repo": "SimpleMobileTools/Simple-Launcher",
         "type": "github"
       }
+    },
+    {
+      "author": "Moriafly",
+      "category": "官方外链",
+      "description": "本地音乐播放器椒盐音乐官方包（许可证为 MIT+No Claude 非 OSI 条款，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-salt-player",
+      "license": "NOASSERTION",
+      "name": "椒盐音乐",
+      "packageName": "com.salt.music",
+      "source": {
+        "assetInclude": "^[\\d.]+-\\d+-official-arm64-v8a\\.apk$",
+        "repo": "Moriafly/SaltPlayerSource",
+        "type": "github"
+      }
+    },
+    {
+      "author": "breeze-project-org",
+      "category": "影音阅读",
+      "description": "插件化漫画阅读器，通过插件扩展漫画来源。",
+      "iconUrl": "",
+      "id": "breeze",
+      "license": "MPL-2.0",
+      "name": "Breeze",
+      "packageName": "com.zephyr.breeze",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release-v[\\d.]+\\.apk$",
+        "repo": "breeze-project-org/Breeze",
+        "type": "github"
+      }
+    },
+    {
+      "author": "prateek-chaubey",
+      "category": "影音阅读",
+      "description": "支持旧版安卓与后台播放的 YouTube 客户端。",
+      "iconUrl": "",
+      "id": "ytpro",
+      "license": "MIT",
+      "name": "YTPro",
+      "packageName": "com.google.android.youtube.pro",
+      "source": {
+        "assetInclude": "^YTPRO\\.apk$",
+        "repo": "prateek-chaubey/YTPro",
+        "type": "github"
+      }
+    },
+    {
+      "author": "shizq123",
+      "category": "影音阅读",
+      "description": "第三方哔咔漫画客户端。",
+      "iconUrl": "",
+      "id": "bika",
+      "license": "GPL-3.0",
+      "name": "BIKA",
+      "packageName": "com.shizq.bika",
+      "source": {
+        "assetInclude": "^BIKA_v[\\d.]+_arm64-v8a\\.apk$",
+        "repo": "shizq123/BIKA",
+        "type": "github"
+      }
+    },
+    {
+      "author": "goweii",
+      "category": "工具系统",
+      "description": "玩安卓 WanAndroid 资讯客户端。",
+      "iconUrl": "",
+      "id": "wanandroid-goweii",
+      "license": "GPL-2.0",
+      "name": "WanAndroid",
+      "packageName": "com.cuizhen.wanandroid",
+      "source": {
+        "assetInclude": "^com\\.cuizhen\\.wanandroid-[\\d.]+-\\d+-release\\.apk$",
+        "repo": "goweii/WanAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zwc456baby",
+      "category": "工具系统",
+      "description": "在安卓手机上运行 scrcpy 投屏控制其他设备。",
+      "iconUrl": "",
+      "id": "scrcpy-android",
+      "license": "GPL-3.0",
+      "name": "ScrcpyForAndroid",
+      "packageName": "org.client.scrcpy",
+      "source": {
+        "assetInclude": "^scrcpy-[\\d.]+-r\\d+-release\\.apk$",
+        "repo": "zwc456baby/ScrcpyForAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "alphasp",
+      "category": "影音阅读",
+      "description": "第三方 Pixiv 客户端。",
+      "iconUrl": "",
+      "id": "pxview",
+      "license": "MIT",
+      "name": "PxView",
+      "packageName": "com.utopia.pxviewr",
+      "source": {
+        "assetInclude": "^v[\\d.]+\\.apk$",
+        "repo": "alphasp/pxview",
+        "type": "github"
+      }
+    },
+    {
+      "author": "qwq233",
+      "category": "生活安全",
+      "description": "第三方 Telegram 客户端。",
+      "iconUrl": "",
+      "id": "nullgram",
+      "license": "GPL-2.0",
+      "name": "Nullgram",
+      "packageName": "top.qwq2333.nullgram",
+      "source": {
+        "assetInclude": "^Nullgram-v[\\d.]+-[0-9a-f]+-arm64\\.apk$",
+        "repo": "qwq233/Nullgram",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Maloy-Android",
+      "category": "影音阅读",
+      "description": "Material 3 风格的 YouTube Music 客户端。",
+      "iconUrl": "",
+      "id": "muzza",
+      "license": "GPL-3.0",
+      "name": "Muzza",
+      "packageName": "com.maloy.muzza",
+      "source": {
+        "assetInclude": "^Muzza-[\\d.]+-release\\.apk$",
+        "repo": "Maloy-Android/Muzza",
+        "type": "github"
+      }
+    },
+    {
+      "author": "NO-ob",
+      "category": "影音阅读",
+      "description": "图站 Booru 客户端，支持批量下载。",
+      "iconUrl": "",
+      "id": "lolisnatcher",
+      "license": "AGPL-3.0",
+      "name": "LoliSnatcher",
+      "packageName": "com.noaisu.loliSnatcher",
+      "source": {
+        "assetInclude": "^LoliSnatcher_[\\d.]+_\\d+_arm64-v8a_github\\.apk$",
+        "repo": "NO-ob/LoliSnatcher_Droid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HydeYYHH",
+      "category": "影音阅读",
+      "description": "轻量第三方 YouTube 客户端。",
+      "iconUrl": "",
+      "id": "litube",
+      "license": "GPL-3.0",
+      "name": "Litube",
+      "packageName": "com.hhst.litube",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "HydeYYHH/Litube",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Teskann",
+      "category": "生活安全",
+      "description": "注重隐私的 X（推特）第三方客户端。",
+      "iconUrl": "",
+      "id": "quax",
+      "license": "MIT",
+      "name": "QuaX",
+      "packageName": "com.teskann.quax",
+      "source": {
+        "assetInclude": "^quax-v[\\d.]+_arm64-v8a\\.apk$",
+        "repo": "Teskann/QuaX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KafuuNeko",
+      "category": "影音阅读",
+      "description": "哔哩哔哩视频下载器。",
+      "iconUrl": "",
+      "id": "bilidownload",
+      "license": "GPL-3.0",
+      "name": "BiliDownload",
+      "packageName": "cc.kafuu.bilidownload",
+      "source": {
+        "assetInclude": "^BiliDownload-[\\d.]+\\.foss-arm64-v8a\\.apk$",
+        "repo": "KafuuNeko/BiliDownload",
+        "type": "github"
+      }
+    },
+    {
+      "author": "d4rken-org",
+      "category": "工具系统",
+      "description": "多设备管理器，同步多台安卓设备的状态与文件。",
+      "iconUrl": "",
+      "id": "octi",
+      "license": "GPL-3.0",
+      "name": "Octi",
+      "packageName": "eu.darken.octi",
+      "source": {
+        "assetInclude": "^eu\\.darken\\.octi-v[\\d.]+-rc\\d+-\\d+-FOSS-RELEASE\\.apk$",
+        "repo": "d4rken-org/octi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sui1559",
+      "category": "影音阅读",
+      "description": "轻量无广告的漫画与轻小说阅读器。",
+      "iconUrl": "",
+      "id": "copycopy",
+      "license": "MIT",
+      "name": "CopyCopy",
+      "packageName": "com.purecopy.reader",
+      "source": {
+        "assetInclude": "^CopyCopy-v[\\d.]+\\.apk$",
+        "repo": "sui1559/Copycopy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gezimos",
+      "category": "工具系统",
+      "description": "纯文字极简桌面，适合墨水屏设备。",
+      "iconUrl": "",
+      "id": "inkos",
+      "license": "GPL-3.0",
+      "name": "inkOS",
+      "packageName": "app.inkos",
+      "source": {
+        "assetInclude": "^app\\.inkos_v[\\d.]+-Signed\\.apk$",
+        "repo": "gezimos/inkOS",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kittoku",
+      "category": "浏览器隐私",
+      "description": "SSTP 协议 VPN 客户端。",
+      "iconUrl": "",
+      "id": "open-sstp-client",
+      "license": "MIT",
+      "name": "Open SSTP Client",
+      "packageName": "kittoku.osc",
+      "source": {
+        "assetInclude": "^osc-[\\d.]+\\.apk$",
+        "repo": "kittoku/Open-SSTP-Client",
+        "type": "github"
+      }
+    },
+    {
+      "author": "P5UEDGK",
+      "category": "影音阅读",
+      "description": "轻小说文库 Flutter 客户端，支持离线阅读与听书。",
+      "iconUrl": "",
+      "id": "wenku8-flutter",
+      "license": "GPL-2.0",
+      "name": "轻小说文库 Flutter",
+      "packageName": "org.mewx.wenku8_flutter",
+      "source": {
+        "assetInclude": "^wenku8-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "P5UEDGK/Wenku8_Flutter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Kindness-Kismet",
+      "category": "影音阅读",
+      "description": "增强型安卓视频播放器。",
+      "iconUrl": "",
+      "id": "only-player",
+      "license": "GPL-3.0",
+      "name": "Only Player",
+      "packageName": "one.only.player",
+      "source": {
+        "assetInclude": "^Only-Player_[\\d.]+_arm64-v8a\\.apk$",
+        "repo": "Kindness-Kismet/only_player",
+        "type": "github"
+      }
+    },
+    {
+      "author": "motao123",
+      "category": "影音阅读",
+      "description": "安卓电视影音聚合客户端（FongMi/CatVod 二次开发）。",
+      "iconUrl": "",
+      "id": "webtv",
+      "license": "GPL-3.0",
+      "name": "WebTV",
+      "packageName": "com.fongmi.android.tv",
+      "source": {
+        "assetInclude": "^leanback-arm64_v8a-[\\d.]+\\.apk$",
+        "repo": "motao123/webtv",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
