@@ -3393,6 +3393,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim86 = root.optInt("slim86", 0) == 1
+        // Slim (v10.203.0): eighty-seventh slim, bundled
+        // fallback only (top-level slim87
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim87 = root.optInt("slim87", 0) == 1
+        fun expandSlim87Text(value: String): String =
+            value
+                .replace("⋃M", "moved")
+                .replace("⋃L", "Teams")
+                .replace("⋃K", "Relay")
+                .replace("⋃J", "Daily")
+                .replace("⋃I", "data.")
+                .replace("⋃H", "mixing")
+                .replace("⋃G", "Commit")
+                .replace("⋃F", "called")
+                .replace("⋃E", "v2.6.4")
+                .replace("⋃D", "Easily")
+                .replace("⋃C", "recipe")
+                .replace("⋃B", "spread")
+                .replace("⋃A", "Overhaul")
+                .replace("⋃z", "Sefirah-")
+                .replace("⋃y", "GPLaider")
+                .replace("⋃x", "thoughts")
+                .replace("⋃w", "Changing")
+                .replace("⋃v", "receipts")
+                .replace("⋃u", "compiler")
+                .replace("⋃t", "morphing")
+                .replace("⋃s", "Insights")
+                .replace("⋃r", "strictly")
+                .replace("⋃q", "enabling")
+                .replace("⋃p", "sequence")
+                .replace("⋃o", "Pictures")
+                .replace("⋃n", "foldable")
+                .replace("⋃m", "Navigate")
+                .replace("⋃l", "Catholic")
+                .replace("⋃k", "Org-mode")
+                .replace("⋃j", "parental")
+                .replace("⋃i", "JioSaavn")
+                .replace("⋃h", "clipping")
+                .replace("⋃g", "performs")
+                .replace("⋃f", "unpacked")
+                .replace("⋃e", "Pressing")
+                .replace("⋃d", "calibre-web-")
+                .replace("⋃c", "Crescenttttt")
+                .replace("⋃b", "inconvenient")
+                .replace("⋃a", "Productivity")
+                .replace("⋃9", "Announcement")
+                .replace("⋃8", "K0fQjv-cdjH3")
+                .replace("⋃7", "iCL3T4bd8zyb")
+                .replace("⋃6", "LuoYunXi0407")
+                .replace("⋃5", "com.google.code.gson")
+                .replace("⋃4", "fitgirl-repacks.site")
+                .replace("⋃3", "Censorship-resisting")
+                .replace("⋃2", "com.celzero.bravedns")
+                .replace("⋃1", "v2.16.1...v2026.10.0")
         fun expandSlim86Text(value: String): String =
             value
                 .replace("⋂M", "false")
@@ -3443,56 +3502,78 @@ object CatalogParser {
                 .replace("⋂3", "Dictionaries")
                 .replace("⋂2", "claude-code-")
                 .replace("⋂1", "efficiently.")
-        fun expandSlim85Text(value: String): String =
-            value
-                .replace("⋁M", "hosts")
-                .replace("⋁L", "scans")
-                .replace("⋁K", "badge")
-                .replace("⋁J", "parts")
-                .replace("⋁I", "game.")
-                .replace("⋁H", "habit")
-                .replace("⋁G", "diary")
-                .replace("⋁F", "Fully")
-                .replace("⋁E", "Radio")
-                .replace("⋁D", "glance")
-                .replace("⋁C", "Scroll")
-                .replace("⋁B", "In-app")
-                .replace("⋁A", "Github")
-                .replace("⋁z", "Ignore")
-                .replace("⋁y", "Prompt")
-                .replace("⋁x", "missed")
-                .replace("⋁w", "loudness")
-                .replace("⋁v", "tutorial")
-                .replace("⋁u", "tommynok")
-                .replace("⋁t", "Motorola")
-                .replace("⋁s", "restrict")
-                .replace("⋁r", "Required")
-                .replace("⋁q", "minimize")
-                .replace("⋁p", "rotating")
-                .replace("⋁o", "repositories")
-                .replace("⋁n", "yujincheng08")
-                .replace("⋁m", "particularly")
-                .replace("⋁l", "ERROR_OPERATION_BUSY")
-                .replace("⋁k", "ERROR_CARRIER_LOCKED")
-                .replace("⋁j", "bPD-v4.0.4-GPlay.apk")
-                .replace("⋁i", "o-v40-beta-soon.html")
-                .replace("⋁h", "uCachePolicy.awaitInF")
-                .replace("⋁g", "ALPHA_0.3...ALPHA_0.4")
-                .replace("⋁f", "Benachrichtigungskopf")
-                .replace("⋁e", "mlkem768x25519-sha256")
-                .replace("⋁d", "shitter.thepixora.com")
-                .replace("⋁c", "inzx.nirmaleeswar.dev")
-                .replace("⋁b", "VeneraSegmentedButton")
-                .replace("⋁a", "harshsomankar123-tech")
-                .replace("⋁9", "VOLUME_CHANGED_ACTION")
-                .replace("⋁8", "ProcessOutputCoreTest")
-                .replace("⋁7", "cupola-1.4.0-beta.dmg")
-                .replace("⋁6", "cupola-1.4.0-beta.apk")
-                .replace("⋁5", "cupola-1.4.0-beta.ipa")
-                .replace("⋁4", "paperknife-v1.0.7.apk")
-                .replace("⋁3", "v11.9.6.1...v11.9.6.2")
-                .replace("⋁2", "v11.9.6.2...v11.9.6.3")
-                .replace("⋁1", "v11.9.6.3...v11.9.6.4")
+        fun expandSlim85Text(value: String): String {
+            // Single-pass expansion (v10.176.0):
+            // one scan instead of 48 replace
+            // passes; output identical (no plain
+            // phrase contains the token prefix).
+            val out = StringBuilder(value.length + 64)
+            var i = 0
+            while (i < value.length) {
+                val c = value[i]
+                if (c == '⋁' && i + 1 < value.length) {
+                    val plain = when (value[i + 1]) {
+                        'M' -> "hosts"
+                        'L' -> "scans"
+                        'K' -> "badge"
+                        'J' -> "parts"
+                        'I' -> "game."
+                        'H' -> "habit"
+                        'G' -> "diary"
+                        'F' -> "Fully"
+                        'E' -> "Radio"
+                        'D' -> "glance"
+                        'C' -> "Scroll"
+                        'B' -> "In-app"
+                        'A' -> "Github"
+                        'z' -> "Ignore"
+                        'y' -> "Prompt"
+                        'x' -> "missed"
+                        'w' -> "loudness"
+                        'v' -> "tutorial"
+                        'u' -> "tommynok"
+                        't' -> "Motorola"
+                        's' -> "restrict"
+                        'r' -> "Required"
+                        'q' -> "minimize"
+                        'p' -> "rotating"
+                        'o' -> "repositories"
+                        'n' -> "yujincheng08"
+                        'm' -> "particularly"
+                        'l' -> "ERROR_OPERATION_BUSY"
+                        'k' -> "ERROR_CARRIER_LOCKED"
+                        'j' -> "bPD-v4.0.4-GPlay.apk"
+                        'i' -> "o-v40-beta-soon.html"
+                        'h' -> "uCachePolicy.awaitInF"
+                        'g' -> "ALPHA_0.3...ALPHA_0.4"
+                        'f' -> "Benachrichtigungskopf"
+                        'e' -> "mlkem768x25519-sha256"
+                        'd' -> "shitter.thepixora.com"
+                        'c' -> "inzx.nirmaleeswar.dev"
+                        'b' -> "VeneraSegmentedButton"
+                        'a' -> "harshsomankar123-tech"
+                        '9' -> "VOLUME_CHANGED_ACTION"
+                        '8' -> "ProcessOutputCoreTest"
+                        '7' -> "cupola-1.4.0-beta.dmg"
+                        '6' -> "cupola-1.4.0-beta.apk"
+                        '5' -> "cupola-1.4.0-beta.ipa"
+                        '4' -> "paperknife-v1.0.7.apk"
+                        '3' -> "v11.9.6.1...v11.9.6.2"
+                        '2' -> "v11.9.6.2...v11.9.6.3"
+                        '1' -> "v11.9.6.3...v11.9.6.4"
+                        else -> null
+                    }
+                    if (plain != null) {
+                        out.append(plain)
+                        i += 2
+                        continue
+                    }
+                }
+                out.append(c)
+                i++
+            }
+            return out.toString()
+        }
         fun expandSlim84Text(value: String): String {
             // Single-pass expansion (v10.176.0):
             // one scan instead of 48 replace
@@ -8780,6 +8861,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim87 && out.indexOf('⋃') >= 0) out = expandSlim87Text(out)
             if (slim86 && out.indexOf('⋂') >= 0) out = expandSlim86Text(out)
             if (slim85 && out.indexOf('⋁') >= 0) out = expandSlim85Text(out)
             if (slim84 && out.indexOf('⋀') >= 0) out = expandSlim84Text(out)
@@ -9086,7 +9168,7 @@ object CatalogParser {
                     }
                 }
             }
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83 || slim84 || slim85 || slim86) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83 || slim84 || slim85 || slim86 || slim87) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
