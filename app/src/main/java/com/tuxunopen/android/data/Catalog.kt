@@ -17502,6 +17502,17 @@ internal object RecentlyViewedStore {
         context.cachedPrefsEntry(PREFS)
             .editEntry().removeEntry("ids").applyEntry()
     }
+    // recent-remove-one (v10.274.0): drop a single
+    // viewed id, keep the rest in the same order.
+    fun remove(context: Context, id: String): List<String> {
+        val next = arrayListEntry<String>(10)
+        for (old in list(context)) {
+            if (old != id) next.addEntry(old)
+        }
+        context.cachedPrefsEntry(PREFS)
+            .editEntry().putStringEntry("ids", next.joinEntry(",")).applyEntry()
+        return next
+    }
     /** Replace the whole list (backup import); newest first, capped. */
     fun replace(context: Context, ids: List<String>): List<String> {
         // Perf (v6.47.0): one pass, cap-stopped; same

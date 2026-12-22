@@ -1316,6 +1316,13 @@ internal class StoreState(private val context: Context, private val scope: Corou
         recentlyViewed = emptyListEntry()
     }
 
+    // recent-remove-one (v10.274.0)
+    internal fun removeRecentlyViewed(app: CatalogApp) {
+        recentlyViewed =
+            RecentlyViewedStore.remove(context, app.id)
+        hapticsTickEntry()
+    }
+
     internal fun setIgnored(ids: Set<String>) {
         ignoredUpdates = ids
         IgnoredUpdatesStore.save(context, ids)

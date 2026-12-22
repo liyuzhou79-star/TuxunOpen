@@ -5306,6 +5306,9 @@ internal fun AppRow(
     pinned: Boolean = false,
     compareSelected: Boolean = false,
     onToggleCompare: (() -> Unit)? = null,
+    // recent-remove-one (v10.274.0): only the home
+    // recently-viewed rows pass this; null elsewhere.
+    onRemove: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
@@ -5433,7 +5436,9 @@ internal fun AppRow(
                     }
                 }
             }
-            if (onToggleCompare != null) {
+            if (onToggleCompare != null || onRemove != null) {
+              AppColumnEntry(modifier = Modifier) {
+              if (onToggleCompare != null) {
                 AppIconButtonEntry( onClick = onToggleCompare) {
                     AppDescribedIconEntry(
                         IconCompareArrows,
@@ -5459,6 +5464,18 @@ internal fun AppRow(
                             .thenEntry(SharedPadding2)
                     )
                 }
+              }
+              if (onRemove != null) {
+                AppIconButtonEntry( onClick = onRemove) {
+                    AppDescribedIconEntry(
+                        IconClose,
+                        contentDescription = "把 ${app.name} 移出最近看过",
+                        tint = appOnSurfaceVariantColorEntry(),
+                        modifier = SharedSize22
+                    )
+                }
+              }
+              }
             }
         }
             SpacerH12Entry()
@@ -6209,6 +6226,7 @@ private fun AppRowDirect(
     pinned: Boolean = false,
     compareSelected: Boolean = false,
     onToggleCompare: (() -> Unit)? = null,
+    onRemove: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
@@ -6224,6 +6242,7 @@ private fun AppRowDirect(
         pinned,
         compareSelected,
         onToggleCompare,
+        onRemove,
         modifier = modifier,
         onClick = onClick,
         onDownload = onDownload,
@@ -7947,6 +7966,7 @@ internal fun AppRowEntry(
     pinned: Boolean = false,
     compareSelected: Boolean = false,
     onToggleCompare: (() -> Unit)? = null,
+    onRemove: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
@@ -7954,7 +7974,7 @@ internal fun AppRowEntry(
     onOpen: () -> Unit,
     onCancel: () -> Unit = {},
 ) =
-    AppRowDirect(app = app, installed = installed, download = download, favorite = favorite, pinned = pinned, compareSelected = compareSelected, onToggleCompare = onToggleCompare, modifier = modifier, onClick = onClick, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel)
+    AppRowDirect(app = app, installed = installed, download = download, favorite = favorite, pinned = pinned, compareSelected = compareSelected, onToggleCompare = onToggleCompare, onRemove = onRemove, modifier = modifier, onClick = onClick, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel)
 
 @Composable
 private fun AppSpacerEntry(modifier: Modifier = Modifier) =

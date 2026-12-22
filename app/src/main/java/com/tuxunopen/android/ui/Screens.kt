@@ -1851,6 +1851,7 @@ internal fun HomeScreen(
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
                                 onToggleCompare = { state.toggleCompareEntry(app) },
+                                onRemove = { state.removeRecentlyViewed(app) },
                                 installed = state.installedEntry(app),
                                 download = state.downloads[app.id]
                                     ?: SharedDownloadIdle,
