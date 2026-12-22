@@ -6311,7 +6311,14 @@ class TokenBucket:
 # Pace core at 850/hr with a small burst; deferred checks
 # (below) cover any residual 403 without poisoning.
 SEARCH_LIMITER = TokenBucket(4, 24 / 60)
-CORE_LIMITER = TokenBucket(90, 850 / 3600)
+# 850/hr pacing (first fix) made runs exceed 2h: the
+# binding limit is burst/secondary rate limiting, not
+# a hard 1000/hr wall (pre-fix runs checked 1070 in
+# one run). Smooth at 3000/hr with a small burst;
+# deferred reasons absorb any residual 403s without
+# poisoning, so faster pacing cannot recreate the
+# zero-add runs.
+CORE_LIMITER = TokenBucket(60, 3000 / 3600)
 SEARCH_WORKERS = 6
 
 
@@ -9302,14 +9309,14 @@ def main():
     # Core-budget cap: each check spends >=1 core call
     # from the 850/hr bucket, so checking the full
     # MAX_CHECK_PER_RUN (2200) would pace past the job
-    # timeout and lose the whole run. 550 checks fit a
-    # ~40min run alongside Crawl's share; free-gate
+    # timeout and lose the whole run. 900 checks fit a
+    # run alongside Crawl's share; free-gate
     # passers are checked first, so yield per check is
     # the highest slice, and the rotation reaches the
     # rest in later runs.
     to_check = github_check_order(
         found.values(), known_repos, recent_rejects, now,
-        cap=min(MAX_CHECK_PER_RUN, 550))
+        cap=min(MAX_CHECK_PER_RUN, 900))
     print(f"discovery: skipped {len(recent_rejects)} "
           "recently-rejected repos before API checks")
     checked = len(to_check)
