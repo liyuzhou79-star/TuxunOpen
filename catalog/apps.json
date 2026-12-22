@@ -19577,6 +19577,50 @@
         "repo": "Predidit/BiliNeo",
         "type": "github"
       }
+    },
+    {
+      "author": "InlitX",
+      "category": "生活安全",
+      "description": "离线健身记录，无账号、无广告、无联网。",
+      "iconUrl": "",
+      "id": "gymmane",
+      "license": "GPL-3.0",
+      "name": "GymMane",
+      "packageName": "com.gymmane.app",
+      "source": {
+        "assetInclude": "^GymMane-arm64-v8a\\.apk$",
+        "repo": "InlitX/GymMane",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wasi-master",
+      "category": "工具系统",
+      "description": "注重隐私的离线输入法，本地智能补全。",
+      "iconUrl": "",
+      "id": "wmkeyboard",
+      "license": "MIT",
+      "name": "wmkeyboard",
+      "packageName": "com.wasimaster.wmkeyboard",
+      "source": {
+        "assetInclude": "^wmkeyboard-.*-full-en-arm64-v8a\\.apk$",
+        "repo": "wasi-master/wmkeyboard",
+        "type": "github"
+      }
+    },
+    {
+      "author": "CompassMB",
+      "category": "工具系统",
+      "description": "无广告无追踪的指南针与导航工具。",
+      "iconUrl": "",
+      "id": "mbcompass",
+      "license": "GPL-3.0",
+      "name": "MBCompass",
+      "packageName": "com.mubarak.mbcompass",
+      "source": {
+        "repo": "CompassMB/MBCompass",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
