@@ -212,6 +212,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.268.0 · 5356" to "下载记录和离线安装包都可以搜索，汇总与清理口径不变。",
     "v10.267.0 · 5356" to "我的收藏可以按名称、作者或包名搜索，分组标签与导出导入口径不变。",
     "v10.266.0 · 5356" to "已装清单可以按名称、作者或包名搜索，汇总与批量卸载口径不变。",
     "v10.265.0 · 5356" to "搜索页可以下拉刷新目录，和首页下拉同一动作；关键词和筛选状态不变。",
@@ -1936,6 +1937,7 @@ private fun OfflineScreen(
     // Default to fifteen packages with an expand toggle;
     // clean-all still clears every package, not just shown.
     var offlineExpanded by rememberSaveableFalseStateEntry()
+    var offlineQuery by rememberSaveableEmptyStringStateEntry()
     // Slim (v6.7.0): the ready count and the active-id set
     // below were two uncached passes over the downloads on
     // every progress tick; one loop gathers both.
@@ -1954,10 +1956,28 @@ private fun OfflineScreen(
     val packages = rememberEntry(tick, state.apps, readyCount) {
         OfflinePackages.list(context, state.apps)
     }
+    val packagesFiltered = rememberEntry(packages, offlineQuery) {
+        val q = offlineQuery.trimEntry()
+        if (q.isEmptyEntry()) {
+            packages
+        } else {
+            val out = arrayListEntry<OfflinePackage>(packages.sizeEntry())
+            for (pkg in packages) {
+                if ((pkg.app?.name ?: "").containsEntry(q, ignoreCase = true) ||
+                    (pkg.app?.author ?: "").containsEntry(q, ignoreCase = true) ||
+                    (pkg.app?.packageName ?: "").containsEntry(q, ignoreCase = true) ||
+                    pkg.file.name.containsEntry(q, ignoreCase = true)
+                ) {
+                    out.addEntry(pkg)
+                }
+            }
+            out
+        }
+    }
     val shownPackages = if (offlineExpanded) {
-        packages
+        packagesFiltered
     } else {
-        packages.takeCachedEntry(15)
+        packagesFiltered.takeCachedEntry(15)
     }
     val activeIds: Set<String> = activeIdSet
     AppColumnFillMaxSize {
@@ -2013,7 +2033,55 @@ private fun OfflineScreen(
                         }
                     }
                 }
-                if (packages.sizeEntry() > 15) {
+                itemEntry(key = "offline-search", contentType = "offline-search") {
+                    AppOutlinedTextFieldEntry(
+                        value = offlineQuery,
+                        onValueChange = {
+                            offlineQuery = it.takeEntry(100)
+                        },
+                        modifier = SharedFillMaxWidth,
+                        placeholder = {
+                            AppPlainTextEntry("在安装包里搜名称、作者或包名")
+                        },
+                        leadingIcon = { AppIconEntry(IconSearch) },
+                        trailingIcon = if (offlineQuery.isNotEmptyEntry()) {
+                            {
+                                AppIconButtonEntry(
+                                    onClick = { offlineQuery = "" }
+                                ) {
+                                    AppDescribedIconEntry(
+                                        IconClose,
+                                        contentDescription = "清空搜索"
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                        shape = appExtraLargeShapeEntry()
+                    )
+                }
+                if (offlineQuery.trimEntry().isNotEmptyEntry()) {
+                    itemEntry(key = "offline-found", contentType = "offline-found") {
+                        AppBodyTextEntry(
+                            "找到 " + packagesFiltered.sizeEntry() + " 个",
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                    }
+                }
+                if (packagesFiltered.isEmptyEntry()) {
+                    itemEntry(key = "offline-search-empty", contentType = "offline-search-empty") {
+                        EmptyStateEntry(
+                            icon = IconSearchOff,
+                            title = "没搜到安装包",
+                            subtitle = "换个词试试，或者清空搜索看全部安装包。",
+                            actionLabel = "清空搜索",
+                            onAction = { offlineQuery = "" }
+                        )
+                    }
+                }
+                if (packagesFiltered.sizeEntry() > 15) {
                     itemEntry(key = "offline-expand-top", contentType = "offline-expand-top") {
                         AppTextButtonEntry(
                             onClick = {
@@ -2025,7 +2093,7 @@ private fun OfflineScreen(
                                 if (offlineExpanded) {
                                     "收起，只看前十五个"
                                 } else {
-                                    "展开全部 ${packages.sizeEntry()} 个"
+                                    "展开全部 ${packagesFiltered.sizeEntry()} 个"
                                 }
                             )
                         }
@@ -2181,7 +2249,7 @@ private fun OfflineScreen(
                         }
                     }
                 }
-                if (packages.sizeEntry() > 15) {
+                if (packagesFiltered.sizeEntry() > 15) {
                     itemEntry(key = "offline-toggle", contentType = "offline-toggle") {
                         AppTextButtonEntry(
                             onClick = {
@@ -2202,7 +2270,7 @@ private fun OfflineScreen(
                                 if (offlineExpanded) {
                                     "收起，只看前十五个"
                                 } else {
-                                    "展开全部 ${packages.sizeEntry()} 个"
+                                    "展开全部 ${packagesFiltered.sizeEntry()} 个"
                                 }
                             )
                         }
@@ -2800,6 +2868,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // Slim (v4.7.0): up to 50 record cards fully expanded made
     // recent downloads hard to reach; show the newest 15 first.
     var recordsExpanded by rememberSaveableFalseStateEntry()
+    var recordsQuery by rememberSaveableEmptyStringStateEntry()
     val okCount = rememberEntry(records) {
         // Perf (v10.33.0): re-entry cache keyed by
         // the records identity; same number.
@@ -2819,6 +2888,22 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // Perf (v10.10.0): central id index, see
     // StoreState.appsById; same lookups.
     val appById = state.appsByIdEntry()
+    val recordsFiltered = rememberEntry(records, recordsQuery) {
+        val q = recordsQuery.trimEntry()
+        if (q.isEmptyEntry()) {
+            records
+        } else {
+            val out = arrayListEntry<DownloadRecord>(records.sizeEntry())
+            for (record in records) {
+                if (record.appName.containsEntry(q, ignoreCase = true) ||
+                    record.version.containsEntry(q, ignoreCase = true)
+                ) {
+                    out.addEntry(record)
+                }
+            }
+            out
+        }
+    }
     AppColumnFillMaxSize {
         SubTopBarEntry("下载记录", onBack)
         val recordsContext = appContextEntry()
@@ -2851,7 +2936,55 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
             )
         } else {
             AppPageList16 {
-                if (records.sizeEntry() > 15) {
+                itemEntry(key = "records-search", contentType = "records-search") {
+                    AppOutlinedTextFieldEntry(
+                        value = recordsQuery,
+                        onValueChange = {
+                            recordsQuery = it.takeEntry(100)
+                        },
+                        modifier = SharedFillMaxWidth,
+                        placeholder = {
+                            AppPlainTextEntry("在记录里搜名称或版本")
+                        },
+                        leadingIcon = { AppIconEntry(IconSearch) },
+                        trailingIcon = if (recordsQuery.isNotEmptyEntry()) {
+                            {
+                                AppIconButtonEntry(
+                                    onClick = { recordsQuery = "" }
+                                ) {
+                                    AppDescribedIconEntry(
+                                        IconClose,
+                                        contentDescription = "清空搜索"
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                        shape = appExtraLargeShapeEntry()
+                    )
+                }
+                if (recordsQuery.trimEntry().isNotEmptyEntry()) {
+                    itemEntry(key = "records-found", contentType = "records-found") {
+                        AppBodyTextEntry(
+                            "找到 " + recordsFiltered.sizeEntry() + " 条",
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                    }
+                }
+                if (recordsFiltered.isEmptyEntry()) {
+                    itemEntry(key = "records-search-empty", contentType = "records-search-empty") {
+                        EmptyStateEntry(
+                            icon = IconSearchOff,
+                            title = "没搜到下载记录",
+                            subtitle = "换个词试试，或者清空搜索看全部记录。",
+                            actionLabel = "清空搜索",
+                            onAction = { recordsQuery = "" }
+                        )
+                    }
+                }
+                if (recordsFiltered.sizeEntry() > 15) {
                     itemEntry(key = "records-expand-top", contentType = "records-expand-top") {
                         AppTextButtonEntry(
                             onClick = {
@@ -2863,14 +2996,14 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                 if (recordsExpanded) {
                                     "收起，只看最近 15 条"
                                 } else {
-                                    "展开全部 ${records.sizeEntry()} 条记录"
+                                    "展开全部 ${recordsFiltered.sizeEntry()} 条记录"
                                 }
                             )
                         }
                     }
                 }
                 itemsIndexedEntry(
-                    if (recordsExpanded) records else records.takeCachedEntry(15),
+                    if (recordsExpanded) recordsFiltered else recordsFiltered.takeCachedEntry(15),
                     key = { index, record -> record.appId + record.timeMillis + index },
                     contentType = { _, _ -> "record" },
                 ) { _, record ->
@@ -2916,7 +3049,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                         }
                     }
                 }
-                if (records.sizeEntry() > 15) {
+                if (recordsFiltered.sizeEntry() > 15) {
                     itemEntry(key = "records-expand", contentType = "records-expand") {
                         AppTextButtonEntry(
                             onClick = {
@@ -2928,7 +3061,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                 if (recordsExpanded) {
                                     "收起，只看最近 15 条"
                                 } else {
-                                    "展开全部 ${records.sizeEntry()} 条记录"
+                                    "展开全部 ${recordsFiltered.sizeEntry()} 条记录"
                                 }
                             )
                             AppIconEntry(
