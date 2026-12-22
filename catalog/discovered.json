@@ -199284,7 +199284,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 12,
+        "daysSinceRelease": 13,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -280011,7 +280011,7 @@
       "suggestedCategory": null,
       "origin": "auto",
       "downloadPolicy": "external",
-      "stars": 5782,
+      "stars": 5783,
       "forks": 528,
       "version": "3.8.3",
       "publishedAt": "2026-08-01T17:16:42Z",
@@ -293903,7 +293903,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 18,
+        "daysSinceRelease": 19,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -294662,7 +294662,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 341,
+        "daysSinceRelease": 342,
         "level": "dormant",
         "levelLabel": "久未更新",
         "windowDays": 90,
@@ -321068,7 +321068,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 6,
+        "daysSinceRelease": 7,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
