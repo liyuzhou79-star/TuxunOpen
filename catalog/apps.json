@@ -15643,6 +15643,311 @@
         "repo": "adeekshith/watomatic",
         "type": "github"
       }
+    },
+    {
+      "author": "reqable",
+      "category": "官方外链",
+      "description": "抓包与 API 调试工具（闭源，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-reqable",
+      "license": "NOASSERTION",
+      "name": "Reqable",
+      "packageName": "com.reqable.android",
+      "source": {
+        "assetInclude": "^reqable-app-android-arm64\\.apk$",
+        "repo": "reqable/reqable-app",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "Aliucord",
+      "category": "官方外链",
+      "description": "Discord 第三方修改版安装器（OSL-3.0 许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-aliucord",
+      "license": "OSL-3.0",
+      "name": "Aliucord",
+      "packageName": "com.aliucord.installer",
+      "source": {
+        "assetInclude": "^Installer-release\\.apk$",
+        "repo": "Aliucord/Aliucord",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "ThirtyDegreesRay",
+      "category": "工具系统",
+      "description": "GitHub 第三方客户端。",
+      "iconUrl": "",
+      "id": "openhub",
+      "license": "GPL-3.0",
+      "name": "OpenHub",
+      "packageName": "com.thirtydegreesray.openhub",
+      "source": {
+        "assetInclude": "^openhub_v[\\d.]+\\.apk$",
+        "repo": "ThirtyDegreesRay/OpenHub",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yrom",
+      "category": "官方外链",
+      "description": "无 Root 屏幕录制（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-screen-recorder",
+      "license": "NOASSERTION",
+      "name": "ScreenRecorder",
+      "packageName": "net.yrom.screenrecorder.demo",
+      "source": {
+        "assetInclude": "^app-release-v[\\d.]+\\.apk$",
+        "repo": "yrom/ScreenRecorder",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "HabitRPG",
+      "category": "生活安全",
+      "description": "游戏化习惯与待办管理。",
+      "iconUrl": "",
+      "id": "habitica",
+      "license": "GPL-3.0",
+      "name": "Habitica",
+      "packageName": "com.habitrpg.android.habitica",
+      "source": {
+        "assetInclude": "^\\d+\\.apk$",
+        "repo": "HabitRPG/habitica-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "vega-org",
+      "category": "官方外链",
+      "description": "影视播放与投屏应用（非商业许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-vega",
+      "license": "NOASSERTION",
+      "name": "Vega",
+      "packageName": "com.vega",
+      "source": {
+        "assetInclude": "^vega-v[\\d.]+\\.apk$",
+        "repo": "vega-org/vega-app",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "jean-voila",
+      "category": "浏览器隐私",
+      "description": "无 Reels 与广告的 Instagram 第三方版（克隆包名版，可与原版共存）。",
+      "iconUrl": "",
+      "id": "feurstagram",
+      "license": "GPL-3.0",
+      "name": "FeurStagram",
+      "packageName": "com.instagram.android.feurstagram",
+      "source": {
+        "assetInclude": "^feurstagram-[\\d-]+-clone\\.apk$",
+        "repo": "jean-voila/FeurStagram",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AndroidCSOfficial",
+      "category": "工具系统",
+      "description": "手机端 Android 开发 IDE。",
+      "iconUrl": "",
+      "id": "android-code-studio",
+      "license": "GPL-3.0",
+      "name": "Android Code Studio",
+      "packageName": "com.tom.rv2ide",
+      "source": {
+        "assetInclude": "^android-code-studio-arm64-v8a-release-v[\\d.+a-z]+\\.apk$",
+        "repo": "AndroidCSOfficial/android-code-studio",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aleixrodriala",
+      "category": "影音阅读",
+      "description": "手机版 YouTube 第三方客户端。",
+      "iconUrl": "",
+      "id": "newtube",
+      "license": "MIT",
+      "name": "NewTube",
+      "packageName": "io.github.aleixrodriala.arc",
+      "source": {
+        "assetInclude": "^NewTube_[\\d.]+_arm64-v8a\\.apk$",
+        "repo": "aleixrodriala/newtube",
+        "type": "github"
+      }
+    },
+    {
+      "author": "shub39",
+      "category": "影音阅读",
+      "description": "同步歌词查看与音乐伴侣。",
+      "iconUrl": "",
+      "id": "rush",
+      "license": "GPL-3.0",
+      "name": "Rush",
+      "packageName": "com.shub39.rush",
+      "source": {
+        "assetInclude": "^androidApp-foss-release\\.apk$",
+        "repo": "shub39/Rush",
+        "type": "github"
+      }
+    },
+    {
+      "author": "staltz",
+      "category": "官方外链",
+      "description": "Scuttlebutt 去中心化社交客户端（仓库无许可证文件，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-manyverse",
+      "license": "NOASSERTION",
+      "name": "Manyverse",
+      "packageName": "se.manyver",
+      "source": {
+        "assetInclude": "^manyverse-[\\d.]+-beta\\.apk$",
+        "repo": "staltz/manyverse",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "ACINQ",
+      "category": "生活安全",
+      "description": "比特币闪电网络钱包。",
+      "iconUrl": "",
+      "id": "phoenix",
+      "license": "Apache-2.0",
+      "name": "Phoenix",
+      "packageName": "fr.acinq.phoenix.mainnet",
+      "source": {
+        "assetInclude": "^phoenix-\\d+-[\\d.]+-mainnet\\.apk$",
+        "repo": "ACINQ/phoenix",
+        "type": "github"
+      }
+    },
+    {
+      "author": "frostwire",
+      "category": "工具系统",
+      "description": "BitTorrent 下载与媒体播放。",
+      "iconUrl": "",
+      "id": "frostwire",
+      "license": "GPL-3.0",
+      "name": "FrostWire",
+      "packageName": "com.frostwire.android",
+      "source": {
+        "assetInclude": "^frostwire-android-release-[\\d.]+-b\\d+-plus\\.apk$",
+        "repo": "frostwire/frostwire",
+        "type": "github"
+      }
+    },
+    {
+      "author": "evilcorpltd",
+      "category": "浏览器隐私",
+      "description": "Tox 即时通讯客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "atox",
+      "license": "GPL-3.0",
+      "name": "aTox",
+      "packageName": "ltd.evilcorp.atox",
+      "source": {
+        "assetInclude": "^atox\\.apk$",
+        "repo": "evilcorpltd/aTox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "twiceyuan",
+      "category": "工具系统",
+      "description": "直接安装微信接收到的 APK 文件。",
+      "iconUrl": "",
+      "id": "wxapk",
+      "license": "MIT",
+      "name": "WXAPK",
+      "packageName": "com.twiceyuan.wxapk",
+      "source": {
+        "assetInclude": "^WXAPK-[\\d.]+-\\d+-release\\.apk$",
+        "repo": "twiceyuan/WXAPK",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tasomaniac",
+      "category": "工具系统",
+      "description": "选择用哪个应用打开当前链接。",
+      "iconUrl": "",
+      "id": "open-link-with",
+      "license": "Apache-2.0",
+      "name": "Open Link With",
+      "packageName": "com.tasomaniac.openwith.floss",
+      "source": {
+        "assetInclude": "^app-floss-release-[\\d.]+\\.apk$",
+        "repo": "tasomaniac/OpenLinkWith",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Cocolalilal",
+      "category": "工具系统",
+      "description": "自带 API 的 AI 聊天客户端（RikkaHub 分支）。",
+      "iconUrl": "",
+      "id": "lastchat",
+      "license": "AGPL-3.0",
+      "name": "LastChat",
+      "packageName": "lastchat.rikkafork.cocolal",
+      "source": {
+        "assetInclude": "^LastChat_[\\d.]+_stable-arm64-v8a-release\\.apk$",
+        "repo": "Cocolalilal/LastChat",
+        "type": "github"
+      }
+    },
+    {
+      "author": "y20k",
+      "category": "影音阅读",
+      "description": "离线播客播放器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "escapepod",
+      "license": "MIT",
+      "name": "Escapepod",
+      "packageName": "org.y20k.escapepod",
+      "source": {
+        "assetInclude": "^escapepod-app-release-[\\d.]+\\.apk$",
+        "repo": "y20k/escapepod",
+        "type": "github"
+      }
+    },
+    {
+      "author": "internxt",
+      "category": "生活安全",
+      "description": "端到端加密云存储客户端。",
+      "iconUrl": "",
+      "id": "internxt-drive",
+      "license": "AGPL-3.0",
+      "name": "Internxt Drive",
+      "packageName": "com.internxt.cloud",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "internxt/drive-mobile",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Lacerte",
+      "category": "生活安全",
+      "description": "简洁天气预报（仓库已归档）。",
+      "iconUrl": "",
+      "id": "clima",
+      "license": "MPL-2.0",
+      "name": "Clima",
+      "packageName": "co.prestosole.clima",
+      "source": {
+        "assetInclude": "^Clima-arm64-v8a-release\\.apk$",
+        "repo": "Lacerte/clima",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
