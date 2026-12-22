@@ -22646,6 +22646,311 @@
         "repo": "b-lam/Resplash",
         "type": "github"
       }
+    },
+    {
+      "author": "gedoor",
+      "category": "影音阅读",
+      "description": "阅读的书架版，管理本地与网络小说书架。",
+      "iconUrl": "",
+      "id": "mybookshelf",
+      "license": "GPL-3.0",
+      "name": "MyBookshelf",
+      "packageName": "com.gedoor.monkeybook",
+      "source": {
+        "assetInclude": "^YueDu_[\\d.]+\\.apk$",
+        "repo": "gedoor/MyBookshelf",
+        "type": "github"
+      }
+    },
+    {
+      "author": "echo-loop",
+      "category": "官方外链",
+      "description": "英语精听应用，精听、跟读与间隔复习（非商业许可证，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-echo-loop",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "name": "Echo Loop",
+      "packageName": "app.echoloop",
+      "source": {
+        "assetInclude": "^Echo-Loop-[\\d.]+-arm64\\.apk$",
+        "repo": "echo-loop/Echo-Loop",
+        "type": "github"
+      }
+    },
+    {
+      "author": "markqvist",
+      "category": "官方外链",
+      "description": "Reticulum 网络的 LXMF 消息与 LXST 通话客户端（CC BY-NC-SA，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-sideband",
+      "license": "CC-BY-NC-SA-4.0",
+      "name": "Sideband",
+      "packageName": "io.unsigned.sideband",
+      "source": {
+        "assetInclude": "^Sideband_[\\d.]+\\.apk$",
+        "repo": "markqvist/Sideband",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Jellify-Music",
+      "category": "影音阅读",
+      "description": "Jellyfin 音乐播放器，播放自建媒体库的音乐。",
+      "iconUrl": "",
+      "id": "jellify",
+      "license": "MIT",
+      "name": "Jellify",
+      "packageName": "com.cosmonautical.jellify",
+      "source": {
+        "assetInclude": "^Jellify-[\\d.]+-foss-app-universal-release\\.apk$",
+        "repo": "Jellify-Music/App",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ShiGuangSchedule",
+      "category": "生活安全",
+      "description": "开源无广告的极简课程表，支持教务导入。",
+      "iconUrl": "",
+      "id": "shiguang-schedule",
+      "license": "Apache-2.0",
+      "name": "时光课程表",
+      "packageName": "com.xingheyuzhuan.shiguangschedule",
+      "source": {
+        "assetInclude": "^shiguangschedule-v[\\d.]+-android-arm64-v8a-release\\.apk$",
+        "repo": "ShiGuangSchedule/shiguangschedule",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HurTeng",
+      "category": "游戏",
+      "description": "纵版飞行射击游戏，仿雷电式打飞机玩法。",
+      "iconUrl": "",
+      "id": "stormplane",
+      "license": "Apache-2.0",
+      "name": "StormPlane",
+      "packageName": "com.hurteng.stormplane",
+      "source": {
+        "assetInclude": "^StormPlane\\.apk$",
+        "repo": "HurTeng/StormPlane",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sipeter",
+      "category": "官方外链",
+      "description": "离线安卓文字转语音引擎，支持声音克隆（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-clonetts",
+      "license": "NOASSERTION",
+      "name": "CloneTTS",
+      "packageName": "com.sipeter.clonetts",
+      "source": {
+        "assetInclude": "^CloneTTS-V[\\d.]+_c\\d+\\.apk$",
+        "repo": "sipeter/CloneTTS",
+        "type": "github"
+      }
+    },
+    {
+      "author": "kitshn-app",
+      "category": "生活安全",
+      "description": "Tandoor 菜谱服务的非官方客户端。",
+      "iconUrl": "",
+      "id": "kitshn",
+      "license": "GPL-3.0",
+      "name": "kitshn",
+      "packageName": "de.kitshn",
+      "source": {
+        "assetInclude": "^android-release\\.apk$",
+        "repo": "kitshn-app/kitshn",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jellyflix-app",
+      "category": "影音阅读",
+      "description": "Jellyfin 影视客户端，观看自建媒体库的电影剧集。",
+      "iconUrl": "",
+      "id": "jellyflix",
+      "license": "GPL-3.0",
+      "name": "Jellyflix",
+      "packageName": "com.ambark.jellyflix",
+      "source": {
+        "assetInclude": "^jellyflix\\.apk$",
+        "repo": "jellyflix-app/jellyflix",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wesley666",
+      "category": "影音阅读",
+      "description": "本地与 NAS 音乐播放器，跨平台。",
+      "iconUrl": "",
+      "id": "lynmusic",
+      "license": "GPL-3.0",
+      "name": "LynMusic",
+      "packageName": "top.iwesley.lyn.music.composeapp",
+      "source": {
+        "assetInclude": "^LynMusic-[\\d.]+-release-universal-signed\\.apk$",
+        "repo": "wesley666/LynMusic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "licpp",
+      "category": "影音阅读",
+      "description": "B 站音乐播放器，整理自己的音乐库。",
+      "iconUrl": "",
+      "id": "bilimusic",
+      "license": "MIT",
+      "name": "BiliMusic",
+      "packageName": "app.bilimusic.mobile",
+      "source": {
+        "assetInclude": "^BiliMusic_[\\d.]+_build\\d+-all_Android_arm64\\.apk$",
+        "repo": "licpp/BiliMusic-Desktop",
+        "type": "github"
+      }
+    },
+    {
+      "author": "eValDoll",
+      "category": "官方外链",
+      "description": "DLsite 音声作品播放器，支持本地音声导入与播放列表（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-eara-asmr-player",
+      "license": "NOASSERTION",
+      "name": "Eara ASMR Player",
+      "packageName": "com.asmr.player",
+      "source": {
+        "assetInclude": "^AsmrPlayer-v[\\d.]+-universal\\.apk$",
+        "repo": "eValDoll/EaraAsmrPlayer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KaustubhPatange",
+      "category": "影音阅读",
+      "description": "YTS 电影客户端，内置种子与字幕下载。",
+      "iconUrl": "",
+      "id": "moviesy",
+      "license": "Apache-2.0",
+      "name": "Moviesy",
+      "packageName": "com.kpstv.yts",
+      "source": {
+        "assetInclude": "^Moviesy_v[\\d.]+\\.apk$",
+        "repo": "KaustubhPatange/Moviesy",
+        "type": "github"
+      }
+    },
+    {
+      "author": "aerotoad",
+      "category": "影音阅读",
+      "description": "极简新闻阅读器，降低信息噪音。",
+      "iconUrl": "",
+      "id": "thud",
+      "license": "AGPL-3.0",
+      "name": "Thud",
+      "packageName": "com.aerotoad.thud",
+      "source": {
+        "assetInclude": "^Thud-v[\\d.]+\\.apk$",
+        "repo": "aerotoad/Thud",
+        "type": "github"
+      }
+    },
+    {
+      "author": "janbar",
+      "category": "生活安全",
+      "description": "基于 OpenStreetMap 的离线导航应用。",
+      "iconUrl": "",
+      "id": "osmin",
+      "license": "GPL-3.0",
+      "name": "OsmIn",
+      "packageName": "io.github.janbar.osmin",
+      "source": {
+        "assetInclude": "^osmin-arm64-v8a-release-signed\\.apk$",
+        "repo": "janbar/osmin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xiaomanjun233",
+      "category": "官方外链",
+      "description": "液态玻璃风格的安卓课程表（自定义非商业许可，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-sleepdown-schedule",
+      "license": "NOASSERTION",
+      "name": "SleepDown 课程表",
+      "packageName": "com.xiaomanjun.sleepdownschedule",
+      "source": {
+        "assetInclude": "^SleepDown-Schedule_v[\\d.]+\\.apk$",
+        "repo": "xiaomanjun233/SleepDown-Schedule",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ilhamdanials",
+      "category": "影音阅读",
+      "description": "本地电子书阅读器，Material 3 Expressive 设计。",
+      "iconUrl": "",
+      "id": "baca",
+      "license": "MIT",
+      "name": "Baca",
+      "packageName": "com.baca.reader",
+      "source": {
+        "assetInclude": "^Baca-v[\\d.]+\\.apk$",
+        "repo": "ilhamdanials/baca.",
+        "type": "github"
+      }
+    },
+    {
+      "author": "WZR0821",
+      "category": "影音阅读",
+      "description": "中英日文电子书阅读器，支持点按翻译与 AI 解析。",
+      "iconUrl": "",
+      "id": "jerreader",
+      "license": "MIT",
+      "name": "Jerreader 读鼠",
+      "packageName": "com.jerreader.android",
+      "source": {
+        "assetInclude": "^Jerreader-[\\d.]+-\\d+\\.apk$",
+        "repo": "WZR0821/Jerreader",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nikhilmwarrier",
+      "category": "影音阅读",
+      "description": "极简电子书阅读器。",
+      "iconUrl": "",
+      "id": "anthology",
+      "license": "AGPL-3.0",
+      "name": "Anthology",
+      "packageName": "systems.nik.anthology",
+      "source": {
+        "assetInclude": "^Anthology-v[\\d.]+\\.apk$",
+        "repo": "nikhilmwarrier/anthology",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Mu-Wan",
+      "category": "影音阅读",
+      "description": "本地优先的 EPUB/PDF/TXT 阅读器，支持笔记与同步。",
+      "iconUrl": "",
+      "id": "papery",
+      "license": "MIT",
+      "name": "Papery Reader",
+      "packageName": "com.papery.reader",
+      "source": {
+        "assetInclude": "^Papery-[\\d.]+-Android-arm64\\.apk$",
+        "repo": "Mu-Wan/papery-epub-reader",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
