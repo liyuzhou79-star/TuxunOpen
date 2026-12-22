@@ -212,6 +212,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.267.0 · 5356" to "我的收藏可以按名称、作者或包名搜索，分组标签与导出导入口径不变。",
     "v10.266.0 · 5356" to "已装清单可以按名称、作者或包名搜索，汇总与批量卸载口径不变。",
     "v10.265.0 · 5356" to "搜索页可以下拉刷新目录，和首页下拉同一动作；关键词和筛选状态不变。",
     "v10.264.0 · 5356" to "分类页可以下拉刷新目录，和首页下拉同一动作；选中分类和展开状态不变。",
@@ -4686,6 +4687,7 @@ private fun FavoritesScreen(
     val ungroupedCount = groupIndex.firstEntry()
     val groupCounts = groupIndex.secondEntry()
     var tagsExpanded by rememberSaveableFalseStateEntry()
+    var favoritesQuery by rememberSaveableEmptyStringStateEntry()
     val shownTags = if (tagsExpanded || allTags.sizeEntry() <= 12) {
         allTags
     } else {
@@ -4732,10 +4734,27 @@ private fun FavoritesScreen(
     // card plus its tag/group button row; show the first 20
     // until expanded. Batch actions still cover all of them.
     var favoritesExpanded by rememberFalseStateEntry(tagFilter, groupFilter)
+    val favoritesFiltered = rememberEntry(favorites, favoritesQuery) {
+        val q = favoritesQuery.trimEntry()
+        if (q.isEmptyEntry()) {
+            favorites
+        } else {
+            val out = arrayListEntry<CatalogApp>(favorites.sizeEntry())
+            for (app in favorites) {
+                if (app.name.containsEntry(q, ignoreCase = true) ||
+                    app.author.containsEntry(q, ignoreCase = true) ||
+                    app.packageName.containsEntry(q, ignoreCase = true)
+                ) {
+                    out.addEntry(app)
+                }
+            }
+            out
+        }
+    }
     val shownFavorites = if (favoritesExpanded) {
-        favorites
+        favoritesFiltered
     } else {
-        favorites.takeCachedEntry(20)
+        favoritesFiltered.takeCachedEntry(20)
     }
     val selectedGroup = state.favoriteGroups
         .firstEntry { it.id == groupFilter }
@@ -5469,7 +5488,55 @@ private fun FavoritesScreen(
             )
         } else {
             AppPageList16 {
-                if (favorites.sizeEntry() > 20) {
+                itemEntry(key = "favorites-search", contentType = "favorites-search") {
+                    AppOutlinedTextFieldEntry(
+                        value = favoritesQuery,
+                        onValueChange = {
+                            favoritesQuery = it.takeEntry(100)
+                        },
+                        modifier = SharedFillMaxWidth,
+                        placeholder = {
+                            AppPlainTextEntry("在收藏里搜名称、作者或包名")
+                        },
+                        leadingIcon = { AppIconEntry(IconSearch) },
+                        trailingIcon = if (favoritesQuery.isNotEmptyEntry()) {
+                            {
+                                AppIconButtonEntry(
+                                    onClick = { favoritesQuery = "" }
+                                ) {
+                                    AppDescribedIconEntry(
+                                        IconClose,
+                                        contentDescription = "清空搜索"
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                        shape = appExtraLargeShapeEntry()
+                    )
+                }
+                if (favoritesQuery.trimEntry().isNotEmptyEntry()) {
+                    itemEntry(key = "favorites-found", contentType = "favorites-found") {
+                        AppBodyTextEntry(
+                            "找到 " + favoritesFiltered.sizeEntry() + " 个",
+                            color = appOnSurfaceVariantColorEntry()
+                        )
+                    }
+                }
+                if (favoritesFiltered.isEmptyEntry()) {
+                    itemEntry(key = "favorites-search-empty", contentType = "favorites-search-empty") {
+                        EmptyStateEntry(
+                            icon = IconSearchOff,
+                            title = "没搜到收藏的",
+                            subtitle = "换个词试试，或者清空搜索看全部收藏。",
+                            actionLabel = "清空搜索",
+                            onAction = { favoritesQuery = "" }
+                        )
+                    }
+                }
+                if (favoritesFiltered.sizeEntry() > 20) {
                     itemEntry(key = "favorites-expand-top", contentType = "favorites-expand-top") {
                         AppTextButtonEntry(
                             onClick = {
@@ -5481,7 +5548,7 @@ private fun FavoritesScreen(
                                 if (favoritesExpanded) {
                                     "收起，只看前二十个"
                                 } else {
-                                    "展开全部 ${favorites.sizeEntry()} 个"
+                                    "展开全部 ${favoritesFiltered.sizeEntry()} 个"
                                 }
                             )
                         }
@@ -5567,7 +5634,7 @@ private fun FavoritesScreen(
                         }
                     }
                 }
-                if (favorites.sizeEntry() > 20) {
+                if (favoritesFiltered.sizeEntry() > 20) {
                     itemEntry(key = "favorites-toggle", contentType = "favorites-toggle") {
                         AppTextButtonEntry(
                             onClick = {
@@ -5588,7 +5655,7 @@ private fun FavoritesScreen(
                                 if (favoritesExpanded) {
                                     "收起，只看前二十个"
                                 } else {
-                                    "展开全部 ${favorites.sizeEntry()} 个"
+                                    "展开全部 ${favoritesFiltered.sizeEntry()} 个"
                                 }
                             )
                         }
