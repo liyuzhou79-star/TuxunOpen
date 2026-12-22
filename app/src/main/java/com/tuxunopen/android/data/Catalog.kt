@@ -3654,6 +3654,65 @@ object CatalogParser {
         // below. No marker, no expansion: online
         // and older shapes read exactly as before.
         val slim115 = root.optInt("slim115", 0) == 1
+        // Slim (v10.232.0): hundred-sixteenth slim, bundled
+        // fallback only (top-level slim116
+        // marker). Frequent text phrases are
+        // short tokens; they expand first, then
+        // the earlier slim tokens, back to the
+        // exact text before every cap/host check
+        // below. No marker, no expansion: online
+        // and older shapes read exactly as before.
+        val slim116 = root.optInt("slim116", 0) == 1
+        fun expandSlim116Text(value: String): String =
+            value
+                .replace("ÑM", "kept.")
+                .replace("ÑL", "boost")
+                .replace("ÑK", "water")
+                .replace("ÑJ", "FinaSU")
+                .replace("ÑI", "Hories")
+                .replace("ÑH", "v0.4.0")
+                .replace("ÑG", "course")
+                .replace("ÑF", "Zygisk")
+                .replace("ÑE", "packet")
+                .replace("ÑD", "Notice")
+                .replace("ÑC", "Global")
+                .replace("ÑB", "Artist")
+                .replace("ÑA", "bigger")
+                .replace("Ñz", "Danish")
+                .replace("Ñy", "Licence")
+                .replace("Ñx", "loyalty")
+                .replace("Ñw", "MineApp")
+                .replace("Ñv", "hx.core")
+                .replace("Ñu", "letting")
+                .replace("Ñt", "clarify")
+                .replace("Ñs", "Pairing")
+                .replace("Ñr", "minific")
+                .replace("Ñq", "garbled")
+                .replace("Ñp", "Trusted")
+                .replace("Ño", "forever")
+                .replace("Ñn", "Finnish")
+                .replace("Ñm", "Results")
+                .replace("Ñl", "Cherry-")
+                .replace("Ñk", "OpenSSL")
+                .replace("Ñj", "panning")
+                .replace("Ñi", "Artists")
+                .replace("Ñh", "animate")
+                .replace("Ñg", "polling")
+                .replace("Ñf", "Catalan")
+                .replace("Ñe", "E...v3.0.1")
+                .replace("Ñd", "TypeScript")
+                .replace("Ñc", "syphon-org")
+                .replace("Ñb", "up-to-date")
+                .replace("Ña", "com.alipay.pi")
+                .replace("Ñ9", "AuriSolCorues")
+                .replace("Ñ8", "tap-to-reveal")
+                .replace("Ñ7", "discontinuing")
+                .replace("Ñ6", "investigating")
+                .replace("Ñ5", "RIGHT-TO-LEFT")
+                .replace("Ñ4", "v0.17.4...v0.17.5-rc.1")
+                .replace("Ñ3", "KARING_ENABLE_IMPELLER")
+                .replace("Ñ2", "KEY_CONNECTION_TIMEOUT")
+                .replace("Ñ1", "SkinRenderer.onSurface")
         fun expandSlim115Text(value: String): String =
             value
                 .replace("ÏM", "Large")
@@ -3704,56 +3763,78 @@ object CatalogParser {
                 .replace("Ï3", "doorman_4.0.2-r1_all.ipk")
                 .replace("Ï2", "MakoSU_v4.1.7_40839-KMI-")
                 .replace("Ï1", "DISPLAY_IME_POLICY_LOCAL")
-        fun expandSlim114Text(value: String): String =
-            value
-                .replace("ÎM", "Pulse")
-                .replace("ÎL", "point")
-                .replace("ÎK", "v1.6.1")
-                .replace("ÎJ", "marker")
-                .replace("ÎI", "v1.0.1")
-                .replace("ÎH", "Hi-Res")
-                .replace("ÎG", "Tested")
-                .replace("ÎF", "Worker")
-                .replace("ÎE", "shield")
-                .replace("ÎD", "v2.0.1")
-                .replace("ÎC", "VERSION")
-                .replace("ÎB", "harness")
-                .replace("ÎA", "Doorman")
-                .replace("Îz", "Freezer")
-                .replace("Îy", "OpenWrt")
-                .replace("Îx", "Lennoard")
-                .replace("Îw", "GWebShell")
-                .replace("Îv", "identific")
-                .replace("Îu", "SysctlGUI")
-                .replace("Ît", "XoDos-Ark")
-                .replace("Îs", "ZeroDrop-")
-                .replace("Îr", "suspension")
-                .replace("Îq", "Double-tap")
-                .replace("Îp", "RevenueCat.")
-                .replace("Îo", "ankitchanki")
-                .replace("În", "manufacturer")
-                .replace("Îm", "FedException")
-                .replace("Îl", "bimoalfarrabi")
-                .replace("Îk", "htweaker-3.5.1-")
-                .replace("Îj", "guang-daemon.log")
-                .replace("Îi", "SuperFreezZ_Next")
-                .replace("Îh", "LittleCabbage-00")
-                .replace("Îg", "B-2.8.16.1158.apk")
-                .replace("Îf", "A-2.8.16.1158.apk")
-                .replace("Îe", "v-2.8.16.1158.apk")
-                .replace("Îd", "L-2.8.25.1172.apk")
-                .replace("Îc", "N0Kontzzz-Kernel-")
-                .replace("Îb", "REGISTRATION_FAILED")
-                .replace("Îa", "Pulse-ytx-2.8.16.1158.apk")
-                .replace("Î9", "wDidNotStopInTimeException")
-                .replace("Î8", "WINDOWING_MODE_MULTI_WINDOW")
-                .replace("Î7", "b52bd3360ce11d9568c56bee3cde")
-                .replace("Î6", "doorman-web_4.0.2-r1_all.ipk")
-                .replace("Î5", "dev.prathameshkhade.sysadmin")
-                .replace("Î4", "FLAG_INCLUDE_STOPPED_PACKAGES")
-                .replace("Î3", "b858d4ae9713e279177a8bcc164060")
-                .replace("Î2", "ddbf012035df2a9e826e79fe62ebd392")
-                .replace("Î1", "f933800183f0043d97f5f346cce0f9f5")
+        fun expandSlim114Text(value: String): String {
+            // Single-pass expansion (v10.176.0):
+            // one scan instead of 48 replace
+            // passes; output identical (no plain
+            // phrase contains the token prefix).
+            val out = StringBuilder(value.length + 64)
+            var i = 0
+            while (i < value.length) {
+                val c = value[i]
+                if (c == 'Î' && i + 1 < value.length) {
+                    val plain = when (value[i + 1]) {
+                        'M' -> "Pulse"
+                        'L' -> "point"
+                        'K' -> "v1.6.1"
+                        'J' -> "marker"
+                        'I' -> "v1.0.1"
+                        'H' -> "Hi-Res"
+                        'G' -> "Tested"
+                        'F' -> "Worker"
+                        'E' -> "shield"
+                        'D' -> "v2.0.1"
+                        'C' -> "VERSION"
+                        'B' -> "harness"
+                        'A' -> "Doorman"
+                        'z' -> "Freezer"
+                        'y' -> "OpenWrt"
+                        'x' -> "Lennoard"
+                        'w' -> "GWebShell"
+                        'v' -> "identific"
+                        'u' -> "SysctlGUI"
+                        't' -> "XoDos-Ark"
+                        's' -> "ZeroDrop-"
+                        'r' -> "suspension"
+                        'q' -> "Double-tap"
+                        'p' -> "RevenueCat."
+                        'o' -> "ankitchanki"
+                        'n' -> "manufacturer"
+                        'm' -> "FedException"
+                        'l' -> "bimoalfarrabi"
+                        'k' -> "htweaker-3.5.1-"
+                        'j' -> "guang-daemon.log"
+                        'i' -> "SuperFreezZ_Next"
+                        'h' -> "LittleCabbage-00"
+                        'g' -> "B-2.8.16.1158.apk"
+                        'f' -> "A-2.8.16.1158.apk"
+                        'e' -> "v-2.8.16.1158.apk"
+                        'd' -> "L-2.8.25.1172.apk"
+                        'c' -> "N0Kontzzz-Kernel-"
+                        'b' -> "REGISTRATION_FAILED"
+                        'a' -> "Pulse-ytx-2.8.16.1158.apk"
+                        '9' -> "wDidNotStopInTimeException"
+                        '8' -> "WINDOWING_MODE_MULTI_WINDOW"
+                        '7' -> "b52bd3360ce11d9568c56bee3cde"
+                        '6' -> "doorman-web_4.0.2-r1_all.ipk"
+                        '5' -> "dev.prathameshkhade.sysadmin"
+                        '4' -> "FLAG_INCLUDE_STOPPED_PACKAGES"
+                        '3' -> "b858d4ae9713e279177a8bcc164060"
+                        '2' -> "ddbf012035df2a9e826e79fe62ebd392"
+                        '1' -> "f933800183f0043d97f5f346cce0f9f5"
+                        else -> null
+                    }
+                    if (plain != null) {
+                        out.append(plain)
+                        i += 2
+                        continue
+                    }
+                }
+                out.append(c)
+                i++
+            }
+            return out.toString()
+        }
         val struct4 = root.optInt("struct4", 0) == 1
         fun expandSlim113Text(value: String): String {
             // Single-pass expansion (v10.176.0):
@@ -11142,6 +11223,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim116 && out.indexOf('Ñ') >= 0) out = expandSlim116Text(out)
             if (slim115 && out.indexOf('Ï') >= 0) out = expandSlim115Text(out)
             if (slim114 && out.indexOf('Î') >= 0) out = expandSlim114Text(out)
             if (slim113 && out.indexOf('Í') >= 0) out = expandSlim113Text(out)
@@ -11714,7 +11796,7 @@ object CatalogParser {
                     }
                 }
             }
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83 || slim84 || slim85 || slim86 || slim87 || slim88 || slim89 || slim90 || slim91 || slim92 || slim93 || slim94 || slim95 || slim96 || slim97 || slim98 || slim99 || slim100 || slim101 || slim102 || slim103 || slim104 || slim105 || slim106 || slim107 || slim108 || slim109 || slim110 || slim111 || slim112 || slim113 || slim114 || slim115) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20 || slim21 || slim22 || slim23 || slim24 || slim25 || slim26 || slim27 || slim28 || slim29 || slim30 || slim31 || slim32 || slim33 || slim34 || slim35 || slim36 || slim37 || slim38 || slim39 || slim40 || slim41 || slim42 || slim43 || slim44 || slim45 || slim46 || slim47 || slim48 || slim49 || slim50 || slim51 || slim52 || slim53 || slim54 || slim55 || slim56 || slim57 || slim58 || slim59 || slim60 || slim61 || slim62 || slim63 || slim64 || slim65 || slim66 || slim67 || slim68 || slim69 || slim70 || slim71 || slim72 || slim73 || slim74 || slim75 || slim76 || slim77 || slim78 || slim79 || slim80 || slim81 || slim82 || slim83 || slim84 || slim85 || slim86 || slim87 || slim88 || slim89 || slim90 || slim91 || slim92 || slim93 || slim94 || slim95 || slim96 || slim97 || slim98 || slim99 || slim100 || slim101 || slim102 || slim103 || slim104 || slim105 || slim106 || slim107 || slim108 || slim109 || slim110 || slim111 || slim112 || slim113 || slim114 || slim115 || slim116) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
