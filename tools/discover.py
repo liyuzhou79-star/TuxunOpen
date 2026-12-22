@@ -4292,10 +4292,16 @@ def _category_backfill_review(summary):
     }
 
 def run_seed(now=None):
-    """Rotation seed by UTC hour: the epoch hour, so the GitHub query
-    window / sort / page and the F-Droid rotation advance once per
-    hour and every run inside the same hour (scheduled or manual
-    dispatch) sweeps the same corner instead of skipping one.
+    """Rotation seed by UTC half hour: the epoch half hour, so the
+    GitHub query window / sort / page and the F-Droid rotation
+    advance once per effective run. Triggers fire every 15min and
+    recent_run_skip (<20min) makes the effective cadence ~30min;
+    the old hourly seed made the second effective run each hour
+    re-sweep the identical corner, where everything found was
+    already known or a recent reject (checked ~90, passed 0,
+    v10.212.0 diagnosis). Runs inside the same half hour
+    (scheduled or manual dispatch) still sweep the same corner
+    instead of skipping one.
     DISCOVERY_RUN_SEED overrides explicitly (tests, manual re-sweeps);
     GITHUB_RUN_NUMBER is deliberately not used — it advances per run,
     not per hour, and would desync the sweep from the hourly cadence."""
@@ -4304,7 +4310,7 @@ def run_seed(now=None):
     except (KeyError, ValueError):
         pass
     now = now or datetime.now(timezone.utc)
-    return int(now.timestamp()) // 3600
+    return int(now.timestamp()) // 1800
 
 
 def category_counts(entries):
@@ -6250,6 +6256,59 @@ def fdroid_check_order(rows, known_packages, seed, cap=MAX_CHECK_PER_RUN,
     return passing + window(rest, cap - len(passing))
 
 
+def github_free_gate_pass(repo, now):
+    """True when a search-payload repo passes every gate the
+    payload itself can prove (license, fork/archived, owner,
+    stars, pushed age, description, wording) — the same free
+    gates _check_repo applies before spending release/package
+    API calls. Ordering only: _check_repo re-applies every
+    gate itself, so this pre-screen can never wave a repo in,
+    it only decides who gets checked first."""
+    license_id = (repo.get("license") or {}).get("spdx_id")
+    if license_id not in ALLOWED_LICENSES:
+        return False
+    if repo.get("fork") or repo.get("archived") \
+            or repo.get("disabled"):
+        return False
+    owner = (repo.get("owner") or {}).get("login", "")
+    if owner.lower() in OWNER_EXCLUDE:
+        return False
+    if repo.get("stargazers_count", 0) < MIN_STARS:
+        return False
+    pushed = parse_time(repo.get("pushed_at"))
+    if not pushed or now - pushed > timedelta(
+            days=MAX_PUSH_AGE_DAYS):
+        return False
+    desc = (repo.get("description") or "").strip()
+    if not clean_text(desc):
+        return False
+    if BAD_WORDS.search(f"{repo.get('name', '')} {desc}"):
+        return False
+    return True
+
+
+def github_check_order(repos, known_repos, recent_rejects, now,
+                       cap=MAX_CHECK_PER_RUN):
+    """Which unknown GitHub repos this run checks, free-gate-
+    passing and best-starred first, mirroring
+    fdroid_check_order: the cap is spent on repos that can
+    actually pass before repos the search payload already
+    proves will be held (they are still checked with leftover
+    cap, and every gate is re-applied in _check_repo, so
+    anti-feature/stale/no-apk and license gates are exactly
+    as strict as before). Known and recently-rejected repos
+    are excluded exactly as the old star-only selection did."""
+    unknown = [repo for repo in sorted(
+        repos, key=lambda r: -r.get("stargazers_count", 0))
+        if repo["full_name"].lower() not in known_repos
+        and repo["full_name"].lower() not in recent_rejects]
+    passing = [r for r in unknown
+               if github_free_gate_pass(r, now)]
+    rest = [r for r in unknown
+            if not github_free_gate_pass(r, now)]
+    return (passing + rest)[:cap]
+
+
 # F-Droid anti-features that bar in-store listing. The store's stance
 # is strict: ANY anti-feature the index reports holds the app out of
 # the in-store catalog (candidate with the names recorded), exactly as
@@ -7231,11 +7290,8 @@ def main():
         if checked_at and now - checked_at < timedelta(days=7):
             if rec.get("repo"):
                 recent_rejects.add(rec["repo"].lower())
-    to_check = [repo for repo in sorted(
-        found.values(), key=lambda r: -r.get("stargazers_count", 0))
-        if repo["full_name"].lower() not in known_repos
-        and repo["full_name"].lower() not in recent_rejects
-    ][:MAX_CHECK_PER_RUN]
+    to_check = github_check_order(
+        found.values(), known_repos, recent_rejects, now)
     print(f"discovery: skipped {len(recent_rejects)} "
           "recently-rejected repos before API checks")
     checked = len(to_check)

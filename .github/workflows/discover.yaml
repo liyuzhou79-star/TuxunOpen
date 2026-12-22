@@ -90,4 +90,19 @@ jobs:
       - name: Dispatch catalog refresh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run crawl.yaml --ref main
+        # v10.215.0: never churn the Crawl queue. A queued
+        # Crawl replaced by a newer dispatch is cancelled
+        # before it starts, and Discover ends every ~15-30min
+        # while Crawl budgets 40min, so unconditional dispatch
+        # starved it (pending/cancelled, v10.212.0 diagnosis).
+        # Skip when a Crawl is already queued/running; the
+        # running one checks out current main and reads the
+        # freshest lists. Fail open: if listing fails,
+        # dispatch anyway so freshness never silently stops.
+        run: |
+          active=$(gh api "repos/${{ github.repository }}/actions/workflows/crawl.yaml/runs?per_page=20" --jq '[.workflow_runs[] | select(.status == "queued" or .status == "in_progress" or .status == "pending" or .status == "waiting" or .status == "requested")] | length' 2>/dev/null || echo "")
+          if [ -n "$active" ] && [ "$active" != "0" ]; then
+            echo "Crawl already queued/running ($active); skipping duplicate dispatch"
+          else
+            gh workflow run crawl.yaml --ref main
+          fi

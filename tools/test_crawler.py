@@ -1080,6 +1080,61 @@ class CategoryCompletionTest(unittest.TestCase):
         self.assertEqual(discover.MAX_ADD_PER_RUN, 600)
         self.assertEqual(discover.QUERIES_PER_RUN, 128)
 
+    def test_crawler_conversion_queue_v10215(self):
+        # v10.215.0: seed advances per half hour (the
+        # effective ~30min cadence), so consecutive
+        # effective runs sweep different corners instead
+        # of re-finding known/recent-reject repos.
+        from datetime import datetime, timezone, timedelta
+        a = datetime(2026, 12, 22, 3, 8, tzinfo=timezone.utc)
+        b = a + timedelta(minutes=30)
+        c = a + timedelta(minutes=15)
+        import os as _os
+        with mock.patch.dict(_os.environ, {}, clear=False):
+            _os.environ.pop("DISCOVERY_RUN_SEED", None)
+            self.assertEqual(discover.run_seed(a),
+                             discover.run_seed(c))
+            self.assertEqual(discover.run_seed(b),
+                             discover.run_seed(a) + 1)
+        self.assertNotEqual(
+            discover.select_queries(discover.run_seed(a)),
+            discover.select_queries(discover.run_seed(b)))
+        # Free-gate-passing repos check before held ones,
+        # star order inside pools; known/recent excluded;
+        # cap and hard gates unchanged.
+        now = datetime(2026, 12, 22, tzinfo=timezone.utc)
+        def repo(name, stars, lic="MIT", desc="A fine app",
+                 pushed="2026-12-20T00:00:00Z"):
+            return {"full_name": name, "name": name.split("/")[1],
+                    "stargazers_count": stars,
+                    "license": {"spdx_id": lic},
+                    "description": desc, "pushed_at": pushed,
+                    "owner": {"login": name.split("/")[0]},
+                    "fork": False, "archived": False,
+                    "disabled": False}
+        held_big = repo("x/held", 5000, lic="Proprietary")
+        pass_small = repo("x/pass", 20)
+        pass_big = repo("x/passbig", 900)
+        known = repo("x/known", 800)
+        recent = repo("x/recent", 700)
+        order = discover.github_check_order(
+            [held_big, pass_small, known, pass_big, recent],
+            {"x/known"}, {"x/recent"}, now)
+        self.assertEqual([r["full_name"] for r in order],
+                         ["x/passbig", "x/pass", "x/held"])
+        self.assertFalse(discover.github_free_gate_pass(
+            held_big, now))
+        self.assertTrue(discover.github_free_gate_pass(
+            pass_small, now))
+        self.assertEqual(discover.MAX_ADD_PER_RUN, 600)
+        self.assertEqual(discover.QUERIES_PER_RUN, 128)
+        # Queue guard lives in the workflow dispatch step.
+        import pathlib as _pl
+        wf = (_pl.Path(__file__).resolve().parent.parent
+              / ".github/workflows/discover.yaml").read_text()
+        self.assertIn("skipping duplicate dispatch", wf)
+        self.assertIn("crawl.yaml/runs", wf)
+
     def test_gap_queries_fill_their_slots(self):
         # v10.123.0: gap slots must actually fill with
         # thin-category queries (was one per category).
