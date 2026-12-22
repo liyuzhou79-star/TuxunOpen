@@ -266242,7 +266242,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 5,
+        "daysSinceRelease": 6,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -294416,7 +294416,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 92,
+        "daysSinceRelease": 93,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -326564,7 +326564,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 62,
+        "daysSinceRelease": 63,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -349324,7 +349324,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 138,
+        "daysSinceRelease": 139,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
