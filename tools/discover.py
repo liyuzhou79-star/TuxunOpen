@@ -6175,11 +6175,20 @@ class TokenBucket:
             time.sleep(min(wait, 5.0))
 
 
-# Shared budgets under the official caps (search 30/min,
-# core 5000/hr): 28/min and 4500/hr leave headroom for the
-# crawl step that runs right after discovery.
+# Shared budgets under the official caps. Search: 30/min.
+# Core: the workflow GITHUB_TOKEN is capped at 1000
+# requests/hour PER REPOSITORY (not the 5000/hr user-token
+# cap this bucket used to assume), shared with the Crawl
+# workflow in the same hour. The old 4500-burst bucket let
+# a run burn the real budget in minutes; every later
+# releases/latest call 403'd and was recorded as "no
+# GitHub release", poisoning real apps (AnkiDroid,
+# Mindustry) into the 7-day recent-reject set and zeroing
+# whole runs (2026-12-22: checked 725/493/1115, added 0).
+# Pace core at 850/hr with a small burst; deferred checks
+# (below) cover any residual 403 without poisoning.
 SEARCH_LIMITER = TokenBucket(4, 24 / 60)
-CORE_LIMITER = TokenBucket(4500, 4500 / 3600)
+CORE_LIMITER = TokenBucket(90, 850 / 3600)
 SEARCH_WORKERS = 6
 
 
@@ -6198,7 +6207,7 @@ def api(url):
     # the whole run's corner (job log 50689396137).
     # Core calls keep single-shot behaviour; their
     # callers already fail-soft per app.
-    attempts = 4 if "/search/" in url else 1
+    attempts = 4 if "/search/" in url else 3
     for attempt in range(attempts):
         if "/search/" in url:
             SEARCH_LIMITER.acquire()
@@ -6222,8 +6231,14 @@ def api(url):
             try:
                 wait = min(120, max(5, int(retry_after)))
             except (TypeError, ValueError):
-                wait = 20 * (attempt + 1)
-            print(f"WARN search {e.code}, retry in {wait}s",
+                reset = e.headers.get("x-ratelimit-reset") \
+                    if e.headers else None
+                try:
+                    wait = min(120, max(5, int(reset)
+                                        - int(time.time())))
+                except (TypeError, ValueError):
+                    wait = 20 * (attempt + 1)
+            print(f"WARN api {e.code}, retry in {wait}s",
                   file=sys.stderr)
             time.sleep(wait)
 
@@ -6629,15 +6644,26 @@ PKG_RE = re.compile(
     r"|package\s*=\s*\"([a-zA-Z][\w]*(?:\.[\w]+)+)\"")
 
 
+def _raw_text(repo, path):
+    """File text from raw.githubusercontent.com: official
+    source, and it does not spend the 1000/hr core budget
+    the way the contents API did (up to 6 calls per
+    passing repo). None when absent/unreachable."""
+    try:
+        req = urllib.request.Request(
+            f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
+        req.add_header("User-Agent", USER_AGENT)
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return resp.read(512 * 1024).decode("utf-8", "replace")
+    except Exception:
+        return None
+
+
 def extract_package(repo):
     for path in PACKAGE_PATHS:
-        try:
-            data = api(f"https://api.github.com/repos/{repo}/contents/{path}")
-        except Exception:
+        text = _raw_text(repo, path)
+        if not text:
             continue
-        if data.get("encoding") != "base64" or not data.get("content"):
-            continue
-        text = base64.b64decode(data["content"]).decode("utf-8", "replace")
         m = PKG_RE.search(text)
         if m:
             return m.group(1) or m.group(2)
@@ -6655,18 +6681,12 @@ def fetch_permissions(repo):
     """Permissions from the project's own manifest, [] when not
     reliably extractable. Only called for apps actually being added
     (<=10/run) and only with a token; crawl.py backfills the rest."""
-    if not TOKEN or not repo:
+    if not repo:
         return []
     for path in MANIFEST_PATHS:
-        try:
-            data = api(
-                f"https://api.github.com/repos/{repo}/contents/{path}")
-        except Exception:
+        text = _raw_text(repo, path)
+        if not text:
             continue
-        if data.get("encoding") != "base64" or not data.get("content"):
-            continue
-        text = base64.b64decode(data["content"]).decode(
-            "utf-8", "replace")
         perms = parse_manifest_permissions(text)
         if perms is not None:
             return perms
@@ -7938,12 +7958,19 @@ def fdroid_check_order(rows, known_packages, seed, cap=MAX_CHECK_PER_RUN,
         if row[1] not in known_packages]
     if len(unknown) <= cap:
         return unknown
-    passing, rest = [], []
+    passing, external_only, rest = [], [], []
     for row in unknown:
-        if fdroid_gate_reasons(row[1], row[2], now)[3]:
-            rest.append(row)
-        else:
+        reasons = fdroid_gate_reasons(row[1], row[2], now)[3]
+        if not reasons:
             passing.append(row)
+        elif all(r.startswith("anti-features") for r in reasons):
+            # Sole anti-feature blocker: external-only
+            # eligible (official F-Droid page jump, no
+            # in-store download), so it outranks packages
+            # held by stale/license/no-description gates.
+            external_only.append(row)
+        else:
+            rest.append(row)
 
     def window(pool, size):
         if size >= len(pool):
@@ -7957,7 +7984,11 @@ def fdroid_check_order(rows, known_packages, seed, cap=MAX_CHECK_PER_RUN,
 
     if len(passing) >= cap:
         return window(passing, cap)
-    return passing + window(rest, cap - len(passing))
+    chosen = passing + window(
+        external_only, cap - len(passing))
+    if len(chosen) >= cap:
+        return chosen[:cap]
+    return chosen + window(rest, cap - len(chosen))
 
 
 def github_free_gate_pass(repo, now):
@@ -8120,6 +8151,33 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
         # same run through the new-discovery path below.
         anti = fdroid_anti_features(info)
         entry["antiFeatures"] = anti
+        if entry.get("downloadPolicy") == "external":
+            # Admitted external-only BECAUSE of the
+            # anti-features (sole blocker, official page
+            # jump, no in-store download): they are
+            # disclosed, not a drop reason. Freshness
+            # still applies, same as GitHub external.
+            updated_ms = (info.get("metadata") or {}).get(
+                "lastUpdated") or 0
+            updated = datetime.fromtimestamp(
+                updated_ms / 1000, timezone.utc) if updated_ms else None
+            if is_stale_release(updated, now):
+                dropped_anti.append(entry)
+                held.append({
+                    "repo": f"fdroid:{pkg}",
+                    "name": entry.get("name"),
+                    "author": entry.get("author"),
+                    "description": entry.get("description", ""),
+                    "license": entry.get("license"),
+                    "stars": entry.get("stars") or 0,
+                    "packageName": pkg,
+                    "antiFeatures": anti,
+                    "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "reasons": [
+                        "listed app dropped: not updated "
+                        f"within {MAX_RELEASE_AGE_DAYS} days"],
+                })
+            continue
         if anti:
             dropped_anti.append(entry)
             held.append({
@@ -8204,7 +8262,9 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
             "antiFeatures": anti,
             "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
-        if reasons:
+        sole_anti = bool(reasons) and all(
+            r.startswith("anti-features") for r in reasons)
+        if reasons and not sole_anti:
             record["reasons"] = reasons
             held.append(record)
         else:
@@ -8236,7 +8296,7 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
                     None, name, record["description"])
             else:
                 _fd_src = "fdroid"
-            out.append({
+            entry_out = {
                 "screenshots": [],
                 "_fdroidIconCandidates": _dedupe(icon_candidates),
                 "_fdroidScreenshotGroups": shot_groups,
@@ -8254,7 +8314,37 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
                 "permissions": fdroid_entry_permissions(info),
                 "origin": "auto",
                 "source": {"type": "fdroid", "package": pkg},
-            })
+            }
+            if sole_anti:
+                # Anti-features bar in-store listing, not
+                # existence: list external-only, button
+                # jumps to the official F-Droid page, no
+                # APK is ever downloaded in-store (same
+                # policy as non-OSI GitHub listings).
+                # Every other gate (OSI license, fresh,
+                # description, wording) already passed.
+                versions = info.get("versions") or {}
+                best = max(
+                    versions.values(),
+                    key=lambda v: (v.get("manifest") or {}).get(
+                        "versionCode") or 0,
+                    default={})
+                updated_ms = meta.get("lastUpdated") or 0
+                entry_out.update({
+                    "id": f"ext-fd-{slug}",
+                    "category": "官方外链",
+                    "suggestedCategory": _fd_cat,
+                    "downloadPolicy": "external",
+                    "version": (best.get("manifest") or {}).get(
+                        "versionName", ""),
+                    "publishedAt": datetime.fromtimestamp(
+                        updated_ms / 1000, timezone.utc).strftime(
+                            "%Y-%m-%dT%H:%M:%SZ")
+                    if updated_ms else None,
+                    "sourceUrl":
+                        f"https://f-droid.org/packages/{pkg}/",
+                })
+            out.append(entry_out)
     print(f"discovery fdroid: checked {checked}, passed {len(out)}, "
           f"held {len(held)}")
     return out, held
@@ -8643,6 +8733,7 @@ _CANDIDATE_REASON_KINDS = (
     ("license", ("license", "no license")),
     ("stale-release", ("older than", "not updated within",
                        "not pushed within")),
+    ("deferred", ("check deferred",)),
     ("no-apk", ("no arm64/universal apk", "no github release",
                 "no versions in f-droid")),
     ("apk-size", ("apk size outside",)),
@@ -8964,8 +9055,25 @@ def main():
     for rec in previous_candidates.get("candidates", []):
         checked_at = parse_time(rec.get("checkedAt"))
         if checked_at and now - checked_at < timedelta(days=7):
-            if rec.get("repo"):
-                recent_rejects.add(rec["repo"].lower())
+            if not rec.get("repo"):
+                continue
+            reasons = rec.get("reasons") or []
+            # Deferred checks proved nothing: recheck next
+            # run. Legacy sole "no GitHub release" records
+            # from before the deferred fix (2026-12-23)
+            # may be rate-limit false negatives, so they
+            # get one fresh check under the new rule; a
+            # true 404 re-records after the cutoff and
+            # then rotates normally.
+            if reasons and all(
+                    r.startswith("check deferred")
+                    for r in reasons):
+                continue
+            if reasons == ["no GitHub release"] and \
+                    checked_at < datetime(
+                        2026, 12, 23, tzinfo=timezone.utc):
+                continue
+            recent_rejects.add(rec["repo"].lower())
     # Parallel search (v2.9.0): queries shard across workers,
     # all drawing from the one SEARCH_LIMITER budget above.
     def run_shard(shard):
@@ -9099,8 +9207,21 @@ def main():
             try:
                 release = api(
                     f"https://api.github.com/repos/{full}/releases/latest")
+            except urllib.error.HTTPError as e:
+                # Only a 404 proves there is no release. A
+                # 403/429/5xx is the rate budget or GitHub
+                # itself: defer, never record as a gate
+                # failure (that mislabel zeroed whole runs
+                # and poisoned real apps for 7 days).
+                if e.code == 404:
+                    reasons.append("no GitHub release")
+                else:
+                    reasons.append(
+                        "check deferred: release lookup "
+                        f"failed (HTTP {e.code})")
             except Exception:
-                reasons.append("no GitHub release")
+                reasons.append(
+                    "check deferred: release lookup failed")
         if release is not None:
             if release.get("prerelease") or release.get("draft"):
                 reasons.append("latest release is prerelease/draft")
@@ -9295,12 +9416,25 @@ def main():
     # check order (fresh F-Droid entries carry no health stamp and
     # stay neutral). Cap and gates unchanged.
     fd_passed.sort(key=lambda e: -sort_score(e, now))
-    fdroid_passed_count = len(fd_passed)
+    fd_in_store = [e for e in fd_passed
+                   if e.get("downloadPolicy") != "external"]
+    fd_external = [e for e in fd_passed
+                   if e.get("downloadPolicy") == "external"]
+    fdroid_passed_count = len(fd_in_store)
     room = max(0, max_add - len(added))
-    for entry in fd_passed[:room]:
+    for entry in fd_in_store[:room]:
         discovered.append(entry)
         added.append(entry)
         known_packages.add(entry["packageName"])
+    # Sole-anti F-Droid listings share the external cap
+    # with non-OSI GitHub listings; they never consume
+    # in-store room and never download in-store.
+    ext_room = max(0, MAX_EXTERNAL_PER_RUN - len(added_external))
+    for entry in fd_external[:ext_room]:
+        discovered.append(entry)
+        added_external.append(entry)
+        known_packages.add(entry["packageName"])
+    fd_overflow = fd_in_store[room:] + fd_external[ext_room:]
     lap("fdroid discovery (images deferred)")
     # Parallel enrichment of ONLY the entries actually added:
     # GitHub icon/screenshots/permissions and deferred F-Droid
@@ -9318,7 +9452,7 @@ def main():
     with ThreadPoolExecutor(max_workers=16) as pool:
         list(pool.map(_enrich, added + added_external))
     lap(f"enrich {len(added) + len(added_external)} added apps")
-    for entry in fd_passed[room:]:
+    for entry in fd_overflow:
         entry.pop("_fdroidIconCandidates", None)
         entry.pop("_fdroidScreenshotGroups", None)
         candidates.append({
@@ -9329,7 +9463,11 @@ def main():
             "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "suggestedCategory": entry.get("category")
             if entry.get("category") in STORE_CATEGORIES else None,
-            "reasons": [f"passed gates; held by per-run cap {max_add}"],
+            "reasons": [
+                "anti-features exclude in-store listing; "
+                "held by external per-run cap"
+                if entry.get("downloadPolicy") == "external"
+                else f"passed gates; held by per-run cap {max_add}"],
         })
 
     activity_counts = mark_activity(discovered, now)
