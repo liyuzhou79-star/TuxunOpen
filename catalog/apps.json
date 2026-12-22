@@ -15948,6 +15948,307 @@
         "repo": "Lacerte/clima",
         "type": "github"
       }
+    },
+    {
+      "author": "MatsuriDayo",
+      "category": "浏览器隐私",
+      "description": "sing-box 通用代理客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "nekobox",
+      "license": "GPL-3.0",
+      "name": "NekoBox",
+      "packageName": "moe.nb4a",
+      "source": {
+        "assetInclude": "^NekoBox-[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "MatsuriDayo/NekoBoxForAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "android-hacker",
+      "category": "工具系统",
+      "description": "免 Root 在虚拟空间运行 Xposed 模块。",
+      "iconUrl": "",
+      "id": "virtualxposed",
+      "license": "GPL-3.0",
+      "name": "VirtualXposed",
+      "packageName": "io.va.exposed64",
+      "source": {
+        "assetInclude": "^VirtualXposed_[\\d.]+\\.apk$",
+        "repo": "android-hacker/VirtualXposed",
+        "type": "github"
+      }
+    },
+    {
+      "author": "CYQawa",
+      "category": "工具系统",
+      "description": "网盘与视频平台解析下载工具。",
+      "iconUrl": "",
+      "id": "yunx",
+      "license": "AGPL-3.0",
+      "name": "YunX",
+      "packageName": "com.yunx.app",
+      "source": {
+        "assetInclude": "^YunX_release_[\\d.]+\\.apk$",
+        "repo": "CYQawa/YunX",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Eynnzerr",
+      "category": "工具系统",
+      "description": "基于 Shizuku 免 Root 清除国产系统预装隐私数据收集模块。",
+      "iconUrl": "",
+      "id": "telemetry-cleaner",
+      "license": "MIT",
+      "name": "TelemetryCleaner",
+      "packageName": "com.eynnzerr.telemetrycleaner",
+      "source": {
+        "assetInclude": "^TelemetryCleaner-v[\\d.]+\\.apk$",
+        "repo": "Eynnzerr/TelemetryCleaner",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wgh136",
+      "category": "影音阅读",
+      "description": "支持多漫画源的漫画阅读器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "picacomic",
+      "license": "MIT",
+      "name": "PicaComic",
+      "packageName": "com.github.wgh136.pica_comic",
+      "source": {
+        "assetInclude": "^app-arm64-v8a-release\\.apk$",
+        "repo": "wgh136/PicaComic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "chrisbanes",
+      "category": "影音阅读",
+      "description": "连接 Trakt 的电视剧追踪应用（仓库已归档）。",
+      "iconUrl": "",
+      "id": "tivi",
+      "license": "Apache-2.0",
+      "name": "Tivi",
+      "packageName": "app.tivi",
+      "source": {
+        "assetInclude": "^app-standard-release\\.apk$",
+        "repo": "chrisbanes/tivi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "k0shk0sh",
+      "category": "工具系统",
+      "description": "GitHub 第三方客户端（仓库已归档）。",
+      "iconUrl": "",
+      "id": "fasthub",
+      "license": "GPL-3.0",
+      "name": "FastHub",
+      "packageName": "com.fastaccess.github",
+      "source": {
+        "assetInclude": "^com\\.fastaccess\\.github_[\\d.]+\\.apk$",
+        "repo": "k0shk0sh/FastHub",
+        "type": "github"
+      }
+    },
+    {
+      "author": "bepass-org",
+      "category": "浏览器隐私",
+      "description": "非官方 Cloudflare WARP 客户端。",
+      "iconUrl": "",
+      "id": "oblivion",
+      "license": "MIT",
+      "name": "Oblivion",
+      "packageName": "org.bepass.oblivion",
+      "source": {
+        "assetInclude": "^oblivion-v\\d+-signed\\.apk$",
+        "repo": "bepass-org/oblivion",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zhanghai",
+      "category": "官方外链",
+      "description": "Material Design 豆瓣客户端（仓库无许可证文件、已归档，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-douya",
+      "license": "NOASSERTION",
+      "name": "豆芽",
+      "packageName": "me.zhanghai.android.douya",
+      "source": {
+        "assetInclude": "^douya-release-v[\\d.]+-beta\\.\\d+\\.apk$",
+        "repo": "zhanghai/Douya",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "xcc3641",
+      "category": "生活安全",
+      "description": "简洁天气预报（仓库已归档）。",
+      "iconUrl": "",
+      "id": "seeweather",
+      "license": "Apache-2.0",
+      "name": "SeeWeather",
+      "packageName": "com.xiecc.seeWeather",
+      "source": {
+        "assetInclude": "^app-release[\\d.]+\\.apk$",
+        "repo": "xcc3641/SeeWeather",
+        "type": "github"
+      }
+    },
+    {
+      "author": "z7786",
+      "category": "工具系统",
+      "description": "聚合网盘解析与管理工具。",
+      "iconUrl": "",
+      "id": "wenxi",
+      "license": "AGPL-3.0",
+      "name": "文析助手",
+      "packageName": "com.asterlink.app",
+      "source": {
+        "assetInclude": "^asterlink-[\\d.+]+-android-arm64\\.apk$",
+        "repo": "z7786/wenxi",
+        "type": "github"
+      }
+    },
+    {
+      "author": "jing332",
+      "category": "工具系统",
+      "description": "AList 安卓版，免 Root 与 Termux 即装即用。",
+      "iconUrl": "",
+      "id": "alistflutter",
+      "license": "AGPL-3.0",
+      "name": "AListFlutter",
+      "packageName": "com.github.jing332.alistflutter",
+      "source": {
+        "assetInclude": "^AListF-v[\\d.]+_arm64-v8a\\.apk$",
+        "repo": "jing332/AListFlutter",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xyoye",
+      "category": "影音阅读",
+      "description": "本地与局域网视频播放，支持弹幕加载。",
+      "iconUrl": "",
+      "id": "dandanplay",
+      "license": "Apache-2.0",
+      "name": "DanDanPlay",
+      "packageName": "com.xyoye.dandanplay",
+      "source": {
+        "assetInclude": "^dandanplay_v[\\d.]+_arm64-v8a-release\\.apk$",
+        "repo": "xyoye/DanDanPlayForAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LeoHaoVIP",
+      "category": "工具系统",
+      "description": "OpenList 安卓服务端，即装即用。",
+      "iconUrl": "",
+      "id": "alistlite",
+      "license": "AGPL-3.0",
+      "name": "AListLite",
+      "packageName": "com.leohao.android.alistlite",
+      "source": {
+        "assetInclude": "^AListLite-v[\\d.]+-auto\\d+-arm64-v8a-release-signed\\.apk$",
+        "repo": "LeoHaoVIP/AListLiteAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Moriafly",
+      "category": "影音阅读",
+      "description": "聚合多音源的安卓音乐播放器（仓库已归档）。",
+      "iconUrl": "",
+      "id": "dsomusic",
+      "license": "GPL-3.0",
+      "name": "DsoMusic",
+      "packageName": "com.dirror.music",
+      "source": {
+        "assetInclude": "^[\\d.]+\\.apk$",
+        "repo": "Moriafly/DsoMusic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Renakoni",
+      "category": "工具系统",
+      "description": "离线多模型 TTS 与音色克隆。",
+      "iconUrl": "",
+      "id": "voicebag",
+      "license": "AGPL-3.0",
+      "name": "VoiceBag",
+      "packageName": "dev.renakoni.voicebox",
+      "source": {
+        "assetInclude": "^Voicebox-[\\d.]+-arm64\\.apk$",
+        "repo": "Renakoni/VoiceBag",
+        "type": "github"
+      }
+    },
+    {
+      "author": "WaxMoon",
+      "category": "工具系统",
+      "description": "可定制的虚拟安卓容器（应用双开）。",
+      "iconUrl": "",
+      "id": "multiapp",
+      "license": "AGPL-3.0",
+      "name": "MultiApp",
+      "packageName": "org.waxmoon.github64",
+      "source": {
+        "assetInclude": "^MultiApp\\.apk$",
+        "repo": "WaxMoon/MultiApp",
+        "type": "github"
+      }
+    },
+    {
+      "author": "woheller69",
+      "category": "工具系统",
+      "description": "实时识别鸟鸣声的 BirdNET 安卓版。",
+      "iconUrl": "",
+      "id": "whobird",
+      "license": "GPL-3.0",
+      "name": "whoBIRD",
+      "packageName": "org.woheller69.whobird",
+      "source": {
+        "assetInclude": "^org\\.woheller69\\.whobird_\\d+\\.apk$",
+        "repo": "woheller69/whoBIRD",
+        "type": "github"
+      }
+    },
+    {
+      "author": "music-assistant",
+      "category": "影音阅读",
+      "description": "Music Assistant 官方移动客户端。",
+      "iconUrl": "",
+      "id": "music-assistant",
+      "license": "Apache-2.0",
+      "name": "Music Assistant",
+      "packageName": "io.music_assistant.client",
+      "source": {
+        "assetInclude": "^music-assistant-[\\d.]+\\.apk$",
+        "repo": "music-assistant/mobile-app",
+        "type": "github"
+      }
+    },
+    {
+      "author": "LibreShift",
+      "category": "生活安全",
+      "description": "夜间护眼屏幕滤镜。",
+      "iconUrl": "",
+      "id": "red-moon",
+      "license": "GPL-3.0",
+      "name": "Red Moon",
+      "packageName": "com.jmstudios.redmoon",
+      "source": {
+        "assetInclude": "^redmoon-v[\\d.]+\\.apk$",
+        "repo": "LibreShift/red-moon",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
