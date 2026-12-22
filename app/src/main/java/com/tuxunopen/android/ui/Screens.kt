@@ -2501,6 +2501,18 @@ internal fun CategoryScreen(
         }
         // v6.19.0: sort row + 13 sub-filters deleted (user
         // feedback); category chips are the only filter.
+        // category-pull-refresh (v10.264.0):
+        // pull down on the category list to
+        // refresh the catalog, same action
+        // as the home pull-to-refresh.
+        PullToRefreshBox(
+            isRefreshing = state.refreshing,
+            onRefresh = {
+                state.refreshEntry()
+                hapticsTickEntry()
+            },
+            modifier = SharedFillMaxSize,
+        ) {
         AnimatedContentEntry(targetState = selected, label = "category", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { category ->
             // Slim (v5.3.0): filter+sort+pin used to re-run over
             // the whole catalog on every recomposition; cache it.
@@ -2609,6 +2621,7 @@ internal fun CategoryScreen(
                     }
                 }
             }
+        }
         }
     }
 }
