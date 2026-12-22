@@ -29171,7 +29171,7 @@
       "suggestedCategory": null,
       "origin": "auto",
       "downloadPolicy": "external",
-      "stars": 2063,
+      "stars": 2064,
       "forks": 454,
       "version": "2.0.0",
       "publishedAt": "2026-04-23T11:53:43Z",
@@ -340928,7 +340928,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 19,
+        "daysSinceRelease": 20,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
