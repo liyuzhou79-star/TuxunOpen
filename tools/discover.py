@@ -2626,6 +2626,72 @@ QUERIES = [
     "topic:android-glance-gesture android",
     "topic:android-pick-up-gesture android",
     "topic:android-hinge-angle android",
+    "android topic:lost-ruins-of-arnak-game-android",
+    "android topic:dune-imperium-game-android",
+    "android topic:great-western-trail-game-android",
+    "android topic:castles-of-burgundy-game-android",
+    "android topic:through-the-ages-game-android",
+    "android topic:twilight-struggle-game-android",
+    "android topic:war-of-the-ring-game-android",
+    "android topic:star-wars-rebellion-game-android",
+    "android topic:mage-knight-game-android",
+    "android topic:eldritch-horror-game-android",
+    "android topic:mansions-of-madness-game-android",
+    "android topic:betrayal-at-house-game-android",
+    "android topic:jaw-harp-tuner-android",
+    "android topic:ocarina-tuner-android",
+    "android topic:kalimba-tuner-android",
+    "android topic:steel-drum-tuner-android",
+    "android topic:handpan-tuner-android",
+    "android topic:theremin-tuner-android",
+    "android topic:melodica-tuner-android",
+    "android topic:harmonium-tuner-android",
+    "android topic:shruti-box-tuner-android",
+    "android topic:floorp-browser-android",
+    "android topic:zen-browser-android",
+    "android topic:arc-browser-android",
+    "android topic:sigmaos-browser-android",
+    "android topic:sidekick-browser-android",
+    "android topic:wavebox-browser-android",
+    "android topic:rambox-browser-android",
+    "android topic:ferdium-browser-android",
+    "android topic:katydid-identification-android",
+    "android topic:damselfly-identification-android",
+    "android topic:glowworm-identification-android",
+    "android topic:locust-identification-android",
+    "android topic:mole-cricket-identification-android",
+    "android topic:orchid-mantis-identification-android",
+    "android topic:phasmid-identification-android",
+    "android topic:webspinner-identification-android",
+    "android topic:silverfish-identification-android",
+    "android topic:booklouse-identification-android",
+    "android topic:scale-insect-identification-android",
+    "android topic:rove-longhorn-beetle-identification-android",
+    "android topic:longhorn-beetle-identification-android",
+    "android topic:weevil-identification-android",
+    "android topic:mattermost-client-android",
+    "android topic:zulip-client-android",
+    "android topic:rocket-chat-client-android",
+    "android topic:nextcloud-talk-client-android",
+    "android topic:jitsi-meet-client-android",
+    "android topic:bigbluebutton-client-android",
+    "android topic:bbb-client-android",
+    "android topic:wire-client-android",
+    "android topic:session-client-android",
+    "android topic:qtox-client-android",
+    "android topic:simplex-client-android",
+    "android topic:delta-chat-client-android",
+    "android topic:stork-client-android",
+    "android topic:monocles-client-android",
+    "topic:android-step-counter-sensor android",
+    "topic:android-proximity-sensor android",
+    "topic:android-gravity-sensor android",
+    "topic:android-gyroscope-sensor android",
+    "topic:android-accelerometer-sensor android",
+    "topic:android-rotation-vector-sensor android",
+    "topic:android-humidity-sensor android",
+    "topic:android-ambient-temperature-sensor android",
+    "topic:android-pressure-sensor android",
 ]
 QUERIES_PER_RUN = 128
 # Of each run's QUERIES_PER_RUN slots, this many are seeded by
@@ -3053,6 +3119,18 @@ CATEGORY_QUERIES = {
         "android topic:dixit-game-android",
         "android topic:codenames-game-android",
         "android topic:maracaibo-game-android",
+        "android topic:lost-ruins-of-arnak-game-android",
+        "android topic:dune-imperium-game-android",
+        "android topic:great-western-trail-game-android",
+        "android topic:castles-of-burgundy-game-android",
+        "android topic:through-the-ages-game-android",
+        "android topic:twilight-struggle-game-android",
+        "android topic:war-of-the-ring-game-android",
+        "android topic:star-wars-rebellion-game-android",
+        "android topic:mage-knight-game-android",
+        "android topic:eldritch-horror-game-android",
+        "android topic:mansions-of-madness-game-android",
+        "android topic:betrayal-at-house-game-android",
     ],
     "影音阅读": [
         "android topic:music-player",
@@ -3369,6 +3447,15 @@ CATEGORY_QUERIES = {
         "android topic:glockenspiel-tuner-android",
         "android topic:harpsichord-tuner-android",
         "android topic:accordion-tuner-android",
+        "android topic:jaw-harp-tuner-android",
+        "android topic:ocarina-tuner-android",
+        "android topic:kalimba-tuner-android",
+        "android topic:steel-drum-tuner-android",
+        "android topic:handpan-tuner-android",
+        "android topic:theremin-tuner-android",
+        "android topic:melodica-tuner-android",
+        "android topic:harmonium-tuner-android",
+        "android topic:shruti-box-tuner-android",
     ],
     "浏览器隐私": [
         "android topic:privacy",
@@ -3657,6 +3744,14 @@ CATEGORY_QUERIES = {
         "android topic:links-browser-android",
         "android topic:w3m-browser-android",
         "android topic:lynx-browser-android",
+        "android topic:floorp-browser-android",
+        "android topic:zen-browser-android",
+        "android topic:arc-browser-android",
+        "android topic:sigmaos-browser-android",
+        "android topic:sidekick-browser-android",
+        "android topic:wavebox-browser-android",
+        "android topic:rambox-browser-android",
+        "android topic:ferdium-browser-android",
     ],
     "生活安全": [
         "android topic:weather",
@@ -4092,6 +4187,20 @@ CATEGORY_QUERIES = {
         "android topic:scallop-identification-android",
         "android topic:isopod-identification-android",
         "android topic:copepod-identification-android",
+        "android topic:katydid-identification-android",
+        "android topic:damselfly-identification-android",
+        "android topic:glowworm-identification-android",
+        "android topic:locust-identification-android",
+        "android topic:mole-cricket-identification-android",
+        "android topic:orchid-mantis-identification-android",
+        "android topic:phasmid-identification-android",
+        "android topic:webspinner-identification-android",
+        "android topic:silverfish-identification-android",
+        "android topic:booklouse-identification-android",
+        "android topic:scale-insect-identification-android",
+        "android topic:rove-longhorn-beetle-identification-android",
+        "android topic:longhorn-beetle-identification-android",
+        "android topic:weevil-identification-android",
     ],
     "工具系统": [
         "android topic:file-manager",
@@ -4530,6 +4639,20 @@ CATEGORY_QUERIES = {
         "android topic:goguma-client-android",
         "android topic:senpai-client-android",
         "android topic:neochat-client-android",
+        "android topic:mattermost-client-android",
+        "android topic:zulip-client-android",
+        "android topic:rocket-chat-client-android",
+        "android topic:nextcloud-talk-client-android",
+        "android topic:jitsi-meet-client-android",
+        "android topic:bigbluebutton-client-android",
+        "android topic:bbb-client-android",
+        "android topic:wire-client-android",
+        "android topic:session-client-android",
+        "android topic:qtox-client-android",
+        "android topic:simplex-client-android",
+        "android topic:delta-chat-client-android",
+        "android topic:stork-client-android",
+        "android topic:monocles-client-android",
     ],
 }
 
@@ -5092,6 +5215,23 @@ def fresh_unknown_count(items, known_repos,
         if item["full_name"].lower() not in known_repos
         and item["full_name"].lower()
         not in recent_rejects)
+
+
+def band_fallback_query(query, pushed_after):
+    """Widened retry for a starved query (v10.228.0).
+
+    Validation run 51002773156: checked 8, passed 0,
+    added 0, 13 repos from 128 queries -- niche topics
+    in the stars:200..999 band with a recent-pushed
+    qualifier intersect to almost nothing. One page-1
+    retry at stars:>=MIN_STARS keeps every qualifier
+    that is a gate (pushed/archived/fork, and MIN_STARS
+    itself, re-checked per repo) and drops only the
+    band ceiling, which was a paging device, not a
+    gate."""
+    return (f"{query} stars:>={MIN_STARS} "
+            f"pushed:>{pushed_after} "
+            "archived:false fork:false")
 
 
 class TokenBucket:
@@ -7952,6 +8092,17 @@ def main():
                     got, known_repos, recent_rejects)
                 pg = next_probe_page(
                     pg, len(got), unknown_found, seen)
+            if unknown_found < 5:
+                url = ("https://api.github.com/search/repositories?q="
+                       + urllib.parse.quote(
+                           band_fallback_query(q, pushed_after))
+                       + f"&sort={sort}&order=desc"
+                         "&per_page=100&page=1")
+                try:
+                    items.extend(api(url).get("items", []))
+                except Exception as e:
+                    print(f"WARN search fallback failed {q}: {e}",
+                          file=sys.stderr)
         return items
 
     found = {}
