@@ -3127,3 +3127,63 @@ internal fun clearFinishedConfirmButtonText(
     sb.appendEntry(" 个")
     return sb.toStringEntry()
 }
+
+/**
+ * storage-copy-usage (v10.326.0): copyable
+ * storage breakdown for the storage page.
+ * Built here, not in click lambdas (R8
+ * outlined lambda string building into an
+ * unconditional cycle in v10.313.0). The
+ * seven rows are mutually exclusive and sum
+ * to totalBytes, same order and formatSize
+ *口径 as the page; only sizes and counts,
+ * no app names, paths or personal data.
+ */
+internal fun storageUsageCopyText(
+    usage: StorageUsage,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("TuxunOpen 存储占用\n")
+    sb.appendEntry("共占 ")
+    sb.appendEntry(formatSizeEntry(usage.totalBytes))
+    sb.appendEntry("，一键清理能释放约 ")
+    sb.appendEntry(formatSizeEntry(usage.cleanableBytes))
+    sb.appendEntry("\n图标与截图缓存 ")
+    sb.appendEntry(formatSizeEntry(usage.iconCacheBytes))
+    sb.appendEntry("（")
+    sb.appendEntry(usage.iconCacheCount)
+    sb.appendEntry(" 个文件）\n离线安装包 ")
+    sb.appendEntry(formatSizeEntry(usage.offlinePackageBytes))
+    sb.appendEntry("（")
+    sb.appendEntry(usage.offlinePackageCount)
+    sb.appendEntry(" 个）\n没下完的半成品 ")
+    sb.appendEntry(formatSizeEntry(usage.partialBytes))
+    sb.appendEntry("（")
+    sb.appendEntry(usage.partialCount)
+    sb.appendEntry(" 个）\n其他缓存 ")
+    sb.appendEntry(formatSizeEntry(usage.otherCacheBytes))
+    sb.appendEntry("\n目录缓存 ")
+    sb.appendEntry(formatSizeEntry(usage.catalogCacheBytes))
+    sb.appendEntry("\n调试日志 ")
+    sb.appendEntry(formatSizeEntry(usage.logBytes))
+    sb.appendEntry("\n本地记录 ")
+    sb.appendEntry(formatSizeEntry(usage.recordsBytes))
+    sb.appendEntry("（下载记录 ")
+    sb.appendEntry(usage.downloadRecordCount)
+    sb.appendEntry(" 条）")
+    return sb.toStringEntry()
+}
+
+internal fun storageUsageCopyFeedbackText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("占用清单已复制，")
+    sb.appendEntry("粘贴到聊天或反馈里就行。")
+    return sb.toStringEntry()
+}
+
+internal fun storageUsageCopyFailedText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("复制失败，剪贴板忙，")
+    sb.appendEntry("再试一次。")
+    return sb.toStringEntry()
+}

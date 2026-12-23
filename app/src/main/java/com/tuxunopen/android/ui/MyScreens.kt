@@ -229,6 +229,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.326.0 · 7069" to "存储占用管理能复制占用清单，七项分项和总数对得上。",
     "v10.325.0 · 7069" to "下载队列清除已结束先确认个数，待安装和没下成分开写清。",
     "v10.324.0 · 7069" to "更新页整批先不更新或全部恢复提醒先确认个数，搜索过滤时不误伤没显示的。",
     "v10.323.0 · 7069" to "收藏全部下载先确认个数与总大小，正在下的不重复排。",

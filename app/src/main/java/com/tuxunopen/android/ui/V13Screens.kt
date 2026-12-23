@@ -19,6 +19,9 @@ import com.tuxunopen.android.data.usageStorageManagerEntry
 
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
+import com.tuxunopen.android.data.storageUsageCopyText
+import com.tuxunopen.android.data.storageUsageCopyFeedbackText
+import com.tuxunopen.android.data.storageUsageCopyFailedText
 import com.tuxunopen.android.data.SharedDownloadIdle
 
 import com.tuxunopen.android.data.linkedHashSetEntry
@@ -229,6 +232,8 @@ private data class StorageRowSpec(
 @Composable
 internal fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     val context = appContextEntry()
+    // storage-copy-usage (v10.326.0)
+    val clipboard = appClipboardManagerEntry()
     var tick by rememberZeroIntStateEntry()
     var feedback by rememberEmptyStringStateEntry()
     var confirm by rememberNullState<String>()
@@ -364,6 +369,34 @@ internal fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                             "一键清理 " +
                                 formatSizeEntry(usage.cleanableBytes)
                         )
+                    }
+                    SpacerH8Entry()
+                    // storage-copy-usage (v10.326.0):
+                    // take the seven-row breakdown
+                    // away as text; same usage and
+                    // formatSize口径 as this page,
+                    // rows sum to the total above.
+                    AppOutlinedButtonEntry(
+                        onClick = {
+                            feedback = if (tryCopyTextEntry(
+                                    clipboard,
+                                    storageUsageCopyText(usage),
+                                )
+                            ) {
+                                storageUsageCopyFeedbackText()
+                            } else {
+                                storageUsageCopyFailedText()
+                            }
+                            hapticsTickEntry()
+                        },
+                        modifier = SharedFillMaxWidth,
+                    ) {
+                        AppIconEntry(
+                            IconContentCopy,
+                            modifier = SharedSize18
+                        )
+                        SpacerW6Entry()
+                        AppPlainTextEntry("复制占用清单")
                     }
                 }
             }
