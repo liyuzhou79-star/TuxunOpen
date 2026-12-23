@@ -25,6 +25,8 @@ import com.tuxunopen.android.data.detailGroupDialogText
 import com.tuxunopen.android.data.detailGroupRowText
 import com.tuxunopen.android.data.detailGroupFeedbackText
 import com.tuxunopen.android.data.detailLinkHealthText
+import com.tuxunopen.android.data.detailPermissionDiffText
+import com.tuxunopen.android.data.hasUpdateEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
@@ -914,6 +916,96 @@ internal fun DetailScreen(
             )
             GroupCard {
                 AppColumnPadding18 {
+                    // detail-permission-diff
+                    // (v10.346.0): pending
+                    // in-store update only
+                    // (updates-tab road:
+                    // in-store + hasUpdate +
+                    // not ignored; external
+                    // never counted). Catalog
+                    // permissions empty means
+                    // not collected, never
+                    // "asks for nothing", so
+                    // no line then. Plain
+                    // names from the same
+                    // grouping as the rows
+                    // below, deduped; counts
+                    // and names one list.
+                    if (installed != null &&
+                        !app.isExternal &&
+                        app.permissions.isNotEmptyEntry() &&
+                        app.id !in state.ignoredUpdates &&
+                        hasUpdateEntry(app, installed)
+                    ) {
+                        val permDiffText =
+                            rememberEntry(
+                                app.permissions,
+                                installed.permissions,
+                            ) {
+                                val addedRaw =
+                                    arrayListEntry<String>()
+                                for (name in
+                                    app.permissions) {
+                                    if (name !in
+                                        installed.permissions
+                                    ) {
+                                        addedRaw
+                                            .addEntry(name)
+                                    }
+                                }
+                                val removedRaw =
+                                    arrayListEntry<String>()
+                                for (name in
+                                    installed.permissions) {
+                                    if (name !in
+                                        app.permissions
+                                    ) {
+                                        removedRaw
+                                            .addEntry(name)
+                                    }
+                                }
+                                val addedNames =
+                                    arrayListEntry<String>()
+                                for (group in
+                                    groupPermissionsEntry(
+                                        addedRaw
+                                    )) {
+                                    for (item in
+                                        group.items) {
+                                        if (item !in
+                                            addedNames
+                                        ) {
+                                            addedNames
+                                                .addEntry(item)
+                                        }
+                                    }
+                                }
+                                val removedNames =
+                                    arrayListEntry<String>()
+                                for (group in
+                                    groupPermissionsEntry(
+                                        removedRaw
+                                    )) {
+                                    for (item in
+                                        group.items) {
+                                        if (item !in
+                                            removedNames
+                                        ) {
+                                            removedNames
+                                                .addEntry(item)
+                                        }
+                                    }
+                                }
+                                detailPermissionDiffText(
+                                    addedNames,
+                                    removedNames,
+                                )
+                            }
+                        AppBodySemiBoldTextEntry(
+                            permDiffText
+                        )
+                        SpacerH6Entry()
+                    }
                     if (installed != null &&
                         installed.permissions.isNotEmptyEntry()
                     ) {

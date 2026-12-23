@@ -246,6 +246,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.346.0 · 7069" to "详情页更新前能看权限变化，目录版比已装版多要少要哪些写清。",
     "v10.345.0 · 7069" to "批量管理能让勾选的先不更新，有新版的一次全忽略，没勾选的不碰。",
     "v10.344.0 · 7069" to "详情页信息卡能看链接状态，目录检查发现的问题点下载之前就写清。",
     "v10.343.0 · 7069" to "紧急修复：升级后目录数不再被旧缓存压住，官方源拉不到自动换镜像，手动刷新必有回音，我的页签去掉通知数字。",

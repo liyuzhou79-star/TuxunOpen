@@ -2807,6 +2807,83 @@ internal fun ratingClearOneFailedText(): String {
 }
 
 /**
+ * detail-permission-diff (v10.346.0):
+ * one line comparing the catalog
+ * version's recorded permissions with
+ * the installed version's, shown on
+ * the detail page before updating.
+ * Names arrive already in plain words
+ * and deduped (same names as the
+ * permission groups below); counts
+ * come from those same lists. The
+ * catalog record may be incomplete,
+ * so the line says so and never
+ * promises the final installed set.
+ * Built here, not in the UI lambda
+ * (R8 outlined lambda string building
+ * into an unconditional cycle in
+ * v10.313.0).
+ */
+internal fun detailPermissionDiffText(
+    addedNames: List<String>,
+    removedNames: List<String>,
+): String {
+    val sb = StringBuilder()
+    if (addedNames.isEmptyEntry() &&
+        removedNames.isEmptyEntry()
+    ) {
+        sb.appendEntry(
+            "更新到目录版，目录记的权限"
+        )
+        sb.appendEntry("和已装版一样。")
+    } else {
+        sb.appendEntry("更新到目录版，权限变化：")
+        if (addedNames.isNotEmptyEntry()) {
+            sb.appendEntry("多 ")
+            sb.appendEntry(addedNames.sizeEntry())
+            sb.appendEntry(" 项（")
+            sb.appendEntry(
+                addedNames.takeEntry(8)
+                    .joinEntry("、")
+            )
+            if (addedNames.sizeEntry() > 8) {
+                sb.appendEntry(" 等 ")
+                sb.appendEntry(
+                    addedNames.sizeEntry()
+                )
+                sb.appendEntry(" 项")
+            }
+            sb.appendEntry("）")
+        }
+        if (removedNames.isNotEmptyEntry()) {
+            if (addedNames.isNotEmptyEntry()) {
+                sb.appendEntry("；")
+            }
+            sb.appendEntry("少 ")
+            sb.appendEntry(removedNames.sizeEntry())
+            sb.appendEntry(" 项（")
+            sb.appendEntry(
+                removedNames.takeEntry(8)
+                    .joinEntry("、")
+            )
+            if (removedNames.sizeEntry() > 8) {
+                sb.appendEntry(" 等 ")
+                sb.appendEntry(
+                    removedNames.sizeEntry()
+                )
+                sb.appendEntry(" 项")
+            }
+            sb.appendEntry("）")
+        }
+        sb.appendEntry("。")
+    }
+    sb.appendEntry("目录记的权限可能不全，")
+    sb.appendEntry("装的时候敏感权限系统")
+    sb.appendEntry("还会再问。")
+    return sb.toStringEntry()
+}
+
+/**
  * batch-ignore (v10.345.0): button /
  * dialog / feedback text for making
  * only the picked apps skip this
