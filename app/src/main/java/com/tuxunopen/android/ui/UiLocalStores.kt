@@ -1248,6 +1248,8 @@ internal object FavoriteTagsStore {
 internal object V12Prefs {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY_COMPARE_IDS = "compareIds"
+    private const val KEY_HIDDEN_RECOMMEND =
+        "hiddenRecommendIds"
 
     // Perf (v10.20.0): raw parse cache, same shape
     // as above. Same ids, same order.
@@ -1304,6 +1306,56 @@ internal object V12Prefs {
         }
         context.cachedPrefsEntry(PREFS).editEntry()
             .putStringEntry(KEY_COMPARE_IDS, out.joinEntry("\n"))
+            .applyEntry()
+    }
+
+    // recommend-hide (v10.372.0): ids the
+    // user hid from recommendations, same
+    // newline shape as the compare picks.
+    // Corrupt or over-long lines never match
+    // a catalog app; the list is capped so a
+    // damaged prefs value cannot grow it
+    // without bound.
+    internal fun hiddenRecommendIds(
+        context: Context,
+    ): Set<String> {
+        val raw = context
+            .cachedPrefsEntry(PREFS)
+            .getStringEntry(KEY_HIDDEN_RECOMMEND, "")
+            ?: return emptySetEntry()
+        val out = linkedHashSetEntry<String>(64)
+        var start = 0
+        while (start <= raw.lengthEntry() &&
+            out.sizeEntry() < 5000
+        ) {
+            val hit = raw.indexOfEntry('\n', start)
+            val end = if (hit < 0) raw.lengthEntry() else hit
+            if (end > start && end - start <= 200) {
+                val id = raw.substringEntry(start, end)
+                if (id.isNotBlankEntry()) {
+                    out.addEntry(id)
+                }
+            }
+            if (hit < 0) break
+            start = hit + 1
+        }
+        return out
+    }
+
+    internal fun saveHiddenRecommendIds(
+        context: Context,
+        ids: Set<String>,
+    ) {
+        val out = arrayListEntry<String>(64)
+        for (id in ids) {
+            if (id.isBlankEntry() || id in out) continue
+            out.addEntry(id)
+            if (out.sizeEntry() >= 5000) break
+        }
+        context.cachedPrefsEntry(PREFS).editEntry()
+            .putStringEntry(
+                KEY_HIDDEN_RECOMMEND, out.joinEntry("\n")
+            )
             .applyEntry()
     }
 }

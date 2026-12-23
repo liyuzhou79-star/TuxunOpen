@@ -6252,3 +6252,57 @@ internal fun starredFavoriteFeedbackText(
     }
     return sb.toStringEntry()
 }
+
+/**
+ * Recommend hide (v10.372.0): button,
+ * feedback and hidden-count words for
+ * hiding one recommended app for good,
+ * plus the in-catalog hidden count the
+ * page shows (stored ids the catalog no
+ * longer carries are counted apart,
+ * never mixed into the shown number).
+ */
+internal fun recommendHideButtonText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("不感兴趣，不再推荐这个")
+    return sb.toStringEntry()
+}
+
+internal fun recommendHiddenFeedbackText(
+    appName: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("已隐藏「")
+    sb.appendEntry(appName)
+    sb.appendEntry("」，以后首页和推荐页都不再推它。")
+    return sb.toStringEntry()
+}
+
+internal fun recommendHiddenCountText(
+    inCatalogCount: Int,
+    totalCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("你已隐藏 ")
+    sb.appendEntry(inCatalogCount)
+    sb.appendEntry(" 个推荐")
+    if (totalCount > inCatalogCount) {
+        sb.appendEntry("（另有 ")
+        sb.appendEntry(totalCount - inCatalogCount)
+        sb.appendEntry(" 个已不在目录里）")
+    }
+    sb.appendEntry("。")
+    return sb.toStringEntry()
+}
+
+internal fun recommendHiddenInCatalogCount(
+    apps: List<CatalogApp>,
+    hiddenIds: Set<String>,
+): Int {
+    if (hiddenIds.isEmptyEntry()) return 0
+    var count = 0
+    for (app in apps) {
+        if (app.id in hiddenIds) count++
+    }
+    return count
+}

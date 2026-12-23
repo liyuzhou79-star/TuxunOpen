@@ -30,6 +30,10 @@ import com.tuxunopen.android.data.healthActionFeedbackText
 import com.tuxunopen.android.data.tasteProfileTitleText
 import com.tuxunopen.android.data.tasteSignalText
 import com.tuxunopen.android.data.tasteAuthorsText
+import com.tuxunopen.android.data.recommendHideButtonText
+import com.tuxunopen.android.data.recommendHiddenFeedbackText
+import com.tuxunopen.android.data.recommendHiddenCountText
+import com.tuxunopen.android.data.recommendHiddenInCatalogCount
 import com.tuxunopen.android.data.coerceAtLeastEntry
 
 import com.tuxunopen.android.data.hashMapEntry
@@ -624,7 +628,8 @@ private inline fun recommendationSignals(state: StoreState): RecommendationSigna
         favoriteIds = state.favorites,
         ratings = ratings,
         installedIds = installedIds,
-        recentlyViewedIds = state.recentlyViewed
+        recentlyViewedIds = state.recentlyViewed,
+        hiddenIds = state.hiddenRecommendIds
     )
 }
 
@@ -644,6 +649,7 @@ private class RecommendCacheEntry(
     val ratingNotes: List<*>,
     val installedTick: Int,
     val recentlyViewed: List<String>,
+    val hidden: Set<String>,
     val day: Long,
     val result:
         RecommendationResult
@@ -664,6 +670,7 @@ private inline fun recommendCached(
         cached.ratingNotes === state.ratingNotes &&
         cached.installedTick == state.installedTick &&
         cached.recentlyViewed === state.recentlyViewed &&
+        cached.hidden === state.hiddenRecommendIds &&
         cached.day == day
     ) {
         return cached.result
@@ -675,7 +682,8 @@ private inline fun recommendCached(
     recommendCache[limit] = RecommendCacheEntry(
         state.apps, state.favorites,
         state.ratingNotes, state.installedTick,
-        state.recentlyViewed, day, built
+        state.recentlyViewed, state.hiddenRecommendIds,
+        day, built
     )
     return built
 }
@@ -686,6 +694,10 @@ private fun RecommendCard(
     rec: AppRecommendation,
     onApp: (CatalogApp) -> Unit,
     modifier: Modifier = Modifier,
+    // recommend-hide (v10.372.0): only the
+    // recommend page passes this; the home
+    // strip card keeps its old shape.
+    onHide: (() -> Unit)? = null,
 ) {
     AppCardEntry(
         onClick = { onApp(rec.app) },
@@ -761,6 +773,20 @@ private fun RecommendCard(
                 onOpen = { state.openEntry(rec.app) },
                 onCancel = { state.cancelDownloadEntry(rec.app) }
             )
+            if (onHide != null) {
+                AppTextButtonEntry(
+                    onClick = { onHide() },
+                ) {
+                    AppIconEntry(
+                        IconClose,
+                        modifier = SharedSize18
+                    )
+                    SpacerW6Entry()
+                    AppPlainTextEntry(
+                        recommendHideButtonText()
+                    )
+                }
+            }
         }
     }
 }
@@ -777,6 +803,7 @@ internal fun SmartRecommendSection(
     val result = rememberEntry(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
+        state.hiddenRecommendIds,
     ) {
         // Perf (v10.17.0): shared re-entry cache;
         // returning home re-ran the whole
@@ -828,26 +855,59 @@ internal fun SmartRecommendScreen(
     // same ranked list; batch 0 is the old first
     // fifteen, 换一批 walks the rest in order.
     var recBatch by rememberSaveableZeroIntState()
+    // recommend-hide (v10.372.0): the last
+    // hidden app, for the feedback + undo row.
+    var lastHiddenId by rememberNullState<String>()
+    var lastHiddenName by rememberNullState<String>()
     val result = rememberEntry(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
+        state.hiddenRecommendIds,
     ) {
         // Perf (v10.17.0): shared re-entry cache,
         // same as the home strip. Same items.
         recommendCachedEntry(state, limit = 90)
     }
+    val hiddenInCatalog = rememberEntry(
+        state.apps, state.hiddenRecommendIds,
+    ) {
+        recommendHiddenInCatalogCount(
+            state.apps, state.hiddenRecommendIds
+        )
+    }
     val shown = result.items
     AppColumnFillMaxSize {
         SubTopBarEntry("为你推荐", onBack)
         if (result.items.isEmptyEntry()) {
-            EmptyStateEntry(
-                icon = IconAutoAwesome,
-                title = "暂时没有可推荐的",
-                subtitle = "目录里没装、没收藏的 App 都推完了，" +
-                    "或者目录还没加载出来。刷新目录后再来看看。",
-                actionLabel = "刷新目录",
-                onAction = { state.refreshEntry() }
-            )
+            if (state.apps.isNotEmptyEntry() &&
+                state.hiddenRecommendIds.isNotEmptyEntry()
+            ) {
+                // recommend-hide (v10.372.0)
+                EmptyStateEntry(
+                    icon = IconAutoAwesome,
+                    title = "推荐都被你藏起来了",
+                    subtitle = recommendHiddenCountText(
+                        hiddenInCatalog,
+                        state.hiddenRecommendIds.sizeEntry(),
+                    ) + "全部恢复后会按原来的顺序" +
+                        "重新推给你。",
+                    actionLabel = "全部恢复推荐",
+                    onAction = {
+                        state.restoreAllRecommend()
+                        lastHiddenId = null
+                        lastHiddenName = null
+                    }
+                )
+            } else {
+                EmptyStateEntry(
+                    icon = IconAutoAwesome,
+                    title = "暂时没有可推荐的",
+                    subtitle = "目录里没装、没收藏的 App 都推完了，" +
+                        "或者目录还没加载出来。刷新目录后再来看看。",
+                    actionLabel = "刷新目录",
+                    onAction = { state.refreshEntry() }
+                )
+            }
             return@AppColumnFillMaxSize
         }
         AppPageList {
@@ -938,6 +998,63 @@ internal fun SmartRecommendScreen(
                     }
                 }
             }
+            if (lastHiddenName != null) {
+                itemEntry(key = "recommend-hidden-feedback", contentType = "recommend-hidden-feedback") {
+                    AppCenterRowEntry(
+                        modifier = SharedFillMaxWidth
+                    ) {
+                        AppBodySemiBoldTextEntry(
+                            recommendHiddenFeedbackText(
+                                lastHiddenName ?: ""
+                            ),
+                            color = appPrimaryColorEntry(),
+                            modifier = sharedWeightEntry(1f)
+                        )
+                        AppTextButtonEntry(
+                            onClick = {
+                                val hiddenId = lastHiddenId
+                                if (hiddenId != null) {
+                                    state.unhideRecommend(
+                                        hiddenId
+                                    )
+                                }
+                                lastHiddenId = null
+                                lastHiddenName = null
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry("撤销")
+                        }
+                    }
+                }
+            }
+            if (state.hiddenRecommendIds.isNotEmptyEntry()) {
+                itemEntry(key = "recommend-hidden-count", contentType = "recommend-hidden-count") {
+                    AppCenterRowEntry(
+                        modifier = SharedFillMaxWidth
+                    ) {
+                        AppBodyTextEntry(
+                            recommendHiddenCountText(
+                                hiddenInCatalog,
+                                state.hiddenRecommendIds
+                                    .sizeEntry(),
+                            ),
+                            color = appOnSurfaceVariantColorEntry(),
+                            modifier = sharedWeightEntry(1f)
+                        )
+                        AppTextButtonEntry(
+                            onClick = {
+                                state.restoreAllRecommend()
+                                lastHiddenId = null
+                                lastHiddenName = null
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppPlainTextEntry("全部恢复")
+                        }
+                    }
+                }
+            }
             val batchCount = (shown.sizeEntry() + 14) / 15
             val batch = if (batchCount > 0) {
                 recBatch % batchCount
@@ -983,7 +1100,12 @@ internal fun SmartRecommendScreen(
                     state,
                     rec,
                     onApp,
-                    modifier = SharedFillMaxWidth
+                    modifier = SharedFillMaxWidth,
+                    onHide = {
+                        lastHiddenId = rec.app.id
+                        lastHiddenName = rec.app.name
+                        state.hideRecommend(rec.app)
+                    }
                 )
             }
         }

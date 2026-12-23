@@ -373,6 +373,45 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // recommend-hide (v10.372.0): apps the
+    // user said 不感兴趣 to. One set feeds
+    // the home strip and the recommend page
+    // through the engine signals; hiding
+    // never touches favorites, ratings or
+    // the taste profile. Stored on-device
+    // only (V12Prefs), backfilled below.
+    var hiddenRecommendIds by mutableStateEntry<Set<String>>(
+        emptySetEntry()
+    )
+        private set
+
+    internal fun hideRecommend(app: CatalogApp) {
+        if (app.id in hiddenRecommendIds) return
+        hiddenRecommendIds = hiddenRecommendIds + app.id
+        V12Prefs.saveHiddenRecommendIds(
+            context, hiddenRecommendIds
+        )
+        hapticsTickEntry()
+    }
+
+    internal fun unhideRecommend(appId: String) {
+        if (appId !in hiddenRecommendIds) return
+        hiddenRecommendIds = hiddenRecommendIds - appId
+        V12Prefs.saveHiddenRecommendIds(
+            context, hiddenRecommendIds
+        )
+        hapticsTickEntry()
+    }
+
+    internal fun restoreAllRecommend() {
+        if (hiddenRecommendIds.isEmptyEntry()) return
+        hiddenRecommendIds = emptySetEntry()
+        V12Prefs.saveHiddenRecommendIds(
+            context, hiddenRecommendIds
+        )
+        hapticsTickEntry()
+    }
+
     /** Download speed limit in KB/s, 0 = unlimited (v1.2.0).
      *  Lives in data settings; Downloader's pacing gate reads
      *  it live, so changing it also caps running downloads. */
@@ -1637,6 +1676,8 @@ internal class StoreState(private val context: Context, private val scope: Corou
         scope.launchIoEntry {
           try {
             val loadedCompare = V12Prefs.compareIdsV12PrefsEntry(context)
+            val loadedHidden =
+                V12Prefs.hiddenRecommendIds(context)
             val loadedSubs = UpdateSubscriptionStore.listUpdateSubscriptionStoreEntry(context)
             val loadedCatalogSubs =
                 CatalogSubscriptionStore.listCatalogSubscriptionStoreEntry(context)
@@ -1659,6 +1700,13 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 .IgnoredUpdatesStore.list(context)
             withMainEntry {
                 if (compareIds.isEmptyEntry()) compareIds = loadedCompare
+                // recommend-hide (v10.372.0):
+                // union, so a hide tapped
+                // before backfill survives.
+                if (loadedHidden.isNotEmptyEntry()) {
+                    hiddenRecommendIds =
+                        loadedHidden + hiddenRecommendIds
+                }
                 if (subscriptions.isEmptyEntry()) {
                     subscriptions = loadedSubs
                 }

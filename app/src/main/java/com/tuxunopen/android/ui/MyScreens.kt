@@ -273,6 +273,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.372.0 · 7105" to "为你推荐不感兴趣就隐藏这个，以后不再推它，能撤销也能全部恢复。",
     "v10.371.0 · 7105" to "我星标的里还没收藏的一次全收进我的收藏，先确认个数、已收藏的不动。",
     "v10.370.0 · 7105" to "桌面小部件预览卡里的更新和推荐逐行能点进详情，不用再往下翻列表找同一行。",
     "v10.369.0 · 7105" to "更新日志聚合全部更新先确认个数与总大小，已在路上的不重复排、排完有回音。",

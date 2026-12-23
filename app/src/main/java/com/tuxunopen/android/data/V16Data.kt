@@ -752,6 +752,11 @@ data class RecommendationSignals(
     val ratings: Map<String, Int> = emptyMapEntry(),
     val installedIds: Set<String> = emptySetEntry(),
     val recentlyViewedIds: List<String> = emptyListEntry(),
+    // recommend-hide (v10.372.0): apps the
+    // user hid from recommendations; the
+    // engine skips them as candidates and
+    // the taste profile ignores them.
+    val hiddenIds: Set<String> = emptySetEntry(),
 ) {
     val isColdStart: Boolean
         get() {
@@ -947,6 +952,8 @@ object LocalRecommendationEngine {
         for (app in apps) {
             if (app.id in signals.installedIds) continue
             if (app.id in signals.favoriteIds) continue
+            // recommend-hide (v10.372.0)
+            if (app.id in signals.hiddenIds) continue
             val ownRating = signals.ratings[app.id] ?: 0
             if (ownRating in 1..2) continue
 
