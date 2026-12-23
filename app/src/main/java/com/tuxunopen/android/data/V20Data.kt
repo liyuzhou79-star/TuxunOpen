@@ -4865,6 +4865,76 @@ internal fun queueProgressText(
 }
 
 /**
+ * queue-prioritize-next (v10.368.0):
+ * position line and feedback for the
+ * download queue. Position and total
+ * come from the same gate waiter
+ * snapshot the prioritize action
+ * reorders, never from list order.
+ * Built here, not in row or click
+ * lambdas.
+ */
+internal fun queuePositionText(
+    position: Int,
+    total: Int,
+    pausedAll: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (pausedAll) {
+        sb.appendEntry("已暂停 · ")
+    }
+    if (position <= 1) {
+        sb.appendEntry("排队中，下一个就下它")
+        if (total > 1) {
+            sb.appendEntry("（共 ")
+            sb.appendEntry(total)
+            sb.appendEntry(" 个在等）")
+        } else {
+            sb.appendEntry("（就它一个在等）")
+        }
+    } else {
+        sb.appendEntry("排队中第 ")
+        sb.appendEntry(position)
+        sb.appendEntry(" 个（共 ")
+        sb.appendEntry(total)
+        sb.appendEntry(" 个在等），等前面的下完")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun queuePrioritizeFeedbackText(
+    appName: String,
+    result: Int,
+    pausedAll: Boolean,
+): String {
+    val sb = StringBuilder()
+    when (result) {
+        0 -> {
+            sb.appendEntry("已把「")
+            sb.appendEntry(appName)
+            sb.appendEntry("」挪到队首，下一个就下它；")
+            sb.appendEntry("正在下的不受影响。")
+            if (pausedAll) {
+                sb.appendEntry("现在全部暂停着，")
+                sb.appendEntry("点继续全部后按这个顺序下。")
+            }
+        }
+        1 -> {
+            sb.appendEntry("「")
+            sb.appendEntry(appName)
+            sb.appendEntry("」已经在队首了，下一个就下它。")
+        }
+        else -> {
+            sb.appendEntry("「")
+            sb.appendEntry(appName)
+            sb.appendEntry("」已经不在排队里了，")
+            sb.appendEntry("可能刚开始下或已取消，顺序没动。")
+        }
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * category-subscribe-chip (v10.339.0):
  * chip / feedback text for subscribing
  * to the category being browsed, right

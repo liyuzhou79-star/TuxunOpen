@@ -2992,23 +2992,87 @@ internal class StoreState(private val context: Context, private val scope: Corou
     private val gateMutex = mutexEntry()
     private var activeDownloads = 0
 
-    private class GateWaiter {
+    // queue-prioritize-next (v10.368.0):
+    // waiters carry their app id so the
+    // queue screen can show the real
+    // waiting position and move one
+    // waiter to the head. The deque order
+    // stays the single source of truth;
+    // downloadQueueOrder is its snapshot,
+    // refreshed on every gate change.
+    private class GateWaiter(val appId: String) {
         val deferred = CompletableDeferred<Unit>()
         var granted = false
     }
 
     private val gateWaiters = ArrayDeque<GateWaiter>()
 
+    var downloadQueueOrder by
+        mutableStateEntry<List<String>>(emptyListEntry())
+        private set
+
+    private fun refreshQueueOrderLocked() {
+        val ids = ArrayList<String>(gateWaiters.size)
+        for (waiter in gateWaiters) {
+            ids.add(waiter.appId)
+        }
+        downloadQueueOrder = ids
+    }
+
+    /**
+     * queue-prioritize-next (v10.368.0):
+     * move one queued download to the head
+     * of the waiters; everyone else keeps
+     * their relative order, transfers in
+     * flight and the concurrency limit are
+     * untouched, no new task is queued.
+     * Result: 0 moved, 1 already head,
+     * 2 no longer waiting.
+     */
+    internal fun prioritizeQueuedDownload(
+        app: CatalogApp,
+        onResult: (Int) -> Unit,
+    ) {
+        scope.launchIoEntry {
+            val result = gateMutex.withLock {
+                var index = -1
+                var pos = 0
+                for (waiter in gateWaiters) {
+                    if (waiter.appId == app.id) {
+                        index = pos
+                        break
+                    }
+                    pos++
+                }
+                when {
+                    index < 0 -> 2
+                    index == 0 -> 1
+                    else -> {
+                        val waiter =
+                            gateWaiters.removeAt(index)
+                        gateWaiters.addFirst(waiter)
+                        refreshQueueOrderLocked()
+                        0
+                    }
+                }
+            }
+            scope.launchMainEntry { onResult(result) }
+        }
+    }
+
     private inline fun downloadLimit(): Int =
         settings.downloadConcurrency.coerceInEntry(1, 3)
 
-    private suspend fun acquireDownloadSlot() {
+    private suspend fun acquireDownloadSlot(appId: String) {
         val waiter = gateMutex.withLock {
             if (activeDownloads < downloadLimit() && gateWaiters.isEmptyEntry()) {
                 activeDownloads++
                 null
             } else {
-                GateWaiter().alsoEntry { gateWaiters.addLast(it) }
+                GateWaiter(appId).alsoEntry {
+                    gateWaiters.addLast(it)
+                    refreshQueueOrderLocked()
+                }
             }
         } ?: return
         // When woken, the slot was already counted for us by the waker.
@@ -3021,6 +3085,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             val wasGranted = withNonCancellableEntry {
                 gateMutex.withLock {
                     gateWaiters.removeEntry(waiter)
+                    refreshQueueOrderLocked()
                     waiter.granted
                 }
             }
@@ -3043,6 +3108,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             }
             if (next != null) {
                 next.granted = true
+                refreshQueueOrderLocked()
                 next.deferred.complete(Unit)
             } else {
                 activeDownloads = (activeDownloads - 1).coerceAtLeastEntry(0)
@@ -3060,6 +3126,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
                 next.granted = true
                 next.deferred.complete(Unit)
             }
+            refreshQueueOrderLocked()
         }
     }
 
@@ -3100,7 +3167,7 @@ internal class StoreState(private val context: Context, private val scope: Corou
             // At most downloadConcurrency at once; the rest queue.
             // A cancel while queued cancels this job inside
             // acquireDownloadSlot, so the transfer never starts.
-            acquireDownloadSlot()
+            acquireDownloadSlot(app.id)
             try {
                 // Belt and braces: if we were cancelled (or superseded
                 // by a fresh download of the same app) between the
@@ -3424,6 +3491,13 @@ internal fun StoreState.renameSavedSearchEntry(
     id: String,
     name: String,
 ): SavedSearch? = renameSavedSearch(id, name)
+
+// queue-prioritize-next (v10.368.0): plain
+// (non-inline) entry, zero new inline.
+internal fun StoreState.prioritizeQueuedDownloadEntry(
+    app: CatalogApp,
+    onResult: (Int) -> Unit,
+) = prioritizeQueuedDownload(app, onResult)
 
 internal inline fun StoreState.dismissDownloadEntry(app: CatalogApp) =
     dismissDownload(app)

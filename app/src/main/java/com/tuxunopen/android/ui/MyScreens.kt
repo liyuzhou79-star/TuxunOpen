@@ -81,6 +81,8 @@ import com.tuxunopen.android.data.tagRenameDialogText
 import com.tuxunopen.android.data.tagRenameFeedbackText
 import com.tuxunopen.android.data.downloadQueueSnapshotEntry
 import com.tuxunopen.android.data.queueProgressText
+import com.tuxunopen.android.data.queuePositionText
+import com.tuxunopen.android.data.queuePrioritizeFeedbackText
 import com.tuxunopen.android.data.favDownloadConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmButtonText
 import com.tuxunopen.android.data.favDownloadQueuedText
@@ -271,6 +273,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.368.0 · 7105" to "下载队列排队第几个看得见，想先下的点「下一个先下它」插到队首。",
     "v10.367.0 · 7105" to "已装清单多一张占地方大户卡，最大的三个共占多少一眼看清，一键勾选进批量卸载。",
     "v10.366.0 · 7105" to "订阅管理作者行能展开看他的全部 App，不用只看前三个名字猜，点一行进详情。",
     "v10.365.0 · 7105" to "下载记录多一张结果分布卡，下成了和没下成各几条一眼看清，点一行只看这一类。",
@@ -3795,6 +3798,10 @@ private fun DownloadQueueScreen(
     var confirmCancelAll by rememberFalseStateEntry()
     // queue-clear-finished-confirm (v10.325.0)
     var confirmClearFinished by rememberFalseStateEntry()
+    // queue-prioritize-next (v10.368.0):
+    // last prioritize result, screen-local
+    // so leaving the queue clears it.
+    var queueFeedback by rememberNullState<String>()
     // State restore (v7.1.0): queue scroll survives
     // rotation/process death like the other tabs.
     val queueListState = rememberSaveableLazyListStateEntry("queue-scroll")
@@ -3926,6 +3933,13 @@ private fun DownloadQueueScreen(
                                     color = appPrimaryColorEntry()
                                 )
                             }
+                            if (queueFeedback != null) {
+                                SpacerH6Entry()
+                                AppBodySemiBoldTextEntry(
+                                    queueFeedback ?: "",
+                                    color = appPrimaryColorEntry()
+                                )
+                            }
                             if (active.isNotEmptyEntry() ||
                                 finished.isNotEmptyEntry()
                             ) {
@@ -4050,6 +4064,22 @@ private fun DownloadQueueScreen(
                     entries.takeCachedEntry(15)
                 }
                 itemsEntry(shownEntries, key = { it.firstEntry().listKey }, contentType = { "app" }) { (app, download) ->
+                    // queue-prioritize-next
+                    // (v10.368.0): real waiting
+                    // position from the gate
+                    // snapshot; -1 when the row
+                    // is not waiting (or just
+                    // left the waiters), and then
+                    // no position or button shows.
+                    val queuePos =
+                        if (download ==
+                            SharedDownloadQueued
+                        ) {
+                            state.downloadQueueOrder
+                                .indexOfEntry(app.id)
+                        } else {
+                            -1
+                        }
                     AppCardEntry(
                         onClick = { onApp(app) },
                         modifier = sharedAnimateItem().thenEntry(SharedFillMaxWidth),
@@ -4085,7 +4115,14 @@ private fun DownloadQueueScreen(
                             }
                             SpacerH10Entry()
                             AppBodyTextEntry(
-                                if (pausedAll &&
+                                if (queuePos >= 0) {
+                                    queuePositionText(
+                                        queuePos + 1,
+                                        state.downloadQueueOrder
+                                            .sizeEntry(),
+                                        pausedAll,
+                                    )
+                                } else if (pausedAll &&
                                     (download is
                                         DownloadState.Downloading ||
                                         download ==
@@ -4130,8 +4167,33 @@ private fun DownloadQueueScreen(
                             SpacerH12Entry()
                             AppFlowRowFillSpaced8 {
                                 when (download) {
-                                    is DownloadState.Downloading,
+                                    is DownloadState.Downloading -> {
+                                        AppOutlinedButtonFullEntry(
+                                            onClick = {
+                                                state.cancelDownloadEntry(app)
+                                            },
+                                        ) {
+                                            AppPlainTextEntry("取消下载")
+                                        }
+                                    }
                                     DownloadState.Queued -> {
+                                        if (queuePos > 0) {
+                                            AppButtonFullEntry(
+                                                onClick = {
+                                                    state.prioritizeQueuedDownloadEntry(app) { result ->
+                                                        queueFeedback =
+                                                            queuePrioritizeFeedbackText(
+                                                                app.name,
+                                                                result,
+                                                                pausedAll,
+                                                            )
+                                                    }
+                                                    hapticsTickEntry()
+                                                },
+                                            ) {
+                                                AppPlainTextEntry("下一个先下它")
+                                            }
+                                        }
                                         AppOutlinedButtonFullEntry(
                                             onClick = {
                                                 state.cancelDownloadEntry(app)
