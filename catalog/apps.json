@@ -25380,6 +25380,308 @@
         "repo": "conezcc/Shihon",
         "type": "github"
       }
+    },
+    {
+      "author": "jegly",
+      "category": "官方外链",
+      "description": "全离线本地 AI 套件，设备端运行大模型与 AI 功能（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-box-ai",
+      "license": "NOASSERTION",
+      "name": "Box AI",
+      "packageName": "com.box.gallery",
+      "source": {
+        "assetInclude": "^Box_v[\\d.]+_Main_PQC\\.apk$",
+        "repo": "jegly/Box",
+        "type": "github"
+      }
+    },
+    {
+      "author": "ellisonchan",
+      "category": "游戏",
+      "description": "Jetpack Compose 写的 Flappy Bird 小游戏。",
+      "iconUrl": "",
+      "id": "compose-bird",
+      "license": "MIT",
+      "name": "ComposeBird",
+      "packageName": "com.ellison.flappybird",
+      "source": {
+        "assetInclude": "^ComposeBird-[\\d.]+\\.apk$",
+        "repo": "ellisonchan/ComposeBird",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Inefy-03",
+      "category": "影音阅读",
+      "description": "基于 Miuix 的 Android 本地音乐播放器。",
+      "iconUrl": "",
+      "id": "melox-player",
+      "license": "GPL-3.0",
+      "name": "觅律 Melox",
+      "packageName": "com.melox.player",
+      "source": {
+        "assetInclude": "^Melox_[\\d.]+-\\d+\\.apk$",
+        "repo": "Inefy-03/Melox",
+        "type": "github"
+      }
+    },
+    {
+      "author": "HoangTran0410",
+      "category": "工具系统",
+      "description": "手机端 Android TV / Google TV 遥控与主页套件的遥控器 App。",
+      "iconUrl": "",
+      "id": "tv-remote-phone",
+      "license": "MIT",
+      "name": "TV Remote",
+      "packageName": "dev.tvremote.phone",
+      "source": {
+        "assetInclude": "^tv-remote\\.apk$",
+        "repo": "HoangTran0410/tv-remote",
+        "type": "github"
+      }
+    },
+    {
+      "author": "KevinllBin",
+      "category": "影音阅读",
+      "description": "Flutter 自定义音源音乐播放器，支持在线检索、歌单、本地曲库与逐字歌词。",
+      "iconUrl": "",
+      "id": "cyshine-music",
+      "license": "MIT",
+      "name": "栖弦 CyShineMusic",
+      "packageName": "com.cyshine.music",
+      "source": {
+        "assetInclude": "^CyshineMusic-v[\\d.]+-arm64-v8a\\.apk$",
+        "repo": "KevinllBin/CyShineMusic",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tophtab",
+      "category": "工具系统",
+      "description": "LSPosed 模块的浏览与更新工具（管理器类，非模块本身）。",
+      "iconUrl": "",
+      "id": "lsp-store",
+      "license": "Apache-2.0",
+      "name": "LSP Store",
+      "packageName": "io.github.tophtab.lspstore",
+      "source": {
+        "assetInclude": "^LSP-Store-[\\d.]+\\.apk$",
+        "repo": "tophtab/lsp-store",
+        "type": "github"
+      }
+    },
+    {
+      "author": "charlottejas",
+      "category": "影音阅读",
+      "description": "本地音乐播放器，支持 Android Auto。",
+      "iconUrl": "",
+      "id": "nuomi-player",
+      "license": "MIT",
+      "name": "糯米播放器",
+      "packageName": "com.nuomiplayer",
+      "source": {
+        "assetInclude": "^nuomi-player-[\\d.]+-release\\.apk$",
+        "repo": "charlottejas/NuomiPlayer",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wthee",
+      "category": "游戏",
+      "description": "《公主连结》辅助工具 Android 版。",
+      "iconUrl": "",
+      "id": "pcr-tool",
+      "license": "Apache-2.0",
+      "name": "公主连结工具",
+      "packageName": "cn.wthee.pcrtool",
+      "source": {
+        "assetInclude": "^app-official-release\\.apk$",
+        "repo": "wthee/pcr-tool",
+        "type": "github"
+      }
+    },
+    {
+      "author": "PranshulGG",
+      "category": "生活安全",
+      "description": "Material Expressive 时钟 App（仓库已归档）。",
+      "iconUrl": "",
+      "id": "clockmaster",
+      "license": "Apache-2.0",
+      "name": "ClockMaster",
+      "packageName": "com.pranshulgg.clockmaster",
+      "source": {
+        "assetInclude": "^ClockMaster\\.v[\\d.]+\\.apk$",
+        "repo": "PranshulGG/ClockMaster",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Quor-a",
+      "category": "官方外链",
+      "description": "安卓 AI Agent 智能体助手，多模型对话、记忆与语音（许可证未明示，仅外链）。",
+      "downloadPolicy": "external",
+      "iconUrl": "",
+      "id": "ext-zorvai",
+      "license": "NOASSERTION",
+      "name": "ZorvAI",
+      "packageName": "com.ai.assistance.quro",
+      "source": {
+        "assetInclude": "^ZorvAI-v[\\d.]+\\.apk$",
+        "repo": "Quor-a/ZorvAI",
+        "type": "github"
+      }
+    },
+    {
+      "author": "gravere",
+      "category": "游戏",
+      "description": "《边狱巴士》中文启动器，免 Root，支持多汉化源、本地包导入与 AI 翻译。",
+      "iconUrl": "",
+      "id": "bybus",
+      "license": "GPL-3.0",
+      "name": "BYBUS 边狱巴士启动器",
+      "packageName": "io.github.gravere.bybus",
+      "source": {
+        "assetInclude": "^BYBUS-Android\\.apk$",
+        "repo": "gravere/BYBUS",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Liso-Vault",
+      "category": "生活安全",
+      "description": "开源密码管理器，零知识、抗量子加密设计。",
+      "iconUrl": "",
+      "id": "liso",
+      "license": "AGPL-3.0",
+      "name": "Liso 密码管理器",
+      "packageName": "com.liso.app",
+      "source": {
+        "assetInclude": "^Liso-[\\d.]+-android-foss\\.apk$",
+        "repo": "Liso-Vault/liso",
+        "type": "github"
+      }
+    },
+    {
+      "author": "dertefter",
+      "category": "工具系统",
+      "description": "Wear OS 文件管理器，支持手机与手表间传文件（手机端包）。",
+      "iconUrl": "",
+      "id": "wearfiles",
+      "license": "Apache-2.0",
+      "name": "WearFiles",
+      "packageName": "com.dertefter.wearfiles",
+      "source": {
+        "assetInclude": "^mobile-release\\.apk$",
+        "repo": "dertefter/WearFiles",
+        "type": "github"
+      }
+    },
+    {
+      "author": "AstriaFR",
+      "category": "工具系统",
+      "description": "面向已 Root 设备的电池与性能监测工具，充放电记录与健康趋势分析。",
+      "iconUrl": "",
+      "id": "acol-battery",
+      "license": "GPL-3.0",
+      "name": "ACol Battery",
+      "packageName": "cn.astriafr.acobattery",
+      "source": {
+        "assetInclude": "^ACol-Battery-v[\\d.]+\\.apk$",
+        "repo": "AstriaFR/ACol-Battery",
+        "type": "github"
+      }
+    },
+    {
+      "author": "anenasa",
+      "category": "影音阅读",
+      "description": "在 Android TV 上通过网络观看新闻直播。",
+      "iconUrl": "",
+      "id": "androidtv-news",
+      "license": "GPL-3.0",
+      "name": "Android TV 新闻直播",
+      "packageName": "io.github.anenasa.news",
+      "source": {
+        "assetInclude": "^androidtv-news-[\\d.]+\\.apk$",
+        "repo": "anenasa/androidtv-news",
+        "type": "github"
+      }
+    },
+    {
+      "author": "S1LENCE-D",
+      "category": "游戏",
+      "description": "本地优先的 Android 小游戏合集。",
+      "iconUrl": "",
+      "id": "100games-plan",
+      "license": "MIT",
+      "name": "100 Games Plan",
+      "packageName": "com.playbox.app",
+      "source": {
+        "assetInclude": "^100Games-Plan-[\\d.]+-signed\\.apk$",
+        "repo": "S1LENCE-D/100games-plan",
+        "type": "github"
+      }
+    },
+    {
+      "author": "minyoad",
+      "category": "影音阅读",
+      "description": "Android 原生开发的电视直播软件（TV 版）。",
+      "iconUrl": "",
+      "id": "mytv-android-tv",
+      "license": "MIT",
+      "name": "MyTV 电视直播",
+      "packageName": "top.yogiczy.mytv.tv",
+      "source": {
+        "assetInclude": "^mytv-android-tv-[\\d.]+-all-sdk\\d+\\.apk$",
+        "repo": "minyoad/mytv-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "wjsqqj",
+      "category": "影音阅读",
+      "description": "基于 openhongguo 的 Flutter 短剧播放器。",
+      "iconUrl": "",
+      "id": "aquan-duanju",
+      "license": "Apache-2.0",
+      "name": "阿圈短剧",
+      "packageName": "com.aquan.duanju",
+      "source": {
+        "assetInclude": "^aquan-arm64-v8a\\.apk$",
+        "repo": "wjsqqj/aquan-duanju",
+        "type": "github"
+      }
+    },
+    {
+      "author": "weizuo909",
+      "category": "影音阅读",
+      "description": "短剧、电视剧、电影与电视直播聚合，一个 APK 适配手机、平板与 Android TV。",
+      "iconUrl": "",
+      "id": "suixin-theatre",
+      "license": "MIT",
+      "name": "随心剧场",
+      "packageName": "io.github.weizuo909.suixintheatre",
+      "source": {
+        "assetInclude": "^suixin-theatre-[\\d.]+\\.apk$",
+        "repo": "weizuo909/suixin-theatre",
+        "type": "github"
+      }
+    },
+    {
+      "author": "funwukong",
+      "category": "影音阅读",
+      "description": "跨平台短剧/影视播放的 Android TV 适配版。",
+      "iconUrl": "",
+      "id": "iduanju-tv",
+      "license": "GPL-3.0",
+      "name": "i短剧 TV",
+      "packageName": "app.iduanju",
+      "source": {
+        "assetInclude": "^iDuanJu-[\\d.]+-android\\.apk$",
+        "repo": "funwukong/iDuanJuTV",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
