@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.297.0 · 6532" to "离线安装包能只清理已装好的完整包腾空间，还没装的离线包和没下完的包不动。",
     "v10.296.0 · 6532" to "首页区块能一次全部显示回来，自己排的顺序保留，恢复默认原样。",
     "v10.295.0 · 6532" to "更新页能只更新 50MB 以内的小包，大包留到 Wi-Fi，全部更新口径不变。",
     "v10.294.0 · 6532" to "已装清单能按占空间、名称或有新版优先排序，默认占空间顺序不变，汇总与批量口径不变。",
@@ -1964,6 +1965,10 @@ private fun OfflineScreen(
     // only the not-finished packages, keep the
     // complete ones for offline install.
     var confirmCleanPartial by rememberFalseStateEntry()
+    // offline-clean-installed (v10.297.0): clear
+    // only complete packages whose app is already
+    // installed, keep not-installed offline ones.
+    var confirmCleanInstalled by rememberFalseStateEntry()
     var note by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
@@ -2023,6 +2028,19 @@ private fun OfflineScreen(
         if (pkg.partial && pkg.app?.id !in activeIds) {
             partialCount++
             partialBytes += pkg.sizeBytes
+        }
+    }
+    // offline-clean-installed (v10.297.0)
+    var installedPkgCount = 0
+    var installedPkgBytes = 0L
+    for (pkg in packages) {
+        val pkgApp = pkg.app
+        if (!pkg.partial && pkgApp != null &&
+            pkgApp.id !in activeIds &&
+            state.installedEntry(pkgApp) != null
+        ) {
+            installedPkgCount++
+            installedPkgBytes += pkg.sizeBytes
         }
     }
     AppColumnFillMaxSize {
@@ -2089,6 +2107,26 @@ private fun OfflineScreen(
                                         AppPlainTextEntry(
                                             "清理没下完的（" +
                                                 partialCount + "）"
+                                        )
+                                    }
+                                }
+                                // offline-clean-installed
+                                // (v10.297.0)
+                                if (installedPkgCount > 0) {
+                                    AppOutlinedButtonEntry(
+                                        onClick = {
+                                            confirmCleanInstalled =
+                                                true
+                                        },
+                                    ) {
+                                        AppIconEntry(
+                                            IconDelete
+                                        )
+                                        SpacerW8Entry()
+                                        AppPlainTextEntry(
+                                            "清理已装好的（" +
+                                                installedPkgCount +
+                                                "）"
                                         )
                                     }
                                 }
@@ -2424,6 +2462,64 @@ private fun OfflineScreen(
             dismissButton = {
                 AppTextButtonEntry(
                     onClick = { confirmCleanPartial = false }
+                ) {
+                    AppPlainTextEntry("先不")
+                }
+            }
+        )
+    }
+    // offline-clean-installed (v10.297.0)
+    if (confirmCleanInstalled) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmCleanInstalled = false
+            },
+            title = {
+                AppPlainTextEntry("清理已装好的？")
+            },
+            text = {
+                AppPlainTextEntry(
+                    "会删掉 " + installedPkgCount +
+                        " 个已经装好的 App 的安装包，占 " +
+                        com.tuxunopen.android.data
+                            .formatSize(installedPkgBytes) +
+                        "。还没装的离线包和没下完的包" +
+                        "一个不动，已经装好的 App 不受" +
+                        "影响，正在下载的也不会动；" +
+                        "以后想重装要重新下载。"
+                )
+            },
+            confirmButton = {
+                AppTextButtonEntry( onClick = {
+                    var freed = 0L
+                    var removed = 0
+                    for (pkg in packages) {
+                        val pkgApp = pkg.app
+                        if (!pkg.partial &&
+                            pkgApp != null &&
+                            pkgApp.id !in activeIds &&
+                            state.installedEntry(pkgApp) !=
+                                null
+                        ) {
+                            freed += pkg.sizeBytes
+                            pkg.file.deleteEntry()
+                            removed++
+                        }
+                    }
+                    note = "已清理已装好的 " + removed +
+                        " 个，腾出 " +
+                        com.tuxunopen.android.data
+                            .formatSize(freed)
+                    confirmCleanInstalled = false
+                    tick++
+                    hapticsDoubleClickEntry()
+                }) { AppPlainTextEntry("清理") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmCleanInstalled = false
+                    }
                 ) {
                     AppPlainTextEntry("先不")
                 }
