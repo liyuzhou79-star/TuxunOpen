@@ -20,6 +20,11 @@ import com.tuxunopen.android.data.todayEpochDayEntry
 import com.tuxunopen.android.data.formatStarsEntry
 import com.tuxunopen.android.data.formatDateEntry
 import com.tuxunopen.android.data.formatSizeEntry
+import com.tuxunopen.android.data.detailGroupButtonText
+import com.tuxunopen.android.data.detailGroupDialogText
+import com.tuxunopen.android.data.detailGroupRowText
+import com.tuxunopen.android.data.detailGroupFeedbackText
+import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
 
@@ -188,6 +193,15 @@ internal fun DetailScreen(
     // detail-uninstall (v10.305.0)
     var showUninstallConfirm by
         rememberFalseStateEntry(app.id)
+    // detail-favorite-group (v10.333.0)
+    var showDetailGroupMove by
+        rememberFalseStateEntry(app.id)
+    var detailGroupNameText by
+        rememberEmptyStringStateEntry()
+    var detailGroupError by
+        rememberNullState<String>()
+    var detailGroupFeedback by
+        rememberNullState<String>()
     val detailContext = appContextEntry()
 
     AppColumnFillMaxSize {
@@ -341,6 +355,21 @@ internal fun DetailScreen(
                                         color = appOnSurfaceColorEntry()
                                     )
                                 }
+                                // detail-favorite-group
+                                // (v10.333.0)
+                                SpacerH10Entry()
+                                DetailFavoriteGroupEntry(
+                                    state = state,
+                                    app = app,
+                                    feedback =
+                                        detailGroupFeedback,
+                                    onOpen = {
+                                        showDetailGroupMove =
+                                            true
+                                        detailGroupError =
+                                            null
+                                    },
+                                )
                             }
                         }
                     }
@@ -440,6 +469,18 @@ internal fun DetailScreen(
                             }
                         }
                     }
+                    // detail-favorite-group
+                    // (v10.333.0)
+                    SpacerH10Entry()
+                    DetailFavoriteGroupEntry(
+                        state = state,
+                        app = app,
+                        feedback = detailGroupFeedback,
+                        onOpen = {
+                            showDetailGroupMove = true
+                            detailGroupError = null
+                        },
+                    )
                     if (download is DownloadState.Failed) {
                         SpacerH10Entry()
                         AppCenterRowEntry() {
@@ -1460,6 +1501,288 @@ internal fun DetailScreen(
                     },
                 ) { AppPlainTextEntry("取消") }
             }
+        )
+    }
+    // detail-favorite-group (v10.333.0): tap a
+    // group to put this app into it (moveApp
+    // auto-favorites and removes from any other
+    // group, same road as favorites move-group
+    // and 331 batch group), ungrouped keeps /
+    // starts the favorite only, or create a
+    // new group inline; a bad group name
+    // errors in place.
+    if (showDetailGroupMove) {
+        val currentGroup = state.groupOfEntry(app)
+        val wasFavorited = app.id in state.favorites
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                showDetailGroupMove = false
+                detailGroupError = null
+            },
+            title = {
+                AppPlainTextEntry(
+                    "把「" + app.name + "」放进哪个组？"
+                )
+            },
+            text = {
+                AppColumnEntry(
+                    modifier = Modifier
+                        .verticalScrollWithScrollbarEntry(),
+                ) {
+                    AppBodyTextEntry(
+                        detailGroupDialogText(
+                            app.name,
+                            wasFavorited,
+                            currentGroup?.name,
+                            state.favoriteGroups
+                                .sizeEntry(),
+                        )
+                    )
+                    SpacerH8Entry()
+                    AppCenterRowEntry(
+                        modifier = SharedFillMaxWidth
+                            .clickableEntry(
+                                role =
+                                    SharedRoleRadioButton
+                            ) {
+                                if (wasFavorited) {
+                                    state
+                                        .moveFavoriteToGroupEntry(
+                                            app, null
+                                        )
+                                } else {
+                                    state
+                                        .toggleFavoriteEntry(
+                                            app
+                                        )
+                                }
+                                detailGroupFeedback =
+                                    detailGroupFeedbackText(
+                                        app.name,
+                                        null,
+                                        wasFavorited,
+                                        false,
+                                    )
+                                showDetailGroupMove =
+                                    false
+                                detailGroupError = null
+                            }
+                            .thenEntry(
+                                SharedPaddingVertical6
+                            ),
+                    ) {
+                        AppRadioButton(
+                            selected = wasFavorited &&
+                                currentGroup == null,
+                            onClick = {
+                                if (wasFavorited) {
+                                    state
+                                        .moveFavoriteToGroupEntry(
+                                            app, null
+                                        )
+                                } else {
+                                    state
+                                        .toggleFavoriteEntry(
+                                            app
+                                        )
+                                }
+                                detailGroupFeedback =
+                                    detailGroupFeedbackText(
+                                        app.name,
+                                        null,
+                                        wasFavorited,
+                                        false,
+                                    )
+                                showDetailGroupMove =
+                                    false
+                                detailGroupError = null
+                            }
+                        )
+                        SpacerW8Entry()
+                        AppPlainTextEntry(
+                            if (wasFavorited) {
+                                "未分组"
+                            } else {
+                                "只收藏，不进组"
+                            }
+                        )
+                    }
+                    for (group in state.favoriteGroups) {
+                        val isCurrent =
+                            currentGroup?.id == group.id
+                        AppCenterRowEntry(
+                            modifier = SharedFillMaxWidth
+                                .clickableEntry(
+                                    role =
+                                        SharedRoleRadioButton
+                                ) {
+                                    state
+                                        .moveFavoriteToGroupEntry(
+                                            app, group.id
+                                        )
+                                    detailGroupFeedback =
+                                        detailGroupFeedbackText(
+                                            app.name,
+                                            group.name,
+                                            wasFavorited,
+                                            isCurrent,
+                                        )
+                                    showDetailGroupMove =
+                                        false
+                                    detailGroupError =
+                                        null
+                                }
+                                .thenEntry(
+                                    SharedPaddingVertical6
+                                ),
+                        ) {
+                            AppRadioButton(
+                                selected = isCurrent,
+                                onClick = {
+                                    state
+                                        .moveFavoriteToGroupEntry(
+                                            app, group.id
+                                        )
+                                    detailGroupFeedback =
+                                        detailGroupFeedbackText(
+                                            app.name,
+                                            group.name,
+                                            wasFavorited,
+                                            isCurrent,
+                                        )
+                                    showDetailGroupMove =
+                                        false
+                                    detailGroupError =
+                                        null
+                                }
+                            )
+                            SpacerW8Entry()
+                            AppIconEntry(
+                                IconFolder,
+                                tint =
+                                    appPrimaryColorEntry(),
+                                modifier = SharedSize18
+                            )
+                            SpacerW6Entry()
+                            AppPlainTextEntry(
+                                detailGroupRowText(
+                                    group.name,
+                                    group.appIds
+                                        .sizeEntry(),
+                                    isCurrent,
+                                )
+                            )
+                        }
+                    }
+                    SpacerH8Entry()
+                    AppOutlinedTextFieldEntry(
+                        value = detailGroupNameText,
+                        onValueChange = {
+                            detailGroupNameText =
+                                it.takeEntry(100)
+                            detailGroupError = null
+                        },
+                        placeholder = {
+                            AppPlainTextEntry(
+                                "新分组名字，比如：常用"
+                            )
+                        },
+                        singleLine = true,
+                        shape = appLargeShapeEntry(),
+                        modifier = SharedFillMaxWidth
+                    )
+                    AppFadeVisibilityEntry(
+                        detailGroupError != null
+                    ) {
+                        AppBodyTextEntry(
+                            detailGroupError ?: "",
+                            color = appErrorColorEntry(),
+                            modifier = SharedPaddingTop8
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        try {
+                            val created = state
+                                .createFavoriteGroupEntry(
+                                    detailGroupNameText
+                                )
+                            state.moveFavoriteToGroupEntry(
+                                app, created.id
+                            )
+                            detailGroupFeedback =
+                                detailGroupFeedbackText(
+                                    app.name,
+                                    created.name,
+                                    wasFavorited,
+                                    false,
+                                )
+                            detailGroupNameText = ""
+                            detailGroupError = null
+                            showDetailGroupMove = false
+                        } catch (
+                            e: IllegalArgumentException
+                        ) {
+                            detailGroupError =
+                                e.messageEntry()
+                        }
+                    },
+                    enabled = detailGroupNameText
+                        .trimEntry().isNotEmptyEntry(),
+                ) {
+                    AppPlainTextEntry("建组并放进去")
+                }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        showDetailGroupMove = false
+                        detailGroupError = null
+                    },
+                ) { AppPlainTextEntry("取消") }
+            }
+        )
+    }
+}
+
+/**
+ * detail-favorite-group (v10.333.0): full-width
+ * outlined button under the favorite row, in
+ * both the portrait hero and the wide left
+ * pane. The label states the current group;
+ * feedback from the last move shows under it.
+ */
+@Composable
+private fun DetailFavoriteGroupEntry(
+    state: StoreState,
+    app: CatalogApp,
+    feedback: String?,
+    onOpen: () -> Unit,
+) {
+    AppOutlinedButtonEntry(
+        modifier = SharedFillMaxWidth,
+        onClick = {
+            hapticsTickEntry()
+            onOpen()
+        },
+    ) {
+        AppIconEntry(IconFolder)
+        SpacerW6Entry()
+        AppPlainTextEntry(
+            detailGroupButtonText(
+                app.id in state.favorites,
+                state.groupOfEntry(app)?.name,
+            )
+        )
+    }
+    if (feedback != null) {
+        SpacerH6Entry()
+        AppBodyTextEntry(
+            feedback,
+            color = appOnSurfaceVariantColorEntry()
         )
     }
 }

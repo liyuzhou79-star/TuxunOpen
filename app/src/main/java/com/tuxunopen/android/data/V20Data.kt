@@ -2905,6 +2905,129 @@ internal fun homeLayoutResetFeedbackText(
 }
 
 /**
+ * detail-favorite-group (v10.333.0):
+ * button / dialog / row / feedback
+ * text for putting one app into a
+ * favorite group from its detail
+ * page. Built here, not in button
+ * or click lambdas (R8 outlined
+ * lambda string building into an
+ * unconditional cycle in v10.313.0).
+ * groupName null = ungrouped (or
+ * not favorited yet when favorited
+ * is false).
+ */
+internal fun detailGroupButtonText(
+    favorited: Boolean,
+    groupName: String?,
+): String {
+    val sb = StringBuilder()
+    if (!favorited) {
+        sb.appendEntry("放进收藏分组（还没收藏，")
+        sb.appendEntry("放进去会自动收藏）")
+    } else if (groupName == null) {
+        sb.appendEntry("收藏分组：未分组，")
+        sb.appendEntry("点这里选组")
+    } else {
+        sb.appendEntry("收藏分组：「")
+        sb.appendEntry(groupName)
+        sb.appendEntry("」组，点这里换组")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun detailGroupDialogText(
+    appName: String,
+    favorited: Boolean,
+    groupName: String?,
+    groupCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(appName)
+    if (!favorited) {
+        sb.appendEntry("」现在还没收藏，")
+        sb.appendEntry("放进哪个组就会自动收藏。")
+    } else if (groupName == null) {
+        sb.appendEntry("」现在已收藏、")
+        sb.appendEntry("还没进组。")
+    } else {
+        sb.appendEntry("」现在在「")
+        sb.appendEntry(groupName)
+        sb.appendEntry("」组。")
+    }
+    sb.appendEntry("一个 App 只能在一个组里，")
+    sb.appendEntry("在别的组会移过来。")
+    if (groupCount <= 0) {
+        sb.appendEntry("还没有收藏分组，")
+        sb.appendEntry("在下面填个名字，")
+        sb.appendEntry("建组并放进去；")
+        sb.appendEntry("也可以选未分组只收藏。")
+    } else {
+        sb.appendEntry("点哪个组就放进哪组，")
+        sb.appendEntry("也可以在下面新建一个组。")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun detailGroupRowText(
+    groupName: String,
+    memberCount: Int,
+    isCurrent: Boolean,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry(groupName)
+    sb.appendEntry("（现有 ")
+    sb.appendEntry(memberCount)
+    if (isCurrent) {
+        sb.appendEntry(" 个 · 现在就在这个组）")
+    } else {
+        sb.appendEntry(" 个）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun detailGroupFeedbackText(
+    appName: String,
+    groupName: String?,
+    wasFavorited: Boolean,
+    alreadyThere: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (groupName == null) {
+        if (wasFavorited) {
+            sb.appendEntry("「")
+            sb.appendEntry(appName)
+            sb.appendEntry("」已移到未分组，")
+            sb.appendEntry("收藏留着。")
+        } else {
+            sb.appendEntry("已收藏「")
+            sb.appendEntry(appName)
+            sb.appendEntry("」，没有进组。")
+        }
+    } else if (alreadyThere) {
+        sb.appendEntry("「")
+        sb.appendEntry(appName)
+        sb.appendEntry("」本来就在「")
+        sb.appendEntry(groupName)
+        sb.appendEntry("」组里。")
+    } else if (wasFavorited) {
+        sb.appendEntry("「")
+        sb.appendEntry(appName)
+        sb.appendEntry("」已放进「")
+        sb.appendEntry(groupName)
+        sb.appendEntry("」组。")
+    } else {
+        sb.appendEntry("已收藏「")
+        sb.appendEntry(appName)
+        sb.appendEntry("」，并放进「")
+        sb.appendEntry(groupName)
+        sb.appendEntry("」组。")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * download-cache-clean-confirm
  * (v10.332.0): confirm text for
  * cleaning the download cache from
