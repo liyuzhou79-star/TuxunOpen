@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.303.0 · 6802" to "下载队列全部取消带个数、先确认，校验中的不误取消。",
     "v10.302.0 · 6744" to "通知中心清掉已读带个数、先确认，未读不动。",
     "v10.301.0 · 6744" to "下载记录没下成的能全部重新下载，不用逐条点。",
     "v10.300.0 · 6744" to "保存的搜索能清掉没置顶的，置顶常用的一个不丢。",
@@ -2929,6 +2930,8 @@ private fun DownloadQueueScreen(
     // Slim (v5.4.0): queue defaults to first 15; pause-all
     // and clear-finished still cover the whole queue.
     var showAllQueue by rememberSaveableFalseStateEntry()
+    // queue-cancel-all-confirm (v10.303.0)
+    var confirmCancelAll by rememberFalseStateEntry()
     // State restore (v7.1.0): queue scroll survives
     // rotation/process death like the other tabs.
     val queueListState = rememberSaveableLazyListStateEntry("queue-scroll")
@@ -3041,21 +3044,25 @@ private fun DownloadQueueScreen(
                                             )
                                         }
                                     }
-                                    if (active.isNotEmptyEntry()) {
+                                    if (pausable > 0) {
+                                        // queue-cancel-all-confirm
+                                        // (v10.303.0)
                                         AppOutlinedButtonFullEntry(
                                             onClick = {
-                                                active.forEachEntry {
-                                                    state.cancelDownloadEntry(
-                                                        it.firstEntry()
-                                                    )
-                                                }
+                                                confirmCancelAll =
+                                                    true
+                                                hapticsTickEntry()
                                             },
                                         ) {
                                             AppIconEntry(
                                                 IconClose
                                             )
                                             SpacerW6Entry()
-                                            AppPlainTextEntry("全部取消")
+                                            AppPlainTextEntry(
+                                                "全部取消（" +
+                                                    pausable +
+                                                    "）"
+                                            )
                                         }
                                     }
                                     // queue-retry-all (v10.279.0):
@@ -3282,6 +3289,58 @@ private fun DownloadQueueScreen(
                 }
             }
         }
+    }
+    // queue-cancel-all-confirm (v10.303.0): only
+    // downloading/queued rows are cancelled, from a
+    // snapshot taken before any cancel runs;
+    // verifying/ready/failed rows stay untouched.
+    if (confirmCancelAll) {
+        AppAlertDialogEntry(
+            onDismissRequest = {
+                confirmCancelAll = false
+            },
+            title = { AppPlainTextEntry("全部取消下载？") },
+            text = {
+                AppPlainTextEntry(
+                    "取消 $pausable 个下载中和排队的，" +
+                        "校验中的、待安装的和没下成的不动。" +
+                        "取消后进度不保留，想下要重新开始。"
+                )
+            },
+            confirmButton = {
+                AppButtonEntry(
+                    onClick = {
+                        val targets =
+                            mutableListOfEntry<CatalogApp>()
+                        for (entry in entries) {
+                            val download =
+                                entry.secondEntry()
+                            if (download is
+                                    DownloadState.Downloading ||
+                                download ==
+                                    SharedDownloadQueued
+                            ) {
+                                targets.addEntry(
+                                    entry.firstEntry()
+                                )
+                            }
+                        }
+                        for (app in targets) {
+                            state.cancelDownloadEntry(app)
+                        }
+                        confirmCancelAll = false
+                        hapticsTickEntry()
+                    },
+                ) { AppPlainTextEntry("全部取消") }
+            },
+            dismissButton = {
+                AppTextButtonEntry(
+                    onClick = {
+                        confirmCancelAll = false
+                    },
+                ) { AppPlainTextEntry("先不") }
+            }
+        )
     }
 }
 
