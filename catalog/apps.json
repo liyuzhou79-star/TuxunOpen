@@ -26283,6 +26283,309 @@
         "repo": "FrankAlden/OpenTV",
         "type": "github"
       }
+    },
+    {
+      "author": "ClassicOldSong",
+      "category": "工具系统",
+      "description": "Moonlight 游戏串流客户端 Artemis 分支，支持非 Root 模式与手柄。",
+      "iconUrl": "",
+      "id": "artemis-moonlight",
+      "license": "GPL-3.0",
+      "name": "Artemis",
+      "packageName": "com.limelight.noir",
+      "source": {
+        "assetInclude": "^artemis-nonRoot_game-release\\.apk$",
+        "repo": "ClassicOldSong/moonlight-android",
+        "type": "github"
+      }
+    },
+    {
+      "author": "POf-L",
+      "category": "官方外链",
+      "description": "番茄小说阅读与离线导出工具，支持 TXT/EPUB 导出、漫画、短剧与听书（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-fanqie-novel-downloader",
+      "license": "NOASSERTION",
+      "name": "番茄小说下载器",
+      "packageName": "com.pofl.fanqienoveldownloader",
+      "source": {
+        "assetInclude": "^FanqieNovelDownloader-[\\d.]+-\\d+-android-arm64-v8a\\.apk$",
+        "repo": "POf-L/Fanqie-novel-Downloader",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "zhitongblog",
+      "category": "工具系统",
+      "description": "开源 Markdown 编辑器，Typora/Obsidian 替代，所见即所得与多端同步。",
+      "iconUrl": "",
+      "id": "solomd",
+      "license": "MIT",
+      "name": "SoloMD",
+      "packageName": "app.solomd",
+      "source": {
+        "assetInclude": "^SoloMD_[\\d.]+_arm64-v8a\\.apk$",
+        "repo": "zhitongblog/solomd",
+        "type": "github"
+      }
+    },
+    {
+      "author": "crowforkotlin",
+      "category": "影音阅读",
+      "description": "拷贝漫画第三方客户端，Compose 多模块（作者已停更）。",
+      "iconUrl": "",
+      "id": "pastemangax",
+      "license": "Apache-2.0",
+      "name": "PasteMangaX",
+      "packageName": "com.crow.pastemanga",
+      "source": {
+        "assetInclude": "^PasteMangaX-[\\d.]+-fix-\\d+-arm64-v8a\\.apk$",
+        "repo": "crowforkotlin/pastemangax",
+        "type": "github"
+      }
+    },
+    {
+      "author": "tanle-mtr",
+      "category": "生活安全",
+      "description": "公益 AI 学习平台，教材与题库内置、离线可用。",
+      "iconUrl": "",
+      "id": "chinastudyfree",
+      "license": "MIT",
+      "name": "聪聪学堂 ChinaStudyFree",
+      "packageName": "com.chinastudyfree.app",
+      "source": {
+        "assetInclude": "^ChinaStudyFree-Android-native-[\\d.]+\\.apk$",
+        "repo": "tanle-mtr/ChinaStudyFree",
+        "type": "github"
+      }
+    },
+    {
+      "author": "nocookies111",
+      "category": "生活安全",
+      "description": "慧生活798 非官方客户端，多账户、饮水设备启动与桌面小部件。",
+      "iconUrl": "",
+      "id": "life-798",
+      "license": "MIT",
+      "name": "慧生活798",
+      "packageName": "com.water.widget",
+      "source": {
+        "assetInclude": "^WaterWidget-v[\\d.]+-release\\.apk$",
+        "repo": "nocookies111/life-798",
+        "type": "github"
+      }
+    },
+    {
+      "author": "qianqianhhh2",
+      "category": "影音阅读",
+      "description": "Android 原生多平台音乐播放器。",
+      "iconUrl": "",
+      "id": "jianyin",
+      "license": "GPL-3.0",
+      "name": "简音",
+      "packageName": "com.qian.jianyin",
+      "source": {
+        "assetInclude": "^app-release\\.apk$",
+        "repo": "qianqianhhh2/jianyin",
+        "type": "github"
+      }
+    },
+    {
+      "author": "sqdcz",
+      "category": "工具系统",
+      "description": "轻量可自托管远程桌面，Android 控制端。",
+      "iconUrl": "",
+      "id": "qingzhou-remote",
+      "license": "AGPL-3.0",
+      "name": "轻舟远程",
+      "packageName": "com.qingzhou.remote",
+      "source": {
+        "assetInclude": "^QingzhouRemote-Android-[\\d.]+\\.apk$",
+        "repo": "sqdcz/qingzhou-remote",
+        "type": "github"
+      }
+    },
+    {
+      "author": "zzzhr1990",
+      "category": "影音阅读",
+      "description": "Kotlin + MPV 开源媒体播放器。",
+      "iconUrl": "",
+      "id": "stellar-android",
+      "license": "GPL-3.0",
+      "name": "恒星播放器 Stellar",
+      "packageName": "cn.coldlake.stellar.opensource",
+      "source": {
+        "assetInclude": "^StellarAndroid-v[\\d.]+-build\\.\\d+-arm64-v8a-release\\.apk$",
+        "repo": "zzzhr1990/StellarAndroid",
+        "type": "github"
+      }
+    },
+    {
+      "author": "cwe88108",
+      "category": "官方外链",
+      "description": "哔哩哔哩 Android TV 第三方客户端，遥控器与触摸双操作（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-blbl-zd",
+      "license": "NOASSERTION",
+      "name": "BLBL-ZD",
+      "packageName": "com.example.bilitv.legacy",
+      "source": {
+        "assetInclude": "^BLBL-ZD-v[\\d.]+-standard\\.apk$",
+        "repo": "cwe88108/BLBL-ZD",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "tioners",
+      "category": "影音阅读",
+      "description": "本地优先 Android 小说创作应用，智能体读写章节与世界书。",
+      "iconUrl": "",
+      "id": "openficm",
+      "license": "Apache-2.0",
+      "name": "OpenFicM",
+      "packageName": "com.openfic.mobile",
+      "source": {
+        "assetInclude": "^OpenFicM-Android-[\\d.]+\\.apk$",
+        "repo": "tioners/OpenFicM",
+        "type": "github"
+      }
+    },
+    {
+      "author": "waikr",
+      "category": "工具系统",
+      "description": "本地优先 Android Markdown 笔记应用。",
+      "iconUrl": "",
+      "id": "kardleaf",
+      "license": "Apache-2.0",
+      "name": "KardLeaf",
+      "packageName": "com.kardleaf",
+      "source": {
+        "assetInclude": "^KardLeaf-v[\\d.]+\\.apk$",
+        "repo": "waikr/KardLeaf",
+        "type": "github"
+      }
+    },
+    {
+      "author": "banqiuxy",
+      "category": "工具系统",
+      "description": "123云盘第三方客户端，无广告、批量下载与断点续传。",
+      "iconUrl": "",
+      "id": "cloud123lite",
+      "license": "GPL-3.0",
+      "name": "Cloud123Lite",
+      "packageName": "com.banqiu.thirdparty123pan",
+      "source": {
+        "assetInclude": "^Cloud123Lite_v[\\d.]+\\.[Aa][Pp][Kk]$",
+        "repo": "banqiuxy/Cloud123Lite",
+        "type": "github"
+      }
+    },
+    {
+      "author": "xianyu2298",
+      "category": "工具系统",
+      "description": "抖音/快手无水印下载器，支持 Live 实况照片合成。",
+      "iconUrl": "",
+      "id": "douyin-vedio-download",
+      "license": "AGPL-3.0",
+      "name": "抖净",
+      "packageName": "com.xianyu.vediodownload",
+      "source": {
+        "assetInclude": "^doujin-v[\\d.]+\\.apk$",
+        "repo": "xianyu2298/DouyinVedioDownload",
+        "type": "github"
+      }
+    },
+    {
+      "author": "liaoningxhr",
+      "category": "官方外链",
+      "description": "多平台视频/图片下载器，抖音、快手、小红书、B站等解析（无开源许可证，仅外链）。",
+      "iconUrl": "",
+      "id": "ext-downx",
+      "license": "NOASSERTION",
+      "name": "DownX",
+      "packageName": "com.downx.app",
+      "source": {
+        "assetInclude": "^DownX-v[\\d.]+\\.apk$",
+        "repo": "liaoningxhr/DownX",
+        "type": "github"
+      },
+      "downloadPolicy": "external"
+    },
+    {
+      "author": "GameChicks",
+      "category": "工具系统",
+      "description": "松下相机第三方摄影工具，照片传输、胶片模拟与 LUT 导出。",
+      "iconUrl": "",
+      "id": "lumatte",
+      "license": "GPL-3.0",
+      "name": "松映 Lumatte",
+      "packageName": "com.lumixfilmmirror.app",
+      "source": {
+        "assetInclude": "^Lumatte-[\\d.]+\\.apk$",
+        "repo": "GameChicks/Lumatte",
+        "type": "github"
+      }
+    },
+    {
+      "author": "yearzen1",
+      "category": "影音阅读",
+      "description": "轻量第三方哔哩哔哩客户端，ExoPlayer + Jetpack Compose。",
+      "iconUrl": "",
+      "id": "bilibili-pure",
+      "license": "MIT",
+      "name": "Bilibili Pure",
+      "packageName": "com.bilibili.pure",
+      "source": {
+        "assetInclude": "^bilibili-pure-apk-v[\\d.]+\\.apk$",
+        "repo": "yearzen1/bilibili-pure-apk",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Artzhu86",
+      "category": "工具系统",
+      "description": "Kotlin 编写的开源 Android 文件管理器。",
+      "iconUrl": "",
+      "id": "zhufiler",
+      "license": "MIT",
+      "name": "ZhuFiler",
+      "packageName": "zhu.filer",
+      "source": {
+        "assetInclude": "^ZhuFiler-v[\\d.]+\\.apk$",
+        "repo": "Artzhu86/ZhuFiler",
+        "type": "github"
+      }
+    },
+    {
+      "author": "1010323691",
+      "category": "影音阅读",
+      "description": "追番客户端，在线随选随播与资源库自动追更下载。",
+      "iconUrl": "",
+      "id": "aninest",
+      "license": "GPL-3.0",
+      "name": "AniNest",
+      "packageName": "com.aninest.android",
+      "source": {
+        "assetInclude": "^AniNest-[\\d.]+-android-arm64\\.apk$",
+        "repo": "1010323691/AniNest",
+        "type": "github"
+      }
+    },
+    {
+      "author": "Main8986",
+      "category": "影音阅读",
+      "description": "开源 Emby 播放器，ExoPlayer + libmpv 双内核。",
+      "iconUrl": "",
+      "id": "bp-player",
+      "license": "MIT",
+      "name": "BP PLAYER",
+      "packageName": "com.YellowGoose.BaiPiao",
+      "source": {
+        "assetInclude": "^BP-PLAYER-[\\d.]+-uadevice\\.apk$",
+        "repo": "Main8986/bp-player-android",
+        "type": "github"
+      }
     }
   ],
   "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
