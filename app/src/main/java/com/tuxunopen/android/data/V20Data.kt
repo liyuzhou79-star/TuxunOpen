@@ -3367,6 +3367,87 @@ internal fun offlineOrphanFeedbackText(
 }
 
 /**
+ * favorite-tag-rename (v10.338.0):
+ * row / dialog / feedback text for
+ * renaming one favorite tag across
+ * every favorite carrying it. Built
+ * here, not in dialog or click
+ * lambdas (R8 outlined lambda string
+ * building into an unconditional
+ * cycle in v10.313.0). Feedback
+ * counts apps the store really
+ * rewrote; the name is the persisted
+ * one (12-char cap applied by the
+ * tag store clean).
+ */
+internal fun tagRenameRowText(
+    tag: String,
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("「")
+    sb.appendEntry(tag)
+    sb.appendEntry("」（")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个收藏）")
+    return sb.toStringEntry()
+}
+
+internal fun tagRenameDialogText(
+    oldTag: String,
+    count: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("现在叫「")
+    sb.appendEntry(oldTag)
+    sb.appendEntry("」，有 ")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个收藏带着它。")
+    sb.appendEntry("改名一次全改，")
+    sb.appendEntry("收藏本身和分组都不动；")
+    sb.appendEntry("如果新名字已经是")
+    sb.appendEntry("另一个标签，两批会合并，")
+    sb.appendEntry("同一个 App 不会出现")
+    sb.appendEntry("两个一样的标签。")
+    sb.appendEntry("标签名最多 12 个字。")
+    return sb.toStringEntry()
+}
+
+internal fun tagRenameFeedbackText(
+    oldTag: String,
+    newTag: String,
+    count: Int,
+    merged: Boolean,
+): String {
+    val sb = StringBuilder()
+    if (count <= 0) {
+        sb.appendEntry("这个标签已经不在了，")
+        sb.appendEntry("名字没改成。")
+        return sb.toStringEntry()
+    }
+    if (oldTag == newTag) {
+        sb.appendEntry("名字没变，还是「")
+        sb.appendEntry(newTag)
+        sb.appendEntry("」。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已把标签「")
+    sb.appendEntry(oldTag)
+    sb.appendEntry("」改成「")
+    sb.appendEntry(newTag)
+    sb.appendEntry("」，")
+    sb.appendEntry(count)
+    sb.appendEntry(" 个收藏一起改了。")
+    if (merged) {
+        sb.appendEntry("和原来的「")
+        sb.appendEntry(newTag)
+        sb.appendEntry("」合并了，同一个 App")
+        sb.appendEntry("不会出现两个一样的标签。")
+    }
+    return sb.toStringEntry()
+}
+
+/**
  * batch-group-move (v10.331.0): button /
  * dialog / row / feedback text for
  * putting picked apps into one favorite

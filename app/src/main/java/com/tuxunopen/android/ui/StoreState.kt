@@ -724,6 +724,64 @@ internal class StoreState(private val context: Context, private val scope: Corou
         hapticsTickEntry()
     }
 
+    // favorite-tag-rename (v10.338.0):
+    // rewrite the old tag on every entry
+    // carrying it in one pass. Renaming
+    // onto an existing tag merges the two
+    // batches; clean() dedupes per app and
+    // keeps the 6-tag / 12-char caps, tag
+    // order otherwise untouched. Returns
+    // how many apps really changed; blank
+    // or unchanged names change nothing.
+    internal fun renameFavoriteTag(
+        oldTag: String,
+        newTag: String,
+    ): Int {
+        val cleanedNew =
+            FavoriteTagsStore.cleanFavoriteTagsStoreEntry(
+                listOfEntry(newTag)
+            )
+        if (cleanedNew.isEmptyEntry()) return 0
+        val target = cleanedNew[0]
+        if (target == oldTag) return 0
+        var changed = 0
+        val updated =
+            linkedHashMapEntry<String, List<String>>()
+        for ((id, tags) in favoriteTags) {
+            var hasOld = false
+            for (tag in tags) {
+                if (tag == oldTag) {
+                    hasOld = true
+                    break
+                }
+            }
+            if (!hasOld) {
+                updated[id] = tags
+                continue
+            }
+            val mapped =
+                arrayListEntry<String>(tags.sizeEntry())
+            for (tag in tags) {
+                mapped.addEntry(
+                    if (tag == oldTag) target else tag
+                )
+            }
+            val cleaned =
+                FavoriteTagsStore.cleanFavoriteTagsStoreEntry(
+                    mapped
+                )
+            if (cleaned.isNotEmptyEntry()) {
+                updated[id] = cleaned
+            }
+            changed++
+        }
+        if (changed == 0) return 0
+        favoriteTags = updated
+        FavoriteTagsStore.save(context, favoriteTags)
+        hapticsTickEntry()
+        return changed
+    }
+
     /** Merge imported tags (backup restore); never wipes existing. */
     internal fun mergeFavoriteTags(incoming: Map<String, List<String>>) {
         if (incoming.isEmptyEntry()) return
@@ -3414,6 +3472,13 @@ internal inline fun StoreState.setCatalogSubscriptionNotifyUpdatesEntry(
 
 internal inline fun StoreState.setFavoriteTagsEntry(app: CatalogApp, tags: Collection<String>) =
     setFavoriteTags(app, tags)
+
+// favorite-tag-rename (v10.338.0): plain
+// (non-inline) entry, zero new inline.
+internal fun StoreState.renameFavoriteTagEntry(
+    oldTag: String,
+    newTag: String,
+): Int = renameFavoriteTag(oldTag, newTag)
 
 internal inline fun StoreState.setIgnoredEntry(ids: Set<String>) =
     setIgnored(ids)

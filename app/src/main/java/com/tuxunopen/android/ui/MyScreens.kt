@@ -60,6 +60,9 @@ import com.tuxunopen.android.data.downloadCacheCleanConfirmText
 import com.tuxunopen.android.data.offlineOrphanButtonText
 import com.tuxunopen.android.data.offlineOrphanDialogText
 import com.tuxunopen.android.data.offlineOrphanFeedbackText
+import com.tuxunopen.android.data.tagRenameRowText
+import com.tuxunopen.android.data.tagRenameDialogText
+import com.tuxunopen.android.data.tagRenameFeedbackText
 import com.tuxunopen.android.data.favDownloadConfirmText
 import com.tuxunopen.android.data.favDownloadConfirmButtonText
 import com.tuxunopen.android.data.favDownloadQueuedText
@@ -241,6 +244,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.338.0 · 7069" to "收藏标签能整批改名，带这个标签的收藏一次全改，改成已有标签就合并、不重复。",
     "v10.337.0 · 7069" to "离线安装包能一次清掉目录里找不到的完整包，个数与占多少先确认，目录里有的一个不动。",
     "v10.336.0 · 7069" to "保存的搜索能在管理里改名，条件、置顶和用过次数都不动，重名当场说清。",
     "v10.335.0 · 7069" to "批量管理能给勾选的一次打上同一个标签，还没收藏的自动收藏，满6个的不挤旧标签。",
@@ -6319,6 +6323,14 @@ private fun FavoritesScreen(
     var unfavoriteTarget by rememberNullState<CatalogApp>()
     var tagEditApp by rememberNullState<CatalogApp>()
     var tagEditText by rememberSaveableEmptyStringStateEntry()
+    // favorite-tag-rename (v10.338.0):
+    // manage dialog lists every tag with
+    // its count; rename rewrites all
+    // favorites carrying the old tag.
+    var showTagManage by rememberFalseStateEntry()
+    var renameTagTarget by rememberNullState<String>()
+    var renameTagText by rememberSaveableEmptyStringStateEntry()
+    var renameTagError by rememberNullState<String>()
     var showImport by rememberFalseStateEntry()
     var importText by rememberEmptyStringStateEntry()
     var importError by rememberNullState<String>()
@@ -7262,6 +7274,19 @@ private fun FavoritesScreen(
                         }, border = appFilterChipBorderEntry(true, false)
                     )
                 }
+                // favorite-tag-rename (v10.338.0)
+                if (allTags.isNotEmptyEntry()) {
+                    AppFilterChipEntry(
+                        selected = false,
+                        onClick = {
+                            showTagManage = true
+                            hapticsTickEntry()
+                        },
+                        label = {
+                            AppPlainTextEntry("管理标签")
+                        }, border = appFilterChipBorderEntry(true, false)
+                    )
+                }
             }
         }
         tagEditApp?.letEntry { editApp ->
@@ -7369,6 +7394,159 @@ private fun FavoritesScreen(
                     AppTextButtonEntry( onClick = { tagEditApp = null }) {
                         AppPlainTextEntry("取消")
                     }
+                }
+            )
+        }
+        // favorite-tag-rename (v10.338.0)
+        if (showTagManage) {
+            AppAlertDialogEntry(
+                onDismissRequest = { showTagManage = false },
+                title = { AppPlainTextEntry("管理标签") },
+                text = {
+                    AppColumnEntry(
+                        modifier = Modifier.verticalScrollWithScrollbarEntry(),
+                    ) {
+                        AppBodyTextEntry(
+                            "改名一次改全部带这个标签的收藏，" +
+                                "不用逐个 App 改。"
+                        )
+                        SpacerH10Entry()
+                        for (tag in allTags) {
+                            AppCenterRowEntry(
+                                modifier = SharedFillMaxWidth
+                                    .thenEntry(SharedPaddingVertical6),
+                            ) {
+                                AppPlainTextEntry(
+                                    tagRenameRowText(
+                                        tag,
+                                        tagCounts[tag] ?: 0,
+                                    )
+                                )
+                                SpacerW8Entry()
+                                AppTextButtonEntry(
+                                    onClick = {
+                                        renameTagTarget = tag
+                                        renameTagText = tag
+                                        renameTagError = null
+                                    }
+                                ) {
+                                    AppPlainTextEntry("改名")
+                                }
+                            }
+                        }
+                        if (allTags.isEmptyEntry()) {
+                            AppBodyTextEntry(
+                                "还没有标签。在收藏下面点「打标签」" +
+                                    "就能给 App 打上标签。",
+                                color = appOnSurfaceVariantColorEntry()
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    AppTextButtonEntry( onClick = {
+                        showTagManage = false
+                    }) { AppPlainTextEntry("完成") }
+                },
+                dismissButton = {
+                    AppTextButtonEntry( onClick = {
+                        showTagManage = false
+                    }) { AppPlainTextEntry("取消") }
+                }
+            )
+        }
+        // favorite-tag-rename (v10.338.0)
+        renameTagTarget?.letEntry { oldTag ->
+            AppAlertDialogEntry(
+                onDismissRequest = { renameTagTarget = null },
+                title = { AppPlainTextEntry("给标签改名") },
+                text = {
+                    AppColumnEntry(
+                        modifier = Modifier.verticalScrollWithScrollbarEntry(),
+                    ) {
+                        AppBodyTextEntry(
+                            tagRenameDialogText(
+                                oldTag,
+                                tagCounts[oldTag] ?: 0,
+                            )
+                        )
+                        SpacerH10Entry()
+                        AppOutlinedTextFieldEntry(
+                            value = renameTagText,
+                            onValueChange = {
+                                renameTagText = it.takeEntry(50)
+                                renameTagError = null
+                            },
+                            placeholder = {
+                                AppPlainTextEntry(
+                                    "新标签名，最多 12 个字"
+                                )
+                            },
+                            singleLine = true,
+                            shape = appLargeShapeEntry(),
+                            modifier = SharedFillMaxWidth
+                        )
+                        AppFadeVisibilityEntry(
+                            renameTagError != null
+                        ) {
+                            AppBodyTextEntry(
+                                renameTagError ?: "",
+                                color = appErrorColorEntry(),
+                                modifier = SharedPaddingTop8
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    AppButtonEntry(
+                        onClick = {
+                            val target = renameTagText
+                                .trimEntry().takeEntry(12)
+                            if (target.isEmptyEntry()) {
+                                renameTagError =
+                                    "标签名不能为空，" +
+                                        "改个名字再保存。"
+                            } else if (target == oldTag) {
+                                favFeedback =
+                                    tagRenameFeedbackText(
+                                        oldTag, target,
+                                        tagCounts[oldTag] ?: 0,
+                                        false,
+                                    )
+                                renameTagTarget = null
+                                showTagManage = false
+                            } else {
+                                var merged = false
+                                for (tag in allTags) {
+                                    if (tag == target) {
+                                        merged = true
+                                        break
+                                    }
+                                }
+                                val changed = state
+                                    .renameFavoriteTagEntry(
+                                        oldTag, target
+                                    )
+                                if (changed > 0 &&
+                                    tagFilter == oldTag
+                                ) {
+                                    tagFilter = target
+                                }
+                                favFeedback =
+                                    tagRenameFeedbackText(
+                                        oldTag, target,
+                                        changed, merged,
+                                    )
+                                renameTagTarget = null
+                                showTagManage = false
+                            }
+                        },
+                    ) { AppPlainTextEntry("保存新名字") }
+                },
+                dismissButton = {
+                    AppTextButtonEntry( onClick = {
+                        renameTagTarget = null
+                    }) { AppPlainTextEntry("取消") }
                 }
             )
         }
