@@ -217,6 +217,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.288.0 · 6474" to "为你推荐可以换一批，每批十五个按原顺序往后看，第一批和以前一样。",
     "v10.287.0 · 6265" to "新收录日志可以只看还能下载的，和搜索能一起用，顺序和收录时间不变。",
     "v10.286.0 · 6265" to "订阅作者可以只看已订阅的，和搜索能一起用，顺序和开关口径不变。",
     "v10.285.0 · 6224" to "下载记录里没下成的行内就能重新下载，不用再去搜索重找。",

@@ -722,15 +722,17 @@ internal fun SmartRecommendScreen(
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     // Slim (v6.21.0): sort chips deleted, fixed overall
-    // order; default to first 15 of up to 30 cards.
-    var showAllRec by rememberSaveableFalseStateEntry()
+    // order. v10.288.0: batches of fifteen over the
+    // same ranked list; batch 0 is the old first
+    // fifteen, 换一批 walks the rest in order.
+    var recBatch by rememberSaveableZeroIntState()
     val result = rememberEntry(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
     ) {
         // Perf (v10.17.0): shared re-entry cache,
         // same as the home strip. Same items.
-        recommendCachedEntry(state, limit = 30)
+        recommendCachedEntry(state, limit = 90)
     }
     val shown = result.items
     AppColumnFillMaxSize {
@@ -747,13 +749,46 @@ internal fun SmartRecommendScreen(
             return@AppColumnFillMaxSize
         }
         AppPageList {
-            // Perf (v10.34.0): first-fifteen cached
-            // by the result list identity; it
-            // re-copied inside the list scope on
-            // every recomposition. Same cards.
-            val shownRec = recommendShownCached(
-                shown, showAllRec
-            )
+            val batchCount = (shown.sizeEntry() + 14) / 15
+            val batch = if (batchCount > 0) {
+                recBatch % batchCount
+            } else {
+                0
+            }
+            val shownRec = arrayListEntry<AppRecommendation>(15)
+            var recIndex = batch * 15
+            while (recIndex < shown.sizeEntry() &&
+                shownRec.sizeEntry() < 15
+            ) {
+                shownRec.addEntry(shown[recIndex])
+                recIndex++
+            }
+            if (batchCount > 1) {
+                itemEntry(key = "recommend-next-batch", contentType = "recommend-next-batch") {
+                    AppCenterRowEntry(
+                        modifier = SharedFillMaxWidth
+                    ) {
+                        AppBodySemiBoldTextEntry(
+                            "第 ${batch + 1} / $batchCount 批" +
+                                " · 共 ${shown.sizeEntry()} 个",
+                            modifier = sharedWeightEntry(1f)
+                        )
+                        AppOutlinedButtonEntry(
+                            onClick = {
+                                recBatch = batch + 1
+                                hapticsTickEntry()
+                            },
+                        ) {
+                            AppIconEntry(
+                                IconRefresh,
+                                modifier = SharedSize18
+                            )
+                            SpacerW8Entry()
+                            AppPlainTextEntry("换一批")
+                        }
+                    }
+                }
+            }
             itemsEntry(shownRec, key = { "recpage-${it.app.listKey}" }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state,
@@ -761,25 +796,6 @@ internal fun SmartRecommendScreen(
                     onApp,
                     modifier = SharedFillMaxWidth
                 )
-            }
-            if (shown.sizeEntry() > 15) {
-                itemEntry(key = "rec-expand", contentType = "rec-expand") {
-                    AppTextButtonEntry(
-                        onClick = {
-                            showAllRec = !showAllRec
-                            hapticsTickEntry()
-                        },
-                    ) {
-                        AppPlainTextEntry(
-                            if (showAllRec) {
-                                "收起，只看前十五个"
-                            } else {
-                                "展开全部 " +
-                                    shown.sizeEntry() + " 个"
-                            }
-                        )
-                    }
-                }
             }
         }
     }
