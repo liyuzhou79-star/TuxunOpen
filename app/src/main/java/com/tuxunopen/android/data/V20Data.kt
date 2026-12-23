@@ -7248,3 +7248,69 @@ internal fun perfPresetBalancedFeedbackText(): String {
     sb.appendEntry("每次最多 60 张，不预加载截图。")
     return sb.toStringEntry()
 }
+
+// retry-wait-preview (v10.390.0)
+internal fun retryWaitSeconds(
+    baseSeconds: Int,
+    index: Int,
+): Int {
+    return (downloadRetryBackoffMillis(
+        baseSeconds, index
+    ) / 1000L).toIntEntry()
+}
+internal fun retryWaitPreviewTitleText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("重试等待预览")
+    return sb.toStringEntry()
+}
+internal fun retryWaitRowLabelText(index: Int): String {
+    val sb = StringBuilder()
+    sb.appendEntry("第 ")
+    sb.appendEntry(index)
+    sb.appendEntry(" 次重试前")
+    return sb.toStringEntry()
+}
+internal fun retryWaitRowValueText(seconds: Int): String {
+    val sb = StringBuilder()
+    sb.appendEntry("等 ")
+    sb.appendEntry(seconds)
+    sb.appendEntry(" 秒")
+    return sb.toStringEntry()
+}
+internal fun retryWaitTotalText(
+    count: Int,
+    baseSeconds: Int,
+): String {
+    var total = 0
+    val clamped = count.coerceInEntry(0, 5)
+    var index = 1
+    while (index <= clamped) {
+        total += retryWaitSeconds(baseSeconds, index)
+        index++
+    }
+    val sb = StringBuilder()
+    sb.appendEntry("全部失败时，光等待合计最多 ")
+    sb.appendEntry(total)
+    sb.appendEntry(" 秒")
+    if (total >= 60) {
+        sb.appendEntry("（约 ")
+        sb.appendEntry(total / 60)
+        sb.appendEntry(" 分 ")
+        sb.appendEntry(total % 60)
+        sb.appendEntry(" 秒）")
+    }
+    sb.appendEntry("，不含下载本身花的时间；")
+    sb.appendEntry("中间成功一次就停，")
+    sb.appendEntry("后面的等待不会走完。")
+    sb.appendEntry("只有网络这类临时失败才自动重试，")
+    sb.appendEntry("已下载的部分保留接着下。")
+    return sb.toStringEntry()
+}
+internal fun retryWaitOffText(): String {
+    val sb = StringBuilder()
+    sb.appendEntry("现在选的是不自动重试：")
+    sb.appendEntry("下载失败不会自动等，")
+    sb.appendEntry("已下载的部分保留，")
+    sb.appendEntry("等你手动点重试接着下。")
+    return sb.toStringEntry()
+}

@@ -50,6 +50,12 @@ import com.tuxunopen.android.data.PersonalNotesStore
 import com.tuxunopen.android.data.downloadRetryBackoffSecondPresets
 import com.tuxunopen.android.data.downloadRetryCountPresets
 import com.tuxunopen.android.data.downloadRetrySummary
+import com.tuxunopen.android.data.retryWaitSeconds
+import com.tuxunopen.android.data.retryWaitPreviewTitleText
+import com.tuxunopen.android.data.retryWaitRowLabelText
+import com.tuxunopen.android.data.retryWaitRowValueText
+import com.tuxunopen.android.data.retryWaitTotalText
+import com.tuxunopen.android.data.retryWaitOffText
 import com.tuxunopen.android.data.personalRatingLabel
 import com.tuxunopen.android.data.ratingClearOneButtonText
 import com.tuxunopen.android.data.ratingClearOneDialogTitleText
@@ -2482,6 +2488,59 @@ internal fun DownloadRetryCard(state: StoreState) {
                     },
                     label = { AppPlainTextEntry("$seconds 秒") }, border = appFilterChipBorderEntry(settings.downloadRetryCount > 0, settings.downloadRetryBackoffSeconds == seconds)
                 )
+            }
+        }
+        // retry-wait-preview (v10.390.0)
+        SpacerH12Entry()
+        AppCardEntry(
+            modifier = SharedFillMaxWidth,
+            shape = appLargeShapeEntry(),
+            containerColor = appSurfaceContainerLowColorEntry(),
+        ) {
+            AppColumnSpaced6(modifier = SharedPadding16) {
+                AppTitleSemiBoldTextEntry(
+                    retryWaitPreviewTitleText()
+                )
+                if (settings.downloadRetryCount <= 0) {
+                    AppBodyTextEntry(
+                        retryWaitOffText(),
+                        color = appOnSurfaceVariantColorEntry()
+                    )
+                } else {
+                    for (index in 1..settings.downloadRetryCount
+                        .coerceInEntry(0, 5)) {
+                        val waitSeconds = retryWaitSeconds(
+                            settings.downloadRetryBackoffSeconds,
+                            index,
+                        )
+                        AppCenterRowEntry() {
+                            AppBodyTextEntry(
+                                retryWaitRowLabelText(index),
+                                modifier = sharedWeightEntry(1f)
+                            )
+                            AppBodySemiBoldTextEntry(
+                                retryWaitRowValueText(waitSeconds),
+                                color = appPrimaryColorEntry()
+                            )
+                        }
+                        AppLinearProgressEntry(
+                            progress = {
+                                waitSeconds.toFloat() / 60f
+                            },
+                            modifier = sharedThenClipEntry(
+                                SharedFillMaxWidthHeight8,
+                                appExtraSmallShapeEntry()
+                            )
+                        )
+                    }
+                    AppBodyTextEntry(
+                        retryWaitTotalText(
+                            settings.downloadRetryCount,
+                            settings.downloadRetryBackoffSeconds,
+                        ),
+                        color = appOnSurfaceVariantColorEntry()
+                    )
+                }
             }
         }
     }
