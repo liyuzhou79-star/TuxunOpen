@@ -34,6 +34,7 @@ import com.tuxunopen.android.data.listDownloadRecordsEntry
 import com.tuxunopen.android.data.detailDownloadHistoryText
 import com.tuxunopen.android.data.detailInstalledTimesText
 import com.tuxunopen.android.data.detailInstalledTimesHelpText
+import com.tuxunopen.android.data.detailCategoryChipText
 import com.tuxunopen.android.data.hasUpdateEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
@@ -188,6 +189,7 @@ internal fun DetailScreen(
     app: CatalogApp,
     onApp: (CatalogApp) -> Unit,
     onCompare: () -> Unit = {},
+    onCategory: (String) -> Unit = {},
     onBack: () -> Unit,
 ) {
     @Suppress("UNUSED_EXPRESSION")
@@ -583,7 +585,29 @@ internal fun DetailScreen(
                     dateChip,
                     IconCalendarMonth
                 )
-                InfoChipEntry(app.category, IconFolder)
+                // detail-category-chip
+                // (v10.382.0): the category
+                // chip used to be a dead
+                // label; tapping it jumps
+                // straight to that category
+                // (same categoryJump road as
+                // the home grid). Blank
+                // category, no chip at all.
+                if (app.category.isNotBlankEntry()) {
+                    AppAssistChipEntry(
+                        onClick = {
+                            onCategory(app.category)
+                            hapticsTickEntry()
+                        },
+                        label = {
+                            AppPlainTextEntry(
+                                detailCategoryChipText(
+                                    app.category
+                                )
+                            )
+                        }
+                    )
+                }
                 app.stars?.letEntry {
                     InfoChipEntry(
                         "★ " + formatStarsEntry(it),

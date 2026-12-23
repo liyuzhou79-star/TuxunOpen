@@ -2565,11 +2565,19 @@ internal fun CategoryScreen(
                 ?: CATEGORIES.firstEntry()
         )
     }
+    var catQuery by rememberSaveableEmptyStringStateEntry()
     // Home shortcut grid jump: honor a changed target even if this
     // screen was already composed once.
     launchedEffectEntry(initialCategory) {
         if (!initialCategory.isNullOrBlankEntry()) {
             selected = initialCategory
+            // detail-category-chip (v10.382.0):
+            // a jump lands on the whole
+            // category, not on whatever the
+            // in-category search last filtered
+            // it down to (home grid jumps
+            // share this). Sort choice stays.
+            catQuery = ""
         }
     }
     // category-sort (v10.273.0): user-picked list
@@ -2579,7 +2587,6 @@ internal fun CategoryScreen(
     // dropdown like search-sort (v10.269.0),
     // not the old sub-filter wall.
     var catSortMode by rememberSaveableZeroIntState()
-    var catQuery by rememberSaveableEmptyStringStateEntry()
     var catSortMenuOpen by rememberFalseStateEntry()
     // category-download-page-missing (v10.315.0)
     var confirmDownloadCatPage by rememberFalseStateEntry()

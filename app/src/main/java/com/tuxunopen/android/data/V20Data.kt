@@ -6927,3 +6927,14 @@ internal fun ungroupedMoveFeedbackText(
     sb.appendEntry(" 个留在未分组。")
     return sb.toStringEntry()
 }
+
+// detail-category-chip (v10.382.0)
+internal fun detailCategoryChipText(
+    category: String,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("分类：")
+    sb.appendEntry(category)
+    sb.appendEntry(" ›")
+    return sb.toStringEntry()
+}

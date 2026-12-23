@@ -721,6 +721,24 @@ private fun StoreRoot(shortcut: String? = null) {
                                     comparing = true
                                     compareOverDetail = true
                                 },
+                                onCategory = { category ->
+                                    // detail-category-chip
+                                    // (v10.382.0): jump to
+                                    // the category tab with
+                                    // this category picked;
+                                    // close every overlay
+                                    // the detail sat on so
+                                    // the landing is the
+                                    // category page itself.
+                                    categoryJump = category
+                                    detailApp = null
+                                    searching = false
+                                    comparing = false
+                                    compareOverDetail = false
+                                    depthOpen = false
+                                    recommendOpen = false
+                                    tab = Tab.CATEGORY
+                                },
                             ) {
                                 detailApp = null
                             }
