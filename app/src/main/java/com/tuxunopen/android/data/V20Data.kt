@@ -2807,6 +2807,59 @@ internal fun ratingClearOneFailedText(): String {
 }
 
 /**
+ * batch-subscribe (v10.340.0): button /
+ * feedback text for turning update
+ * reminders on for every picked app in
+ * batch manage. Built here, not in the
+ * button or click lambda (R8 outlined
+ * lambda string building into an
+ * unconditional cycle in v10.313.0).
+ * newCount is the picked-but-not-
+ * subscribed count from the same
+ * selected list the summary counts, so
+ * already-on + newCount = picked total.
+ */
+internal fun batchSubscribeButtonText(
+    selectedCount: Int,
+    newCount: Int,
+): String {
+    val sb = StringBuilder()
+    sb.appendEntry("批量开更新提醒（")
+    if (selectedCount <= 0) {
+        sb.appendEntry("先勾选）")
+    } else if (newCount <= 0) {
+        sb.appendEntry("都已开提醒）")
+    } else {
+        sb.appendEntry(newCount)
+        sb.appendEntry(" 个还没开）")
+    }
+    return sb.toStringEntry()
+}
+
+internal fun batchSubscribeFeedbackText(
+    added: Int,
+    already: Int,
+): String {
+    val sb = StringBuilder()
+    if (added <= 0) {
+        sb.appendEntry("勾选的都已经开着更新提醒了，")
+        sb.appendEntry("没有新增。")
+        return sb.toStringEntry()
+    }
+    sb.appendEntry("已给 ")
+    sb.appendEntry(added)
+    sb.appendEntry(" 个 App 开更新提醒，")
+    sb.appendEntry("有新版就提醒你")
+    if (already > 0) {
+        sb.appendEntry("；原来就开着的 ")
+        sb.appendEntry(already)
+        sb.appendEntry(" 个没动")
+    }
+    sb.appendEntry("。勾选还留着。")
+    return sb.toStringEntry()
+}
+
+/**
  * batch-favorite (v10.322.0): batch-favorite
  * button/feedback text for batch manage. Built
  * here, not in the button or click lambda (R8

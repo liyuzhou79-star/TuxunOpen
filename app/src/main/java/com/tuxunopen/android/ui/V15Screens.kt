@@ -38,6 +38,8 @@ import com.tuxunopen.android.data.batchTagButtonText
 import com.tuxunopen.android.data.batchTagDialogText
 import com.tuxunopen.android.data.batchTagRowText
 import com.tuxunopen.android.data.batchTagFeedbackText
+import com.tuxunopen.android.data.batchSubscribeButtonText
+import com.tuxunopen.android.data.batchSubscribeFeedbackText
 import com.tuxunopen.android.data.linkedHashMapEntry
 import com.tuxunopen.android.data.messageEntry
 import com.tuxunopen.android.data.formatSizeEntry
@@ -302,6 +304,16 @@ internal fun BatchManageScreen(
     // list; this + not-favorited = picked.
     val selectedFavoriteCount =
         selected.sizeEntry() - selectedNewFavoriteCount
+    // batch-subscribe (v10.340.0): picked
+    // apps without update reminders yet,
+    // same selected list; already-on +
+    // this = picked total.
+    var selectedNewSubscribeCount = 0
+    for (app in selected) {
+        if (app.id !in state.subscriptions) {
+            selectedNewSubscribeCount++
+        }
+    }
     // batch-tag (v10.335.0): tag every picked
     // app with one tag. Buckets from the same
     // selected list: newly tagged + already
@@ -685,6 +697,46 @@ internal fun BatchManageScreen(
                                 AppPlainTextEntry(
                                     batchTagButtonText(
                                         selected.sizeEntry(),
+                                    )
+                                )
+                            }
+                            // batch-subscribe
+                            // (v10.340.0): turn
+                            // update reminders on
+                            // for every picked app
+                            // that has none yet;
+                            // already-on picks
+                            // stay untouched and
+                            // the selection is
+                            // kept for update /
+                            // export.
+                            AppOutlinedButtonEntry(
+                                onClick = {
+                                    val addedCount =
+                                        state.subscribeApps(
+                                            selected,
+                                        )
+                                    feedback =
+                                        batchSubscribeFeedbackText(
+                                            addedCount,
+                                            selected.sizeEntry() -
+                                                addedCount,
+                                        )
+                                    hapticsTickEntry()
+                                },
+                                enabled =
+                                    selectedNewSubscribeCount > 0,
+                                borderEnabled =
+                                    selectedNewSubscribeCount > 0,
+                            ) {
+                                AppIconEntry(
+                                    IconNotifications
+                                )
+                                SpacerW6Entry()
+                                AppPlainTextEntry(
+                                    batchSubscribeButtonText(
+                                        selected.sizeEntry(),
+                                        selectedNewSubscribeCount,
                                     )
                                 )
                             }

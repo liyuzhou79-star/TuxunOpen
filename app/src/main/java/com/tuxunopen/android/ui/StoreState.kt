@@ -429,6 +429,45 @@ internal class StoreState(private val context: Context, private val scope: Corou
         return added
     }
 
+    /**
+     * batch-subscribe (v10.340.0): turn update
+     * reminders on for a picked batch in one go.
+     * Merge-only: already-subscribed apps stay
+     * on and are never toggled off or double
+     * counted. Newly subscribed apps get their
+     * current version seeded into the notified
+     * set, same as the detail-page toggle, so
+     * only the NEXT version reminds. Returns the
+     * real newly-subscribed count.
+     */
+    internal fun subscribeApps(
+        apps: List<CatalogApp>,
+    ): Int {
+        val fresh = arrayListEntry<CatalogApp>(apps.sizeEntry())
+        val freshIds = linkedHashSetEntry<String>(
+            apps.sizeEntry() * 2 + 2
+        )
+        for (app in apps) {
+            if (app.id !in subscriptions) {
+                fresh.addEntry(app)
+                freshIds.addEntry(app.id)
+            }
+        }
+        if (fresh.isEmptyEntry()) return 0
+        val added = mergeSubscriptions(freshIds)
+        if (added > 0) {
+            var notified = UiPrefsStore
+                .notifiedUpdatesUiPrefsStoreEntry(context)
+            for (app in fresh) {
+                notified = notified + (app.id + "@" + app.version)
+            }
+            UiPrefsStore.saveNotifiedUpdatesUiPrefsStoreEntry(
+                context, notified
+            )
+        }
+        return added
+    }
+
     /** Category/author subscriptions (v1.9.0, data store):
      *  "tell me when a new app lands in this category / from
      *  this author". Alerts are detected after each catalog

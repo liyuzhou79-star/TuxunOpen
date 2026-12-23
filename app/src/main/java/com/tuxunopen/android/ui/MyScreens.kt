@@ -244,6 +244,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.340.0 · 7069" to "批量管理能一次给勾选的开更新提醒，还没开的一次全开，已经开着的不关掉。",
     "v10.339.0 · 7069" to "分类页头部卡能直接订阅本分类，有新收录就提醒，不用绕去订阅管理找开关。",
     "v10.338.0 · 7069" to "收藏标签能整批改名，带这个标签的收藏一次全改，改成已有标签就合并、不重复。",
     "v10.337.0 · 7069" to "离线安装包能一次清掉目录里找不到的完整包，个数与占多少先确认，目录里有的一个不动。",
